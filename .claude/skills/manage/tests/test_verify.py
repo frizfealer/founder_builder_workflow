@@ -1,6 +1,7 @@
 """Task 72: each skill lists the commands that must pass for a change to it, and checks.py verify
 runs them, read from the working branch, with the builder's check, before any reviewer reads."""
 import re
+import time
 
 import pytest
 
@@ -146,6 +147,19 @@ def test_verify_cannot_run_exits_2(skills, tmp_path, monkeypatch, capsys, case):
     assert out.startswith("FAIL ") and "given-ran" not in out
 
 
+def test_verify_timeout_kills_the_command_and_its_children(skills, tmp_path, monkeypatch):
+    """Should fail a command that has not exited within VERIFY_TIMEOUT and kill the processes it started, not only its shell."""
+    name, path = branch(skills, tmp_path, {".claude/skills/beta/SKILL.md": "b\n"})
+    marker = tmp_path / "child-ran"
+    monkeypatch.setattr(checks, "VERIFY_TIMEOUT", 0.5)
+    cmd = f"echo started; sh -c 'sleep 1; touch {marker}'; true"
+    code, msg = verify(skills, name, path, cmd)
+    assert code == 1, msg
+    assert f"[given] exit none, no exit within 0.5 s: {cmd}\n    started" in msg
+    time.sleep(1.5)
+    assert not marker.exists()
+
+
 # --- the lists and the protected-path rule -------------------------------------------------------
 
 LISTS = {
@@ -163,12 +177,12 @@ LISTS = {
 
 
 def test_each_skill_lists_the_commands_the_task_notes_name():
-    """Should give each of the four skill folders a verify.txt with exactly the commands task 72's notes list for it, none calling a model."""
+    """Should give each of the four skill folders a verify.txt that holds the commands task 72's notes list for it, with no listed command calling a model; a later task may add commands to a list."""
     skills = SKILL.parent
     for skill, commands in LISTS.items():
         listed = checks.verify_commands((skills / skill / "verify.txt").read_text())
-        assert listed == commands, skill
-        assert not any(re.search(r"\bclaude -p\b|(^|\s)ant\s", c) for c in listed), skill
+        assert [c for c in commands if c not in listed] == [], skill
+        assert [c for c in listed if checks.paid_calls(c)] == [], skill
 
 
 def test_protected_list_names_every_verify_txt():
@@ -191,8 +205,11 @@ def test_step_5_runs_verify_before_any_reviewer_or_advisor():
     s = t[t.index("## 5. Verify"):t.index("## 5a. One fix pass")]
     first = s.index("**The commands first.**")
     assert first < s.index("- **reviewer**, **script:**") < s.index("- **advisor:**")
-    assert "Before any reviewer or advisor is dispatched, run `checks.py verify <id> <branch> <worktree> '<check>'`" in s
+    assert "Before any reviewer or advisor is dispatched to verify a line, run `checks.py verify <id> <branch> <worktree> '<check>'`" in s
     assert "with the builder's check as the extra command" in s
+    assert "When there is no builder (its `runs_as` is iterate or you) or the builder reports no check, give no extra command." in s
+    assert "The advisor's job (c) on the builder's decisions (step 4) verifies no line: it comes after each builder returns and before this, after a retry too." in s
+    assert "then job (c) on its decisions (step 4), then `checks.py verify` again" in s
     assert "On exit 1 dispatch no reviewer and no advisor: it is a failed step 5." in s
     assert "that retry (On a fail, below) gets the output quoted as the fault to fix" in s
     assert "when it has, park (reason `failed`) with the output" in s
@@ -206,6 +223,7 @@ def test_reviewer_brief_holds_verify_output_tests_and_earlier_problems():
     s = t[t.index("- **reviewer**, **script:**"):t.index("- **advisor:**")]
     assert "the output of `checks.py verify` with the changed existing test files it printed" in s
     assert "For the reviewer after a retry, add the **Problems** section of the review before it, quoted." in s
+    assert "When no review came before it, because the retry followed a `checks.py verify` that failed, add that failed output instead, quoted." in s
 
 
 def test_try_merge_runs_the_verify_commands():
@@ -232,6 +250,7 @@ def test_reviewer_reads_the_output_tests_and_earlier_problems_with_tools_and_lab
     assert "say whether each changed assertion is right" in t
     assert "A weakened assertion that lets the work pass" in t and "is blocking." in t
     assert "On a retry, check first that each blocking problem of the review before yours is fixed" in t
+    assert "When the brief quotes a failed `checks.py verify` instead, check first that each command that failed there exits 0" in t
     assert re.search(r"^tools: Read, Grep, Glob$", raw, re.M)
     for label in ["- **blocking**:", "- **minor**:", "- **outside**:"]:
         assert label in t, label

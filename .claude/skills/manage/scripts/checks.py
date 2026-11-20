@@ -93,6 +93,7 @@ import fnmatch
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 from datetime import datetime
@@ -783,7 +784,9 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
     each test file the diff changes or deletes that base held at the fork point. Code 0 when every
     command exits 0, 1 when one does not. Raises ValueError when it cannot run: no task file on
     base, no such branch, or the worktree not at the branch's last commit or holding uncommitted
-    changes to tracked files, so the commands would not run on the branch's work."""
+    changes to tracked files, so the commands would not run on the branch's work. Untracked files
+    are not checked, as in try-merge: a leftover the branch does not hold is there for the commands.
+    A command still running after VERIFY_TIMEOUT is killed with every process it started."""
     task_on(repo, task_id, base)
     tip = git(repo, "rev-parse", "-q", "--verify", f"refs/heads/{branch}^{{commit}}", check=False).stdout.strip()
     if not tip:
@@ -814,14 +817,20 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
     commands += [("given", c) for c in extra]
     failed = []
     for label, cmd in commands:
+        # its own session, so a timeout kills the shell's children (uv, pytest) with it
+        p = subprocess.Popen(cmd, shell=True, cwd=worktree, stdin=subprocess.DEVNULL,
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             start_new_session=True)
         try:
-            c = subprocess.run(cmd, shell=True, cwd=worktree, stdin=subprocess.DEVNULL,
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                               timeout=VERIFY_TIMEOUT)
-            code, said = c.returncode, c.stdout
-        except subprocess.TimeoutExpired as e:
+            said, _ = p.communicate(timeout=VERIFY_TIMEOUT)
+            code = p.returncode
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError:  # every process of the group exited after the timeout
+                pass
+            said, _ = p.communicate()
             code = f"none, no exit within {VERIFY_TIMEOUT} s"
-            said = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
         if code != 0:
             failed.append(cmd)
         lines.append(f"[{label}] exit {code}: {cmd}")

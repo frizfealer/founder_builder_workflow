@@ -128,9 +128,12 @@ failed review is a fail, and so is a reply whose first line is not `VERDICT: PAS
 reply with any problem labelled blocking. Minor and outside problems never fail it. Keep every
 reviewer reply verbatim, in order; step 7 or 8 saves them.
 
-**The commands first.** Before any reviewer or advisor is dispatched, run `checks.py verify <id>
-<branch> <worktree> '<check>'` in the main folder, with the builder's check as the extra command
-(after a retry, the check its builder reports). It finds the skill folders that `git diff <working
+**The commands first.** Before any reviewer or advisor is dispatched to verify a line, run
+`checks.py verify <id> <branch> <worktree> '<check>'` in the main folder, with the builder's check
+as the extra command (after a retry, the check its builder reports). When there is no builder
+(its `runs_as` is iterate or you) or the builder reports no check, give no extra command. The
+advisor's job (c) on the builder's decisions (step 4) verifies no line: it comes after each
+builder returns and before this, after a retry too. It finds the skill folders that `git diff <working
 branch>...<branch>` touches, reads each one's `verify.txt` from the working branch, never the
 branch's copy, runs every command of those lists in the worktree and then the builder's check,
 and prints each command with its exit code and the end of its output, and each existing test file
@@ -158,7 +161,8 @@ or check the builder's against that standard.
   changed files in full (the main folder holds the working branch, not the task's files), and
   the numbers of the lines that are neither the reviewer's nor the script's, as lines it does
   not judge. For the reviewer after a retry, add the **Problems** section of the review before
-  it, quoted. Not the builder's report. Tell it to look for what is wrong. For `script`, it
+  it, quoted. When no review came before it, because the retry followed a `checks.py verify`
+  that failed, add that failed output instead, quoted. Not the builder's report. Tell it to look for what is wrong. For `script`, it
   names the commands that prove its lines; run exactly those yourself in the worktree (`cd
   <worktree> && <command>`), and every one must exit 0.
 - **advisor:** for each line the advisor verifies, dispatch a fresh `manager-advisor` for job
@@ -196,8 +200,8 @@ On a fail: if a blocking problem can be fixed only in a protected path the task'
 does not name, park at once (reason `permission`) with that path in the recommendation. Otherwise,
 one fresh retry: dispatch a new `manager-builder`, in the same worktree and branch, with only
 the blocking problems, each advisor reply that did not hold, and the output of a `checks.py
-verify` that failed, told to fix those and change nothing else, then `checks.py verify` again,
-then a new `manager-reviewer` and a new `manager-advisor` for each advisor line.
+verify` that failed, told to fix those and change nothing else, then job (c) on its decisions
+(step 4), then `checks.py verify` again, then a new `manager-reviewer` and a new `manager-advisor` for each advisor line.
 If it still fails, park (reason `failed`).
 
 Whenever the task parks, at this step or a later one, sort the findings first. A blocking

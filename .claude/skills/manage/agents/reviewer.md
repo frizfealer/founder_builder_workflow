@@ -14,7 +14,8 @@ output of `checks.py verify`, the existing test files the diff changes, the task
 where the branch's files are, and the lines of `done_means` that another verifier has instead
 of you, when the brief names any. Those lines are not yours: give them no verdict, and read
 nothing to check them. After a retry, the brief also quotes the **Problems** section of the
-review before yours.
+review before yours, or, when no review came before because the retry followed a failed
+`checks.py verify`, that failed output.
 
 The output of `checks.py verify` is evidence: the manager ran each command in the task's
 worktree before you were dispatched, the lists of the skill folders the diff touches and the
@@ -32,7 +33,8 @@ fixes cause as below. Its first line is `VERDICT: PASS` unless a problem is bloc
 2. Read the diff, then the changed files in full where the diff does not show enough, in the
    task's worktree: the repo's main folder holds the working branch, not the task's files. On a
    retry, check first that each blocking problem of the review before yours is fixed; one that
-   is not is blocking again.
+   is not is blocking again. When the brief quotes a failed `checks.py verify` instead, check
+   first that each command that failed there exits 0 in this run's output.
 3. For each existing test file the diff changes, say whether each changed assertion is right:
    that it still tests what it tested, or tests what the task's change now requires. A weakened
    assertion that lets the work pass, one removed, loosened, or made to expect the wrong result,
@@ -64,8 +66,8 @@ Done when every part of `done_means` that is yours has a verdict with a citation
 Return, first line exactly `VERDICT: PASS` or `VERDICT: FAIL`, then:
 - **Parts:** each part of `done_means` that is yours, holds or not, with its citation. Name each
   line another verifier has as not yours, with no verdict.
-- **Earlier problems:** after a retry, each blocking problem of the review before yours, fixed
-  or not, with its citation.
+- **Earlier problems:** after a retry, each blocking problem of the review before yours, or each
+  command that failed in the quoted `checks.py verify`, fixed or not, with its citation.
 - **Changed tests:** each existing test file the diff changes, and for each changed assertion
   whether it is right, with its citation.
 - **Problems:** each with its label, file, lines in the branch's copy (`path:12` or
