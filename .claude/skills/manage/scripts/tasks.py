@@ -235,12 +235,12 @@ def lint_task(name, t, allowed_tags):
         and all(isinstance(p[k], str) and p[k].strip() for k in p) for p in op
     )):
         e(f"{name}: outside_problems must be a non-empty list of {{\"file\": <path>, \"problem\": <text>}}")
-    new_draft = (status in {"Proposed", "Ready"} and isinstance(t["id"], int)
+    new_draft = (isinstance(status, str) and status in {"Proposed", "Ready"} and isinstance(t["id"], int)
                  and not isinstance(t["id"], bool))
     if "summary" in t:
         sm = t["summary"]
         if not isinstance(sm, dict):
-            e(f"{name}: summary must be an object with the parts {SUMMARY_PARTS}")
+            e(f"{name}: summary must be an object with the parts {[WHAT] + SUMMARY_PARTS}")
         else:
             lacking = [k for k in SUMMARY_PARTS if k not in sm]
             empty = [k for k in SUMMARY_PARTS if k in sm and not (isinstance(sm[k], str) and sm[k].strip())]
