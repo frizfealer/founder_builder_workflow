@@ -61,7 +61,7 @@ REQUIRED = ["id", "title", "item", "motivation", "status", "added", "finished", 
 # verifier_of_line: the one verifier of a done_means line, keyed by the line's number.
 # may_delete: the paths a task branch may delete or rename that existed when it left the working branch.
 # outside_problems: for a Proposed task, each earlier file and the problem in it the task is about.
-# summary: the four parts the owner reads to say Ready, change or drop (task 71).
+# summary: the parts the owner reads to say Ready, change or drop (task 71; what, task 73).
 OPTIONAL = ["draft_note", "needs_you", "decided_for_you", "outside_needs", "for_retry", "owner_verified",
             "verifier_of_line", "may_delete", "outside_problems", "summary"]
 NEEDS_YOU_KEYS = ["question", "recommendation", "if_vetoed"]
@@ -72,6 +72,11 @@ SUMMARY_PARTS = ["outcome", "scope", "risk", "cost"]
 # A Proposed or Ready task with an id from this one on needs a summary; tasks up to 71 were written
 # before task 71 and pass with or without one.
 SUMMARY_FROM_ID = 72
+# what: the changes the task makes, a list of 1 to 6 non-empty texts. A Proposed or Ready task with an
+# id from this one on needs it; tasks up to 73 pass with or without it (task 73).
+WHAT = "what"
+WHAT_MAX = 6
+WHAT_FROM_ID = 74
 
 
 def task_path(root, task_id):
@@ -230,24 +235,33 @@ def lint_task(name, t, allowed_tags):
         and all(isinstance(p[k], str) and p[k].strip() for k in p) for p in op
     )):
         e(f"{name}: outside_problems must be a non-empty list of {{\"file\": <path>, \"problem\": <text>}}")
+    new_draft = (isinstance(status, str) and status in {"Proposed", "Ready"} and isinstance(t["id"], int)
+                 and not isinstance(t["id"], bool))
     if "summary" in t:
         sm = t["summary"]
         if not isinstance(sm, dict):
-            e(f"{name}: summary must be an object with the parts {SUMMARY_PARTS}")
+            e(f"{name}: summary must be an object with the parts {[WHAT] + SUMMARY_PARTS}")
         else:
             lacking = [k for k in SUMMARY_PARTS if k not in sm]
             empty = [k for k in SUMMARY_PARTS if k in sm and not (isinstance(sm[k], str) and sm[k].strip())]
-            extra = [k for k in sm if k not in SUMMARY_PARTS]
+            extra = [k for k in sm if k not in SUMMARY_PARTS and k != WHAT]
             if lacking:
                 e(f"{name}: summary lacks the part(s) {lacking}")
             if empty:
                 e(f"{name}: summary part(s) {empty} must be non-empty text")
             if extra:
-                e(f"{name}: summary has part(s) {extra}; its parts are {SUMMARY_PARTS}")
-    elif (status in {"Proposed", "Ready"} and isinstance(t["id"], int) and not isinstance(t["id"], bool)
-          and t["id"] >= SUMMARY_FROM_ID):
+                e(f"{name}: summary has part(s) {extra}; its parts are {[WHAT] + SUMMARY_PARTS}")
+            if WHAT in sm:
+                w = sm[WHAT]
+                if not (isinstance(w, list) and 1 <= len(w) <= WHAT_MAX
+                        and all(isinstance(x, str) and x.strip() for x in w)):
+                    e(f"{name}: summary {WHAT} must be a list of 1 to {WHAT_MAX} non-empty texts")
+            elif new_draft and t["id"] >= WHAT_FROM_ID:
+                e(f"{name}: a {status} task with an id above {WHAT_FROM_ID - 1} needs a summary {WHAT}, "
+                  f"a list of 1 to {WHAT_MAX} sentences")
+    elif new_draft and t["id"] >= SUMMARY_FROM_ID:
         e(f"{name}: a {status} task with an id above {SUMMARY_FROM_ID - 1} needs a summary "
-          f"({', '.join(SUMMARY_PARTS)})")
+          f"({', '.join(([WHAT] if t['id'] >= WHAT_FROM_ID else []) + SUMMARY_PARTS)})")
     ov = t.get("owner_verified", "")
     if not (isinstance(ov, str) and (ov == "" or DATE.match(ov))):
         e(f"{name}: owner_verified must be YYYY-MM-DD, or empty")

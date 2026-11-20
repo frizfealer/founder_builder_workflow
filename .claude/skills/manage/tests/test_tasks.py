@@ -259,6 +259,62 @@ def test_lint_task_up_to_71_passes_with_or_without_summary(task_id, status):
     assert tasks.lint(as_files(task(task_id, status=status) | {"summary": SUMMARY}), TAGS) == []
 
 
+# --- task 73: the summary's what ----------------------------------------------------------------
+
+WHAT = ["Each skill gets a short list of the commands that must pass for any change to it.",
+        "A script runs those lists, and the builder's own check, before any reviewer."]
+
+
+@pytest.mark.parametrize("what", [WHAT[:1], WHAT, WHAT * 3])
+def test_lint_summary_with_a_what_of_one_to_six_texts(what):
+    """Should accept a summary whose what is a list of 1 to 6 non-empty texts, for a task above 73 and one up to it."""
+    for t in (task(74), task(74, status="Ready"), task(73), task(5)):
+        assert tasks.lint(as_files(t | {"summary": SUMMARY | {"what": what}}), TAGS) == [], (t["id"], what)
+
+
+@pytest.mark.parametrize("bad", ["Each skill gets a list.", {"1": "x"}, None, 3, [], WHAT * 3 + ["x"],
+                                 ["x", ""], ["   "], ["x", None], [3], [["x"]]])
+def test_lint_summary_with_a_bad_what(bad):
+    """Should reject a what that is not a list, is empty, holds more than 6 entries or holds an entry that is not non-empty text, whatever the task's id or status."""
+    for t in (task(74), task(73), task(5, status="Done") | {"finished": "2026-11-20"}):
+        errs = tasks.lint(as_files(t | {"summary": SUMMARY | {"what": bad}}), TAGS)
+        assert any("summary what must be a list of 1 to 6 non-empty texts" in e for e in errs), (t["id"], bad)
+
+
+@pytest.mark.parametrize("status", ["Proposed", "Ready"])
+def test_lint_new_proposed_or_ready_task_needs_what(status):
+    """Should reject a Proposed or Ready task with an id above 73 whose summary has no what, and one with no summary at all."""
+    errs = tasks.lint(as_files(task(74, status=status) | {"summary": SUMMARY}), TAGS)
+    assert any(f"a {status} task with an id above 73 needs a summary what" in e for e in errs), errs
+    errs = tasks.lint(as_files(task(74, status=status)), TAGS)
+    assert any(f"a {status} task with an id above 71 needs a summary (what, outcome" in e for e in errs), errs
+
+
+@pytest.mark.parametrize("status", ["Backlog", "In progress", "Done", "Dropped"])
+def test_lint_task_above_73_of_other_status_passes_without_what(status):
+    """Should not ask a task above 73 for a what unless it is Proposed or Ready."""
+    t = task(74, status=status) | ({"finished": "2026-11-20"} if status in tasks.CLOSED else {})
+    assert tasks.lint(as_files(t | {"summary": SUMMARY}), TAGS) == []
+
+
+@pytest.mark.parametrize("task_id", [1, 72, 73])
+@pytest.mark.parametrize("status", ["Proposed", "Ready"])
+def test_lint_task_up_to_73_passes_with_or_without_what(task_id, status):
+    """Should pass a Proposed or Ready task with an id of 73 or below, with a what or without one."""
+    assert tasks.lint(as_files(task(task_id, status=status) | {"summary": SUMMARY}), TAGS) == []
+    assert tasks.lint(as_files(task(task_id, status=status) | {"summary": SUMMARY | {"what": WHAT}}), TAGS) == []
+
+
+@pytest.mark.parametrize("part", tasks.SUMMARY_PARTS)
+def test_lint_summary_with_what_still_checks_the_other_four(part):
+    """Should still reject a summary that has a what but lacks or empties one of the other four parts."""
+    full = SUMMARY | {"what": WHAT}
+    errs = tasks.lint(as_files(task(74) | {"summary": {k: v for k, v in full.items() if k != part}}), TAGS)
+    assert any(f"summary lacks the part(s) ['{part}']" in e for e in errs), part
+    errs = tasks.lint(as_files(task(74) | {"summary": full | {part: ""}}), TAGS)
+    assert any(f"summary part(s) ['{part}'] must be non-empty text" in e for e in errs), part
+
+
 def test_lint_for_retry_strings():
     """Should accept for_retry as a list of strings and fail anything else."""
     assert tasks.lint(as_files(task(1) | {"for_retry": ["probe/fake.py: IndexError on a 4th hold"]}), TAGS) == []

@@ -136,9 +136,9 @@ When none holds, the manager settles the choice itself: it takes the option that
 undo and logs it in the task's `decided_for_you` with its why, and the run report shows it under
 Decided for you, never as his call. This decides what goes under Needs you in the run report; it
 does not change when a task parks, which the park list below decides as before. Every task the
-manager drafts carries a `summary` in four parts, outcome, scope, risk and cost
-(`references/task-fields.md`), and the run report shows a Proposed task by that summary, not by
-its pass lines.
+manager drafts carries a `summary` in five parts, what, outcome, scope, risk and cost
+(`references/task-fields.md`), and the run report shows a Proposed task by that summary, what
+first, not by its pass lines.
 
 ## Park, never ask
 

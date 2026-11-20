@@ -24,10 +24,39 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-20",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-20",
+  "tokens": {
+    "agents": 143369,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-20",
-  "draft_note": "Drafted by Claude in chat on 2026-11-20 on the owner's yes, and set Ready on his word (\"ready\") the same day. Its own summary has no what, because today's lint rejects a fifth part."
+  "draft_note": "Drafted by Claude in chat on 2026-11-20 on the owner's yes, and set Ready on his word (\"ready\") the same day. Its own summary has no what, because today's lint rejects a fifth part.",
+  "decided_for_you": [
+    {
+      "chosen": "Builder: summary.what is optional below id 74 under its own threshold (WHAT_FROM_ID = 74).",
+      "rejected": "Making what a fifth required part like the other four.",
+      "why": "The notes require tasks up to 73 to pass without it.",
+      "would_change": "A change to which ids need what."
+    },
+    {
+      "chosen": "Builder: a malformed what is rejected at any id or status.",
+      "rejected": "Checking its shape only for tasks above 73.",
+      "why": "done_means (2) words the rejection with no id limit.",
+      "would_change": "A wish to let old tasks keep a malformed what."
+    },
+    {
+      "chosen": "Builder: steps 5 and 7 of manage.md left as they are; the 'Every task you draft' paragraph carries the what rule for both.",
+      "rejected": "Repeating the what rule in steps 5 and 7.",
+      "why": "Both steps already point to that paragraph, and repeating it would break step-7 text pins for no gain.",
+      "would_change": "A reader missing the rule when reading step 5 or 7 alone."
+    },
+    {
+      "chosen": "Manager: no Proposed task for the earlier list-status exposure at tasks.py:154 and 159.",
+      "rejected": "Proposing a task to guard them.",
+      "why": "No task has a non-string status and lint would fail it elsewhere first; not worth a task.",
+      "would_change": "A task file with a non-string status crashing lint."
+    }
+  ]
 }

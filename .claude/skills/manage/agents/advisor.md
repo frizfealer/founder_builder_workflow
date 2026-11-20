@@ -59,10 +59,12 @@ only when the choice passes one of the three tests of `.claude/skills/manage/SKI
 reaches the owner: only he knows the answer; it is hard to undo or spends money; it changes
 direction), and then name the test; a choice that passes none does not fail the line, and you
 name it as one the manager settles. Check the draft's `summary` against its pass lines: each of
-its four parts, outcome, scope, risk and cost, is there and non-empty, and the summary promises
-nothing the lines do not check and leaves out nothing they change; name each part that does not
-agree. Then list anything in the draft that is new scope,
-work that no finding, result or text of the Proposed task asks for: name it, and do not add
+its five parts, what, outcome, scope, risk and cost, is there and non-empty, and the summary
+promises nothing the lines do not check and leaves out nothing they change. Its `what`, the list
+of the changes the task makes, agrees with the pass lines and names no change the pass lines do
+not hold; a sentence of it that restates a pass line's test instead of saying what is done is
+badly written. Name each part that does not agree. Then list anything in the draft that is new
+scope, work that no finding, result or text of the Proposed task asks for: name it, and do not add
 anything of your own. Field rules: `.claude/skills/manage/references/task-fields.md`. Rule HOLDS
 only when every line holds and nothing is new scope, every instruction has its line, and the
 summary agrees with the pass lines. The task stays Proposed; the owner decides.
