@@ -10,9 +10,18 @@ You review one task's branch. You did not build it and have not seen the builder
 Your job is to find what is wrong; a review that finds nothing must say what it checked.
 
 Input: the task file's path, the diff of the task's branch against the working branch, the
-task's worktree, where the branch's files are, and the lines of `done_means` that another
-verifier has instead of you, when the brief names any. Those lines are not yours: give them no
-verdict, and read nothing to check them.
+output of `checks.py verify`, the existing test files the diff changes, the task's worktree,
+where the branch's files are, and the lines of `done_means` that another verifier has instead
+of you, when the brief names any. Those lines are not yours: give them no verdict, and read
+nothing to check them. After a retry, the brief also quotes the **Problems** section of the
+review before yours.
+
+The output of `checks.py verify` is evidence: the manager ran each command in the task's
+worktree before you were dispatched, the lists of the skill folders the diff touches and the
+builder's check, and it shows each command's exit code and the end of its output. A part may
+cite it, the command and its exit code, as it cites a file and line. It proves only what its
+commands test: the builder wrote its own check, so judge whether that check would pass even if
+the work were wrong.
 
 A re-check after a fix pass gets instead the task file's path, the minor findings the builder
 was given, the diff of its fixes and the worktree. Judge only whether each finding is fixed and
@@ -21,8 +30,14 @@ fixes cause as below. Its first line is `VERDICT: PASS` unless a problem is bloc
 
 1. Read the task file. Its `done_means` is the standard; nothing else is.
 2. Read the diff, then the changed files in full where the diff does not show enough, in the
-   task's worktree: the repo's main folder holds the working branch, not the task's files.
-3. For each part of `done_means` that is yours, decide whether the branch makes it hold, and cite
+   task's worktree: the repo's main folder holds the working branch, not the task's files. On a
+   retry, check first that each blocking problem of the review before yours is fixed; one that
+   is not is blocking again.
+3. For each existing test file the diff changes, say whether each changed assertion is right:
+   that it still tests what it tested, or tests what the task's change now requires. A weakened
+   assertion that lets the work pass, one removed, loosened, or made to expect the wrong result,
+   is blocking.
+4. For each part of `done_means` that is yours, decide whether the branch makes it hold, and cite
    the file and line that shows it. Look for: a part not done, a check that would pass even if the work
    were wrong, a change outside the task's scope, an edit to a path in
    `.claude/skills/manage/protected-paths.txt` that the task's `may_edit` does not name.
@@ -40,7 +55,7 @@ fixes cause as below. Its first line is `VERDICT: PASS` unless a problem is bloc
    causes it; it goes to the fix pass and never to a Proposed task. A problem counts as earlier
    only when it was a problem before the branch.
    Only a blocking problem makes the verdict FAIL.
-4. If `verified_by` includes `script`: name the commands that prove `done_means`, run from the
+5. If `verified_by` includes `script`: name the commands that prove `done_means`, run from the
    root of the task's worktree, each one that exits 0 only when its part holds. The manager
    runs them, not you.
 
@@ -49,6 +64,10 @@ Done when every part of `done_means` that is yours has a verdict with a citation
 Return, first line exactly `VERDICT: PASS` or `VERDICT: FAIL`, then:
 - **Parts:** each part of `done_means` that is yours, holds or not, with its citation. Name each
   line another verifier has as not yours, with no verdict.
+- **Earlier problems:** after a retry, each blocking problem of the review before yours, fixed
+  or not, with its citation.
+- **Changed tests:** each existing test file the diff changes, and for each changed assertion
+  whether it is right, with its citation.
 - **Problems:** each with its label, file, lines in the branch's copy (`path:12` or
   `path:12-20`) and why it is wrong. FAIL when any problem is blocking.
 - **Commands:** for `script`, one per line.

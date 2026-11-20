@@ -56,6 +56,16 @@
                                            on a conflict or a failing command, exit 1 the first time
                                            in this run (rebuild once) and 3 after that (park); exit 2
                                            when it cannot run (no active run, uncommitted changes)
+  checks.py verify <task-id> <branch> <worktree> [<command>...]
+                                           before any reviewer: for each skill folder the branch's
+                                           diff against the working branch touches, the commands of
+                                           its verify.txt as the working branch holds it, then each
+                                           command given, all run in the worktree; prints each with
+                                           its exit code and the end of its output, and each existing
+                                           test file the diff changes. Exit 0 when every command exits
+                                           0, 1 when one fails, 2 when it cannot run (no task file on
+                                           the working branch, no such branch, the worktree not at the
+                                           branch's last commit or holding uncommitted changes)
   checks.py stale <skill> <branch>         exit 1 when the working branch changed the skill's folder
                                            or its eval folder since <branch> left it
   checks.py tokens [<task-id> <n>]         during a run: add n agent tokens to the task's count; with
@@ -76,6 +86,8 @@ The protected-path list and the task's "may edit" are read from the working bran
 the task's branch, so a branch cannot grant itself an edit; what the branch changed in its own
 task file is read against that file's copy at the fork point. needs, owner and consult read the
 task file from the working branch too; a task file the working branch does not hold is an error.
+verify reads each skill's verify.txt from the working branch for the same reason: a task cannot
+shorten the list that judges it.
 """
 import fnmatch
 import json
@@ -743,6 +755,88 @@ def check_try_merge(repo, task_id, worktree, commands, base=WORKING_BRANCH):
     return 3, f"task {task_id}: {fail}\nIt failed once already in this run: park it (reason failed)."
 
 
+# --- the commands before the review ------------------------------------------------------------
+
+SKILLS_DIR = ".claude/skills"
+VERIFY_LIST = "verify.txt"  # in each skill folder: one command per line, run from the worktree root
+VERIFY_TIMEOUT = 600  # seconds per command; one that has not exited by then fails
+OUTPUT_TAIL = 20  # lines of each command's output printed
+
+
+def verify_commands(text):
+    """The commands of a verify.txt: every line that is neither blank nor a # comment."""
+    return [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
+
+
+def is_test(path):
+    """A file under a tests/ folder, or one named test_*.py."""
+    parts = path.split("/")
+    return "tests" in parts[:-1] or fnmatch.fnmatchcase(parts[-1], "test_*.py")
+
+
+def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
+    """(code, message). For each skill folder under SKILLS_DIR that the branch's diff against its fork
+    point from base touches, the commands of its verify.txt as base holds it, never the branch's or
+    the worktree's copy; then each command of extra. Each runs as a shell command from the worktree,
+    all of them, whatever an earlier one gave. The message has one line per command with its exit
+    code, the end of its output, one line for each touched folder with no verify.txt on base, and
+    each test file the diff changes or deletes that base held at the fork point. Code 0 when every
+    command exits 0, 1 when one does not. Raises ValueError when it cannot run: no task file on
+    base, no such branch, or the worktree not at the branch's last commit or holding uncommitted
+    changes to tracked files, so the commands would not run on the branch's work."""
+    task_on(repo, task_id, base)
+    tip = git(repo, "rev-parse", "-q", "--verify", f"refs/heads/{branch}^{{commit}}", check=False).stdout.strip()
+    if not tip:
+        raise ValueError(f"{branch} is not a branch")
+    head = git(worktree, "rev-parse", "HEAD", check=False)
+    if head.returncode != 0:
+        raise ValueError(f"{worktree} is not a git worktree: {head.stderr.strip()}")
+    if head.stdout.strip() != tip:
+        raise ValueError(f"{worktree} is at {head.stdout.strip()[:7]}, not at {branch}'s last commit {tip[:7]}")
+    if git(worktree, "status", "--porcelain", "--untracked-files=no").stdout.strip():
+        raise ValueError(f"{worktree} has uncommitted changes to tracked files; its builder commits everything")
+    fork = git(repo, "merge-base", base, branch).stdout.strip()
+    out = git(repo, "diff", "--name-status", "--no-renames", "-z", fork, branch).stdout
+    fields = out.split("\0")[:-1]
+    changes = list(zip(fields[0::2], fields[1::2]))
+    skills = sorted({p.split("/")[2] for _, p in changes
+                     if p.startswith(f"{SKILLS_DIR}/") and p.count("/") >= 3})
+
+    lines = [f"task {task_id}: the commands for {branch}, run in {worktree}",
+             f"skill folders the diff touches: {', '.join(skills) or 'none'}"]
+    commands = []
+    for skill in skills:
+        text = show(repo, base, f"{SKILLS_DIR}/{skill}/{VERIFY_LIST}")
+        if text is None:
+            lines.append(f"{SKILLS_DIR}/{skill}/: no {VERIFY_LIST} on {base}, so no command of its own runs")
+            continue
+        commands += [(skill, c) for c in verify_commands(text)]
+    commands += [("given", c) for c in extra]
+    failed = []
+    for label, cmd in commands:
+        try:
+            c = subprocess.run(cmd, shell=True, cwd=worktree, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                               timeout=VERIFY_TIMEOUT)
+            code, said = c.returncode, c.stdout
+        except subprocess.TimeoutExpired as e:
+            code = f"none, no exit within {VERIFY_TIMEOUT} s"
+            said = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+        if code != 0:
+            failed.append(cmd)
+        lines.append(f"[{label}] exit {code}: {cmd}")
+        lines += [f"    {line}" for line in said.strip().splitlines()[-OUTPUT_TAIL:]]
+    tests = [f"{p} ({'deleted' if s == 'D' else 'changed'})" for s, p in changes if s != "A" and is_test(p)]
+    lines.append(f"existing test files the diff changes: {len(tests)}")
+    lines += [f"    {t}" for t in tests]
+    if failed:
+        lines.append(f"verify: FAIL, {len(failed)} of {len(commands)} command(s) exit non-zero: "
+                     f"{'; '.join(repr(c) for c in failed)}")
+        return 1, "\n".join(lines)
+    lines.append(f"verify: pass, every command exits 0 ({len(commands)} command(s))")
+    return 0, "\n".join(lines)
+
+
 def check_stale(repo, skill, branch, base=WORKING_BRANCH):
     """(ok, message). ok when base has not changed the skill's folder or eval/<skill>/ since branch
     left it; an iterate result measured on an older version of its skill parks."""
@@ -1034,10 +1128,14 @@ def main(argv):
         ok, msg = True, "\n".join(map(str, ids)) or f"no Proposed task to draft for task {argv[1]}"
     elif cmd == "run-start":
         ok, msg = run_start(".", base)
-    elif cmd in {"main-folder", "try-merge", "stale", "tokens"}:
+    elif cmd in {"main-folder", "try-merge", "verify", "stale", "tokens"}:
         try:
             if cmd == "main-folder" and len(argv) == 1:
                 ok, msg = check_main_folder(".", base)
+            elif cmd == "verify" and len(argv) >= 4:
+                code, msg = check_verify(".", int(argv[1]), argv[2], argv[3], argv[4:], base)
+                print(msg)
+                return code
             elif cmd == "try-merge" and len(argv) >= 3:
                 code, msg = check_try_merge(".", int(argv[1]), argv[2], argv[3:], base)
                 print(msg)

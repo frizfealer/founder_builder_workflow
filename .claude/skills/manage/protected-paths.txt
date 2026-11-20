@@ -41,6 +41,10 @@ append-only  eval/*/baseline/
 append-only  eval/*/results/
 append-only  eval/*/EXPERIMENTS.md
 
+# The commands that must pass for any change to a skill, which checks.py verify reads from the
+# working branch: a task changes one only when its may_edit names it
+named        .claude/skills/*/verify.txt
+
 # The manager's own checks: the whole manager skill (the list, the scripts and tests, the limits
 # config, the skill text and agents) and its links in .claude/
 named        .claude/skills/manage/

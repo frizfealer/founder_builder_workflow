@@ -56,7 +56,8 @@ alone.
    (`permission`) with that path in the question. A rule of this skill that is broken with no script
    to check it is an earlier problem too, and the manager proposes a task to build that check.
 3. The builder never verifies its own work. The reviewer gets a fresh context, read-only tools,
-   and a brief written from the task file and the diff, not from the builder's report. It
+   and a brief written from the task file, the diff and the output of `checks.py verify`, which
+   runs the cheap checks before it, not from the builder's report. It
    labels each problem blocking, minor or outside the change; `agents/reviewer.md` defines the
    labels. Only a blocking problem fails the review. A fail
    gets one fresh retry, whose builder fixes the blocking problems and changes nothing else.
@@ -215,7 +216,8 @@ All from the repo root, all with `python3`:
   `owner_verified` or `for_retry`. It may add one Proposed task, whose `outside_problems` names,
   for each problem, a file that existed when the branch left and the problem (rule 2). The whole
   skill folder and
-  its four links in `.claude/` are protected, and so are `tasks/reviews/` and `tasks/advice/`:
+  its four links in `.claude/` are protected, and so is each skill's `verify.txt`, and so are
+  `tasks/reviews/` and `tasks/advice/`:
   only the manager writes there, on the working branch. It also fails each file the branch
   deletes or renames that existed on the working branch at the fork point, unless the working
   branch's copy of the task's `may_delete` names it; it reads git's record of the change, so it
@@ -316,6 +318,19 @@ All from the repo root, all with `python3`:
   the working branch with `--no-commit`, runs each command there, and undoes the merge. Exit 0
   when it merges and every command passes. On a conflict or a failing command: exit 1 the first
   time for the task in the run (rebuild once) and 3 after that (park); exit 2 when it cannot run.
+- `scripts/checks.py verify <id> <branch> <worktree> [<command>...]`: in step 5, before any
+  reviewer or advisor. It finds the skill folders that `git diff <working branch>...<branch>`
+  touches and reads each one's `verify.txt` from the working branch with git, never from the
+  worktree's files, so a task cannot shorten the list that judges it; a change to a `verify.txt`
+  takes effect for the tasks after it. A `verify.txt` holds one command per line, run from the
+  worktree's root; a line starting `#` is a comment, and no command calls a model. It runs every
+  command of those lists in the worktree, then each command given (the builder's check), and
+  prints each with its exit code and the end of its output, one line for a touched folder with
+  no `verify.txt` on the working branch, which does not fail, and each file the diff changes or
+  deletes that the working branch held and that is a test (under a `tests/` folder, or named
+  `test_*.py`). Exit 0 when every command exits 0, 1 when one fails, 2 when it cannot run: no
+  task file on the working branch, no such branch, or the worktree not at the branch's last
+  commit or holding uncommitted changes.
 - `scripts/checks.py stale <skill> <branch>`: exits 1 when the working branch changed
   `.claude/skills/<skill>/` or `eval/<skill>/` since the branch left it.
 - `scripts/checks.py tokens [<id> <n>]`: adds an agent's tokens to its task's count for the run;
