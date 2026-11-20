@@ -1,0 +1,36 @@
+{
+  "id": 72,
+  "title": "Manager: run each skill's commands before the reviewer reads",
+  "item": "Each skill folder lists the commands that must pass for any change to it; a script runs them, and the builder's check, before a reviewer is dispatched",
+  "motivation": "The manager's reviewer and advisor have read-only tools, and said so in their replies (reviews 049-1 and 058-1; advice 058-1 failed a line on a trace of the code and said one command would settle it). The commands that prove a task run after the review, because the reviewer names them, so the expensive reader goes first and the free check second. No skill lists the commands that must pass for a change to it: they sit in SKILL.md prose and in pass lines, and the reviewer works them out again for every task. The builder also writes the check that proves its own task. The article 'How the Claude Code team thinks about verification' (project file, read 2026-11-20) puts running the change first, cheap checks before expensive ones, and the rules that judge a change out of that change's reach.",
+  "notes": "WHAT CHANGES. (a) A commands file, verify.txt, in each of the four skill folders: one command per line, run from the root of the task's worktree, lines starting # are comments. Start with only commands that exist today and make no model call. On 2026-11-20, on the working branch at eefdfce, all of these exited 0, about 55 seconds together: manage: `uv run --with pytest pytest -q .claude/skills/manage/tests` (445 passed, 32 s) and `python3 .claude/skills/manage/scripts/tasks.py lint`. agent-spec: `uv run --with pytest pytest -q .claude/skills/agent-spec/tests` (29 passed) and `uv run python .claude/skills/agent-spec/scripts/check.py .claude/skills/agent-spec/examples/cafe/spec`. skill-iterate: `uv run --with pytest pytest -q .claude/skills/skill-iterate/tests` (7 passed). agent-spec-to-pytest-bdd, each run inside examples/cafe: `uv run python generate_features.py --check`, `uv run pytest -q` (602 passed, 20 s), `uv run python variant_results.py --check`. (b) A script command that, for a task's branch, finds the skill folders its diff touches, reads each folder's verify.txt from the working branch (not from the task's branch), runs every command in the task's worktree, then the builder's check, and prints the output. (c) Step 5 of the manage command runs it before any reviewer or advisor. (d) The reviewer's brief gains the output, the existing test files the diff changes, and on a retry the earlier review's problems. WHY THE WORKING BRANCH'S COPY: a task must not shorten the list that judges it. A change to a verify.txt takes effect for the tasks after it. NOT IN THIS TASK: the reviewer keeps read-only tools and still names extra commands; its labels (blocking, minor, outside) stay, since checks.py, tasks.py, the fix pass and the outside_problems field are built on them; no change to the advisor's jobs, the four park reasons, the three tests, the task fields, agent-spec step 4 or skill-iterate's measurement. No command that calls a model goes into a verify.txt.",
+  "summary": {
+    "outcome": "Each of the four skills lists the commands that must pass for any change to it. For every task, a script runs the lists of the skills the task touched, and the builder's own check, before a reviewer reads anything; the reviewer then reads with the results in hand.",
+    "scope": "Changes the order of the manager's checking step and what the reviewer is given, and adds one short list of commands to each skill. Leaves alone what the reviewer may do and how it labels problems, the advisor, when a task parks, how tasks are written, and how agent-spec checks a spec.",
+    "risk": "A slow or unreliable command would stop every task before review. The lists start with only commands that exist today, make no model call, and passed together in about 55 seconds on 2026-11-20.",
+    "cost": "One builder run. Task 71, a manager task of similar size, used 304,562 agent tokens; task 66 used 455,419."
+  },
+  "done_means": "(1) Each of the four folders under .claude/skills/ holds verify.txt with the commands the notes list for it, one per line, and every command exits 0 when run from the repo root. protected-paths.txt names `.claude/skills/*/verify.txt`, so a later task changes one only when its may_edit names it. (2) `checks.py verify <id> <branch> <worktree> [<command>...]` finds the skill folders that `git diff <working branch>...<branch>` touches, reads each one's verify.txt from the working branch with git, never from the worktree's files, runs every command in the worktree, then each extra command given, prints each command with its exit code and the end of its output, and exits 0 only when all exit 0, 1 when one fails, 2 when it cannot run. A touched skill folder with no verify.txt on the working branch gets one printed line and does not fail. It also prints each file the diff changes that the working branch already held and that is a test (under a tests/ folder, or named test_*.py). (3) commands/manage.md step 5 runs `checks.py verify` with the builder's check as the extra command before any reviewer or advisor is dispatched. On exit 1 no reviewer is dispatched: it is a failed step 5, with the output quoted to the one fresh retry builder, or a park (reason failed) when the task has had its retry. On exit 2 the task parks (reason failed) with the output. Step 7's try-merge runs the same commands. SKILL.md lists the command under What the scripts enforce. (4) The reviewer's brief in step 5 holds the output of `checks.py verify`, the changed existing test files it printed, and, for the reviewer after a retry, the Problems section of the review before it. agents/reviewer.md says: the output is evidence and a part may cite it; for each changed existing test, say whether each changed assertion is right, and a weakened assertion that lets the work pass is blocking; on a retry, check each earlier blocking problem is fixed first. The reviewer's tools and its three labels are unchanged. (5) Tests in temporary git repos cover: a failing command gives exit 1 and names it; the list is read from the working branch when the task's branch changes or deletes its verify.txt; a diff touching two skill folders runs both lists; a diff touching no skill folder runs only the extra commands; a touched folder without verify.txt does not fail; a changed existing test is printed and a test the branch added is not. (6) The manager tests pass, all of them, and tasks.py lint passes.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/",
+    ".claude/skills/agent-spec/verify.txt",
+    ".claude/skills/agent-spec-to-pytest-bdd/verify.txt",
+    ".claude/skills/skill-iterate/verify.txt"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "manager"
+  ],
+  "depends_on": [],
+  "status": "Ready",
+  "added": "2026-11-20",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-20",
+  "draft_note": "Drafted by Claude in chat on 2026-11-20 after the owner said yes to the task; the label rename he had agreed to was cut from the draft and he was told. Set Ready on his word (\"ready\") the same day."
+}

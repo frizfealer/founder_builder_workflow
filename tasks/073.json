@@ -1,0 +1,33 @@
+{
+  "id": 73,
+  "title": "Manager: a what list in every task summary",
+  "item": "The summary of a task gains a fifth part, what: the changes the task makes, one plain sentence each",
+  "motivation": "The owner reads a task's summary to say Ready, change or drop. Its four parts say what is true at the end (outcome), what may change (scope), what can go wrong (risk) and what it costs, and none says what will be done. On 2026-11-20 he had to ask in chat what task 72 would do, and said the list of changes he got back was the part that helped him understand it. That list lives nowhere in a task file in a form meant for him: item is one line, notes mixes it with background, and done_means is written for the builder.",
+  "notes": "THE PART. summary.what is a list of 1 to 6 sentences, one per change the task makes, in the order a reader would follow. It holds the same standard as scope: words the owner already knows, no file name or field name unless the same sentence explains it. It says what is done, not how it is checked; a sentence that restates a pass line's test is badly written. EXAMPLE, task 72's list as given in chat: 'Each skill gets a short list of the commands that must pass for any change to it.' 'A script runs those lists, and the builder's own check, before any reviewer.' 'The reviewer is given the results, the existing tests the task changed, and on a retry the earlier review's problems.' WHICH TASKS NEED IT. A Proposed or Ready task with an id above 73 needs what; tasks up to 73 pass with or without it, since this task's own file is linted before the new rule exists. ORDER SHOWN. Where a summary is shown, what comes first: what, outcome, scope, risk, cost. NOT IN THIS TASK: no change to the other four parts or their standards, to the three tests, to who drafts or reviews tasks, to when a task parks, or to the pass lines. No rewrite of the summaries of existing tasks.",
+  "summary": {
+    "outcome": "Every new task says in its summary what it will do, as a short list of plain sentences, and the run report shows that list first. A draft without the list is rejected by a script.",
+    "scope": "Adds one part to the summary each task carries, with the rule for writing it, the script check, and the place it is shown in the run report. Leaves the other four parts alone, and changes nothing about how tasks are built, checked, merged or parked.",
+    "risk": "The list can turn into a copy of the builder's pass lines, which the owner cannot judge. The advisor checks each draft's list against that standard, and the standard is written down with an example.",
+    "cost": "One builder run. Task 71, which added the summary itself, used 304,562 agent tokens; this task is smaller."
+  },
+  "done_means": "(1) references/task-fields.md documents summary.what with the standard and the example of the notes, and says which tasks need it. (2) tasks.py lint accepts a summary whose what is a list of 1 to 6 non-empty texts; rejects a what that is not a list, is empty, holds more than 6 entries or holds an entry that is not non-empty text; rejects a Proposed or Ready task with an id above 73 whose summary has no what; and passes a task with an id up to 73 with or without it. The checks on the other four parts are unchanged. Tests cover each case. (3) commands/manage.md has the manager write what in every summary it drafts, and its run report template shows each Proposed task as What, Outcome, Scope, Risk, Cost, with What as a list. agents/builder.md has the builder write what for a task it proposes. agents/advisor.md has the advisor check, in its review of a draft, that what is there, agrees with the pass lines, and names no change the pass lines do not hold. SKILL.md names the summary's parts without a count, or with the right one. (4) The manager tests pass, all of them, and tasks.py lint passes on the task list as it stands.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "manager"
+  ],
+  "depends_on": [],
+  "status": "Ready",
+  "added": "2026-11-20",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-20",
+  "draft_note": "Drafted by Claude in chat on 2026-11-20 on the owner's yes, and set Ready on his word (\"ready\") the same day. Its own summary has no what, because today's lint rejects a fifth part."
+}
