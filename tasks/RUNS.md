@@ -1,5 +1,38 @@
 # Manager runs
 
+## Run 2026-11-20 18:47
+
+Stopped because: no task to take.
+
+### Done
+- task 72: Manager: run each skill's commands before the reviewer reads; merge fbd9a5e; tokens 306226 (task total 306226; main session: not recorded). Review 072-1 PASS, one fix pass of seven minor findings re-checked PASS (072-2); the 9 commands the reviewer named exit 0 (465 manager tests, lint, agent-spec, skill-iterate, café).
+- task 73: Manager: a what list in every task summary; merge 0b8f106; tokens 143369 (task total 143369; main session: not recorded). `checks.py verify` passed before review (its first use); review 073-1 PASS, one fix pass of three minor findings re-checked PASS (073-2); try-merge passed; 499 manager tests, lint passes.
+- branch task/072 deleted, last commit 459551796ff6355fbb768bf6610701232110d6bc
+- branch task/073 deleted, last commit 8586a1a986029c7983978256a371c07c6eb8cd37
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 072: 306226
+- task 073: 143369
+- total: 449595
+
+### Decided for you
+- task 72 (builder): chose to run every verify command even after one fails over stopping at the first, because the retry builder and you then see every failure; would change if a list gets slow.
+- task 72 (builder): chose a 600 s timeout per command, killing its whole process group, over no timeout, because a hung command would stall the run; would change if commands get much slower than today's ~55 s together.
+- task 72 (fix pass): chose to check that each verify.txt holds the notes' commands, allowing added ones, over pinning exact contents, because a later task adding a command to another skill's list would otherwise break the manager suite; would change if the done_means (1) check moves out of the manager suite. Removing or rewording a listed command still fails it.
+- task 72 (fix pass): chose no extra command for `checks.py verify` when there is no builder check, and advisor job (c) staying before verify, over failing step 5 or moving job (c), because the notes leave the advisor's jobs alone; would change if every build task must report a check.
+- task 72: chose to put the review finding on agents/reviewer.md:100-102 on the fix list, although `checks.py unmerged` called those lines earlier, over a Proposed task, because the case it names exists only because of this branch (rule 2); would change if those lines were wrong before the branch.
+- task 73 (builder): chose `what` optional below id 74 over a fifth required part, because the notes require tasks up to 73 to pass without it; would change if more ids should need it.
+- task 73 (builder): chose to leave steps 5 and 7 of manage.md pointing to "Every task you draft" over repeating the what rule there; would change if a reader misses the rule in those steps.
+- task 73: chose no Proposed task for tasks.py:154 and 159 crashing on a non-string status over one, because no task has such a status; would change if one does.
+
+### Parked
+None.
+
+### Needs you
+None.
+
 ## Run 2026-11-20 09:18
 
 Stopped because: no task to take.
