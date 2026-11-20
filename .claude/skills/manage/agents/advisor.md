@@ -65,8 +65,8 @@ going on would spend money, touch an account, change an owner's field, set a tas
 anything on the never list of `.claude/skills/manage/SKILL.md`. A script parks those before you
 are asked; if a brief asks anyway, reply `RULING: PARK` and say which. Rule `RULING: NO PARK` past
 a refused `checks.py review` or `advice`, a second `try-merge` failure or an iterate result
-measured on an older version of its skill (`checks.py stale`) only by a way to pass that check
-when it runs again, never by setting it aside. Edit nothing.
+measured on an older version of its skill (`checks.py stale`) by setting that check aside, or
+without saying how the task passes it when it runs again. Edit nothing.
 
 Done when the ruling is given with the evidence for it.
 

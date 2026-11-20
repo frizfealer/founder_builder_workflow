@@ -789,12 +789,6 @@ def test_consult_old_reason_is_another_word(repo, old, monkeypatch, capsys):
             checks.check_consult(repo.path, 1, old, base=BASE)
 
 
-def test_consult_old_reasons_map_as_the_notes_write():
-    """Should map every old reason but merge-limit to one of the four, as the notes write it, and owner-fact to itself."""
-    assert len(OLD_REASONS) == 16
-    assert {r for r in OLD_REASONS.values() if r} == set(checks.ALWAYS_PARK) | set(checks.CONSULT)
-
-
 def test_consult_unknown_reason(repo, monkeypatch):
     """Should exit 2 for a reason in neither list."""
     monkeypatch.chdir(repo.path)

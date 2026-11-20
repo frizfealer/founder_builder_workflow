@@ -169,7 +169,7 @@ def test_manage_worktree_and_main_folder_wording():
 
 
 def test_owner_note_rule_8_and_advisor_never_list():
-    """Should tell the owner his own commit ends a run with nothing lost, keep rule 8 to what tasks/advice/061-1.md records, and have the advisor's Never list rule NO PARK past a failed merge check only by a way to pass it when it runs again."""
+    """Should tell the owner his own commit ends a run with nothing lost, keep rule 8 to what tasks/advice/061-1.md records, and have the advisor's Never list forbid a NO PARK past a failed merge check that sets the check aside or does not say how to pass it when it runs again."""
     skill = text("SKILL.md")
     assert "your own commit on the working branch, or your edit to a tracked file in the main folder, ends that run" in skill
     assert "Nothing is lost" in skill and "To work meanwhile" in skill
@@ -178,7 +178,8 @@ def test_owner_note_rule_8_and_advisor_never_list():
     assert "builders given either one wrote to the main folder" not in skill
     never = step("agents/advisor.md", "## Never", "Done when")
     assert "a second `try-merge` failure" in never and "(`checks.py stale`)" in never
-    assert "only by a way to pass that check when it runs again, never by setting it aside" in never
+    assert ("by setting that check aside, or without saying how the task passes it when it runs again. "
+            "Edit nothing.") in " ".join(never.split())
 
 
 # --- (9) task 65's lines 1 and 3 to 5 --------------------------------------------------------------

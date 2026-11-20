@@ -347,9 +347,16 @@ def pick_batch(tasks, n, skills, room):
 def merges_left(root, base=None):
     """task_merges_per_review in limits.json minus the task merges on base (the working branch when
     None) since the latest review tag, counted as checks.py merge-limit counts them. Raises
-    RuntimeError when git cannot count."""
+    RuntimeError when git cannot count, and ValueError, with one line naming the key and the file,
+    when the file cannot be read or the key is missing or not an integer."""
     import checks  # checks imports this module, so it cannot be imported at the top
-    limit = json.loads((Path(root) / LIMITS).read_text())["task_merges_per_review"]
+    try:
+        limit = json.loads((Path(root) / LIMITS).read_text()).get("task_merges_per_review")
+    except (OSError, ValueError, AttributeError) as e:
+        raise ValueError(f"task_merges_per_review cannot be read from {LIMITS}: {' '.join(str(e).split())}")
+    if not isinstance(limit, int) or isinstance(limit, bool):
+        raise ValueError(f"task_merges_per_review in {LIMITS} must be an integer; it is "
+                         f"{'missing' if limit is None else repr(limit)}")
     return limit - checks.task_merges_since_review(root, base or checks.WORKING_BRANCH)[0]
 
 

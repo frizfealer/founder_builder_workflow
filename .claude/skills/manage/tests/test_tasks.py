@@ -414,8 +414,22 @@ def test_batch_takes_no_more_than_merges_left(repo, capsys, used, taken):
     assert lines[-1].startswith("why: " if taken else "no task to take: ")
 
 
-def test_batch_cli_fails_when_git_cannot_count(tmp_path, capsys):
+def test_batch_counts_every_task_merge_with_no_review_tag(repo, capsys):
+    """Should count every task merge on the working branch when it has no review tag yet: 9 task merges and 2 independent Ready tasks gives 1 task."""
+    repo.write("tasks/tags.txt", "\n".join(TAGS) + "\n")
+    repo.commit("tags")
+    for i in range(3, 12):
+        repo.merge_task(i)
+    assert tasks.merges_left(repo.path, BASE) == 1
+    assert tasks.main(["--root", str(repo.path), "--base", BASE, "batch"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[:-1] == ["task 1: Task 1"]
+    assert "task 2: the task limit leaves room for 1 more task merge(s) before the next review tag" in lines[-1]
+
+
+def test_batch_cli_fails_when_git_cannot_count(tmp_path, capsys, monkeypatch):
     """Should exit 2 with one FAIL line, not a traceback, when the root is not a git repo, so the task merges cannot be counted."""
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))  # no repo found above tmp_path
     (tmp_path / "tasks").mkdir()
     (tmp_path / "tasks/tags.txt").write_text("\n".join(TAGS) + "\n")
     tasks.write(tmp_path, task(1))
@@ -424,6 +438,21 @@ def test_batch_cli_fails_when_git_cannot_count(tmp_path, capsys):
     assert tasks.main(["--root", str(tmp_path), "--base", BASE, "batch"]) == 2
     out = capsys.readouterr().out.splitlines()
     assert len(out) == 1 and out[0].startswith("FAIL git")
+
+
+@pytest.mark.parametrize("limits, said", [(None, "cannot be read from"), ({"tasks_at_once": 2}, "it is missing")])
+def test_batch_cli_task_merges_per_review_missing(tmp_path, capsys, limits, said):
+    """Should exit 2 with one line naming task_merges_per_review and limits.json, with no traceback, when n is given on the command line and limits.json is missing or lacks the key."""
+    (tmp_path / "tasks").mkdir()
+    (tmp_path / "tasks/tags.txt").write_text("\n".join(TAGS) + "\n")
+    tasks.write(tmp_path, task(1))
+    if limits is not None:
+        (tmp_path / ".claude/skills/manage").mkdir(parents=True)
+        (tmp_path / tasks.LIMITS).write_text(json.dumps(limits))
+    assert tasks.main(["--root", str(tmp_path), "batch", "2"]) == 2
+    out = capsys.readouterr().out.splitlines()
+    assert len(out) == 1 and out[0].startswith("FAIL task_merges_per_review")
+    assert said in out[0] and tasks.LIMITS in out[0]
 
 
 def test_limits_keys_hold_integers_of_1_or_more():
