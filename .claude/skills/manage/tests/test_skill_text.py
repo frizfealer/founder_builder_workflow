@@ -436,13 +436,13 @@ def test_manage_puts_each_open_choice_of_a_draft_to_the_three_tests():
 def test_manage_writes_the_summary_in_every_draft():
     """Should have the manager write the four-part summary in every draft: the Proposed task of step 5, the builder's, and the fields drafted after a merge."""
     d = step("commands/manage.md", "**Every task you draft.**", "## 1. Start")
-    assert "Write its `summary`, the four parts outcome, scope, risk and cost, to the standard of `references/task-fields.md`" in d
+    assert "Write its `summary`, the five parts what, outcome, scope, risk and cost, to the standard of `references/task-fields.md`" in d
     five = step("commands/manage.md", "## 5. Verify", "## 5a. One fix pass")
     assert "and its `summary`" in five and "write its `summary` the same way" in five
     seven = step("commands/manage.md", "**Draft the next task (manager; advisor, job d).**", "## 8. Park")
     assert "`may_edit`, `runs_as` and `summary` yourself" in seven
     assert "the `summary` rewritten to say what those lines say" in seven
-    assert "`summary`: its four parts outcome, scope, risk and cost" in text("agents/builder.md")
+    assert "`summary`: its five parts what, outcome, scope, risk and cost" in text("agents/builder.md")
 
 
 def test_advisor_job_d_fails_an_owner_choice_only_on_a_test_and_checks_the_summary():
@@ -458,8 +458,9 @@ def test_advisor_job_d_fails_an_owner_choice_only_on_a_test_and_checks_the_summa
 def test_task_fields_documents_the_summary_with_the_standard_of_each_part():
     """Should document summary in references/task-fields.md with the notes' standard for outcome, scope, risk and cost, and what lint rejects."""
     t = text("references/task-fields.md")
-    assert '| `summary` | optional; `{"outcome", "scope", "risk", "cost"}`, each non-empty text' in t
-    assert ("rejects a summary that lacks a part or holds an empty one, and a Proposed or Ready task with an id "
+    assert '| `summary` | optional; `{"what", "outcome", "scope", "risk", "cost"}`' in t
+    assert "the other four each non-empty text" in t
+    assert ("rejects a summary that lacks one of the other four parts or holds an empty one, and a Proposed or Ready task with an id "
             "above 71 that has none; a task up to 71 passes with or without one") in t
     for part in ["- **Outcome:** what is true when the task is done.",
                  "- **Scope:** what it changes and what it leaves alone, in words the owner already knows, with no "
@@ -488,7 +489,8 @@ def test_run_report_shows_proposed_by_summary_and_names_a_test_under_needs_you()
     t = text("commands/manage.md")
     assert ("Under Needs you goes only an item that passes one of the three tests of SKILL.md (What reaches the "
             "owner), each with the test named") in t
-    assert "A Proposed task is shown by its four-part `summary` and no pass line." in t
+    assert ("A Proposed task is shown by its `summary`, in the order What, Outcome, Scope, Risk, Cost, with What "
+            "as a list, and no pass line.") in t
 
 
 def test_closing_message_uses_the_split_and_calls_nothing_decided_his_call():
@@ -496,7 +498,8 @@ def test_closing_message_uses_the_split_and_calls_nothing_decided_his_call():
     t = text("commands/manage.md")
     closing = t[t.index("Report in one message, the closing message to the owner"):]
     assert "with the same split as the report" in closing
-    assert "each Proposed task by its four-part summary and each other item that passes a test, with the test named" in closing
+    assert ("each Proposed task by its summary, What first and as a list, and each other item that passes a test, "
+            "with the test named") in closing
     assert "Call nothing his call that sits under Decided for you" in closing
 
 
@@ -506,3 +509,56 @@ def test_merge_checks_could_not_run_parks_as_failed():
     assert "and `failed` when its output says the merge checks could not run" in merge
     src = " ".join((SKILL / "scripts/checks.py").read_text().replace('"\n', "").replace('f"', "").replace('"', "").split())
     assert "the merge checks could not run ({type(e).__name__}: {e}), so none has passed: park the task under failed." in src
+
+
+# --- task 73: the summary's what ----------------------------------------------------------------
+
+def test_task_fields_documents_what_with_its_standard_example_and_which_tasks_need_it():
+    """Should document summary.what in references/task-fields.md with the notes' standard, task 72's example, the order shown, and which tasks need it."""
+    t = text("references/task-fields.md")
+    assert ("shown in this order wherever a summary is shown: what, outcome, scope, risk, cost. What is a list; the "
+            "other four are each one or two sentences") in t
+    for s in ["- **What:** the changes the task makes, one plain sentence each, 1 to 6 of them, in the order a reader would follow",
+              "It holds the same standard as scope: words the owner already knows, no file name or field name unless the same sentence explains it.",
+              "It says what is done, not how it is checked; a sentence that restates a pass line's test is badly written.",
+              "- Each skill gets a short list of the commands that must pass for any change to it.",
+              "- A script runs those lists, and the builder's own check, before any reviewer.",
+              "- The reviewer is given the results, the existing tests the task changed, and on a retry the earlier review's problems.",
+              "A Proposed or Ready task with an id above 73 needs it; a task up to 73 passes with or without it."]:
+        assert s in t, s
+    assert ("It rejects a `what` that is not a list, is empty, holds more than 6 entries or holds an entry that is not "
+            "non-empty text, and a Proposed or Ready task with an id above 73 whose summary has no `what`; a task up to "
+            "73 passes with or without one") in t
+
+
+def test_manage_builder_and_advisor_write_and_check_what():
+    """Should have the manager write what in every summary it drafts, the builder write it for a task it proposes, and the advisor check in job (d) that it is there, agrees with the pass lines and names no change they do not hold."""
+    d = step("commands/manage.md", "**Every task you draft.**", "## 1. Start")
+    assert "`what` is the list of the changes the task makes, one plain sentence each, saying what is done and not how it is checked" in d
+    b = text("agents/builder.md")
+    assert ("with `what` the list of the changes the task makes, one plain sentence each, saying what is done and not "
+            "how it is checked (`tasks.py lint` rejects a new Proposed task without a summary or without its `what`)") in b
+    a = step("agents/advisor.md", "## (d)", "## Never")
+    assert "each of its five parts, what, outcome, scope, risk and cost, is there and non-empty" in a
+    assert ("Its `what`, the list of the changes the task makes, agrees with the pass lines and names no change the "
+            "pass lines do not hold") in a
+
+
+def test_run_report_shows_what_first_as_a_list():
+    """Should have the report template show each Proposed task as What, Outcome, Scope, Risk, Cost, in that order, with What as a list."""
+    report = report_template()
+    needs = report[report.index("### Needs you"):]
+    order = ["  - What:\n    - <summary's what, one entry per line>\n", "  - Outcome: <summary's outcome>",
+             "  - Scope: <summary's scope>", "  - Risk: <summary's risk>", "  - Cost: <summary's cost>"]
+    at = [needs.index(o) for o in order]
+    assert at == sorted(at), at
+
+
+def test_no_doc_counts_the_summary_as_four_parts():
+    """Should leave no doc of the skill naming the summary in four parts; SKILL.md names five, what first."""
+    for doc in DOCS:
+        t = text(doc)
+        for gone in ["four-part summary", "four-part `summary`", "`summary` in four parts", "summary has four parts",
+                     "four parts outcome, scope, risk and cost", "its four parts, outcome, scope, risk and cost"]:
+            assert gone not in t, (doc, gone)
+    assert "carries a `summary` in five parts, what, outcome, scope, risk and cost" in text("SKILL.md")

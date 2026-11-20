@@ -37,9 +37,10 @@ together with a file an agent changed.
 **Every task you draft.** This holds for every task the manager drafts: the fields of a Proposed
 task drafted after a merge (step 7), and a Proposed task for an earlier problem (step 5),
 including one the builder added, which you complete in the merge or park commit.
-- Write its `summary`, the four parts outcome, scope, risk and cost, to the standard of
-  `references/task-fields.md`; after a merge, rewrite it so it says what the drafted pass lines
-  say, no more and no less.
+- Write its `summary`, the five parts what, outcome, scope, risk and cost, to the standard of
+  `references/task-fields.md`: `what` is the list of the changes the task makes, one plain
+  sentence each, saying what is done and not how it is checked; after a merge, rewrite it so it
+  says what the drafted pass lines say, no more and no less.
 - Put each choice the draft would leave open to the three tests of SKILL.md (What reaches the
   owner). When none holds, take the option that is cheapest to undo, write the draft with it, and
   log it in that task's `decided_for_you` with its why. When one holds, leave the choice open,
@@ -394,6 +395,8 @@ A deleted branch is restored with `git branch <name> <id>` while git still holds
 
 ### Needs you
 - task <id> (Proposed): <title>. Ready, change or drop. Test 3: changes direction, what gets built next.
+  - What:
+    - <summary's what, one entry per line>
   - Outcome: <summary's outcome>
   - Scope: <summary's scope>
   - Risk: <summary's risk>
@@ -411,14 +414,15 @@ The restore sentence appears once, under Done, when the report lists a deleted b
 Under Needs you goes only an item that passes one of the three tests of SKILL.md (What reaches the
 owner), each with the test named: 1, only you know; 2, hard to undo or spends money; 3, changes
 direction. An item that passes none is not there: you settled it, and it sits under Decided for
-you. A Proposed task is shown by its four-part `summary` and no pass line. A parked task sits
-under Parked with its park reason: the park list of SKILL.md decides it, not the three tests.
+you. A Proposed task is shown by its `summary`, in the order What, Outcome, Scope, Risk, Cost,
+with What as a list, and no pass line. A parked task sits under Parked with its park reason: the
+park list of SKILL.md decides it, not the three tests.
 
 Tokens: `checks.py tokens` holds every agent result counted on its task in this run, including
 judges and trials inside an iterate task.
 
 Report in one message, the closing message to the owner, with the same split as the report:
-tasks merged; tasks parked; Needs you, each Proposed task by its four-part summary and each other
-item that passes a test, with the test named; Decided for you; and the path of `tasks/RUNS.md`.
-Call nothing his call that sits under Decided for you: you made that choice, and he can reverse
-it.
+tasks merged; tasks parked; Needs you, each Proposed task by its summary, What first and as a list,
+and each other item that passes a test, with the test named; Decided for you; and the path of
+`tasks/RUNS.md`. Call nothing his call that sits under Decided for you: you made that choice,
+and he can reverse it.
