@@ -128,6 +128,21 @@ failed review is a fail, and so is a reply whose first line is not `VERDICT: PAS
 reply with any problem labelled blocking. Minor and outside problems never fail it. Keep every
 reviewer reply verbatim, in order; step 7 or 8 saves them.
 
+**The commands first.** Before any reviewer or advisor is dispatched to verify a line, run
+`checks.py verify <id> <branch> <worktree> '<check>'` in the main folder, with the builder's check
+as the extra command (after a retry, the check its builder reports). When there is no builder
+(its `runs_as` is iterate or you) or the builder reports no check, give no extra command. The
+advisor's job (c) on the builder's decisions (step 4) verifies no line: it comes after each
+builder returns and before this, after a retry too. It finds the skill folders that `git diff <working
+branch>...<branch>` touches, reads each one's `verify.txt` from the working branch, never the
+branch's copy, runs every command of those lists in the worktree and then the builder's check,
+and prints each command with its exit code and the end of its output, and each existing test file
+the diff changes. On exit 1 dispatch no reviewer and no advisor: it is a failed step 5. When the
+task has not had its one fresh retry, that retry (On a fail, below) gets the output quoted as the
+fault to fix; when it has, park (reason `failed`) with the output. On exit 2 it cannot run: park
+(reason `failed`) with the output. On exit 0 keep the output for the reviewer's brief, and every
+command it ran for step 7's `try-merge`.
+
 An agent creates a task in one case only (SKILL.md rule 2): a problem that existed before the
 task's branch and lies outside its change. From the outside problems, the minor ones that
 `checks.py unmerged` does not give the task (step 5a), and what the builder noticed, add at most
@@ -141,10 +156,13 @@ problems into that task's `outside_problems` and `notes`, and write its `summary
 or check the builder's against that standard.
 
 - **reviewer**, **script:** dispatch `manager-reviewer` with the task file's path, the
-  output of `git diff <working branch>...<branch>`, `<worktree>` as the place to read the
+  output of `git diff <working branch>...<branch>`, the output of `checks.py verify` with the
+  changed existing test files it printed, `<worktree>` as the place to read the
   changed files in full (the main folder holds the working branch, not the task's files), and
   the numbers of the lines that are neither the reviewer's nor the script's, as lines it does
-  not judge. Not the builder's report. Tell it to look for what is wrong. For `script`, it
+  not judge. For the reviewer after a retry, add the **Problems** section of the review before
+  it, quoted. When no review came before it, because the retry followed a `checks.py verify`
+  that failed, add that failed output instead, quoted. Not the builder's report. Tell it to look for what is wrong. For `script`, it
   names the commands that prove its lines; run exactly those yourself in the worktree (`cd
   <worktree> && <command>`), and every one must exit 0.
 - **advisor:** for each line the advisor verifies, dispatch a fresh `manager-advisor` for job
@@ -181,8 +199,9 @@ sentence, `would_change` the reply's *Would change*.
 On a fail: if a blocking problem can be fixed only in a protected path the task's `may_edit`
 does not name, park at once (reason `permission`) with that path in the recommendation. Otherwise,
 one fresh retry: dispatch a new `manager-builder`, in the same worktree and branch, with only
-the blocking problems and each advisor reply that did not hold, told to fix those and change
-nothing else, then a new `manager-reviewer` and a new `manager-advisor` for each advisor line.
+the blocking problems, each advisor reply that did not hold, and the output of a `checks.py
+verify` that failed, told to fix those and change nothing else, then job (c) on its decisions
+(step 4), then `checks.py verify` again, then a new `manager-reviewer` and a new `manager-advisor` for each advisor line.
 If it still fails, park (reason `failed`).
 
 Whenever the task parks, at this step or a later one, sort the findings first. A blocking
@@ -216,8 +235,8 @@ Otherwise run one fix pass, with its three limits:
 - The re-check looks only at those fixes. Dispatch a fresh `manager-reviewer` with the task
   file's path, the fix list, `git diff <before> <branch>` and `<worktree>`, told to judge only
   whether each finding is fixed and whether a fix broke something, and to start its reply
-  `VERDICT: PASS` or `VERDICT: FAIL`. Run the `script` commands of step 5 again in the worktree;
-  each must exit 0.
+  `VERDICT: PASS` or `VERDICT: FAIL`. Run `checks.py verify` as at the start of step 5, and the
+  `script` commands of step 5 again in the worktree; each must exit 0.
 - Whatever is still open after the one pass, a finding not fixed or a new minor problem, stays
   in the review file and creates no task, no second pass and no `for_retry`. A blocking problem
   stays the only reason a review fails: a blocking problem in the fixes, or a failing command,
@@ -241,7 +260,8 @@ For an iterate task, `checks.py stale <skill> <branch>`; if it fails, park (reas
 with its output: the result was measured on an older version of the skill.
 
 Before each merge after the first of the run: `checks.py try-merge <id> <worktree> <command>...`
-with the task's check commands, the ones step 5 ran for `script` and the builder's check. It
+with the task's check commands: every command `checks.py verify` ran in step 5, each skill's list
+and the builder's check, and the ones step 5 ran for `script`. It
 merges the updated working branch into the worktree without committing, runs each command
 there, and undoes the merge. On exit 1 the task goes back to its builder once: cut
 `task/<id>-<n>` from the working branch in a new worktree (step 3's names), dispatch a fresh
@@ -323,7 +343,7 @@ when there is one, and the reviewer and advisor replies so far. Tell it to start
 run, do what its *How* says, through the steps of this command only (a fresh builder briefed with
 the reply, a choice logged under `decided_for_you`, a verifier run again), and carry on from that
 step. After `RULING: NO PARK` on a `failed` park, the check that failed runs again before any
-merge: the review or the advisor's line of step 5, `checks.py review` or `checks.py advice`,
+merge: `checks.py verify`, the review or the advisor's line of step 5, `checks.py review` or `checks.py advice`,
 `checks.py try-merge`, or `checks.py stale`; the advisor never overrides a check, and the merge hook still
 refuses a merge whose checks fail. If the check fails again, park through this step again. On
 `RULING: PARK`, or a `RULING: NO PARK` after one was already followed in this task run, park below

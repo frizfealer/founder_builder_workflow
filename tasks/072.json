@@ -27,10 +27,51 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-20",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-20",
+  "tokens": {
+    "agents": 306226,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-20",
-  "draft_note": "Drafted by Claude in chat on 2026-11-20 after the owner said yes to the task; the label rename he had agreed to was cut from the draft and he was told. Set Ready on his word (\"ready\") the same day."
+  "draft_note": "Drafted by Claude in chat on 2026-11-20 after the owner said yes to the task; the label rename he had agreed to was cut from the draft and he was told. Set Ready on his word (\"ready\") the same day.",
+  "decided_for_you": [
+    {
+      "chosen": "Builder: checks.py verify runs every command even after one fails.",
+      "rejected": "Stopping at the first failure, as try-merge does.",
+      "why": "The retry builder and the owner then see every failure in one run.",
+      "would_change": "A list slow enough that running past a failure costs real time."
+    },
+    {
+      "chosen": "Builder: checks.py verify exits 2 when the worktree is not at the branch's last commit or holds uncommitted tracked changes.",
+      "rejected": "Running the commands on whatever the worktree holds.",
+      "why": "The commands must judge the committed work that will merge.",
+      "would_change": "A need to verify work before it is committed."
+    },
+    {
+      "chosen": "Builder: each command has a 600 s timeout and stdin closed; on timeout its whole process group is killed (fix pass).",
+      "rejected": "No timeout; killing only the shell.",
+      "why": "A hung command or a surviving child would stall the run.",
+      "would_change": "Commands much slower than today's, about 55 s together."
+    },
+    {
+      "chosen": "Fix pass: test_verify.py checks that each verify.txt holds the notes' commands, and allows added ones.",
+      "rejected": "Pinning each file's exact contents.",
+      "why": "A later task adding a command to another skill's list would otherwise break the manager suite on the working branch.",
+      "would_change": "Moving the done_means (1) check out of the manager suite; removing or rewording a listed command still fails it."
+    },
+    {
+      "chosen": "Fix pass: with no builder or no reported check, checks.py verify gets no extra command; advisor job (c) stays before verify.",
+      "rejected": "Failing step 5 when no check is reported; moving job (c) after verify.",
+      "why": "The notes leave the advisor's jobs unchanged, and a missing check is not a failed command.",
+      "would_change": "A rule that every build task must report a check."
+    },
+    {
+      "chosen": "Manager: the review finding on agents/reviewer.md:100-102 went on the fix list although checks.py unmerged exited 1 for those lines.",
+      "rejected": "Sending it to a Proposed task as an earlier problem.",
+      "why": "The case it names, a retry after a failed checks.py verify, exists only because of this branch (SKILL.md rule 2).",
+      "would_change": "The review saying the lines were wrong before the branch."
+    }
+  ]
 }

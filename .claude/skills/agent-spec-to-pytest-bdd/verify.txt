@@ -1,0 +1,6 @@
+# The commands that must pass for any change to this skill, one per line, run from the root of the
+# task's worktree. checks.py verify reads this file from the working branch, so a change to it
+# takes effect for the tasks after the one that makes it. No command here calls a model.
+cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python generate_features.py --check
+cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run pytest -q
+cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python variant_results.py --check
