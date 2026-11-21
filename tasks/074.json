@@ -1,0 +1,41 @@
+{
+  "id": 74,
+  "title": "Manager: keep what a later test of the reviewer needs",
+  "item": "Each saved review records the commit it read, a deleted branch's work stays in git, and a problem found in merged work gets one file in a misses folder",
+  "motivation": "The owner wants to run /setup-eval and /iterate on the manager's reviewer once about 10 real misses exist (chat, 2026-11-21). A case for that test is a task file, the commit the reviewer read, and one sentence saying what was wrong. On 2026-11-21 the repo held 34 saved reviews and 18 advisor replies, word for word, but only 10 of the 34 mention any commit and none must; 2 of the 12 commits recorded for deleted branches (task/056, task/068) were reachable from no branch, so git would have removed them after about two weeks (they are now tagged kept/task-056 and kept/task-068 by hand); and nothing records a problem that a review passed and someone found later. Without the commit and the miss a case cannot be rebuilt.",
+  "notes": "WHAT CHANGES. (a) THE COMMIT A REPLY READ. When the manager dispatches a reviewer or an advisor on a task's branch, it notes the branch's last commit. When it saves the reply (steps 7 and 8 of the manage command), it writes that commit beside the reply in tasks/reviews/read.json, or tasks/advice/read.json, as `\"<id>-<n>\": \"<full commit id>\"`. The reply file itself stays word for word, with its first line as it is. An advisor reply with no branch (a draft review, a park with no branch) gets no entry. (b) A CHECK, REPORTING ONLY. `checks.py read <id> <branch>` says, for the task's latest review reply, whether it has an entry and whether that commit is the branch's last commit. The manager runs it before the merge and puts a line in the run report under Decided for you when the entry is missing or the commit differs. It refuses nothing: a new check starts by logging, and may be made to refuse in a later task once its lines have been read. (c) A DELETED BRANCH'S WORK STAYS. Before the manager deletes a branch that `checks.py superseded` confirmed, when the branch's last commit cannot be reached from the working branch it tags that commit `kept/<branch name with / as ->` (kept/task-056-2). The run report's line for the deleted branch names the tag. The tag name must not match review/*, which the task limit reads. (d) THE MISSES FOLDER. tasks/misses/ holds one file per miss, `<date>-<task id>.md`, and a README with the form: the task, the review reply that passed it (file name), the commit that reply read when known, one sentence saying what was wrong, and who found it and how. A miss is a problem in what a task added or changed, found after a review of that commit passed. The manager writes one in one case a script can see: an advisor reply that starts RULING: FAILS on a commit for which a review reply starting VERDICT: PASS is recorded. Every other miss is added by the owner or by Claude in chat. protected-paths.txt lists tasks/misses/ as append-only. NOT IN THIS TASK: no entries for the 34 earlier reviews, whose commits were not recorded; no eval/manage/ folder, no trial, no grading; the reviewer's and advisor's briefs and the builder's report are not saved; no change to what a review or the merge checks refuse.",
+  "summary": {
+    "what": [
+      "Each saved review and advisor reply gets a record of the exact commit it read.",
+      "Before a merge, a script reports when the latest review read an older commit than the one being merged; it only reports and stops nothing.",
+      "Before the manager deletes a leftover branch whose work exists nowhere else, it tags the branch's last commit so git keeps it.",
+      "A folder holds one short file for each problem found in merged work after its review passed, and the manager adds one itself when the advisor fails a commit the reviewer had passed."
+    ],
+    "outcome": "From this task on, every review can be replayed later: the repo keeps what was read, what the reply said, and, for a miss, what was wrong. That is the material /setup-eval needs to test the manager's reviewer.",
+    "scope": "Adds records to what the manager saves after a review and before it deletes a branch, one reporting script, and one new folder. Leaves alone what the reviewer and the advisor do, what passes or fails a task, when a task parks, and the earlier reviews.",
+    "risk": "The records could be written wrongly and nobody would notice until the test is built. The reporting script reads them back at every merge, and tests in temporary git repos cover each record.",
+    "cost": "One builder run. Task 72, a manager task that also added one script and its place in the run, used 306,226 agent tokens."
+  },
+  "done_means": "(1) commands/manage.md has the manager note the branch's last commit when it dispatches a reviewer or an advisor on a branch, and in steps 7 and 8 write it to tasks/reviews/read.json or tasks/advice/read.json under the key <id>-<n> of the reply saved, in the same commit as the reply. The reply files are still saved word for word. references/task-fields.md or SKILL.md's Records section documents the two files. (2) `checks.py read <id> <branch>` prints, for the task's highest-numbered review reply, one line: the entry is missing, or its commit is not the branch's last commit (naming both), or they match; exits 0 in all three cases and 2 when it cannot run. commands/manage.md runs it in step 7 before the merge and puts a missing or differing line under Decided for you in the run report. No merge check refuses anything it did not refuse before: no assertion about refusal in the existing tests changes. (3) commands/manage.md step 7, before `git branch -D <name>`, has the manager tag the branch's last commit `kept/<name with / as ->` when `checks.py superseded` reports that commit is not reachable from the working branch; the script's pass output says which case holds, and the run report's deleted-branch line names the tag. The hook still allows the deletion in its one form and refuses the forms it refused before. (4) tasks/misses/README.md gives the form of the notes. protected-paths.txt lists tasks/misses/ as append-only. commands/manage.md has the manager write one miss file when an advisor reply starts RULING: FAILS on a commit that read.json records for a review reply starting VERDICT: PASS, decided by a script command, `checks.py miss <id>`, that prints the reply pair or nothing. (5) Tests in temporary git repos cover: an entry written for a review and for an advisor reply; `read` printing each of its three lines; a tag made for an unreachable last commit and none for a reachable one; `miss` naming the pair when the commits match and printing nothing when they differ or no review passed. (6) The manager tests pass, all of them; tasks.py lint passes; the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/",
+    "tasks/reviews/",
+    "tasks/advice/"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "manager"
+  ],
+  "depends_on": [],
+  "status": "Ready",
+  "added": "2026-11-21",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-21",
+  "draft_note": "Drafted by Claude in chat on 2026-11-21 on the owner's yes, at high priority as he asked, and set Ready on his word (\"ready\") the same day."
+}
