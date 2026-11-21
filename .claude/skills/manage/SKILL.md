@@ -29,6 +29,9 @@ alone.
   task's `may_edit` names it; history paths are append-only whatever `may_edit` says.
 - **Review tag:** `review/<date>`, set by the owner on the working branch after each review
   (`git tag review/2026-11-20 re-create-from-scratch`; add `-2` for a second review that day).
+- **Kept tag:** `kept/<branch with / as ->` (`kept/task-056`), set by the manager on a deleted task
+  branch's last commit when the working branch cannot reach it, so git keeps the commit. It never
+  matches `review/*`, so the task limit does not read it.
 - **Task merge:** a merge commit on the working branch whose subject starts `Merge task <id>:`.
 - **Main folder:** the repo's own folder. It stays on the working branch for the whole run.
 - **Worktree:** a task's own git worktree, `build/worktrees/<branch>` with each `/` as `-`
@@ -226,7 +229,10 @@ All from the repo root, all with `python3`:
   may delete it with `git branch -D`: its name is `task/<id>` or `task/<id>-<n>`; task `<id>` is
   Done on the working branch and its task merge is on it; and no worktree, the main folder
   included, has it checked out. It prints the branch's last commit id, which restores it with
-  `git branch <name> <id>` while git still holds the commit. Otherwise it exits 1 with one line
+  `git branch <name> <id>` while git still holds the commit, and says which case holds: the
+  working branch reaches that commit, so it needs no tag; its kept tag already holds it; or
+  neither, and it gives the `git tag kept/<name with / as -> <id>` command the manager runs before
+  the deletion. Otherwise it exits 1 with one line
   for the run report: each condition that failed, how many files differ from the working branch
   and how many exist only on the branch, and a recommendation, delete or keep, with its reason.
   Exit 2 when the name is not a branch. A branch of a task that is not Done, or one not named
@@ -239,6 +245,19 @@ All from the repo root, all with `python3`:
   `tasks/reviews/<id>-<n>.md`, in the working tree during the merge. It refuses the merge when
   no reply is saved or the latest's first line is not `VERDICT: PASS`. A task verified by
   neither `reviewer` nor `script` has no reviewer and passes.
+- `scripts/checks.py record-read <reply> <commit>`: writes the commit a saved reply read, as a full
+  id, under the reply's `<id>-<n>` in `read.json` beside it, in the working tree. Exit 2, writing
+  nothing, when the reply is not a saved `tasks/reviews/` or `tasks/advice/` reply, the commit is
+  not one, or the key already holds another commit.
+- `scripts/checks.py read <id> <branch>`: one line for the task's highest-numbered review reply,
+  in the working tree during the merge: its `read.json` entry is missing, or names a commit that is
+  not the branch's last commit (both named), or names that commit. It reports and refuses nothing:
+  exit 0 in all three cases, 2 when it cannot run (no such branch, no review reply, a `read.json`
+  that is not an object of commits).
+- `scripts/checks.py miss <id>`: one line per review reply of the task starting `VERDICT: PASS`
+  whose recorded commit an advisor reply starting `RULING: FAILS` also read, naming both replies
+  and the commit; nothing when there is none, or when a file in `tasks/misses/` already names that
+  review reply.
 - `scripts/checks.py needs <id>`: runs one check per entry of the task's `outside_needs` and
   exits 1 with a one-line reason at the first that fails. For `claude-api` the check is one
   call with one output token to the smallest model through the ant CLI, with the credentials a
@@ -371,7 +390,16 @@ ln -s ../skills/manage/agents/advisor.md    .claude/agents/manager-advisor.md
 - `tasks/reviews/<id>-<n>.md`: each reviewer reply verbatim, in the task's merge or park commit.
 - `tasks/advice/<id>-<n>.md`: each advisor reply verbatim, in the task's merge or park commit,
   or for job (d) in the drafted task's commit.
+- `tasks/reviews/read.json` and `tasks/advice/read.json`: one JSON object per folder,
+  `{"<id>-<n>": "<full commit id>"}`, the branch's last commit when the manager dispatched the
+  agent of reply `<id>-<n>.md` beside it, written by `checks.py record-read` in the same commit
+  as the reply. A reply that read no branch (job d, a park with no branch) has none, and nor do
+  the replies saved before task 74. `checks.py read` and `checks.py miss` read them.
+- `tasks/misses/<date>-<id>.md`: one file per miss, a problem in what a task added or changed
+  found after a review of that commit passed, in the form of `tasks/misses/README.md`;
+  append-only. The manager writes one for each line `checks.py miss` prints, in the merge or park
+  commit; the owner, or Claude in chat, adds every other.
 - `tasks/RUNS.md`: one report per run, newest first, in the form of the template in step 9 of
-  `commands/manage.md`. It lists each branch the manager deleted with its last commit id, makes
+  `commands/manage.md`. It lists each branch the manager deleted with its last commit id and its kept tag when it has one, makes
   the case for each leftover task branch it kept, and recommends what to do with each worktree
   git refused to remove.

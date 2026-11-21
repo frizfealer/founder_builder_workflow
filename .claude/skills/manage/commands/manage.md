@@ -23,13 +23,24 @@ After each agent returns, `checks.py tokens <id> <n>` with its tokens: `subagent
 result, or `total_tokens` in a background agent's notice. After each agent that can write
 returns (a builder, or an agent of an iterate task with Edit, Write or Bash), run
 `checks.py main-folder`. Never run it while step 7's merge is open in the main folder, from its
-`git merge --no-commit` until that merge is committed or aborted: for an agent that returns
-meanwhile, run it right after. If it fails, an agent or the owner worked in the main folder: end
+`git merge --no-commit` until that merge is committed or aborted, nor while step 7 or 8 holds a
+`read.json` change it has not yet committed (The commit a reply read, below): for an agent that
+returns meanwhile, run it right after. If it fails, an agent or the owner worked in the main folder: end
 the run at once. Dispatch, merge and park nothing more. A task whose agent is still running
 stays In progress, with its branch and worktree, for the next run-start to report. Go to step 9
 with "main folder check failed" and the check's output under Needs you; step 9 commits the run
 report only while the main folder is on the working branch, and then only `tasks/RUNS.md`, never
 together with a file an agent changed.
+
+**The commit a reply read.** Right before you dispatch a `manager-reviewer` or a
+`manager-advisor` on a task's branch (steps 4, 5, 5a and 8), note the branch's last commit, `git
+rev-parse <branch>`, as that reply's `<read>`. Right after step 7 or 8 saves the reply, run
+`checks.py record-read <reply> <read>` with the reply's path (`tasks/reviews/<id>-<n>.md`,
+`tasks/advice/<id>-<n>.md`): it writes `"<id>-<n>": "<full commit id>"` to `read.json` in the same
+folder, and that change goes in the same commit as the reply. The reply itself is saved word for
+word, as before. An advisor reply that read no branch (job d, a park with no branch) gets no entry.
+On exit 2 the entry is not written: put its output under Decided for you in the run report and go
+on; an entry never stops a merge or a park.
 
 **Decided for you.** Every entry you add to a task's `decided_for_you` holds `chosen`,
 `rejected`, `why` (one sentence, the reason for the choice) and `would_change`.
@@ -277,9 +288,20 @@ the script's output quoted as the fault to fix, then steps 4 to 7 for it again. 
 Then, on the working branch in the main folder, write each reviewer reply from steps 5 and 5a
 verbatim to `tasks/reviews/<id>-<n>.md` and each advisor reply verbatim to
 `tasks/advice/<id>-<n>.md` (id zero-padded to 3; `n` counts on from the task's highest existing
-number in that folder, from 1). They stay uncommitted until the merge commit. Run `checks.py
-review <id>` and `checks.py advice <id>`; if either fails, park the task with its output (reason
-`failed`).
+number in that folder, from 1), each followed by its `checks.py record-read <reply> <read>`. They
+stay uncommitted until the merge commit, `read.json` with them. Run `checks.py review <id>` and
+`checks.py advice <id>`; if either fails, park the task with its output (reason `failed`).
+
+When a review reply is saved for the task, run `checks.py read <id> <branch>`. It refuses nothing.
+When its line says the entry is missing or names a commit that is not the branch's last commit,
+or it exits 2, put its line, as it is, under Decided for you in the run report and go on with the
+merge.
+
+Then `checks.py miss <id>`. For each line it prints, write one miss file,
+`tasks/misses/<date>-<id>.md`, in the form of `tasks/misses/README.md`: the review reply it names
+as the one that passed, its commit, the failing advisor reply's *Why* as what was wrong in one
+sentence, and "the manager, through `checks.py miss`" with that advisor reply's path as who found
+it and how. It stays uncommitted until the merge commit, or the park commit when the task parks.
 
 Then `git merge --no-ff --no-commit <branch>`, alone in its command. While the run is active the
 hook refuses it unless `checks.py protected`, `checks.py owner`, `checks.py review`, `checks.py
@@ -299,11 +321,15 @@ Right after that commit, remove each worktree of this task's branches with `git 
 <path>`, never `--force`; if git refuses, leave it and list it under Needs you in the run report,
 with git's refusal and your recommendation.
 Then, for every branch of this task (`git branch --list 'task/<id>' 'task/<id>-*'`), run
-`checks.py superseded <name>`. Only when it exits 0, delete the branch with `git branch -D
-<name>` alone in its command: one branch, no other command, no `$` or backtick, and no `-C`,
-`--git-dir` or `GIT_DIR=`. While the run is active, the hook allows a forced deletion only in
-that form and only for a branch the script confirms. Keep the name and the
-last commit id the script printed for the run report's Done section. When it exits 1, leave the
+`checks.py superseded <name>`. Only when it exits 0: when its output says the last commit is not
+reachable from the working branch, first run the `git tag kept/<name with / as -> <id>` command it
+gives, alone in its command, so git keeps that commit (`kept/task-056-2`); if git refuses it,
+delete nothing and put the branch and git's refusal under Needs you. Then delete the branch with
+`git branch -D <name>` alone in its command: one branch, no other command, no `$` or backtick,
+and no `-C`, `--git-dir` or `GIT_DIR=`. While the run is active, the hook allows a forced deletion
+only in that form and only for a branch the script confirms. Keep the name, the last commit id
+the script printed, and the kept tag when it made one or said one already keeps the commit, for
+the run report's Done section. When it exits 1, leave the
 branch and put the script's output, as it is, under Needs you: it names the condition that
 failed, how many files differ from the working branch and how many exist only on the branch,
 and a recommendation with its reason. Delete no other branch.
@@ -324,7 +350,7 @@ the lines it holds, numbered again from `(1)`, with none of what it names as new
 nothing it suggests. Keep the status Proposed, add to the end of `draft_note` (or start it) a
 sentence saying that the manager drafted the fields from which task, the advisor's
 ruling and the date, keeping what it held, save the reply verbatim to `tasks/advice/<draft
-id>-<n>.md`, and log the ruling under that task's `decided_for_you`. If `tasks.py lint` then
+id>-<n>.md` (no `read.json` entry: it read no branch), and log the ruling under that task's `decided_for_you`. If `tasks.py lint` then
 fails, restore the task file, keep the saved reply, and list it under Needs you in the run
 report. Commit as `task <draft id>: drafted from task <id>`. Then the next task of the batch that
 reaches this step; when the batch is done, step 2.
@@ -360,9 +386,11 @@ On the working branch, edit only this task's file: `status` Needs you, `needs_yo
 removed when step 5 sorted none. A park before step 5 (the outside-need park at step 3) leaves
 `for_retry` as it is, so an earlier list is not lost. Write each reviewer reply
 from step 5 verbatim to `tasks/reviews/<id>-<n>.md` and each advisor reply, the job (b) one
-included, to `tasks/advice/<id>-<n>.md`, numbered as in step 7, log each advisor ruling under
-`decided_for_you`, and add the Proposed task from step 5. Commit all of it as `task <id>:
-parked`. The task's branches stay, when it has any. Remove every worktree of the task's branches
+included, to `tasks/advice/<id>-<n>.md`, numbered as in step 7, each followed by its
+`checks.py record-read <reply> <read>` when it read a branch, log each advisor ruling under
+`decided_for_you`, and add the Proposed task from step 5. Then `checks.py miss <id>`, and for each
+line it prints write one miss file as in step 7. Commit all of it, `read.json` and any miss file
+included, as `task <id>: parked`. The task's branches stay, when it has any. Remove every worktree of the task's branches
 (`git worktree list` shows them; a task rebuilt after `try-merge` has two) with `git worktree
 remove <path>`, never `--force`; if git refuses, leave it and list it under Needs you, with
 git's refusal and your recommendation. Go on with
@@ -384,6 +412,7 @@ Stopped because: <no task to take | merge limit | start check failed: ... | main
 ### Done
 - task <id>: <title>; merge <hash>; tokens <agents this run> (task total <agents>; main session: not recorded)
 - branch <name> deleted, last commit <id>
+- branch <name> deleted, last commit <id>, kept as tag kept/<name with / as ->
 
 A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
 
@@ -393,6 +422,7 @@ A deleted branch is restored with `git branch <name> <id>` while git still holds
 
 ### Decided for you
 - task <id>: chose <x> over <y>, because <why>; would change if <z>
+- task <id>: <checks.py read's line, as it is>; merged all the same, since the check only reports
 
 ### Parked
 - task <id> (<park reason>): <question>. Recommended: <answer>. If you veto: <what changes>.
@@ -413,7 +443,9 @@ A deleted branch is restored with `git branch <name> <id>` while git still holds
 - task <draft id> (draft not written): <tasks.py lint's output>. Test 3: changes direction, what the task builds is still open.
 ```
 
-The restore sentence appears once, under Done, when the report lists a deleted branch.
+The restore sentence appears once, under Done, when the report lists a deleted branch. A deleted
+branch's line names its kept tag when step 7 made one or `checks.py superseded` said one keeps
+the commit already.
 
 Under Needs you goes only an item that passes one of the three tests of SKILL.md (What reaches the
 owner), each with the test named: 1, only you know; 2, hard to undo or spends money; 3, changes

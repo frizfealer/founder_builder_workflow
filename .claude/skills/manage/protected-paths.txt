@@ -40,6 +40,9 @@ named        eval/*/calibration/
 append-only  eval/*/baseline/
 append-only  eval/*/results/
 append-only  eval/*/EXPERIMENTS.md
+# One file per problem found in merged work after its review passed: the cases a later test of
+# the reviewer is built from
+append-only  tasks/misses/
 
 # The commands that must pass for any change to a skill, which checks.py verify reads from the
 # working branch: a task changes one only when its may_edit names it. A may_edit that names the
