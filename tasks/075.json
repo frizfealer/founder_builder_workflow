@@ -1,0 +1,38 @@
+{
+  "id": 75,
+  "title": "Manager: no merge without the commands passing, and the commands before the advisor",
+  "item": "The merge hook refuses a task merge unless checks.py verify passed on the commit being merged, and the commands run before the advisor rules on a builder's decisions",
+  "motivation": "Task 72 put each skill's commands before the reviewer, but left two gaps (chat, 2026-11-21). First, after a builder returns the advisor still rules on its decisions before the commands run: task 72's pass line said before any reviewer or advisor, its notes said the advisor's jobs stay unchanged, and the builder followed the notes (tasks/072.json, decided_for_you). The advisor is the most expensive reader, it has ruled on a builder's decision 10 times across the 17 tasks reviewed so far, and its ruling is wasted when a command then fails. Second, nothing forces the manager to call checks.py verify: the merge hook runs five checks (protected, owner, review, advice, merge-limit) and verify is not one, so a run that skipped it could still merge. The owner's rule is that a mechanical check is decided by code.",
+  "notes": "WHAT CHANGES. (a) ORDER. In step 4 of the manage command, after each builder returns, `checks.py verify` runs first; the advisor's job (c) on the builder's decisions comes after it passes. A failing command sends the task back to the builder as it does today (one fresh retry, then a park, reason failed) and the advisor is not asked. Step 5 no longer runs verify a second time on the same commit: it uses the record below. (b) RECORD. `checks.py verify` writes, in the run's state, for the task: the branch's last commit it ran on and whether every command passed. A later run on a newer commit replaces it. Only the script writes the record, as its last step; the manager never writes or edits it. Tasks run side by side, so one task's write must not lose another's. (c) GATE. The merge hook gains a sixth check, verify: it passes only when the record for the task says passed and its commit is the last commit of the branch being merged. It does not run the commands again. When the record is missing, failed or on another commit, the hook refuses the merge with a message naming which, and the task parks as it does today when a merge check fails. (d) A task whose diff touches no skill folder and whose builder reported no check still gets a record: verify ran, with no command to run. (e) A TASK CARRIED OVER. The record lives in the run's state, which a new run starts empty. A task parked in one run and merged in a later one (after the owner's check, say) has no record, so the manager runs verify once more before the merge instead of parking. NOT IN THIS TASK: no hook on agent dispatch, so the order itself stays written steps (a test checks the text); no change to what the advisor checks or what follows its ruling, to the reviewer, to the other five merge checks, to try-merge, or to any verify.txt.",
+  "summary": {
+    "what": [
+      "After a builder returns, each skill's commands run first, and the advisor rules on the builder's decisions only once they pass.",
+      "The script that runs the commands records which commit it passed on.",
+      "The merge hook refuses a task merge unless that record matches the commit being merged."
+    ],
+    "outcome": "No task can merge without its commands having passed on exactly what is merged, and no reader, reviewer or advisor, is asked to judge work before the commands have run.",
+    "scope": "Changes the order of two steps in the manager's run and adds one check to the merge hook. Adds no new hook, and leaves the reviewer, the advisor's rulings and the other five merge checks alone.",
+    "risk": "A wrong record could block every merge. A blocked task parks with the hook's message, as it does today when a merge check fails, and nothing is lost; tests cover the pass and each refusal.",
+    "cost": "One builder run. Task 73, a manager task of similar size, used 143,369 agent tokens."
+  },
+  "done_means": "(1) commands/manage.md step 4 runs `checks.py verify` after each builder returns and before any advisor job (c); on exit 1 no advisor is dispatched and the task takes the path a failed verify takes today. Step 5 dispatches the reviewer with the output of that run and does not run verify again on the same commit; it runs again after any builder that commits (a retry, the fix pass). SKILL.md and agents/advisor.md agree with the new order. (2) `checks.py verify` writes to the run's state, for the task, the branch's last commit and passed or failed, replacing an earlier record of the task; it writes one also when it had no command to run. (3) The merge hook's checks include verify: it passes only when the task's record says passed and names the last commit of the branch being merged, and refuses otherwise with a message that says whether the record is missing, failed, or on another commit (naming both commits). It runs no command. The five existing merge checks refuse and pass what they did before: no assertion about them in the existing tests changes. commands/manage.md says what the manager does on that refusal: when the record is missing or on another commit, as for a task carried over from an earlier run, it runs `checks.py verify` once on the branch's last commit and tries the merge again, and parks (reason failed) only when a command fails or the hook refuses a second time; and SKILL.md lists the check under What the scripts enforce. (4) Tests in temporary git repos cover: the record written on a pass, on a fail and with no command; a record written for one task leaving another task's record in place, including when the two are written at the same moment; the hook passing a merge whose record matches; the hook refusing with no record, a failed record, and a record on an older commit; and a text test that step 4 names `checks.py verify` before job (c). (5) The manager tests pass, all of them; tasks.py lint passes; the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "manager"
+  ],
+  "depends_on": [],
+  "status": "Ready",
+  "added": "2026-11-21",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-21",
+  "draft_note": "Drafted by Claude in chat on 2026-11-21 on the owner's yes, with two additions from his questions (a task carried over from an earlier run; two records written at once), and set Ready on his word (\"ready\") the same day. Medium priority so that task 74 (high) runs first; both change the manager's files, so they run one after the other."
+}
