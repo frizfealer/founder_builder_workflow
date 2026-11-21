@@ -223,11 +223,21 @@ def test_miss_prints_nothing_without_a_pair(repo, case):
     assert cli(repo, "miss", "1") == (0, "", "")
 
 
-def test_miss_prints_nothing_once_a_miss_file_names_the_review(repo):
-    """Should print nothing for a pair whose review reply a file in tasks/misses/ already names, so a park and a later merge write one miss, not two."""
+def test_miss_prints_nothing_once_a_miss_file_names_the_pair(repo):
+    """Should print nothing for a pair whose review reply and advisor reply one file in tasks/misses/ already names, so a park and a later merge write one miss, not two."""
     reviewed_and_advised(repo)
-    repo.write("tasks/misses/2026-11-21-001.md", "- Review reply: tasks/reviews/001-1.md\n")
+    repo.write("tasks/misses/2026-11-21-001.md",
+               "- Review reply: tasks/reviews/001-1.md\n- Found by: the manager, tasks/advice/001-1.md\n")
     assert cli(repo, "miss", "1") == (0, "", "")
+
+
+def test_miss_names_the_pair_when_a_miss_file_names_only_the_review(repo):
+    """Should still print the pair when the only miss file naming its review reply names no advisor reply of it, as a miss the owner wrote about another problem does."""
+    reviewed_and_advised(repo)
+    repo.write("tasks/misses/2026-11-21-001.md",
+               "- Review reply: tasks/reviews/001-1.md\n- Found by: the owner, using the product\n")
+    code, out, _ = cli(repo, "miss", "1")
+    assert code == 0 and "tasks/reviews/001-1.md passed" in out and "tasks/advice/001-1.md failed it" in out
 
 
 def test_protected_misses_are_append_only(repo):
@@ -283,6 +293,16 @@ def test_manage_notes_records_and_reads_the_commit():
     merge = t[t.index("## 7. Merge"):t.index("Then `git merge --no-ff --no-commit <branch>`")]
     assert "`checks.py read <id> <branch>`" in merge and "Decided for you" in merge
     assert "- task <id>: <checks.py read's line, as it is>" in t
+
+
+def test_manage_holds_one_task_uncommitted_replies_at_a_time():
+    """Should have step 7 let one task at a time hold saved replies and read.json uncommitted, with no other task's park commit meanwhile, and step 8 save replies only then."""
+    t = text("commands/manage.md")
+    merge = t[t.index("## 7. Merge"):t.index("Then `git merge --no-ff --no-commit <branch>`")]
+    assert ("One task at a time holds saved replies uncommitted: until this task's merge commit, or "
+            "its park commit, save no other task's replies and make no other task's park commit") in merge
+    park = t[t.index("## 8. Park"):t.index("## 9. End")]
+    assert "only while no other task holds saved replies uncommitted" in park
 
 
 def test_manage_tags_before_deleting_and_reports_the_tag():

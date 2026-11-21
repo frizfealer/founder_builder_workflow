@@ -26,5 +26,6 @@ adds every other miss.
   use that showed it, with its file when there is one, e.g. `tasks/advice/<id>-<n>.md`>
 ```
 
-Name the review reply by its path, `tasks/reviews/<id>-<n>.md`: `checks.py miss` reads the files
-here for it, so it does not print a miss already written.
+Name the review reply by its path, `tasks/reviews/<id>-<n>.md`, and the advisor reply that found
+the miss by its path when there is one: `checks.py miss` prints no pair that one file here already
+names both of, so it does not print a miss already written.

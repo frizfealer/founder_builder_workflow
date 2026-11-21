@@ -25,8 +25,8 @@ returns (a builder, or an agent of an iterate task with Edit, Write or Bash), ru
 `checks.py main-folder`. Never run it while step 7's merge is open in the main folder, from its
 `git merge --no-commit` until that merge is committed or aborted, nor while step 7 or 8 holds a
 `read.json` change it has not yet committed (The commit a reply read, below): for an agent that
-returns meanwhile, run it right after. If it fails, an agent or the owner worked in the main folder: end
-the run at once. Dispatch, merge and park nothing more. A task whose agent is still running
+returns meanwhile, run it right after. If it fails, an agent or the owner worked in the main folder:
+end the run at once. Dispatch, merge and park nothing more. A task whose agent is still running
 stays In progress, with its branch and worktree, for the next run-start to report. Go to step 9
 with "main folder check failed" and the check's output under Needs you; step 9 commits the run
 report only while the main folder is on the working branch, and then only `tasks/RUNS.md`, never
@@ -289,8 +289,12 @@ Then, on the working branch in the main folder, write each reviewer reply from s
 verbatim to `tasks/reviews/<id>-<n>.md` and each advisor reply verbatim to
 `tasks/advice/<id>-<n>.md` (id zero-padded to 3; `n` counts on from the task's highest existing
 number in that folder, from 1), each followed by its `checks.py record-read <reply> <read>`. They
-stay uncommitted until the merge commit, `read.json` with them. Run `checks.py review <id>` and
-`checks.py advice <id>`; if either fails, park the task with its output (reason `failed`).
+stay uncommitted until the merge commit, `read.json` with them. One task at a time holds saved
+replies uncommitted: until this task's merge commit, or its park commit, save no other task's
+replies and make no other task's park commit (step 8). `read.json` is one file for every task, so
+that commit would carry this task's entries for replies it does not commit. Run `checks.py review
+<id>` and `checks.py advice <id>`; if either fails, park the task with its output (reason
+`failed`).
 
 When a review reply is saved for the task, run `checks.py read <id> <branch>`. It refuses nothing.
 When its line says the entry is missing or names a commit that is not the branch's last commit,
@@ -350,7 +354,8 @@ the lines it holds, numbered again from `(1)`, with none of what it names as new
 nothing it suggests. Keep the status Proposed, add to the end of `draft_note` (or start it) a
 sentence saying that the manager drafted the fields from which task, the advisor's
 ruling and the date, keeping what it held, save the reply verbatim to `tasks/advice/<draft
-id>-<n>.md` (no `read.json` entry: it read no branch), and log the ruling under that task's `decided_for_you`. If `tasks.py lint` then
+id>-<n>.md` (no `read.json` entry: it read no branch), and log the ruling under that task's
+`decided_for_you`. If `tasks.py lint` then
 fails, restore the task file, keep the saved reply, and list it under Needs you in the run
 report. Commit as `task <draft id>: drafted from task <id>`. Then the next task of the batch that
 reaches this step; when the batch is done, step 2.
@@ -386,11 +391,13 @@ On the working branch, edit only this task's file: `status` Needs you, `needs_yo
 removed when step 5 sorted none. A park before step 5 (the outside-need park at step 3) leaves
 `for_retry` as it is, so an earlier list is not lost. Write each reviewer reply
 from step 5 verbatim to `tasks/reviews/<id>-<n>.md` and each advisor reply, the job (b) one
-included, to `tasks/advice/<id>-<n>.md`, numbered as in step 7, each followed by its
+included, to `tasks/advice/<id>-<n>.md`, numbered as in step 7 and, as there, only while no
+other task holds saved replies uncommitted, each followed by its
 `checks.py record-read <reply> <read>` when it read a branch, log each advisor ruling under
 `decided_for_you`, and add the Proposed task from step 5. Then `checks.py miss <id>`, and for each
 line it prints write one miss file as in step 7. Commit all of it, `read.json` and any miss file
-included, as `task <id>: parked`. The task's branches stay, when it has any. Remove every worktree of the task's branches
+included, as `task <id>: parked`. The task's branches stay, when it has any. Remove every
+worktree of the task's branches
 (`git worktree list` shows them; a task rebuilt after `try-merge` has two) with `git worktree
 remove <path>`, never `--force`; if git refuses, leave it and list it under Needs you, with
 git's refusal and your recommendation. Go on with

@@ -73,6 +73,7 @@ def cleanup(repo, task_id):
             continue
         tag = re.search(r"git tag kept/\S+ [0-9a-f]{40}", out)
         if tag:
+            assert hook(repo, tag.group(0)) == (0, ""), tag.group(0)
             subprocess.run(tag.group(0).split(), cwd=repo.path, check=True, capture_output=True)
         command = f"git branch -D {name}"
         assert hook(repo, command)[0] == 0, command

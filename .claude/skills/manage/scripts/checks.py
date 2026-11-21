@@ -455,7 +455,8 @@ def check_superseded(repo, branch, base=WORKING_BRANCH):
     """(ok, one-line message). ok only when all three hold: the branch is named task/<id> or
     task/<id>-<n>; task <id> is Done on base and its merge is on base; no worktree has the branch
     checked out. Then the manager may delete it with git branch -D, and the message gives its last
-    commit and kept_case: the git tag command to run first when base cannot reach that commit. Otherwise the message makes the case for the owner: each condition that failed, how
+    commit and kept_case: the git tag command to run first when base cannot reach that commit.
+    Otherwise the message makes the case for the owner: each condition that failed, how
     many files differ from base and how many exist only on the branch, and a recommendation with
     its reason. Raises ValueError when branch is not a branch."""
     tip = git(repo, "rev-parse", "-q", "--verify", f"refs/heads/{branch}^{{commit}}", check=False).stdout.strip()
@@ -759,11 +760,13 @@ def check_read(repo, task_id, branch):
 
 def check_miss(repo, task_id):
     """One line per review reply of the task that starts VERDICT: PASS and whose recorded commit an
-    advisor reply starting RULING: FAILS read too, naming both; empty when there is none. A review
-    reply that a file in MISSES_DIR already names is left out, so a park and a later merge of the
-    same task write the miss once."""
+    advisor reply starting RULING: FAILS read too, naming both; empty when there is none. A pair
+    that one file in MISSES_DIR already names, the review reply and one of those advisor replies,
+    is left out, so a park and a later merge of the same task write the miss once; a miss naming
+    only the review reply is about another problem and leaves the pair in."""
     reviews, advice = read_entries(repo, REVIEWS_DIR), read_entries(repo, ADVICE_DIR)
-    named = " ".join(p.read_text() for p in (Path(repo) / MISSES_DIR).glob("*.md") if p.name != "README.md")
+    misses = [p.read_text() for p in (Path(repo) / MISSES_DIR).glob("*.md")
+              if p.name != "README.md"]
     failed = {}  # commit -> the advisor replies that failed it
     for _, p in sorted(saved_replies(repo, ADVICE_DIR, task_id).items()):
         if p.stem in advice and first_line(p) == ADVICE_FAILS:
@@ -771,7 +774,9 @@ def check_miss(repo, task_id):
     out = []
     for _, p in sorted(saved_replies(repo, REVIEWS_DIR, task_id).items()):
         rel, commit = f"{REVIEWS_DIR}/{p.name}", reviews.get(p.stem)
-        if commit in failed and first_line(p) == REVIEW_PASS and rel not in named:
+        if commit not in failed or first_line(p) != REVIEW_PASS:
+            continue
+        if not any(rel in m and any(a in m for a in failed[commit]) for m in misses):
             out.append(f"task {task_id}: {rel} passed {commit}, and {', '.join(failed[commit])} failed it")
     return out
 

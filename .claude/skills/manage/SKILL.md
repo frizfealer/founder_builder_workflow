@@ -256,8 +256,8 @@ All from the repo root, all with `python3`:
   that is not an object of commits).
 - `scripts/checks.py miss <id>`: one line per review reply of the task starting `VERDICT: PASS`
   whose recorded commit an advisor reply starting `RULING: FAILS` also read, naming both replies
-  and the commit; nothing when there is none, or when a file in `tasks/misses/` already names that
-  review reply.
+  and the commit; nothing when there is none, or when one file in `tasks/misses/` already names
+  that review reply and one of those advisor replies.
 - `scripts/checks.py needs <id>`: runs one check per entry of the task's `outside_needs` and
   exits 1 with a one-line reason at the first that fails. For `claude-api` the check is one
   call with one output token to the smallest model through the ant CLI, with the credentials a
@@ -400,6 +400,7 @@ ln -s ../skills/manage/agents/advisor.md    .claude/agents/manager-advisor.md
   append-only. The manager writes one for each line `checks.py miss` prints, in the merge or park
   commit; the owner, or Claude in chat, adds every other.
 - `tasks/RUNS.md`: one report per run, newest first, in the form of the template in step 9 of
-  `commands/manage.md`. It lists each branch the manager deleted with its last commit id and its kept tag when it has one, makes
+  `commands/manage.md`. It lists each branch the manager deleted with its last commit id and its
+  kept tag when it has one, makes
   the case for each leftover task branch it kept, and recommends what to do with each worktree
   git refused to remove.
