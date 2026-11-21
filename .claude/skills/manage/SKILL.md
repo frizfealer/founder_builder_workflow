@@ -304,8 +304,9 @@ All from the repo root, all with `python3`:
   <time>` heading. It exits 1 naming each item under its Needs you that lacks one of the four parts
   of step 9 of `commands/manage.md` (`Question:` ending in `?`, `Recommended:`, `If you say no:`,
   `Test <n>:` with its `Why:`), or whose Recommended holds two answers joined by ` or `; a
-  Proposed task shown by its five-part summary needs no question. It exits 0 otherwise, a run with
-  no item included, and 2 when it cannot read the file or a run in it.
+  Proposed task shown by its five-part summary needs no question. It exits 0 otherwise, a Needs you
+  with no item included, and 2 when it cannot read the file or a run in it, a newest run with no
+  `### Needs you` heading included.
 - `scripts/checks.py run-start | run-end`: mark a run active with `.git/manage-run-active`.
   While it exists, the `PreToolUse` hook in `.claude/settings.json` (`checks.py push-hook`)
   reads the text of every Bash command, for the main session and every subagent, and refuses

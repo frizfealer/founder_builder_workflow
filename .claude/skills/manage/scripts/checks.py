@@ -62,8 +62,9 @@
                                            its summary, that lacks one of the four parts of step 9
                                            (Question, Recommended, If you say no, Test <n> with its
                                            Why) or whose Recommended holds two answers joined by
-                                           " or "; 0 otherwise, a run with no item included; 2 when
-                                           it cannot read the file or a run in it
+                                           " or "; 0 otherwise, a Needs you with no item included;
+                                           2 when it cannot read the file or a run in it, a newest
+                                           run with no "### Needs you" heading included
   checks.py run-start | run-end            mark a manager run active / no longer active. run-start
                                            also removes each leftover worktree under build/worktrees/
                                            that holds no uncommitted change, reports the others, and
@@ -812,9 +813,10 @@ def needs_you_items(text):
     """(run, items) of the newest run of a run report's text. run is its heading's date and time as
     "<date>-<HHMM>", the name its advisor reply takes (ADVICE_DIR/run-<run>.md); items holds the
     lines of each top-level bullet under the run's "### Needs you", stripped, the bullet's own line
-    first, its indented lines after; a bullet that only says none is no item, and a run with no
-    Needs you section has none. Raises ValueError when the text holds no run heading, or when the
-    first one, the newest run's, holds no date and time: an older run is never read in its place."""
+    first, its indented lines after; a bullet that only says none is no item. Raises ValueError
+    when the text holds no run heading, when the first one, the newest run's, holds no date and
+    time, or when the newest run holds no "### Needs you" heading: an older run is never read in its
+    place, and a mistyped section heading is never read as a section with no item."""
     m = RUN_HEADING.search(text)
     if not m:
         raise ValueError("it holds no '## Run <date> <time>' heading")
@@ -826,7 +828,7 @@ def needs_you_items(text):
     end = re.search(r"^## ", rest, re.M)
     section = re.search(r"^### Needs you[ \t]*$", rest[:end.start()] if end else rest, re.M)
     if not section:
-        return run, []
+        raise ValueError(f"its newest run, '{m.group(0)}', holds no '### Needs you' heading")
     body = rest[section.end():]
     end = re.search(r"^##", body, re.M)
     items = []
@@ -881,7 +883,7 @@ def report_form(text):
 
 def check_report_form(path):
     """(ok, message) for the newest run of the report file at path. Raises OSError or
-    UnicodeDecodeError when the file cannot be read, ValueError when it holds no run."""
+    UnicodeDecodeError when the file cannot be read, ValueError like needs_you_items."""
     run, items, fails = report_form(Path(path).read_text())
     if fails:
         return False, "\n".join([f"{path}: the newest run, {run}, is not in the form of step 9:"] + fails)

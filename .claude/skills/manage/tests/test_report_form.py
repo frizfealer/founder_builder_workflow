@@ -107,12 +107,21 @@ def test_report_form_reads_only_the_newest_run(repo):
     assert form(repo, "- merge limit reached. Test 3: changes direction.\n")[0] == 1
 
 
-def test_report_form_passes_a_run_with_no_needs_you_section(repo):
-    """Should exit 0 when the newest run has no Needs you section: it holds no item, and an older run's items stay unread."""
-    repo.write("tasks/RUNS.md", "## Run 2026-11-22 16:12\n\n### Parked\n- none.\n\n## Run 2026-11-21 09:00\n\n"
+NO_SECTION = [
+    "### Parked\n- none.\n\n",
+    "### Needs You\n- merge limit reached. Test 3: changes direction.\n\n",
+]
+
+
+@pytest.mark.parametrize("newest", NO_SECTION)
+def test_report_form_exits_2_when_the_newest_run_has_no_needs_you_section(repo, newest):
+    """Should exit 2 naming the newest run and the heading it expects when that run holds no '### Needs you' heading, a mistyped one above a malformed item included, and leave an older run's items unread."""
+    repo.write("tasks/RUNS.md", f"## Run 2026-11-22 16:12\n\n{newest}## Run 2026-11-21 09:00\n\n"
                                 "### Needs you\n- merge limit reached. Test 3: changes direction.\n")
     code, out, _ = cli(repo, "report-form", "tasks/RUNS.md")
-    assert code == 0 and "2026-11-22-1612, holds 0 item(s)" in out, out
+    assert code == 2 and "cannot read tasks/RUNS.md" in out, out
+    assert "## Run 2026-11-22 16:12" in out and "'### Needs you'" in out, out
+    assert "2026-11-21" not in out and "item 1" not in out, out
 
 
 @pytest.mark.parametrize("content", [
@@ -225,6 +234,13 @@ def test_hook_refuses_report_commit_whose_newest_heading_has_no_time(run):
     run.write("tasks/RUNS.md", report(ITEM.replace("  - Recommended: yes\n", ""), time="%H:%M"))
     code, err = hook(run, COMMIT_REPORT_ONLY)
     assert code == 2 and "checks.py report-form cannot read tasks/RUNS.md" in err and "%H:%M" in err, err
+
+
+def test_hook_refuses_report_commit_whose_newest_run_has_no_needs_you_section(run):
+    """Should refuse the run report's commit when the newest run's Needs you heading is mistyped above a malformed item, rather than read it as a run with no item."""
+    run.write("tasks/RUNS.md", report(ITEM.replace("  - Recommended: yes\n", "")).replace("### Needs you\n", "### Needs You\n", 1))
+    code, err = hook(run, COMMIT_REPORT_ONLY)
+    assert code == 2 and "checks.py report-form cannot read tasks/RUNS.md" in err and "'### Needs you'" in err, err
 
 
 def test_hook_allows_report_commit_outside_run(repo):
