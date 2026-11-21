@@ -1,5 +1,37 @@
 # Manager runs
 
+## Run 2026-11-21 18:38
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 81: Manager: a second reader decides what reaches the owner; merge 67940a1; tokens 803662 (task total 803662; main session: not recorded). Advisor job (c) on lines (2) and (4) HOLDS (081-1, 081-2). Review 081-1 PASS with five minor findings, all the task's own; one fix pass, re-checked PASS (081-2). The fix pass made a run with no Needs you section exit 0; advisor job (c) ruled FAILS on that (081-3), one fresh builder made it exit 2, re-checked PASS (081-3) and job (c) HOLDS (081-4). 619 manager tests and lint pass. One miss written: tasks/misses/2026-11-21-081.md. Open minors stay in reviews 081-2 and 081-3. The new report check applies from this report on, since the hook runs the working branch's script.
+- branch task/081 deleted, last commit 9975d5b0111ba11340af84f15d15767c1eaf4222 (reachable from the working branch, no tag needed)
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 081: 803662
+- total: 803662
+
+### Decided for you
+- task 81 (builder): chose the four parts of a Needs you item as labelled sub-bullets over one line with inline labels, because a script's line on the item's first line can itself hold "Recommended:" or " or "; would change if you want each item on one line.
+- task 81 (builder): chose to require the `Question:` text to end in one "?" over only checking it is there, because a bare "read report.md" would otherwise pass; would change if that rejects questions you would accept.
+- task 81 (builder): chose to commit the run report before `run-end`, because the hook acts only while a run is marked active; would change if you want the report gated outside a run, which would also refuse your own edits to tasks/RUNS.md.
+- task 81 (builder): chose to spot the report commit as a `git commit` that names tasks/RUNS.md over matching its message, because the hook needs the commit's paths to see the saved ruling; would change if the report is ever committed another way (git add then commit, -a).
+- task 81 (builder): chose `RULINGS: <k>` then `JOB: e` as the first lines of job (e)'s reply over a single `RULING:` line, because job (e) rules on several items in one reply; would change if a script must read that reply as `checks.py advice` reads job (a)'s.
+- task 81 (builder): chose test 1 for three template items the narrowed test 3 no longer fits (the review tag at the task limit, a task left In progress, a draft that failed lint), because each turns on a choice only you make; would change if you label them otherwise.
+- task 81 (advisor, 081-4): chose exit 2 for a newest run with no `### Needs you` heading over the literal "0 for a run with no item", because a mistyped heading would otherwise pass with its items unchecked; would change if a report may leave the section out when it has no item.
+- task 81 (advisor, 081-2): a run that ends in step 1, before `run-start`, has its report commit ungated, since the hook acts only during a run; left as it is, since such a run built nothing; would change if you want that report gated too.
+- task 81: chose no Proposed task over one for "six merge-time checks" in test_hook_gates.py's docstring, because it reads right once the verify record counts as the sixth; would change if that wording misleads a reader.
+- run report: no advisor (job e) dispatched, since the Needs you list was empty.
+
+### Parked
+- none.
+
+### Needs you
+- none.
+
 ## Run 2026-11-21 16:12
 
 Stopped because: no task to take (no task is Ready).
