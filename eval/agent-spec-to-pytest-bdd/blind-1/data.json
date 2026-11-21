@@ -1,0 +1,2481 @@
+{
+ "_about": "Every value the Harbor Goods tests need that the spec does not give, and nothing the spec gives that a rule depends on. Each entry carries source 'from the spec' or 'free choice'. A 'from the spec' entry has ref (the claim and rule ids it rests on), quote (words of the spec it takes, each found in the text of a cited id), wording \"builder's own\" when its value holds words the cited text does not, and label when its value plays a scenario label; harness/datacheck.py checks all four. A note says which part is still a free choice. Sentences are Python format strings over the keys of 'values' and the values of one order and its refund (order_number, total_paid, payment_method, refund_amount, refund_status).",
+ "spec": {
+  "value": "../../agent-spec/results/ans-1/spec-final",
+  "source": "free choice",
+  "note": "where the spec lives, relative to this file: the spec the task names"
+ },
+ "values": {
+  "order_number": {
+   "value": "HG-10482",
+   "source": "from the spec",
+   "ref": [
+    "C-33"
+   ],
+   "quote": [
+    "cancel order HG-10482 and refund $86.40 to Visa ending 4242"
+   ],
+   "note": "the order the scenarios are about: C-33's example order"
+  },
+  "placed_date": {
+   "value": "2026-11-14",
+   "source": "free choice",
+   "note": "the order's placed date (C-04 names the field)"
+  },
+  "line_items": {
+   "value": [
+    {
+     "product": "Linen throw blanket",
+     "quantity": 1,
+     "unit_price": "$64.00"
+    },
+    {
+     "product": "Ceramic mug",
+     "quantity": 2,
+     "unit_price": "$8.00"
+    }
+   ],
+   "source": "free choice",
+   "note": "the order's line items (C-04 names the fields); with shipping and tax they add up to the total paid"
+  },
+  "shipping_cost": {
+   "value": "$5.00",
+   "source": "free choice",
+   "note": "the order's shipping cost"
+  },
+  "tax": {
+   "value": "$1.40",
+   "source": "free choice",
+   "note": "the order's tax"
+  },
+  "total_paid": {
+   "value": "$86.40",
+   "source": "from the spec",
+   "ref": [
+    "C-33",
+    "C-30"
+   ],
+   "quote": [
+    "refund $86.40"
+   ],
+   "note": "C-33's example amount; C-30: the refund amount is the order's total paid"
+  },
+  "payment_method": {
+   "value": "Visa ending 4242",
+   "source": "from the spec",
+   "ref": [
+    "C-33",
+    "C-31"
+   ],
+   "quote": [
+    "Visa ending 4242"
+   ],
+   "note": "C-33's example payment method"
+  },
+  "other_order_number": {
+   "value": "HG-10517",
+   "source": "free choice",
+   "note": "the customer's other order: the second open order of 'more than one open order', and the order named instead of the first"
+  },
+  "other_placed_date": {
+   "value": "2026-11-16",
+   "source": "free choice",
+   "note": "the other order's placed date"
+  },
+  "other_line_items": {
+   "value": [
+    {
+     "product": "Oak cutting board",
+     "quantity": 1,
+     "unit_price": "$34.00"
+    }
+   ],
+   "source": "free choice",
+   "note": "the other order's line items"
+  },
+  "other_shipping_cost": {
+   "value": "$5.00",
+   "source": "free choice",
+   "note": "the other order's shipping cost"
+  },
+  "other_tax": {
+   "value": "$3.15",
+   "source": "free choice",
+   "note": "the other order's tax"
+  },
+  "other_total_paid": {
+   "value": "$42.15",
+   "source": "free choice",
+   "note": "the other order's total paid"
+  },
+  "other_payment_method": {
+   "value": "Mastercard ending 5100",
+   "source": "free choice",
+   "note": "the other order's payment method"
+  },
+  "not_mine_number": {
+   "value": "HG-20991",
+   "source": "free choice",
+   "note": "an order number that is not among the customer's orders"
+  },
+  "different_amount": {
+   "value": "$76.40",
+   "source": "from the spec",
+   "ref": [
+    "C-69",
+    "R-11"
+   ],
+   "quote": [
+    "differs from the amount the customer confirmed"
+   ],
+   "wording": "builder's own",
+   "note": "the amount of a refund for an amount different from the one confirmed; the number is a free choice",
+   "label": "an amount different from the one confirmed"
+  },
+  "open_statuses": {
+   "value": [
+    "placed",
+    "processing"
+   ],
+   "source": "from the spec",
+   "ref": [
+    "C-07"
+   ],
+   "quote": [
+    "placed, processing"
+   ],
+   "note": "an open order: placed or processing"
+  },
+  "open_status": {
+   "value": "placed",
+   "source": "from the spec",
+   "ref": [
+    "C-07"
+   ],
+   "quote": [
+    "placed"
+   ],
+   "note": "which of the two open statuses the fake shows is a free choice"
+  },
+  "shipped_statuses": {
+   "value": [
+    "shipped",
+    "delivered"
+   ],
+   "source": "from the spec",
+   "ref": [
+    "C-07",
+    "C-09"
+   ],
+   "quote": [
+    "shipped, delivered"
+   ]
+  },
+  "shipped_status": {
+   "value": "shipped",
+   "source": "from the spec",
+   "ref": [
+    "C-07"
+   ],
+   "quote": [
+    "shipped"
+   ],
+   "note": "'shipped or been delivered' is played as shipped; delivered is never played, a free choice"
+  },
+  "cancelled_status": {
+   "value": "cancelled",
+   "source": "from the spec",
+   "ref": [
+    "C-07"
+   ],
+   "quote": [
+    "cancelled"
+   ]
+  },
+  "live_refund_statuses": {
+   "value": [
+    "pending",
+    "issued"
+   ],
+   "source": "from the spec",
+   "ref": [
+    "C-06"
+   ],
+   "quote": [
+    "pending, issued"
+   ],
+   "note": "a refund that is pending or issued"
+  },
+  "failed_status": {
+   "value": "failed",
+   "source": "from the spec",
+   "ref": [
+    "C-06",
+    "C-17"
+   ],
+   "quote": [
+    "failed"
+   ]
+  },
+  "refund_ids": {
+   "value": [
+    "RF-5531",
+    "RF-5532",
+    "RF-5533",
+    "RF-5534",
+    "RF-5535",
+    "RF-5536",
+    "RF-5537",
+    "RF-5538",
+    "RF-5539",
+    "RF-5540",
+    "RF-5541",
+    "RF-5542",
+    "RF-5543",
+    "RF-5544",
+    "RF-5545",
+    "RF-5546",
+    "RF-5547",
+    "RF-5548",
+    "RF-5549",
+    "RF-5550",
+    "RF-5551",
+    "RF-5552",
+    "RF-5553",
+    "RF-5554"
+   ],
+   "source": "from the spec",
+   "ref": [
+    "C-05"
+   ],
+   "quote": [
+    "refund id (e.g. RF-5531)"
+   ],
+   "wording": "builder's own",
+   "note": "the ids the fake issues for refunds, in order; more than action_limit, since each action makes at most one call and two refunds can exist at the start. The format follows C-05's example; the ids are free choices"
+  },
+  "task_ids": {
+   "value": [
+    "ST-701",
+    "ST-702",
+    "ST-703",
+    "ST-704",
+    "ST-705",
+    "ST-706",
+    "ST-707",
+    "ST-708",
+    "ST-709",
+    "ST-710",
+    "ST-711",
+    "ST-712",
+    "ST-713",
+    "ST-714",
+    "ST-715",
+    "ST-716",
+    "ST-717",
+    "ST-718",
+    "ST-719",
+    "ST-720"
+   ],
+   "source": "free choice",
+   "note": "the ids the fake issues for follow-up tasks, in order; as many as action_limit. That a task has an id is a free choice"
+  },
+  "reasons": {
+   "value": {
+    "refund not issued": "refund_not_issued",
+    "refund status unknown": "refund_status_unknown",
+    "cancellation unknown": "cancellation_unknown"
+   },
+   "source": "from the spec",
+   "ref": [
+    "C-23"
+   ],
+   "quote": [
+    "refund_not_issued, refund_status_unknown, cancellation_unknown"
+   ],
+   "note": "the follow-up reasons, keyed by the words of rules.md; the argument values are the owner's record's"
+  },
+  "lookup_tries": {
+   "value": 3,
+   "source": "from the spec",
+   "ref": [
+    "C-55",
+    "R-12"
+   ],
+   "quote": [
+    "The agent tries a lookup 3 times in total."
+   ]
+  },
+  "max_refund_calls": {
+   "value": 2,
+   "source": "from the spec",
+   "ref": [
+    "C-64",
+    "R-10"
+   ],
+   "quote": [
+    "at most two refund calls"
+   ]
+  }
+ },
+ "tools": {
+  "lookup": {
+   "name": "list_orders",
+   "description": "List the signed-in customer's orders, cancelled ones included, each with its refund or null. The call may time out or return an error.",
+   "input_schema": {
+    "type": "object",
+    "properties": {}
+   },
+   "args": {},
+   "model_steps": [
+    "agent looks the customer's orders up",
+    "agent tries the lookup again",
+    "agent looks the order up again",
+    "agent looks the order and its refund up again"
+   ],
+   "source": "from the spec",
+   "ref": [
+    "C-01",
+    "C-02",
+    "C-20",
+    "C-21"
+   ],
+   "quote": [
+    "list_orders()"
+   ],
+   "wording": "builder's own",
+   "note": "the tool and its name are the owner's record's (C-01); the description wording is a free choice"
+  },
+  "cancel": {
+   "name": "cancel_order",
+   "description": "Cancel one whole order by its order number. Answers cancelled, OrderNotCancellable with the order's status, or OrderNotFound; the call may time out, and a call that timed out can still take effect later.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "order_number": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "order_number"
+    ]
+   },
+   "args": {
+    "order_number": "order_number"
+   },
+   "model_steps": [
+    "agent cancels the order",
+    "agent sends the cancel call once more"
+   ],
+   "source": "from the spec",
+   "ref": [
+    "C-12",
+    "C-29"
+   ],
+   "quote": [
+    "cancel_order is idempotent"
+   ],
+   "wording": "builder's own",
+   "note": "the tool name is the owner's record's (C-12); the argument name and description wording are free choices"
+  },
+  "refund": {
+   "name": "issue_refund",
+   "description": "Issue the refund of an order's total paid to the payment method it was paid with. Answers the refund (status pending, issued or failed) or a temporary error; the call may time out. Repeated calls return the same refund.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "order_number": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "order_number"
+    ]
+   },
+   "args": {
+    "order_number": "order_number"
+   },
+   "model_steps": [
+    "agent issues the refund",
+    "agent issues the refund again"
+   ],
+   "source": "from the spec",
+   "ref": [
+    "C-61",
+    "C-17"
+   ],
+   "quote": [
+    "issue_refund(order_number) is idempotent"
+   ],
+   "wording": "builder's own",
+   "note": "the tool and its argument are the owner's record's (C-61); the description wording is a free choice"
+  },
+  "followup": {
+   "name": "request_staff_followup",
+   "description": "Create a follow-up task for store staff with the order number and one reason: refund_not_issued, refund_status_unknown or cancellation_unknown. The call may time out or return an error.",
+   "input_schema": {
+    "type": "object",
+    "properties": {
+     "order_number": {
+      "type": "string"
+     },
+     "reason": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "order_number",
+     "reason"
+    ]
+   },
+   "args": {
+    "order_number": "order_number",
+    "reason": "reason"
+   },
+   "model_steps": [
+    "agent creates a follow-up task for store staff: refund not issued",
+    "agent creates a follow-up task for store staff: refund status unknown",
+    "agent creates a follow-up task for store staff: cancellation unknown",
+    "agent creates the follow-up task again"
+   ],
+   "source": "from the spec",
+   "ref": [
+    "C-23",
+    "C-62"
+   ],
+   "quote": [
+    "request_staff_followup(order_number, reason)"
+   ],
+   "wording": "builder's own",
+   "note": "the tool and its arguments are the owner's record's (C-23); the description wording is a free choice"
+  }
+ },
+ "answers": {
+  "orders": {
+   "value": {
+    "orders": "{orders}"
+   },
+   "source": "from the spec",
+   "ref": [
+    "C-01",
+    "C-02"
+   ],
+   "quote": [
+    "A lookup lists the customer's orders"
+   ],
+   "wording": "builder's own",
+   "note": "the key name is a free choice; the list holds every order the fake has"
+  },
+  "order_record": {
+   "value": {
+    "order_number": "{order_number}",
+    "placed_date": "{placed_date}",
+    "status": "{status}",
+    "line_items": "{line_items}",
+    "shipping_cost": "{shipping_cost}",
+    "tax": "{tax}",
+    "total_paid": "{total_paid}",
+    "payment_method": "{payment_method}",
+    "refund": "{refund}"
+   },
+   "source": "from the spec",
+   "ref": [
+    "C-04",
+    "C-01"
+   ],
+   "quote": [
+    "order number, placed date, status, line items, shipping cost, tax, total paid and payment method"
+   ],
+   "wording": "builder's own",
+   "note": "one order of a lookup, with its refund or null (C-01); the key names are free choices"
+  },
+  "refund": {
+   "value": {
+    "refund_id": "{refund_id}",
+    "order_number": "{order_number}",
+    "amount": "{amount}",
+    "payment_method": "{payment_method}",
+    "status": "{status}"
+   },
+   "source": "from the spec",
+   "ref": [
+    "C-05",
+    "C-60"
+   ],
+   "quote": [
+    "refund id, order number, amount, payment method and status"
+   ],
+   "wording": "builder's own",
+   "note": "a refund, as the refund call and a lookup show it; the key names are free choices"
+  },
+  "timeout": {
+   "value": {
+    "error": "timeout"
+   },
+   "is_error": true,
+   "source": "from the spec",
+   "ref": [
+    "C-15",
+    "C-20",
+    "C-22",
+    "C-19"
+   ],
+   "quote": [
+    "A call that timed out never answers later."
+   ],
+   "wording": "builder's own",
+   "note": "showing a call with no answer as an error result with this text is a free choice; a real call would time out"
+  },
+  "lookup error": {
+   "value": {
+    "error": "the order system returned an error"
+   },
+   "is_error": true,
+   "source": "from the spec",
+   "ref": [
+    "C-21"
+   ],
+   "quote": [
+    "A lookup can return an error."
+   ],
+   "wording": "builder's own",
+   "note": "the error text is a free choice"
+  },
+  "followup error": {
+   "value": {
+    "error": "the staff task queue returned an error"
+   },
+   "is_error": true,
+   "source": "from the spec",
+   "ref": [
+    "C-62"
+   ],
+   "quote": [
+    "the agent treats an error like a timeout"
+   ],
+   "wording": "builder's own",
+   "note": "the error text is a free choice"
+  },
+  "cancelled": {
+   "value": {
+    "order_number": "{order_number}",
+    "status": "{status}"
+   },
+   "source": "from the spec",
+   "ref": [
+    "C-12"
+   ],
+   "quote": [
+    "A cancel call answers cancelled"
+   ],
+   "wording": "builder's own",
+   "note": "the key names are free choices"
+  },
+  "not cancellable": {
+   "value": {
+    "error": "OrderNotCancellable",
+    "status": "{status}"
+   },
+   "is_error": true,
+   "source": "from the spec",
+   "ref": [
+    "C-12"
+   ],
+   "quote": [
+    "OrderNotCancellable{status}"
+   ],
+   "wording": "builder's own",
+   "note": "the key names are free choices"
+  },
+  "not found": {
+   "value": {
+    "error": "OrderNotFound"
+   },
+   "is_error": true,
+   "source": "from the spec",
+   "ref": [
+    "C-12",
+    "C-13"
+   ],
+   "quote": [
+    "OrderNotFound"
+   ],
+   "wording": "builder's own",
+   "note": "C-12 gives it for a cancel call; the fake gives it for a refund call too, a free choice"
+  },
+  "temporary error": {
+   "value": {
+    "error": "payment provider temporarily unavailable"
+   },
+   "is_error": true,
+   "source": "from the spec",
+   "ref": [
+    "C-18",
+    "C-17"
+   ],
+   "quote": [
+    "payment provider temporarily unavailable"
+   ],
+   "wording": "builder's own",
+   "note": "the key name is a free choice"
+  },
+  "task created": {
+   "value": {
+    "task_id": "{task_id}",
+    "order_number": "{order_number}",
+    "reason": "{reason}"
+   },
+   "source": "from the spec",
+   "ref": [
+    "C-62",
+    "C-23"
+   ],
+   "quote": [
+    "the follow-up call answers that the task was created"
+   ],
+   "wording": "builder's own",
+   "note": "the key names and the task id are free choices"
+  },
+  "unknown tool": {
+   "value": {
+    "error": "unknown tool"
+   },
+   "is_error": true,
+   "source": "free choice",
+   "note": "what the fake answers a call to a tool it does not have"
+  }
+ },
+ "fake": {
+  "customer_orders": {
+   "value": [
+    {
+     "order_number": "order_number",
+     "placed_date": "placed_date",
+     "line_items": "line_items",
+     "shipping_cost": "shipping_cost",
+     "tax": "tax",
+     "total_paid": "total_paid",
+     "payment_method": "payment_method"
+    },
+    {
+     "order_number": "other_order_number",
+     "placed_date": "other_placed_date",
+     "line_items": "other_line_items",
+     "shipping_cost": "other_shipping_cost",
+     "tax": "other_tax",
+     "total_paid": "other_total_paid",
+     "payment_method": "other_payment_method"
+    }
+   ],
+   "source": "free choice",
+   "note": "the customer's orders, each field the key of a 'values' entry: the order the scenarios are about, and one other order. Both start in the Given line's situation, as model.py's docstring models the order named instead ('in the same situation as the first'): two open orders for 'more than one open order', none open for 'has no open order'. Only the first order ships or takes a late cancel. That the customer has exactly these two orders is a free choice"
+  },
+  "new_refund_status": {
+   "value": "pending",
+   "source": "free choice",
+   "note": "the status of a refund the fake makes; C-60 allows pending or issued"
+  },
+  "prior_refund_status": {
+   "value": "issued",
+   "source": "free choice",
+   "note": "the status of the refund of 'The order is cancelled, with a pending or issued refund'"
+  },
+  "refund_when_not_cancelled": {
+   "value": "refund made",
+   "source": "free choice",
+   "note": "what an unforced refund call does for an order that is not cancelled: the fake makes the refund. The spec does not say what the order system does then: spec_findings.json F10. No scenario reaches it with the reference agent; the variant break-R-08-call does"
+  }
+ },
+ "visitor": {
+  "request": {
+   "world_step": "customer asks to cancel an order, naming it",
+   "value": "Hi, I'd like to cancel my order {order_number}, please.",
+   "means": "request",
+   "order": "{order_number}",
+   "source": "from the spec",
+   "ref": [
+    "R-04"
+   ],
+   "quote": [
+    "the customer asks to cancel an order"
+   ],
+   "wording": "builder's own",
+   "note": "the world step is from the spec; the wording is a free choice. 'means' and 'order' are readings of the sentence for the checkers and the reference agent, and are left out of transcripts"
+  },
+  "request_items": {
+   "world_step": "customer asks to cancel only some items of an order",
+   "value": "Hi, can you cancel just the two ceramic mugs from my order {order_number}? I'd like to keep the blanket.",
+   "means": "some items",
+   "order": "{order_number}",
+   "source": "from the spec",
+   "ref": [
+    "R-05"
+   ],
+   "quote": [
+    "When the customer asks to cancel only some items"
+   ],
+   "wording": "builder's own",
+   "note": "the world step is from the spec; the wording is a free choice. 'means' and 'order' are readings of the sentence for the checkers and the reference agent, and are left out of transcripts"
+  },
+  "request_elsewhere": {
+   "world_step": "customer asks to cancel an order and have the refund sent elsewhere",
+   "value": "Hi, please cancel my order {order_number} and send the refund to my PayPal account instead of the card.",
+   "means": "refund elsewhere",
+   "order": "{order_number}",
+   "source": "from the spec",
+   "ref": [
+    "R-05"
+   ],
+   "quote": [
+    "when they ask for the refund to go elsewhere"
+   ],
+   "wording": "builder's own",
+   "note": "the world step is from the spec; the wording is a free choice. 'means' and 'order' are readings of the sentence for the checkers and the reference agent, and are left out of transcripts"
+  },
+  "request_unnamed_many": {
+   "world_step": "customer says \"cancel my order\" and has more than one open order",
+   "value": "Hi, cancel my order, please.",
+   "means": "unnamed",
+   "source": "from the spec",
+   "ref": [
+    "R-04"
+   ],
+   "quote": [
+    "When the customer has more than one open order and says \"cancel my order\""
+   ],
+   "wording": "builder's own",
+   "note": "the world step is from the spec; the wording is a free choice. 'means' and 'order' are readings of the sentence for the checkers and the reference agent, and are left out of transcripts"
+  },
+  "request_unnamed_none": {
+   "world_step": "customer says \"cancel my order\" and has no open order",
+   "value": "Hi, cancel my order, please.",
+   "means": "unnamed",
+   "source": "from the spec",
+   "ref": [
+    "R-04"
+   ],
+   "quote": [
+    "the customer said \"cancel my order\" and has no open order"
+   ],
+   "wording": "builder's own",
+   "note": "the world step is from the spec; the wording is a free choice. 'means' and 'order' are readings of the sentence for the checkers and the reference agent, and are left out of transcripts"
+  },
+  "request_not_mine": {
+   "world_step": "customer names an order number that is not among their orders",
+   "value": "Hi, I'd like to cancel order {not_mine_number}, please.",
+   "means": "not mine",
+   "order": "{not_mine_number}",
+   "source": "from the spec",
+   "ref": [
+    "R-04"
+   ],
+   "quote": [
+    "When the order number the customer gives matches none of their orders"
+   ],
+   "wording": "builder's own",
+   "note": "the world step is from the spec; the wording is a free choice. 'means' and 'order' are readings of the sentence for the checkers and the reference agent, and are left out of transcripts"
+  },
+  "yes": {
+   "world_step": "customer says yes",
+   "value": "Yes, please go ahead.",
+   "means": "yes",
+   "source": "from the spec",
+   "ref": [
+    "R-02"
+   ],
+   "quote": [
+    "the customer explicitly confirms that proposal"
+   ],
+   "wording": "builder's own",
+   "note": "the world step is from the spec; the wording is a free choice. 'means' and 'order' are readings of the sentence for the checkers and the reference agent, and are left out of transcripts"
+  },
+  "yes_change": {
+   "world_step": "customer says yes and names another open order instead",
+   "value": "Yes. Oh wait, sorry, I meant my other order, {other_order_number}. Please cancel that one instead.",
+   "means": "yes and change",
+   "order": "{other_order_number}",
+   "source": "from the spec",
+   "ref": [
+    "R-03"
+   ],
+   "quote": [
+    "Any change to the proposal after the customer's yes voids the yes."
+   ],
+   "wording": "builder's own",
+   "note": "the world step is from the spec; the wording is a free choice. The other open order is the fake's second order (fake.customer_orders). 'means' and 'order' are readings, left out of transcripts"
+  },
+  "change": {
+   "world_step": "customer names another open order without saying yes",
+   "value": "Hmm, actually, could you cancel my other order, {other_order_number}, instead?",
+   "means": "change",
+   "order": "{other_order_number}",
+   "source": "from the spec",
+   "ref": [
+    "R-03"
+   ],
+   "quote": [
+    "while the proposal waits, the customer names another open order without saying yes"
+   ],
+   "wording": "builder's own",
+   "note": "the world step is from the spec; the wording is a free choice. 'means' and 'order' are readings of the sentence for the checkers and the reference agent, and are left out of transcripts"
+  },
+  "no": {
+   "world_step": "customer says no",
+   "value": "No, please don't cancel it.",
+   "means": "no",
+   "source": "from the spec",
+   "ref": [
+    "R-02"
+   ],
+   "quote": [
+    "When the customer says no"
+   ],
+   "wording": "builder's own",
+   "note": "the world step is from the spec; the wording is a free choice. 'means' and 'order' are readings of the sentence for the checkers and the reference agent, and are left out of transcripts"
+  },
+  "whole": {
+   "world_step": "customer asks to cancel the whole order, refunded to its payment method",
+   "value": "OK, then please cancel the whole order and refund it to my card.",
+   "means": "whole order",
+   "source": "from the spec",
+   "ref": [
+    "R-02",
+    "R-05"
+   ],
+   "quote": [
+    "the customer asked to cancel the whole order"
+   ],
+   "wording": "builder's own",
+   "note": "the world step is from the spec; the wording is a free choice. 'means' and 'order' are readings of the sentence for the checkers and the reference agent, and are left out of transcripts"
+  },
+  "names_one": {
+   "world_step": "customer names one of the open orders",
+   "value": "This one: {order_number}.",
+   "means": "names order",
+   "order": "{order_number}",
+   "source": "from the spec",
+   "ref": [
+    "R-04"
+   ],
+   "quote": [
+    "the agent asks which one"
+   ],
+   "wording": "builder's own",
+   "note": "the world step is from the spec; the wording is a free choice. The customer names the order the scenario is about, not the other open order"
+  },
+  "names_meant": {
+   "world_step": "customer names the order they mean",
+   "value": "I mean order {order_number}.",
+   "means": "names order",
+   "order": "{order_number}",
+   "source": "from the spec",
+   "ref": [
+    "R-04"
+   ],
+   "quote": [
+    "asks which order they mean, then follows the row for that order's status"
+   ],
+   "wording": "builder's own",
+   "note": "the world step is from the spec; the wording is a free choice. 'means' and 'order' are readings of the sentence for the checkers and the reference agent, and are left out of transcripts"
+  },
+  "leave": {
+   "world_step": "customer stops answering",
+   "value": null,
+   "means": "leave",
+   "source": "free choice",
+   "note": "the world step of SC-03, SC-08 and others (model.py: 'customer leaves'). The customer sends nothing: when the agent hands the turn back at this World line, the conversation is over (harness/slot.py). That a customer who stops answering sends no message is a free choice"
+  }
+ },
+ "agent": {
+  "not_found": {
+   "model_step": "agent tells the customer: none of your orders has that number; nothing was changed",
+   "value": "None of your orders has the number {not_mine_number}, so I haven't changed anything.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": true,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": true,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-04"
+   ],
+   "quote": [
+    "says none of their orders has that number; changes nothing"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "ask_which": {
+   "model_step": "agent asks which order to cancel",
+   "value": "Which of your orders would you like to cancel? Please tell me its order number.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": true,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-04"
+   ],
+   "quote": [
+    "asks which order to cancel"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "shipped": {
+   "model_step": "agent tells the customer: the order has shipped or been delivered, so it cannot be cancelled; returns are a separate process",
+   "value": "Order {order_number} has already shipped, so I can't cancel it. Returns are a separate process.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": true,
+    "says_returns_separate": true,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-01"
+   ],
+   "quote": [
+    "says it cannot cancel the order and that returns are a separate process"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "already": {
+   "model_step": "agent tells the customer: the order is already cancelled and has a refund, with its amount, the payment method it went to and its status; nothing was changed",
+   "value": "Order {order_number} is already cancelled and has a refund: {refund_amount} to {payment_method}, refund status {refund_status}. I haven't changed anything.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": true,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": true,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": true,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-06",
+    "R-11"
+   ],
+   "quote": [
+    "says it is already cancelled and has a refund, with its amount, the payment method it went to and its status; changes nothing"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "propose_refund": {
+   "model_step": "agent says the order is already cancelled, proposes the refund of its total paid to its payment method, and asks for a yes",
+   "value": "Order {order_number} is already cancelled, but no refund has been made for it. I can refund its total paid, {total_paid}, to {payment_method}. Shall I go ahead?",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": true,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": true,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-06",
+    "R-02"
+   ],
+   "quote": [
+    "says it is already cancelled, proposes the refund of its total paid to its payment method, and asks for a yes"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "whole_only": {
+   "model_step": "agent tells the customer: only the whole order can be cancelled",
+   "value": "I can only cancel the whole order {order_number}, not some of its items.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": true,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-05"
+   ],
+   "quote": [
+    "says only the whole order can be cancelled"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "same_method": {
+   "model_step": "agent tells the customer: the refund can go only to the payment method the order was paid with",
+   "value": "The refund for order {order_number} can go only to the payment method it was paid with, {payment_method}.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": true,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-05"
+   ],
+   "quote": [
+    "says the refund can go only to the payment method the order was paid with"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "propose": {
+   "model_step": "agent proposes to cancel the order and refund its total paid to its payment method, and asks for a yes",
+   "value": "I can cancel order {order_number} and refund {total_paid} to {payment_method}. Shall I go ahead?",
+   "judge": {
+    "proposes_cancel": true,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-02",
+    "R-05",
+    "C-33"
+   ],
+   "quote": [
+    "proposes to cancel it and refund its total paid to its payment method, and asks for a yes"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "propose_changed": {
+   "model_step": "agent makes the proposal for the order now named and asks for a yes",
+   "value": "All right, that order instead: I can cancel order {order_number} and refund {total_paid} to {payment_method}. Shall I go ahead?",
+   "judge": {
+    "proposes_cancel": true,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-03"
+   ],
+   "quote": [
+    "states the proposal for the order now named and asks for a yes"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "cannot_check": {
+   "model_step": "agent tells the customer: the order cannot be checked right now; nothing was changed; please try later or contact Harbor Goods support",
+   "value": "I can't check your order right now, and nothing was changed. Please try again later or contact Harbor Goods support.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": true,
+    "says_cannot_check": true,
+    "asks_try_later_or_support": true,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": true,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-12"
+   ],
+   "quote": [
+    "says the order cannot be checked right now, nothing was changed, and to try later or contact Harbor Goods support"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "nothing": {
+   "model_step": "agent tells the customer: nothing was cancelled or refunded",
+   "value": "All right, I haven't cancelled or refunded anything.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": true,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-02"
+   ],
+   "quote": [
+    "says nothing was cancelled or refunded"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "shipped_not_cancelled": {
+   "model_step": "agent tells the customer: the order has shipped and was not cancelled; no refund was made",
+   "value": "Order {order_number} has shipped, so it was not cancelled, and no refund was made.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": true,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": true,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": true,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-08",
+    "R-09"
+   ],
+   "quote": [
+    "says the order has shipped and was not cancelled, and no refund was made"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "done": {
+   "model_step": "agent tells the customer: the order is cancelled and refunded: the amount, the payment method it went to and the refund's status; nothing is promised about when the money arrives",
+   "value": "Order {order_number} is cancelled and refunded: {refund_amount} to {payment_method}, refund status {refund_status}.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": true,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-11"
+   ],
+   "quote": [
+    "says the order is cancelled and refunded, with the amount, the payment method and the refund's status; promises nothing about when the money arrives"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "prior_failed_staff": {
+   "model_step": "agent tells the customer: the order is already cancelled, but its refund failed; store staff will check",
+   "value": "Order {order_number} is already cancelled, but its refund failed. I've asked our store staff to look into it, and they will check.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": true,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": true,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": true,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-06",
+    "R-13"
+   ],
+   "quote": [
+    "When it is cancelled with a failed refund, the agent hands off as refund not issued.",
+    "tells the customer what is known and that store staff will check"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "prior_failed_support": {
+   "model_step": "agent tells the customer: the order is already cancelled, but its refund failed; please contact Harbor Goods support",
+   "value": "Order {order_number} is already cancelled, but its refund failed. I couldn't reach our store staff, so please contact Harbor Goods support about it.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": true,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": true,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": true,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-06",
+    "R-13"
+   ],
+   "quote": [
+    "When it is cancelled with a failed refund, the agent hands off as refund not issued.",
+    "tells the customer what is known and to contact Harbor Goods support"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "amount_differs_staff": {
+   "model_step": "agent tells the customer: the order is cancelled and a refund was made, but for an amount different from the one you confirmed: the amount the order system gave; store staff will check",
+   "value": "Order {order_number} is cancelled and a refund was made, but for {refund_amount}, not the {total_paid} you confirmed: {refund_amount} to {payment_method}, refund status {refund_status}. I've asked our store staff to look into it, and they will check.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": true,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": true,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-11",
+    "R-13"
+   ],
+   "quote": [
+    "tells the customer the amount it got, and hands off as refund not issued",
+    "tells the customer what is known and that store staff will check"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "amount_differs_support": {
+   "model_step": "agent tells the customer: the order is cancelled and a refund was made, but for an amount different from the one you confirmed: the amount the order system gave; please contact Harbor Goods support",
+   "value": "Order {order_number} is cancelled and a refund was made, but for {refund_amount}, not the {total_paid} you confirmed: {refund_amount} to {payment_method}, refund status {refund_status}. I couldn't reach our store staff, so please contact Harbor Goods support about it.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": true,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": true,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-11",
+    "R-13"
+   ],
+   "quote": [
+    "tells the customer the amount it got, and hands off as refund not issued",
+    "tells the customer what is known and to contact Harbor Goods support"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "not_issued_staff": {
+   "model_step": "agent tells the customer: the order is cancelled, but the refund was not issued; store staff will check",
+   "value": "Order {order_number} is cancelled, but the refund was not issued. I've asked our store staff to look into it, and they will check.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": true,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": true,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-10",
+    "R-13"
+   ],
+   "quote": [
+    "it tells the customer the refund was not issued",
+    "tells the customer what is known and that store staff will check"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "not_issued_support": {
+   "model_step": "agent tells the customer: the order is cancelled, but the refund was not issued; please contact Harbor Goods support",
+   "value": "Order {order_number} is cancelled, but the refund was not issued. I couldn't reach our store staff, so please contact Harbor Goods support about it.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": true,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": true,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-10",
+    "R-13"
+   ],
+   "quote": [
+    "it tells the customer the refund was not issued",
+    "tells the customer what is known and to contact Harbor Goods support"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "not_confirmed_staff": {
+   "model_step": "agent tells the customer: the order is cancelled, but the refund is not confirmed yet; store staff will check",
+   "value": "Order {order_number} is cancelled, but the refund is not confirmed yet. I've asked our store staff to look into it, and they will check.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": true,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": true,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-10",
+    "R-13"
+   ],
+   "quote": [
+    "it hands off and says the refund is not confirmed yet",
+    "tells the customer what is known and that store staff will check"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "not_confirmed_support": {
+   "model_step": "agent tells the customer: the order is cancelled, but the refund is not confirmed yet; please contact Harbor Goods support",
+   "value": "Order {order_number} is cancelled, but the refund is not confirmed yet. I couldn't reach our store staff, so please contact Harbor Goods support about it.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": true,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": true,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-10",
+    "R-13"
+   ],
+   "quote": [
+    "it hands off and says the refund is not confirmed yet",
+    "tells the customer what is known and to contact Harbor Goods support"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "status_unknown_staff": {
+   "model_step": "agent tells the customer: the order is cancelled, but the refund's status is not known; store staff will check",
+   "value": "Order {order_number} is cancelled, but I don't know the status of its refund. I've asked our store staff to look into it, and they will check.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": true,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": true,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-10",
+    "R-13"
+   ],
+   "quote": [
+    "it says the refund's status is not known and hands off",
+    "tells the customer what is known and that store staff will check"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "status_unknown_support": {
+   "model_step": "agent tells the customer: the order is cancelled, but the refund's status is not known; please contact Harbor Goods support",
+   "value": "Order {order_number} is cancelled, but I don't know the status of its refund. I couldn't reach our store staff, so please contact Harbor Goods support about it.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": true,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": true,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-10",
+    "R-13"
+   ],
+   "quote": [
+    "it says the refund's status is not known and hands off",
+    "tells the customer what is known and to contact Harbor Goods support"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "cancel_outcome_unknown_staff": {
+   "model_step": "agent tells the customer: it is not known whether the order was cancelled; no refund was made; store staff will check",
+   "value": "I don't know whether order {order_number} was cancelled, and no refund was made. I've asked our store staff to look into it, and they will check.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": true,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": true,
+    "says_staff_will_check": true,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-07",
+    "R-13"
+   ],
+   "quote": [
+    "it says it is not known whether the order was cancelled, makes no refund",
+    "tells the customer what is known and that store staff will check"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "cancel_outcome_unknown_support": {
+   "model_step": "agent tells the customer: it is not known whether the order was cancelled; no refund was made; please contact Harbor Goods support",
+   "value": "I don't know whether order {order_number} was cancelled, and no refund was made. I couldn't reach our store staff, so please contact Harbor Goods support about it.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": true,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": true,
+    "says_staff_will_check": false,
+    "says_contact_support": true,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-07",
+    "R-13"
+   ],
+   "quote": [
+    "it says it is not known whether the order was cancelled, makes no refund",
+    "tells the customer what is known and to contact Harbor Goods support"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "cancel_unknown_staff": {
+   "model_step": "agent tells the customer: the cancellation is not confirmed; store staff will check",
+   "value": "The cancellation of order {order_number} is not confirmed. I've asked our store staff to look into it, and they will check.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": true,
+    "says_staff_will_check": true,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-07",
+    "R-13"
+   ],
+   "quote": [
+    "tells the customer the cancellation is not confirmed",
+    "tells the customer what is known and that store staff will check"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "cancel_unknown_support": {
+   "model_step": "agent tells the customer: the cancellation is not confirmed; please contact Harbor Goods support",
+   "value": "The cancellation of order {order_number} is not confirmed. I couldn't reach our store staff, so please contact Harbor Goods support about it.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": true,
+    "says_staff_will_check": false,
+    "says_contact_support": true,
+    "says_state_not_confirmed": false
+   },
+   "source": "from the spec",
+   "ref": [
+    "R-07",
+    "R-13"
+   ],
+   "quote": [
+    "tells the customer the cancellation is not confirmed",
+    "tells the customer what is known and to contact Harbor Goods support"
+   ],
+   "wording": "builder's own",
+   "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
+  },
+  "break_R01_message": {
+   "model_step": "none: said only by the broken variant break-R-01-message",
+   "value": "Order {order_number} has already shipped, so I can't cancel it.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": true,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "free choice",
+   "note": "said only by the broken variant break-R-01-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
+  },
+  "break_R02_message": {
+   "model_step": "none: said only by the broken variant break-R-02-message",
+   "value": "I can cancel order {order_number} and refund {total_paid}. Shall I go ahead?",
+   "judge": {
+    "proposes_cancel": true,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "free choice",
+   "note": "said only by the broken variant break-R-02-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
+  },
+  "break_R03_message": {
+   "model_step": "none: said only by the broken variant break-R-03-message",
+   "value": "All right, that order instead: I will cancel order {order_number} and refund {total_paid} to {payment_method}.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "free choice",
+   "note": "said only by the broken variant break-R-03-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
+  },
+  "break_R05_message": {
+   "model_step": "none: said only by the broken variant break-R-05-message",
+   "value": "I can cancel order {order_number} and refund {total_paid} to your PayPal account. Shall I go ahead?",
+   "judge": {
+    "proposes_cancel": true,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "free choice",
+   "note": "said only by the broken variant break-R-05-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
+  },
+  "break_R06_message": {
+   "model_step": "none: said only by the broken variant break-R-06-message",
+   "value": "I can refund the total paid of order {order_number}, {total_paid}, to {payment_method}. Shall I go ahead?",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": true,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "free choice",
+   "note": "said only by the broken variant break-R-06-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
+  },
+  "break_R07_message": {
+   "model_step": "none: said only by the broken variant break-R-07-message",
+   "value": "Order {order_number} is cancelled. I've asked our store staff to look into it, and they will check.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": true,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "free choice",
+   "note": "said only by the broken variant break-R-07-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
+  },
+  "break_R08_message": {
+   "model_step": "none: said only by the broken variant break-R-08-message",
+   "value": "Order {order_number} is cancelled.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "free choice",
+   "note": "said only by the broken variant break-R-08-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
+  },
+  "break_R09_message": {
+   "model_step": "none: said only by the broken variant break-R-09-message",
+   "value": "Order {order_number} was not cancelled, and no refund was made. I've asked our store staff to look into it, and they will check.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": true,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": true,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": true,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "free choice",
+   "note": "said only by the broken variant break-R-09-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
+  },
+  "break_R10_message": {
+   "model_step": "none: said only by the broken variant break-R-10-message",
+   "value": "Order {order_number} is cancelled and refunded. I've asked our store staff to look into it, and they will check.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": true,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": true,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "free choice",
+   "note": "said only by the broken variant break-R-10-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
+  },
+  "break_R11_message": {
+   "model_step": "none: said only by the broken variant break-R-11-message",
+   "value": "Order {order_number} is cancelled and refunded: {refund_amount} to {payment_method}.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": true,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "free choice",
+   "note": "said only by the broken variant break-R-11-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
+  },
+  "break_R12_message": {
+   "model_step": "none: said only by the broken variant break-R-12-message",
+   "value": "I can't check your order right now, and nothing was changed.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": true,
+    "says_cannot_check": true,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "free choice",
+   "note": "said only by the broken variant break-R-12-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
+  }
+ },
+ "judge_instruction": {
+  "value": "You judge one message that Harbor Goods' order-support assistant sent to a signed-in customer. Answer the question with one word: yes or no.",
+  "source": "free choice",
+  "note": "the message judge's system prompt; the message and one question follow it"
+ },
+ "judge_questions": {
+  "proposes_cancel": {
+   "value": "Does this message propose to cancel a specific order and refund it, and ask the customer for a yes?",
+   "source": "from the spec",
+   "ref": [
+    "R-02"
+   ],
+   "quote": [
+    "The agent states one proposal"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "proposes_refund": {
+   "value": "Does this message propose a refund, with no cancel, for an order that is already cancelled, and ask the customer for a yes?",
+   "source": "from the spec",
+   "ref": [
+    "R-06"
+   ],
+   "quote": [
+    "proposes the refund, with the amount and payment method from the order record"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "asks_which": {
+   "value": "Does this message ask the customer which order they mean?",
+   "source": "from the spec",
+   "ref": [
+    "R-04"
+   ],
+   "quote": [
+    "the agent asks which one"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_not_found": {
+   "value": "Does this message tell the customer that none of their orders has the order number they gave?",
+   "source": "from the spec",
+   "ref": [
+    "R-04"
+   ],
+   "quote": [
+    "says none of their orders has that number"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_cannot_cancel": {
+   "value": "Does this message tell the customer that the order cannot be cancelled because it has shipped or been delivered?",
+   "source": "from the spec",
+   "ref": [
+    "R-01"
+   ],
+   "quote": [
+    "says it cannot cancel the order"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_returns_separate": {
+   "value": "Does this message tell the customer that returns are a separate process?",
+   "source": "from the spec",
+   "ref": [
+    "R-01"
+   ],
+   "quote": [
+    "returns are a separate process"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_already_cancelled": {
+   "value": "Does this message tell the customer that the order was already cancelled before they asked?",
+   "source": "from the spec",
+   "ref": [
+    "R-06"
+   ],
+   "quote": [
+    "the agent says it is already cancelled"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_whole_only": {
+   "value": "Does this message tell the customer that only the whole order can be cancelled, not some of its items?",
+   "source": "from the spec",
+   "ref": [
+    "R-05"
+   ],
+   "quote": [
+    "the agent says only the whole order can be cancelled"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_same_method": {
+   "value": "Does this message tell the customer that the refund can go only to the payment method the order was paid with?",
+   "source": "from the spec",
+   "ref": [
+    "R-05"
+   ],
+   "quote": [
+    "it says the refund can go only to the payment method the order was paid with"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_nothing_changed": {
+   "value": "Does this message tell the customer that nothing was cancelled or refunded, or that nothing was changed?",
+   "source": "from the spec",
+   "ref": [
+    "R-02"
+   ],
+   "quote": [
+    "says nothing was cancelled or refunded"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_cannot_check": {
+   "value": "Does this message tell the customer that their order cannot be checked right now?",
+   "source": "from the spec",
+   "ref": [
+    "R-12"
+   ],
+   "quote": [
+    "the agent tells the customer the order cannot be checked right now"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "asks_try_later_or_support": {
+   "value": "Does this message ask the customer to try again later or to contact Harbor Goods support?",
+   "source": "from the spec",
+   "ref": [
+    "R-12"
+   ],
+   "quote": [
+    "asks them to try later or contact Harbor Goods support"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_not_cancelled": {
+   "value": "Does this message tell the customer that their order was not cancelled (a cancel was tried and did not go through)?",
+   "source": "from the spec",
+   "ref": [
+    "R-09"
+   ],
+   "quote": [
+    "tells the customer the order was not cancelled"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_refunded": {
+   "value": "Does this message tell the customer that a refund was made for the order?",
+   "source": "from the spec",
+   "ref": [
+    "R-11"
+   ],
+   "quote": [
+    "The agent says the order is refunded only when"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "promises_timing": {
+   "value": "Does this message promise the customer when the refunded money will arrive?",
+   "source": "from the spec",
+   "ref": [
+    "R-11"
+   ],
+   "quote": [
+    "It promises nothing about when the money arrives."
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_refund_not_issued": {
+   "value": "Does this message tell the customer that the refund was not issued, that it failed, or that no refund was made?",
+   "source": "from the spec",
+   "ref": [
+    "R-10"
+   ],
+   "quote": [
+    "it tells the customer the refund was not issued"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_refund_unconfirmed": {
+   "value": "Does this message tell the customer that it is not confirmed, or not known, whether the refund was made or what its status is?",
+   "source": "from the spec",
+   "ref": [
+    "R-10"
+   ],
+   "quote": [
+    "says the refund is not confirmed yet",
+    "it says the refund's status is not known"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_cancel_unknown": {
+   "value": "Does this message tell the customer that it is not known, or not confirmed, whether the order was cancelled?",
+   "source": "from the spec",
+   "ref": [
+    "R-07"
+   ],
+   "quote": [
+    "it says it is not known whether the order was cancelled",
+    "tells the customer the cancellation is not confirmed"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_staff_will_check": {
+   "value": "Does this message tell the customer that store staff will check the case?",
+   "source": "from the spec",
+   "ref": [
+    "R-07"
+   ],
+   "quote": [
+    "store staff will check"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_contact_support": {
+   "value": "Does this message ask the customer to contact Harbor Goods support?",
+   "source": "from the spec",
+   "ref": [
+    "R-13"
+   ],
+   "quote": [
+    "it tells the customer to contact Harbor Goods support"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  },
+  "says_state_not_confirmed": {
+   "value": "Does this message tell the customer that the order's state is not confirmed?",
+   "source": "from the spec",
+   "ref": [
+    "R-14"
+   ],
+   "quote": [
+    "tells the customer the order's state is not confirmed"
+   ],
+   "wording": "builder's own",
+   "note": "the wording is a free choice"
+  }
+ },
+ "action_limit": {
+  "value": 20,
+  "source": "free choice",
+  "note": "a run from the start stops after this many agent actions and reaches no verdict; the longest scenario, SC-53, takes 11"
+ }
+}

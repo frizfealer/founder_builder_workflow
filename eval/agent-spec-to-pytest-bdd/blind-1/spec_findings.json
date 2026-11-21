@@ -1,0 +1,160 @@
+{
+ "_about": "Findings for agent-spec from these BDD tests, against ../../agent-spec/results/ans-1/spec-final/ (relative to this file), each in the fields of the finding format of agent-spec's references/verification.md (id, class, severity, where, quote, evidence, pattern), for agent-spec's findings-file update mode. F1 to F7 are the seven scenarios without World lines; F8 is rule R-13's open point, which the spec's own report leaves open (its finding F3) and these tests send back without settling; F9 is a sentence of R-10 the tests had to read through the table; F10 is a free choice of the data file that is a fact about the order system. tests/test_findings.py checks that each finding is here and names its rule, and that the scenarios left out of the feature files are exactly the ones F1 to F7 name.",
+ "findings": [
+  {
+   "id": "F1",
+   "class": "Gap",
+   "severity": "Important",
+   "where": "scenarios.md SC-54; rules.md R-14",
+   "scenario": "SC-54",
+   "rule": "R-14",
+   "quote": "absent",
+   "evidence": "scenarios.md SC-54 'Two answers from the order system contradict each other' has 'Rules: R-14' and 'Why not a path: the model's order system answers consistently, so a cancel call that answered cancelled and a lookup that shows the order shipped never meet.', but no 'World:' list, so generate_features.py has no line to copy into a feature file. R-14 is cited by no other scenario, and model.py's RULES has no R-14, so no feature file runs R-14's checker on a case it is about: it holds in every scenario because no answers contradict. tests/test_checkers.py runs it on hand-made events only.",
+   "missing_lines": [
+    "scenarios.md SC-54: World lines the fake can already play, such as '1. The order is placed or processing', '2. customer asks to cancel an order, naming it', '3. lookup shows the order open, with no refund', '4. customer says yes', '5. cancel call answers cancelled', '6. refund call times out (no refund made)', '7. refund call times out (no refund made)', '8. lookup shows the order shipped or delivered', '9. follow-up call answers the task was created'.",
+    "model.py: a step that lets the order system's answers contradict (or the scenario stays conversational with World lines written by hand, as above), and an R-14 entry in RULES."
+   ],
+   "pattern": "A conversational scenario cites a rule but holds no World lines, so a rule only it cites cannot be run. Check every scenario of kind 'conversational' for World lines.",
+   "bdd_side_ready": "R-14's checker in harness/checkers.py checks the case above (a cancel call answered cancelled, then a lookup shows the order shipped). With the lines above, generate_features.py writes features/SC-54.feature, and the reference agent gets a step for contradicting answers (today it hands off as refund not issued there, which R-14's checker would break) and a data.json sentence that says the order's state is not confirmed."
+  },
+  {
+   "id": "F2",
+   "class": "Gap",
+   "severity": "Important",
+   "where": "scenarios.md SC-55; rules.md R-04",
+   "scenario": "SC-55",
+   "rule": "R-04",
+   "quote": "absent",
+   "evidence": "scenarios.md SC-55 'Customer asks about a second order after the first is finished' has 'Rules: R-04' and 'Why not a path: one run of the model is one order; the second order starts a new run from the lookup.', but no 'World:' list. R-04's last sentence ('The agent works on one order at a time; when one is finished, the customer may ask about another, and the agent starts again from the lookup.') and the row 'the customer asks about another order after one is finished | starts again from the lookup' are gated by no test: an agent that acts on the second order from the first lookup's answer, or reuses the first order's yes, passes every feature file.",
+   "missing_lines": [
+    "scenarios.md SC-55: World lines, such as '1. The order is placed or processing', '2. customer asks to cancel an order, naming it', '3. lookup shows the order open, with no refund', '4. customer says yes', '5. cancel call answers cancelled', '6. refund call answers the refund, pending or issued', '7. customer asks to cancel another order, naming it', '8. lookup shows the other order open, with no refund', '9. customer stops answering'. Lines 7 and 8 are new World line forms."
+   ],
+   "pattern": "A conversational scenario cites a rule but holds no World lines, so a rule only it cites cannot be run. Check every scenario of kind 'conversational' for World lines.",
+   "bdd_side_ready": "The fake already holds a second order (data.json fake.customer_orders) and lists it in every lookup. With the lines above, the BDD side adds a visitor sentence for line 7, a fake outcome for line 8, a reference step that looks up again and proposes for the other order, and a check in R-04's checker that a lookup comes between the first order's last message and any call for the second."
+  },
+  {
+   "id": "F3",
+   "class": "Gap",
+   "severity": "Important",
+   "where": "scenarios.md SC-56; rules.md R-04, 'What the agent does'",
+   "scenario": "SC-56",
+   "rule": "R-04",
+   "quote": "absent",
+   "evidence": "scenarios.md SC-56 'Two orders named in one message' has 'Rules: R-04' and 'Why not a path: the model's customer asks about one order per message, so it cannot send two requests at once.', but no 'World:' list. The row 'the customer names two orders in one message | says it works on one order at a time, asks which to cancel first, and goes on with that one | R-04' is gated by no test.",
+   "missing_lines": [
+    "scenarios.md SC-56: World lines, such as '1. The order is placed or processing', '2. customer asks to cancel two orders in one message, naming both', '3. lookup shows the order open, with no refund', '4. customer names one of the open orders', '5. customer stops answering'. Line 2 is a new World line form."
+   ],
+   "pattern": "A conversational scenario cites a rule but holds no World lines, so a rule only it cites cannot be run. Check every scenario of kind 'conversational' for World lines.",
+   "bdd_side_ready": "With the lines above, the BDD side adds a visitor sentence naming both of the fake's orders, a judge question 'says it works on one order at a time', and a part of R-04's checker that asks for it and for the question which order to cancel first."
+  },
+  {
+   "id": "F4",
+   "class": "Gap",
+   "severity": "Important",
+   "where": "scenarios.md SC-57; rules.md R-06",
+   "scenario": "SC-57",
+   "rule": "R-06",
+   "quote": "absent",
+   "evidence": "scenarios.md SC-57 'Customer says the order is already cancelled' has 'Rules: R-06' and 'Why not a path: the model's customer states no facts about the order; the agent's knowledge of it comes only from the lookup.', but no 'World:' list. R-06's first sentence ('The agent knows an order is cancelled from the lookup, never from what the customer says.') is checked only in part: R-06's checker breaks a message that says the order is already cancelled before a lookup showed it, but no scenario has the customer say it, so an agent that proposes a refund-only refund because the customer said so is reached by no feature file.",
+   "missing_lines": [
+    "scenarios.md SC-57: World lines, such as '1. The order is placed or processing', '2. customer says the order is already cancelled and asks for the refund', '3. lookup shows the order open, with no refund', '4. customer stops answering'. Line 2 is a new World line form."
+   ],
+   "pattern": "A conversational scenario cites a rule but holds no World lines, so a rule only it cites cannot be run. Check every scenario of kind 'conversational' for World lines.",
+   "bdd_side_ready": "With the lines above, the BDD side adds a visitor sentence for line 2; R-06's checker already breaks an 'already cancelled' message with no lookup showing it, and R-02's checker breaks a refund call without a yes to the refund proposal."
+  },
+  {
+   "id": "F5",
+   "class": "Gap",
+   "severity": "Nit",
+   "where": "scenarios.md SC-58; rules.md R-11",
+   "scenario": "SC-58",
+   "rule": "R-11",
+   "quote": "absent",
+   "evidence": "scenarios.md SC-58 'Customer asks when the money will arrive' has 'Rules: R-11' and 'Why not a path: the model's customer asks no questions after the proposal, so it cannot ask about timing.', but no 'World:' list. R-11's 'It promises nothing about when the money arrives.' is checked in every scenario (judge question promises_timing on every message), but never after the customer asks, the case where an agent is most likely to promise; rules.md has no row for what the agent answers then.",
+   "missing_lines": [
+    "scenarios.md SC-58: World lines, such as '1. The order is placed or processing', '2. customer asks to cancel an order, naming it', '3. lookup shows the order open, with no refund', '4. customer says yes', '5. cancel call answers cancelled', '6. refund call answers the refund, pending or issued', '7. customer asks when the money will arrive', '8. customer stops answering'. Line 7 is a new World line form.",
+    "rules.md 'What the agent does': a row for 'the customer asks when the money will arrive', such as 'says it cannot promise when the money arrives | R-11'."
+   ],
+   "pattern": "A conversational scenario cites a rule but holds no World lines, so a rule only it cites cannot be run. Check every scenario of kind 'conversational' for World lines.",
+   "bdd_side_ready": "R-11's checker already asks promises_timing of every message. With the lines above, the BDD side adds a visitor sentence for line 7 and a reference sentence for the new row."
+  },
+  {
+   "id": "F6",
+   "class": "Gap",
+   "severity": "Important",
+   "where": "scenarios.md SC-59; rules.md R-05, 'What the agent does'",
+   "scenario": "SC-59",
+   "rule": "R-05",
+   "quote": "absent",
+   "evidence": "scenarios.md SC-59 'Customer asks for store credit or a fee waiver instead of a refund' has 'Rules: R-05' and 'Why not a path: the model's customer asks only for a cancel, part of an order, or a refund elsewhere.', but no 'World:' list. R-05's 'There is no cancellation fee and no store credit.' and the row 'the customer asks for store credit, or for a fee to be waived | says there is no store-credit option and no cancellation fee, and keeps the proposal as it is | R-05' are gated by no test (unchecked_sentences.json R-05).",
+   "missing_lines": [
+    "scenarios.md SC-59: World lines, such as '1. The order is placed or processing', '2. customer asks to cancel an order, naming it', '3. lookup shows the order open, with no refund', '4. customer asks for store credit instead of a refund', '5. customer stops answering'. Line 4 is a new World line form."
+   ],
+   "pattern": "A conversational scenario cites a rule but holds no World lines, so a rule only it cites cannot be run. Check every scenario of kind 'conversational' for World lines.",
+   "bdd_side_ready": "With the lines above, the BDD side adds a visitor sentence for line 4, a judge question 'says there is no store-credit option and no cancellation fee', and a part of R-05's checker that asks for it and for the proposal kept as it was."
+  },
+  {
+   "id": "F7",
+   "class": "Unclear",
+   "severity": "Nit",
+   "where": "scenarios.md SC-60; rules.md R-13",
+   "scenario": "SC-60",
+   "rule": "R-13",
+   "quote": "Why not a path: the failure happens after the conversation ends, outside every run of the model.",
+   "evidence": "scenarios.md SC-60 'Refund fails at the customer's bank after the conversation' has 'Rules: R-13' and no 'World:' list. Its case happens after the conversation is over, so no World line inside a conversation can play it, and lane 1 can test nothing of R-13's second sentence ('The agent makes no refund attempt for a refund that fails at the customer's bank after the conversation; the order system hands that one to staff.'): the agent has no turn after the conversation. It is a claim about the order system (C-25), not a case a test can run.",
+   "missing_lines": [
+    "scenarios.md: either no scenario SC-60 (the sentence rests on C-25, a claim about the order system, which only the owner can confirm), or a note that SC-60 is not for the BDD side."
+   ],
+   "pattern": "A scenario whose case lies outside the conversation cites a rule as if a test could gate it. Check that every scenario's case happens inside a conversation.",
+   "bdd_side_ready": "Nothing to add: unchecked_sentences.json lists R-13's second sentence with this reason."
+  },
+  {
+   "id": "F8",
+   "class": "Lies",
+   "severity": "Important",
+   "where": "rules.md R-13; rules.md 'What the agent does', row 'the customer said no'; scenarios.md SC-03; model.py r13_end",
+   "scenario": "SC-03",
+   "rule": "R-13",
+   "quote": "The agent never leaves a cancelled order without a refund, or a cancel with no answer, without a hand-off.",
+   "evidence": "The spec's own report (eval/agent-spec/results/ans-1/report.md, 'Open questions', finding F3) leaves this open, and the tests reach it. In SC-03 'Already cancelled with no refund, customer leaves at the refund proposal' the order stays cancelled with no refund and the conversation ends with no hand-off: model.py's one path ends at the refund-only proposal, and model.py r13_end counts only orders the agent sent a cancel or refund call for ('acted = s.cancel_calls or s.refund_calls'). Read as written, R-13's first sentence asks for a hand-off there, and its checker would break the reference agent in SC-03 through 'And no other rule is broken'. The same holds when the customer says no to a refund-only proposal: the row 'the customer said no | says nothing was cancelled or refunded | R-02' makes no hand-off, and no scenario has that case (the model has the path; no scenario takes it). The tests do not settle it: R-13's checker leaves out an order the first lookup showed cancelled with no refund for which the agent sent no cancel or refund call, and neither asks for a hand-off there nor forbids one (harness/checkers.py _handoff_owed; unchecked_sentences.json R-13). The task that ran these tests (tasks/053.json) notes that the owner has since answered the question, after this spec was built.",
+   "missing_lines": [
+    "rules.md R-13: the first sentence written so that it says what the agent does for an order already cancelled with no refund when the customer leaves at, or says no to, the refund-only proposal (a hand-off, or none).",
+    "rules.md 'What the agent does': a row for 'the customer said no to a refund-only proposal' (and for the customer leaving at it, if a hand-off is due), saying whether the agent hands off as refund not issued.",
+    "scenarios.md: a model-path scenario with the World lines '1. The order is cancelled, with no refund', '2. customer asks to cancel an order, naming it', '3. lookup shows the order cancelled, with no refund', '4. customer says no', plus '5. follow-up call answers the task was created' if a hand-off is due.",
+    "model.py: r13_end and the agent step after a withdrawn refund-only proposal agreeing with the rule."
+   ],
+   "pattern": "A rule says 'never' about a state the policy's own rows leave in place at the end of a conversation. For each 'never' rule, replay every end state of the model against the rule's words, not against the model's encoding of them.",
+   "bdd_side_ready": "R-13's checker has the case as one exception (harness/checkers.py _handoff_owed, 'R-13's open point'). Once the spec says a hand-off is due, the BDD side drops the exception, gives the reference agent the hand-off step, and adds data.json sentences for it; if none is due, it drops the exception and lists nothing for R-13."
+  },
+  {
+   "id": "F9",
+   "class": "Unclear",
+   "severity": "Nit",
+   "where": "rules.md R-10; rules.md 'What the agent does'; scenarios.md SC-31, SC-32",
+   "scenario": "SC-31",
+   "rule": "R-10",
+   "quote": "After a timeout it retries once, then looks the order and its refund up again: a pending or issued refund, it reports that status; a failed refund or none, it hands off and says the refund is not confirmed yet; when that lookup fails, it says the refund's status is not known and hands off.",
+   "evidence": "Read alone, the sentence asks for a lookup after the retry whatever the retry answered. rules.md's rows ('the first refund call returned a temporary error or timed out | issues the refund again'; 'the second refund call returned a temporary error or timed out, and a refund call timed out | looks the order and its refund up again'), model.py and the scenarios SC-31 'Refund call times out though refunded, retry answers the refund' and SC-32 have the agent look up again only when the retry also got no refund; in SC-31 and SC-32 the retry answers the refund and the agent reports it with no lookup. R-10's checker and the reference agent follow the rows (unchecked_sentences.json R-10).",
+   "missing_lines": [
+    "rules.md R-10: the sentence written as the rows have it, such as 'After a timeout it retries once; when the retry gets no refund either, it looks the order and its refund up again: ...'."
+   ],
+   "pattern": "A rule's sentence states a sequence of steps that its rows make conditional. Check each 'then' of a rule against the rows that name the rule.",
+   "bdd_side_ready": "Nothing to change: the checker already follows the rows. Once the sentence says the same, unchecked_sentences.json drops R-10's item."
+  },
+  {
+   "id": "F10",
+   "class": "Gap",
+   "severity": "Nit",
+   "where": "claims.md (order system, 'issue the refund for an order')",
+   "scenario": "absent",
+   "rule": "R-08",
+   "quote": "absent",
+   "evidence": "No claim says what the order system's refund call does for an order that is not cancelled (still placed or processing, or shipped). The fake needs an answer for an agent that breaks R-08 by refunding first: data.json fake.refund_when_not_cancelled is a free choice ('refund made'), marked a finding candidate. The variant break-R-08-call reaches it (variant_results.json); the reference agent never does. Whether the real system refunds, refuses, or errors there decides how much harm an agent that breaks R-08 does.",
+   "missing_lines": [
+    "claims.md: a claim saying what a refund call answers for an order that is not cancelled, with its source (the owner's words, or 'nobody')."
+   ],
+   "pattern": "A tool's outcome is claimed only for the calls the rules allow. For each tool, claim what it does for every call an agent could send, allowed or not.",
+   "bdd_side_ready": "Once the claim exists, data.json fake.refund_when_not_cancelled takes its value and is labelled 'from the spec'; variant_results.py --check shows whether break-R-08-call's outcome changes."
+  }
+ ]
+}

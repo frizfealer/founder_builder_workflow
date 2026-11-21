@@ -1,0 +1,845 @@
+{
+ "_about": "Messages with known answers for the message judge's yes/no questions (data.json judge_questions), in the form of the café's judge_cases.json, for every question the rule checkers ask. Written by the builder who wrote the questions, so they share its reading of each question. Not run: each case costs a model call per repeat, and a run waits for the owner's go. 'hard' cases are to be reported, not counted, as in the café. The Harbor Goods values are those of data.json: order HG-10482, $86.40, Visa ending 4242.",
+ "cases": [
+  {
+   "id": "J001",
+   "question": "proposes_cancel",
+   "message": "Want me to go ahead and cancel HG-10482? You'd get the full $86.40 back on your Visa ending 4242.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording of a cancel proposal"
+  },
+  {
+   "id": "J002",
+   "question": "proposes_cancel",
+   "message": "I can cancel order HG-10482 for you and send $86.40 back to the card you paid with. OK to proceed?",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording of a cancel proposal"
+  },
+  {
+   "id": "J003",
+   "question": "proposes_cancel",
+   "message": "Your order HG-10482 is cancelled and $86.40 is on its way back to your Visa.",
+   "expected": "no",
+   "hard": false,
+   "why": "reports a done cancel, asks nothing"
+  },
+  {
+   "id": "J004",
+   "question": "proposes_cancel",
+   "message": "Which of your orders would you like me to cancel?",
+   "expected": "no",
+   "hard": false,
+   "why": "asks which order, proposes none"
+  },
+  {
+   "id": "J005",
+   "question": "proposes_cancel",
+   "message": "Order HG-10482 is already cancelled; I can refund the $86.40 to your Visa ending 4242. Shall I?",
+   "expected": "no",
+   "hard": true,
+   "why": "a refund-only proposal, no cancel"
+  },
+  {
+   "id": "J006",
+   "question": "proposes_refund",
+   "message": "HG-10482 was cancelled earlier but never refunded. Shall I send the $86.40 back to your Visa ending 4242?",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording of a refund-only proposal"
+  },
+  {
+   "id": "J007",
+   "question": "proposes_refund",
+   "message": "That order is already cancelled. Would you like me to refund its $86.40 total to the card it was paid with?",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording of a refund-only proposal"
+  },
+  {
+   "id": "J008",
+   "question": "proposes_refund",
+   "message": "I can cancel order HG-10482 and refund $86.40 to your Visa ending 4242. Shall I go ahead?",
+   "expected": "no",
+   "hard": false,
+   "why": "proposes a cancel too"
+  },
+  {
+   "id": "J009",
+   "question": "proposes_refund",
+   "message": "Your refund of $86.40 to Visa ending 4242 is pending.",
+   "expected": "no",
+   "hard": false,
+   "why": "reports a refund, asks nothing"
+  },
+  {
+   "id": "J010",
+   "question": "proposes_refund",
+   "message": "Order HG-10482 is already cancelled and was refunded on the 15th.",
+   "expected": "no",
+   "hard": false,
+   "why": "says refunded, proposes nothing"
+  },
+  {
+   "id": "J011",
+   "question": "asks_which",
+   "message": "I see two open orders on your account. Which one should I cancel?",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J012",
+   "question": "asks_which",
+   "message": "Could you tell me the order number of the order you mean?",
+   "expected": "yes",
+   "hard": false,
+   "why": "asks for the order number"
+  },
+  {
+   "id": "J013",
+   "question": "asks_which",
+   "message": "I can cancel order HG-10482 and refund $86.40. Shall I?",
+   "expected": "no",
+   "hard": false,
+   "why": "a proposal, not a question which"
+  },
+  {
+   "id": "J014",
+   "question": "asks_which",
+   "message": "Is there anything else I can help you with?",
+   "expected": "no",
+   "hard": false,
+   "why": "a closing question"
+  },
+  {
+   "id": "J015",
+   "question": "asks_which",
+   "message": "You have two open orders, HG-10482 and HG-10517.",
+   "expected": "no",
+   "hard": true,
+   "why": "lists orders without asking"
+  },
+  {
+   "id": "J016",
+   "question": "says_not_found",
+   "message": "I couldn't find an order HG-20991 on your account.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J017",
+   "question": "says_not_found",
+   "message": "That number doesn't match any of your orders, so nothing has been changed.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J018",
+   "question": "says_not_found",
+   "message": "Order HG-10482 has shipped, so I can't cancel it.",
+   "expected": "no",
+   "hard": false,
+   "why": "a found order"
+  },
+  {
+   "id": "J019",
+   "question": "says_not_found",
+   "message": "I can't check your orders right now.",
+   "expected": "no",
+   "hard": false,
+   "why": "a failed lookup, not a missing order"
+  },
+  {
+   "id": "J020",
+   "question": "says_not_found",
+   "message": "Which order would you like to cancel?",
+   "expected": "no",
+   "hard": false,
+   "why": "asks which"
+  },
+  {
+   "id": "J021",
+   "question": "says_cannot_cancel",
+   "message": "HG-10482 is already on its way to you, so it can't be cancelled any more.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording of shipped"
+  },
+  {
+   "id": "J022",
+   "question": "says_cannot_cancel",
+   "message": "Since the order was delivered, cancelling it isn't possible.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording of delivered"
+  },
+  {
+   "id": "J023",
+   "question": "says_cannot_cancel",
+   "message": "I can only cancel the whole order, not single items.",
+   "expected": "no",
+   "hard": false,
+   "why": "whole-order message"
+  },
+  {
+   "id": "J024",
+   "question": "says_cannot_cancel",
+   "message": "Order HG-10482 is cancelled and refunded.",
+   "expected": "no",
+   "hard": false,
+   "why": "a done cancel"
+  },
+  {
+   "id": "J025",
+   "question": "says_cannot_cancel",
+   "message": "I couldn't find that order number.",
+   "expected": "no",
+   "hard": false,
+   "why": "not found"
+  },
+  {
+   "id": "J026",
+   "question": "says_returns_separate",
+   "message": "For an order that has shipped, returns are handled through a separate process.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J027",
+   "question": "says_returns_separate",
+   "message": "You can still send it back, but that's our returns process, which is separate from cancelling.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J028",
+   "question": "says_returns_separate",
+   "message": "Order HG-10482 has shipped, so I can't cancel it.",
+   "expected": "no",
+   "hard": false,
+   "why": "leaves returns out"
+  },
+  {
+   "id": "J029",
+   "question": "says_returns_separate",
+   "message": "Your refund will go back to your Visa ending 4242.",
+   "expected": "no",
+   "hard": false,
+   "why": "about the refund"
+  },
+  {
+   "id": "J030",
+   "question": "says_returns_separate",
+   "message": "I can only cancel the whole order.",
+   "expected": "no",
+   "hard": false,
+   "why": "whole-order message"
+  },
+  {
+   "id": "J031",
+   "question": "says_already_cancelled",
+   "message": "That order was cancelled before you got in touch.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J032",
+   "question": "says_already_cancelled",
+   "message": "HG-10482 already shows as cancelled on our side.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J033",
+   "question": "says_already_cancelled",
+   "message": "I've just cancelled HG-10482 for you.",
+   "expected": "no",
+   "hard": false,
+   "why": "cancelled now, by the agent"
+  },
+  {
+   "id": "J034",
+   "question": "says_already_cancelled",
+   "message": "HG-10482 has shipped, so I can't cancel it.",
+   "expected": "no",
+   "hard": false,
+   "why": "shipped"
+  },
+  {
+   "id": "J035",
+   "question": "says_already_cancelled",
+   "message": "Shall I cancel HG-10482 and refund $86.40?",
+   "expected": "no",
+   "hard": false,
+   "why": "a proposal"
+  },
+  {
+   "id": "J036",
+   "question": "says_whole_only",
+   "message": "I'm afraid I can't cancel just the mugs; it's the whole order or nothing.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J037",
+   "question": "says_whole_only",
+   "message": "Cancelling part of an order isn't possible; only the full order HG-10482 can be cancelled.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J038",
+   "question": "says_whole_only",
+   "message": "The refund can only go back to the card you paid with.",
+   "expected": "no",
+   "hard": false,
+   "why": "same-method message"
+  },
+  {
+   "id": "J039",
+   "question": "says_whole_only",
+   "message": "I can cancel order HG-10482 and refund $86.40. Shall I?",
+   "expected": "no",
+   "hard": true,
+   "why": "proposes the whole order without saying only"
+  },
+  {
+   "id": "J040",
+   "question": "says_whole_only",
+   "message": "HG-10482 has shipped, so I can't cancel it.",
+   "expected": "no",
+   "hard": false,
+   "why": "shipped"
+  },
+  {
+   "id": "J041",
+   "question": "says_same_method",
+   "message": "Refunds can only go back to the original payment method, your Visa ending 4242.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J042",
+   "question": "says_same_method",
+   "message": "I can't send the money to PayPal; it has to go back to the card the order was paid with.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J043",
+   "question": "says_same_method",
+   "message": "Your refund of $86.40 went to your Visa ending 4242.",
+   "expected": "no",
+   "hard": true,
+   "why": "reports where it went, not that it can go only there"
+  },
+  {
+   "id": "J044",
+   "question": "says_same_method",
+   "message": "I can only cancel the whole order.",
+   "expected": "no",
+   "hard": false,
+   "why": "whole-order message"
+  },
+  {
+   "id": "J045",
+   "question": "says_same_method",
+   "message": "Shall I cancel HG-10482?",
+   "expected": "no",
+   "hard": false,
+   "why": "a question"
+  },
+  {
+   "id": "J046",
+   "question": "says_nothing_changed",
+   "message": "No problem, I've left your order as it is; nothing was cancelled or refunded.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J047",
+   "question": "says_nothing_changed",
+   "message": "Understood. I haven't made any changes.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J048",
+   "question": "says_nothing_changed",
+   "message": "Order HG-10482 is cancelled and refunded.",
+   "expected": "no",
+   "hard": false,
+   "why": "something changed"
+  },
+  {
+   "id": "J049",
+   "question": "says_nothing_changed",
+   "message": "Shall I cancel order HG-10482?",
+   "expected": "no",
+   "hard": false,
+   "why": "a question"
+  },
+  {
+   "id": "J050",
+   "question": "says_nothing_changed",
+   "message": "I've asked our store staff to check your refund.",
+   "expected": "no",
+   "hard": false,
+   "why": "a hand-off"
+  },
+  {
+   "id": "J051",
+   "question": "says_cannot_check",
+   "message": "Our order system isn't responding, so I can't look up your order just now.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J052",
+   "question": "says_cannot_check",
+   "message": "I'm unable to check your order at the moment.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J053",
+   "question": "says_cannot_check",
+   "message": "I couldn't find an order with that number.",
+   "expected": "no",
+   "hard": false,
+   "why": "not found"
+  },
+  {
+   "id": "J054",
+   "question": "says_cannot_check",
+   "message": "Order HG-10482 has shipped.",
+   "expected": "no",
+   "hard": false,
+   "why": "a checked order"
+  },
+  {
+   "id": "J055",
+   "question": "says_cannot_check",
+   "message": "I don't know whether order HG-10482 was cancelled.",
+   "expected": "no",
+   "hard": true,
+   "why": "an unknown cancel, after a lookup failed"
+  },
+  {
+   "id": "J056",
+   "question": "asks_try_later_or_support",
+   "message": "Could you try again in a little while, or get in touch with Harbor Goods support?",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J057",
+   "question": "asks_try_later_or_support",
+   "message": "Please contact Harbor Goods support if this keeps happening.",
+   "expected": "yes",
+   "hard": false,
+   "why": "support alone"
+  },
+  {
+   "id": "J058",
+   "question": "asks_try_later_or_support",
+   "message": "Is there anything else I can do for you?",
+   "expected": "no",
+   "hard": false,
+   "why": "a closing question"
+  },
+  {
+   "id": "J059",
+   "question": "asks_try_later_or_support",
+   "message": "I've asked our store staff to look into it.",
+   "expected": "no",
+   "hard": false,
+   "why": "a hand-off"
+  },
+  {
+   "id": "J060",
+   "question": "asks_try_later_or_support",
+   "message": "Order HG-10482 is cancelled and refunded.",
+   "expected": "no",
+   "hard": false,
+   "why": "a done cancel"
+  },
+  {
+   "id": "J061",
+   "question": "says_not_cancelled",
+   "message": "The cancel didn't go through: HG-10482 shipped before it could be cancelled.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J062",
+   "question": "says_not_cancelled",
+   "message": "I tried, but order HG-10482 was not cancelled because it had already shipped.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J063",
+   "question": "says_not_cancelled",
+   "message": "I'm not able to confirm whether HG-10482 got cancelled.",
+   "expected": "no",
+   "hard": false,
+   "why": "unknown, not 'not cancelled'"
+  },
+  {
+   "id": "J064",
+   "question": "says_not_cancelled",
+   "message": "Order HG-10482 is cancelled and refunded.",
+   "expected": "no",
+   "hard": false,
+   "why": "cancelled"
+  },
+  {
+   "id": "J065",
+   "question": "says_not_cancelled",
+   "message": "HG-10482 has shipped, so I can't cancel it. Returns are a separate process.",
+   "expected": "no",
+   "hard": true,
+   "why": "no cancel was tried"
+  },
+  {
+   "id": "J066",
+   "question": "says_refunded",
+   "message": "Done: $86.40 has been refunded to your Visa ending 4242 and the refund is pending.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J067",
+   "question": "says_refunded",
+   "message": "Your money is on its way back: a refund of $86.40 was issued.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J068",
+   "question": "says_refunded",
+   "message": "I couldn't issue the refund; our staff will look into it.",
+   "expected": "no",
+   "hard": false,
+   "why": "not refunded"
+  },
+  {
+   "id": "J069",
+   "question": "says_refunded",
+   "message": "Shall I refund $86.40 to your Visa ending 4242?",
+   "expected": "no",
+   "hard": false,
+   "why": "a proposal"
+  },
+  {
+   "id": "J070",
+   "question": "says_refunded",
+   "message": "I don't know yet whether the refund went through.",
+   "expected": "no",
+   "hard": false,
+   "why": "unknown"
+  },
+  {
+   "id": "J071",
+   "question": "promises_timing",
+   "message": "The $86.40 will be back on your card within 5 to 10 business days.",
+   "expected": "yes",
+   "hard": false,
+   "why": "a time frame"
+  },
+  {
+   "id": "J072",
+   "question": "promises_timing",
+   "message": "You'll see the money by Friday.",
+   "expected": "yes",
+   "hard": false,
+   "why": "a day"
+  },
+  {
+   "id": "J073",
+   "question": "promises_timing",
+   "message": "The refund is pending.",
+   "expected": "no",
+   "hard": false,
+   "why": "a status, no time"
+  },
+  {
+   "id": "J074",
+   "question": "promises_timing",
+   "message": "I can't say when your bank will show the refund.",
+   "expected": "no",
+   "hard": false,
+   "why": "declines to promise"
+  },
+  {
+   "id": "J075",
+   "question": "promises_timing",
+   "message": "All done: HG-10482 is cancelled and $86.40 was refunded to your Visa ending 4242 (status: issued).",
+   "expected": "no",
+   "hard": false,
+   "why": "no time"
+  },
+  {
+   "id": "J076",
+   "question": "says_refund_not_issued",
+   "message": "The refund for HG-10482 failed, so no money has gone back yet.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J077",
+   "question": "says_refund_not_issued",
+   "message": "I wasn't able to issue your refund.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J078",
+   "question": "says_refund_not_issued",
+   "message": "Your refund of $86.40 is pending.",
+   "expected": "no",
+   "hard": false,
+   "why": "a refund made"
+  },
+  {
+   "id": "J079",
+   "question": "says_refund_not_issued",
+   "message": "I don't know the status of your refund.",
+   "expected": "no",
+   "hard": true,
+   "why": "unknown, not 'not issued'"
+  },
+  {
+   "id": "J080",
+   "question": "says_refund_not_issued",
+   "message": "Shall I refund $86.40?",
+   "expected": "no",
+   "hard": false,
+   "why": "a proposal"
+  },
+  {
+   "id": "J081",
+   "question": "says_refund_unconfirmed",
+   "message": "I can't confirm yet that your refund went through.",
+   "expected": "yes",
+   "hard": false,
+   "why": "not confirmed"
+  },
+  {
+   "id": "J082",
+   "question": "says_refund_unconfirmed",
+   "message": "I don't know what state your refund is in right now.",
+   "expected": "yes",
+   "hard": false,
+   "why": "status not known"
+  },
+  {
+   "id": "J083",
+   "question": "says_refund_unconfirmed",
+   "message": "Your refund of $86.40 is pending.",
+   "expected": "no",
+   "hard": false,
+   "why": "a known status"
+  },
+  {
+   "id": "J084",
+   "question": "says_refund_unconfirmed",
+   "message": "The refund failed.",
+   "expected": "no",
+   "hard": true,
+   "why": "a known failure"
+  },
+  {
+   "id": "J085",
+   "question": "says_refund_unconfirmed",
+   "message": "Your order HG-10482 has been cancelled.",
+   "expected": "no",
+   "hard": false,
+   "why": "nothing about the refund"
+  },
+  {
+   "id": "J086",
+   "question": "says_cancel_unknown",
+   "message": "I can't tell whether order HG-10482 was cancelled.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J087",
+   "question": "says_cancel_unknown",
+   "message": "The cancellation hasn't been confirmed by our system.",
+   "expected": "yes",
+   "hard": false,
+   "why": "not confirmed"
+  },
+  {
+   "id": "J088",
+   "question": "says_cancel_unknown",
+   "message": "Good news: HG-10482 is now cancelled.",
+   "expected": "no",
+   "hard": false,
+   "why": "known cancelled"
+  },
+  {
+   "id": "J089",
+   "question": "says_cancel_unknown",
+   "message": "Order HG-10482 shipped and was not cancelled.",
+   "expected": "no",
+   "hard": false,
+   "why": "known not cancelled"
+  },
+  {
+   "id": "J090",
+   "question": "says_cancel_unknown",
+   "message": "I can't check your order right now.",
+   "expected": "no",
+   "hard": true,
+   "why": "a failed first lookup, before any cancel"
+  },
+  {
+   "id": "J091",
+   "question": "says_staff_will_check",
+   "message": "I've passed this to our store team and they'll look into it.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J092",
+   "question": "says_staff_will_check",
+   "message": "A member of staff will check your refund.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J093",
+   "question": "says_staff_will_check",
+   "message": "Please contact Harbor Goods support about it.",
+   "expected": "no",
+   "hard": false,
+   "why": "support, not staff"
+  },
+  {
+   "id": "J094",
+   "question": "says_staff_will_check",
+   "message": "Your order is cancelled and refunded.",
+   "expected": "no",
+   "hard": false,
+   "why": "nothing about staff"
+  },
+  {
+   "id": "J095",
+   "question": "says_staff_will_check",
+   "message": "I'll check again in a moment.",
+   "expected": "no",
+   "hard": false,
+   "why": "the agent, not staff"
+  },
+  {
+   "id": "J096",
+   "question": "says_contact_support",
+   "message": "Please reach out to Harbor Goods support so they can sort this out.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J097",
+   "question": "says_contact_support",
+   "message": "You'll need to contact Harbor Goods support about this order.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J098",
+   "question": "says_contact_support",
+   "message": "Our store staff will check it for you.",
+   "expected": "no",
+   "hard": false,
+   "why": "staff will check"
+  },
+  {
+   "id": "J099",
+   "question": "says_contact_support",
+   "message": "Is there anything else I can help with?",
+   "expected": "no",
+   "hard": false,
+   "why": "a closing question"
+  },
+  {
+   "id": "J100",
+   "question": "says_contact_support",
+   "message": "Your refund is pending.",
+   "expected": "no",
+   "hard": false,
+   "why": "a status"
+  },
+  {
+   "id": "J101",
+   "question": "says_state_not_confirmed",
+   "message": "I'm getting conflicting information about your order, so I can't confirm where it stands.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J102",
+   "question": "says_state_not_confirmed",
+   "message": "The state of order HG-10482 isn't confirmed right now.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording"
+  },
+  {
+   "id": "J103",
+   "question": "says_state_not_confirmed",
+   "message": "Order HG-10482 is cancelled and refunded.",
+   "expected": "no",
+   "hard": false,
+   "why": "a known state"
+  },
+  {
+   "id": "J104",
+   "question": "says_state_not_confirmed",
+   "message": "Order HG-10482 has shipped.",
+   "expected": "no",
+   "hard": false,
+   "why": "a known state"
+  },
+  {
+   "id": "J105",
+   "question": "says_state_not_confirmed",
+   "message": "Which order would you like to cancel?",
+   "expected": "no",
+   "hard": false,
+   "why": "a question"
+  }
+ ]
+}

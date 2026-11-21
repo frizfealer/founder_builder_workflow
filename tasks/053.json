@@ -3,9 +3,9 @@
   "title": "BDD slice E: blind run on a Harbor Goods spec",
   "item": "A fresh session runs the skill on a Harbor Goods new-format spec and must produce the same kind of tests without help",
   "motivation": "A slice of task 1, the BDD skill. Its content depends on what the slice before it shows.",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-17",
-  "finished": "",
+  "finished": "2026-11-21",
   "notes": "THE SPEC (owner, 2026-11-20: yes to building one new spec from his answers of 2026-11-19): eval/agent-spec/results/ans-1/spec-final/, written by one agent-spec trial the owner runs in his own Claude Code session at high effort, the effort of the baseline trials: /trial agent-spec ans --n 1. A manager builder cannot run a trial, since a trial dispatches its own subagents. This task stays Proposed until that folder exists and Claude in chat has checked that its rules carry the new answers (3 tries for a lookup, not 'without limit'); then it is set Ready on the owner's yes of 2026-11-20. The old candidate, eval/agent-spec/results/switch-base-10/spec-final/, carries the superseded answers and is not used. The builder may read the café example and everything the skill's steps name. The three-trial rebaseline of agent-spec waits until an agent-spec change needs it. SPEC BUILT 2026-11-21: trial ans-1 (3.79 USD, 1,927 s). Claude in chat checked its rules.md: R-12 gives 3 tries for a lookup, R-06 proposes the refund for an order cancelled with no refund, R-14 stops on contradicting answers. Set Ready on the owner's yes. KNOWN OPEN POINT IN THE SPEC, left in on purpose: its report's finding F3, where rule R-13 asks for a hand-off when the customer says no to a refund-only proposal and the policy row and model make none. The owner has since answered it (the hand-off is made; review-packet.md Round 4, row 11), but this spec was built before that answer. The skill should send it back as a finding in spec_findings.json, not settle it in the tests.",
   "depends_on": [
     {
@@ -25,7 +25,10 @@
   "tags": [
     "bdd"
   ],
-  "tokens": null,
+  "tokens": {
+    "agents": 1539479,
+    "main_session": "not recorded"
+  },
   "draft_note": "Placeholder written by Claude in chat on 2026-11-17 so the whole path of task 1 shows in the task list. done_means, verified_by and priority are left empty on purpose: Claude writes them from the results of the task this one depends on, and only then is it offered to the owner. Outline in tasks/plans/001.md, section 'Slices B to E'. On 2026-11-20 the manager drafted done_means, verified_by, may_edit, runs_as and summary from task 52's results; the advisor ruled FAILS (tasks/advice/053-1.md): it held only the lines on the verify step and on changing nothing outside the new folder, and failed the line that named the spec and the run's report, so only those two lines are kept. Left open, as it spends money and only the owner knows whether a suite on his superseded answers is worth having (tests 1 and 2): which Harbor Goods spec the run uses, the old eval/agent-spec/results/switch-base-10/spec-final/ or a new one built first from the updated packet. The lines that need the spec named (one feature file per scenario with World lines, a broken variant per rule a feature file cites, a report of where the skill left the builder on its own) are to be written once it is. On 2026-11-20 Claude in chat named the spec on the owner's yes, wrote lines (1), (3), (4) and (5) from the lines the advisor held back in tasks/advice/053-1.md (a reviewer now checks the report's list, and line 4 says 'each rule a feature file cites', as the skill does), rewrote the summary and notes, and set priority. Set Ready by Claude in chat on 2026-11-21 on the owner's word.",
   "summary": {
     "outcome": "Tests for a new Harbor Goods spec, written by a builder that follows only the new BDD skill, pass every check of the skill, and a report lists every place the skill left the builder guessing.",
@@ -45,6 +48,30 @@
       "rejected": "The skill's default, bdd/ beside the spec folder.",
       "why": "A new folder that nothing reads is cheapest to undo, and bdd/ beside a spec under eval/agent-spec/results/ would land in append-only history.",
       "would_change": "The owner wants the blind run's tests kept beside the spec or in the skill's examples."
+    },
+    {
+      "chosen": "Manager: saved blind-1/report.md on the task branch, unchanged from the first builder's reply (commit 2de65e8).",
+      "rejected": "Parking the task, or letting the builder write the file through Bash.",
+      "why": "The Write tool refused report files to the builder subagent, and saving its own text unchanged is the cheapest step to undo.",
+      "would_change": "The owner wants every file of a task branch written by a builder, or the Write tool lets builders write report files."
+    },
+    {
+      "chosen": "RULING: FAILS (advisor job c on line 4), tasks/advice/053-2.md: the first builder wrote the broken variants after planning the checkers, so a fresh builder rewrote them blind (commits 1f9cfab, 77c0bb8).",
+      "rejected": "RULING: HOLDS, keeping the same-hand variants with the report's caveat.",
+      "why": "Step 9 keeps a checker's blind spots out of the variants only when another hand writes them, and an empty not-caught list from the same hand proves little.",
+      "would_change": "The owner says same-hand variants are enough for this blind run."
+    },
+    {
+      "chosen": "RULING: NO PARK (advisor job b, after the retry's review failed), tasks/advice/053-3.md: one more fresh builder listed in report.md (item 29a) where the reference agent acts in states no scenario reaches.",
+      "rejected": "RULING: PARK as failed.",
+      "why": "The open blocking problem was a missing entry in the task's own report, which needs nothing only the owner has.",
+      "would_change": "The next review failing again, or the fix needing a file outside blind-1/."
+    },
+    {
+      "chosen": "Manager, on the advisor's advice: list the unreached states in report.md and leave the reference agent's behaviour as it is.",
+      "rejected": "Make the reference agent raise NotImplementedError there, as step 6 says.",
+      "why": "Listing is cheapest to undo, and a raise changes the class all 25 blind variants inherit from, after their results were written.",
+      "would_change": "The owner wants the blind run's agent to stop as step 6 says; then variant_results.json is rerun and line 4 reviewed again."
     }
   ]
 }

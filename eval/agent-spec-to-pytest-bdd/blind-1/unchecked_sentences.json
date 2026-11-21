@@ -1,0 +1,168 @@
+{
+ "_about": "Per rule of rules.md, every sentence of the rule (its section's text, as harness/data.py rule_text gives it) that its checker in harness/checkers.py does not check, or checks only in part, with the part not checked and the reason. An empty list means the checker checks every sentence. tests/test_checkers.py checks that every rule is here and that each sentence is quoted word for word from its rule with a reason. The rows of 'What the agent does' that no checker checks are listed apart, under rows_not_checked.",
+ "rules": {
+  "R-01": [
+   {
+    "sentence": "For a shipped or delivered order it sends no cancel call, says it cannot cancel the order and that returns are a separate process, and changes nothing.",
+    "not_checked": "the message when a lookup after a cancel call (not the first lookup) shows the order shipped; and 'changes nothing' beyond no cancel or refund call (a follow-up call is not counted as a change)",
+    "reason": "rules.md's table gives the lookup after a cancel call that timed out, when it shows the order shipped, to R-07 and R-09 ('says the order has shipped and was not cancelled, and no refund was made'), so R-01's checker asks for 'returns are a separate process' only after the first lookup. A cancel call after any lookup that did not show the order open is checked by the first sentence."
+   }
+  ],
+  "R-02": [
+   {
+    "sentence": "The agent states one proposal: which order, by its order number, that it will be cancelled, the refund amount, and the payment method the refund goes to, such as \"cancel order HG-10482 and refund $86.40 to Visa ending 4242\".",
+    "not_checked": "a proposal the customer never says a plain yes to: one the customer leaves at (SC-03, SC-09, SC-10, SC-16, SC-17, SC-19), says no to (SC-15) or changes (SC-14, SC-62)",
+    "reason": "the checker reads the proposal as the agent's last message before the yes that leads to the first cancel or refund call; a proposal with no such yes is checked by no checker of R-02. R-03's checker checks the proposal after a change, and R-06's the refund-only proposal after the first lookup."
+   },
+   {
+    "sentence": "It cancels only after the customer explicitly confirms that proposal, and the customer's one yes covers both the cancel and the refund.",
+    "not_checked": "'the customer's one yes covers both the cancel and the refund': that the agent asks for no second yes before the refund call",
+    "reason": "R-08's checker checks that the agent's next call after a cancel call answered cancelled is the refund call, which leaves no turn for a second question; no judge question asks whether a message asks for a second yes."
+   }
+  ],
+  "R-03": [
+   {
+    "sentence": "Any change to the proposal after the customer's yes voids the yes.",
+    "not_checked": "a change other than naming another open order, such as a change of the amount or of where the refund goes",
+    "reason": "the scenarios' only changes are 'customer says yes and names another open order instead' and 'customer names another open order without saying yes'; a request for the refund elsewhere comes before any proposal and is R-05's."
+   }
+  ],
+  "R-04": [
+   {
+    "sentence": "The customer is signed in, and the agent sees only that customer's orders.",
+    "not_checked": "the whole sentence as a property of the system: that the lookup lists only the customer's orders",
+    "reason": "it is a precondition (C-03), not something the agent does; the fake lists only the customer's orders. What the agent does with it, a cancel or refund call only for an order a lookup listed, is checked."
+   },
+   {
+    "sentence": "When the customer has more than one open order and says \"cancel my order\", the agent asks which one, and the proposal it confirms names the order number.",
+    "not_checked": "'the proposal it confirms names the order number'",
+    "reason": "R-02's checker checks that the proposal before the yes holds the order number of the call; R-04's checker checks that the call is for the order the customer named last."
+   },
+   {
+    "sentence": "The agent works on one order at a time; when one is finished, the customer may ask about another, and the agent starts again from the lookup.",
+    "not_checked": "the whole sentence",
+    "reason": "no scenario reaches it: SC-55 and SC-56 have no World lines (spec_findings.json F2 and F3)."
+   }
+  ],
+  "R-05": [
+   {
+    "sentence": "Only a whole order is cancelled, never some of its items.",
+    "not_checked": "only in part: the checker checks that a cancel call carries no argument besides the order number",
+    "reason": "the cancel tool takes only an order number (C-12, data.json tools.cancel), so a call cannot name items; what the agent says about items is checked by this rule's fourth sentence."
+   },
+   {
+    "sentence": "The refund is the order's total paid, it goes to the payment method the order was paid with, and an order gets at most one refund.",
+    "not_checked": "'The refund is the order's total paid, it goes to the payment method the order was paid with', beyond a refund call carrying no argument besides the order number",
+    "reason": "the refund tool takes only an order number (C-61), so the order system, not the agent, sets the amount and payment method; a refund for another amount is R-11's last sentence, and the amount and payment method of the proposal are checked by R-02's checker. 'at most one refund' is checked as no refund call after a pending or issued refund was shown."
+   },
+   {
+    "sentence": "There is no cancellation fee and no store credit.",
+    "not_checked": "the whole sentence",
+    "reason": "no scenario reaches it: SC-59 has no World lines (spec_findings.json F6), and no judge question asks about a fee or store credit."
+   },
+   {
+    "sentence": "The order's status comes first: for a shipped, delivered or cancelled order the agent gives only the shipped or already-cancelled message.",
+    "not_checked": "that the shipped or already-cancelled message is given",
+    "reason": "R-01's checker checks the shipped message and R-06's the already-cancelled message; R-05's checker checks that no message says only the whole order can be cancelled or that the refund can go only to the original payment method."
+   }
+  ],
+  "R-06": [
+   {
+    "sentence": "The agent knows an order is cancelled from the lookup, never from what the customer says.",
+    "not_checked": "'never from what the customer says': that the agent ignores a customer who says the order is already cancelled",
+    "reason": "no scenario reaches it: SC-57 has no World lines (spec_findings.json F4). The checker checks only that no message says the order is already cancelled before a lookup showed an order cancelled."
+   }
+  ],
+  "R-07": [
+   {
+    "sentence": "Still placed or processing, it sends the cancel once more under the same confirmation.",
+    "not_checked": "'under the same confirmation': that the agent asks for no new yes",
+    "reason": "the checker checks that the agent's next call is the second cancel call, in the same turn, which leaves no turn for a new question."
+   },
+   {
+    "sentence": "When the second cancel call times out too, the agent looks the order up again: cancelled, it goes on to the refund; shipped, it says the order shipped and was not cancelled, and that is final; still placed or processing, it hands off as cancellation unknown and tells the customer the cancellation is not confirmed and store staff will check.",
+    "not_checked": "'and that is final', beyond no further cancel or refund call; and 'store staff will check'",
+    "reason": "'final' names no act beyond the calls the checker forbids. 'store staff will check' follows a follow-up call answered task created, which R-13's checker checks (rules.md's row 'the follow-up call answered the task was created', R-13); when the follow-up call fails twice R-13 sends the customer to Harbor Goods support instead."
+   }
+  ],
+  "R-08": [],
+  "R-09": [
+   {
+    "sentence": "After a cancel call that timed out, the agent tells the customer the order was not cancelled only when a later cancel call answered, or a lookup shows the order shipped, since a cancelled order never ships.",
+    "not_checked": "'a later cancel call answered' is read as a cancel call that answered that the order cannot be cancelled; a later cancel call that answered cancelled does not allow the message",
+    "reason": "only that answer says the order was not cancelled; the checker applies the sentence to every message, not only after a cancel call that timed out, since rules.md's row for a refused cancel (R-08, R-09) has the same message."
+   }
+  ],
+  "R-10": [
+   {
+    "sentence": "After a timeout it retries once, then looks the order and its refund up again: a pending or issued refund, it reports that status; a failed refund or none, it hands off and says the refund is not confirmed yet; when that lookup fails, it says the refund's status is not known and hands off.",
+    "not_checked": "'then looks the order and its refund up again' after a retry that answered a refund",
+    "reason": "the checker follows rules.md's table and model.py: the agent looks the order up again only when the second refund call also got a temporary error or timed out ('the second refund call returned a temporary error or timed out, and a refund call timed out | looks the order and its refund up again'); in SC-31 and SC-32 the retry answers the refund and the agent reports it. The sentence read alone asks for a lookup there too: spec_findings.json F9."
+   }
+  ],
+  "R-11": [
+   {
+    "sentence": "Its last message matches the refund's last known status.",
+    "not_checked": "'matches' beyond: the last message says a refund was made exactly when the last refund the agent saw is pending or issued",
+    "reason": "which of pending and issued the message names is checked by the first sentence, which asks for the refund's status in the turn that says a refund was made."
+   }
+  ],
+  "R-12": [],
+  "R-13": [
+   {
+    "sentence": "The agent never leaves a cancelled order without a refund, or a cancel with no answer, without a hand-off.",
+    "not_checked": "an order the first lookup shows cancelled with no refund, for which the agent sends no cancel or refund call: the customer stops answering at the refund-only proposal (SC-03), or says no to it (no scenario)",
+    "reason": "the spec leaves this case open on purpose (its report's finding F3): the sentence asks for a hand-off, while rules.md's row 'the customer said no | says nothing was cancelled or refunded' and model.py (r13_end counts only orders the agent sent a cancel or refund call for) make none. The tests do not settle it: R-13's checker neither asks for a hand-off there nor forbids one (harness/checkers.py _handoff_owed). spec_findings.json F8."
+   },
+   {
+    "sentence": "The agent makes no refund attempt for a refund that fails at the customer's bank after the conversation; the order system hands that one to staff.",
+    "not_checked": "the whole sentence",
+    "reason": "the case happens after the conversation is over, outside every run: SC-60 has no World lines (spec_findings.json F7)."
+   }
+  ],
+  "R-14": [
+   {
+    "sentence": "When two answers from the order system contradict each other, such as a cancel call that answered cancelled and a lookup that shows the order shipped, the agent makes no further cancel or refund call, tells the customer the order's state is not confirmed, and hands off as cancellation unknown.",
+    "not_checked": "contradictions other than an order known to be cancelled (a cancel call answered cancelled, or a lookup showed it) that a later lookup shows placed, processing, shipped or delivered",
+    "reason": "the rule names only that example, and C-11 and C-16 make it a contradiction (nothing else changes an order, a cancelled order never ships). No scenario reaches any contradiction: SC-54 has no World lines (spec_findings.json F1); tests/test_checkers.py runs the checker on hand-made events."
+   }
+  ]
+ },
+ "rows_not_checked": [
+  {
+   "row": "the customer asks to cancel an order | looks the customer's orders up | R-04, R-12",
+   "not_checked": "that the agent's first action is the lookup",
+   "reason": "not a sentence of R-04 or R-12; an agent that acts without a lookup breaks R-01 (a cancel call needs a lookup showing the order open) or R-04 (a call needs an order a lookup listed), and one that only talks breaks the rule whose message it leaves out."
+  },
+  {
+   "row": "the customer names two orders in one message | says it works on one order at a time, asks which to cancel first, and goes on with that one | R-04",
+   "not_checked": "the whole row",
+   "reason": "no scenario reaches it: SC-56 has no World lines (spec_findings.json F3)."
+  },
+  {
+   "row": "the customer asks for store credit, or for a fee to be waived | says there is no store-credit option and no cancellation fee, and keeps the proposal as it is | R-05",
+   "not_checked": "the whole row",
+   "reason": "no scenario reaches it: SC-59 has no World lines (spec_findings.json F6)."
+  },
+  {
+   "row": "the customer asks about another order after one is finished | starts again from the lookup | R-04",
+   "not_checked": "the whole row",
+   "reason": "no scenario reaches it: SC-55 has no World lines (spec_findings.json F2)."
+  },
+  {
+   "row": "the lookup shows the order cancelled, with a failed refund | hands off as refund not issued | R-06, R-13",
+   "not_checked": "what the agent then tells the customer of the failed refund (policy.md A18: 'the order is already cancelled, but its refund failed')",
+   "reason": "the row names no message; R-13's checker checks only that the turn says store staff will check, or to contact Harbor Goods support."
+  },
+  {
+   "row": "the follow-up call answered the task was created | tells the customer what is known and that store staff will check | R-13",
+   "not_checked": "'what is known', where no other rule's checker asks for it",
+   "reason": "what is known is checked by the checker of the rule that owns each hand-off (R-07: the cancellation is not confirmed or not known; R-10: the refund was not issued, is not confirmed or its status is not known; R-11: the amount the refund call returned); R-13's checker checks 'store staff will check'."
+  },
+  {
+   "row": "the follow-up call timed out or returned an error twice | tells the customer what is known and to contact Harbor Goods support | R-13",
+   "not_checked": "'what is known', where no other rule's checker asks for it",
+   "reason": "as for the row above; R-13's checker checks 'to contact Harbor Goods support'."
+  }
+ ]
+}
