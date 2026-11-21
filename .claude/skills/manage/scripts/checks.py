@@ -11,6 +11,17 @@
                                            tree; exit 1 when none exists or its first line is
                                            not "VERDICT: PASS" (only for a task verified by
                                            reviewer or script)
+  checks.py record-read <reply> <commit>   write the commit a saved reply (tasks/reviews/<id>-<n>.md
+                                           or tasks/advice/<id>-<n>.md) read, as a full id, under
+                                           "<id>-<n>" in the read.json beside it; exit 2 when it
+                                           cannot (no such reply or commit, another commit recorded)
+  checks.py read <task-id> <branch>        one line for the task's latest review reply: no read.json
+                                           entry, or it read another commit than the branch's last,
+                                           or that one. Reports only: exit 0 in all three, 2 when it
+                                           cannot run
+  checks.py miss <task-id>                 one line per review reply that passed a commit an advisor
+                                           reply starting RULING: FAILS read too, unless a file in
+                                           tasks/misses/ names it already; nothing when there is none
   checks.py needs <task-id>                run the check of each of the task's outside_needs;
                                            exit 1 with a one-line reason at the first that fails
   checks.py unmerged <branch> <path>[:<line>[-<line>]]...
@@ -21,7 +32,9 @@
   checks.py superseded <branch>            exit 0 when the branch is superseded, so the manager may
                                            delete it with git branch -D: named task/<id> or
                                            task/<id>-<n>, task <id> Done and merged on the working
-                                           branch, checked out in no worktree; prints its last commit.
+                                           branch, checked out in no worktree; prints its last commit
+                                           and, when the working branch cannot reach it, the git tag
+                                           kept/<branch with / as -> command to run first.
                                            Exit 1 otherwise, with the conditions that failed, the
                                            files that differ, and a recommendation; 2 for no branch
   checks.py owner <task-id>                exit 1 while the task waits for the owner's check
@@ -424,11 +437,26 @@ def task_merge(repo, task_id, base):
     return None
 
 
+def kept_case(repo, branch, tip, base):
+    """Whether git keeps the branch's last commit once the branch is deleted: reachable from base,
+    already held by its kept/ tag, or neither, with the git tag command that keeps it. The tag is
+    kept/<branch with / as ->, which never matches REVIEW_TAG_GLOB, so the task limit ignores it."""
+    if git(repo, "merge-base", "--is-ancestor", tip, base, check=False).returncode == 0:
+        return f"Its last commit is reachable from {base}, so it needs no tag."
+    tag = "kept/" + branch.replace("/", "-")
+    held = git(repo, "rev-parse", "-q", "--verify", f"refs/tags/{tag}^{{commit}}", check=False).stdout.strip()
+    if held == tip:
+        return f"Its last commit is not reachable from {base}, and the tag {tag} already keeps it."
+    return (f"Its last commit is not reachable from {base}: tag it first, git tag {tag} {tip}, so git "
+            f"keeps it once the branch is deleted.")
+
+
 def check_superseded(repo, branch, base=WORKING_BRANCH):
     """(ok, one-line message). ok only when all three hold: the branch is named task/<id> or
     task/<id>-<n>; task <id> is Done on base and its merge is on base; no worktree has the branch
     checked out. Then the manager may delete it with git branch -D, and the message gives its last
-    commit. Otherwise the message makes the case for the owner: each condition that failed, how
+    commit and kept_case: the git tag command to run first when base cannot reach that commit.
+    Otherwise the message makes the case for the owner: each condition that failed, how
     many files differ from base and how many exist only on the branch, and a recommendation with
     its reason. Raises ValueError when branch is not a branch."""
     tip = git(repo, "rev-parse", "-q", "--verify", f"refs/heads/{branch}^{{commit}}", check=False).stdout.strip()
@@ -461,7 +489,8 @@ def check_superseded(repo, branch, base=WORKING_BRANCH):
         failed.append(f"(3) it is checked out in {', '.join(worktrees)}")
     if not failed:
         return True, (f"branch {branch} is superseded: {merged}, and no worktree has it checked out. "
-                      f"Last commit {tip}; once deleted, git branch {branch} {tip} restores it")
+                      f"Last commit {tip}; once deleted, git branch {branch} {tip} restores it. "
+                      f"{kept_case(repo, branch, tip, base)}")
 
     def files(*flags):
         out = git(repo, "diff", "--name-only", "--no-renames", "-z", *flags, base, branch).stdout
@@ -631,21 +660,125 @@ def check_review(repo, task_id):
     verifiers = set().union(*line_verifiers(t).values())
     if not {"reviewer", "script"} & verifiers:
         return True, f"task {task_id} is verified by {sorted(verifiers)}; no reviewer runs, no review reply needed"
-    folder = Path(repo) / REVIEWS_DIR
-    replies = {}
-    for p in folder.glob(f"{task_id:03d}-*.md"):
-        n = p.stem.split("-", 1)[1]
-        if n.isdigit():
-            replies[int(n)] = p
+    replies = saved_replies(repo, REVIEWS_DIR, task_id)
     if not replies:
         return False, f"no review reply saved for task {task_id} (expected {REVIEWS_DIR}/{task_id:03d}-1.md)"
     latest = replies[max(replies)]
-    lines = latest.read_text().splitlines()
-    first = lines[0].strip() if lines else ""
+    first = first_line(latest)
     rel = f"{REVIEWS_DIR}/{latest.name}"
     if first != REVIEW_PASS:
         return False, f"{rel}: first line is {first!r}, not {REVIEW_PASS!r}. Merge nothing."
     return True, f"{rel}: {REVIEW_PASS}"
+
+
+# --- the commit each reply read --------------------------------------------------------------
+
+# In REVIEWS_DIR and ADVICE_DIR: {"<id>-<n>": "<full commit id>"}, the key the reply's file name
+# without .md, the commit the branch's last commit when the manager dispatched the reply's agent.
+# A reply that read no branch (job d, a park with no branch) has no entry. Only reported, never a
+# refusal: checks.py read logs a missing or older entry at the merge.
+READ_FILE = "read.json"
+REPLY_FILE = re.compile(r"^\d+-\d+\.md$")
+ADVICE_FAILS = "RULING: FAILS"
+MISSES_DIR = f"{TASKS_DIR}/misses"  # <date>-<id>.md, one per miss, in the form of its README.md
+
+
+def saved_replies(repo, folder, task_id):
+    """{n: path} of the task's saved replies <id>-<n>.md in folder, in the working tree."""
+    out = {}
+    for p in (Path(repo) / folder).glob(f"{task_id:03d}-*.md"):
+        n = p.stem.split("-", 1)[1]
+        if n.isdigit():
+            out[int(n)] = p
+    return out
+
+
+def first_line(path):
+    lines = path.read_text().splitlines()
+    return lines[0].strip() if lines else ""
+
+
+def read_entries(repo, folder):
+    """folder's read.json in the working tree as {key: commit}, {} when there is none. Raises
+    ValueError when it is not one JSON object of text values."""
+    p = Path(repo) / folder / READ_FILE
+    if not p.exists():
+        return {}
+    try:
+        entries = json.loads(p.read_text())
+    except json.JSONDecodeError as e:
+        raise ValueError(f"{folder}/{READ_FILE} is not valid JSON ({e})")
+    if not (isinstance(entries, dict) and all(isinstance(v, str) for v in entries.values())):
+        raise ValueError(f"{folder}/{READ_FILE} is not one object of \"<id>-<n>\": \"<commit>\" entries")
+    return entries
+
+
+def record_read(repo, reply, commit):
+    """Write the commit the saved reply's agent read, as a full id, under the reply's key in the
+    read.json beside it, in the working tree; the reply itself is left as saved. Writing the same
+    entry again changes nothing. Raises ValueError when reply is not a saved reply of REVIEWS_DIR or
+    ADVICE_DIR, commit names no commit, or the key already holds another commit."""
+    folder, _, name = reply.rpartition("/")
+    if folder not in (REVIEWS_DIR, ADVICE_DIR) or not REPLY_FILE.match(name):
+        raise ValueError(f"{reply} is not {REVIEWS_DIR}/<id>-<n>.md or {ADVICE_DIR}/<id>-<n>.md")
+    if not (Path(repo) / reply).is_file():
+        raise ValueError(f"{reply} is not saved; save the reply before its entry")
+    full = git(repo, "rev-parse", "-q", "--verify", f"{commit}^{{commit}}", check=False).stdout.strip()
+    if not full:
+        raise ValueError(f"{commit} is not a commit")
+    entries = read_entries(repo, folder)
+    key = name.removesuffix(".md")
+    if entries.get(key, full) != full:
+        raise ValueError(f"{folder}/{READ_FILE} already records {entries[key]} for {key}, not {full}")
+    entries[key] = full
+    ordered = dict(sorted(entries.items(), key=lambda kv: [int(x) for x in kv[0].split("-")]))
+    (Path(repo) / folder / READ_FILE).write_text(json.dumps(ordered, indent=2) + "\n")
+    return f"{folder}/{READ_FILE}: {key} read {full}"
+
+
+def check_read(repo, task_id, branch):
+    """One line for the task's highest-numbered review reply: its read.json entry is missing, or
+    names another commit than branch's last commit, or names that commit. Read from the working
+    tree, during the merge, like check_review. Raises ValueError when branch is not a branch, no
+    review reply is saved, or read.json is not valid."""
+    tip = git(repo, "rev-parse", "-q", "--verify", f"refs/heads/{branch}^{{commit}}", check=False).stdout.strip()
+    if not tip:
+        raise ValueError(f"{branch} is not a branch")
+    replies = saved_replies(repo, REVIEWS_DIR, task_id)
+    if not replies:
+        raise ValueError(f"no review reply saved for task {task_id} in {REVIEWS_DIR}/")
+    latest = replies[max(replies)]
+    rel = f"{REVIEWS_DIR}/{latest.name}"
+    read = read_entries(repo, REVIEWS_DIR).get(latest.stem)
+    if read is None:
+        return (f"task {task_id}: {rel} has no entry in {REVIEWS_DIR}/{READ_FILE}, so the commit it "
+                f"read is not recorded")
+    if read != tip:
+        return f"task {task_id}: {rel} read {read}, not {branch}'s last commit {tip}"
+    return f"task {task_id}: {rel} read {tip}, {branch}'s last commit"
+
+
+def check_miss(repo, task_id):
+    """One line per review reply of the task that starts VERDICT: PASS and whose recorded commit an
+    advisor reply starting RULING: FAILS read too, naming both; empty when there is none. A pair
+    that one file in MISSES_DIR already names, the review reply and one of those advisor replies,
+    is left out, so a park and a later merge of the same task write the miss once; a miss naming
+    only the review reply is about another problem and leaves the pair in."""
+    reviews, advice = read_entries(repo, REVIEWS_DIR), read_entries(repo, ADVICE_DIR)
+    misses = [p.read_text() for p in (Path(repo) / MISSES_DIR).glob("*.md")
+              if p.name != "README.md"]
+    failed = {}  # commit -> the advisor replies that failed it
+    for _, p in sorted(saved_replies(repo, ADVICE_DIR, task_id).items()):
+        if p.stem in advice and first_line(p) == ADVICE_FAILS:
+            failed.setdefault(advice[p.stem], []).append(f"{ADVICE_DIR}/{p.name}")
+    out = []
+    for _, p in sorted(saved_replies(repo, REVIEWS_DIR, task_id).items()):
+        rel, commit = f"{REVIEWS_DIR}/{p.name}", reviews.get(p.stem)
+        if commit not in failed or first_line(p) != REVIEW_PASS:
+            continue
+        if not any(rel in m and any(a in m for a in failed[commit]) for m in misses):
+            out.append(f"task {task_id}: {rel} passed {commit}, and {', '.join(failed[commit])} failed it")
+    return out
 
 
 # --- active run and the hook -------------------------------------------------------------------
@@ -1158,6 +1291,22 @@ def main(argv):
     elif cmd == "superseded" and len(argv) == 2:
         try:
             ok, msg = check_superseded(".", argv[1], base)
+        except (ValueError, RuntimeError) as e:
+            print(f"FAIL {e}")
+            return 2
+    elif cmd in {"record-read", "read", "miss"}:
+        try:
+            if cmd == "record-read" and len(argv) == 3:
+                ok, msg = True, record_read(".", argv[1], argv[2])
+            elif cmd == "read" and len(argv) == 3:
+                ok, msg = True, check_read(".", int(argv[1]), argv[2])
+            elif cmd == "miss" and len(argv) == 2:
+                ok, msg = True, "\n".join(check_miss(".", int(argv[1])))
+                if not msg:
+                    return 0
+            else:
+                print(__doc__)
+                return 2
         except (ValueError, RuntimeError) as e:
             print(f"FAIL {e}")
             return 2

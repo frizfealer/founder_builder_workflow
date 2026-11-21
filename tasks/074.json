@@ -32,10 +32,27 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-21",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-21",
+  "tokens": {
+    "agents": 442835,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-21",
-  "draft_note": "Drafted by Claude in chat on 2026-11-21 on the owner's yes, at high priority as he asked, and set Ready on his word (\"ready\") the same day."
+  "draft_note": "Drafted by Claude in chat on 2026-11-21 on the owner's yes, at high priority as he asked, and set Ready on his word (\"ready\") the same day.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/074-1.md), job c on lines (4) and (5)",
+      "rejected": "RULING: FAILS",
+      "why": "The builder's two miss decisions (no repeat once a miss file names the pair, one line per passing review) keep lines (4) and (5) proving that a miss file is written exactly when a script sees an advisor FAILS on a commit a passing review read.",
+      "would_change": "The owner counts each failing advisor line as its own miss, or misses get an id of their own."
+    },
+    {
+      "chosen": "Fix-pass list: four minor findings on lines the branch added or changed",
+      "rejected": "A Proposed task for the wrap-width point at commands/manage.md:162",
+      "why": "checks.py unmerged put that line outside the branch's change, and a wrap-width nit on an earlier line is not worth a task of its own.",
+      "would_change": "The owner wants line width enforced across the manager's files."
+    }
+  ]
 }

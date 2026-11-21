@@ -3,6 +3,7 @@ passes; file deletions checked at merge against may_delete; git clean and a forc
 refused by the hook while a run is active."""
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -59,8 +60,9 @@ def retried_and_merged(repo):
 
 def cleanup(repo, task_id):
     """Step 7's branch cleanup, as commands/manage.md writes it: for every branch of the task,
-    checks.py superseded; on exit 0, git branch -D <name> alone in its command, through the hook.
-    Returns ({deleted name: last commit}, {kept name: superseded's output})."""
+    checks.py superseded; on exit 0, the git tag command its output gives when the last commit is
+    not reachable from the working branch, then git branch -D <name> alone in its command, through
+    the hook. Returns ({deleted name: last commit}, {kept name: superseded's output})."""
     listed = repo.git("branch", "--list", "--format=%(refname:short)",
                       f"task/{task_id:03d}", f"task/{task_id:03d}-*").split()
     deleted, kept = {}, {}
@@ -69,6 +71,10 @@ def cleanup(repo, task_id):
         if code != 0:
             kept[name] = out
             continue
+        tag = re.search(r"git tag kept/\S+ [0-9a-f]{40}", out)
+        if tag:
+            assert hook(repo, tag.group(0)) == (0, ""), tag.group(0)
+            subprocess.run(tag.group(0).split(), cwd=repo.path, check=True, capture_output=True)
         command = f"git branch -D {name}"
         assert hook(repo, command)[0] == 0, command
         last = tip(repo, name)
