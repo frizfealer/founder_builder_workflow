@@ -57,6 +57,14 @@
   checks.py drafts <task-id>               the Proposed tasks that hard-depend on the task and have
                                            an empty done_means, one id per line (the manager drafts
                                            their fields, the advisor reviews the draft)
+  checks.py report-form <file>             the newest run of a run report (tasks/RUNS.md): exit 1
+                                           naming each Needs you item, but a Proposed task shown by
+                                           its summary, that lacks one of the four parts of step 9
+                                           (Question, Recommended, If you say no, Test <n> with its
+                                           Why) or whose Recommended holds two answers joined by
+                                           " or "; 0 otherwise, a Needs you with no item included;
+                                           2 when it cannot read the file or a run in it, a newest
+                                           run with no "### Needs you" heading included
   checks.py run-start | run-end            mark a manager run active / no longer active. run-start
                                            also removes each leftover worktree under build/worktrees/
                                            that holds no uncommitted change, reports the others, and
@@ -94,7 +102,11 @@
                                            git branch -D <name> alone and superseded passes for it, a
                                            git merge of a task branch unless protected, owner, review,
                                            advice and merge-limit pass for its task and its verify
-                                           record says passed on its last commit, and claude -p or
+                                           record says passed on its last commit, the run report's
+                                           commit (a git commit naming tasks/RUNS.md) unless
+                                           report-form passes on it and, when its Needs you holds an
+                                           item of the four-part form, the commit names this run's
+                                           tasks/advice/run-<date>-<time>.md, and claude -p or
                                            ant unless the command names the worktree of a task that
                                            needs claude-api (reads the hook's JSON on stdin)
 
@@ -786,6 +798,99 @@ def check_miss(repo, task_id):
     return out
 
 
+# --- the run report ----------------------------------------------------------------------------
+
+RUNS_FILE = f"{TASKS_DIR}/RUNS.md"  # one report per run, newest first (commands/manage.md, step 9)
+RUN_HEADING = re.compile(r"^## Run (.*)$", re.M)  # "## Run <YYYY-MM-DD> <H:MM>"
+# A Proposed task shown by its summary: its first line names it, its sub-bullets hold the summary.
+PROPOSED_ITEM = re.compile(r"^task \d+ \(Proposed\):")
+SUMMARY_PARTS = ("What", "Outcome", "Scope", "Risk", "Cost")
+TEST_PART = re.compile(r"^Test [123]$")
+TEST_REASON = re.compile(r"\S.*\bWhy: \S")  # "Test <n>: <the test>. Why: <the manager's reason>"
+
+
+def needs_you_items(text):
+    """(run, items) of the newest run of a run report's text. run is its heading's date and time as
+    "<date>-<HHMM>", the name its advisor reply takes (ADVICE_DIR/run-<run>.md); items holds the
+    lines of each top-level bullet under the run's "### Needs you", stripped, the bullet's own line
+    first, its indented lines after; a bullet that only says none is no item. Raises ValueError
+    when the text holds no run heading, when the first one, the newest run's, holds no date and
+    time, or when the newest run holds no "### Needs you" heading: an older run is never read in its
+    place, and a mistyped section heading is never read as a section with no item."""
+    m = RUN_HEADING.search(text)
+    if not m:
+        raise ValueError("it holds no '## Run <date> <time>' heading")
+    try:
+        run = datetime.strptime(m.group(1).strip(), "%Y-%m-%d %H:%M").strftime("%Y-%m-%d-%H%M")
+    except ValueError:
+        raise ValueError(f"its newest run's heading, '{m.group(0)}', is not '## Run <YYYY-MM-DD> <H:MM>'") from None
+    rest = text[m.end():]
+    end = re.search(r"^## ", rest, re.M)
+    section = re.search(r"^### Needs you[ \t]*$", rest[:end.start()] if end else rest, re.M)
+    if not section:
+        raise ValueError(f"its newest run, '{m.group(0)}', holds no '### Needs you' heading")
+    body = rest[section.end():]
+    end = re.search(r"^##", body, re.M)
+    items = []
+    for line in (body[:end.start()] if end else body).splitlines():
+        if line.startswith("- "):
+            items.append([line[2:].strip()])
+        elif line[:1] in (" ", "\t") and line.strip() and items:
+            items[-1].append(line.strip())
+    return run, [i for i in items if i[0].rstrip(".").strip().lower() != "none"]
+
+
+def item_faults(item):
+    """None for a Proposed task shown by its summary; else each part of the four-part form of
+    step 9 that the item lacks, and a Recommended of two answers joined by ' or '; [] when it has
+    all four. Each part is a sub-bullet "- <label>: <text>" of the item."""
+    parts = {}
+    for line in item[1:]:
+        if line.startswith("- "):
+            label, _, value = line[2:].partition(":")
+            parts.setdefault(label.strip(), value.strip())
+    if PROPOSED_ITEM.match(item[0]) and all(p in parts for p in SUMMARY_PARTS):
+        return None
+    faults = []
+    question = parts.get("Question", "")
+    if not (question.endswith("?") and question.count("?") == 1):
+        faults.append("lacks Question: one sentence ending in ?")
+    recommended = parts.get("Recommended", "")
+    if not recommended:
+        faults.append("lacks Recommended: one answer")
+    elif " or " in recommended:
+        faults.append("its Recommended holds two answers joined by ' or '")
+    if not parts.get("If you say no"):
+        faults.append("lacks If you say no: what changes")
+    if not any(TEST_PART.match(k) and TEST_REASON.search(v) for k, v in parts.items()):
+        faults.append("lacks Test <n>: <the test>. Why: <the manager's reason>")
+    return faults
+
+
+def report_form(text):
+    """(run, items, fails) for the newest run of a run report's text: run and items as
+    needs_you_items gives them, and one line for each item with a fault, naming the item and its
+    faults. Raises ValueError like needs_you_items."""
+    run, items = needs_you_items(text)
+    fails = []
+    for k, item in enumerate(items, 1):
+        faults = item_faults(item)
+        if faults:
+            head = item[0] if len(item[0]) <= 80 else item[0][:77] + "..."
+            fails.append(f"item {k} ({head}): {'; '.join(faults)}")
+    return run, items, fails
+
+
+def check_report_form(path):
+    """(ok, message) for the newest run of the report file at path. Raises OSError or
+    UnicodeDecodeError when the file cannot be read, ValueError like needs_you_items."""
+    run, items, fails = report_form(Path(path).read_text())
+    if fails:
+        return False, "\n".join([f"{path}: the newest run, {run}, is not in the form of step 9:"] + fails)
+    return True, (f"{path}: the newest run, {run}, holds {len(items)} item(s) under Needs you, each in "
+                  f"the form of step 9")
+
+
 # --- active run and the hook -------------------------------------------------------------------
 
 def marker_path(cwd):
@@ -902,7 +1007,8 @@ def check_main_folder(repo, base=WORKING_BRANCH):
             f"End the run: dispatch, merge and park nothing more. A task whose agent is still running "
             f"stays In progress, with its branch and worktree, for the next run-start to report. "
             f"Commit the run report only while the main folder is on {base}, and then only "
-            f"tasks/RUNS.md, never together with a file an agent changed."])
+            f"tasks/RUNS.md with the files step 9 commits beside it, never together with a file an agent "
+            f"changed."])
     return True, f"the main folder is on {base}, unchanged but for the manager's commits since run-start"
 
 
@@ -1209,6 +1315,36 @@ def merge_check_fails(repo, task_id, branch, base=WORKING_BRANCH):
     return fails
 
 
+def report_commit(command):
+    """The words of the first `git commit` of the command text that names RUNS_FILE, the run
+    report's commit of step 9, as paths; None when it runs none. Text only: a report committed
+    without naming its file in the command is missed."""
+    for sub, words in git_calls(command):
+        paths = [os.path.normpath(w) for w in words]
+        if sub == "commit" and RUNS_FILE in paths:
+            return paths
+    return None
+
+
+def report_commit_fails(repo, paths):
+    """One line for each reason the run report's commit may not be made, read in the main folder
+    repo: report-form fails on RUNS_FILE, or the newest run's Needs you holds an item of the
+    four-part form and paths, the commit's, name no saved ADVICE_DIR/run-<run>.md; empty when
+    neither holds."""
+    try:
+        run, items, fails = report_form((Path(repo) / RUNS_FILE).read_text())
+    except (OSError, UnicodeDecodeError, ValueError) as e:
+        return [f"checks.py report-form cannot read {RUNS_FILE} ({type(e).__name__}: {e})"]
+    out = [f"checks.py report-form fails on {RUNS_FILE}: {f}" for f in fails]
+    reply = f"{ADVICE_DIR}/run-{run}.md"
+    if (any(item_faults(i) is not None for i in items)
+            and not (reply in paths and (Path(repo) / reply).is_file())):
+        out.append(f"no advisor reply of this run is in the commit: run {run}'s Needs you holds an item "
+                   f"of the four-part form, so the advisor's reply (job e) is saved as {reply} and named "
+                   f"in the git commit beside {RUNS_FILE}")
+    return out
+
+
 # The programs that spend money on the owner's account: headless Claude Code and the ant CLI. A
 # word is the program a simple command runs when only VAR=value words, these wrappers, options
 # and numbers come before it.
@@ -1256,13 +1392,15 @@ def push_hook(event, base=WORKING_BRANCH):
     """(exit code, stderr message) for one PreToolUse event. 2 blocks the call. While a run is
     active it refuses git push, git clean, a forced branch deletion unless it is the manager's
     cleanup step (git branch -D <name> alone in its command, once checks.py superseded passes for
-    it), a git merge of a task branch unless the six merge-time checks pass for the task, and
-    claude -p or ant unless the task whose worktree the command names needs claude-api."""
+    it), a git merge of a task branch unless the six merge-time checks pass for the task, the run
+    report's commit while report_commit_fails names a reason, and claude -p or ant unless the task
+    whose worktree the command names needs claude-api."""
     command = (event.get("tool_input") or {}).get("command", "")
     calls = git_calls(command)
     subs = {sub for sub, _ in calls}
     deleting, merging, paid = forced_deletions(command), merged_task_branches(command), paid_calls(command)
-    if not {"push", "clean"} & subs and deleting is None and merging is None and not paid:
+    reporting = report_commit(command)
+    if not {"push", "clean"} & subs and deleting is None and merging is None and not paid and reporting is None:
         return 0, ""
     for where in (event.get("cwd"), os.environ.get("CLAUDE_PROJECT_DIR")):
         m = marker_path(where) if where else None
@@ -1316,6 +1454,19 @@ def push_hook(event, base=WORKING_BRANCH):
                             "the merge again; park under failed when it fails, when the record says "
                             "failed, or when the merge is refused a second time. "
                             + " ".join(why))
+    elif reporting is not None:
+        try:
+            why = report_commit_fails(main_folder(where), reporting)
+        except Exception as e:  # the check could not run: refuse, never let the report through unread
+            why = [f"the run report's checks could not run ({type(e).__name__}: {e})"]
+        if why:
+            # The commit itself is refused, not a command its message names: no message hint.
+            return 2, ("Refused: a manager run is active, and the run report commits only when "
+                       f"checks.py report-form passes on {RUNS_FILE} and, when the newest run's Needs "
+                       "you holds an item of the four-part form, the commit holds this run's advisor "
+                       f"reply, {ADVICE_DIR}/run-<date>-<time>.md. Fix what this names once and commit "
+                       "again; when it is refused a second time, commit nothing and give the report, "
+                       "with this message, in your final message. " + " ".join(why))
     if code == 0 and paid:
         ok, why = spend_allowed(where, command, event.get("cwd"), base)
         if not ok:
@@ -1393,6 +1544,12 @@ def main(argv):
     elif cmd == "drafts" and len(argv) == 2:
         ids = drafts(".", int(argv[1]))
         ok, msg = True, "\n".join(map(str, ids)) or f"no Proposed task to draft for task {argv[1]}"
+    elif cmd == "report-form" and len(argv) == 2:
+        try:
+            ok, msg = check_report_form(argv[1])
+        except (OSError, UnicodeDecodeError, ValueError) as e:
+            print(f"FAIL report-form cannot read {argv[1]}: {e}")
+            return 2
     elif cmd == "run-start":
         ok, msg = run_start(".", base)
     elif cmd in {"main-folder", "try-merge", "verify", "stale", "tokens"}:

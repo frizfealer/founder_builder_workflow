@@ -20,7 +20,9 @@ that works on a task names that path as the only folder it works in.
 **Agents and tokens.** Every agent dispatch's description starts `task <id>:` (`task 58:
 builder`), so each result, and each notice of a background agent finishing, belongs to one task.
 After each agent returns, `checks.py tokens <id> <n>` with its tokens: `subagent_tokens` in the
-result, or `total_tokens` in a background agent's notice. After each agent that can write
+result, or `total_tokens` in a background agent's notice. The one dispatch that belongs to no task
+is step 9's advisor (job e): its description starts `run report:`, and step 9 says where its
+tokens go. After each agent that can write
 returns (a builder, or an agent of an iterate task with Edit, Write or Bash), run
 `checks.py main-folder`. Never run it while step 7's merge is open in the main folder, from its
 `git merge --no-commit` until that merge is committed or aborted, nor while step 7 or 8 holds a
@@ -28,9 +30,10 @@ returns (a builder, or an agent of an iterate task with Edit, Write or Bash), ru
 returns meanwhile, run it right after. If it fails, an agent or the owner worked in the main folder:
 end the run at once. Dispatch, merge and park nothing more. A task whose agent is still running
 stays In progress, with its branch and worktree, for the next run-start to report. Go to step 9
-with "main folder check failed" and the check's output under Needs you; step 9 commits the run
-report only while the main folder is on the working branch, and then only `tasks/RUNS.md`, never
-together with a file an agent changed.
+with "main folder check failed" and the check's output under Needs you; step 9 still puts its list
+to the advisor (job e), which writes nothing, and commits the run report only while the main folder
+is on the working branch, and then only `tasks/RUNS.md` with the files step 9 names beside it,
+never together with a file an agent changed.
 
 **The commit a reply read.** Right before you dispatch a `manager-reviewer` or a
 `manager-advisor` on a task's branch (steps 4, 5, 5a and 8), note the branch's last commit, `git
@@ -56,7 +59,7 @@ including one the builder added, which you complete in the merge or park commit.
   owner). When none holds, take the option that is cheapest to undo, write the draft with it, and
   log it in that task's `decided_for_you` with its why. When one holds, leave the choice open,
   say so in the task's `draft_note`, and put the choice under Needs you in the run report with
-  the test named.
+  the test named, in the four parts of step 9.
 
 ## 1. Start
 
@@ -70,7 +73,7 @@ records the working branch's commit, removes each worktree an earlier run left u
 `build/worktrees/` with no uncommitted change (its branch stays), and prints a line for each
 worktree that holds one, left as it is, and for each task left In progress, with a
 recommendation. Each of those lines goes
-under Needs you in the run report as it is, with the test it passes (step 9).
+under Needs you in the run report as it is, in the four parts of step 9.
 
 ## 2. Take
 
@@ -425,11 +428,41 @@ the batch's other tasks; when every one has merged or parked, go to step 2.
 
 ## 9. End
 
-`checks.py tokens` for the Tokens lines, then `checks.py run-end`. Prepend this run to
-`tasks/RUNS.md` and commit only that file on the working branch: `git commit -m 'manage: run
-report <date>' -- tasks/RUNS.md`, which leaves out any other change in the main folder, a file an
-agent changed included. When the run ended on a failed main-folder check with the main folder on
-another branch, commit nothing and give the report in your final message only.
+`checks.py tokens` for the Tokens lines. Then list the items you would put under Needs you, each
+in its four parts (below the template), and put the list to a second reader before you write the
+report. With an empty list, dispatch no advisor. Otherwise dispatch a fresh `manager-advisor` for
+job (e), described `run report: advisor (job e)`, with the list quoted and the three tests of
+SKILL.md (What reaches the owner) quoted. Its tokens, `subagent_tokens` in its result, go on their
+own line under Tokens, outside the total, since `checks.py tokens` counts only a task's. Parked
+tasks are not on the list: the park list decides them, and they sit under Parked. Nor is a
+Proposed task shown by its summary, which the owner answers with Ready, change or drop. Tell it to
+start its reply with `RULINGS: <k>`, the number of items, then `JOB: e`, then one ruling per item.
+Apply each ruling:
+- `REACHES HIM`: the item stays under Needs you.
+- `SETTLE`: take the option it names, and log it under Decided for you with the advisor's reason.
+- `TASK`: when rule 2 of SKILL.md lets an agent create it, draft it as a Proposed task with its
+  summary (Every task you draft, above), with `tasks.py lint` passing, and show it under Needs you
+  by its summary; else it goes under Decided for you as not taken up, with the advisor's reason.
+
+Prepend this run to `tasks/RUNS.md`, with Needs you as it stands after the rulings, and run
+`checks.py report-form tasks/RUNS.md`: fix each item it names. When you dispatched the advisor,
+save the reply word for word as `tasks/advice/run-<date>-<time>.md`, with the date and time of the
+run's heading and the colon left out (`run-2026-11-21-1612.md`); it read no branch, so it gets no
+`read.json` entry. Then, on the working branch and while the run is still active, `git add` the
+reply and each task file a `TASK` ruling drafted, and commit only those and the report: `git commit
+-m 'manage: run report <date>' -- tasks/RUNS.md tasks/advice/run-<date>-<time>.md`, each drafted
+task file after it, and no reply path when no advisor ran. Naming the files leaves out any other
+change in the main folder, a file an agent changed included.
+
+The hook reads that commit: it refuses it when `checks.py report-form` fails on `tasks/RUNS.md`, or
+when Needs you holds an item of the four-part form and the commit holds no advisor reply of this
+run, and its message names which. On a first refusal, fix what its message names and commit again.
+On a second refusal, commit nothing and give the report, with the hook's message, in your final
+message, as when the main-folder check fails. Leave `tasks/RUNS.md`, the reply and each drafted
+task file as they are, uncommitted, and name them in that message: the next run's step 1 stops
+until they are committed or discarded. Then `checks.py run-end`. When the run ended on a
+failed main-folder check with the main folder on another branch, commit nothing and give the
+report in your final message only.
 
 ```markdown
 ## Run <date> <time>
@@ -446,28 +479,65 @@ A deleted branch is restored with `git branch <name> <id>` while git still holds
 ### Tokens
 - task <id>: <n>, one line per task `checks.py tokens` lists, merged or parked
 - total: <n>
+- run report advisor (job e): <n>, not in the total
 
 ### Decided for you
 - task <id>: chose <x> over <y>, because <why>; would change if <z>
 - task <id>: <checks.py read's line, as it is>; merged all the same, since the check only reports
+- <what the item is about>: settled on the advisor's ruling (tasks/advice/run-<date>-<time>.md): <the option taken>, because <the advisor's reason>
+- <what the item is about>: not taken up as a task, since rule 2 does not let an agent create it; the advisor ruled TASK because <its reason>
 
 ### Parked
 - task <id> (<park reason>): <question>. Recommended: <answer>. If you veto: <what changes>.
 
 ### Needs you
-- task <id> (Proposed): <title>. Ready, change or drop. Test 3: changes direction, what gets built next.
+- task <id> (Proposed): <title>. Ready, change or drop.
   - What:
     - <summary's what, one entry per line>
   - Outcome: <summary's outcome>
   - Scope: <summary's scope>
   - Risk: <summary's risk>
   - Cost: <summary's cost>
-- task <id> (draft): <the choice the draft leaves open>. Recommended: <option>. Test <n>: <the test>.
-- branch <name> (not deleted): <checks.py superseded's output, as it is>. Test 2: hard to undo, a deletion.
-- worktree <path> (not removed): <git's refusal, one line>. Recommended: <remove or keep, with its reason>. Test 2: hard to undo, a deletion.
-- <a line of checks.py run-start, as it is>. Test 2: hard to undo, for a worktree that holds uncommitted changes; test 3: changes direction, for a task left In progress.
-- main folder check failed: <its output>. Test 1: only you know whose change it is and what to keep.
-- task <draft id> (draft not written): <tasks.py lint's output>. Test 3: changes direction, what the task builds is still open.
+- task <id> (draft): <the choice the draft leaves open>
+  - Question: <the choice, as one question you can answer with yes or no>?
+  - Recommended: <one answer>
+  - If you say no: <what changes>
+  - Test <n>: <the test>. Why: <the manager's reason, one sentence>
+- branch <name> (not deleted): <checks.py superseded's output, as it is>
+  - Question: Delete branch <name>?
+  - Recommended: <the script's recommendation: yes to delete, no to keep>
+  - If you say no: <what changes>
+  - Test 2: hard to undo, a deletion. Why: <the manager's reason, one sentence>
+- worktree <path> (not removed): <git's refusal, one line>
+  - Question: Remove worktree <path>?
+  - Recommended: <one answer, with its reason>
+  - If you say no: <what changes>
+  - Test 2: hard to undo, a deletion. Why: <the manager's reason, one sentence>
+- <a line of checks.py run-start for a worktree that holds uncommitted changes, as it is>
+  - Question: Discard the uncommitted changes in worktree <path>?
+  - Recommended: <one answer, with its reason>
+  - If you say no: <the line's "If you veto">
+  - Test 2: hard to undo. Why: <the manager's reason, one sentence>
+- <a line of checks.py run-start for a task left In progress, as it is>
+  - Question: Set task <id> to Ready again?
+  - Recommended: <the line's recommendation>
+  - If you say no: <the line's "If you veto">
+  - Test 1: only you know the answer. Why: only you set a task Ready.
+- merge limit reached: <checks.py merge-limit's output>
+  - Question: Tag your review, so the tasks that wait can run?
+  - Recommended: yes, `git tag review/<date> re-create-from-scratch` once you have read the merged work
+  - If you say no: the next run merges nothing
+  - Test 1: only you know the answer. Why: the review tag records that you have read the merged work.
+- main folder check failed: <its output>
+  - Question: Keep the change made in the main folder?
+  - Recommended: <one answer>
+  - If you say no: <what changes>
+  - Test 1: only you know the answer. Why: only you know whose change it is and what to keep.
+- task <draft id> (draft not written): <tasks.py lint's output>
+  - Question: Write the task's fields yourself when you set it Ready?
+  - Recommended: <one answer>
+  - If you say no: <what changes>
+  - Test 1: only you know the answer. Why: a Ready task's fields are yours, and the manager's draft did not pass lint.
 ```
 
 The restore sentence appears once, under Done, when the report lists a deleted branch. A deleted
@@ -476,16 +546,29 @@ the commit already.
 
 Under Needs you goes only an item that passes one of the three tests of SKILL.md (What reaches the
 owner), each with the test named: 1, only you know; 2, hard to undo or spends money; 3, changes
-direction. An item that passes none is not there: you settled it, and it sits under Decided for
-you. A Proposed task is shown by its `summary`, in the order What, Outcome, Scope, Risk, Cost,
-with What as a list, and no pass line. A parked task sits under Parked with its park reason: the
-park list of SKILL.md decides it, not the three tests.
+direction, the outcome or scope of a task he set Ready or that is Done, or `DECISIONS.md`. An item
+that passes none is not there: you settled it, and it sits under Decided for you. A problem a new
+task would fix is a Proposed task, not an item of test 3. A Proposed task is shown by its
+`summary`, in the order What, Outcome, Scope, Risk, Cost,
+with What as a list, and no pass line. Every other item has four parts, each a sub-bullet of the
+item as in the template:
+- `Question:` the question, in one sentence he can answer with yes or no, ending in `?`;
+- `Recommended:` one answer, never two joined by or;
+- `If you say no:` what changes;
+- `Test <n>:` the test it passes, then `Why:` and your reason in one sentence.
+
+The item's own line says what it is about; a script's line goes there as it is. An item never asks
+him only to read a file: it states the question the file raises, and names the file as where the
+evidence is. `checks.py report-form tasks/RUNS.md` names each item of the newest run that lacks a
+part. A parked task sits under Parked with its park reason: the park list of SKILL.md decides it,
+not the three tests.
 
 Tokens: `checks.py tokens` holds every agent result counted on its task in this run, including
 judges and trials inside an iterate task.
 
 Report in one message, the closing message to the owner, with the same split as the report:
-tasks merged; tasks parked; Needs you, each Proposed task by its summary, What first and as a list,
-and each other item that passes a test, with the test named; Decided for you; and the path of
+tasks merged; tasks parked; Needs you as it stands after the advisor's rulings, each Proposed task
+by its summary, What first and as a list, and each other item that passes a test, with the test
+named, in its four parts; Decided for you, the items the advisor settled included; and the path of
 `tasks/RUNS.md`. Call nothing his call that sits under Decided for you: you made that choice,
 and he can reverse it.

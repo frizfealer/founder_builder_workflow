@@ -88,7 +88,7 @@ alone.
    deleted is decided by `checks.py superseded`, not by git's `-d`, which refuses an earlier
    attempt whose work the retry copied as a new commit (tasks 28, 36 and 49).
 7. The advisor (`agents/advisor.md`) gets a fresh context and read-only tools, like the reviewer,
-   and has four jobs: (a) verify the `done_means` lines assigned to it, given only the paths the
+   and has five jobs: (a) verify the `done_means` lines assigned to it, given only the paths the
    line names (its Read tool can open any file in the repo, so only the brief keeps a blind check
    blind; no tool enforces it); for a line that compares labels with verdicts it must not see, it
    gives the labels, and the manager writes them to a labels file and runs the comparison command
@@ -104,10 +104,13 @@ alone.
    left nowhere, and whether the summary agrees with the pass lines; a line that leaves a choice
    to the owner fails only when the choice passes one of the three tests (What reaches the
    owner); and it lists anything in the draft that is new scope, which it names and
-   does not add. The advisor writes no field; the task stays Proposed. What it never
-   decides is decided by a script, `checks.py consult`: the always-park cases below. Every advisor
-   reply is saved verbatim in `tasks/advice/<id>-<n>.md` and its ruling is logged under
-   `decided_for_you` with why and what would change it.
+   does not add. The advisor writes no field; the task stays Proposed; (e) before the run report is
+   written, rule on each item the manager would put under Needs you: `REACHES HIM`, `SETTLE` with
+   the option the manager takes, or `TASK`, a Proposed task the manager drafts when rule 2 allows.
+   What it never decides is decided by a script, `checks.py consult`: the always-park cases
+   below. Every advisor reply is saved verbatim in `tasks/advice/<id>-<n>.md` and its ruling is logged under
+   `decided_for_you` with why and what would change it; job (e)'s reply is saved verbatim in
+   `tasks/advice/run-<date>-<time>.md` and committed with the run report.
 8. Tasks run side by side only when `tasks.py batch` finds them independent: no hard dependency
    between them in either direction, no protected path named in both `may_edit`, and at most
    one iterate task per skill (another task may run beside an iterate task). Tags are not part
@@ -129,20 +132,25 @@ alone.
 ## What reaches the owner: three tests
 
 An open choice or a finding reaches the owner only when one of these three tests holds, and it
-reaches him named with the test it passes (owner, 2026-11-19 and 2026-11-20):
+reaches him named with the test it passes (owner, 2026-11-19 and 2026-11-20; test 3 narrowed
+2026-11-21):
 
 1. **Only he knows the answer:** a fact about his product or what he wants.
 2. **It is hard to undo or spends money,** a deletion included.
-3. **It changes direction,** what gets built next, which includes a task growing past its stated
-   scope.
+3. **It changes direction:** it would change the outcome or scope of a task the owner has set Ready
+   or that is Done, or `DECISIONS.md`. A task growing past its stated scope is one.
 
-When none holds, the manager settles the choice itself: it takes the option that is cheapest to
+A problem that a new task would fix is not test 3 and not a question for the owner: it is a Proposed
+task, shown by its summary, which he answers with Ready, change or drop. When none holds, the
+manager settles the choice itself: it takes the option that is cheapest to
 undo and logs it in the task's `decided_for_you` with its why, and the run report shows it under
 Decided for you, never as his call. This decides what goes under Needs you in the run report; it
 does not change when a task parks, which the park list below decides as before. Every task the
 manager drafts carries a `summary` in five parts, what, outcome, scope, risk and cost
 (`references/task-fields.md`), and the run report shows a Proposed task by that summary, what
-first, not by its pass lines.
+first, not by its pass lines. Every other item reaches him as a yes-or-no question in the four
+parts of step 9 of `commands/manage.md`, and only after a second reader agreed: before the report
+is written, the advisor rules on each item the manager would put to him (rule 7, job e).
 
 ## Park, never ask
 
@@ -292,6 +300,13 @@ All from the repo root, all with `python3`:
   frontmatter `skills` list, which Claude Code loads into the agent at its start, and each
   instruction to invoke a skill with the Skill tool. Step 1 ends the run when one of them is not
   among the skills the manager's session lists.
+- `scripts/checks.py report-form <file>`: the newest run of a run report, the first `## Run <date>
+  <time>` heading. It exits 1 naming each item under its Needs you that lacks one of the four parts
+  of step 9 of `commands/manage.md` (`Question:` ending in `?`, `Recommended:`, `If you say no:`,
+  `Test <n>:` with its `Why:`), or whose Recommended holds two answers joined by ` or `; a
+  Proposed task shown by its five-part summary needs no question. It exits 0 otherwise, a Needs you
+  with no item included, and 2 when it cannot read the file or a run in it, a newest run with no
+  `### Needs you` heading included.
 - `scripts/checks.py run-start | run-end`: mark a run active with `.git/manage-run-active`.
   While it exists, the `PreToolUse` hook in `.claude/settings.json` (`checks.py push-hook`)
   reads the text of every Bash command, for the main session and every subagent, and refuses
@@ -309,6 +324,11 @@ All from the repo root, all with `python3`:
     branch's last commit (`checks.py verify`, below). It reads the record and runs no command; its
     refusal says whether the record is missing, failed, or on another commit, naming both commits,
     and any `git merge` whose text holds `$` or a backtick;
+  - the run report's commit, a `git commit` that names `tasks/RUNS.md`, when `checks.py
+    report-form` fails on the main folder's `tasks/RUNS.md`, or when the newest run's Needs you
+    holds an item of the four-part form and the commit does not name this run's saved advisor reply,
+    `tasks/advice/run-<date>-<time>.md`; its refusal names which. Step 9 commits before `run-end`, so
+    the run is still active;
   - `claude -p` (`--print`) or `ant`, unless the command's text or its folder names the worktree
     of a task (`build/worktrees/task-<id>`, a rebuild's `-<n>` included) whose file on the
     working branch has `claude-api` in `outside_needs`. The refusal tells the agent to stop and
@@ -319,8 +339,9 @@ All from the repo root, all with `python3`:
   It reads command text, so it is an early stop, not proof. It misses an alias, a script, an SDK
   call or `gh`, any of which can push, merge or spend money; a program that another program
   starts (`find -exec`); a merge written as a commit id or as `git pull`, and the merge of an
-  iterate branch, whose name holds no task id; and a `-m` that sits inside another quoted string,
-  a heredoc body or a comment, or `bash -cm`, the three forms recorded in
+  iterate branch, whose name holds no task id; a run report committed without naming
+  `tasks/RUNS.md` in the `git commit` (after a `git add`, say); and a `-m` that sits inside
+  another quoted string, a heredoc body or a comment, or `bash -cm`, the three forms recorded in
   `tasks/advice/058-2.md`, which can hide a command after them. It does not try to stop `rm`,
   which builders use on their own temporary files. It over-refuses too: a heredoc or other text
   that only quotes a push or a paid command is refused like the command itself, and so is
@@ -398,6 +419,9 @@ ln -s ../skills/manage/agents/advisor.md    .claude/agents/manager-advisor.md
 - `tasks/reviews/<id>-<n>.md`: each reviewer reply verbatim, in the task's merge or park commit.
 - `tasks/advice/<id>-<n>.md`: each advisor reply verbatim, in the task's merge or park commit,
   or for job (d) in the drafted task's commit.
+- `tasks/advice/run-<date>-<time>.md`: job (e)'s reply verbatim, `<date>` and `<time>` those of
+  the run's heading with the colon left out (`run-2026-11-21-1612.md`), in the run report's
+  commit. `checks.py advice` and `checks.py miss` do not read it, and it has no `read.json` entry.
 - `tasks/reviews/read.json` and `tasks/advice/read.json`: one JSON object per folder,
   `{"<id>-<n>": "<full commit id>"}`, the branch's last commit when the manager dispatched the
   agent of reply `<id>-<n>.md` beside it, written by `checks.py record-read` in the same commit

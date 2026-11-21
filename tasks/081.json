@@ -31,10 +31,51 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-21",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-21",
+  "tokens": {
+    "agents": 803662,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-21",
-  "draft_note": "Drafted by Claude in chat on 2026-11-21 on the owner's yes, and set Ready on his word (\"ready\") the same day. It rewords test 3 of the owner's three tests, which he approved in the same chat."
+  "draft_note": "Drafted by Claude in chat on 2026-11-21 on the owner's yes, and set Ready on his word (\"ready\") the same day. It rewords test 3 of the owner's three tests, which he approved in the same chat.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/081-1.md), job c on line (2): the four parts as labelled sub-bullets, a Question that ends in one '?', and a missing Needs you section refused",
+      "rejected": "RULING: FAILS",
+      "why": "The sub-bullet form keeps a script's own 'Recommended: ... or ...' text out of the item's parts, the '?' rule stops an item that only names a file to read, and refusing a missing section stops a mistyped heading from passing unchecked.",
+      "would_change": "The owner wanting each item on one line, accepting questions with an inner '?', or reading 'a run with no item' as covering a report with no Needs you section."
+    },
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/081-2.md), job c on line (4): the hook reads a git commit that names tasks/RUNS.md, and step 9 commits the report before run-end",
+      "rejected": "RULING: FAILS",
+      "why": "Step 9's own commit names the file, the hook needs the commit's paths to see the saved ruling, and moving the commit before run-end is what lets the run-scoped hook act on it at all.",
+      "would_change": "The manager committing the report in another form (git add then commit, -a, a directory), or the owner wanting a run that ends before run-start gated too; that run is not gated today."
+    },
+    {
+      "chosen": "RULING: FAILS (tasks/advice/081-3.md), job c on line (2) after the fix pass made a missing Needs you section exit 0; sent back to a fresh builder once",
+      "rejected": "RULING: HOLDS",
+      "why": "With exit 0, a report whose Needs you heading is mistyped passes report-form and the hook with its items unchecked and no advisor reply asked for, the state task 81 was written to end.",
+      "would_change": "The owner saying a run report may leave out the Needs you section when it has no item."
+    },
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/081-4.md), job c on line (2): a newest run with no '### Needs you' heading exits 2, and SKILL.md says exit 0 covers 'a Needs you with no item'",
+      "rejected": "RULING: FAILS",
+      "why": "Every report step 9 writes keeps the heading, so a run with no item still exits 0, and a missing heading falls under the line's 'cannot read', as a run heading with no time already does.",
+      "would_change": "The owner reading 'a run with no item' as including a report with no Needs you section, or wanting text under Needs you that is not a '- ' bullet read as an item."
+    },
+    {
+      "chosen": "Fix pass on the five minor findings of tasks/reviews/081-1.md, all on lines the branch added or changed (checks.py unmerged exit 0); advisor.md line 9 included because it was wrong only because of job (e)",
+      "rejected": "Putting advisor.md line 9 into a Proposed task as an earlier problem",
+      "why": "The line said 'You give one ruling', which became wrong only when this branch added job (e), so rule 2 makes it the task's own.",
+      "would_change": "A review saying that line was already wrong before the branch."
+    },
+    {
+      "chosen": "No Proposed task from this run",
+      "rejected": "A Proposed task for 'six merge-time checks' in test_hook_gates.py's docstring, which the builder noticed",
+      "why": "The docstring is consistent once the verify record counts as the sixth check, so there is no earlier problem worth a task.",
+      "would_change": "A reader taking the six as six named scripts and acting on it."
+    }
+  ]
 }
