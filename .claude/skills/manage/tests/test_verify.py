@@ -199,22 +199,21 @@ def text(doc):
     return " ".join((SKILL / doc).read_text().split())
 
 
-def test_step_5_runs_verify_before_any_reviewer_or_advisor():
-    """Should run checks.py verify with the builder's check at the start of step 5, before the reviewer and advisor bullets, and say what exit 1 and exit 2 do."""
+def test_step_4_runs_verify_before_any_reviewer_or_advisor():
+    """Should run checks.py verify with the builder's check in step 4, before job (c) and step 5's reviewer and advisor bullets, and say what exit 1 and exit 2 do (moved from step 5 by task 75)."""
     t = text("commands/manage.md")
-    s = t[t.index("## 5. Verify"):t.index("## 5a. One fix pass")]
-    first = s.index("**The commands first.**")
-    assert first < s.index("- **reviewer**, **script:**") < s.index("- **advisor:**")
-    assert "Before any reviewer or advisor is dispatched to verify a line, run `checks.py verify <id> <branch> <worktree> '<check>'`" in s
-    assert "with the builder's check as the extra command" in s
+    s = t[t.index("## 4. Work"):t.index("## 5. Verify")]
+    five = t[t.index("## 5. Verify"):t.index("## 5a. One fix pass")]
+    assert s.index("**The commands first.**") < s.index("**The builder's decisions (advisor, job c).**")
+    assert "run `checks.py verify <id> <branch> <worktree> '<check>'` in the main folder" in s
+    assert "with the check that builder reports as the extra command, before any advisor or reviewer is dispatched on its work" in s
     assert "When there is no builder (its `runs_as` is iterate or you) or the builder reports no check, give no extra command." in s
-    assert "The advisor's job (c) on the builder's decisions (step 4) verifies no line: it comes after each builder returns and before this, after a retry too." in s
-    assert "then job (c) on its decisions (step 4), then `checks.py verify` again" in s
-    assert "On exit 1 dispatch no reviewer and no advisor: it is a failed step 5." in s
-    assert "that retry (On a fail, below) gets the output quoted as the fault to fix" in s
+    assert "then `checks.py verify` again and job (c) on its decisions, in that order (step 4)" in five
+    assert "On exit 1 dispatch no advisor and no reviewer: it is a failed step 5." in s
+    assert "that retry (step 5, On a fail) gets the output quoted as the fault to fix" in s
     assert "when it has, park (reason `failed`) with the output" in s
     assert "On exit 2 it cannot run: park (reason `failed`) with the output." in s
-    assert "the output of a `checks.py verify` that failed" in s
+    assert "the output of a `checks.py verify` that failed" in five
 
 
 def test_reviewer_brief_holds_verify_output_tests_and_earlier_problems():
@@ -227,10 +226,10 @@ def test_reviewer_brief_holds_verify_output_tests_and_earlier_problems():
 
 
 def test_try_merge_runs_the_verify_commands():
-    """Should have step 7's try-merge run every command checks.py verify ran in step 5."""
+    """Should have step 7's try-merge run every command checks.py verify ran in step 4 (step 5 before task 75)."""
     t = text("commands/manage.md")
     s = t[t.index("## 7. Merge"):t.index("## 8. Park")]
-    assert "every command `checks.py verify` ran in step 5, each skill's list and the builder's check" in s
+    assert "every command `checks.py verify` ran in step 4, each skill's list and the builder's check" in s
 
 
 def test_skill_lists_verify_under_what_the_scripts_enforce():

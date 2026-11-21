@@ -36,9 +36,15 @@ def run(repo):
 MERGE = "git merge --no-ff --no-commit task/001"
 
 
+def passed_verify(repo, branch="task/001", task_id=1):
+    """The record checks.py verify writes when every command passes on the branch's last commit."""
+    checks.write_verify_record(repo.path, task_id, repo.git("rev-parse", branch).strip(), True)
+
+
 def ready_to_merge(repo, **fields):
-    """Task 1 with fields on the working branch, its branch task/001 with one commit, and its
-    review reply saved in the main folder the way step 7 writes it before the merge."""
+    """Task 1 with fields on the working branch, its branch task/001 with one commit, its verify
+    record passed on that commit, and its review reply saved in the main folder the way step 7
+    writes it before the merge."""
     if fields:
         repo.write_task(task(1) | fields)
         repo.commit("task 1's fields")
@@ -46,6 +52,7 @@ def ready_to_merge(repo, **fields):
     repo.write("work-1.txt", "done\n")
     repo.commit("task 1: work")
     repo.git("switch", "-q", BASE)
+    passed_verify(repo)
     repo.write("tasks/reviews/001-1.md", "VERDICT: PASS\n- **Parts:** ...\n")
 
 
@@ -63,6 +70,7 @@ def fail_protected(repo):
     repo.write("DECISIONS.md", "# Decisions\nchanged by the task\n")
     repo.commit("task 1: edits the direction")
     repo.git("switch", "-q", BASE)
+    passed_verify(repo)
     repo.write("tasks/reviews/001-1.md", "VERDICT: PASS\n- **Parts:** ...\n")
 
 

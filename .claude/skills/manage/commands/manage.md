@@ -124,15 +124,33 @@ branch name exists from an earlier run, add `-2`, `-3`, to the worktree's name t
 - **you:** prepare what the owner needs to decide or do (the files to read, the options, a
   recommendation), commit it on the branch in its worktree, and park (reason `your-action`).
 
+**The commands first.** After each builder returns, here and in steps 5, 5a and 8, run `checks.py
+verify <id> <branch> <worktree> '<check>'` in the main folder, with the check that builder
+reports as the extra command, before any advisor or reviewer is dispatched on its work. For an
+iterate task, run it once its work above ends with a result to keep. When there is no builder
+(its `runs_as` is iterate or you) or the builder reports no check, give no extra command. It
+finds the skill folders that `git diff <working branch>...<branch>` touches, reads each one's
+`verify.txt` from the working branch, never the branch's copy, runs every command of those lists
+in the worktree and then the builder's check, and prints each command with its exit code and the
+end of its output, and each existing test file the diff changes. Last, it writes the task's
+record in the run's state: the branch's last commit, and passed or failed. The merge hook reads
+that record (step 7); only the script writes it, never you. On exit 1 dispatch no advisor and no
+reviewer: it is a failed step 5. When the task has not had its one fresh retry, that retry
+(step 5, On a fail) gets the output quoted as the fault to fix; when it has, park (reason
+`failed`) with the output. On exit 2 it cannot run: park (reason `failed`) with the output. On
+exit 0 go on to job (c) below, and keep the output for the reviewer's brief (step 5) and every
+command it ran for step 7's `try-merge`.
+
 **The builder's decisions (advisor, job c).** After each builder returns, here and in step 5,
-read its decisions. For each one that changes what a `done_means` line proves (what the line
+once `checks.py verify` has exited 0 on the branch's last commit, read its decisions. For each one that changes what a `done_means` line proves (what the line
 measures, its inputs, its threshold, or what counts as a pass), dispatch a fresh
 `manager-advisor` for job (c) with the task file's path, the line's number and text quoted, the
 decision quoted (chosen, rejected, would change), `git diff <working branch>...<branch>`, and
 `<worktree>` as the place to read the branch's files. Tell it to start its reply with `RULING:
 HOLDS` or `RULING: FAILS`, then `JOB: c (<n>)`. On `FAILS`, the task goes back to the builder
 once: a fresh `manager-builder` with the reply quoted, told to make the line prove what it was
-written to prove and change nothing else; then this check again on its decisions. A second
+written to prove and change nothing else; then `checks.py verify` again and this check again on
+its decisions. A second
 `FAILS` on the task parks it (reason `failed`).
 
 ## 5. Verify, by `verified_by` and `verifier_of_line`
@@ -144,20 +162,10 @@ failed review is a fail, and so is a reply whose first line is not `VERDICT: PAS
 reply with any problem labelled blocking. Minor and pre-existing problems never fail it. Keep
 every reviewer reply verbatim, in order; step 7 or 8 saves them.
 
-**The commands first.** Before any reviewer or advisor is dispatched to verify a line, run
-`checks.py verify <id> <branch> <worktree> '<check>'` in the main folder, with the builder's check
-as the extra command (after a retry, the check its builder reports). When there is no builder
-(its `runs_as` is iterate or you) or the builder reports no check, give no extra command. The
-advisor's job (c) on the builder's decisions (step 4) verifies no line: it comes after each
-builder returns and before this, after a retry too. It finds the skill folders that `git diff <working
-branch>...<branch>` touches, reads each one's `verify.txt` from the working branch, never the
-branch's copy, runs every command of those lists in the worktree and then the builder's check,
-and prints each command with its exit code and the end of its output, and each existing test file
-the diff changes. On exit 1 dispatch no reviewer and no advisor: it is a failed step 5. When the
-task has not had its one fresh retry, that retry (On a fail, below) gets the output quoted as the
-fault to fix; when it has, park (reason `failed`) with the output. On exit 2 it cannot run: park
-(reason `failed`) with the output. On exit 0 keep the output for the reviewer's brief, and every
-command it ran for step 7's `try-merge`.
+**The commands' output.** Step 4 ran `checks.py verify` on the branch's last commit, and step 5
+starts only once it exited 0 there. Do not run it again on that commit: the reviewer's brief
+gets the output of that run. It runs again only after a builder that commits (a retry, the fix
+pass), as step 4 says.
 
 An agent creates a task in one case only (SKILL.md rule 2): a problem that existed before the
 task's branch and lies outside its change. From the pre-existing problems, the minor ones that
@@ -216,8 +224,8 @@ On a fail: if a blocking problem can be fixed only in a protected path the task'
 does not name, park at once (reason `permission`) with that path in the recommendation. Otherwise,
 one fresh retry: dispatch a new `manager-builder`, in the same worktree and branch, with only
 the blocking problems, each advisor reply that did not hold, and the output of a `checks.py
-verify` that failed, told to fix those and change nothing else, then job (c) on its decisions
-(step 4), then `checks.py verify` again, then a new `manager-reviewer` and a new `manager-advisor` for each advisor line.
+verify` that failed, told to fix those and change nothing else, then `checks.py verify` again and
+job (c) on its decisions, in that order (step 4), then a new `manager-reviewer` and a new `manager-advisor` for each advisor line.
 If it still fails, park (reason `failed`).
 
 Whenever the task parks, at this step or a later one, sort the findings first. A blocking
@@ -248,11 +256,11 @@ Otherwise run one fix pass, with its three limits:
   list quoted, each as the review wrote it, and nothing else of the review: not the blocking
   problems, not the pre-existing problems, not the verdict. Tell it to fix those, change
   nothing else, and commit.
-- The re-check looks only at those fixes. Dispatch a fresh `manager-reviewer` with the task
-  file's path, the fix list, `git diff <before> <branch>` and `<worktree>`, told to judge only
-  whether each finding is fixed and whether a fix broke something, and to start its reply
-  `VERDICT: PASS` or `VERDICT: FAIL`. Run `checks.py verify` as at the start of step 5, and the
-  `script` commands of step 5 again in the worktree; each must exit 0.
+- The re-check looks only at those fixes. Once its builder has committed, run `checks.py verify`
+  as in step 4, and the `script` commands of step 5 again in the worktree; each must exit 0.
+  Then dispatch a fresh `manager-reviewer` with the task file's path, the fix list, `git diff
+  <before> <branch>` and `<worktree>`, told to judge only whether each finding is fixed and
+  whether a fix broke something, and to start its reply `VERDICT: PASS` or `VERDICT: FAIL`.
 - Whatever is still open after the one pass, a finding not fixed or a new minor problem, stays
   in the review file and creates no task, no second pass and no `for_retry`. A blocking problem
   stays the only reason a review fails: a blocking problem in the fixes, or a failing command,
@@ -276,7 +284,7 @@ For an iterate task, `checks.py stale <skill> <branch>`; if it fails, park (reas
 with its output: the result was measured on an older version of the skill.
 
 Before each merge after the first of the run: `checks.py try-merge <id> <worktree> <command>...`
-with the task's check commands: every command `checks.py verify` ran in step 5, each skill's list
+with the task's check commands: every command `checks.py verify` ran in step 4, each skill's list
 and the builder's check, and the ones step 5 ran for `script`. It
 merges the updated working branch into the worktree without committing, runs each command
 there, and undoes the merge. On exit 1 the task goes back to its builder once: cut
@@ -309,10 +317,17 @@ it and how. It stays uncommitted until the merge commit, or the park commit when
 
 Then `git merge --no-ff --no-commit <branch>`, alone in its command. While the run is active the
 hook refuses it unless `checks.py protected`, `checks.py owner`, `checks.py review`, `checks.py
-advice` and `checks.py merge-limit` all pass for the task; if it refuses, park the task with that
+advice` and `checks.py merge-limit` all pass for the task, and the task's verify record, which only
+`checks.py verify` writes, says passed on the branch's last commit; it runs no command. When the
+hook refuses only on `checks.py verify` because the record is missing or on another commit, as
+for a task carried over from an earlier run (a new run starts with no record), run `checks.py
+verify` once on the branch's last commit, in the task's worktree, as in step 4, and run the `git
+merge` again. Park (reason `failed`) only when that verify exits 1 or 2, or the hook refuses a
+second time. On any other refusal, park the task with that
 output, under the reason for the check its output names: `permission` for `checks.py protected`,
 `your-action` for `checks.py owner` or `checks.py merge-limit`, `failed` for `checks.py review` or
-`checks.py advice`, and `failed` when its output says the merge checks could not run. Then set
+`checks.py advice`, `failed` for a verify record that says failed, and `failed` when its output
+says the merge checks could not run. Then set
 the task file's `status` to Done, `finished` to today, `tokens` (its `agents` so far plus this run's count from `checks.py tokens`), and
 `decided_for_you` with each advisor ruling, remove its `for_retry`, add the Proposed task from
 step 5, and commit all of it with the subject `Merge task <id>: <title>`.

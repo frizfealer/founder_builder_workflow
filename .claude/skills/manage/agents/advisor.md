@@ -41,7 +41,9 @@ before any merge, so say how the task can pass it.
 ## (c) A builder's decision
 
 Input: the task file's path, one `done_means` line, the builder's decision that touches it
-(chosen, rejected, would change), the diff, and the task's worktree. Rule whether the line,
+(chosen, rejected, would change), the diff, and the task's worktree. You are asked only once
+`checks.py verify` has passed on the branch's last commit: the commands of each skill the diff
+touches, and the builder's check, exit 0 on what you read. Rule whether the line,
 built that way, still proves what it was written to prove. Read the task's `notes` and
 `motivation` for what that was.
 

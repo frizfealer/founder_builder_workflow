@@ -73,12 +73,15 @@
                                            in this run (rebuild once) and 3 after that (park); exit 2
                                            when it cannot run (no active run, uncommitted changes)
   checks.py verify <task-id> <branch> <worktree> [<command>...]
-                                           before any reviewer: for each skill folder the branch's
-                                           diff against the working branch touches, the commands of
-                                           its verify.txt as the working branch holds it, then each
-                                           command given, all run in the worktree; prints each with
-                                           its exit code and the end of its output, and each existing
-                                           test file the diff changes. Exit 0 when every command exits
+                                           after each builder, before any advisor or reviewer: for
+                                           each skill folder the branch's diff against the working
+                                           branch touches, the commands of its verify.txt as the
+                                           working branch holds it, then each command given, all run
+                                           in the worktree; prints each with its exit code and the
+                                           end of its output, and each existing test file the diff
+                                           changes. During a run it then records, in the run's state,
+                                           the branch's last commit and passed or failed, replacing
+                                           the task's earlier record. Exit 0 when every command exits
                                            0, 1 when one fails, 2 when it cannot run (no task file on
                                            the working branch, no such branch, the worktree not at the
                                            branch's last commit or holding uncommitted changes)
@@ -90,7 +93,8 @@
                                            git push, git clean, a forced branch deletion unless it is
                                            git branch -D <name> alone and superseded passes for it, a
                                            git merge of a task branch unless protected, owner, review,
-                                           advice and merge-limit pass for its task, and claude -p or
+                                           advice and merge-limit pass for its task and its verify
+                                           record says passed on its last commit, and claude -p or
                                            ant unless the command names the worktree of a task that
                                            needs claude-api (reads the hook's JSON on stdin)
 
@@ -136,7 +140,8 @@ ADVICE_LINE = re.compile(r"^JOB: a \((\d+)\)$")  # second line of a reply that v
 MARKER = "manage-run-active"  # in the git common dir, so every worktree of the clone sees it
 # The run's state, one "<key> <value>" line each after the marker's first line (the start time):
 # "start <commit>" the working branch at run-start, "merge-failed <id>" for each failed try-merge,
-# "tokens <id> <n>" for each agent result.
+# "tokens <id> <n>" for each agent result, "verify <id> <commit> passed|failed" for each run of
+# checks.py verify, of which the task's last one is its record.
 WORKTREES = "build/worktrees"  # the task worktrees, under the main folder; build/ is git-ignored
 # The commits the manager makes on the working branch between run-start and run-end. Every one
 # but a task merge changes only files under tasks/.
@@ -797,6 +802,8 @@ def run_state(repo):
 
 
 def add_state(repo, key, value):
+    """Append one line to the run's state. Each line is one small append (O_APPEND), so tasks that
+    write side by side, at the same moment too, never lose each other's lines."""
     run_state(repo)
     with marker_path(repo).open("a") as f:
         f.write(f"{key} {value}\n")
@@ -957,7 +964,8 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
     all of them, whatever an earlier one gave. The message has one line per command with its exit
     code, the end of its output, one line for each touched folder with no verify.txt on base, and
     each test file the diff changes or deletes that base held at the fork point. Code 0 when every
-    command exits 0, 1 when one does not. Raises ValueError when it cannot run: no task file on
+    command exits 0, 1 when one does not; either way it writes, last, the task's verify record for
+    the branch's last commit (write_verify_record). Raises ValueError when it cannot run: no task file on
     base, no such branch, or the worktree not at the branch's last commit or holding uncommitted
     changes to tracked files, so the commands would not run on the branch's work. Untracked files
     are not checked, as in try-merge: a leftover the branch does not hold is there for the commands.
@@ -1013,12 +1021,63 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
     tests = [f"{p} ({'deleted' if s == 'D' else 'changed'})" for s, p in changes if s != "A" and is_test(p)]
     lines.append(f"existing test files the diff changes: {len(tests)}")
     lines += [f"    {t}" for t in tests]
+    lines.append(write_verify_record(repo, task_id, tip, not failed))
     if failed:
         lines.append(f"verify: FAIL, {len(failed)} of {len(commands)} command(s) exit non-zero: "
                      f"{'; '.join(repr(c) for c in failed)}")
         return 1, "\n".join(lines)
     lines.append(f"verify: pass, every command exits 0 ({len(commands)} command(s))")
     return 0, "\n".join(lines)
+
+
+# The task's verify record: the last "verify <id> <commit> passed|failed" line of the run's state.
+# Only check_verify writes one, so the merge hook knows the commands passed on what it merges
+# without running them again. A new run starts with none.
+VERIFY_STATE = "verify"
+
+
+def write_verify_record(repo, task_id, commit, passed):
+    """Record, in the run's state, that the commands ran on commit and whether all passed; it
+    replaces the task's earlier record and leaves every other task's. One line for the output.
+    Outside a run nothing is written: no merge hook reads a record then."""
+    m = marker_path(repo)
+    if m is None or not m.exists():
+        return "verify record: none written, no manager run is active"
+    result = "passed" if passed else "failed"
+    add_state(repo, VERIFY_STATE, f"{task_id} {commit} {result}")
+    return f"verify record: task {task_id} {result} on {commit}"
+
+
+def verify_record(repo, task_id):
+    """(commit, "passed" or "failed") of the task's record in this run, or None when it has none."""
+    record = None
+    for key, value in run_state(repo):
+        if key == VERIFY_STATE:
+            rec_id, commit, result = value.split()
+            if int(rec_id) == task_id:
+                record = (commit, result)
+    return record
+
+
+def check_verify_record(repo, task_id, branch):
+    """(ok, message). ok only when the task's record says passed and names branch's last commit.
+    Reads the record only; runs no command. Raises ValueError when no run is active or branch is
+    not a branch."""
+    tip = git(repo, "rev-parse", "-q", "--verify", f"refs/heads/{branch}^{{commit}}", check=False).stdout.strip()
+    if not tip:
+        raise ValueError(f"{branch} is not a branch")
+    record = verify_record(repo, task_id)
+    if record is None:
+        return False, (f"task {task_id} has no verify record in this run: checks.py verify has not run "
+                       f"for it since run-start")
+    commit, result = record
+    # The commit first: a record on another commit, passed or failed, says nothing of this one.
+    if commit != tip:
+        return False, (f"task {task_id}'s verify record is on another commit, {commit}, not {branch}'s "
+                       f"last commit {tip}")
+    if result != "passed":
+        return False, f"task {task_id}'s verify record says failed, on {branch}'s last commit {tip}"
+    return True, f"task {task_id}'s verify record says passed, on {branch}'s last commit {tip}"
 
 
 def check_stale(repo, skill, branch, base=WORKING_BRANCH):
@@ -1127,7 +1186,7 @@ def merged_task_branches(command):
 
 
 def merge_check_fails(repo, task_id, branch, base=WORKING_BRANCH):
-    """The five merge-time checks of commands/manage.md for the task, in the main folder: one line
+    """The six merge-time checks of commands/manage.md for the task, in the main folder: one line
     for each that fails; empty when all pass."""
     def protected():
         fails = check_protected(repo, task_id, branch, base)
@@ -1137,7 +1196,8 @@ def merge_check_fails(repo, task_id, branch, base=WORKING_BRANCH):
               ("owner", lambda: check_owner(repo, task_id, base)),
               ("review", lambda: check_review(repo, task_id)),
               ("advice", lambda: check_advice(repo, task_id)),
-              ("merge-limit", lambda: check_merge_limit(repo, base))]
+              ("merge-limit", lambda: check_merge_limit(repo, base)),
+              ("verify", lambda: check_verify_record(repo, task_id, branch))]
     fails = []
     for name, run in checks:
         try:
@@ -1196,7 +1256,7 @@ def push_hook(event, base=WORKING_BRANCH):
     """(exit code, stderr message) for one PreToolUse event. 2 blocks the call. While a run is
     active it refuses git push, git clean, a forced branch deletion unless it is the manager's
     cleanup step (git branch -D <name> alone in its command, once checks.py superseded passes for
-    it), a git merge of a task branch unless the five merge-time checks pass for the task, and
+    it), a git merge of a task branch unless the six merge-time checks pass for the task, and
     claude -p or ant unless the task whose worktree the command names needs claude-api."""
     command = (event.get("tool_input") or {}).get("command", "")
     calls = git_calls(command)
@@ -1247,9 +1307,14 @@ def push_hook(event, base=WORKING_BRANCH):
         if why:
             code, msg = 2, ("Refused: a manager run is active, and a task branch merges only when "
                             "checks.py protected, owner, review, advice and merge-limit pass for its "
-                            "task. Park the task with this output, under the reason for the check "
+                            "task and its checks.py verify record says passed on the branch's last "
+                            "commit. Park the task with this output, under the reason for the check "
                             "that failed: permission for checks.py protected, your-action for "
                             "checks.py owner or merge-limit, failed for checks.py review or advice. "
+                            "When only checks.py verify fails, with no record or one on another "
+                            "commit, run checks.py verify once on the branch's last commit and try "
+                            "the merge again; park under failed when it fails, when the record says "
+                            "failed, or when the merge is refused a second time. "
                             + " ".join(why))
     if code == 0 and paid:
         ok, why = spend_allowed(where, command, event.get("cwd"), base)
