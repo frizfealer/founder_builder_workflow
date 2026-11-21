@@ -1,4 +1,4 @@
-"""Task 66: the hook refuses, while a run is active, the merge of a task branch unless the five
+"""Task 66: the hook refuses, while a run is active, the merge of a task branch unless the six
 merge-time checks pass for its task, and claude -p or ant unless the task whose worktree the
 command names needs claude-api."""
 import json
@@ -56,8 +56,8 @@ def ready_to_merge(repo, **fields):
     repo.write("tasks/reviews/001-1.md", "VERDICT: PASS\n- **Parts:** ...\n")
 
 
-def test_merge_allowed_when_all_five_checks_pass(run):
-    """Should allow the merge of a task branch when protected, owner, review, advice and merge-limit all pass, from the main folder and from a worktree."""
+def test_merge_allowed_when_all_six_checks_pass(run):
+    """Should allow the merge of a task branch when protected, owner, review, advice, merge-limit and verify all pass, from the main folder and from a worktree."""
     ready_to_merge(run)
     assert hook(run, MERGE) == (0, "")
     other = run.path / checks.WORKTREES / "task-002"
@@ -101,7 +101,7 @@ def fail_merge_limit(repo):
                                                  ("review", fail_review), ("advice", fail_advice),
                                                  ("merge-limit", fail_merge_limit)])
 def test_merge_refused_when_one_check_fails(run, check, make_it_fail):
-    """Should refuse with exit 2 the merge of a task branch when one of the five merge-time checks fails for its task, and name that check."""
+    """Should refuse with exit 2 the merge of a task branch when one of the merge-time checks protected, owner, review, advice and merge-limit fails for its task, and name that check."""
     make_it_fail(run)
     code, err = hook(run, MERGE)
     assert code == 2

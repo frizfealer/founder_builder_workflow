@@ -165,8 +165,9 @@ every reviewer reply verbatim, in order; step 7 or 8 saves them.
 
 **The commands' output.** Step 4 ran `checks.py verify` on the branch's last commit, and step 5
 starts only once it exited 0 there. Do not run it again on that commit: the reviewer's brief
-gets the output of that run. It runs again only after a builder that commits (a retry, the fix
-pass), as step 4 says.
+gets the output of that run. It runs again after a builder that commits (a retry, the fix
+pass), as step 4 says, and in step 7 when the hook refuses the merge because the record is
+missing or on another commit.
 
 An agent creates a task in one case only (SKILL.md rule 2): a problem that existed before the
 task's branch and lies outside its change. From the pre-existing problems, the minor ones that
@@ -322,9 +323,12 @@ advice` and `checks.py merge-limit` all pass for the task, and the task's verify
 `checks.py verify` writes, says passed on the branch's last commit; it runs no command. When the
 hook refuses only on `checks.py verify` because the record is missing or on another commit, as
 for a task carried over from an earlier run (a new run starts with no record), run `checks.py
-verify` once on the branch's last commit, in the task's worktree, as in step 4, and run the `git
-merge` again. Park (reason `failed`) only when that verify exits 1 or 2, or the hook refuses a
-second time. On any other refusal, park the task with that
+verify` once on the branch's last commit, in the main folder with the task's worktree as its
+argument, as in step 4, and run the `git merge` again. When no worktree has the branch (step 8
+removed it when the task parked), first add one: `git worktree add build/worktrees/task-<id>
+<branch>`, with `-2`, `-3` as in step 3 if that path exists. Park (reason `failed`) only when
+that verify exits 1 or 2, or the hook refuses a second time. On any other refusal, park the task
+with that
 output, under the reason for the check its output names: `permission` for `checks.py protected`,
 `your-action` for `checks.py owner` or `checks.py merge-limit`, `failed` for `checks.py review` or
 `checks.py advice`, `failed` for a verify record that says failed, and `failed` when its output

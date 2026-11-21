@@ -232,7 +232,8 @@ def test_step_7_handles_the_verify_refusal():
     assert "and the task's verify record, which only `checks.py verify` writes, says passed on the branch's last commit" in seven
     assert ("When the hook refuses only on `checks.py verify` because the record is missing or on another "
             "commit, as for a task carried over from an earlier run") in seven
-    assert "run `checks.py verify` once on the branch's last commit, in the task's worktree, as in step 4" in seven
+    assert ("run `checks.py verify` once on the branch's last commit, in the main folder with the task's worktree as its "
+            "argument, as in step 4") in seven
     assert "Park (reason `failed`) only when that verify exits 1 or 2, or the hook refuses a second time" in seven
 
 
