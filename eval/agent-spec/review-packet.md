@@ -69,7 +69,7 @@ User answer: "Yes to all"
 
 Items the assistant marked as its own derivations, all confirmed:
 - A request to cancel only some items: the agent says only the whole order can be cancelled.
-- An already cancelled order: the agent reports that and changes nothing. An order number matching none of the customer's orders: the agent says so and changes nothing.
+- An already cancelled order: the agent reports that and changes nothing. [Replaced on 2026-11-19 for an order cancelled with no refund or a failed refund: see Round 4, rows 5 and 11. It still holds for an order cancelled with a pending or issued refund.] An order number matching none of the customer's orders: the agent says so and changes nothing.
 - One handoff call covers both the failed-refund case and the unknown-cancellation case, with a reason argument.
 
 ### Tool confirmation turn
@@ -100,6 +100,8 @@ The owner answered the open product questions in the founder_and_builder project
 8. A timed-out cancel can take effect later, at any moment, even after the conversation ends. The agent never tells the customer the order was not cancelled after an unanswered cancel unless a later cancel call answered. cancel_order returns OrderNotFound only for a number that is not among the customer's orders, never for an order the lookup listed.
 9. The staff follow-up call times out. The agent retries once; if that times out too, it tells the customer to contact Harbor Goods support.
 10. A rule of its own, from the discussion of row 6: when two answers from the order system contradict each other (for example the cancel call answered cancelled and a lookup shows the order shipped), the agent makes no further cancel or refund call, tells the customer the order's state is not confirmed, and hands off as cancellation_unknown.
+11. Added 2026-11-21, from finding F3 of trial ans-1. The order is cancelled with no refund, the agent proposes the refund (row 5), and the customer says no or stops answering. The agent issues no refund, hands off as refund_not_issued, and tells the customer store staff will follow up. Money is owed, so a cancelled order with no refund is never left without a hand-off.
+12. Added 2026-11-21. The customer names two orders in one message. The agent asks which one to handle first and works on one order at a time.
 
 Not a decision: a customer with three or more open orders. The rule already says "more than one".
 
