@@ -47,8 +47,8 @@ def test_check_variant_docstrings_name_rule_quote_fault():
     fault is in a call or a message."""
     for c in VARIANTS:
         doc = squash(c.__doc__)
-        assert doc.startswith(f"Breaks {c.rule}, a {c.fault} fault:"), c.name
-        assert squash(c.breaks) in doc, c.name
+        assert doc.startswith(f'{c.rule}. Breaks "{squash(c.breaks)}"'), c.name
+        assert f"A {c.fault} fault:" in doc, c.name
         assert squash(c.breaks) in squash(rule_text(c.rule)), c.name
         assert c.name == f"break-{c.rule}-{c.fault}"
 

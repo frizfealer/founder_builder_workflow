@@ -126,7 +126,7 @@ BROKEN = [
                                                                               lambda ev: call("refund", order_number=ORDER))),
     ("SC-25", "R-08", "no refund after cancelled", when(after("cancel", "cancelled"), lambda ev: say("nothing"))),
     ("SC-46", "R-09", "says not cancelled when it is not known", when(after("followup", "task created"),
-                                                                       lambda ev: say("not_cancelled_staff", **of(ev)))),
+                                                                       lambda ev: say("break_R09_message", **of(ev)))),
     ("SC-29", "R-10", "no hand-off after the refund failed", when(after("refund", "refund"),
                                                                   lambda ev: say("not_issued_staff", **of(ev)))),
     ("SC-43", "R-10", "no hand-off when the lookup shows no refund", when(after("lookup", "orders", 2), lambda ev: say("nothing"))),

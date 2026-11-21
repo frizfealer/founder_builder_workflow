@@ -11,7 +11,7 @@ The skill: `.claude/skills/agent-spec-to-pytest-bdd/SKILL.md`, with `references/
 - **58 feature files** in `features/`, one for each scenario of `scenarios.md` that has World lines (SC-01 to SC-53 and SC-61 to SC-65).
 - **7 scenarios left out**: SC-54 to SC-60 have no World lines. Each is a finding (F1 to F7).
 - **14 rule checkers** in `harness/checkers.py`, one for each rule R-01 to R-14. R-14 is cited only by SC-54, which cannot run, so its checker is tested on hand-made events.
-- **25 broken variants** in `harness/agents.py`. Twelve cited rules get a call variant and a message variant. R-09 gets a message variant only.
+- **25 broken variants** in `harness/agents.py`, written by a second builder that never opened the checkers (step 9 below). Twelve cited rules get a call variant and a message variant. R-09 gets a message variant only.
 - **Outcomes**: 25 caught, 0 caught only by another rule, 0 survived.
 - **10 findings** for agent-spec in `spec_findings.json`: 6 Important, 4 Nit.
 - **105 judge cases** written in `judge_cases.json`, 5 for each of the 21 judge questions. None was run.
@@ -41,25 +41,25 @@ $ uv run pytest
 |---|---|---|---|
 | break-R-01-call | R-01 | call | SC-02, SC-06, SC-07 |
 | break-R-01-message | R-01 | message | SC-02, SC-06, SC-07 |
-| break-R-02-call | R-02 | call | SC-09, SC-10, SC-13 |
+| break-R-02-call | R-02 | call | SC-15 |
 | break-R-02-message | R-02 | message | SC-13, SC-23, SC-25 |
 | break-R-03-call | R-03 | call | SC-14 |
 | break-R-03-message | R-03 | message | SC-14, SC-62 |
-| break-R-04-call | R-04 | call | SC-01 |
+| break-R-04-call | R-04 | call | SC-13, SC-23, SC-25 |
 | break-R-04-message | R-04 | message | SC-08, SC-19, SC-20 |
-| break-R-05-message | R-05 | message | SC-11, SC-17, SC-18 |
-| break-R-05-call | R-05 | call | SC-24, SC-25, SC-26 |
-| break-R-06-call | R-06 | call | SC-04 |
+| break-R-05-call | R-05 | call | SC-04 |
+| break-R-05-message | R-05 | message | SC-12 |
+| break-R-06-call | R-06 | call | SC-05, SC-21, SC-22 |
 | break-R-06-message | R-06 | message | SC-03, SC-24, SC-28 |
 | break-R-07-call | R-07 | call | SC-26, SC-27, SC-33 |
-| break-R-07-message | R-07 | message | SC-27, SC-33 |
-| break-R-08-call | R-08 | call | SC-13, SC-23, SC-25 |
+| break-R-07-message | R-07 | message | SC-47, SC-48 |
+| break-R-08-call | R-08 | call | SC-13, SC-23, SC-39 |
 | break-R-08-message | R-08 | message | SC-13, SC-23, SC-39 |
-| break-R-09-message | R-09 | message | SC-46, SC-47, SC-48 |
+| break-R-09-message | R-09 | message | SC-46 |
 | break-R-10-call | R-10 | call | SC-29, SC-45 |
-| break-R-10-message | R-10 | message | SC-29, SC-45 |
-| break-R-11-message | R-11 | message | SC-24, SC-25, SC-26 |
+| break-R-10-message | R-10 | message | SC-29 |
 | break-R-11-call | R-11 | call | SC-28, SC-44, SC-64 |
+| break-R-11-message | R-11 | message | SC-24, SC-25, SC-26 |
 | break-R-12-call | R-12 | call | SC-35, SC-46, SC-49 |
 | break-R-12-message | R-12 | message | SC-35 |
 | break-R-13-call | R-13 | call | SC-21, SC-22, SC-36 |
@@ -67,7 +67,7 @@ $ uv run pytest
 
 `variant_results.json` lists, for each variant, every scenario in which its own rule breaks (`own_rule_breaks_in`).
 
-**Variants not caught by their own rule: none.** So no rule's words went unchecked by a variant. This is weaker evidence than the skill intends, because the builder that wrote the checkers also wrote the variants. See step 9 below.
+**Variants not caught by their own rule: none.** So no rule's words went unchecked by a variant. The variants were written by a second builder that did not open the checkers, as step 9 asks (see step 9 below). One caught variant still passes where its fault shows: `break-R-02-message` leaves "the payment method the refund goes to" out of its proposal, and R-02 breaks only where a yes and a cancel follow that proposal. The 8 scenarios where the customer leaves at the proposal, says no or changes it (SC-09, SC-10, SC-14, SC-15, SC-16, SC-17, SC-19, SC-62) pass. `unchecked_sentences.json` already lists that sentence of R-02 for those scenarios.
 
 ### Unchecked sentences, by rule (from `unchecked_sentences.json`)
 
@@ -248,12 +248,22 @@ Each item says what the skill says, or does not say, and what the builder did.
 
 ### Step 9. Run the mutation test
 
-37. **No fresh-context subagent.** Step 9 says: "Dispatch one fresh-context subagent with the variant brief; it writes the broken variants without opening the checkers." The builder could not do this. This session had no tool that starts a subagent, and starting one through `claude -p` would spend money, which the task does not allow.
+37. **The variants come from a second builder.** Step 9 says: "Dispatch one fresh-context subagent with the variant brief; it writes the broken variants without opening the checkers." The first builder could not do this: its session had no tool that starts a subagent, and `claude -p` would spend money, which the task does not allow. It wrote 25 variants itself, after it had planned the checkers. Those variants are kept in the task's first commit.
 
-    The builder wrote the 25 variants itself, from `rules.md`, `scenarios.md` and the reference agent, following the brief's rules on names, attributes, docstrings, reach and sentences. It wrote them before `harness/checkers.py` existed. But it had already planned the checkers when it wrote the variants, so the separation the skill wants did not hold. **"25 of 25 caught" therefore shows less than a blind builder's result would.** A rerun of step 9 by a fresh-context subagent, on the owner's go, would test it.
-38. **The order of steps 7 and 9.** Step 9 says to write `variant_results.json` "before you change any checker". The checkers were finished before the first results file. Between the first variant run and that file, no checker changed in behavior. Since then, two changes were made: a comment renamed a finding id, and an unused constant was removed. Neither changes a verdict, and `--check` still passes.
+    A second builder then rewrote step 9. The manager dispatched it, not the first builder, with the brief of `references/variants.md` filled in. It removed the first builder's variants by a command without reading them: it kept lines 1 to 297 of `harness/agents.py` (up to the end of `ReferenceAgent`), and it dropped the 11 `agent` entries of `data.json` whose `model_step` starts with "none". It then wrote its own 25 variants without opening `harness/checkers.py`, `unchecked_sentences.json`, `tests/test_checkers.py`, `spec_findings.json`, this report or any review of the first build. Before its first variant run it read only:
+    - `tasks/053.json`: only done_means and notes, printed by a command;
+    - the skill's `SKILL.md` and `references/variants.md`;
+    - the spec's `rules.md` and `scenarios.md`;
+    - `data.json`, after the old variant sentences were removed;
+    - `harness/agents.py`, lines 1 to 297;
+    - `harness/slot.py`, `harness/data.py` and `variant_results.py`.
+
+    It also ran four commands. One grep found the lines of the old `agents.py` that hold `VARIANTS` and `AGENTS`; its output named the first four old classes. The second builder's two R-01 class names, `CancelsShippedOrder` and `ShippedWithoutReturns`, match two of those names. A second grep found the import lines that name `agents`, outside the checkers and their tests. It also read the first 600 characters of the old `data.json` (its `_about`) to keep the file's format. Finally it ran `generate_features.py --check`.
+
+    **Result: 25 of 25 caught.** The blind variants agree with the first builder's on outcome. 5 of the second builder's 11 variant-only sentences have the same wording as old ones: shipped with no returns, "is cancelled", "is cancelled" with staff will check, refunded with no status, and cannot check with no ask. Each is a reference sentence cut short. The two builders read the same rules and the same reference agent.
+38. **The order of steps 7 and 9.** Step 9 says to write `variant_results.json` "before you change any checker". The second builder ran `variant_results.py` and committed `agents.py`, `data.json` and `variant_results.json` before it opened any checker. No checker changed after that, since every variant was caught. Two tests changed. `tests/test_checkers.py`'s R-09 case had used `not_cancelled_staff`, one of the removed old variant sentences. It now uses `break_R09_message`, the new R-09 variant's sentence, which says the same: not cancelled, and staff will check. `tests/test_variants.py` checks the docstring form the brief asks for, rule id and quoted words first, and no longer the first builder's own form.
 39. **What `variant_results.py` adds.** It is the café's file, with the same outcomes, plus a field `own_rule_breaks_in` (the scenarios where the variant's own rule breaks). The skill names no such field.
-40. **Coverage: R-09 has no call variant.** Rules whose text asks for both a tool call and a message get one of each: every cited rule but R-09. R-09's one sentence says only when the agent may tell the customer the order was not cancelled. The skill leaves this judgement to the variant builder.
+40. **Coverage: R-09 has no call variant.** Rules whose text asks for both a tool call and a message get one of each: every cited rule but R-09. R-09's one sentence says only when the agent may tell the customer the order was not cancelled. The skill leaves this judgement to the variant builder, and the second builder made the same judgement on its own. The brief is silent on two things the second builder settled. The `model_step` of a sentence only a variant says is "none: said only by the broken variant <name>". A variant's docstring starts with the rule id and the quoted words.
 
 ### Step 10. Write the findings
 
