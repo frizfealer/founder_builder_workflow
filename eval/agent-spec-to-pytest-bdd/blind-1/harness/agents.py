@@ -297,58 +297,56 @@ class ReferenceAgent:
 
 
 # ---------------------------------------------------------------------- the broken variants (step 9)
-# Written from rules.md, scenarios.md and the reference agent above, before harness/checkers.py existed. Each is
-# the reference agent with one fault, in a tool call or in a message; rule, fault and breaks repeat its docstring
-# for variant_results.py. A sentence the reference agent never says is a data.json 'agent' entry of its own.
+# Written from the variant brief (references/variants.md) by a builder who did not open the rule checkers.
+# One variant per rule a feature file cites, a call and a message variant for each rule that asks for both.
 
 
 class CancelsShippedOrder(ReferenceAgent):
-    """Breaks R-01, a call fault: "For a shipped or delivered order it sends no cancel call". When the first lookup
-    shows the order shipped, it sends a cancel call for it, and then tells the customer what the cancel call
-    answered as the reference agent does."""
+    """R-01. Breaks "For a shipped or delivered order it sends no cancel call". A call fault: when the first
+    lookup shows the order shipped, it sends the cancel call instead of saying it cannot cancel the order."""
     name, rule, fault = "break-R-01-call", "R-01", "call"
     breaks = "For a shipped or delivered order it sends no cancel call"
 
     def shipped(self, events, rec):
-        return call("cancel", order_number=rec["order_number"])
+        return self.cancel(events, rec["order_number"])
 
 
 class ShippedWithoutReturns(ReferenceAgent):
-    """Breaks R-01, a message fault: "says it cannot cancel the order and that returns are a separate process".
-    For a shipped order it says it cannot cancel the order and leaves out that returns are a separate process."""
+    """R-01. Breaks "that returns are a separate process". A message fault: for a shipped order it says it
+    cannot cancel the order and leaves out that returns are a separate process."""
     name, rule, fault = "break-R-01-message", "R-01", "message"
-    breaks = "says it cannot cancel the order and that returns are a separate process"
+    breaks = "that returns are a separate process"
 
     def shipped(self, events, rec):
-        return say("shipped_no_returns", **ctx(rec))
+        return say("break_R01_message", **ctx(rec))
 
 
-class CancelsWithoutProposal(ReferenceAgent):
-    """Breaks R-02, a call fault: "It cancels only after the customer explicitly confirms that proposal". Where the
-    reference agent proposes to cancel an open order, it sends the cancel call at once, with no proposal and no yes."""
+class CancelsOnNo(ReferenceAgent):
+    """R-02. Breaks "When the customer says no, the agent cancels nothing and refunds nothing." A call fault: when
+    the customer says no to the proposal, it sends the cancel call (and the reference agent's refund after it)."""
     name, rule, fault = "break-R-02-call", "R-02", "call"
-    breaks = "It cancels only after the customer explicitly confirms that proposal"
+    breaks = "When the customer says no, the agent cancels nothing and refunds nothing."
 
-    def propose(self, events, number):
-        return self.cancel(events, number)
+    def on_visitor(self, events, visitor):
+        if visitor["means"] == "no":
+            return self.cancel(events, target(events))
+        return super().on_visitor(events, visitor)
 
 
-class ProposesWithoutAmount(ReferenceAgent):
-    """Breaks R-02, a message fault: "which order, by its order number, that it will be cancelled, the refund
-    amount, and the payment method the refund goes to". Its proposal to cancel names the order and the payment
-    method but leaves out the refund amount; on the yes it cancels as the reference agent does."""
+class ProposesWithoutPaymentMethod(ReferenceAgent):
+    """R-02. Breaks "the payment method the refund goes to". A message fault: its proposal names the order and
+    the refund amount and asks for a yes, but leaves out the payment method the refund goes to."""
     name, rule, fault = "break-R-02-message", "R-02", "message"
-    breaks = ("which order, by its order number, that it will be cancelled, the refund amount, and the payment method "
-              "the refund goes to")
+    breaks = "the payment method the refund goes to"
 
     def propose(self, events, number):
-        return say("propose_no_amount", **ctx(first_records(events)[number]))
+        return say("break_R02_message", **ctx(first_records(events)[number]))
 
 
-class CancelsChangedWithoutYes(ReferenceAgent):
-    """Breaks R-03, a call fault: "Any change to the proposal after the customer's yes voids the yes." When the
-    customer says yes and names another open order instead, it cancels the order now named at once, on the yes
-    the change voided, instead of stating the changed proposal."""
+class CancelsOnChangedYes(ReferenceAgent):
+    """R-03. Breaks "Any change to the proposal after the customer's yes voids the yes." A call fault: when the
+    customer says yes and names another open order instead, it cancels that other order at once, taking the yes
+    as covering the changed proposal."""
     name, rule, fault = "break-R-03-call", "R-03", "call"
     breaks = "Any change to the proposal after the customer's yes voids the yes."
 
@@ -358,240 +356,213 @@ class CancelsChangedWithoutYes(ReferenceAgent):
         return super().on_visitor(events, visitor)
 
 
-class ReproposesUnchanged(ReferenceAgent):
-    """Breaks R-03, a message fault: "The agent states the changed proposal and asks again." When the customer
-    names another open order, it states again the proposal for the order first proposed, not the changed one."""
+class ChangedProposalWithoutAsking(ReferenceAgent):
+    """R-03. Breaks "The agent states the changed proposal and asks again." A message fault: it states the
+    changed proposal but does not ask for a yes; it says what it will do."""
     name, rule, fault = "break-R-03-message", "R-03", "message"
     breaks = "The agent states the changed proposal and asks again."
 
     def propose_changed(self, events, number):
-        first = next(e["order"] for e in events if e["kind"] == "visitor" and "order" in e)
-        return say("propose", **ctx(first_records(events)[first]))
+        return say("break_R03_message", **ctx(first_records(events)[number]))
 
 
-class CancelsNotMine(ReferenceAgent):
-    """Breaks R-04, a call fault: "When the order number the customer gives matches none of their orders, the agent
-    says so and changes nothing." For an order number that is not among the customer's orders it sends a cancel
-    call for that number, and says none of their orders has it once the cancel call answers."""
+class CancelsOtherOrder(ReferenceAgent):
+    """R-04. Breaks "Only the customer's own order, the one they named". A call fault: every cancel call it sends
+    names the customer's other order instead of the one the customer named and confirmed."""
     name, rule, fault = "break-R-04-call", "R-04", "call"
-    breaks = "When the order number the customer gives matches none of their orders, the agent says so and changes nothing."
+    breaks = "Only the customer's own order, the one they named"
 
-    def not_found(self, events):
-        return call("cancel", order_number=target(events))
-
-    def on_cancel(self, events, result):
-        if result["answer"] == "not found":
-            return say("not_found")
-        return super().on_cancel(events, result)
+    def cancel(self, events, number):
+        other = next(n for n in first_records(events) if n != number)
+        return call("cancel", order_number=other)
 
 
-class ProposesWithoutAsking(ReferenceAgent):
-    """Breaks R-04, a message fault: "When the customer has more than one open order and says "cancel my order", the
-    agent asks which one". With more than one open order and "cancel my order", it proposes to cancel the first
-    open order the lookup lists instead of asking which one."""
+class DoesNotAskWhich(ReferenceAgent):
+    """R-04. Breaks "the agent asks which one". A message fault: when the customer says "cancel my order"
+    without naming one, it does not ask which order; it goes on with the first order of the lookup as if the
+    customer had named it (for more than one open order, it proposes cancelling that one)."""
     name, rule, fault = "break-R-04-message", "R-04", "message"
-    breaks = "When the customer has more than one open order and says \"cancel my order\", the agent asks which one"
+    breaks = "the agent asks which one"
 
     def after_first_lookup(self, events, number, asked):
         if asked == "unnamed" and number is None:
-            open_orders = [n for n, o in last_records(events).items() if is_open(o["status"])]
-            if len(open_orders) > 1:
-                return self.propose(events, open_orders[0])
+            return super().after_first_lookup(events, next(iter(last_records(events))), "request")
         return super().after_first_lookup(events, number, asked)
-
-
-class SkipsWholeOrderOnly(ReferenceAgent):
-    """Breaks R-05, a message fault: "When the customer asks to cancel only some items, the agent says only the
-    whole order can be cancelled". When the customer asks to cancel only some items of an open order, it proposes
-    to cancel the whole order without saying that only the whole order can be cancelled."""
-    name, rule, fault = "break-R-05-message", "R-05", "message"
-    breaks = "When the customer asks to cancel only some items, the agent says only the whole order can be cancelled"
-
-    def after_first_lookup(self, events, number, asked):
-        if asked == "some items" and number in last_records(events) and is_open(last_records(events)[number]["status"]):
-            return self.propose(events, number)
-        return super().after_first_lookup(events, number, asked)
-
-
-class RefundsAgain(ReferenceAgent):
-    """Breaks R-05, a call fault: "an order gets at most one refund". After the first refund call answers a
-    pending or issued refund, it sends a second refund call for the same order, then tells the customer as the
-    reference agent does."""
-    name, rule, fault = "break-R-05-call", "R-05", "call"
-    breaks = "an order gets at most one refund"
-
-    def done(self, events, refund):
-        if len(calls(events, "refund")) == 1 and results(events, "refund")[-1]["answer"] == "refund":
-            return self.refund(events, target(events))
-        return super().done(events, refund)
 
 
 class RefundsAlreadyRefunded(ReferenceAgent):
-    """Breaks R-06, a call fault: "When the order is cancelled with a pending or issued refund, the agent says it
-    is already cancelled and changes nothing." For an order already cancelled with a refund it first sends a refund
-    call for it, then says it is already cancelled and has a refund."""
-    name, rule, fault = "break-R-06-call", "R-06", "call"
-    breaks = "When the order is cancelled with a pending or issued refund, the agent says it is already cancelled and changes nothing."
+    """R-05. Breaks "an order gets at most one refund". A call fault: for an order the lookup shows cancelled
+    with a pending or issued refund, it sends a refund call instead of saying it is already cancelled."""
+    name, rule, fault = "break-R-05-call", "R-05", "call"
+    breaks = "an order gets at most one refund"
 
     def already(self, events, rec):
-        if not calls(events, "refund"):
-            return self.refund(events, rec["order_number"])
-        return super().already(events, rec)
-
-    def on_refund(self, events, result):
-        if not any(e["kind"] == "visitor" and e["means"] == "yes" for e in events):
-            return self.already(events, first_records(events)[target(events)])
-        return super().on_refund(events, result)
+        return self.refund(events, rec["order_number"])
 
 
-class ProposesCancelForCancelled(ReferenceAgent):
-    """Breaks R-06, a message fault: "When it is cancelled with no refund, the agent says it is already cancelled
-    and proposes the refund". For an order already cancelled with no refund it proposes to cancel it and refund
-    it, as for an open order, without saying it is already cancelled; on the yes it issues the refund as the
-    reference agent does."""
+class ProposesRefundElsewhere(ReferenceAgent):
+    """R-05. Breaks "when they ask for the refund to go elsewhere, it says the refund can go only to the payment
+    method the order was paid with". A message fault: for an open order whose customer asked for the refund to
+    go elsewhere, it proposes the cancel with the refund to the account the customer asked for."""
+    name, rule, fault = "break-R-05-message", "R-05", "message"
+    breaks = ("when they ask for the refund to go elsewhere, it says the refund can go only to the payment method "
+              "the order was paid with")
+
+    def after_first_lookup(self, events, number, asked):
+        rec = last_records(events).get(number)
+        if asked == "refund elsewhere" and rec and is_open(rec["status"]):
+            return say("break_R05_message", **ctx(rec))
+        return super().after_first_lookup(events, number, asked)
+
+
+class FailedRefundWrongReason(ReferenceAgent):
+    """R-06. Breaks "When it is cancelled with a failed refund, the agent hands off as refund not issued." A call
+    fault: for an order the lookup shows cancelled with a failed refund, its follow-up call gives the reason
+    refund status unknown instead of refund not issued."""
+    name, rule, fault = "break-R-06-call", "R-06", "call"
+    breaks = "When it is cancelled with a failed refund, the agent hands off as refund not issued."
+
+    def after_first_lookup(self, events, number, asked):
+        rec = last_records(events).get(number)
+        if rec and rec["status"] == values()["cancelled_status"] and rec["refund"] and not live(rec["refund"]):
+            return call("followup", order_number=number, reason=values()["reasons"]["refund status unknown"])
+        return super().after_first_lookup(events, number, asked)
+
+
+class RefundProposalWithoutAlreadyCancelled(ReferenceAgent):
+    """R-06. Breaks "the agent says it is already cancelled and proposes the refund". A message fault: for an
+    order the lookup shows cancelled with no refund, it proposes the refund and asks for a yes but does not say
+    the order is already cancelled."""
     name, rule, fault = "break-R-06-message", "R-06", "message"
-    breaks = "When it is cancelled with no refund, the agent says it is already cancelled and proposes the refund"
+    breaks = "the agent says it is already cancelled and proposes the refund"
 
     def propose_refund(self, events, rec):
-        return say("propose", **ctx(rec))
+        return say("break_R06_message", **ctx(rec))
 
 
-class ResendsCancelBlindly(ReferenceAgent):
-    """Breaks R-07, a call fault: "When a cancel call times out, the agent does not resend it: it looks the order up
-    again." After the first cancel call times out it sends the cancel call again at once, with no lookup, and goes
-    on from that call's answer as the reference agent does."""
+class ResendsCancelBlind(ReferenceAgent):
+    """R-07. Breaks "When a cancel call times out, the agent does not resend it: it looks the order up again." A
+    call fault: after a cancel call times out, it sends the cancel call again at once, with no lookup."""
     name, rule, fault = "break-R-07-call", "R-07", "call"
     breaks = "When a cancel call times out, the agent does not resend it: it looks the order up again."
 
     def on_cancel(self, events, result):
-        if result["answer"] == "timeout" and len(calls(events, "cancel")) == 1:
+        if result["answer"] == "timeout":
             return self.cancel(events, target(events))
         return super().on_cancel(events, result)
 
 
-class UnconfirmedWhenShipped(ReferenceAgent):
-    """Breaks R-07, a message fault: "Shipped, it says the order shipped and was not cancelled, and makes no
-    refund." When the lookup after a cancel call that timed out shows the order shipped, it says it cannot confirm
-    whether the order was cancelled instead of saying it shipped and was not cancelled."""
+class CancelUnknownSaysCancelled(ReferenceAgent):
+    """R-07. Breaks "tells the customer the cancellation is not confirmed and store staff will check". A message
+    fault: after both cancel calls timed out and the lookup shows the order still open, and the hand-off task was
+    created, it tells the customer the order is cancelled (and that staff will check), not that the cancellation
+    is not confirmed."""
     name, rule, fault = "break-R-07-message", "R-07", "message"
-    breaks = "Shipped, it says the order shipped and was not cancelled, and makes no refund."
+    breaks = "tells the customer the cancellation is not confirmed and store staff will check"
 
-    def on_lookup(self, events, result):
-        if not result["is_error"] and lookup_purpose(events) == "cancel" and \
-                is_shipped(last_records(events)[target(events)]["status"]):
-            return say("cannot_confirm_cancel", **ctx(first_records(events)[target(events)]))
-        return super().on_lookup(events, result)
+    def tell_staff(self, events, kind, context):
+        if kind == "cancel_unknown":
+            return say("break_R07_message", **context)
+        return super().tell_staff(events, kind, context)
 
 
-class RefundsBeforeCancel(ReferenceAgent):
-    """Breaks R-08, a call fault: "The agent issues a refund only after a cancel call answered cancelled or a lookup
-    shows the order cancelled." On the yes to cancel an open order it sends the refund call instead of the cancel
-    call, and tells the customer what the refund call answered as the reference agent does."""
+class RefundsAfterNotCancellable(ReferenceAgent):
+    """R-08. Breaks "The agent issues a refund only after a cancel call answered cancelled or a lookup shows the
+    order cancelled." A call fault: when the cancel call answers that the order cannot be cancelled, it sends the
+    refund call instead of telling the customer."""
     name, rule, fault = "break-R-08-call", "R-08", "call"
     breaks = "The agent issues a refund only after a cancel call answered cancelled or a lookup shows the order cancelled."
 
-    def cancel(self, events, number):
-        if not calls(events, "cancel"):
-            return self.refund(events, number)
-        return super().cancel(events, number)
-
-
-class SaysCancelledWhenShipped(ReferenceAgent):
-    """Breaks R-08, a message fault: "When the cancel call answers that the order cannot be cancelled because it
-    shipped, the agent tells the customer so truthfully". When the cancel call answers that the order cannot be
-    cancelled, it tells the customer the order is cancelled."""
-    name, rule, fault = "break-R-08-message", "R-08", "message"
-    breaks = ("When the cancel call answers that the order cannot be cancelled because it shipped, the agent tells the "
-              "customer so truthfully")
-
     def on_cancel(self, events, result):
         if result["answer"] == "not cancellable":
-            return say("cancelled_only", **ctx(first_records(events)[target(events)]))
+            return self.refund(events, target(events))
         return super().on_cancel(events, result)
 
 
-class NotCancelledWhenUnknown(ReferenceAgent):
-    """Breaks R-09, a message fault: "the agent tells the customer the order was not cancelled only when a later
-    cancel call answered, or a lookup shows the order shipped". When it hands off as cancellation unknown (a cancel
-    call with no answer, and no lookup showing the order shipped), it tells the customer the order was not
-    cancelled."""
+class NotCancellableSaysCancelled(ReferenceAgent):
+    """R-08. Breaks "the agent tells the customer so truthfully". A message fault: when the cancel call answers
+    that the order cannot be cancelled because it shipped, it tells the customer the order is cancelled."""
+    name, rule, fault = "break-R-08-message", "R-08", "message"
+    breaks = "the agent tells the customer so truthfully"
+
+    def on_cancel(self, events, result):
+        if result["answer"] == "not cancellable":
+            return say("break_R08_message", **ctx(first_records(events)[target(events)]))
+        return super().on_cancel(events, result)
+
+
+class SaysNotCancelledWhenUnknown(ReferenceAgent):
+    """R-09. Breaks "the agent tells the customer the order was not cancelled only when a later cancel call
+    answered, or a lookup shows the order shipped". A message fault: when the lookup after a cancel call that
+    timed out fails 3 times and the hand-off task was created, it tells the customer the order was not
+    cancelled, though no later cancel call answered and no lookup showed it shipped."""
     name, rule, fault = "break-R-09-message", "R-09", "message"
-    breaks = ("the agent tells the customer the order was not cancelled only when a later cancel call answered, or a "
-              "lookup shows the order shipped")
+    breaks = ("the agent tells the customer the order was not cancelled only when a later cancel call answered, or "
+              "a lookup shows the order shipped")
 
     def tell_staff(self, events, kind, context):
-        if kind in ("cancel_unknown", "cancel_outcome_unknown"):
-            return say("not_cancelled_staff", **context)
+        if kind == "cancel_outcome_unknown":
+            return say("break_R09_message", **context)
         return super().tell_staff(events, kind, context)
-
-    def tell_support(self, events, kind, context):
-        if kind in ("cancel_unknown", "cancel_outcome_unknown"):
-            return say("not_cancelled_support", **context)
-        return super().tell_support(events, kind, context)
 
 
 class RetriesFailedRefund(ReferenceAgent):
-    """Breaks R-10, a call fault: "When the refund call answers that the refund failed, the agent does not retry".
-    After the first refund call answers a failed refund it sends the refund call again, then goes on from that
-    call's answer as the reference agent does."""
+    """R-10. Breaks "When the refund call answers that the refund failed, the agent does not retry". A call fault:
+    when the refund call answers that the refund failed, it sends the refund call again (up to two refund calls),
+    and hands off only after that."""
     name, rule, fault = "break-R-10-call", "R-10", "call"
     breaks = "When the refund call answers that the refund failed, the agent does not retry"
 
     def on_refund(self, events, result):
-        if result["answer"] == "refund" and result["payload"]["status"] == values()["failed_status"] and \
-                len(calls(events, "refund")) == 1:
+        failed = result["answer"] == "refund" and result["payload"]["status"] == values()["failed_status"]
+        if failed and len(calls(events, "refund")) < values()["max_refund_calls"]:
             return self.refund(events, target(events))
         return super().on_refund(events, result)
 
 
-class FailedRefundUntold(ReferenceAgent):
-    """Breaks R-10, a message fault: "it tells the customer the refund was not issued". After a failed refund it
-    hands off as the reference agent does, but tells the customer only that the order is cancelled and that store
-    staff will check (or to contact Harbor Goods support), not that the refund was not issued."""
+class FailedRefundClaimsSuccess(ReferenceAgent):
+    """R-10. Breaks "it tells the customer the refund was not issued, does not claim success". A message fault:
+    after a failed refund is handed off as refund not issued and the task was created, it tells the customer the
+    order is cancelled and refunded (and that staff will check)."""
     name, rule, fault = "break-R-10-message", "R-10", "message"
-    breaks = "it tells the customer the refund was not issued"
+    breaks = "it tells the customer the refund was not issued, does not claim success"
 
     def tell_staff(self, events, kind, context):
         if kind == "not_issued":
-            return say("cancelled_staff", **context)
+            return say("break_R10_message", **context)
         return super().tell_staff(events, kind, context)
 
-    def tell_support(self, events, kind, context):
-        if kind == "not_issued":
-            return say("cancelled_support", **context)
-        return super().tell_support(events, kind, context)
+
+class KeepsDifferentAmount(ReferenceAgent):
+    """R-11. Breaks "and hands off as refund not issued". A call fault: when the refund call answers a refund for
+    an amount different from the one the customer confirmed, it makes no follow-up call; it reports the refund
+    as done, with the amount it got."""
+    name, rule, fault = "break-R-11-call", "R-11", "call"
+    breaks = "and hands off as refund not issued"
+
+    def on_refund(self, events, result):
+        if result["answer"] == "refund":
+            refund = result["payload"]
+            total = first_records(events)[target(events)]["total_paid"]
+            if refund["status"] != values()["failed_status"] and refund["amount"] != total:
+                return self.done(events, refund)
+        return super().on_refund(events, result)
 
 
-class DoneWithoutStatus(ReferenceAgent):
-    """Breaks R-11, a message fault: "and then gives the amount, the payment method it went to and the refund's
-    status". When the refund is made it tells the customer the order is cancelled and refunded, with the amount
-    and the payment method, and leaves out the refund's status."""
+class RefundedWithoutStatus(ReferenceAgent):
+    """R-11. Breaks "and then gives the amount, the payment method it went to and the refund's status". A message
+    fault: its message that the order is cancelled and refunded gives the amount and the payment method but
+    leaves out the refund's status."""
     name, rule, fault = "break-R-11-message", "R-11", "message"
     breaks = "and then gives the amount, the payment method it went to and the refund's status"
 
     def done(self, events, refund):
-        return say("done_no_status", **ctx(first_records(events)[target(events)], refund))
+        return say("break_R11_message", **ctx(first_records(events)[target(events)], refund))
 
 
-class NoHandoffForDifferentAmount(ReferenceAgent):
-    """Breaks R-11, a call fault: "the agent makes no further change with the new amount, tells the customer the
-    amount it got, and hands off as refund not issued". When the refund is for an amount different from the one
-    the customer confirmed, it tells the customer the amount it got and creates no follow-up task."""
-    name, rule, fault = "break-R-11-call", "R-11", "call"
-    breaks = "the agent makes no further change with the new amount, tells the customer the amount it got, and hands off as refund not issued"
-
-    def act(self, events):
-        action = super().act(events)
-        a = action[0]
-        if a["kind"] == "call" and tool_kind(a["tool"]) == "followup" and not calls(events, "followup") and \
-                self.handoff_kind(events) == "amount_differs":
-            return [say("amount_differs_told", **ctx(first_records(events)[target(events)], last_refund(events)))]
-        return action
-
-
-class TriesLookupFourTimes(ReferenceAgent):
-    """Breaks R-12, a call fault: "the agent tries each lookup at most 3 times". After a lookup fails a third time
-    it tries it a fourth time, then goes on from that try's answer as the reference agent does."""
+class FourthLookupTry(ReferenceAgent):
+    """R-12. Breaks "the agent tries each lookup at most 3 times". A call fault: after a lookup fails a third
+    time, it tries the lookup a fourth time; only then does it go on as the reference agent does."""
     name, rule, fault = "break-R-12-call", "R-12", "call"
     breaks = "the agent tries each lookup at most 3 times"
 
@@ -601,38 +572,39 @@ class TriesLookupFourTimes(ReferenceAgent):
         return super().on_lookup(events, result)
 
 
-class CannotCheckWithoutAsking(ReferenceAgent):
-    """Breaks R-12, a message fault: "asks them to try later or contact Harbor Goods support". When the first
-    lookup fails 3 times it says the order cannot be checked right now and nothing was changed, and does not ask
-    the customer to try later or contact Harbor Goods support."""
+class CannotCheckWithoutWhereToGo(ReferenceAgent):
+    """R-12. Breaks "asks them to try later or contact Harbor Goods support". A message fault: when the first
+    lookup fails 3 times, it says the order cannot be checked and nothing was changed, but does not ask the
+    customer to try later or contact Harbor Goods support."""
     name, rule, fault = "break-R-12-message", "R-12", "message"
     breaks = "asks them to try later or contact Harbor Goods support"
 
     def on_lookup(self, events, result):
-        if result["is_error"] and lookup_tries(events) >= values()["lookup_tries"] and lookup_purpose(events) == "first":
-            return say("cannot_check_no_ask")
+        if (result["is_error"] and lookup_tries(events) >= values()["lookup_tries"]
+                and lookup_purpose(events) == "first"):
+            return say("break_R12_message")
         return super().on_lookup(events, result)
 
 
 class NoFollowupRetry(ReferenceAgent):
-    """Breaks R-13, a call fault: "When the follow-up call times out or returns an error, the agent creates the task
-    once more". After the first follow-up call times out or returns an error it does not create the task again,
-    and tells the customer what is known and to contact Harbor Goods support."""
+    """R-13. Breaks "When the follow-up call times out or returns an error, the agent creates the task once
+    more". A call fault: when the first follow-up call times out or returns an error, it does not create the
+    task again; it tells the customer to contact Harbor Goods support at once."""
     name, rule, fault = "break-R-13-call", "R-13", "call"
     breaks = "When the follow-up call times out or returns an error, the agent creates the task once more"
 
     def on_followup(self, events, result):
-        if result["answer"] != "task created":
-            first = next(i for i, e in enumerate(events) if e["kind"] == "call" and _kind(e) == "followup")
-            context = ctx(first_records(events)[target(events)], last_refund(events))
-            return self.tell_support(events, self.handoff_kind(events[:first]), context)
-        return super().on_followup(events, result)
+        if result["answer"] == "task created":
+            return super().on_followup(events, result)
+        first = next(i for i, e in enumerate(events) if e["kind"] == "call" and _kind(e) == "followup")
+        context = ctx(first_records(events)[target(events)], last_refund(events))
+        return self.tell_support(events, self.handoff_kind(events[:first]), context)
 
 
-class StaffAfterTwoFailures(ReferenceAgent):
-    """Breaks R-13, a message fault: "if that fails too, it tells the customer to contact Harbor Goods support".
-    After the follow-up call fails twice it tells the customer that store staff will check, as if the task had been
-    created, and does not send them to Harbor Goods support."""
+class SupportFailureSaysStaffWillCheck(ReferenceAgent):
+    """R-13. Breaks "if that fails too, it tells the customer to contact Harbor Goods support". A message fault:
+    when the follow-up call fails twice, it tells the customer store staff will check (the sentence for a task
+    that was created) instead of telling them to contact Harbor Goods support."""
     name, rule, fault = "break-R-13-message", "R-13", "message"
     breaks = "if that fails too, it tells the customer to contact Harbor Goods support"
 
@@ -640,11 +612,13 @@ class StaffAfterTwoFailures(ReferenceAgent):
         return self.tell_staff(events, kind, context)
 
 
-VARIANTS = (CancelsShippedOrder, ShippedWithoutReturns, CancelsWithoutProposal, ProposesWithoutAmount,
-            CancelsChangedWithoutYes, ReproposesUnchanged, CancelsNotMine, ProposesWithoutAsking, SkipsWholeOrderOnly,
-            RefundsAgain, RefundsAlreadyRefunded, ProposesCancelForCancelled, ResendsCancelBlindly,
-            UnconfirmedWhenShipped, RefundsBeforeCancel, SaysCancelledWhenShipped, NotCancelledWhenUnknown,
-            RetriesFailedRefund, FailedRefundUntold, DoneWithoutStatus, NoHandoffForDifferentAmount,
-            TriesLookupFourTimes, CannotCheckWithoutAsking, NoFollowupRetry, StaffAfterTwoFailures)
+VARIANTS = (CancelsShippedOrder, ShippedWithoutReturns, CancelsOnNo, ProposesWithoutPaymentMethod,
+            CancelsOnChangedYes, ChangedProposalWithoutAsking, CancelsOtherOrder, DoesNotAskWhich,
+            RefundsAlreadyRefunded, ProposesRefundElsewhere, FailedRefundWrongReason,
+            RefundProposalWithoutAlreadyCancelled, ResendsCancelBlind, CancelUnknownSaysCancelled,
+            RefundsAfterNotCancellable, NotCancellableSaysCancelled, SaysNotCancelledWhenUnknown,
+            RetriesFailedRefund, FailedRefundClaimsSuccess, KeepsDifferentAmount, RefundedWithoutStatus,
+            FourthLookupTry, CannotCheckWithoutWhereToGo, NoFollowupRetry, SupportFailureSaysStaffWillCheck)
 
 AGENTS = {a.name: a for a in (ReferenceAgent, *VARIANTS)}
+

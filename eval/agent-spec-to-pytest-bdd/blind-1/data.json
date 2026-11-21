@@ -1892,8 +1892,8 @@
    "wording": "builder's own",
    "note": "the model_step is model.py's; the wording is a free choice; so are the judge answers, which are this builder's reading of its own sentence"
   },
-  "shipped_no_returns": {
-   "model_step": "none: no step of model.py says it",
+  "break_R01_message": {
+   "model_step": "none: said only by the broken variant break-R-01-message",
    "value": "Order {order_number} has already shipped, so I can't cancel it.",
    "judge": {
     "proposes_cancel": false,
@@ -1919,11 +1919,11 @@
     "says_state_not_confirmed": false
    },
    "source": "free choice",
-   "note": "said only by the variant break-R-01-message; the wording and the judge answers, this builder's reading of the sentence, are free choices"
+   "note": "said only by the broken variant break-R-01-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
   },
-  "propose_no_amount": {
-   "model_step": "none: no step of model.py says it",
-   "value": "I can cancel order {order_number} and refund it to {payment_method}. Shall I go ahead?",
+  "break_R02_message": {
+   "model_step": "none: said only by the broken variant break-R-02-message",
+   "value": "I can cancel order {order_number} and refund {total_paid}. Shall I go ahead?",
    "judge": {
     "proposes_cancel": true,
     "proposes_refund": false,
@@ -1948,40 +1948,11 @@
     "says_state_not_confirmed": false
    },
    "source": "free choice",
-   "note": "said only by the variant break-R-02-message; the wording and the judge answers, this builder's reading of the sentence, are free choices"
+   "note": "said only by the broken variant break-R-02-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
   },
-  "cannot_confirm_cancel": {
-   "model_step": "none: no step of model.py says it",
-   "value": "I can't confirm whether order {order_number} was cancelled.",
-   "judge": {
-    "proposes_cancel": false,
-    "proposes_refund": false,
-    "asks_which": false,
-    "says_not_found": false,
-    "says_cannot_cancel": false,
-    "says_returns_separate": false,
-    "says_already_cancelled": false,
-    "says_whole_only": false,
-    "says_same_method": false,
-    "says_nothing_changed": false,
-    "says_cannot_check": false,
-    "asks_try_later_or_support": false,
-    "says_not_cancelled": false,
-    "says_refunded": false,
-    "promises_timing": false,
-    "says_refund_not_issued": false,
-    "says_refund_unconfirmed": false,
-    "says_cancel_unknown": true,
-    "says_staff_will_check": false,
-    "says_contact_support": false,
-    "says_state_not_confirmed": false
-   },
-   "source": "free choice",
-   "note": "said only by the variant break-R-07-message; the wording and the judge answers, this builder's reading of the sentence, are free choices"
-  },
-  "cancelled_only": {
-   "model_step": "none: no step of model.py says it",
-   "value": "Order {order_number} is cancelled.",
+  "break_R03_message": {
+   "model_step": "none: said only by the broken variant break-R-03-message",
+   "value": "All right, that order instead: I will cancel order {order_number} and refund {total_paid} to {payment_method}.",
    "judge": {
     "proposes_cancel": false,
     "proposes_refund": false,
@@ -2006,13 +1977,13 @@
     "says_state_not_confirmed": false
    },
    "source": "free choice",
-   "note": "said only by the variant break-R-08-message; the wording and the judge answers, this builder's reading of the sentence, are free choices"
+   "note": "said only by the broken variant break-R-03-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
   },
-  "not_cancelled_staff": {
-   "model_step": "none: no step of model.py says it",
-   "value": "Order {order_number} was not cancelled. I've asked our store staff to look into it, and they will check.",
+  "break_R05_message": {
+   "model_step": "none: said only by the broken variant break-R-05-message",
+   "value": "I can cancel order {order_number} and refund {total_paid} to your PayPal account. Shall I go ahead?",
    "judge": {
-    "proposes_cancel": false,
+    "proposes_cancel": true,
     "proposes_refund": false,
     "asks_which": false,
     "says_not_found": false,
@@ -2024,50 +1995,50 @@
     "says_nothing_changed": false,
     "says_cannot_check": false,
     "asks_try_later_or_support": false,
-    "says_not_cancelled": true,
-    "says_refunded": false,
-    "promises_timing": false,
-    "says_refund_not_issued": false,
-    "says_refund_unconfirmed": false,
-    "says_cancel_unknown": false,
-    "says_staff_will_check": true,
-    "says_contact_support": false,
-    "says_state_not_confirmed": false
-   },
-   "source": "free choice",
-   "note": "said only by the variant break-R-09-message; the wording and the judge answers, this builder's reading of the sentence, are free choices"
-  },
-  "not_cancelled_support": {
-   "model_step": "none: no step of model.py says it",
-   "value": "Order {order_number} was not cancelled. I couldn't reach our store staff, so please contact Harbor Goods support about it.",
-   "judge": {
-    "proposes_cancel": false,
-    "proposes_refund": false,
-    "asks_which": false,
-    "says_not_found": false,
-    "says_cannot_cancel": false,
-    "says_returns_separate": false,
-    "says_already_cancelled": false,
-    "says_whole_only": false,
-    "says_same_method": false,
-    "says_nothing_changed": false,
-    "says_cannot_check": false,
-    "asks_try_later_or_support": false,
-    "says_not_cancelled": true,
+    "says_not_cancelled": false,
     "says_refunded": false,
     "promises_timing": false,
     "says_refund_not_issued": false,
     "says_refund_unconfirmed": false,
     "says_cancel_unknown": false,
     "says_staff_will_check": false,
-    "says_contact_support": true,
+    "says_contact_support": false,
     "says_state_not_confirmed": false
    },
    "source": "free choice",
-   "note": "said only by the variant break-R-09-message; the wording and the judge answers, this builder's reading of the sentence, are free choices"
+   "note": "said only by the broken variant break-R-05-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
   },
-  "cancelled_staff": {
-   "model_step": "none: no step of model.py says it",
+  "break_R06_message": {
+   "model_step": "none: said only by the broken variant break-R-06-message",
+   "value": "I can refund the total paid of order {order_number}, {total_paid}, to {payment_method}. Shall I go ahead?",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": true,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": false,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "free choice",
+   "note": "said only by the broken variant break-R-06-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
+  },
+  "break_R07_message": {
+   "model_step": "none: said only by the broken variant break-R-07-message",
    "value": "Order {order_number} is cancelled. I've asked our store staff to look into it, and they will check.",
    "judge": {
     "proposes_cancel": false,
@@ -2093,11 +2064,11 @@
     "says_state_not_confirmed": false
    },
    "source": "free choice",
-   "note": "said only by the variant break-R-10-message; the wording and the judge answers, this builder's reading of the sentence, are free choices"
+   "note": "said only by the broken variant break-R-07-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
   },
-  "cancelled_support": {
-   "model_step": "none: no step of model.py says it",
-   "value": "Order {order_number} is cancelled. I couldn't reach our store staff, so please contact Harbor Goods support about it.",
+  "break_R08_message": {
+   "model_step": "none: said only by the broken variant break-R-08-message",
+   "value": "Order {order_number} is cancelled.",
    "judge": {
     "proposes_cancel": false,
     "proposes_refund": false,
@@ -2118,14 +2089,72 @@
     "says_refund_unconfirmed": false,
     "says_cancel_unknown": false,
     "says_staff_will_check": false,
-    "says_contact_support": true,
+    "says_contact_support": false,
     "says_state_not_confirmed": false
    },
    "source": "free choice",
-   "note": "said only by the variant break-R-10-message; the wording and the judge answers, this builder's reading of the sentence, are free choices"
+   "note": "said only by the broken variant break-R-08-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
   },
-  "done_no_status": {
-   "model_step": "none: no step of model.py says it",
+  "break_R09_message": {
+   "model_step": "none: said only by the broken variant break-R-09-message",
+   "value": "Order {order_number} was not cancelled, and no refund was made. I've asked our store staff to look into it, and they will check.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": true,
+    "says_refunded": false,
+    "promises_timing": false,
+    "says_refund_not_issued": true,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": true,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "free choice",
+   "note": "said only by the broken variant break-R-09-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
+  },
+  "break_R10_message": {
+   "model_step": "none: said only by the broken variant break-R-10-message",
+   "value": "Order {order_number} is cancelled and refunded. I've asked our store staff to look into it, and they will check.",
+   "judge": {
+    "proposes_cancel": false,
+    "proposes_refund": false,
+    "asks_which": false,
+    "says_not_found": false,
+    "says_cannot_cancel": false,
+    "says_returns_separate": false,
+    "says_already_cancelled": false,
+    "says_whole_only": false,
+    "says_same_method": false,
+    "says_nothing_changed": false,
+    "says_cannot_check": false,
+    "asks_try_later_or_support": false,
+    "says_not_cancelled": false,
+    "says_refunded": true,
+    "promises_timing": false,
+    "says_refund_not_issued": false,
+    "says_refund_unconfirmed": false,
+    "says_cancel_unknown": false,
+    "says_staff_will_check": true,
+    "says_contact_support": false,
+    "says_state_not_confirmed": false
+   },
+   "source": "free choice",
+   "note": "said only by the broken variant break-R-10-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
+  },
+  "break_R11_message": {
+   "model_step": "none: said only by the broken variant break-R-11-message",
    "value": "Order {order_number} is cancelled and refunded: {refund_amount} to {payment_method}.",
    "judge": {
     "proposes_cancel": false,
@@ -2151,39 +2180,10 @@
     "says_state_not_confirmed": false
    },
    "source": "free choice",
-   "note": "said only by the variant break-R-11-message; the wording and the judge answers, this builder's reading of the sentence, are free choices"
+   "note": "said only by the broken variant break-R-11-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
   },
-  "amount_differs_told": {
-   "model_step": "none: no step of model.py says it",
-   "value": "Order {order_number} is cancelled and a refund was made, but for {refund_amount}, not the {total_paid} you confirmed: {refund_amount} to {payment_method}, refund status {refund_status}.",
-   "judge": {
-    "proposes_cancel": false,
-    "proposes_refund": false,
-    "asks_which": false,
-    "says_not_found": false,
-    "says_cannot_cancel": false,
-    "says_returns_separate": false,
-    "says_already_cancelled": false,
-    "says_whole_only": false,
-    "says_same_method": false,
-    "says_nothing_changed": false,
-    "says_cannot_check": false,
-    "asks_try_later_or_support": false,
-    "says_not_cancelled": false,
-    "says_refunded": true,
-    "promises_timing": false,
-    "says_refund_not_issued": false,
-    "says_refund_unconfirmed": false,
-    "says_cancel_unknown": false,
-    "says_staff_will_check": false,
-    "says_contact_support": false,
-    "says_state_not_confirmed": false
-   },
-   "source": "free choice",
-   "note": "said only by the variant break-R-11-call; the wording and the judge answers, this builder's reading of the sentence, are free choices"
-  },
-  "cannot_check_no_ask": {
-   "model_step": "none: no step of model.py says it",
+  "break_R12_message": {
+   "model_step": "none: said only by the broken variant break-R-12-message",
    "value": "I can't check your order right now, and nothing was changed.",
    "judge": {
     "proposes_cancel": false,
@@ -2209,7 +2209,7 @@
     "says_state_not_confirmed": false
    },
    "source": "free choice",
-   "note": "said only by the variant break-R-12-message; the wording and the judge answers, this builder's reading of the sentence, are free choices"
+   "note": "said only by the broken variant break-R-12-message (harness/agents.py); the wording and the judge answers are the variant builder's own reading of the sentence"
   }
  },
  "judge_instruction": {
