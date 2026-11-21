@@ -118,9 +118,13 @@ function card(t) {
   if (open.has(t.id)) {
     const dl = el("dl");
     const tokens = t.tokens ? `agents ${t.tokens.agents}, main session ${t.tokens.main_session}` : "";
-    const rows = [["done means", t.done_means], ["verification", t.verified_by.join(", ")],
-                  ["depends on", t.depends_on.map(dep).join(", ")], ["notes", t.notes],
-                  ["tokens", tokens]];
+    const sm = t.summary;
+    const rows = sm
+      ? [...(sm.what ? [["what", sm.what.map(s => "• " + s).join("\n")]] : []),
+         ["outcome", sm.outcome], ["scope", sm.scope], ["risk", sm.risk], ["cost", sm.cost]]
+      : [["done means", t.done_means], ["verification", t.verified_by.join(", ")],
+         ["depends on", t.depends_on.map(dep).join(", ")], ["notes", t.notes],
+         ["tokens", tokens]];
     if (t.needs_you) rows.push(["needs you", t.needs_you.question]);
     for (const [k, v] of rows) dl.append(el("dt", {}, k), el("dd", {}, v || "none"));
     c.append(dl);
