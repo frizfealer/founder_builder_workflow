@@ -1,0 +1,281 @@
+"""Task 81: a second reader decides what reaches the owner. checks.py report-form reads the newest
+run of a run report and names each Needs you item that is not in the four-part form of step 9; the
+hook refuses the run report's commit while report-form fails or an item has no saved ruling of the
+advisor (job e); and the skill text narrows test 3 and adds the advisor's job (e)."""
+import pytest
+
+import checks
+from conftest import BASE, SKILL
+from test_deletion import cli, hook, run  # noqa: F401 (run is a fixture)
+from test_skill_text import report_template, step, text
+
+ITEM = """- task 53 result: the skill's text contradicts itself on judge cases
+  - Question: Should the skill's opening sentence win over references/checkers.md?
+  - Recommended: yes
+  - If you say no: checkers.md wins, and the opening sentence is reworded instead
+  - Test 3: changes direction. Why: task 52, which is Done, built the skill on the opening sentence's reading.
+"""
+PROPOSED = """- task 82 (Proposed): Settle the BDD skill's text on judge cases. Ready, change or drop.
+  - What:
+    - The skill's opening and references/checkers.md say the same about judge cases.
+  - Outcome: a builder reads one rule.
+  - Scope: one skill's text.
+  - Risk: none beyond the text.
+  - Cost: one builder run.
+"""
+
+
+def report(needs, older="- none.\n", time="16:12"):
+    """A run report with two runs, newest first: the newest one's Needs you holds needs."""
+    return (f"# Manager runs\n\n## Run 2026-11-22 {time}\n\nStopped because: no task to take.\n\n"
+            f"### Decided for you\n- none.\n\n### Parked\n- none.\n\n### Needs you\n{needs}\n"
+            f"## Run 2026-11-21 09:00\n\nStopped because: no task to take.\n\n### Needs you\n{older}")
+
+
+def form(repo, needs, **kw):
+    """checks.py report-form on a report file whose newest run's Needs you holds needs: (code, stdout)."""
+    repo.write("tasks/RUNS.md", report(needs, **kw))
+    code, out, _ = cli(repo, "report-form", "tasks/RUNS.md")
+    return code, out
+
+
+# --- checks.py report-form --------------------------------------------------------------------
+
+def test_report_form_passes_a_complete_item(repo):
+    """Should exit 0 when the newest run's one Needs you item has its question, one recommended answer, what changes on no, and its test with the reason."""
+    code, out = form(repo, ITEM)
+    assert code == 0 and "holds 1 item(s)" in out, out
+
+
+@pytest.mark.parametrize("part, named", [("  - Question:", "lacks Question"), ("  - Recommended:", "lacks Recommended"),
+                                         ("  - If you say no:", "lacks If you say no"), ("  - Test 3:", "lacks Test <n>")])
+def test_report_form_names_an_item_lacking_a_part(repo, part, named):
+    """Should exit 1 naming the item and the part when an item lacks one of its four parts."""
+    lacking = "".join(line + "\n" for line in ITEM.splitlines() if not line.startswith(part))
+    code, out = form(repo, ITEM + lacking)
+    assert code == 1, out
+    assert "item 2 (task 53 result: the skill's text contradicts itself on judge cases)" in out
+    assert named in out and "item 1 " not in out, out
+
+
+@pytest.mark.parametrize("part, bad, named", [
+    ("  - Question:", "  - Question: The skill's opening sentence should win.", "lacks Question"),
+    ("  - Question:", "  - Question: Should the opening win? Or should checkers.md?", "lacks Question"),
+    ("  - Test 3:", "  - Test 3: changes direction.", "lacks Test <n>"),
+    ("  - Test 3:", "  - Test 4: it matters. Why: it does.", "lacks Test <n>"),
+])
+def test_report_form_names_a_part_not_in_its_form(repo, part, bad, named):
+    """Should name a question that is not one sentence ending in ?, and a test with no Why or a number that is no test, as a part the item lacks."""
+    item = "".join((bad if line.startswith(part) else line) + "\n" for line in ITEM.splitlines())
+    code, out = form(repo, item)
+    assert code == 1 and named in out, out
+
+
+def test_report_form_refuses_two_answers_joined_by_or(repo):
+    """Should exit 1 naming the item when its Recommended holds two answers joined by ' or '."""
+    item = ITEM.replace("Recommended: yes", "Recommended: name such files otherwise, or accept that the manager saves them")
+    code, out = form(repo, item)
+    assert code == 1 and "item 1 (task 53 result" in out and "two answers joined by ' or '" in out, out
+
+
+def test_report_form_passes_a_proposed_task_shown_by_its_summary(repo):
+    """Should exit 0 for a Proposed task shown by its five-part summary, which has no question of its own, and still check the items beside it."""
+    assert form(repo, PROPOSED)[0] == 0
+    code, out = form(repo, PROPOSED + ITEM.replace("  - Recommended: yes\n", ""))
+    assert code == 1 and "item 2 " in out and "item 1 " not in out, out
+
+
+def test_report_form_holds_a_proposed_task_without_its_summary_to_the_four_parts(repo):
+    """Should read a (Proposed) item that lacks its summary as an item of the four-part form, and name what it lacks."""
+    code, out = form(repo, PROPOSED.split("  - Outcome")[0])
+    assert code == 1 and "item 1 (task 82 (Proposed)" in out and "lacks Question" in out, out
+
+
+@pytest.mark.parametrize("needs", ["- none.\n", "- None\n", "None.\n", ""])
+def test_report_form_passes_a_run_with_no_item(repo, needs):
+    """Should exit 0 for a newest run whose Needs you holds no item."""
+    code, out = form(repo, needs)
+    assert code == 0 and "holds 0 item(s)" in out, out
+
+
+def test_report_form_reads_only_the_newest_run(repo):
+    """Should leave an older run's items unread: the runs before this task were written in another form."""
+    assert form(repo, "- none.\n", older="- merge limit reached. Test 3: changes direction.\n")[0] == 0
+    assert form(repo, "- merge limit reached. Test 3: changes direction.\n")[0] == 1
+
+
+def test_report_form_fails_a_run_with_no_needs_you_section(repo):
+    """Should exit 1 when the newest run has no Needs you section, which the template always holds."""
+    repo.write("tasks/RUNS.md", "## Run 2026-11-22 16:12\n\n### Parked\n- none.\n\n## Run 2026-11-21 09:00\n\n### Needs you\n- none.\n")
+    code, out, _ = cli(repo, "report-form", "tasks/RUNS.md")
+    assert code == 1 and "has no '### Needs you' section" in out, out
+
+
+@pytest.mark.parametrize("content", [None, "# Manager runs\n\nno run yet\n"])
+def test_report_form_exits_2_when_it_cannot_read_a_run(repo, content):
+    """Should exit 2 when the file does not exist or holds no run heading."""
+    if content is not None:
+        repo.write("tasks/RUNS.md", content)
+    code, out, _ = cli(repo, "report-form", "tasks/RUNS.md")
+    assert code == 2 and "cannot read tasks/RUNS.md" in out, out
+
+
+def test_report_template_is_in_the_form_report_form_checks():
+    """Should have step 9's template pass report-form, so the form the manager is shown and the form the script checks are one."""
+    filled = (report_template().replace("<date> <time>", "2026-11-22 16:12").replace("Test <n>:", "Test 1:")
+              .replace("task <id> (Proposed)", "task 82 (Proposed)"))
+    run_key, items, fails = checks.report_form(filled)
+    assert fails == [] and run_key == "2026-11-22-1612"
+    kinds = [checks.item_faults(i) for i in items]
+    assert kinds.count(None) == 1 and len(kinds) >= 6, items  # one Proposed task, the rest four-part
+
+
+# --- advice and miss leave the run's advisor reply alone ------------------------------------------
+
+def test_advice_and_miss_ignore_the_run_reply(repo):
+    """Should leave tasks/advice/run-<date>-<time>.md out of checks.py advice and checks.py miss, also for a task whose id the run's date could be read as."""
+    repo.write("tasks/advice/run-2026-11-22-1612.md", "RULINGS: 1\nJOB: e\n1. REACHES HIM\n")
+    for task_id in (1, 2026):
+        assert checks.saved_replies(repo.path, checks.ADVICE_DIR, task_id) == {}
+        assert checks.check_miss(repo.path, task_id) == []
+    assert checks.check_advice(repo.path, 1) == (True, "task 1 has no line for the advisor")
+    assert cli(repo, "advice", "1")[0] == 0 and cli(repo, "miss", "1")[:2] == (0, "")
+
+
+# --- the hook and the run report's commit -------------------------------------------------------
+
+REPLY = "tasks/advice/run-2026-11-22-1612.md"
+COMMIT = f"git add {REPLY} && git commit -m 'manage: run report 2026-11-22' -- tasks/RUNS.md {REPLY}"
+COMMIT_REPORT_ONLY = "git commit -m 'manage: run report 2026-11-22' -- tasks/RUNS.md"
+
+
+def test_hook_refuses_report_commit_with_malformed_item(run):
+    """Should refuse with exit 2 the run report's commit while report-form fails on tasks/RUNS.md, even with the reply saved, and name report-form, the item and what to do on a first and a second refusal."""
+    run.write("tasks/RUNS.md", report(ITEM.replace("  - If you say no: checkers.md wins, and the opening sentence is reworded instead\n", "")))
+    run.write(REPLY, "RULINGS: 1\nJOB: e\n1. REACHES HIM\n")
+    code, err = hook(run, COMMIT)
+    assert code == 2, err
+    assert "checks.py report-form fails on tasks/RUNS.md: item 1 (task 53 result" in err and "lacks If you say no" in err
+    assert "no advisor reply" not in err
+    assert "Fix what this names once and commit again" in err and "refused a second time, commit nothing" in err
+    assert "single quotes" not in err  # the commit itself is refused: no hint about its message
+
+
+def test_hook_refuses_report_commit_with_item_and_no_saved_ruling(run):
+    """Should refuse the run report's commit when its Needs you holds an item of the four-part form and the commit holds no advisor reply of this run, and name the reply it expects."""
+    run.write("tasks/RUNS.md", report(ITEM))
+    code, err = hook(run, COMMIT_REPORT_ONLY)
+    assert code == 2 and f"no advisor reply of this run is in the commit" in err and REPLY in err, err
+    assert "report-form fails" not in err
+    run.write("tasks/advice/run-2026-11-21-0900.md", "RULINGS: 1\nJOB: e\n1. REACHES HIM\n")  # an earlier run's
+    assert hook(run, COMMIT_REPORT_ONLY.replace("tasks/RUNS.md", "tasks/RUNS.md tasks/advice/run-2026-11-21-0900.md"))[0] == 2
+    assert hook(run, COMMIT)[0] == 2  # named in the commit but not saved
+
+
+def test_hook_allows_report_commit_with_form_and_saved_ruling(run):
+    """Should allow the run report's commit when report-form passes and this run's advisor reply is saved and in the commit."""
+    run.write("tasks/RUNS.md", report(ITEM + PROPOSED))
+    run.write(REPLY, "RULINGS: 2\nJOB: e\n1. REACHES HIM\n2. TASK\n")
+    assert hook(run, COMMIT) == (0, "")
+    assert hook(run, f"git commit -m 'manage: run report 2026-11-22' -- ./tasks/RUNS.md ./{REPLY}") == (0, "")
+
+
+@pytest.mark.parametrize("needs", ["- none.\n", PROPOSED])
+def test_hook_allows_report_commit_with_no_four_part_item_and_no_ruling(run, needs):
+    """Should allow the run report's commit with no advisor reply when Needs you holds no item of the four-part form."""
+    run.write("tasks/RUNS.md", report(needs))
+    assert hook(run, COMMIT_REPORT_ONLY) == (0, "")
+
+
+def test_hook_allows_report_commit_outside_run(repo):
+    """Should allow the run report's commit when no run is active, even with a malformed item."""
+    repo.write("tasks/RUNS.md", report("- something. Test 3: changes direction.\n"))
+    assert hook(repo, COMMIT_REPORT_ONLY) == (0, "")
+
+
+@pytest.mark.parametrize("command", ["git commit -m 'task 1: parked' -- tasks/001.json", "git add tasks/RUNS.md",
+                                     "git commit -m 'note tasks/RUNS.md'", "cat tasks/RUNS.md"])
+def test_hook_reads_only_the_commit_that_names_the_report(run, command):
+    """Should leave alone, while a malformed report sits in the folder, every command that is not a git commit naming tasks/RUNS.md."""
+    run.write("tasks/RUNS.md", report("- something. Test 3: changes direction.\n"))
+    assert hook(run, command) == (0, "")
+
+
+# --- the skill text -----------------------------------------------------------------------------
+
+def test_skill_narrows_test_3_and_sends_a_new_task_to_a_proposed_task():
+    """Should state test 3 as the notes narrow it, and say a problem a new task would fix is a Proposed task and not a question for the owner."""
+    s = step("SKILL.md", "## What reaches the owner: three tests", "## Park, never ask")
+    assert ("3. **It changes direction:** it would change the outcome or scope of a task the owner has set Ready "
+            "or that is Done, or `DECISIONS.md`.") in s
+    assert ("A problem that a new task would fix is not test 3 and not a question for the owner: it is a Proposed "
+            "task, shown by its summary, which he answers with Ready, change or drop.") in s
+    assert "what gets built next" not in s
+
+
+def test_step_9_gives_every_item_four_parts_and_never_only_a_file_to_read():
+    """Should have step 9 give every Needs you item but a Proposed task its four parts, and say an item never asks the owner only to read a file."""
+    s = step("commands/manage.md", "## 9. End", "Tokens: `checks.py tokens` holds")
+    for part in ["`Question:` the question, in one sentence he can answer with yes or no",
+                 "`Recommended:` one answer, never two joined by or",
+                 "`If you say no:` what changes",
+                 "`Test <n>:` the test it passes, then `Why:` and your reason in one sentence"]:
+        assert part in s, part
+    assert ("An item never asks him only to read a file: it states the question the file raises, and names the "
+            "file as where the evidence is.") in s
+    assert "`checks.py report-form tasks/RUNS.md`" in s
+
+
+def test_step_9_names_job_e_before_the_report_is_written():
+    """Should have step 9 dispatch the advisor for job (e) before it writes the report, and only when the list holds an item."""
+    s = step("commands/manage.md", "## 9. End", "```markdown")
+    assert s.index("dispatch a fresh `manager-advisor` for job (e)") < s.index("Prepend this run to `tasks/RUNS.md`")
+    assert "With an empty list, dispatch no advisor." in s
+    assert "Parked tasks are not on the list" in s
+
+
+def test_step_9_applies_each_ruling_saves_the_reply_and_commits_it_with_the_report():
+    """Should have step 9 apply REACHES HIM, SETTLE and TASK as the notes say, save the reply word for word as tasks/advice/run-<date>-<time>.md, and commit it with the report while the run is active."""
+    s = step("commands/manage.md", "## 9. End", "```markdown")
+    assert "`REACHES HIM`: the item stays under Needs you." in s
+    assert "`SETTLE`: take the option it names, and log it under Decided for you with the advisor's reason." in s
+    assert ("`TASK`: when rule 2 of SKILL.md lets an agent create it, draft it as a Proposed task with its summary "
+            "(Every task you draft, above)") in s
+    assert "else it goes under Decided for you as not taken up, with the advisor's reason" in s
+    assert "save the reply word for word as `tasks/advice/run-<date>-<time>.md`" in s
+    assert ("git commit -m 'manage: run report <date>' -- tasks/RUNS.md tasks/advice/run-<date>-<time>.md") in s
+    assert s.index("git commit -m 'manage: run report <date>'") < s.index("Then `checks.py run-end`")
+    assert "On a first refusal, fix what its message names and commit again." in s
+    assert ("On a second refusal, commit nothing and give the report, with the hook's message, in your final "
+            "message") in s
+
+
+def test_closing_message_shows_needs_you_after_the_rulings():
+    """Should have the closing message show Needs you as it stands after the advisor's rulings."""
+    t = text("commands/manage.md")
+    closing = t[t.index("Report in one message, the closing message to the owner"):]
+    assert "Needs you as it stands after the advisor's rulings" in closing
+
+
+def test_advisor_has_job_e_with_its_rulings_first_lines_and_items_it_never_settles():
+    """Should give agents/advisor.md job (e) with its three rulings, the first lines of its reply, the items it never rules SETTLE on, and SKILL.md rule 7 five jobs."""
+    e = step("agents/advisor.md", "## (e)", "## Never")
+    for ruling in ["`REACHES HIM`", "`SETTLE: <option>`", "`TASK`"]:
+        assert ruling in e, ruling
+    assert "the option that is cheapest to undo" in e and "rule 2 of `.claude/skills/manage/SKILL.md`" in e
+    assert ("Never rule `SETTLE` on an item of test 2 (hard to undo, spends money, a deletion), on the review tag at "
+            "the task limit, or on a line a script printed for Needs you (a branch not deleted, a worktree not "
+            "removed): rule `REACHES HIM`, and they reach him as they are.") in e
+    a = text("agents/advisor.md")
+    assert "first line `RULINGS: <k>`, k the number of items (job e)" in a and "`JOB: e`" in a
+    assert "The brief names one job, (a) to (e)" in a
+    rule7 = step("SKILL.md", "7. The advisor", "8. Tasks run side by side")
+    assert "has five jobs" in rule7 and "(e) before the run report is written" in rule7
+    assert "`tasks/advice/run-<date>-<time>.md`" in rule7
+
+
+def test_skill_describes_report_form_and_the_hook_refusing_the_report_commit():
+    """Should describe checks.py report-form and the hook's refusal of the run report's commit under What the scripts enforce."""
+    s = step("SKILL.md", "## What the scripts enforce", "## Commands and agents")
+    assert "`scripts/checks.py report-form <file>`" in s
+    assert "the run report's commit, a `git commit` that names `tasks/RUNS.md`" in s

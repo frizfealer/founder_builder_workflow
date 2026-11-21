@@ -270,7 +270,9 @@ def test_run_report_three_points():
     assert "- branch <name> deleted, last commit <id>\n" in report
     assert report.count("git branch <name> <id>") == 1
     assert "A deleted branch is restored with `git branch <name> <id>`" in report
-    assert "- worktree <path> (not removed): <git's refusal, one line>. Recommended: <remove or keep, with its reason>." in report
+    # Task 81: one answer, in the item's four parts.
+    assert ("- worktree <path> (not removed): <git's refusal, one line>\n  - Question: Remove worktree <path>?\n"
+            "  - Recommended: <one answer, with its reason>\n") in report
     for s in ["## 7. Merge", "## 8. Park"]:
         part = step("commands/manage.md", s, "## 8. Park" if s == "## 7. Merge" else "## 9. End")
         assert "with git's refusal and your recommendation" in part, s
@@ -394,7 +396,8 @@ def test_job_d_checks_every_instruction_has_a_line():
 
 THREE_TESTS = ["1. **Only he knows the answer:** a fact about his product or what he wants.",
                "2. **It is hard to undo or spends money,** a deletion included.",
-               "3. **It changes direction,** what gets built next, which includes a task growing past its stated scope."]
+               "3. **It changes direction:** it would change the outcome or scope of a task the owner has set Ready "
+               "or that is Done, or `DECISIONS.md`. A task growing past its stated scope is one."]
 
 
 def report_template():
@@ -474,7 +477,7 @@ def test_task_fields_documents_the_summary_with_the_standard_of_each_part():
 
 
 def test_run_report_shows_proposed_by_summary_and_names_a_test_under_needs_you():
-    """Should have the report template show each Proposed task by its five-part summary and no pass line, name a test on every Needs you line, and keep parked tasks out of Needs you."""
+    """Should have the report template show each Proposed task by its five-part summary and no pass line, name a test on every other Needs you item (task 81: in a sub-bullet, and none on the Proposed task), and keep parked tasks out of Needs you."""
     report = report_template()
     needs = report[report.index("### Needs you"):]
     for part in ["Outcome: <summary's outcome>", "Scope: <summary's scope>", "Risk: <summary's risk>",
@@ -482,8 +485,10 @@ def test_run_report_shows_proposed_by_summary_and_names_a_test_under_needs_you()
         assert part in needs, part
     for gone in ["done_means", "pass line", "<why>"]:
         assert gone not in needs, gone
-    items = [line for line in needs.splitlines() if line.startswith("- ")]
-    assert len(items) >= 6 and all(re.search(r"Test (\d|<n>): ", line) for line in items), items
+    items = re.split(r"^- ", needs, flags=re.M)[1:]
+    others = [i for i in items if "(Proposed)" not in i.splitlines()[0]]
+    assert len(others) >= 6 and all(re.search(r"^  - Test (\d|<n>): ", i, re.M) for i in others), others
+    assert not any(re.search(r"Test \d", i) for i in items if "(Proposed)" in i.splitlines()[0])
     assert "(parked)" not in needs
     parked = report[report.index("### Parked"):report.index("### Needs you")]
     assert "- task <id> (<park reason>): <question>." in parked
