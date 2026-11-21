@@ -1,10 +1,10 @@
 """The reference agent and its broken variants: plain Python that fills the agent slot, no LLM.
 
-The reference agent follows the table "What the agent does" in rules.md, as model.py's agent steps state it,
-for the situations of the 58 scenarios with World lines, and says only the sentences of data.json. In any
-other situation it stops the test: no scenario gives it a step there. It reads what it sees: the customer's
-messages (through their data-file reading 'means' and 'order', which stand in for understanding the text) and
-the payloads of the tool results. Each broken variant is the reference agent with exactly one rule broken.
+The reference agent follows the table "What the agent does" in rules.md, as model.py's agent steps state it, and says
+only the sentences of data.json. It stops the test only on a customer meaning or a cancel or refund answer it has no
+branch for; elsewhere it acts, even in a state no scenario reaches (report.md, item 29a). It reads what it sees: the
+customer's messages (through their data-file reading 'means' and 'order', which stand in for understanding the text)
+and the payloads of the tool results. Each broken variant is the reference agent with exactly one rule broken.
 """
 from harness.data import data, render, tool, tool_kind, values
 
