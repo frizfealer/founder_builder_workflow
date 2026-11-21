@@ -124,7 +124,7 @@ def write_run(out_dir, request, scenario):
     if out:
         run = out["run"]
         transcript = {
-            "run_id": run_id, "scenario": scenario.name,
+            "run_id": run_id, "scenario": sc_id,
             "rules_to_label": {r: rule_text(r) for r in rules},
             "after_the_run": f"Stopped: {run.stopped}; {run.played} of {run.lines} World lines played.",
             "events": [seen(e) for e in run.events],

@@ -289,6 +289,7 @@ def test_run_features_variant_failure_quotes_rule_and_what_the_agent_did(tmp_pat
     assert rule_text(rule) in error and "What the agent did:" in error and "called list_orders" in error
     t = json.loads((tmp_path / "transcripts" / f"{agent}-{sc_id}.json").read_text())
     assert not any(k in e for e in t["events"] for k in ("means", "order", "answer", "orders", "refund", "ids"))
+    assert t["scenario"] == sc_id
 
 
 # ---------------------------------------------------------------------- the message judge
