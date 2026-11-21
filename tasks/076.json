@@ -27,10 +27,13 @@
     "skill-iterate"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-21",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-21",
+  "tokens": {
+    "agents": 136710,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-21",
   "draft_note": "Drafted by Claude in chat on 2026-11-21 on the owner's request for a task. He asked for it in the manage skill; it is in skill-iterate, because the trial and grade commands live there and the manager only calls them. Set Ready on his word (\"ready 76\") on 2026-11-21."
 }

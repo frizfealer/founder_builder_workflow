@@ -36,7 +36,26 @@ Run trials of skill `$ARGUMENTS` (default n = 3).
    that fails validation is fixed from the trial's own log files, not from memory; what could
    not be determined goes in `warnings`.
 6. Run `/grade <skill> --set <set>`.
-7. Report the table, the set summary, wall clock per trial, and any rerun.
+7. Commit the new files this run added to its results folders, in one commit, and nothing else,
+   on the branch the session is on. Commit them yourself: they are new files in folders of their
+   own, so the owner is not asked. The folders are `eval/<skill>/results/<set>-<k>/` for each k
+   of 1..n; call them `<folders>`. Run
+   `git status --porcelain --untracked-files=all -- eval/<skill>/results/` and read the path of
+   each line as `/grade` step 4 reads it (`commands/grade.md`). Sort its lines:
+   - status `??`, or an `A` in either of its two letters, with the path inside one of
+     `<folders>`: a new file of this run; call them `<paths>`.
+   - any other status: a file that was already committed and has changed. Leave it out of the
+     commit and report its path; call them `<changed>`.
+   - status `??` or an `A` in either letter outside `<folders>`: not this run's; leave it out.
+   If `<paths>` is empty, the run added no file there: make no commit and skip the rest of this
+   step, still reporting `<changed>`. Run `git add -- <paths>`, then
+   `git commit -m "eval/<skill>: trial <set>" -- <paths>` with the attribution lines this session
+   requires. The paths after `--` keep every other staged or dirty file out of the commit. Then
+   `git status --porcelain -- <paths>` must print nothing. Report the commit hash and every path
+   in `<changed>`.
+8. Report the table, the set summary, wall clock per trial, and any rerun.
 
 Trials never edit the skill, `grading.json`, frozen inputs or baseline folders. Product
 questions the skill raises about the fixture are left open in the trial's own report.
+Making a trial a baseline is the owner's: it means naming its label in `grading.json`
+`baseline_labels`, and this command never does it.
