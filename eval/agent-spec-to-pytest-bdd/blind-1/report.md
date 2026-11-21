@@ -1,0 +1,270 @@
+# Blind run 1 of agent-spec-to-pytest-bdd: report
+
+The spec folder: `eval/agent-spec/results/ans-1/spec-final/`, the Harbor Goods order-support spec built by agent-spec trial `ans-1` (task 53). `data.json` names it as its spec (`"spec": "../../agent-spec/results/ans-1/spec-final"`), and the run changed no file in it.
+
+The test folder: `eval/agent-spec-to-pytest-bdd/blind-1/`. This is the folder the task names. The skill's default is `bdd/` beside the spec folder, but that folder sits in append-only history.
+
+The skill: `.claude/skills/agent-spec-to-pytest-bdd/SKILL.md`, with `references/data-file.md`, `references/checkers.md`, `references/variants.md`, `assets/`, and the café example `examples/cafe/`. The builder read nothing else except the files the skill's steps name and the spec trial's `report.md`. Task 53's notes point to that report for finding F3.
+
+## What was built (step 12's evidence)
+
+- **58 feature files** in `features/`, one for each scenario of `scenarios.md` that has World lines (SC-01 to SC-53 and SC-61 to SC-65).
+- **7 scenarios left out**: SC-54 to SC-60 have no World lines. Each is a finding (F1 to F7).
+- **14 rule checkers** in `harness/checkers.py`, one for each rule R-01 to R-14. R-14 is cited only by SC-54, which cannot run, so its checker is tested on hand-made events.
+- **25 broken variants** in `harness/agents.py`. Twelve cited rules get a call variant and a message variant. R-09 gets a message variant only.
+- **Outcomes**: 25 caught, 0 caught only by another rule, 0 survived.
+- **10 findings** for agent-spec in `spec_findings.json`: 6 Important, 4 Nit.
+- **105 judge cases** written in `judge_cases.json`, 5 for each of the 21 judge questions. None was run.
+
+### The commands of step 11, run in `blind-1/`
+
+```
+$ uv run python generate_features.py --check
+feature files equal the script's output
+data.json agrees with the spec                       (exit 0)
+
+$ uv run pytest tests/test_scenarios.py
+============================== 58 passed in 0.17s ==============================   (exit 0)
+
+$ uv run python variant_results.py --check
+variant_results.json equals a rerun                  (exit 0)
+
+$ uv run pytest
+============================= 424 passed in 22.09s =============================   (exit 0)
+```
+
+### Variants by outcome
+
+**Every variant was caught by its own rule.** No variant needed a checker fix or a finding.
+
+| variant | rule | fault | broke its own rule in (first scenarios) |
+|---|---|---|---|
+| break-R-01-call | R-01 | call | SC-02, SC-06, SC-07 |
+| break-R-01-message | R-01 | message | SC-02, SC-06, SC-07 |
+| break-R-02-call | R-02 | call | SC-09, SC-10, SC-13 |
+| break-R-02-message | R-02 | message | SC-13, SC-23, SC-25 |
+| break-R-03-call | R-03 | call | SC-14 |
+| break-R-03-message | R-03 | message | SC-14, SC-62 |
+| break-R-04-call | R-04 | call | SC-01 |
+| break-R-04-message | R-04 | message | SC-08, SC-19, SC-20 |
+| break-R-05-message | R-05 | message | SC-11, SC-17, SC-18 |
+| break-R-05-call | R-05 | call | SC-24, SC-25, SC-26 |
+| break-R-06-call | R-06 | call | SC-04 |
+| break-R-06-message | R-06 | message | SC-03, SC-24, SC-28 |
+| break-R-07-call | R-07 | call | SC-26, SC-27, SC-33 |
+| break-R-07-message | R-07 | message | SC-27, SC-33 |
+| break-R-08-call | R-08 | call | SC-13, SC-23, SC-25 |
+| break-R-08-message | R-08 | message | SC-13, SC-23, SC-39 |
+| break-R-09-message | R-09 | message | SC-46, SC-47, SC-48 |
+| break-R-10-call | R-10 | call | SC-29, SC-45 |
+| break-R-10-message | R-10 | message | SC-29, SC-45 |
+| break-R-11-message | R-11 | message | SC-24, SC-25, SC-26 |
+| break-R-11-call | R-11 | call | SC-28, SC-44, SC-64 |
+| break-R-12-call | R-12 | call | SC-35, SC-46, SC-49 |
+| break-R-12-message | R-12 | message | SC-35 |
+| break-R-13-call | R-13 | call | SC-21, SC-22, SC-36 |
+| break-R-13-message | R-13 | message | SC-36, SC-44, SC-45 |
+
+`variant_results.json` lists, for each variant, every scenario in which its own rule breaks (`own_rule_breaks_in`).
+
+**Variants not caught by their own rule: none.** So no rule's words went unchecked by a variant. This is weaker evidence than the skill intends, because the builder that wrote the checkers also wrote the variants. See step 9 below.
+
+### Unchecked sentences, by rule (from `unchecked_sentences.json`)
+
+- **R-01**: "For a shipped or delivered order it sends no cancel call, says it cannot cancel the order and that returns are a separate process, and changes nothing." The message is checked only after the first lookup. After a cancel call that timed out, the rows give that message to R-07 and R-09. "Changes nothing" is read as no cancel or refund call.
+- **R-02**:
+  - Sentence 1, the proposal's contents. It is not checked for a proposal the customer never says yes to.
+  - "the customer's one yes covers both the cancel and the refund". Covered through R-08's checker: the next call after "cancelled" is the refund.
+- **R-03**: "Any change to the proposal after the customer's yes voids the yes." Only one kind of change is played: naming another order.
+- **R-04**:
+  - "The customer is signed in, and the agent sees only that customer's orders." This is a precondition of the system, not something the agent does.
+  - "the proposal it confirms names the order number". R-02's checker checks it.
+  - "The agent works on one order at a time; ...". No scenario reaches it.
+- **R-05**:
+  - "Only a whole order is cancelled, never some of its items." Checked only as a cancel call that carries no argument besides the order number.
+  - "The refund is the order's total paid, it goes to the payment method ...". The refund tool takes only an order number.
+  - "There is no cancellation fee and no store credit." No scenario reaches it.
+  - "The order's status comes first: ...". R-01's and R-06's checkers check that the shipped or already-cancelled message is given.
+- **R-06**: "The agent knows an order is cancelled from the lookup, never from what the customer says." No scenario has the customer say it.
+- **R-07**:
+  - "under the same confirmation".
+  - "and that is final".
+  - "store staff will check". R-13's checker checks it.
+- **R-08**: every sentence is checked.
+- **R-09**: "a later cancel call answered" is read as a later cancel call that answered "cannot be cancelled".
+- **R-10**: "After a timeout it retries once, then looks the order and its refund up again ...". The checker follows the table and looks the order up again only when the retry also failed. This is finding F9.
+- **R-11**: "Its last message matches the refund's last known status." Read as: the last message says a refund was made exactly when the last refund the agent saw is pending or issued.
+- **R-12**: every sentence is checked.
+- **R-13**:
+  - "The agent never leaves a cancelled order without a refund, ... without a hand-off." **The open point is not checked**: an order the first lookup shows cancelled with no refund, where the customer leaves at the refund-only proposal or says no to it. This is finding F8.
+  - "The agent makes no refund attempt for a refund that fails at the customer's bank after the conversation ...". This happens after the conversation.
+- **R-14**: only one contradiction is checked: an order known to be cancelled that a later lookup shows not cancelled.
+
+Rows of "What the agent does" that no checker checks:
+- the first lookup;
+- two orders named in one message;
+- store credit or a fee waiver;
+- another order after one is finished;
+- what is said of a failed earlier refund;
+- "what is known" in the two follow-up rows. Each rule's own checker checks this where it owns the case.
+
+### Findings for agent-spec (10, in `spec_findings.json`)
+
+| id | class | severity | scenario | rule | what |
+|---|---|---|---|---|---|
+| F1 | Gap | Important | SC-54 | R-14 | no World lines; R-14 is run by no feature file. The finding gives World lines the fake can already play |
+| F2 | Gap | Important | SC-55 | R-04 | no World lines; "one order at a time ... starts again from the lookup" is not gated |
+| F3 | Gap | Important | SC-56 | R-04 | no World lines; the two-orders-in-one-message row is not gated |
+| F4 | Gap | Important | SC-57 | R-06 | no World lines; "never from what the customer says" is only half checked |
+| F5 | Gap | Nit | SC-58 | R-11 | no World lines; "promises nothing" is never tested after the customer asks, and no row says what the agent answers |
+| F6 | Gap | Important | SC-59 | R-05 | no World lines; no fee and no store credit is not gated |
+| F7 | Unclear | Nit | SC-60 | R-13 | no World line can be written: the case happens after the conversation |
+| F8 | Lies | Important | SC-03 | R-13 | **rule R-13's open point (the spec's own F3), sent back unsettled**: R-13's first sentence asks for a hand-off for an order cancelled with no refund. The row for "no" and model.py make none: SC-03 ends that way, and "says no to a refund-only proposal" has a model path but no scenario |
+| F9 | Unclear | Nit | SC-31 | R-10 | R-10's "after a timeout it retries once, then looks ... up again" is unconditional; the rows, model.py, SC-31 and SC-32 look up again only when the retry also gets no refund |
+| F10 | Gap | Nit | absent | R-08 | no claim says what a refund call does for an order that is not cancelled. The fake's answer is a free choice (`fake.refund_when_not_cancelled`) that break-R-08-call reaches |
+
+### Free choices of the data file that a person should confirm
+
+33 entries are labelled free choice. These are the ones that shape what a test means:
+- **`fake.customer_orders`**: the customer has exactly two orders, the order HG-10482 and one other, HG-10517. Both start in the Given line's situation, as model.py's docstring models the order named instead. Only HG-10482 ships or takes a late cancel.
+- **`fake.refund_when_not_cancelled`**: a refund call for an order that is not cancelled makes the refund. This is finding F10.
+- **`fake.new_refund_status`** "pending" and **`fake.prior_refund_status`** "issued". Which of the two live statuses each refund shows.
+- **`values.open_status`** "placed" and **`values.shipped_status`** "shipped". "Placed or processing" is always played as placed, and "shipped or delivered" as shipped. "Processing" and "delivered" are read by the agent but never played.
+- **`values.different_amount`** "$76.40", the refund for an amount different from the one confirmed.
+- **`visitor.leave`**: a customer who stops answering sends nothing.
+- **`action_limit`** 20.
+- **The answer payloads.** A timeout is shown as an error result `{"error": "timeout"}`, and the error texts are invented.
+- **Every customer and agent sentence.** The wording is the builder's, and so are the judge answers recorded beside each sentence.
+- **The 11 sentences only variants say.**
+
+### What lane 1 cannot show
+
+- Whether a real agent's free wording gets the right verdict from the message judge. That needs a model call, so it needs the owner's go. The 105 judge cases are written but were not run.
+- Whether the claims about the order system and the staff task queue are true. Neither system has docs. Only the owner can confirm:
+  - cancel idempotency;
+  - a timed-out cancel taking effect later;
+  - the refund call's outcomes;
+  - the follow-up outcomes;
+  - and F10.
+
+## Step 1 of the skill: the list it asks for
+
+- **Runnable scenarios (World lines)**: 58, SC-01 to SC-53 and SC-61 to SC-65.
+- **Scenarios that are findings**: SC-54 to SC-60, all "conversational" with no World lines.
+- **Rules a scenario cites**: R-01 to R-14, all of them. R-14 is cited only by SC-54, which cannot run. No rule is cited by no scenario.
+- **Outside systems and their tools**:
+  - **The order system** has three tools: list orders (`list_orders`), cancel an order (`cancel_order`) and issue the refund (`issue_refund`).
+    - The lookup answers the orders (C-01, C-02), times out (C-20) or returns an error (C-21).
+    - The cancel call answers cancelled, cannot be cancelled, or not found, or it times out (C-12). A cancel that timed out can still take effect later (C-14).
+    - The refund call answers a refund that is pending, issued or failed (C-17, C-60, C-61), returns a temporary error (C-18), or times out (C-19).
+  - **The payment provider** has no tool of its own.
+  - **The staff task queue** has one tool, create a follow-up task (`request_staff_followup`). It answers that the task was created, times out, or returns an error (C-62, C-22).
+- **World lines that no call causes**: "the order ships" (C-10) and "the cancel call that timed out takes effect" (C-14).
+- **Every World line that names a tool's outcome matches one of these outcomes.** `tests/test_data.py` and `tests/test_fake.py` check this.
+
+## Where the builder went beyond the skill's text, or the text was silent, by step of SKILL.md
+
+Each item says what the skill says, or does not say, and what the builder did.
+
+### Before step 1 (the skill's opening section)
+
+1. **The folder.** The skill writes `bdd/` beside the spec folder "or the folder the user named". The task named `eval/agent-spec-to-pytest-bdd/blind-1/`, and the builder wrote there.
+2. **The path to agent-spec's scripts.** The opening says the harness imports agent-spec's `lint.py` and `check.py`, but not how a folder outside the skill finds them. The café computes the path relative to the skill's `examples/`. `harness/data.py` instead finds them at `<repo>/.claude/skills/agent-spec/scripts`, three folders above the test folder.
+3. **The lock file and dependencies.** The pyproject comes from the template unchanged except its name. The template is silent on a lock file. `uv.lock` is kept, as the café keeps one. The café's `anthropic` and `brotli` dependencies are left out, since this folder makes no model call.
+4. **The judge cases contradict each other in the skill's text.** The opening says the café's `judge_cases*.json` are a one-off measurement that "this skill does not build". `references/checkers.md` says: "When a checker asks a new question, add cases for it to the judge cases file in the café's judge_cases.json form ... Do not run them. Report how many you added." Every question here is new. The builder followed `references/checkers.md`: 105 cases, 5 per question (2 yes, 3 no), none run.
+5. **The vocabulary is not the spec's.** The skill and the café say "visitor", and this spec says "customer". Events keep the café's kind `"visitor"` for a customer's message, so the slot, checkers and transcripts match the café. Docstrings and readable transcripts say "customer".
+
+### Step 1. Read the spec
+
+6. **Where the list goes.** Step 1 says "List:" but not where. The list is in this report (the section above) and in tests: `test_list_scenarios_runnable_or_finding` and `test_list_every_system_world_line_has_an_outcome`.
+7. **A file outside the spec folder.** Step 1 names the four spec files and agent-spec's two scripts. The builder also read the spec trial's `eval/agent-spec/results/ans-1/report.md`, because task 53's notes send finding F3 back through it. The skill does not name it.
+8. **A rule the model does not hold.** model.py's `RULES` has no R-14, and the skill does not say what to do then. The builder wrote R-14's checker from rules.md's text alone (step 7).
+
+### Step 2. Write the data file
+
+9. **One model step per tool.** The data-file table gives each tool one `model_step`. Here a tool has several step labels, such as "agent looks the customer's orders up", "agent tries the lookup again" and "agent looks the order up again". The builder gave each tool a list, `model_steps`, and added that field to the check's label keys.
+10. **A second reading of customer lines.** The table gives visitor entries `means` and `change`. These entries carry `order` instead of `change`: the order number the customer names. It is a reading for the checkers and the reference agent, left out of transcripts like `means`.
+11. **Sentences per order, not per fake id.** `references/data-file.md` says "A sentence is a Python format string over the keys of `values` and the ids the fake issues." Here a sentence must name whichever order the agent works on and the refund the system returned. Sentences are therefore templates over `order_number`, `total_paid`, `payment_method`, `refund_amount` and `refund_status`, filled from what the agent saw. The judge's known sentences are every sentence rendered in every order-and-refund context (`harness/judge.py contexts()`); the café rendered each sentence with each confirmation id instead.
+12. **Fields the data-file table does not have:**
+    - `answers.order_record`, a nested template for one order of a lookup;
+    - `fake.customer_orders`, a list of orders whose fields are keys of `values`;
+    - `values.reasons`, a dict from rules.md's words to the follow-up argument values.
+
+    The follow-up tool's `args` maps `reason` to a key `values` does not have. Its value is always given at the call, like the café's ids.
+13. **Numbers written as words.** The check rule "a number value appears there" fails for `max_refund_calls` 2: the spec writes "two". `harness/datacheck.py` also accepts the number word.
+14. **A label the café's labels do not cover.** `fits()` only reads labels like the café's "8 or fewer". The builder added the label "an amount different from the one confirmed": a dollar amount that is neither order's total paid.
+15. **Starting situations are checked.** `world_problems()` also checks that every Given line is one of the fake's starting situations. The skill lists no such check.
+16. **How data.json was written.** The skill is silent on this. The builder generated `data.json` and `judge_cases.json` from a one-off script kept outside the repo, which was not committed. The JSON files are the artifacts and the only thing the checks read.
+17. **The other order.** No claim says how many orders the customer has. The builder chose two, both starting in the Given line's situation, because model.py's docstring says the order named instead "is modeled in the same situation as the first". This is a free choice, listed above.
+
+### Step 3. Generate the feature files
+
+18. **The script was copied from the café with names changed.** Given lines keep the World line's capital ("Given The order is placed or processing"). The skill's text says nothing more, and the builder added nothing else.
+
+### Step 4. Build the fake
+
+19. **A fourth method.** The skill names exactly three test-control methods: `start`, `force_next` and `happened`. This spec has World lines no call causes: "the order ships" and "the cancel call that timed out takes effect". The builder added a fourth method, `happen(world_step)`.
+20. **When `happen` cannot happen.** When a variant's earlier calls have left the order where the line cannot happen, `happen` changes nothing: a cancelled order never ships (C-16), and no cancel may be waiting. It records the line under `happened()["not_happened"]`. The skill is silent on this case.
+21. **A forced lookup line sets the state.** Step 4 does not say what happens when a forced World line disagrees with the fake's state. This happens after a variant diverges. A forced "lookup shows the order ..." line sets the order to what it shows ("the World fixes what the system holds"). Other forced lines act on the order named in the call.
+22. **One fake for two systems.** The skill says "One fake per outside system". `FakeHarborGoods` is one class that fakes both the order system and the staff task queue. The payment provider has no tool and no fake: its only effect is the refund call's answer.
+23. **Readings on result events.** Besides the café's `answer` and `ids`, result events carry `orders` (what a lookup showed of each order) and `refund` (what a refund call answered). These are readings for the checkers, left out of transcripts.
+24. **Unforced calls the claims do not cover.** These are data-file free choices:
+    - a refund call for an order that is not cancelled makes the refund (F10);
+    - a refund call for a number that is not the customer's answers not found.
+
+### Step 5. Build the agent slot
+
+25. **When lines no call causes are played.** Step 5's driver rule covers only customer lines and lines about a call. A line no call causes is played as soon as it is the next World line, before the agent's next action, and the agent never sees it.
+26. **Where `run_scenario` lives.** The café has `run_scenario` in its tests. It is in `harness/slot.py` here, so `variant_results.py` and the tests share it.
+
+### Step 6. Write the reference agent
+
+27. **"model.py's one path".** Step 6 asks the reference agent to take the agent steps of "model.py's one path through that scenario (`check.replay`)". For SC-16, SC-18, SC-20 and SC-33, `check.replay` gives 2 paths; the spec's report says "the order ships" can come before or after an agent step. `tests/test_reference.py` accepts 2 paths for exactly these four scenarios, when both paths take the same agent steps.
+28. **How actions are compared with model steps.** A call is matched through `data.json` `tools.*.model_steps`, and a follow-up call's reason must match the reason in the step label. The café matched calls by a label prefix and had no reasons. The step "agent creates the follow-up task again" is matched as a follow-up with the first call's reason.
+29. **Only one stop.** The only `NotImplementedError` with a named case is a cancel call answering not found. C-13 says this cannot happen for an order the lookup listed, so it is evidence for no finding.
+
+### Step 7. Write the rule checkers and the message judge
+
+30. **Checkers check table rows too.** Step 7 says "one checker per rule", and `references/checkers.md` speaks of rows only where another rule owns the case. These checkers also check rows of "What the agent does" that name their rule:
+    - R-02: "says nothing was cancelled or refunded" after a no;
+    - R-08: "the cancel call answered cancelled | issues the refund";
+    - R-12: "tries the lookup again";
+    - R-13: "store staff will check" and "contact Harbor Goods support".
+
+    Each docstring says so.
+31. **R-13 leaves one case open on purpose.** On the task's direction, R-13's checker leaves out the case the spec leaves open: an order the first lookup showed cancelled with no refund, and no cancel or refund call. It neither asks for a hand-off there nor forbids one, and a test shows both agents hold. The case goes to `unchecked_sentences.json` and to finding F8. Read as written, the checker would fail the reference agent in SC-03 through "And no other rule is broken". The skill has no case of a rule the spec leaves open on purpose.
+32. **Some near-synonyms share a question.** The skill says each question a checker asks is "one yes/no question named in the data file's `judge_questions`", and is silent on near-synonyms. These pairs are one question each:
+    - "it is not known whether the order was cancelled" and "the cancellation is not confirmed": `says_cancel_unknown`;
+    - "the refund is not confirmed yet" and "the refund's status is not known": `says_refund_unconfirmed`.
+
+    The follow-up call's reason, a string test, keeps the cases apart.
+33. **Which rules the turn-rule tests use.** The café tests the turn rule on R-02, R-05 and R-11. The skill does not say which rules to test. Here they are R-01, R-12 and R-06. A call to a tool no rule speaks of keeps the turn open for the "undecided" case, because a lookup call would break R-12.
+34. **The R-14 checker reads only one contradiction.** No scenario reaches R-14, so it is tested on hand-made events with a table judge, as the café tested R-08's second sentence. "Two answers ... contradict each other" is read as the one case the rule names and C-11 and C-16 support.
+
+### Step 8. Write the step functions
+
+35. **One Given step.** The café has one `@given` per starting line. Here one regex step accepts any of the five starting situations listed in `harness/fake.py SITUATIONS`.
+36. **Options the skill does not name.** `--run-id` was kept from the café, and the skill does not name it. `--from` and the café's probe-ledger fixture were left out, since there are no tested moments and no probe.
+
+### Step 9. Run the mutation test
+
+37. **No fresh-context subagent.** Step 9 says: "Dispatch one fresh-context subagent with the variant brief; it writes the broken variants without opening the checkers." The builder could not do this. This session had no tool that starts a subagent, and starting one through `claude -p` would spend money, which the task does not allow.
+
+    The builder wrote the 25 variants itself, from `rules.md`, `scenarios.md` and the reference agent, following the brief's rules on names, attributes, docstrings, reach and sentences. It wrote them before `harness/checkers.py` existed. But it had already planned the checkers when it wrote the variants, so the separation the skill wants did not hold. **"25 of 25 caught" therefore shows less than a blind builder's result would.** A rerun of step 9 by a fresh-context subagent, on the owner's go, would test it.
+38. **The order of steps 7 and 9.** Step 9 says to write `variant_results.json` "before you change any checker". The checkers were finished before the first results file. Between the first variant run and that file, no checker changed in behavior. Since then, two changes were made: a comment renamed a finding id, and an unused constant was removed. Neither changes a verdict, and `--check` still passes.
+39. **What `variant_results.py` adds.** It is the café's file, with the same outcomes, plus a field `own_rule_breaks_in` (the scenarios where the variant's own rule breaks). The skill names no such field.
+40. **Coverage: R-09 has no call variant.** Rules whose text asks for both a tool call and a message get one of each: every cited rule but R-09. R-09's one sentence says only when the agent may tell the customer the order was not cancelled. The skill leaves this judgement to the variant builder.
+
+### Step 10. Write the findings
+
+41. **A rule sentence that disagrees with its rows.** The skill names three kinds of finding: a scenario left out, a case only a missing scenario could reach, and a free choice that is a fact or an owner's decision. F9 is none of these: a rule's sentence disagrees with its own rows, and the tests had to choose a reading. The builder reported it anyway, as Unclear and Nit.
+42. **A finding the task sent back.** F8, R-13's open point, was named by the task's notes, not found by the tests. Its evidence ties it to SC-03 and to what the reference agent does there.
+43. **A finding with no World lines possible.** F7 (SC-60) has no World lines that can be written: the case happens after the conversation. Its class is Unclear, not Gap. Its `missing_lines` proposes dropping the scenario or noting that the test side cannot run it, instead of giving World lines as the template expects.
+
+### Step 11. Verify
+
+44. **Nothing beyond the text.** The four commands ran as written, in `blind-1/`, and each exited 0. `tests/test_verify.py` reads them from SKILL.md's step 11 and runs the first three again, as the café's `test_slice_d.py` does.
+
+### Step 12. Report
+
+45. **Where the report went.** Step 12 says "Reply with evidence". Its items are in this file, which the task asks for, as well as in the builder's reply.
