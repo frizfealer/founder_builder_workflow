@@ -1,0 +1,43 @@
+{
+  "id": 80,
+  "title": "agent-spec: its checker uses the repo's review words",
+  "item": "The agent-spec skill's checker labels a finding blocking or minor, where it says Important or Nit today, without losing the comparison with past trials",
+  "motivation": "On 2026-11-21 the owner chose one set of review words for the repo: blocking, minor, pre-existing. He had met Important, Nit and Pre-existing in the agent-spec work and blocking, minor and outside in task reviews, for the same three ideas. Task 79 brings the manager in line. The agent-spec skill is left, because there the words are data as well as text.",
+  "notes": "WHY THIS IS NOT A TEXT CHANGE. The grading script counts findings by these words, the trial result files of every past trial store them (trial.json: important, nit, important_kept), and the three baseline trials, switch-base-10 to -12, are among those files. The grading script and the grading file are protected paths, and results are append-only history. So: old result files stay as written; the grading script must read both the old and the new words, or new trials stop being comparable with the baseline. THE MEANING STAYS: for a spec, blocking is today's Important (an agent built from the spec would behave differently from what the owner asked) and minor is today's Nit (real, but changes no behaviour). Pre-existing already has the repo's word. WHEN: with the next real change to the agent-spec skill, since any change there is measured by trials; not worth a run of its own.",
+  "done_means": "(1) The agent-spec skill's verification text, its finding format and its report count line use blocking and minor where they use Important and Nit, with the meanings unchanged. (2) The grading script grades a trial written with the new words and a trial written with the old words to the same metric values for the same findings; a test shows it on one stored baseline trial and on a copy of it with the words changed. (3) No file under eval/agent-spec/results/ or eval/agent-spec/baseline/ is changed. (4) The skill's own tests, the grader's tests and tasks.py lint pass.",
+  "summary": {
+    "what": [
+      "The agent-spec skill's checker labels findings blocking or minor, where it says Important or Nit today.",
+      "The grading script reads both the old and the new words, so new trials still compare with the baseline."
+    ],
+    "outcome": "The whole repo uses one set of review words, and past trials stay comparable.",
+    "scope": "Changes the agent-spec skill's checking text and the grading script. Changes no stored trial result, no baseline, and no rule about what a spec says.",
+    "risk": "A mistake in the grading script would make new trials look better or worse than the baseline for no real reason. A test that grades one baseline trial both ways guards against that.",
+    "cost": "One builder run, plus the trials that any agent-spec change needs (3.42 to 4.06 USD each for the baseline trials)."
+  },
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/skill-iterate/scripts/grade.py"
+  ],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "agent-spec",
+    "skill-iterate"
+  ],
+  "depends_on": [
+    {
+      "id": 79,
+      "soft": true
+    }
+  ],
+  "status": "Backlog",
+  "added": "2026-11-21",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-21",
+  "draft_note": "Drafted by Claude in chat on 2026-11-21 on the owner's yes to one set of review words and to keeping this half out of task 79. Whoever sets it Ready checks may_edit against the files the change turns out to need, and whether it should run as an iterate task."
+}
