@@ -459,6 +459,12 @@ def test_skills_reads_each_frontmatter_skills_list(repo):
     assert checks.agent_skills(repo.path) == ["p:one", "p:two", "q:four", "q:three"]
 
 
+def test_skills_reads_a_flow_list_and_an_unclosed_frontmatter():
+    """Should read `skills: [a, b]` as its two names, and a file whose frontmatter never closes as naming none."""
+    assert checks.frontmatter_skills("---\nname: a\nskills: [p:one, p:two]\n---\n") == ["p:one", "p:two"]
+    assert checks.frontmatter_skills("---\nname: a\nskills: p:one\n\nBody.\n") == []
+
+
 def test_skills_reads_the_skill_tool_instruction(repo):
     """Should print a skill a body tells the agent to invoke with the Skill tool, wrapped over lines or not, once though named twice."""
     repo.write(f"{AGENTS}/a.md", "---\nname: a\nskills:\n  - p:one\n---\n\nWhen it applies, invoke the "

@@ -55,8 +55,7 @@ nothing else, and commit.
 When the task creates or edits a skill (a `SKILL.md`, or a file under a skill's folder that its
 `SKILL.md` points to), invoke the skill `mattpocock-skills:writing-for-agents` with the Skill tool
 before you write, and follow it (owner, 2026-10-24). The skill is the one source of how skills
-are written here; this file does not repeat it. When the Skill tool does not list it, go on
-without it and say so under **Noticed**.
+are written here; this file does not repeat it.
 
 Done when `done_means` holds on the branch, the check from step 3 passes, and every change is
 committed.

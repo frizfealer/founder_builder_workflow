@@ -311,14 +311,15 @@ SKILL_TOOL_CALL = re.compile(r"invoke\s+the\s+skill\s+`([^`]+)`\s+with\s+the\s+S
 
 def frontmatter_skills(text):
     """The names of the frontmatter's skills list, which Claude Code loads into the agent at its
-    start: `skills: a, b`, or `skills:` with one `- name` line under it per skill."""
+    start: `skills: a, b` or `skills: [a, b]`, or `skills:` with one `- name` line under it per
+    skill. A file whose first `---` has no closing `---` has no frontmatter."""
     lines = text.splitlines()
-    if not lines or lines[0] != "---":
+    if not lines or lines[0] != "---" or "---" not in lines[1:]:
         return []
     head = lines[1:lines.index("---", 1)]
     for i, line in enumerate(head):
         if line.startswith("skills:"):
-            inline = line[len("skills:"):].strip()
+            inline = line[len("skills:"):].strip().removeprefix("[").removesuffix("]")
             if inline:
                 return [s.strip() for s in inline.split(",")]
             items = []
