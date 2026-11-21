@@ -42,11 +42,11 @@ Run trials of skill `$ARGUMENTS` (default n = 3).
    of 1..n; call them `<folders>`. Run
    `git status --porcelain --untracked-files=all -- eval/<skill>/results/` and read the path of
    each line as `/grade` step 4 reads it (`commands/grade.md`). Sort its lines:
-   - status `??`, or a first letter `A`, with the path inside one of `<folders>`: a new file of
-     this run; call them `<paths>`.
+   - status `??`, or an `A` in either of its two letters, with the path inside one of
+     `<folders>`: a new file of this run; call them `<paths>`.
    - any other status: a file that was already committed and has changed. Leave it out of the
      commit and report its path; call them `<changed>`.
-   - status `??` or first letter `A` outside `<folders>`: not this run's; leave it out.
+   - status `??` or an `A` in either letter outside `<folders>`: not this run's; leave it out.
    If `<paths>` is empty, the run added no file there: make no commit and skip the rest of this
    step, still reporting `<changed>`. Run `git add -- <paths>`, then
    `git commit -m "eval/<skill>: trial <set>" -- <paths>` with the attribution lines this session

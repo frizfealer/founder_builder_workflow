@@ -38,11 +38,12 @@ def folders(skill, set_name, n):
 
 def sort_status(out, dirs):
     """Sort `git status --porcelain` lines as step 7 says: new inside <folders> -> <paths>; any status
-    other than new -> <changed>; new outside <folders> -> left out."""
+    other than new -> <changed>; new outside <folders> -> left out. The wording of the rule is held
+    to this code by test_trial_md_states_the_commit_step."""
     paths, changed = [], []
     for line in out.splitlines():
         letters, path = line[:2], status_paths(line)[0]
-        new = letters == "??" or letters[0] == "A"
+        new = letters == "??" or "A" in letters
         if not new:
             changed.append(path)
         elif any(path.startswith(d) for d in dirs):
@@ -130,6 +131,7 @@ def head(repo):
 def test_commit_trial_new_folder_beside_dirty_file(repo):
     """Should commit every new file of the set's folders in one commit and leave other dirty, staged and look-alike files out."""
     written = write_trials(repo, "e4", 2)
+    repo.git("add", "-N", written[0])  # intent-to-add: status " A", still a new file of this run
     repo.write("eval/demo/results/e4-base-1/trial.json", "another set\n")  # matches e4-* but is not this run's
     repo.write("eval/demo/run-e4-1/scratch.md", "scratch\n")
     repo.write("notes.md", "dirty, not staged\n")
@@ -192,8 +194,17 @@ def test_commit_trial_leaves_out_and_reports_changed_committed_file(repo):
 
 
 def test_trial_md_states_the_commit_step():
-    """Should say in commands/trial.md step 7 to commit in one commit without asking the owner, stop on an empty <paths> before git add, and report <changed>."""
+    """Should say in commands/trial.md step 7 to commit in one commit without asking the owner, sort status lines as sort_status does, stop on an empty <paths> before git add, and report <changed>."""
     step = step7()
+    rules = [
+        "- status `??`, or an `A` in either of its two letters, with the path inside one of "
+        "`<folders>`: a new file of this run; call them `<paths>`.",
+        "- any other status: a file that was already committed and has changed. Leave it out of "
+        "the commit and report its path; call them `<changed>`.",
+        "- status `??` or an `A` in either letter outside `<folders>`: not this run's; leave it out.",
+    ]
+    sorting = re.search(r"Sort its lines: (.*?) If `<paths>` is empty", step).group(1)
+    assert re.split(r" (?=- )", sorting) == rules
     assert [c.split()[1] for c in step7_commands()] == ["status", "add", "commit", "status"]
     assert step7_commands()[0] == "git status --porcelain --untracked-files=all -- eval/<skill>/results/"
     assert 'git commit -m "eval/<skill>: trial <set>" -- <paths>' in step7_commands()
