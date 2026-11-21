@@ -1,5 +1,39 @@
 # Manager runs
 
+## Run 2026-11-21 16:12
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 74: Manager: keep what a later test of the reviewer needs; merge 7e3f9e5; tokens 442835 (task total 442835; main session: not recorded). Advisor job (c) on the builder's two `checks.py miss` decisions HOLDS (074-1). Review 074-1 PASS, one fix pass of four minor findings re-checked PASS (074-2); 554 manager tests, lint and the manage verify.txt pass. Its own replies are the first with `read.json` entries, written during the open merge with the merged `record-read`. One style minor stays open in 074-2.
+- task 75: Manager: no merge without the commands passing, and the commands before the advisor; merge 7a0329b; tokens 383585 (task total 383585; main session: not recorded). Advisor job (c) on three builder decisions HOLDS (075-1). Review 075-1 PASS, one fix pass of three minor findings re-checked PASS (075-2); try-merge passed; 572 manager tests, lint and the manage verify.txt pass. The new verify gate was not in force for this merge, since the hook runs the working branch's script; it applies from the next run. Two minors stay open in 075-2.
+- branch task/074 deleted, last commit cba1fb5d828994cdd3b88d8735760483c82c8563 (reachable from the working branch, no tag needed)
+- branch task/075 deleted, last commit 8992e309cac8c03caa6ea3739c0ca90278d1e1aa (reachable from the working branch, no tag needed)
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 074: 442835
+- task 075: 383585
+- total: 826420
+
+### Decided for you
+- task 74 (builder): chose a script command, `checks.py record-read`, to write `read.json` over the manager editing JSON by hand, because tests can run it and it refuses a second, different commit for one reply; would change if you want no new command.
+- task 74 (builder): chose `miss` printing one line per passing review, with every failing advisor reply on that commit, over one line per pair, because several advisor lines failing one reviewed commit are one miss; would change if you count each failing advisor line as its own miss.
+- task 74 (builder): chose `superseded` printing the `git tag kept/...` command for the manager to run over tagging by itself, because the hook calls the same check and a check should not change refs; would change if you want the tag made even when the manager skips the step.
+- task 74 (fix pass): chose to skip a miss only when one miss file names both the review reply and a failing advisor reply over skipping it when any file names the review, so a hand-written miss on the same review does not hide the manager's; would change if misses get an id of their own.
+- task 74 (fix pass): chose a written rule that only one task at a time holds saved replies uncommitted over a script lock, because `read.json` is shared and merges are already one at a time; would change if you want a refusal rather than a rule.
+- task 75 (builder): chose appending a `verify <id> <commit> passed|failed` line to the run state, reading the task's latest one, over rewriting the file under a lock, because appends from tasks side by side cannot lose each other's lines; would change if "replacing" must delete the old line.
+- task 75 (builder): chose the hook reporting "another commit" before "failed" when both hold, because that refusal leads to one fresh verify and not a park; would change if you want any failed record to park at once.
+- task 75 (builder): chose step 4 also running verify for an iterate task once its work ends with a result to keep, because the hook now wants a record for every task merge; would change if iterate tasks should skip it.
+- task 75 (fix pass): chose to re-add a worktree on the existing branch for a task carried over from an earlier run over cutting a new `-2` branch, because the branch being merged is the old one; would change if step 3 should always give such a task a new branch.
+
+### Parked
+- none.
+
+### Needs you
+- none.
+
 ## Run 2026-11-21 13:58
 
 Stopped because: merge limit (10 task merges since review/2026-11-19; tasks 74 and 75 wait for the next review tag).
