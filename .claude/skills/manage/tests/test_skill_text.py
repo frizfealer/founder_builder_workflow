@@ -4,6 +4,7 @@ import re
 
 import pytest
 
+import checks
 from conftest import SKILL
 
 DOCS = ["SKILL.md", "commands/manage.md", "agents/builder.md", "agents/advisor.md", "agents/reviewer.md",
@@ -72,7 +73,7 @@ def test_fix_pass_names_its_three_limits_and_brief():
     assert "stays in the review file and creates no task, no second pass and no `for_retry`" in s
     assert "A blocking problem stays the only reason a review fails" in s
     assert ("with the minor findings of the fix list quoted, each as the review wrote it, and nothing else "
-            "of the review: not the blocking problems, not the outside problems, not the verdict") in s
+            "of the review: not the blocking problems, not the pre-existing problems, not the verdict") in s
     assert "checks.py unmerged <branch> <path>:<lines>..." in s
 
 
@@ -562,3 +563,79 @@ def test_no_doc_counts_the_summary_as_four_parts():
                      "four parts outcome, scope, risk and cost", "its four parts, outcome, scope, risk and cost"]:
             assert gone not in t, (doc, gone)
     assert "carries a `summary` in five parts, what, outcome, scope, risk and cost" in text("SKILL.md")
+
+
+# --- task 79: the owner's skills, named once, and one set of review words --------------------------
+
+def frontmatter_skills(doc):
+    return checks.frontmatter_skills((SKILL / doc).read_text())
+
+
+def test_builder_preloads_coding_principles_and_invokes_writing_for_agents():
+    """Should preload coding-principles in the builder and keep its Skill-tool instruction for writing-for-agents."""
+    assert frontmatter_skills("agents/builder.md") == ["coding-agent-skills:coding-principles"]
+    assert ("When the task creates or edits a skill (a `SKILL.md`, or a file under a skill's folder that its "
+            "`SKILL.md` points to), invoke the skill `mattpocock-skills:writing-for-agents` with the Skill tool "
+            "before you write") in text("agents/builder.md")
+
+
+def test_reviewer_preloads_its_two_skills_and_says_where_its_own_form_wins():
+    """Should preload reviewing-code and coding-principles in the reviewer, keep its tools, and say the spec is done_means and the file's form decides."""
+    raw = (SKILL / "agents/reviewer.md").read_text()
+    assert frontmatter_skills("agents/reviewer.md") == ["coding-agent-skills:reviewing-code",
+                                                       "coding-agent-skills:coding-principles"]
+    assert re.search(r"^tools: Read, Grep, Glob$", raw, re.M)
+    t = text("agents/reviewer.md")
+    assert "The skill decides what you look for." in t
+    assert "The task's `done_means` is the spec its Spec section checks the change against." in t
+    assert "Wherever the skill asks for another form, this file's verdict line, labels and reply form decide." in t
+
+
+def test_manage_start_ends_the_run_on_a_skill_not_installed():
+    """Should have step 1 run checks.py skills before run-start and end the run with a reason naming a skill the session does not list."""
+    s = step("commands/manage.md", "## 1. Start", "## 2. Take")
+    assert s.index("Then `checks.py skills`") < s.index("Then `checks.py run-start`")
+    assert ("When a printed name is not among the skills this session lists, end the run with "
+            "`skill <name> is not installed` as the reason") in s
+
+
+# The third label used as a label; built so that this file's own source does not match it.
+OLD_LABEL = re.compile(r"\*\*outside\*\*|outside[ ]problem|(minor|blocking),?[ ](and|or)[ ]outside|never[ ]outside", re.I)
+
+
+def test_no_file_of_the_skill_folder_uses_outside_as_a_label():
+    """Should leave no file of the manager's folder, tests included, using outside as a review label."""
+    files = [p for p in SKILL.rglob("*") if p.is_file() and not {"__pycache__", ".pytest_cache"} & set(p.parts)]
+    assert len(files) > 5
+    found = {str(p.relative_to(SKILL)): OLD_LABEL.findall(" ".join(p.read_text(errors="ignore").split()))
+             for p in files}
+    assert {k: v for k, v in found.items() if v} == {}
+
+
+@pytest.mark.parametrize("sample", ["- **{w}**: there before the branch", "Minor and {w} problems never fail it.",
+                                    "labels each problem blocking, minor or {w} the change",
+                                    "not the {w} problems", "label it blocking or minor, never {w},"])
+def test_old_label_check_catches_each_old_use(sample):
+    """Should flag each use of the old third label the task removed, so the folder check above can fail."""
+    assert OLD_LABEL.search(sample.format(w="out" "side"))  # split, so this file holds no old use
+
+
+@pytest.mark.parametrize("sample", ["lies outside its change", "named in `outside_problems`", "an outside system",
+                                    "`outside_needs` quoted", "a change outside the task's scope"])
+def test_old_label_check_passes_other_senses_of_the_word(sample):
+    """Should not flag outside in its other senses, which the task keeps."""
+    assert not OLD_LABEL.search(sample)
+
+
+@pytest.mark.parametrize("doc, sentence", [
+    ("agents/reviewer.md", "- **pre-existing**: there before the branch, and the diff leaves it as it was."),
+    ("agents/reviewer.md", "label it blocking or minor, never pre-existing"),
+    ("SKILL.md", "labels each problem blocking, minor or pre-existing; `agents/reviewer.md` defines the labels."),
+    ("commands/manage.md", "Minor and pre-existing problems never fail it."),
+    ("commands/manage.md", "From the pre-existing problems, the minor ones"),
+    ("commands/manage.md", "For each minor and pre-existing problem"),
+    ("commands/manage.md", "not the blocking problems, not the pre-existing problems, not the verdict"),
+])
+def test_docs_name_the_third_label_pre_existing(doc, sentence):
+    """Should name the third label pre-existing wherever the reviewer, SKILL.md and the manager's command name it."""
+    assert sentence in text(doc)

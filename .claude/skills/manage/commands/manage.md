@@ -51,10 +51,14 @@ including one the builder added, which you complete in the merge or park commit.
 
 On the working branch, with no uncommitted changes to tracked files. Run `tasks.py lint` and
 `checks.py merge-limit`; if either fails, end the run with its output as the one-line reason.
-Then `checks.py run-start`; if it fails, end the run the same way. It records the working
-branch's commit, removes each worktree an earlier run left under `build/worktrees/` with no
-uncommitted change (its branch stays), and prints a line for each worktree that holds one, left
-as it is, and for each task left In progress, with a recommendation. Each of those lines goes
+Then `checks.py skills`: it prints each skill the agent files name, one per line. When a printed
+name is not among the skills this session lists, end the run with `skill <name> is not
+installed` as the reason: Claude Code starts an agent without a missing skill and says nothing.
+Then `checks.py run-start`; if it fails, end the run with its output as the one-line reason. It
+records the working branch's commit, removes each worktree an earlier run left under
+`build/worktrees/` with no uncommitted change (its branch stays), and prints a line for each
+worktree that holds one, left as it is, and for each task left In progress, with a
+recommendation. Each of those lines goes
 under Needs you in the run report as it is, with the test it passes (step 9).
 
 ## 2. Take
@@ -126,8 +130,8 @@ Never by the builder. Each line of `done_means` is verified by the one verifier
 `verifier_of_line` names for it, or else by every verifier in `verified_by`
 (`references/task-fields.md`). Run every verifier that has a line, `you` last. An empty or
 failed review is a fail, and so is a reply whose first line is not `VERDICT: PASS`, and so is a
-reply with any problem labelled blocking. Minor and outside problems never fail it. Keep every
-reviewer reply verbatim, in order; step 7 or 8 saves them.
+reply with any problem labelled blocking. Minor and pre-existing problems never fail it. Keep
+every reviewer reply verbatim, in order; step 7 or 8 saves them.
 
 **The commands first.** Before any reviewer or advisor is dispatched to verify a line, run
 `checks.py verify <id> <branch> <worktree> '<check>'` in the main folder, with the builder's check
@@ -145,7 +149,7 @@ fault to fix; when it has, park (reason `failed`) with the output. On exit 2 it 
 command it ran for step 7's `try-merge`.
 
 An agent creates a task in one case only (SKILL.md rule 2): a problem that existed before the
-task's branch and lies outside its change. From the outside problems, the minor ones that
+task's branch and lies outside its change. From the pre-existing problems, the minor ones that
 `checks.py unmerged` does not give the task (step 5a), and what the builder noticed, add at most
 one Proposed task for this task run, bundling the earlier problems worth doing, or none; step 7
 or 8 commits it. A finding on lines the branch added or changed never goes there. Its
@@ -207,9 +211,9 @@ If it still fails, park (reason `failed`).
 
 Whenever the task parks, at this step or a later one, sort the findings first. A blocking
 problem still open is the task's own, by its label: it goes, quoted, into the task's `for_retry`
-(step 8). For each minor and outside problem and each point the builder noticed, run `checks.py
-unmerged <branch> <path>:<lines>...` with the task's branch and the file and lines the finding
-names. When it exits 0, the finding is on a file only the branch has or on lines the branch
+(step 8). For each minor and pre-existing problem and each point the builder noticed, run
+`checks.py unmerged <branch> <path>:<lines>...` with the task's branch and the file and lines the
+finding names. When it exits 0, the finding is on a file only the branch has or on lines the branch
 added or changed: it goes, quoted, into `for_retry`, and not into the Proposed task. When it
 exits 1, it is an earlier problem, for the Proposed task as above, unless the review says the
 lines are wrong only because of the branch's change (SKILL.md rule 2): then it goes into
@@ -231,8 +235,8 @@ Otherwise run one fix pass, with its three limits:
 - The builder gets only that list. Note the branch's last commit as `<before>`, then dispatch a
   fresh `manager-builder` in the same worktree and branch with the minor findings of the fix
   list quoted, each as the review wrote it, and nothing else of the review: not the blocking
-  problems, not the outside problems, not the verdict. Tell it to fix those, change nothing
-  else, and commit.
+  problems, not the pre-existing problems, not the verdict. Tell it to fix those, change
+  nothing else, and commit.
 - The re-check looks only at those fixes. Dispatch a fresh `manager-reviewer` with the task
   file's path, the fix list, `git diff <before> <branch>` and `<worktree>`, told to judge only
   whether each finding is fixed and whether a fix broke something, and to start its reply

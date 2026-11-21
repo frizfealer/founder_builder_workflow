@@ -30,10 +30,13 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-21",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-21",
+  "tokens": {
+    "agents": 222167,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-21",
   "draft_note": "Drafted by Claude in chat on 2026-11-21 from the owner's wish and his probe test of that day. Set Ready on his word (\"ready 79\") on 2026-11-21."
 }
