@@ -142,8 +142,9 @@ exit 0 go on to job (c) below, and keep the output for the reviewer's brief (ste
 command it ran for step 7's `try-merge`.
 
 **The builder's decisions (advisor, job c).** After each builder returns, here and in step 5,
-once `checks.py verify` has exited 0 on the branch's last commit, read its decisions. For each one that changes what a `done_means` line proves (what the line
-measures, its inputs, its threshold, or what counts as a pass), dispatch a fresh
+once `checks.py verify` has exited 0 on the branch's last commit, read its decisions. For each
+one that changes what a `done_means` line proves (what the line measures, its inputs, its
+threshold, or what counts as a pass), dispatch a fresh
 `manager-advisor` for job (c) with the task file's path, the line's number and text quoted, the
 decision quoted (chosen, rejected, would change), `git diff <working branch>...<branch>`, and
 `<worktree>` as the place to read the branch's files. Tell it to start its reply with `RULING:
