@@ -20,7 +20,9 @@ that works on a task names that path as the only folder it works in.
 **Agents and tokens.** Every agent dispatch's description starts `task <id>:` (`task 58:
 builder`), so each result, and each notice of a background agent finishing, belongs to one task.
 After each agent returns, `checks.py tokens <id> <n>` with its tokens: `subagent_tokens` in the
-result, or `total_tokens` in a background agent's notice. After each agent that can write
+result, or `total_tokens` in a background agent's notice. The one dispatch that belongs to no task
+is step 9's advisor (job e): its description starts `run report:`, and step 9 says where its
+tokens go. After each agent that can write
 returns (a builder, or an agent of an iterate task with Edit, Write or Bash), run
 `checks.py main-folder`. Never run it while step 7's merge is open in the main folder, from its
 `git merge --no-commit` until that merge is committed or aborted, nor while step 7 or 8 holds a
@@ -429,7 +431,9 @@ the batch's other tasks; when every one has merged or parked, go to step 2.
 `checks.py tokens` for the Tokens lines. Then list the items you would put under Needs you, each
 in its four parts (below the template), and put the list to a second reader before you write the
 report. With an empty list, dispatch no advisor. Otherwise dispatch a fresh `manager-advisor` for
-job (e) with the list quoted and the three tests of SKILL.md (What reaches the owner) quoted. Parked
+job (e), described `run report: advisor (job e)`, with the list quoted and the three tests of
+SKILL.md (What reaches the owner) quoted. Its tokens, `subagent_tokens` in its result, go on their
+own line under Tokens, outside the total, since `checks.py tokens` counts only a task's. Parked
 tasks are not on the list: the park list decides them, and they sit under Parked. Nor is a
 Proposed task shown by its summary, which the owner answers with Ready, change or drop. Tell it to
 start its reply with `RULINGS: <k>`, the number of items, then `JOB: e`, then one ruling per item.
@@ -454,7 +458,9 @@ The hook reads that commit: it refuses it when `checks.py report-form` fails on 
 when Needs you holds an item of the four-part form and the commit holds no advisor reply of this
 run, and its message names which. On a first refusal, fix what its message names and commit again.
 On a second refusal, commit nothing and give the report, with the hook's message, in your final
-message, as when the main-folder check fails. Then `checks.py run-end`. When the run ended on a
+message, as when the main-folder check fails. Leave `tasks/RUNS.md`, the reply and each drafted
+task file as they are, uncommitted, and name them in that message: the next run's step 1 stops
+until they are committed or discarded. Then `checks.py run-end`. When the run ended on a
 failed main-folder check with the main folder on another branch, commit nothing and give the
 report in your final message only.
 
@@ -473,6 +479,7 @@ A deleted branch is restored with `git branch <name> <id>` while git still holds
 ### Tokens
 - task <id>: <n>, one line per task `checks.py tokens` lists, merged or parked
 - total: <n>
+- run report advisor (job e): <n>, not in the total
 
 ### Decided for you
 - task <id>: chose <x> over <y>, because <why>; would change if <z>
@@ -508,7 +515,7 @@ A deleted branch is restored with `git branch <name> <id>` while git still holds
   - Test 2: hard to undo, a deletion. Why: <the manager's reason, one sentence>
 - <a line of checks.py run-start for a worktree that holds uncommitted changes, as it is>
   - Question: Discard the uncommitted changes in worktree <path>?
-  - Recommended: <the line's recommendation>
+  - Recommended: <one answer, with its reason>
   - If you say no: <the line's "If you veto">
   - Test 2: hard to undo. Why: <the manager's reason, one sentence>
 - <a line of checks.py run-start for a task left In progress, as it is>

@@ -2,11 +2,14 @@
 run of a run report and names each Needs you item that is not in the four-part form of step 9; the
 hook refuses the run report's commit while report-form fails or an item has no saved ruling of the
 advisor (job e); and the skill text narrows test 3 and adds the advisor's job (e)."""
+import re
+
 import pytest
 
 import checks
-from conftest import BASE, SKILL
+from conftest import BASE, SKILL, task
 from test_deletion import cli, hook, run  # noqa: F401 (run is a fixture)
+from test_parallel import worktree
 from test_skill_text import report_template, step, text
 
 ITEM = """- task 53 result: the skill's text contradicts itself on judge cases
@@ -104,16 +107,21 @@ def test_report_form_reads_only_the_newest_run(repo):
     assert form(repo, "- merge limit reached. Test 3: changes direction.\n")[0] == 1
 
 
-def test_report_form_fails_a_run_with_no_needs_you_section(repo):
-    """Should exit 1 when the newest run has no Needs you section, which the template always holds."""
-    repo.write("tasks/RUNS.md", "## Run 2026-11-22 16:12\n\n### Parked\n- none.\n\n## Run 2026-11-21 09:00\n\n### Needs you\n- none.\n")
+def test_report_form_passes_a_run_with_no_needs_you_section(repo):
+    """Should exit 0 when the newest run has no Needs you section: it holds no item, and an older run's items stay unread."""
+    repo.write("tasks/RUNS.md", "## Run 2026-11-22 16:12\n\n### Parked\n- none.\n\n## Run 2026-11-21 09:00\n\n"
+                                "### Needs you\n- merge limit reached. Test 3: changes direction.\n")
     code, out, _ = cli(repo, "report-form", "tasks/RUNS.md")
-    assert code == 1 and "has no '### Needs you' section" in out, out
+    assert code == 0 and "2026-11-22-1612, holds 0 item(s)" in out, out
 
 
-@pytest.mark.parametrize("content", [None, "# Manager runs\n\nno run yet\n"])
+@pytest.mark.parametrize("content", [
+    None, "# Manager runs\n\nno run yet\n",
+    report("- none.\n", time="%H:%M"), report("- none.\n", time="16:12 or so"),
+    report("- none.\n").replace("2026-11-22", "2026-13-40"),
+])
 def test_report_form_exits_2_when_it_cannot_read_a_run(repo, content):
-    """Should exit 2 when the file does not exist or holds no run heading."""
+    """Should exit 2 when the file does not exist, holds no run heading, or its newest run's heading holds no date and time, rather than read the older run beneath it as the newest."""
     if content is not None:
         repo.write("tasks/RUNS.md", content)
     code, out, _ = cli(repo, "report-form", "tasks/RUNS.md")
@@ -128,6 +136,31 @@ def test_report_template_is_in_the_form_report_form_checks():
     assert fails == [] and run_key == "2026-11-22-1612"
     kinds = [checks.item_faults(i) for i in items]
     assert kinds.count(None) == 1 and len(kinds) >= 6, items  # one Proposed task, the rest four-part
+
+
+def test_report_template_items_for_run_start_lines_pass_report_form_with_the_lines_run_start_prints(repo):
+    """Should have each template item for a line of checks.py run-start pass report-form once filled with the line run-start prints, its recommendation and its veto, so no item copies a recommendation of two answers."""
+    repo.write(".gitignore", "build/\n")
+    repo.write("shared.txt", "one line\n")
+    repo.write_task(task(3, status="In progress"))
+    repo.commit("an earlier run left task 3 In progress")
+    dirty = worktree(repo, "task/002")
+    (dirty / "shared.txt").write_text("half done\n")
+    ok, msg = checks.run_start(repo.path, base=BASE)
+    assert ok, msg
+    lines = {kind: next(l for l in msg.splitlines() if key in l)
+             for kind, key in [("worktree", "holds uncommitted changes"), ("task", "is In progress")]}
+    needs = report_template()[report_template().index("### Needs you"):]
+    filled = []
+    for kind, line in lines.items():
+        item = next(i for i in re.split(r"^(?=- )", needs, flags=re.M)
+                    if i.startswith(f"- <a line of checks.py run-start for a {kind}"))
+        recommended, veto = re.fullmatch(r".*Recommended: (.*?)\. If you veto: (.*)", line).groups()
+        parts = (item.split("\n", 1)[1].replace("<the line's recommendation>", recommended)
+                 .replace("<the line's \"If you veto\">", veto))
+        filled.append(f"- {line}\n{parts}")
+    run_key, items, fails = checks.report_form(f"## Run 2026-11-22 16:12\n\n### Needs you\n{''.join(filled)}")
+    assert len(items) == 2 and fails == [], fails
 
 
 # --- advice and miss leave the run's advisor reply alone ------------------------------------------
@@ -185,6 +218,13 @@ def test_hook_allows_report_commit_with_no_four_part_item_and_no_ruling(run, nee
     """Should allow the run report's commit with no advisor reply when Needs you holds no item of the four-part form."""
     run.write("tasks/RUNS.md", report(needs))
     assert hook(run, COMMIT_REPORT_ONLY) == (0, "")
+
+
+def test_hook_refuses_report_commit_whose_newest_heading_has_no_time(run):
+    """Should refuse the run report's commit when the newest run's heading holds no time, though the older run beneath it is in form."""
+    run.write("tasks/RUNS.md", report(ITEM.replace("  - Recommended: yes\n", ""), time="%H:%M"))
+    code, err = hook(run, COMMIT_REPORT_ONLY)
+    assert code == 2 and "checks.py report-form cannot read tasks/RUNS.md" in err and "%H:%M" in err, err
 
 
 def test_hook_allows_report_commit_outside_run(repo):
@@ -248,6 +288,20 @@ def test_step_9_applies_each_ruling_saves_the_reply_and_commits_it_with_the_repo
     assert "On a first refusal, fix what its message names and commit again." in s
     assert ("On a second refusal, commit nothing and give the report, with the hook's message, in your final "
             "message") in s
+
+
+def test_step_9_names_job_e_dispatch_its_tokens_and_the_files_a_second_refusal_leaves():
+    """Should have the job (e) dispatch, which belongs to no task, start its description `run report:` and put its tokens on their own line, and have a second refusal leave the report's files uncommitted and named."""
+    agents = step("commands/manage.md", "**Agents and tokens.**", "**The commit a reply read.**")
+    assert "The one dispatch that belongs to no task is step 9's advisor (job e): its description starts `run report:`" in agents
+    s = step("commands/manage.md", "## 9. End", "```markdown")
+    assert "described `run report: advisor (job e)`" in s
+    assert "go on their own line under Tokens, outside the total" in s
+    assert s.index("described `run report: advisor (job e)`") > s.index("`checks.py tokens` for the Tokens lines")
+    assert ("Leave `tasks/RUNS.md`, the reply and each drafted task file as they are, uncommitted, and name them in "
+            "that message: the next run's step 1 stops until they are committed or discarded.") in s
+    assert "- run report advisor (job e): <n>, not in the total" in report_template()
+    assert "or in job (e) one per item" in text("agents/advisor.md")
 
 
 def test_closing_message_shows_needs_you_after_the_rulings():

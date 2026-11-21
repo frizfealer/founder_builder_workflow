@@ -800,7 +800,7 @@ def check_miss(repo, task_id):
 # --- the run report ----------------------------------------------------------------------------
 
 RUNS_FILE = f"{TASKS_DIR}/RUNS.md"  # one report per run, newest first (commands/manage.md, step 9)
-RUN_HEADING = re.compile(r"^## Run (\d{4}-\d{2}-\d{2}) (\d{1,2}):(\d{2})[ \t]*$", re.M)
+RUN_HEADING = re.compile(r"^## Run (.*)$", re.M)  # "## Run <YYYY-MM-DD> <H:MM>"
 # A Proposed task shown by its summary: its first line names it, its sub-bullets hold the summary.
 PROPOSED_ITEM = re.compile(r"^task \d+ \(Proposed\):")
 SUMMARY_PARTS = ("What", "Outcome", "Scope", "Risk", "Cost")
@@ -812,17 +812,21 @@ def needs_you_items(text):
     """(run, items) of the newest run of a run report's text. run is its heading's date and time as
     "<date>-<HHMM>", the name its advisor reply takes (ADVICE_DIR/run-<run>.md); items holds the
     lines of each top-level bullet under the run's "### Needs you", stripped, the bullet's own line
-    first, its indented lines after; a bullet that only says none is no item. items is None when
-    the run has no Needs you section. Raises ValueError when the text holds no run heading."""
+    first, its indented lines after; a bullet that only says none is no item, and a run with no
+    Needs you section has none. Raises ValueError when the text holds no run heading, or when the
+    first one, the newest run's, holds no date and time: an older run is never read in its place."""
     m = RUN_HEADING.search(text)
     if not m:
         raise ValueError("it holds no '## Run <date> <time>' heading")
-    run = f"{m.group(1)}-{int(m.group(2)):02d}{m.group(3)}"
+    try:
+        run = datetime.strptime(m.group(1).strip(), "%Y-%m-%d %H:%M").strftime("%Y-%m-%d-%H%M")
+    except ValueError:
+        raise ValueError(f"its newest run's heading, '{m.group(0)}', is not '## Run <YYYY-MM-DD> <H:MM>'") from None
     rest = text[m.end():]
     end = re.search(r"^## ", rest, re.M)
     section = re.search(r"^### Needs you[ \t]*$", rest[:end.start()] if end else rest, re.M)
     if not section:
-        return run, None
+        return run, []
     body = rest[section.end():]
     end = re.search(r"^##", body, re.M)
     items = []
@@ -864,11 +868,8 @@ def item_faults(item):
 def report_form(text):
     """(run, items, fails) for the newest run of a run report's text: run and items as
     needs_you_items gives them, and one line for each item with a fault, naming the item and its
-    faults; fails names the missing section when the run has none. Raises ValueError like
-    needs_you_items."""
+    faults. Raises ValueError like needs_you_items."""
     run, items = needs_you_items(text)
-    if items is None:
-        return run, [], [f"run {run} has no '### Needs you' section"]
     fails = []
     for k, item in enumerate(items, 1):
         faults = item_faults(item)
