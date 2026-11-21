@@ -252,5 +252,5 @@ def test_reviewer_reads_the_output_tests_and_earlier_problems_with_tools_and_lab
     assert "On a retry, check first that each blocking problem of the review before yours is fixed" in t
     assert "When the brief quotes a failed `checks.py verify` instead, check first that each command that failed there exits 0" in t
     assert re.search(r"^tools: Read, Grep, Glob$", raw, re.M)
-    for label in ["- **blocking**:", "- **minor**:", "- **outside**:"]:
+    for label in ["- **blocking**:", "- **minor**:", "- **pre-existing**:"]:
         assert label in t, label

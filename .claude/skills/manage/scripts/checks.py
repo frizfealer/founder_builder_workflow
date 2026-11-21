@@ -38,6 +38,9 @@
                                            the repo shows are checked, whatever the reason, the paid
                                            claude-api check included; <branch> is the task's branch,
                                            left out when there is none
+  checks.py skills                         every skill the agent files in agents/ name, one per line:
+                                           each frontmatter skills list, and each instruction to
+                                           invoke a skill with the Skill tool
   checks.py drafts <task-id>               the Proposed tasks that hard-depend on the task and have
                                            an empty done_means, one id per line (the manager drafts
                                            their fields, the advisor reviews the draft)
@@ -297,6 +300,44 @@ def check_needs(repo, task_id, base=WORKING_BRANCH, commands=NEED_CHECKS):
             said = " ".join(CREDENTIAL.sub("<credential>", r.stderr + " " + r.stdout).split())[:300]
             return False, f"{need}: the check failed (exit {r.returncode}): {said}"
     return True, f"task {task_id}: every outside need passed ({', '.join(needs)})"
+
+
+# --- the skills the agent files name -----------------------------------------------------------
+
+AGENTS_DIR = f"{SKILL_DIR}/agents"
+# How an agent file names a skill it loads only when a task needs it (agents/builder.md).
+SKILL_TOOL_CALL = re.compile(r"invoke\s+the\s+skill\s+`([^`]+)`\s+with\s+the\s+Skill\s+tool", re.I)
+
+
+def frontmatter_skills(text):
+    """The names of the frontmatter's skills list, which Claude Code loads into the agent at its
+    start: `skills: a, b`, or `skills:` with one `- name` line under it per skill."""
+    lines = text.splitlines()
+    if not lines or lines[0] != "---":
+        return []
+    head = lines[1:lines.index("---", 1)]
+    for i, line in enumerate(head):
+        if line.startswith("skills:"):
+            inline = line[len("skills:"):].strip()
+            if inline:
+                return [s.strip() for s in inline.split(",")]
+            items = []
+            for item in head[i + 1:]:
+                if not item.strip().startswith("-"):
+                    break
+                items.append(item.strip()[1:].strip())
+            return items
+    return []
+
+
+def agent_skills(repo):
+    """Every skill the manager's agent files name, sorted, each once: each file's frontmatter
+    skills list and each instruction in it to invoke a skill with the Skill tool."""
+    names = set()
+    for p in (Path(repo) / AGENTS_DIR).glob("*.md"):
+        text = p.read_text()
+        names |= set(frontmatter_skills(text)) | set(SKILL_TOOL_CALL.findall(text))
+    return sorted(names)
 
 
 # --- findings on unmerged work ---------------------------------------------------------------
@@ -1132,6 +1173,8 @@ def main(argv):
         except (ValueError, RuntimeError) as e:  # no task file on the working branch, or no branch
             print(f"FAIL consult cannot decide: {e}")
             return 3
+    elif cmd == "skills" and len(argv) == 1:
+        ok, msg = True, "\n".join(agent_skills("."))
     elif cmd == "drafts" and len(argv) == 2:
         ids = drafts(".", int(argv[1]))
         ok, msg = True, "\n".join(map(str, ids)) or f"no Proposed task to draft for task {argv[1]}"

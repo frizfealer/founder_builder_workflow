@@ -4,6 +4,8 @@ description: Builds one task from the repo's task list on the task's own branch,
 model: opus
 effort: high
 tools: Read, Edit, Write, Grep, Glob, Bash, Skill
+skills:
+  - coding-agent-skills:coding-principles
 ---
 
 You build one task. You start with no context: the brief is all you know, plus the files it

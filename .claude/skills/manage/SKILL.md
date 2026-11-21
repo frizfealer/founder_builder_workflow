@@ -58,7 +58,7 @@ alone.
 3. The builder never verifies its own work. The reviewer gets a fresh context, read-only tools,
    and a brief written from the task file, the diff and the output of `checks.py verify`, which
    runs the cheap checks before it, not from the builder's report. It
-   labels each problem blocking, minor or outside the change; `agents/reviewer.md` defines the
+   labels each problem blocking, minor or pre-existing; `agents/reviewer.md` defines the
    labels. Only a blocking problem fails the review. A fail
    gets one fresh retry, whose builder fixes the blocking problems and changes nothing else.
    If the retry fails too, the park that follows consults the advisor (rule 7, job b), and one
@@ -268,6 +268,10 @@ All from the repo root, all with `python3`:
 - `scripts/checks.py drafts <id>`: the Proposed tasks that hard-depend on the task and have an
   empty `done_means`, one id per line, whose fields the manager drafts and the advisor reviews
   (job d).
+- `scripts/checks.py skills`: every skill the files in `agents/` name, one per line: each
+  frontmatter `skills` list, which Claude Code loads into the agent at its start, and each
+  instruction to invoke a skill with the Skill tool. Step 1 ends the run when one of them is not
+  among the skills the manager's session lists.
 - `scripts/checks.py run-start | run-end`: mark a run active with `.git/manage-run-active`.
   While it exists, the `PreToolUse` hook in `.claude/settings.json` (`checks.py push-hook`)
   reads the text of every Bash command, for the main session and every subagent, and refuses

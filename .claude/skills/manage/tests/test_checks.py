@@ -446,6 +446,42 @@ def test_needs_set_matches_lint():
     assert set(checks.NEED_CHECKS) == set(tasks.OUTSIDE_NEEDS)
 
 
+# --- the skills the agent files name ---------------------------------------------------------
+
+AGENTS = ".claude/skills/manage/agents"
+
+
+def test_skills_reads_each_frontmatter_skills_list(repo):
+    """Should print each name of a skills list, as one line per item or on the skills line, and nothing from a file with none."""
+    repo.write(f"{AGENTS}/a.md", "---\nname: a\nskills:\n  - p:one\n  - p:two\ntools: Read\n---\n\nBody.\n")
+    repo.write(f"{AGENTS}/b.md", "---\nname: b\nskills: q:three, q:four\n---\n\n- not:this\n")
+    repo.write(f"{AGENTS}/c.md", "---\nname: c\ntools: Read\n---\n\nskills:\n  - not:this\n")
+    assert checks.agent_skills(repo.path) == ["p:one", "p:two", "q:four", "q:three"]
+
+
+def test_skills_reads_the_skill_tool_instruction(repo):
+    """Should print a skill a body tells the agent to invoke with the Skill tool, wrapped over lines or not, once though named twice."""
+    repo.write(f"{AGENTS}/a.md", "---\nname: a\nskills:\n  - p:one\n---\n\nWhen it applies, invoke the "
+                                 "skill `p:on-demand` with\nthe Skill tool before you write. Invoke the skill "
+                                 "`p:on-demand` with the Skill tool.\nThe skill `p:mentioned` is only named.\n")
+    assert checks.agent_skills(repo.path) == ["p:on-demand", "p:one"]
+
+
+def test_skills_cli_prints_one_name_per_line(repo, monkeypatch, capsys):
+    """Should print each name on its own line and exit 0."""
+    repo.write(f"{AGENTS}/a.md", "---\nname: a\nskills:\n  - p:one\n---\n\nInvoke the skill `p:two` with the Skill tool.\n")
+    monkeypatch.chdir(repo.path)
+    assert checks.main(["skills"]) == 0
+    assert capsys.readouterr().out == "p:one\np:two\n"
+
+
+def test_skills_of_the_managers_own_agent_files():
+    """Should name, for the manager's own agent files, the two preloaded skills and the one the builder invokes with the Skill tool."""
+    assert checks.agent_skills(SKILL.parents[2]) == ["coding-agent-skills:coding-principles",
+                                                     "coding-agent-skills:reviewing-code",
+                                                     "mattpocock-skills:writing-for-agents"]
+
+
 # --- findings on unmerged work ---------------------------------------------------------------
 
 def test_unmerged_paths_only_on_task_branch(repo):
