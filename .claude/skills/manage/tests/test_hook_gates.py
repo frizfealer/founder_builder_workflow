@@ -1,4 +1,4 @@
-"""Task 66: the hook refuses, while a run is active, the merge of a task branch unless the five
+"""Task 66: the hook refuses, while a run is active, the merge of a task branch unless the six
 merge-time checks pass for its task, and claude -p or ant unless the task whose worktree the
 command names needs claude-api."""
 import json
@@ -36,9 +36,15 @@ def run(repo):
 MERGE = "git merge --no-ff --no-commit task/001"
 
 
+def passed_verify(repo, branch="task/001", task_id=1):
+    """The record checks.py verify writes when every command passes on the branch's last commit."""
+    checks.write_verify_record(repo.path, task_id, repo.git("rev-parse", branch).strip(), True)
+
+
 def ready_to_merge(repo, **fields):
-    """Task 1 with fields on the working branch, its branch task/001 with one commit, and its
-    review reply saved in the main folder the way step 7 writes it before the merge."""
+    """Task 1 with fields on the working branch, its branch task/001 with one commit, its verify
+    record passed on that commit, and its review reply saved in the main folder the way step 7
+    writes it before the merge."""
     if fields:
         repo.write_task(task(1) | fields)
         repo.commit("task 1's fields")
@@ -46,11 +52,12 @@ def ready_to_merge(repo, **fields):
     repo.write("work-1.txt", "done\n")
     repo.commit("task 1: work")
     repo.git("switch", "-q", BASE)
+    passed_verify(repo)
     repo.write("tasks/reviews/001-1.md", "VERDICT: PASS\n- **Parts:** ...\n")
 
 
-def test_merge_allowed_when_all_five_checks_pass(run):
-    """Should allow the merge of a task branch when protected, owner, review, advice and merge-limit all pass, from the main folder and from a worktree."""
+def test_merge_allowed_when_all_six_checks_pass(run):
+    """Should allow the merge of a task branch when protected, owner, review, advice, merge-limit and verify all pass, from the main folder and from a worktree."""
     ready_to_merge(run)
     assert hook(run, MERGE) == (0, "")
     other = run.path / checks.WORKTREES / "task-002"
@@ -63,6 +70,7 @@ def fail_protected(repo):
     repo.write("DECISIONS.md", "# Decisions\nchanged by the task\n")
     repo.commit("task 1: edits the direction")
     repo.git("switch", "-q", BASE)
+    passed_verify(repo)
     repo.write("tasks/reviews/001-1.md", "VERDICT: PASS\n- **Parts:** ...\n")
 
 
@@ -93,7 +101,7 @@ def fail_merge_limit(repo):
                                                  ("review", fail_review), ("advice", fail_advice),
                                                  ("merge-limit", fail_merge_limit)])
 def test_merge_refused_when_one_check_fails(run, check, make_it_fail):
-    """Should refuse with exit 2 the merge of a task branch when one of the five merge-time checks fails for its task, and name that check."""
+    """Should refuse with exit 2 the merge of a task branch when one of the merge-time checks protected, owner, review, advice and merge-limit fails for its task, and name that check."""
     make_it_fail(run)
     code, err = hook(run, MERGE)
     assert code == 2

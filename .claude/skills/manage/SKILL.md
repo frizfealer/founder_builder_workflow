@@ -95,7 +95,8 @@ alone.
    the line names; (b) before a park, say whether the task can go on without the owner,
    and how, ruling `RULING: PARK` or `RULING: NO PARK`; (c) when a builder's decision changes
    what a line proves, say whether the line still
-   proves what it was written to prove; (d) after a merge, review the manager's draft of the
+   proves what it was written to prove, asked only once `checks.py verify` has passed on the
+   builder's work, so no ruling is spent on work whose commands fail; (d) after a merge, review the manager's draft of the
    fields of a Proposed task that hard-depends on the merged one and has an empty `done_means`:
    it rules HOLDS or FAILS on whether each pass line can be checked and traces back to a finding
    or a result, whether every instruction in the draft's notes has a line that fails if the
@@ -304,7 +305,9 @@ All from the repo root, all with `python3`:
     `GIT_DIR=` prefix), even for a confirmed branch;
   - a `git merge` of a task branch (`task/<id>`, `task/<id>-<n>`) unless `checks.py protected`,
     `checks.py owner`, `checks.py review`, `checks.py advice` and `checks.py merge-limit` all pass
-    for its task, read in the main folder,
+    for its task, read in the main folder, and the task's verify record says passed and names the
+    branch's last commit (`checks.py verify`, below). It reads the record and runs no command; its
+    refusal says whether the record is missing, failed, or on another commit, naming both commits,
     and any `git merge` whose text holds `$` or a backtick;
   - `claude -p` (`--print`) or `ant`, unless the command's text or its folder names the worktree
     of a task (`build/worktrees/task-<id>`, a rebuild's `-<n>` included) whose file on the
@@ -329,7 +332,8 @@ All from the repo root, all with `python3`:
   Write tool to `build/merge-message-<id>.txt` and committed with `git commit -F
   build/merge-message-<id>.txt`, so bash expands nothing in the title. If a run
   crashed and left the marker, the owner deletes the file. The marker also holds the run's
-  state: the working branch's commit at the start, each failed `try-merge`, each agent's tokens.
+  state: the working branch's commit at the start, each failed `try-merge`, each agent's tokens,
+  each task's verify record.
   `run-start` then removes each worktree under `build/worktrees/` that holds no uncommitted
   change (its branch stays), and prints a line for each one that does, left as it is, and for
   each task left In progress, with a recommendation.
@@ -341,8 +345,9 @@ All from the repo root, all with `python3`:
   the working branch with `--no-commit`, runs each command there, and undoes the merge. Exit 0
   when it merges and every command passes. On a conflict or a failing command: exit 1 the first
   time for the task in the run (rebuild once) and 3 after that (park); exit 2 when it cannot run.
-- `scripts/checks.py verify <id> <branch> <worktree> [<command>...]`: in step 5, before any
-  reviewer or advisor. It finds the skill folders that `git diff <working branch>...<branch>`
+- `scripts/checks.py verify <id> <branch> <worktree> [<command>...]`: in step 4, after each
+  builder returns and before any advisor or reviewer; step 5 uses its output and does not run it
+  again on the same commit. It finds the skill folders that `git diff <working branch>...<branch>`
   touches and reads each one's `verify.txt` from the working branch with git, never from the
   worktree's files, so a task cannot shorten the list that judges it; a change to a `verify.txt`
   takes effect for the tasks after it. A `verify.txt` holds one command per line, run from the
@@ -353,7 +358,10 @@ All from the repo root, all with `python3`:
   deletes that the working branch held and that is a test (under a `tests/` folder, or named
   `test_*.py`). Exit 0 when every command exits 0, 1 when one fails, 2 when it cannot run: no
   task file on the working branch, no such branch, or the worktree not at the branch's last
-  commit or holding uncommitted changes.
+  commit or holding uncommitted changes. On exit 0 or 1, during a run, it last writes the task's
+  verify record in the run's state, the branch's last commit and passed or failed, replacing the
+  task's earlier record and leaving every other task's, also when it had no command to run; the
+  merge hook reads it. Only the script writes it, and a new run starts with none.
 - `scripts/checks.py stale <skill> <branch>`: exits 1 when the working branch changed
   `.claude/skills/<skill>/` or `eval/<skill>/` since the branch left it.
 - `scripts/checks.py tokens [<id> <n>]`: adds an agent's tokens to its task's count for the run;

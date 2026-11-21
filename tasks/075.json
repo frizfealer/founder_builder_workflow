@@ -29,10 +29,27 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-21",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-21",
+  "tokens": {
+    "agents": 383585,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-21",
-  "draft_note": "Drafted by Claude in chat on 2026-11-21 on the owner's yes, with two additions from his questions (a task carried over from an earlier run; two records written at once), and set Ready on his word (\"ready\") the same day. Medium priority so that task 74 (high) runs first; both change the manager's files, so they run one after the other."
+  "draft_note": "Drafted by Claude in chat on 2026-11-21 on the owner's yes, with two additions from his questions (a task carried over from an earlier run; two records written at once), and set Ready on his word (\"ready\") the same day. Medium priority so that task 74 (high) runs first; both change the manager's files, so they run one after the other.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/075-1.md), job c on lines (2) and (3)",
+      "rejected": "RULING: FAILS",
+      "why": "Appending a line and reading the task's latest one replaces the record without losing another task's, verify writes none outside a run where the hook gates nothing, and reporting 'another commit' before 'failed' still lets a merge follow only a pass on the exact commit merged.",
+      "would_change": "A second reader that takes a task's first verify line as its record, or the owner wanting any failed record to park at once."
+    },
+    {
+      "chosen": "Fix pass on all three minor findings, including the stale 'five checks' test name in test_hook_gates.py",
+      "rejected": "A Proposed task for the test name, which checks.py unmerged placed on lines the branch did not change",
+      "why": "The review says the name is wrong only because this task added a sixth check, so under rule 2 it is the task's own.",
+      "would_change": "none foreseen"
+    }
+  ]
 }
