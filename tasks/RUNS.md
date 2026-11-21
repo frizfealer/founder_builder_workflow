@@ -1,5 +1,44 @@
 # Manager runs
 
+## Run 2026-11-21 13:58
+
+Stopped because: merge limit (10 task merges since review/2026-11-19; tasks 74 and 75 wait for the next review tag).
+
+### Done
+- task 76: /trial commits its results folder without asking the owner; merge 6ff9515; tokens 136710 (task total 136710; main session: not recorded). Review 076-1 PASS, one fix pass of two minor findings re-checked PASS (076-2); skill-iterate tests (12) and lint pass. One minor stays open in 076-2: `UA` merge-conflict status now also counts as new.
+- task 79: Manager: the builder and the reviewer reuse the owner's skills, and one set of review words; merge 4a3cac0; tokens 222167 (task total 222167; main session: not recorded). Review 079-1 PASS, one fix pass of four minor findings re-checked PASS (079-2); try-merge passed; 525 manager tests, lint and `checks.py skills` pass. One formatting minor stays open in 079-2. Not checked: that Claude Code really loads the new `skills:` lists, which needs a paid run.
+- task 53: BDD slice E: blind run on a Harbor Goods spec; merge 774b80d; tokens 1539479 (task total 1539479; main session: not recorded). Seven builder runs: the build; a blind rewrite of the 25 broken variants after advisor job (c) ruled line 4 failed (053-2); the retry for review 1's blocking point (053-1, transcripts named the outcome); one more builder after review 2 failed and advisor job (b) ruled NO PARK (053-3); a fix pass of six minors. Review 053-3 PASS, re-check 053-4 PASS; try-merge passed; the skill's four step-11 commands exit 0 (58 and 424 tests). Result: 58 feature files, 14 checkers, 25 blind variants all caught by their own rule, 10 findings for agent-spec, and a report of 46 places where the skill left the builder on its own. One minor stays open in 053-4: the agents.py docstring under-lists the unreached states where the agent crashes.
+- branch task/076 deleted, last commit 69d5dfe7452d0834bf53a31f14a55993fbc4f20c
+- branch task/079 deleted, last commit cc3e5d761ba12ab16ec5b7ff8e0f6cb7d93ca4e0
+- branch task/053 deleted, last commit f3da0cdee436b9582ae7541fbe58c47355a120e0
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 076: 136710
+- task 079: 222167
+- task 053: 1539479
+- total: 1898356
+
+### Decided for you
+- task 53: chose to save blind-1/report.md myself, unchanged from the first builder's reply, over parking, because the Write tool refuses report files to builder subagents; would change if you want every file on a task branch written by a builder.
+- task 53: chose a blind rewrite of the variants by a fresh builder (advisor job c, FAILS, 053-2) over keeping same-hand variants with a caveat, because step 9 needs a hand that has not seen the checkers; would change if you say same-hand variants are enough.
+- task 53: chose one more builder (advisor job b, NO PARK, 053-3) over parking after the retry's review failed, because the gap was a missing report entry; would change if the next review had failed too.
+- task 53: chose to list the unreached states in report.md (item 29a) over making the reference agent raise as step 6 says, because a raise changes the class all 25 blind variants inherit from; would change if you want the agent to stop as step 6 says (then variant_results.json is rerun).
+- task 79 (builder): chose `checks.py skills` reading the agent files on disk over reading the working branch with git, because step 1 runs on a clean working branch; would change if the check must run before a branch is cut.
+- task 79 (fix pass): chose to treat an agent file whose frontmatter never closes as naming no skill over stopping the run, the smaller change; would change if a broken agent file should end the run at step 1.
+- task 79 (fix pass): chose to delete builder.md's "go on without it" fallback over rewording it, because step 1 now stops a run with a missing skill; would change if the builder runs outside the manager.
+- task 76 (builder): chose to name the set's folders one by one over a `<set>-*` glob, because the glob also catches another set's folders such as `e4-base-1`; would change if trial labels could lack a trailing number.
+
+### Parked
+- none.
+
+### Needs you
+- merge limit reached: 10 task merges since review/2026-11-19. Tag your review (`git tag review/2026-11-21 re-create-from-scratch`) to let tasks 74 and 75 run. Test 3: changes direction, what gets built next.
+- task 53 result: it found 10 points for agent-spec in `eval/agent-spec-to-pytest-bdd/blind-1/spec_findings.json` (6 Important). F8 is the R-13 hand-off you already answered in review-packet.md Round 4, row 11. The report also lists claims about the order system and staff queue that only you can confirm (cancel idempotency, a timed-out cancel taking effect later, refund-call outcomes, F10). Recommended: read report.md's "What lane 1 cannot show" and the findings table before the next agent-spec task. Test 1: only you know the answer.
+- task 53 result: the skill's text contradicts itself on judge cases (its opening says it builds none; references/checkers.md says to add them). The builder followed checkers.md and wrote 105 cases, none run. Recommended: a task to settle the skill's text. Test 3: changes direction.
+- manager: the Write tool refuses a builder subagent a file named like a report, so any task whose done_means names a report.md as a deliverable hits this again. Recommended: name such files otherwise in done_means, or accept that the manager saves the builder's text. Test 3: changes direction.
+
 ## Run 2026-11-20 18:47
 
 Stopped because: no task to take.
