@@ -1,0 +1,34 @@
+{
+  "id": 78,
+  "title": "agent-spec: rethink the one-sitting test for agents that work for days",
+  "item": "Decide whether the one-sitting test still fits a capability where the agent works for days and the person reviews only at the end",
+  "motivation": "On 2026-10-31 the owner flagged that the skill's one-sitting test ('one person, one conversation, minutes rather than days', references/cockburn-checklist.md) may be wrong for long-running autonomous agents, and deferred it ('Not for this skill now'). The idea was kept only in Claude Code's memory, which is switched off for this repo from 2026-11-21.",
+  "notes": "HIS REASONING (2026-10-31): Cockburn's own test is 'wants something from the system now, then can go do something else'; 2 to 20 minutes is only the typical case. With no person in the middle of the run, the middle stages are agent steps, not goals of the person, so length alone should not rule a capability out. OPEN QUESTIONS HE WOULD HAVE TO ANSWER: count the person's sittings or decisions, not the length; split at the person's absence (request, then review and accept) or keep one capability with a long middle; what the first request permits (commits on a branch, or a merge); what happens on a failure while the person is away; an AI reviewer inside the run as another system the agent calls; the cost of a trial for a long scenario. This is the owner's design decision before it is a build task: runs_as is you.",
+  "done_means": "(1) The owner has answered the open questions of the notes, or dropped the task. (2) If he changes the test, references/cockburn-checklist.md states the new test, and the skill's own tests and lint pass.",
+  "draft_note": "Drafted by Claude in chat on 2026-11-21 from a Claude Code memory note (agent-spec-one-sitting-test-rethink, copied to build/memory-notes.md), on the owner's yes.",
+  "summary": {
+    "what": [
+      "You decide whether a capability may run for days with you reviewing only at the end.",
+      "If you change the test, the skill's checklist is rewritten to match."
+    ],
+    "outcome": "The skill either keeps its one-sitting test with your reason, or has a new test that fits long-running agents.",
+    "scope": "Changes at most one checklist of the agent-spec skill. Starts with questions to you, not with a build.",
+    "risk": "Low. Nothing changes until you answer.",
+    "cost": "Your time for six questions; then at most one builder run."
+  },
+  "status": "Backlog",
+  "added": "2026-11-21",
+  "finished": "",
+  "depends_on": [],
+  "source_chat": "founder_and_builder project chat, 2026-11-21",
+  "verified_by": [
+    "you"
+  ],
+  "may_edit": [],
+  "runs_as": "you",
+  "priority": "low",
+  "tags": [
+    "agent-spec"
+  ],
+  "tokens": null
+}

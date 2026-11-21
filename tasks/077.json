@@ -1,0 +1,35 @@
+{
+  "id": 77,
+  "title": "agent-spec: the owner's four corrections to the policy chart",
+  "item": "Write the owner's four chart corrections of 2026-11-14 into the agent-spec skill, so the next chart follows them",
+  "motivation": "On 2026-11-14 the owner corrected the statechart chart four ways. The corrections were kept only in Claude Code's memory, which is switched off for this repo from 2026-11-21, and the skill's files hold none of them, so the next chart would repeat the mistakes.",
+  "notes": "THE FOUR (owner, 2026-11-14). (1) An arrow's label names every condition that sends the agent to the state, the customer's first message included: 'lookup: shipped' misled him on an arrow that also needs the first message to be 'cancel only some items' or 'another refund'. (2) State labels and arrow labels do not overlap or clip: shorten long wording and keep the full wording in a legend under the chart. (3) No default yellow notes for rule names; the legend carries them. (4) The chart page shows the chart at full size, in a box that scrolls. LOW PRIORITY: the owner is not sure a chart helps at all (2026-11-14). A change to the agent-spec skill is measured by trials, so this may need to run as an iterate task; whoever sets it Ready decides.",
+  "done_means": "(1) The agent-spec skill's text for the chart states the four corrections of the notes. (2) A check, in the skill's own scripts where a script can decide it (a label that is clipped or an arrow into a state that depends on two things and names one cannot both be decided by script; say which are), fails on a chart that breaks a correction a script can decide. (3) The skill's own tests and lint pass.",
+  "draft_note": "Drafted by Claude in chat on 2026-11-21 from a Claude Code memory note (agent-spec-statechart-chart-feedback, copied to build/memory-notes.md), on the owner's yes.",
+  "summary": {
+    "what": [
+      "The agent-spec skill's chart instructions gain your four corrections from 2026-11-14.",
+      "A script checks the ones a script can decide."
+    ],
+    "outcome": "The next chart the skill draws names every condition on each arrow, has labels that fit, uses a legend, and shows at full size.",
+    "scope": "Changes the agent-spec skill's chart instructions and its chart check. Changes no rule about what a spec says.",
+    "risk": "Low. The worst outcome is a check that rejects a good chart; the skill's tests guard against that.",
+    "cost": "One builder run, or more if it must be measured by trials (3.42 to 4.06 USD each for the baseline trials)."
+  },
+  "status": "Backlog",
+  "added": "2026-11-21",
+  "finished": "",
+  "depends_on": [],
+  "source_chat": "founder_and_builder project chat, 2026-11-21",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "agent-spec"
+  ],
+  "tokens": null
+}

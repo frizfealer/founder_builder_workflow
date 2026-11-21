@@ -50,6 +50,12 @@ anything else you notice under **Noticed**.
 When the brief is a retry or a fix pass, it quotes the findings to fix: fix those, change
 nothing else, and commit.
 
+When the task creates or edits a skill (a `SKILL.md`, or a file under a skill's folder that its
+`SKILL.md` points to), write it the way the repo's skills are written (owner, 2026-10-24): each
+step says what done looks like for it; reference material sits behind a pointer, with checklists
+under `references/`, templates under `assets/` and a worked example under `examples/`; and the
+skill is user-invoked (`disable-model-invocation: true`) unless another skill must reach it.
+
 Done when `done_means` holds on the branch, the check from step 3 passes, and every change is
 committed.
 
