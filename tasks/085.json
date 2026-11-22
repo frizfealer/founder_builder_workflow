@@ -1,0 +1,50 @@
+{
+  "id": 85,
+  "title": "Harbor Goods: the spec takes the owner's later answers and the blind run's findings",
+  "item": "A copy of the ans-1 Harbor Goods spec in examples/order_support_agent/spec/ is updated by agent-spec's findings-file update mode with the 10 findings of the BDD blind run and the owner's answers of 2026-11-21",
+  "motivation": "The Harbor Goods spec the tests were built from (eval/agent-spec/results/ans-1/spec-final/) is a trial result and stays as it is. It lacks three answers the owner gave after it was built (eval/agent-spec/review-packet.md, Round 4, rows 11 to 13: the hand-off when a refund-only proposal is refused or left; one order at a time when two are named; a refund call for an order that is not cancelled is refused), and the blind run of the BDD skill sent back 10 findings on it (eval/agent-spec-to-pytest-bdd/blind-1/spec_findings.json: six scenarios with no World lines, one scenario no test can run, R-13's open point, R-10's sentence against its rows, the missing claim). The next stage, building the Harbor Goods agent, should start from a spec that carries all of it. This is also the first real use of the path DECISIONS.md describes, findings from a later stage returning through agent-spec's update mode, and the first task in which a manager builder starts helper agents (task 84).",
+  "notes": "THE STEPS. (a) Copy eval/agent-spec/results/ans-1/spec-final/ to examples/order_support_agent/spec/, and beside it the trial's interview-log.json with the input it names (product-idea.md is already in that folder; keep the one there when it equals eval/agent-spec/product-idea.md, and say so when it differs). The lint reads the log beside the spec folder. (b) Add to the copied log one question for each of rows 11, 12 and 13 of Round 4 of eval/agent-spec/review-packet.md that the log does not hold yet: the row's text as the recommendation, and the owner's reply as the packet records it. They are his answers; do not ask him again. (c) Follow the agent-spec skill's Updates paragraph with the findings file eval/agent-spec-to-pytest-bdd/blind-1/spec_findings.json: apply each finding whose fix is to the spec, report every other one back unapplied with its reason, then run the skill's steps 3.3 to 5. F1 to F6 take World lines in the form task 82 gave conversational scenarios. F7's scenario SC-60 is removed and its case stays a claim. F8 is settled by row 11. F10 is settled by row 13. (d) THE HELPERS. Step 4 of the skill dispatches a fresh finder and a fresh verifier. Start each as a helper agent, as agents/builder.md allows, with the skill's own brief and the model the skill names. Do neither job yourself. When you cannot start a helper, stop and name it under Blocked. (e) RULE TEXT. The skill stops at any fix that changes a rule's text and puts it to the owner. Rows 11 to 13 are the owner's acceptance for a rule change that says exactly what the row says: apply it, and log it in the Decisions table as decided by the owner, with the row and its date. Every other change to a rule's text (F9's rewording of R-10 among them) stays a proposal: the report shows the rule before and after, and the spec keeps the old text. NOT IN THIS TASK: any file under eval/ (the ans-1 folder, the blind-1 tests and the packet stay as they are); rebuilding the tests on the new spec (the next task); the old-format examples/order_support_agent/agent-spec.md; any change to a skill.",
+  "summary": {
+    "what": [
+      "The Harbor Goods spec gets a home of its own outside the trial results, as a copy the product is built from.",
+      "The copy takes the owner's three later answers: the hand-off for a refused or unanswered refund proposal, one order at a time, and a refused refund call for an order that is not cancelled.",
+      "The six scenarios that could not become tests get the lines a test needs, and the one no test can ever run is removed.",
+      "Two fresh helper agents check the updated spec, started by the builder itself.",
+      "Any rule wording change the owner has not already answered is left as a before-and-after proposal for him."
+    ],
+    "outcome": "One Harbor Goods spec that carries every answer the owner has given and every finding the tests sent back, ready for the tests to be rebuilt on it and the agent to be built from it.",
+    "scope": "Adds a spec folder and its interview log under examples/order_support_agent/. Changes no skill, no trial result, no existing test and no file under eval/.",
+    "risk": "It is the first task where a builder starts helper agents; when that fails the builder stops and the task parks, with nothing changed outside the new folder. A rule wording the owner has not answered could slip in as settled; the reviewer compares every changed rule with rows 11 to 13.",
+    "cost": "One builder run with two helpers, about 500,000 agent tokens: my estimate from task 82 (517,822). An update of a spec has not been measured before. No paid API call."
+  },
+  "done_means": "(1) examples/order_support_agent/spec/ holds claims.md, rules.md, model.py, scenarios.md, index.md, policy.md and chart.mmd, with interview-log.json and its input beside the folder; no file under eval/ differs from the working branch. (2) Run from the repo's root, agent-spec's lint and check.py on examples/order_support_agent/spec/ report 0 errors and exit 0. (3) Every scenario of scenarios.md has World lines; SC-60 is not a scenario and its case is a claim; no id of a scenario, rule or claim that the copy started with names something else than before. (4) claims.md holds a claim that a refund call for an order that is not cancelled is refused and makes no refund, resting on the owner's answer; rules.md and a scenario hold the hand-off of row 11 for a customer who says no to, or leaves at, a refund-only proposal, and model.py agrees (the check of line 2 passes with it); the row for two orders named in one message has a scenario with World lines. (5) The builder's report lists each of F1 to F10 as applied, with the lines changed, or as not applied, with its reason; and names the finder and the verifier it started as helpers, each with its model and what it was allowed to read. The reviewer fails the line when the report shows the builder did a helper's job itself. (6) Every rule whose text differs from the ans-1 copy either says what one of rows 11 to 13 says and has a row in the Decisions table naming the owner, the row and its date, or is unchanged in the spec and shown before and after as a proposal in the report. The reviewer compares each changed rule with the packet's rows. (7) The task changes no file outside examples/order_support_agent/spec/, examples/order_support_agent/interview-log.json and, only when (a) of the notes needs it, examples/order_support_agent/product-idea.md. (8) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    "examples/order_support_agent/"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "examples",
+    "agent-spec"
+  ],
+  "depends_on": [
+    {
+      "id": 82,
+      "soft": false
+    },
+    {
+      "id": 84,
+      "soft": false
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-22",
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"yes to all\"), after tasks 82 and 84 merged. Row 13 of the packet was recorded by Claude in the same commit, on the owner's agreement of 2026-11-21. Proposed: it waits for his Ready."
+}

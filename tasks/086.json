@@ -1,0 +1,26 @@
+{
+  "id": 86,
+  "title": "skill-iterate: the frozen grader of agent-spec trials checks World lines on every scenario",
+  "item": "The frozen copy of the spec check that grades agent-spec trials, and its FORMAT.md, gain task 82's check: a conversational scenario with no World lines is an error",
+  "motivation": "Task 82 made agent-spec's lint.py fail a conversational scenario that has no World lines. The eval folder keeps its own frozen copy of that check, eval/agent-spec/new-format/grader/lint.py, with the format written down in eval/agent-spec/new-format/FORMAT.md, so that grading does not shift when the skill changes. That copy lacks the new check, so a trial whose spec has such a scenario would still be graded as well-formed. The manager's run of 2026-11-22 noticed it and could not draft the task itself: the gap comes from that run's own change (rule 2). It matters only when the next agent-spec trial is graded.",
+  "notes": "Both paths are protected and named here on purpose. Bring the grader's lint.py and its tests to task 82's rule, state the rule in FORMAT.md, and check the seeded and seeded-clean specs still grade as they should (a seeded-clean spec with a conversational scenario may need World lines, which is a change to a protected fixture: when it does, stop and say so). The three baseline trials (switch-base-10 to -12) were graded before the rule and are not regraded. Do before the next agent-spec trial that is to be compared with a baseline; whether that trial also needs a new baseline is the owner's call then.",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [
+    "eval/agent-spec/new-format/grader/",
+    "eval/agent-spec/new-format/FORMAT.md"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "skill-iterate",
+    "agent-spec"
+  ],
+  "depends_on": [],
+  "status": "Backlog",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-22",
+  "draft_note": "Written by Claude in chat on 2026-11-22 on the owner's yes, from the run report of that day (tasks/RUNS.md, Decided for you). done_means and verified_by are left empty on purpose: Claude writes them when the task is taken up."
+}
