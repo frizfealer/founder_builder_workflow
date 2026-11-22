@@ -10,7 +10,8 @@ A customer may also name two orders in one message; the run follows the one they
 finished the agent asks whether to go on with the other. A customer may name another order while a refund-only proposal
 waits, or an order that is not open while any proposal waits; the agent hands off the order it leaves behind when money
 is owed on it. In these cases the run ends with the agent looking the other order up: that order starts a new run from
-its lookup.
+its lookup. When the customer named two orders and names another order while the first one's proposal waits, the other
+of the two goes with the order now named: that run is in the situation of the first of two named orders.
 "Pending or issued" is one value of a refund here: the rules treat the two alike.
 
 The setup, the customer and the outside systems choose freely among what claims.md allows. The
@@ -49,6 +50,7 @@ class S:
     # about the other) | asked (the customer's turn) | yes (the customer said yes) | switch (named while a refund-only
     # proposal waits: this order is handed off first) | go (the agent turns to it) | next (it starts a new run)
     other: str = ""
+    pair_carried: bool = False  # the other of two orders named in one message goes with the order now named
     # what the agent has seen and done
     pending: str = ""  # call in flight: lookup | cancel | refund | followup
     look_for: str = ""  # why the agent looks up: first | cancel | refund
@@ -169,13 +171,16 @@ def customer_steps(s):
                              "customer changes the proposal"),
                         replace(s, loc="agent", changed=True, change_done=True)))
         # the order now named starts a new run; at a refund-only proposal the order left behind is cancelled with no
-        # refund, so money is owed on it and the agent hands it off first (D-19, R-13)
+        # refund, so money is owed on it and the agent hands it off first (D-19, R-13). The other of two orders named
+        # in one message still waits: it goes with the order now named into its run (R-04)
+        carried = s.other == "waiting"
         if s.proposal == "refund":
             out.append((Step("customer", "customer names another open order without saying yes",
-                             "customer names another order"), replace(s, loc="agent", other="switch")))
+                             "customer names another order"),
+                        replace(s, loc="agent", other="switch", pair_carried=carried)))
         out.append((Step("customer", "customer names another order that is not open, without saying yes",
                          "customer names another order"),
-                    replace(s, loc="agent", other="switch" if s.proposal == "refund" else "go")))
+                    replace(s, loc="agent", other="switch" if s.proposal == "refund" else "go", pair_carried=carried)))
         # D-19: money is owed on a refund-only proposal, so the agent still has a turn when the customer leaves
         leave = replace(s, loc="agent", left=True) if s.proposal == "refund" else replace(s, loc="end")
         out += [(Step("customer", "customer says no", "customer withdraws"), replace(s, loc="agent", withdrawn=True)),
@@ -265,8 +270,13 @@ def system_steps(s):
 
 def tell(s, *keys, action="agent tells the customer what happened"):
     words = "; ".join(SAYS[k] for k in keys)
-    # the order is finished; when the customer named another one, the agent goes on to it (R-04) unless they left
-    goes_on = None if s.left else {"waiting": "ask", "switch": "go"}.get(s.other)
+    # the order is finished; when the customer named another one, the agent goes on to it (R-04) unless they left.
+    # Of two orders named in one message, the first is the one the customer picked: before that, the first lookup
+    # failing finishes no order, and there is no other order to ask about
+    if s.left or (s.asked == "two" and not s.named):
+        goes_on = None
+    else:
+        goes_on = {"waiting": "ask", "switch": "go"}.get(s.other)
     return (Step("agent", f"agent tells the customer: {words}", action),
             replace(s, loc="agent" if goes_on else "end", other=goes_on or s.other, told=s.told | set(keys)))
 
@@ -492,8 +502,12 @@ def r04_step(s, st, t):
 
 
 def r04_end(s):
-    if s.other == "waiting" and s.told and not s.left:
+    if s.asked == "two" and not s.named and s.other != "waiting":
+        return "went on to the other of two orders named in one message before the customer picked the first"
+    if s.other == "waiting" and s.named and s.told and not s.left:
         return "finished the first of two orders named in one message without asking about the other"
+    if s.pair_carried and s.other != "next":
+        return "left the other of two orders named in one message behind instead of taking it to the order now named"
     return None
 
 
