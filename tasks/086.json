@@ -3,12 +3,17 @@
   "title": "skill-iterate: the frozen grader of agent-spec trials checks World lines on every scenario",
   "item": "The frozen copy of the spec check that grades agent-spec trials, and its FORMAT.md, gain task 82's check: a conversational scenario with no World lines is an error",
   "motivation": "Task 82 made agent-spec's lint.py fail a conversational scenario that has no World lines. The eval folder keeps its own frozen copy of that check, eval/agent-spec/new-format/grader/lint.py, with the format written down in eval/agent-spec/new-format/FORMAT.md, so that grading does not shift when the skill changes. That copy lacks the new check, so a trial whose spec has such a scenario would still be graded as well-formed. The manager's run of 2026-11-22 noticed it and could not draft the task itself: the gap comes from that run's own change (rule 2). It matters only when the next agent-spec trial is graded.",
-  "notes": "Both paths are protected and named here on purpose. Bring the grader's lint.py and its tests to task 82's rule, state the rule in FORMAT.md, and check the seeded and seeded-clean specs still grade as they should (a seeded-clean spec with a conversational scenario may need World lines, which is a change to a protected fixture: when it does, stop and say so). The three baseline trials (switch-base-10 to -12) were graded before the rule and are not regraded. Do before the next agent-spec trial that is to be compared with a baseline; whether that trial also needs a new baseline is the owner's call then.",
-  "done_means": "",
-  "verified_by": [],
+  "notes": "Both paths are protected and named here on purpose. Bring the grader's lint.py and its tests to task 82's rule, state the rule in FORMAT.md, and check the seeded and seeded-clean specs still grade as they should (a seeded-clean spec with a conversational scenario may need World lines, which is a change to a protected fixture: when it does, stop and say so). The three baseline trials (switch-base-10 to -12) were graded before the rule and are not regraded. Do before the next agent-spec trial that is to be compared with a baseline; whether that trial also needs a new baseline is the owner's call then. FOUND 2026-11-22 when the fields were written: SC-25 and SC-26 are conversational and have no World lines in both seeded/ and seeded-clean/, so the new check would fail both test specs. The task therefore adds World lines to those two scenarios in both folders, the same lines in both, and changes no other line of either folder. Both folders are protected and are named in may_edit for that reason; the owner's yes to this is pending.",
+  "done_means": "(1) eval/agent-spec/new-format/grader/lint.py reports an error naming the scenario for a conversational scenario with no World lines, and none for one that has them, whether or not its lines are model labels: the rule .claude/skills/agent-spec/scripts/lint.py has had since task 82. Tests under grader/tests cover both cases. (2) FORMAT.md states the rule where it describes a scenario. (3) SC-25 and SC-26 have World lines in seeded/scenarios.md and in seeded-clean/scenarios.md, the same lines in both; no other line of either folder changes. (4) Grading is otherwise as before: the grader's lint prints the same lines for each of the two folders as it printed before the task, and its check.py still finds exactly the three seeded breaks (M10, P11, M11) in seeded/ and none in seeded-clean/. The builder's report shows the lint output of both folders before and after. No existing assertion under grader/tests changes. (5) No file under eval/agent-spec/results/ or eval/agent-spec/baseline/ changes; no trial is graded again. (6) `uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests` passes, tasks.py lint passes, and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
   "may_edit": [
     "eval/agent-spec/new-format/grader/",
-    "eval/agent-spec/new-format/FORMAT.md"
+    "eval/agent-spec/new-format/FORMAT.md",
+    "eval/agent-spec/new-format/seeded/",
+    "eval/agent-spec/new-format/seeded-clean/"
   ],
   "runs_as": "build",
   "priority": "medium",
@@ -22,5 +27,16 @@
   "finished": "",
   "tokens": null,
   "source_chat": "founder_and_builder project chat, 2026-11-22",
-  "draft_note": "Written by Claude in chat on 2026-11-22 on the owner's yes, from the run report of that day (tasks/RUNS.md, Decided for you). done_means and verified_by are left empty on purpose: Claude writes them when the task is taken up."
+  "draft_note": "Written by Claude in chat on 2026-11-22 on the owner's yes, from the run report of that day (tasks/RUNS.md, Decided for you). done_means, verified_by and the summary written by Claude in chat on 2026-11-22. Backlog: the owner said yes to Ready before the two protected test specs were found to need the edit; his yes to that edit is asked first.",
+  "summary": {
+    "what": [
+      "The grader that scores agent-spec trials gets the check agent-spec itself gained in task 82: a scenario written by hand must list what the outside world does in it.",
+      "The written description of the spec format states that rule.",
+      "Two scenarios in each of the two test specs the grader is checked against get those lines, so both specs still grade as before."
+    ],
+    "outcome": "A trial whose spec holds a hand-written scenario no test can be built from is graded as badly formed, as agent-spec itself already treats it.",
+    "scope": "Changes the grader's copy of the spec check with its tests, the format description, and two scenarios in each of the grader's two test specs. Leaves alone every past result, the three baseline trials and the agent-spec skill.",
+    "risk": "The two test specs are protected because the grader is proven against them. A careless edit could change what they prove; the task may only add lines to two scenarios, and the three planted defects must still be found exactly.",
+    "cost": "One builder run and one review. Task 82, which made the same change in the skill itself plus the café example, used 517,822 agent tokens; this is the smaller half."
+  }
 }

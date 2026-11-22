@@ -3,16 +3,16 @@
   "title": "/trial steps 4-5 match the build2 folder layout",
   "item": "Steps 4 and 5 of skill-iterate commands/trial.md describe snapshots and validation for the old one-file spec",
   "motivation": "Found by the task 28 reviewer: trial.md lines 32-37 say snapshots go to rounds/round<N>-<artifact> and check kept + dropped + preexisting + unknown_kept == merged, while PROMPT-build2.md line 27 writes rounds/round<N>/ for a spec folder.",
-  "notes": "",
+  "notes": "SCOPE. Steps 4 and 5 of .claude/skills/skill-iterate/commands/trial.md only. NOT IN THIS TASK: eval/agent-spec/PROMPT-build2.md (protected; it is the text the two steps must match), the trial schema, the grader, and every results folder.",
   "done_means": "trial.md steps 4 and 5 describe what a build2 trial writes and checks, matching PROMPT-build2.md.",
-  "draft_note": "Drafted by the manager on 2026-11-15 from the task 28 reviews. Priority left for the owner.",
+  "draft_note": "Drafted by the manager on 2026-11-15 from the task 28 reviews. Priority left for the owner. Scope note and summary written by Claude in chat on 2026-11-22; set Ready by Claude in chat on 2026-11-22 on the owner's word (\"Yes for 2\").",
   "depends_on": [],
   "verified_by": [
     "script",
     "reviewer"
   ],
   "may_edit": [],
-  "status": "Backlog",
+  "status": "Ready",
   "added": "2026-11-15",
   "finished": "",
   "source_chat": "",
@@ -21,5 +21,15 @@
   "tags": [
     "skill-iterate"
   ],
-  "tokens": null
+  "tokens": null,
+  "summary": {
+    "what": [
+      "Two steps of the instructions for running a trial are rewritten: the step that copies each round's snapshot of the spec, and the step that checks the trial's result file.",
+      "Both describe what a trial writes today, a folder of spec files per round, where they still describe one spec file per round."
+    ],
+    "outcome": "The trial instructions match what a trial writes. Five agent-spec tasks that wait on this one (5, 12, 24, 25, 26) can be taken up.",
+    "scope": "Changes six lines of one instruction file of the skill-iterate skill. Leaves alone the trial prompt, the grader, the trial schema and every past result.",
+    "risk": "Low. A badly worded check in the second step would make later trials pass or fail their own bookkeeping wrongly; the reviewer compares it with the trial schema and the trial prompt. No baseline is run again.",
+    "cost": "One builder run and one review on a six-line change. No measured figure exists for a task this small; task 89, a one-rule change with a test, used 145,679 agent tokens."
+  }
 }

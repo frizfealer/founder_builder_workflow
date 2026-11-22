@@ -3,10 +3,10 @@
   "title": "pytest-bdd skill (agent-spec-to-pytest-bdd)",
   "item": "pytest-bdd skill: turn a new-format agent spec into BDD tests that gate a built agent, built on the cafe example first",
   "motivation": "A built agent needs a gate that checks it against the spec's rules; writing those tests spec by spec without a skill does not scale; and the work feeds findings back into agent-spec",
-  "status": "Backlog",
+  "status": "Done",
   "added": "2026-11-07",
-  "finished": "",
-  "notes": "Plan: tasks/plans/001.md, rewritten 2026-11-16 after an independent review. Parent task: it holds no work of its own and is closed by the owner when tasks 49 to 53 are Done. Only slice A is up for approval: task 49. Slices B to E are placeholders, tasks 50 to 53, each written out from the results of the one before; in outline (B all of the cafe; C broken variants by a different builder; D write the skill; E blind run on a Harbor Goods spec) and are planned again from A's results. This task stays open as the parent and closes when the last slice passes. Riskiest assumption, agreed with the owner 2026-11-16: tests proven on a scripted agent give right verdicts on a real LLM agent. Values the spec does not hold live in one labelled data file in the test folder; agent-spec is not changed. Superseded: the earlier build order (fake order system, grader primitives, S01, S12, S20, S26, S41) was for the old spec format and the order-cancel example.",
+  "finished": "2026-11-22",
+  "notes": "Plan: tasks/plans/001.md, rewritten 2026-11-16 after an independent review. Parent task: it holds no work of its own and is closed by the owner when tasks 49 to 53 are Done. Only slice A is up for approval: task 49. Slices B to E are placeholders, tasks 50 to 53, each written out from the results of the one before; in outline (B all of the cafe; C broken variants by a different builder; D write the skill; E blind run on a Harbor Goods spec) and are planned again from A's results. This task stays open as the parent and closes when the last slice passes. Riskiest assumption, agreed with the owner 2026-11-16: tests proven on a scripted agent give right verdicts on a real LLM agent. Values the spec does not hold live in one labelled data file in the test folder; agent-spec is not changed. Superseded: the earlier build order (fake order system, grader primitives, S01, S12, S20, S26, S41) was for the old spec format and the order-cancel example. Closed 2026-11-22 on the owner's word (\"close 1\"): its six slices, tasks 49, 56, 50, 51, 52 and 53, are Done.",
   "depends_on": [
     {
       "id": 49,
