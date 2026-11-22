@@ -31,10 +31,33 @@
     "repo"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-22",
+  "tokens": {
+    "agents": 321956,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-22",
-  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"Yes for 3\", \"Task A Yes\"). Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"ready 91\"). may_edit names the skill's folder because a skill's verify.txt is a protected path."
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"Yes for 3\", \"Task A Yes\"). Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"ready 91\"). may_edit names the skill's folder because a skill's verify.txt is a protected path.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/091-1.md): the builder's swap of E02's old ids CR-3/CR-4 for café R-03/R-04 in evals/cases.yaml stays, as a change line (2) orders",
+      "rejected": "RULING: FAILS",
+      "why": "Line (2) bans CR- ids in every skill file outside examples/, so no build meets lines (1) and (2) to the letter, and the swap keeps E02's meaning.",
+      "would_change": "a change in cases.yaml beyond E02's ids, or the owner saying line (1)'s list is strict and evals/ must match main byte for byte"
+    },
+    {
+      "chosen": "ran the review's command for line (2) as `! git grep -n \"CR-\" -- .claude/skills/develop-architecture-notes ':!.claude/skills/develop-architecture-notes/examples'`, which exits 0",
+      "rejected": "the review's `! grep -rn \"CR-\" --exclude-dir=examples ...`, which exits 1",
+      "why": "The only match is a git-ignored tests/__pycache__ .pyc file, where Python folds the test's \"C\" + \"R-\" into one string, so no file of the skill names an old id.",
+      "would_change": "a tracked file of the skill outside examples/ naming CR-"
+    },
+    {
+      "chosen": "left two minor findings of tasks/reviews/091-1.md off the fix pass: VALIDATION.md:8 still says five template headings, and test_package.py's test name says five sections",
+      "rejected": "fixing them in the fix pass",
+      "why": "Editing VALIDATION.md breaks line (1)'s list of files that may differ from 86f6638, and renaming the test breaks line (6)'s limit on test changes, so the fixes would fail the task's own lines.",
+      "would_change": "the owner widening lines (1) and (6), or a later task on the skill's text"
+    }
+  ]
 }

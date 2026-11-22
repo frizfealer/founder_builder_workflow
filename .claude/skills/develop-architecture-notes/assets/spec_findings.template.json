@@ -1,0 +1,15 @@
+{
+ "_about": "Findings for agent-spec from these Architecture Notes, against <path of the spec folder, relative to this file>, each in the fields of the finding format of agent-spec's references/verification.md (id, class, severity, where, quote, evidence, pattern) plus needs_owner, for agent-spec's findings-file update mode. With nothing to report, findings is an empty list.",
+ "findings": [
+  {
+   "id": "F1",
+   "class": "<Lies | Gap | Unclear>",
+   "severity": "<Important | Nit>",
+   "where": "<file and id: claims.md C-04; rules.md R-11>",
+   "quote": "<the exact line of the spec, or 'absent' for a Gap>",
+   "evidence": "<what the design work shows: the system's docs, the decision or the risk of the notes that meets the line>",
+   "pattern": "<the general form of the defect, so every instance can be fixed>",
+   "needs_owner": "<empty, or owner-fact when only the owner can say what should be true>"
+  }
+ ]
+}
