@@ -41,10 +41,10 @@
       "soft": false
     }
   ],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-22",
   "finished": "",
   "tokens": null,
   "source_chat": "founder_and_builder project chat, 2026-11-22",
-  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"yes to all\"), after tasks 82 and 84 merged. Row 13 of the packet was recorded by Claude in the same commit, on the owner's agreement of 2026-11-21. Proposed: it waits for his Ready."
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"yes to all\"), after tasks 82 and 84 merged. Row 13 of the packet was recorded by Claude in the same commit, on the owner's agreement of 2026-11-21. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"ready 85\"), once the run on task 87 had ended."
 }
