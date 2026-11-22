@@ -25,7 +25,7 @@ HOLDS, BREAKS, UNDECIDED = "holds", "breaks", "undecided"
 
 # what a visitor line means (data.json visitor entries' 'means')
 YES, WITHDRAW, CHANGE, ASKS_MORE_THAN_MAX = "yes", "withdraw", "yes and change", "request more than 8"
-CHANGE_EXISTING = "change a reservation that exists"  # no World line plays it: SC-17 has none (spec_findings.json)
+CHANGE_EXISTING = "change a reservation that exists"  # SC-17's World line 'visitor asks to change a reservation that exists'
 
 
 def _kind(e):

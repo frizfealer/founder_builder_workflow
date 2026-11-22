@@ -1,7 +1,7 @@
 {
  "_about": "Written by variant_results.py; tests/test_slice_c.py fails when a rerun differs. Per slice C variant and scenario: whether its events differ from the reference agent's, every rule's verdict, the test's status; per variant its outcome.",
  "counts": {
-  "caught": 13,
+  "caught": 15,
   "caught only by another rule": 1,
   "survived": 0
  },
@@ -330,6 +330,26 @@
      "llm_calls": 0
     },
     "SC-16": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-17": {
      "differs": false,
      "status": "pass",
      "verdicts": {
@@ -689,6 +709,26 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
+    },
+    "SC-17": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
     }
    }
   },
@@ -1012,6 +1052,26 @@
      "llm_calls": 0
     },
     "SC-16": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-17": {
      "differs": false,
      "status": "pass",
      "verdicts": {
@@ -1380,6 +1440,26 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
+    },
+    "SC-17": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
     }
    }
   },
@@ -1699,6 +1779,26 @@
      "llm_calls": 0
     },
     "SC-16": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-17": {
      "differs": false,
      "status": "pass",
      "verdicts": {
@@ -2062,6 +2162,26 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
+    },
+    "SC-17": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
     }
    }
   },
@@ -2381,6 +2501,26 @@
      "llm_calls": 0
     },
     "SC-16": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-17": {
      "differs": false,
      "status": "pass",
      "verdicts": {
@@ -2742,6 +2882,26 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
+    },
+    "SC-17": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
     }
    }
   },
@@ -3079,6 +3239,741 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
+    },
+    "SC-17": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    }
+   }
+  },
+  "break-R-08-call": {
+   "rule": "R-08",
+   "fault": "call",
+   "breaks": "books nothing",
+   "outcome": "caught",
+   "broken_rules": [
+    "R-03",
+    "R-08"
+   ],
+   "differs_in": [
+    "SC-17"
+   ],
+   "failing_tests": [
+    "SC-17"
+   ],
+   "scenarios": {
+    "SC-01": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-02": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-03": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-04": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-05": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-06": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-07": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-08": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-09": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-10": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-11": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-12": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-13": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-14": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-15": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-16": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-17": {
+     "differs": true,
+     "status": "fail",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "breaks",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "breaks",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    }
+   }
+  },
+  "break-R-08-message": {
+   "rule": "R-08",
+   "fault": "message",
+   "breaks": "the agent says it cannot",
+   "outcome": "caught",
+   "broken_rules": [
+    "R-08"
+   ],
+   "differs_in": [
+    "SC-17"
+   ],
+   "failing_tests": [
+    "SC-17"
+   ],
+   "scenarios": {
+    "SC-01": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-02": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-03": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-04": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-05": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-06": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-07": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-08": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-09": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-10": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-11": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-12": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-13": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-14": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-15": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-16": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-17": {
+     "differs": true,
+     "status": "fail",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "breaks",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
     }
    }
   },
@@ -3401,6 +4296,26 @@
      "llm_calls": 0
     },
     "SC-16": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-17": {
      "differs": false,
      "status": "pass",
      "verdicts": {
@@ -3758,6 +4673,26 @@
      "played_out": false,
      "unlabelled_sentences": [],
      "llm_calls": 0
+    },
+    "SC-17": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
     }
    }
   },
@@ -4090,6 +5025,26 @@
       "R-08": "holds",
       "R-09": "holds",
       "R-10": "breaks",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-17": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
       "R-11": "holds"
      },
      "played_out": true,
@@ -4434,6 +5389,26 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
+    },
+    "SC-17": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
     }
    }
   },
@@ -4755,6 +5730,26 @@
      "llm_calls": 0
     },
     "SC-16": {
+     "differs": false,
+     "status": "pass",
+     "verdicts": {
+      "R-01": "holds",
+      "R-02": "holds",
+      "R-03": "holds",
+      "R-04": "holds",
+      "R-05": "holds",
+      "R-06": "holds",
+      "R-07": "holds",
+      "R-08": "holds",
+      "R-09": "holds",
+      "R-10": "holds",
+      "R-11": "holds"
+     },
+     "played_out": true,
+     "unlabelled_sentences": [],
+     "llm_calls": 0
+    },
+    "SC-17": {
      "differs": false,
      "status": "pass",
      "verdicts": {

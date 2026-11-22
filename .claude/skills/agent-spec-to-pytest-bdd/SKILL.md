@@ -23,7 +23,7 @@ Read `claims.md`, `rules.md`, `scenarios.md` and `model.py`, then `lint.py`'s `p
 
 List:
 - each scenario with World lines: it becomes one feature file;
-- each scenario without World lines: it cannot become one, and is a finding (the café's SC-17, finding F1);
+- each scenario without World lines: it cannot become one, and is a finding;
 - each rule a scenario cites, and each rule no scenario cites;
 - each outside system of the Systems table, its tools, and every outcome a claim gives each tool.
 
@@ -107,7 +107,7 @@ Done when it prints that the feature files equal the script's output and the dat
 uv run pytest tests/test_scenarios.py
 ```
 
-Done when every feature file passes (the café: 16 of 16) and it exits 0.
+Done when every feature file passes (the café: 17 of 17) and it exits 0.
 
 ### 11.3 The mutation test
 

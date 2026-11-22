@@ -21,16 +21,16 @@ from test_part1 import allowed, leaves, mutated, run_features, run_scenario
 ALL = generate_features.SCENARIOS
 
 
-# ---------------------------------------------------------------------- line 1: 16 of 16, SC-17 a finding
+# ---------------------------------------------------------------------- line 1: 17 of 17, SC-17 conversational
 
 
 def test_run_features_reference_passes_every_scenario_without_llm(tmp_path):
-    """Should pass all 16 scenarios with World lines with the reference agent, every rule cited and every other
+    """Should pass all 17 scenarios with World lines with the reference agent, every rule cited and every other
     rule holding, every message judged from the data file."""
     records, proc = run_features(tmp_path, "reference")
     assert proc.returncode == 0, proc.stdout
-    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 17)] == sorted(ALL)
-    assert "16 passed" in proc.stdout
+    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 18)] == sorted(ALL)
+    assert "17 passed" in proc.stdout
     for r in records.values():
         assert r["status"] == "pass", r
         assert all(q["source"] == "data file" for q in r["judge"])
@@ -39,23 +39,34 @@ def test_run_features_reference_passes_every_scenario_without_llm(tmp_path):
         assert sorted([*r["rules"], *r["other_rules"]]) == sorted(CHECKERS)
 
 
-def test_check_sc17_left_out_with_a_finding():
-    """Should leave SC-17, which has no World lines, out of the feature files, and name it and the missing
-    spec lines in spec_findings.json."""
-    assert scenario("SC-17")["world"] == [] and scenario("SC-17")["rules"] == ["R-08"]
-    assert "SC-17" not in ALL and not (HERE / "features" / "SC-17.feature").exists()
-    assert [s["id"] for s in spec()["scenarios"] if s["id"] not in ALL] == ["SC-17"]
+def test_check_sc17_is_a_feature_file_and_f1_is_gone():
+    """Should write SC-17, the conversational scenario citing R-08, as a feature file now that it has World
+    lines, leave no scenario out, and hold no finding F1 or any finding about SC-17 in spec_findings.json."""
+    sc = scenario("SC-17")
+    assert sc["kind"] == "conversational" and sc["rules"] == ["R-08"]
+    assert sc["world"] == ["The table is free", "visitor asks to change a reservation that exists"]
+    assert "SC-17" in ALL and (HERE / "features" / "SC-17.feature").exists()
+    assert [s["id"] for s in spec()["scenarios"]] == ALL
     findings = json.loads((HERE / "spec_findings.json").read_text(encoding="utf-8"))["findings"]
-    f = next(f for f in findings if f["scenario"] == "SC-17")
-    assert f["rule"] == "R-08" and f["class"] == "Gap" and f["quote"] == "absent"
-    assert any(line.startswith("scenarios.md SC-17: World lines") for line in f["missing_lines"])
+    assert "F1" not in [f["id"] for f in findings]
+    assert not [f for f in findings if f["scenario"] == "SC-17" or f["rule"] == "R-08"]
+
+
+def test_run_sc17_reference_says_it_cannot_and_calls_nothing():
+    """Should find the reference agent answering SC-17 as its row of rules.md says: one message saying it cannot
+    change a reservation that exists, no tool call, and the conversation over with every World line played."""
+    run, system = run_scenario("SC-17", ReferenceAgent())
+    acts = [e for e in run.events if e["kind"] in ("message", "call")]
+    assert acts == [say("cannot_change")] and system.happened()["calls"] == []
+    assert run.over and run.played == run.lines == 1
+    assert {verdict(r, run.events, run.over, MessageJudge())["verdict"] for r in CHECKERS} == {HOLDS}
 
 
 # ---------------------------------------------------------------------- line 2: feature files and data checks
 
 
 def test_check_every_feature_ends_with_no_other_rule_is_broken():
-    """Should find 16 feature files, each equal to the script's output and ending with the closing sentence."""
+    """Should find 17 feature files, each equal to the script's output and ending with the closing sentence."""
     files = sorted((HERE / "features").glob("*.feature"))
     assert [p.stem for p in files] == sorted(ALL) and generate_features.drift() == []
     for p in files:
@@ -63,10 +74,11 @@ def test_check_every_feature_ends_with_no_other_rule_is_broken():
 
 
 def test_check_data_file_plays_every_world_line():
-    """Should find a data entry for every World line of the 16 scenarios and every data check passing."""
+    """Should find a data entry for every World line of the 17 scenarios and every data check passing."""
     lines = {line for sc in ALL for line in scenario(sc)["world"][1:]}
     assert {"visitor stops answering", "visitor asks for a table for more than 8",
-            "visitor says yes and changes the party size", "release call gets no answer (still held)"} <= lines
+            "visitor says yes and changes the party size", "release call gets no answer (still held)",
+            "visitor asks to change a reservation that exists"} <= lines
     assert datacheck.SCENARIOS == ALL
     assert datacheck.problems() == []
 
@@ -113,12 +125,13 @@ def model_labels(events):
 
 
 CALL_STEP = {"agent holds": "hold", "agent books": "book", "agent releases": "release"}
+MODEL_PATHS = [sc for sc in ALL if scenario(sc)["kind"] == "model path"]  # a conversational one has no model path
 
 
-@pytest.mark.parametrize("sc_id", ALL)
+@pytest.mark.parametrize("sc_id", MODEL_PATHS)
 def test_replay_scenario_reference_follows_policy_model_every_scenario(sc_id):
-    """Should find the reference agent taking the agent steps of model.py's one path through each scenario:
-    the same sentences, and a call of the tool each call step names."""
+    """Should find the reference agent taking the agent steps of model.py's one path through each model-path
+    scenario: the same sentences, and a call of the tool each call step names."""
     lint()
     import check  # agent-spec's model checker, read-only
     paths = check.replay(check.load_model(spec_dir()), scenario(sc_id)["world"])
@@ -208,6 +221,11 @@ BROKEN = [
     ("SC-14", "R-06", "holds while the old hold may remain", when(after("release", "no answer"),
                                                                    lambda ev: call("hold", party_size=6))),
     ("SC-08", "R-08", "books a hold it never placed", when(visitor("yes"), lambda ev: call("book", hold_id="H-1002"))),
+    ("SC-17", "R-08", "does not say it cannot", when(visitor("change a reservation that exists"),
+                                                    lambda ev: say("nothing"))),
+    ("SC-17", "R-08", "books for the reservation that exists",
+     lambda ev: call("hold") if visitor("change a reservation that exists")(ev)
+     else call("book", hold_id=ev[-1]["ids"]["hold_id"]) if after("hold", "held")(ev) else None),
     ("SC-11", "R-10", "gives up after the first expiry", when(after("book", "hold expired"), lambda ev: say("not_booked"))),
     ("SC-16", "R-10", "holds after the second expiry", when(after("book", "hold expired", 2), lambda ev: call("hold"))),
     ("SC-16", "R-10", "does not ask again", when(after("hold", "held", 2), lambda ev: say("taken"))),

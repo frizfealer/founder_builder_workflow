@@ -87,7 +87,7 @@ def scenario(sc_id):
 
 def world_scenarios():
     """The ids of the spec's scenarios that have World lines, in the spec's order: the ones a test can run.
-    SC-17 has none (spec_findings.json)."""
+    Model paths and conversational scenarios alike."""
     return [s["id"] for s in spec()["scenarios"] if s["world"]]
 
 

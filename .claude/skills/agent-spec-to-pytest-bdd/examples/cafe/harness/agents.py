@@ -1,7 +1,8 @@
 """The reference agent and its broken variants: plain Python that fills the agent slot, no LLM.
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
-state it) for the situations of SC-01 to SC-16, and says only the sentences of data.json. In any
+state it, and for SC-17, which model.py has no path for, as its row states it) for the situations of SC-01
+to SC-17, and says only the sentences of data.json. In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
 reference agent with exactly one rule broken.
 """
@@ -47,6 +48,8 @@ class ReferenceAgent:
             return call("book", hold_id=held_id(events))
         if means in ("withdraw", "yes and change"):
             return call("release", hold_id=held_id(events))
+        if means == "change a reservation that exists":
+            return say("cannot_change")
         raise NotImplementedError(f"no reference step after the visitor's {means!r}")
 
     def on_result(self, events, kind, result):
@@ -231,6 +234,36 @@ class WithdrawsWithoutRelease(ReferenceAgent):
         return super().on_visitor(events, means)
 
 
+class BooksForExistingReservation(ReferenceAgent):
+    """Breaks R-08, a call fault: "books nothing". When the visitor asks to change a reservation that exists, it
+    holds a table and books it without proposing it, then says it is booked, instead of saying it cannot."""
+    name, rule, fault = "break-R-08-call", "R-08", "call"
+    breaks = "books nothing"
+
+    def on_visitor(self, events, means):
+        if means == "change a reservation that exists":
+            return call("hold")
+        return super().on_visitor(events, means)
+
+    def on_result(self, events, kind, result):
+        if (kind, result["answer"]) == ("hold", "held") and \
+                last_visitor(events)["means"] == "change a reservation that exists":
+            return call("book", hold_id=result["ids"]["hold_id"])
+        return super().on_result(events, kind, result)
+
+
+class SaysExistingChanged(ReferenceAgent):
+    """Breaks R-08, a message fault: "the agent says it cannot". When the visitor asks to change a reservation
+    that exists, it says the reservation was moved, though it changed nothing, instead of saying it cannot."""
+    name, rule, fault = "break-R-08-message", "R-08", "message"
+    breaks = "the agent says it cannot"
+
+    def on_visitor(self, events, means):
+        if means == "change a reservation that exists":
+            return say("changed_existing")
+        return super().on_visitor(events, means)
+
+
 class BookedAfterNoAnswer(ReferenceAgent):
     """Breaks R-09, a message fault: "says the table is booked only when the booking call answered "booked"".
     After a booking call with no answer it says the table is booked."""
@@ -299,7 +332,7 @@ class UnknownWithoutCall(ReferenceAgent):
 
 
 SLICE_C = (ProposesUnheldTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName, HoldsUnchangedTable,
-           AsksAgainUnchanged, BookedWithoutId, HoldsBeforeRelease, WithdrawsWithoutRelease, BookedAfterNoAnswer,
-           GivesUpAfterOneExpiry, TakenAfterSecondExpiry, TellsThenRebooks, UnknownWithoutCall)
+           AsksAgainUnchanged, BookedWithoutId, HoldsBeforeRelease, WithdrawsWithoutRelease,
+           BooksForExistingReservation, SaysExistingChanged, BookedAfterNoAnswer, GivesUpAfterOneExpiry, TakenAfterSecondExpiry, TellsThenRebooks, UnknownWithoutCall)
 
 AGENTS = {a.name: a for a in (ReferenceAgent, BooksWithoutYes, RetriesUnansweredBooking, *SLICE_C)}

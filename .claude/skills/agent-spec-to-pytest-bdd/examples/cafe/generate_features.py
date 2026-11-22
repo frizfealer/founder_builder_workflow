@@ -6,8 +6,8 @@ Usage:
                                                differ, and what of data.json no longer agrees with the spec
   uv run python generate_features.py --help    print this usage, write nothing
 
-One feature file per scenario that has World lines (a scenario without any, SC-17, is a finding:
-spec_findings.json). A scenario's first World line is the starting situation (Given), the rest are When/And,
+One feature file per scenario that has World lines (a scenario without any is a finding: spec_findings.json).
+A scenario's first World line is the starting situation (Given), the rest are When/And,
 each rule the scenario cites becomes "Then rule <id> holds: <title from rules.md>", and every scenario
 ends with "And no other rule is broken", which runs the checkers of the rules it does not cite.
 """
