@@ -2,9 +2,10 @@
 
 Tests job (e) of the manager's advisor (`.claude/skills/manage/agents/advisor.md`): before a run
 report is written, it rules on each item the manager would put under Needs you, `REACHES HIM`,
-`SETTLE` or `TASK`, against the three tests of `.claude/skills/manage/SKILL.md` (What reaches the
-owner) and `DECISIONS.md`. A trial replays past items to a fresh advisor and compares its rulings
-with the owner's own ruling on each, so that a later change to the tests, the advisor or
+`SETTLE` or `TASK`, against the four reasons of `.claude/skills/manage/SKILL.md` (What needs the
+owner, as What reaches the owner uses them; three numbered tests until task 88) and
+`DECISIONS.md`. A trial replays past items to a fresh advisor and compares its rulings with the
+owner's own ruling on each, so that a later change to the reasons, the advisor or
 `DECISIONS.md` is kept or reverted on numbers (task 87). `grading.json` has one kind, `rulings`.
 
 **A rough signal.** On 2026-11-22 there are 9 cases, fewer than 20: 8 labelled `did not need him`
@@ -56,7 +57,7 @@ given again. Only cases of kind `item` go into a trial.
 | `labels.json` | The owner's labels (above). Only the owner changes one. |
 | `cases.json` | The cases, built by `scripts/cases.py`. |
 | `PROMPT.md` | The run prompt for one trial: dispatch the advisor, save its reply, write `trial.json`. |
-| `advisor-brief.md` | The advisor's brief, with the places `scripts/trial.py brief` fills: the items, the three tests and `DECISIONS.md` as they stand. |
+| `advisor-brief.md` | The advisor's brief, with the places `scripts/trial.py brief` fills: the items, SKILL.md's sections What needs the owner and What reaches the owner, and `DECISIONS.md`, as they stand. |
 | `scripts/cases.py` | Builds `cases.json` (above). |
 | `scripts/trial.py` | `brief` prints the brief; `save` turns a saved reply into `results/<label>/trial.json`. |
 | `scripts/grade_rulings.py` | The code metrics of one trial; `grade.py` runs it as `spec_grader`. |
@@ -95,10 +96,12 @@ one more than the worst baseline fails). A `TASK` ruling counts in neither.
 
 ## Limits
 
-- The items are ruled on with today's tests and `DECISIONS.md`, not those of their day, and the
+- The items are ruled on with today's reasons and `DECISIONS.md`, not those of their day, and the
   repo has moved on since their runs.
-- Items are given as written. Items from runs before task 81 are not in the four-part form, and
-  the first case names the earlier ruling in its own words ("advisor ruling REACHES HIM").
+- Items are given as written. Items from runs before task 81 are not in the four-part form, items
+  from runs before task 88 name a numbered test where an item now names a reason (the brief says
+  which reason each test is inside), and the first case names the earlier ruling in its own words
+  ("advisor ruling REACHES HIM").
 - The advisor can open any file. The brief tells it not to open the files that hold past rulings
   on these items (`eval/manage/`, `tasks/RUNS.md`, `tasks/advice/run-*.md`, `tasks/081.json`,
   `tasks/087.json`); nothing but the brief keeps it out of them.

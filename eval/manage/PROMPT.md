@@ -12,9 +12,9 @@ Setup:
    made with the owner, and the baseline is run again on it.
 2. Create `eval/manage/results/<label>/` and write the brief into it:
    `python3 eval/manage/scripts/trial.py brief > eval/manage/results/<label>/brief.md`. The brief
-   is `advisor-brief.md` filled with the cases of kind `item` of cases.json, in order, the section
-   "What reaches the owner: three tests" of `.claude/skills/manage/SKILL.md` and `DECISIONS.md`,
-   both as they stand. Cases of kind `park` are not replayed: the brief the advisor was given
+   is `advisor-brief.md` filled with the cases of kind `item` of cases.json, in order, the
+   sections "What needs the owner: four reasons" and "What reaches the owner" of
+   `.claude/skills/manage/SKILL.md`, and `DECISIONS.md`, all as they stand. Cases of kind `park` are not replayed: the brief the advisor was given
    before a park is not saved.
 
 Run:
