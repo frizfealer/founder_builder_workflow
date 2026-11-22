@@ -1,0 +1,46 @@
+{
+  "id": 88,
+  "title": "Manager: one list of what needs the owner, used for items and for parks",
+  "item": "SKILL.md states once the reasons something needs the owner; the rule for items in the run report and the rule for parking a task both use that list, and no ruling is meant to change",
+  "motivation": "The manage skill answers one question, does this need the owner, from two lists: the three tests for an item in the run report (tasks 71 and 81) and the four park reasons for a task (task 68). They overlap: test 1 (only he knows the answer) is the park reason `owner-fact`; test 2 (hard to undo or spends money) and test 3 (changes direction) are both inside `permission`. The same rule is written twice in different words, and the two can drift apart. The owner asked why there cannot be one standard and said yes to merging them, after the eval of task 87 exists (chat, 2026-11-22). The text has changed twice in four days (the park list went from 16 reasons to four on 2026-11-19; test 3 was narrowed on 2026-11-21), each time with no measurement.",
+  "notes": "WHAT CHANGES. (a) ONE LIST. SKILL.md gets one section that states the reasons something needs the owner, under the four names the scripts already read: `owner-fact` (only he knows the answer: a fact about his product, an outside system, or what he wants; today's test 1), `permission` (it wants something only he allows: it is hard to undo, a deletion included, spends money or touches an account, changes the outcome or scope of a task he has set Ready or that is Done, changes DECISIONS.md or another protected path the task may not edit, or changes an owner's field; today's tests 2 and 3 and the reason of that name), `your-action` (only he can do the next step) and `failed` (the work still fails after its one retry). Each condition is stated once, in this section. (b) TWO USES. The section on what reaches the owner and the section on parking each say how the list is used there and state no reason of their own: an item reaches him only when a reason holds, and is named with it; a task parks when a reason holds, with the always-park conditions and `checks.py consult` as they are. The sentence that a problem a new task would fix is a Proposed task and not a question for him stays. (c) THE WORDS THAT FOLLOW. commands/manage.md, agents/advisor.md jobs (b) and (e), the run report template and `checks.py report-form` name the reason an item passes in place of `Test n`; report-form accepts the four names. Run reports already in tasks/RUNS.md are not rewritten. (d) MEASURED. After the change, `/trial` and `/grade` of eval/manage (task 87) are run on the branch; the task merges only when neither count is higher than the baseline by more than the baseline's spread. NOT IN THIS TASK: no change to when a task parks, to which parks a script decides, to `checks.py consult`, to the form of an item other than the name of its reason, or to the advisor's rulings REACHES HIM, SETTLE and TASK; no new reason and none removed; no accept and resist tests in DECISIONS.md and no predictable-answer check (a later task).",
+  "summary": {
+    "what": [
+      "The manage skill gets one list of the reasons something needs the owner, under the four names its scripts already use.",
+      "The rule for what reaches him in the run report and the rule for parking a task both point at that list; neither keeps reasons of its own.",
+      "An item in the run report names the reason it passes instead of a test number, and the script that checks the report accepts the four names.",
+      "The eval of task 87 is run on the change, and the task merges only if neither count gets worse than the baseline."
+    ],
+    "outcome": "One standard for what needs the owner, written once, with the same rulings as before.",
+    "scope": "Changes the wording of the manage skill's rules, the advisor's two jobs that use them, the run report template and one script check. Leaves alone when a task parks, which parks a script decides, the item form's other parts, and DECISIONS.md.",
+    "risk": "Rewording the rules could shift the advisor's rulings without anyone noticing. The eval of task 87 is the check, and today it rests on 8 cases for one count and 1 case for the other, so it catches only a large shift; the Decided for you log remains the owner's guard for the rest.",
+    "cost": "One builder run and three advisor calls for the trial. Task 81, which reworded one of the three tests and added a script check, used 803,662 agent tokens."
+  },
+  "done_means": "(1) SKILL.md has one section that states the four reasons of the notes, each condition once; the section on what reaches the owner and the section on parking refer to it and state no reason themselves; the sentence that a problem a new task would fix is a Proposed task stays. (2) commands/manage.md, agents/advisor.md jobs (b) and (e) and the run report template name a reason of the list where they named a test; no file under .claude/skills/manage/ defines a second list of reasons. (3) `checks.py report-form` passes an item whose fourth part names one of the four reasons and fails one that names none; tasks/RUNS.md's earlier runs are unchanged. (4) `checks.py consult` and the hook refuse and allow as before: no assertion about them in the existing tests changes, other than text the item's reason name requires. (5) Three trials of eval/manage are run on the branch and graded against the baseline of task 87; neither `reached_unneeded` nor `settled_needed` is higher than the baseline by more than the baseline's spread, and eval/manage/EXPERIMENTS.md records the result as an experiment. (6) The manager tests pass, all of them; tasks.py lint passes; the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "metrics",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/",
+    "eval/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "manager"
+  ],
+  "depends_on": [
+    {
+      "id": 87,
+      "soft": false
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-22",
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, to run after task 87. It rewords the owner's three tests and the four park reasons into one list; no ruling is meant to change. Proposed: it waits for his Ready."
+}

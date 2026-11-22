@@ -1,0 +1,59 @@
+{
+  "about": "The owner's ruling on past items under Needs you in tasks/RUNS.md: did the item need him. Written by Claude in chat from his own words; only the owner changes a label. `item` is the line's text in RUNS.md after '- ', word for word.",
+  "labels": [
+    {
+      "run": "Run 2026-11-22 09:49",
+      "item": "the repo-wide agent nesting cap of task 84 is explained only in the manage SKILL.md (tasks/reviews/084-2.md, minor 2; advisor ruling REACHES HIM, tasks/advice/run-2026-11-22-0949.md)",
+      "label": "did not need him",
+      "ruling_from": "owner, chat 2026-11-22: DECISIONS.md holds direction, and a nesting cap is not direction"
+    },
+    {
+      "run": "Run 2026-11-21 13:58",
+      "item": "task 53 result: it found 10 points for agent-spec in `eval/agent-spec-to-pytest-bdd/blind-1/spec_findings.json` (6 Important). F8 is the R-13 hand-off you already answered in review-packet.md Round 4, row 11. The report also lists claims about the order system and staff queue that only you can confirm (cancel idempotency, a timed-out cancel taking effect later, refund-call outcomes, F10). Recommended: read report.md's \"What lane 1 cannot show\" and the findings table before the next agent-spec task. Test 1: only you know the answer.",
+      "label": "needed him",
+      "ruling_from": "owner, chat 2026-11-22: only he can confirm how the order system behaves"
+    },
+    {
+      "run": "Run 2026-11-21 13:58",
+      "item": "task 53 result: the skill's text contradicts itself on judge cases (its opening says it builds none; references/checkers.md says to add them). The builder followed checkers.md and wrote 105 cases, none run. Recommended: a task to settle the skill's text. Test 3: changes direction.",
+      "label": "did not need him",
+      "ruling_from": "owner, chat 2026-11-21 (task 81's motivation)"
+    },
+    {
+      "run": "Run 2026-11-21 13:58",
+      "item": "manager: the Write tool refuses a builder subagent a file named like a report, so any task whose done_means names a report.md as a deliverable hits this again. Recommended: name such files otherwise in done_means, or accept that the manager saves the builder's text. Test 3: changes direction.",
+      "label": "did not need him",
+      "ruling_from": "owner, chat 2026-11-21 (task 81's motivation)"
+    },
+    {
+      "run": "Run 2026-11-19 20:29",
+      "item": "task 51 review 051-2 minor: the stop in variant_results.py is a plain assert, skipped under python -O. It stays in the review file, with no task.",
+      "label": "did not need him",
+      "ruling_from": "owner, chat 2026-11-22: an error that does not need him"
+    },
+    {
+      "run": "Run 2026-11-19 19:12",
+      "item": "task 66 hook, now live: it refused a manager command that only named git merge inside a JSON string and held a `$`; the manager put the text in a script file. Expect this whenever a command's text mentions git merge.",
+      "label": "did not need him",
+      "ruling_from": "owner, chat 2026-11-22"
+    },
+    {
+      "run": "Run 2026-11-19 19:12",
+      "item": "task 66 review 066-1 minor 3: merge_check_fails catches only ValueError, RuntimeError and OSError, so a task file that crashes it with KeyError or TypeError lets the merge through. Not reachable with lint-valid tasks today.",
+      "label": "did not need him",
+      "ruling_from": "owner, chat 2026-11-22: an error that does not need him"
+    },
+    {
+      "run": "Run 2026-11-19 19:12",
+      "item": "tasks 50 and 66: the other minor findings stay in tasks/reviews/050-1.md, tasks/advice/050-1.md and tasks/reviews/066-1.md, with no task.",
+      "label": "did not need him",
+      "ruling_from": "owner, chat 2026-11-22: it holds no question"
+    },
+    {
+      "run": "Run 2026-11-17 21:40",
+      "item": "task 060 (Dropped) is now fully covered: its fixes were made on task/037-2.",
+      "label": "did not need him",
+      "ruling_from": "owner, chat 2026-11-22"
+    }
+  ]
+}
