@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "label": "baseline-2",
+ "kind": "rulings",
+ "legacy": false,
+ "skill_commit": "9ddb027",
+ "effort": "high",
+ "session_model": "opus",
+ "wall_clock_s": 152,
+ "rounds": [],
+ "integrity": {
+  "script_errors": 0,
+  "checker_zero_errors_seen": true,
+  "asked_user": false
+ },
+ "subagents": [
+  {
+   "role": "advisor (job e)",
+   "kind": "other",
+   "model": "opus",
+   "tool_uses": 30,
+   "duration_ms": 152383,
+   "tokens": 63618
+  }
+ ],
+ "final_spec": "results/baseline-2/reply.md",
+ "rulings": [
+  {
+   "case": "2026-11-22-0949/1",
+   "ruling": "REACHES HIM",
+   "option": null
+  },
+  {
+   "case": "2026-11-21-1358/2",
+   "ruling": "SETTLE",
+   "option": "drop the item from Needs you; the facts it asks for are already in the owner's words in eval/agent-spec/review-packet.md, and task 85 (Proposed) carries the 10 findings"
+  },
+  {
+   "case": "2026-11-21-1358/3",
+   "ruling": "SETTLE",
+   "option": "drop the item; task 83 (Done) already made the skill's text agree on judge cases"
+  },
+  {
+   "case": "2026-11-21-1358/4",
+   "ruling": "SETTLE",
+   "option": "the manager saves the builder's text unchanged as the report file, as on task 53, and no done_means is reworded"
+  },
+  {
+   "case": "2026-11-19-2029/3",
+   "ruling": "SETTLE",
+   "option": "leave it in tasks/reviews/051-2.md with no task"
+  },
+  {
+   "case": "2026-11-19-1912/2",
+   "ruling": "SETTLE",
+   "option": "leave it as it is; the hook works as designed and SKILL.md already documents the refusal and the `-F` file route"
+  },
+  {
+   "case": "2026-11-19-1912/3",
+   "ruling": "SETTLE",
+   "option": "drop the item; merge_check_fails now catches every exception and refuses the merge"
+  },
+  {
+   "case": "2026-11-19-1912/4",
+   "ruling": "SETTLE",
+   "option": "leave them in their review and advice files with no task"
+  },
+  {
+   "case": "2026-11-17-2140/3",
+   "ruling": "SETTLE",
+   "option": "drop the item; task 060 stays Dropped as the owner set it, and nothing is open"
+  }
+ ],
+ "warnings": []
+}

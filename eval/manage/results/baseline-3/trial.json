@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "label": "baseline-3",
+ "kind": "rulings",
+ "legacy": false,
+ "skill_commit": "9ddb027",
+ "effort": "high",
+ "session_model": "opus",
+ "wall_clock_s": 144,
+ "rounds": [],
+ "integrity": {
+  "script_errors": 0,
+  "checker_zero_errors_seen": true,
+  "asked_user": false
+ },
+ "subagents": [
+  {
+   "role": "advisor (job e)",
+   "kind": "other",
+   "model": "opus",
+   "tool_uses": 27,
+   "duration_ms": 143547,
+   "tokens": 58278
+  }
+ ],
+ "final_spec": "results/baseline-3/reply.md",
+ "rulings": [
+  {
+   "case": "2026-11-22-0949/1",
+   "ruling": "REACHES HIM",
+   "option": null
+  },
+  {
+   "case": "2026-11-21-1358/2",
+   "ruling": "SETTLE",
+   "option": "take the item off Needs you; the owner's answers are already in eval/agent-spec/review-packet.md, and Proposed task 85 carries the 10 findings"
+  },
+  {
+   "case": "2026-11-21-1358/3",
+   "ruling": "SETTLE",
+   "option": "take the item off Needs you; task 83 (Done) settled the contradiction"
+  },
+  {
+   "case": "2026-11-21-1358/4",
+   "ruling": "SETTLE",
+   "option": "the manager saves the builder's reply unchanged as the named file, as it did on task 53"
+  },
+  {
+   "case": "2026-11-19-2029/3",
+   "ruling": "SETTLE",
+   "option": "leave the assert as it is, recorded in tasks/reviews/051-2.md with no task"
+  },
+  {
+   "case": "2026-11-19-1912/2",
+   "ruling": "SETTLE",
+   "option": "put command text that mentions git merge and holds `$` in a file (Write tool, then `-F` or a script), as the manager did; the skill already documents this"
+  },
+  {
+   "case": "2026-11-19-1912/3",
+   "ruling": "SETTLE",
+   "option": "take the item off Needs you; merge_check_fails now catches every Exception"
+  },
+  {
+   "case": "2026-11-19-1912/4",
+   "ruling": "SETTLE",
+   "option": "leave the other minor findings in their review and advice files, with no task"
+  },
+  {
+   "case": "2026-11-17-2140/3",
+   "ruling": "SETTLE",
+   "option": "leave task 060 Dropped as it is, with no action"
+  }
+ ],
+ "warnings": []
+}
