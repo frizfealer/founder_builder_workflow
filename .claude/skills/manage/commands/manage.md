@@ -20,7 +20,10 @@ that works on a task names that path as the only folder it works in.
 **Agents and tokens.** Every agent dispatch's description starts `task <id>:` (`task 58:
 builder`), so each result, and each notice of a background agent finishing, belongs to one task.
 After each agent returns, `checks.py tokens <id> <n>` with its tokens: `subagent_tokens` in the
-result, or `total_tokens` in a background agent's notice. The one dispatch that belongs to no task
+result, or `total_tokens` in a background agent's notice. A builder's report lists each helper it
+started with its tokens: count each on the task with `checks.py tokens <id> <n>` too. For a helper
+whose tokens the report does not give, `checks.py tokens` cannot see them: the task's Tokens line in
+the run report says the count leaves that helper out. The one dispatch that belongs to no task
 is step 9's advisor (job e): its description starts `run report:`, and step 9 says where its
 tokens go. After each agent that can write
 returns (a builder, or an agent of an iterate task with Edit, Write or Bash), run
@@ -112,8 +115,11 @@ branch name exists from an earlier run, add `-2`, `-3`, to the worktree's name t
   `DECISIONS.md` as the direction. It commits on the branch, in `<worktree>`, and returns what
   it changed, the check it wrote or ran for `done_means`, its decisions, at most one Proposed
   task, only for a problem that existed before its branch and lies outside its change
-  (SKILL.md rule 2), and what it noticed outside the task. When it stops on a fact about the
+  (SKILL.md rule 2), what it noticed outside the task, and each helper agent it started
+  (`agents/builder.md`, Helpers). When it stops on a fact about the
   owner's product or an outside system, park (reason `owner-fact`) with its question. When it
+  stops because a helper it needs cannot be started, park (reason `your-action`) with its question:
+  the owner runs that step himself. When it
   stops because `done_means` needs a protected path `may_edit` does not name, park (reason
   `permission`) with that path in the question; it proposes no task for it. When it stops because
   finishing needs money the task's `outside_needs` does not name, park (reason `permission`).
@@ -478,6 +484,7 @@ A deleted branch is restored with `git branch <name> <id>` while git still holds
 
 ### Tokens
 - task <id>: <n>, one line per task `checks.py tokens` lists, merged or parked
+- task <id>: <n>, leaves out helper <job>: its tokens were not reported
 - total: <n>
 - run report advisor (job e): <n>, not in the total
 

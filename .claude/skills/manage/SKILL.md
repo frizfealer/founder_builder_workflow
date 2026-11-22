@@ -396,7 +396,9 @@ Every other rule here is prose until it is broken once.
 
 - `/manage [--dry-run]`: one run, `commands/manage.md`.
 - `manager-builder` (`agents/builder.md`), `manager-reviewer` (`agents/reviewer.md`) and
-  `manager-advisor` (`agents/advisor.md`).
+  `manager-advisor` (`agents/advisor.md`). Only the builder has the Agent tool: it may start helper
+  agents, one level below it, by the rules in `agents/builder.md` (Helpers); the reviewer and the
+  advisor stay read-only.
 
 ## Installing in a repo
 
