@@ -3,7 +3,8 @@
 Lines 1 to 5 of task 51's done_means:
 1. at least 14 new variants: one per rule a feature file cites, and a call variant and a message variant for
    R-02, R-04, R-10 and R-11, each docstring naming its rule, quoting it and saying call or message;
-2. every variant runs through the 16 feature files with no LLM call, saying only data.json's sentences;
+2. every variant runs through the feature files (17 since task 82) with no LLM call, saying only data.json's
+   sentences;
 3. variant_results.json equals a rerun, and every variant differs from the reference agent somewhere;
 4. every variant has one outcome, and one not caught quotes the unchecked words and says whether
    unchecked_sentences.json lists them;
@@ -23,7 +24,7 @@ from harness.data import HERE, render, rule_text, scenario, values, world_scenar
 from harness.judge import known_sentences
 
 SLICE_A = {"break-R-03", "break-R-11"}
-TWO_HALVES = {"R-02", "R-04", "R-10", "R-11"}  # rules whose text asks for a tool call and a message
+TWO_HALVES = {"R-02", "R-04", "R-08", "R-10", "R-11"}  # rules whose text asks for a tool call and a message
 OUTCOMES = {"caught", "caught only by another rule", "survived"}  # line 4's three
 
 
@@ -45,10 +46,10 @@ def says(name, sc_id):
 
 
 def test_list_variants_cover_every_cited_rule():
-    """Should have a new variant for each of the 10 rules a feature file cites, a call and a message variant
-    for each rule that asks for both, 14 or more in all, none of them slice A's."""
+    """Should have a new variant for each of the 11 rules a feature file cites (R-08 through SC-17 since task 82),
+    a call and a message variant for each rule that asks for both, 14 or more in all, none of them slice A's."""
     cited = {r for sc in world_scenarios() for r in scenario(sc)["rules"]}
-    assert cited == {f"R-{i:02d}" for i in range(1, 12)} - {"R-08"}
+    assert cited == {f"R-{i:02d}" for i in range(1, 12)}
     names = [c.name for c in SLICE_C]
     assert len(names) == len(set(names)) >= 14 and not SLICE_A & set(names)
     assert {c.rule for c in SLICE_C} == cited
@@ -93,14 +94,14 @@ def test_run_variant_says_unknown_without_asking_to_call():
 
 @pytest.mark.parametrize("name", [c.name for c in SLICE_C])
 def test_run_features_variant_all_scenarios_without_llm(tmp_path, name):
-    """Should run the variant through all 16 feature files with no LLM call, every message judged from the
+    """Should run the variant through all 17 feature files with no LLM call, every message judged from the
     data file, each scenario's status the one the results file gives, and every test passing only for a
     variant that survived."""
     proc = subprocess.run([sys.executable, "-m", "pytest", "tests/test_scenarios.py", "-q", "-p", "no:cacheprovider",
                            "--agent", name, "--out", str(tmp_path), "--run-id", name],
                           cwd=HERE, capture_output=True, text=True)
     records = {r["scenario"]: r for r in (json.loads(p.read_text()) for p in (tmp_path / "verdicts").glob("*.json"))}
-    assert sorted(records) == world_scenarios() and len(records) == 16
+    assert sorted(records) == world_scenarios() and len(records) == 17
     want = saved()["variants"][name]
     for sc, r in records.items():
         assert all(q["source"] == "data file" for q in r["judge"]), sc
@@ -120,7 +121,7 @@ def test_run_variants_say_only_labelled_sentences():
 def test_check_new_sentences_are_labelled_entries():
     """Should find each sentence only a variant says labelled in data.json, with a recorded judge answer."""
     from harness.data import data
-    new = ("propose_no_name", "booked_no_id", "unknown_no_call", "max8_no_ask")
+    new = ("propose_no_name", "booked_no_id", "unknown_no_call", "max8_no_ask", "changed_existing")
     reference = {render(e["value"], confirmation_id=c) for k, e in data()["agent"].items() if k not in new
                  for c in values()["confirmation_ids"]}
     assert any(text.startswith("Your table is booked.") for text in reference)  # "booked" is compared too

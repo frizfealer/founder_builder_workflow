@@ -5,7 +5,8 @@ Usage:
   lint.py <spec-dir> [--units answer-units.json] [--json out.json]
 
 Errors are what the templates require: files present, table headers and fields, ids unique and
-resolving, every rule resting on something, every scenario citing a rule, links resolving, every
+resolving, every rule resting on something, every scenario citing a rule and having World lines
+(a conversational scenario's lines are written by hand and need not be model labels), links resolving, every
 money claim saying what happens when the amount differs. It also reads interview-log.json beside
 the spec folder (the café example's format, plus "inputs": paths of the documents the skill read,
 relative to the log): every quote of an owner's-words or proposed-accepted claim must be one
@@ -268,6 +269,8 @@ def lint(spec):
         elif s["kind"] == "conversational":
             if not s["why"]:
                 e.append(f"scenarios.md: {s['id']} is conversational with no 'Why not a path:' line")
+            if not s["world"]:  # a test is built from World lines; they need not be model labels
+                e.append(f"scenarios.md: {s['id']} is conversational with no World lines")
         else:
             e.append(f"scenarios.md: {s['id']} kind '{s['kind']}' is not 'model path' or 'conversational'")
     # model.py names only rules that exist

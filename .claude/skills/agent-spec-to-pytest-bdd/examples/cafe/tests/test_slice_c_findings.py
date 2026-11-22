@@ -78,12 +78,14 @@ def test_check_unchecked_r04_names_the_release_with_no_answer():
 
 
 def test_check_f2_names_r04_and_the_missing_scenario():
-    """Should hold F2 in F1's fields for R-04, naming the reference agent's stop and World lines that play the
-    case no scenario has: a change, the release answered released, the changed table held."""
+    """Should hold F2, the only finding since F1 was applied in task 82, in the findings template's fields for
+    R-04, naming the reference agent's stop and World lines that play the case no scenario has: a change, the
+    release answered released, the changed table held."""
     findings = load("spec_findings.json")["findings"]
-    assert [f["id"] for f in findings] == ["F1", "F2"]
-    f1, f2 = findings
-    assert set(f2) == set(f1)
+    assert [f["id"] for f in findings] == ["F2"]
+    f2, = findings
+    template = json.loads((HERE.parents[1] / "assets" / "spec_findings.template.json").read_text(encoding="utf-8"))
+    assert set(f2) == set(template["findings"][0])
     assert f2["rule"] == "R-04" and f2["class"] == "Gap"
     assert "holds the changed table, and asks again" in f2["evidence"]
     assert "harness/agents.py" in f2["evidence"]

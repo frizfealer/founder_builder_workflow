@@ -138,7 +138,9 @@ Done when every question has a reply and step 3.3 reads "0 errors".
 uv run python .claude/skills/agent-spec/scripts/check.py <product dir>/agent-spec --derive
 ```
 
-It prints one scenario per step no scenario takes yet, each a shortest complete path through that step. Append them to `scenarios.md`. Give each a title in plain words and fill its Rules line with the rules its path exercises. Add a conversational scenario, with its reason, for each rule the model cannot express and each case it cannot reach (two requests in one message, a request about another record).
+It prints one scenario per step no scenario takes yet, each a shortest complete path through that step. Append them to `scenarios.md`. Give each a title in plain words and fill its Rules line with the rules its path exercises. Add a conversational scenario, with its reason, for each rule the model cannot express and each case it cannot reach (two requests in one message, a request about another record). Write its World lines by hand, numbered as a model path's are, since a test is built from them: a line the model has a label for uses that label word for word, and a line the model cannot express (two orders in one message, a customer stating a fact about the order) is a new line in the same plain form.
+
+A case in which the agent has no turn, such as a refund that fails at the bank after the conversation, is a claim about the system in `claims.md`, not a scenario.
 
 Done when step 3.3 reads "0 errors" and reports "Steps no scenario takes: 0".
 

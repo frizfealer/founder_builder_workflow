@@ -32,10 +32,39 @@
     "bdd"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-22",
+  "tokens": {
+    "agents": 517822,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-21 and 2026-11-22",
-  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, from task 53's findings file and report. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"ready 82 83 84\")."
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, from task 53's findings file and report. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"ready 82 83 84\").",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/082-1.md), job c on line (4): the builder wrote the two R-08 variants itself, having read checkers.py, instead of a blind helper as the BDD skill's step 9 asks",
+      "rejected": "RULING: FAILS",
+      "why": "Line (4) asks only that a test show an agent breaking R-08 in SC-17's case gets breaks, and both variants break R-08 by the rule's own words while r08's logic is unchanged.",
+      "would_change": "The line or notes requiring the variants to be written under step 9's blind brief, r08's logic changed after the variants were written, or a variant that does not break R-08 by the rule's words."
+    },
+    {
+      "chosen": "Two R-08 variants, break-R-08-call and break-R-08-message (builder)",
+      "rejected": "One variant",
+      "why": "The variant brief gives a rule whose text asks for a call and a message one variant of each, and R-08's 'says it cannot and books nothing' is both.",
+      "would_change": "The owner reading the brief as one variant per rule."
+    },
+    {
+      "chosen": "The five stored probe_prompts regenerated from today's rules.md, with a note in each saying the text now holds R-08's row that the earlier probe runs never saw (builder, fix pass)",
+      "rejected": "Keeping the prompts as the text slice A and task 56 sent",
+      "why": "tests/test_probe2.py requires each stored prompt to equal build_prompt over today's rules.md.",
+      "would_change": "The owner wanting those prompts kept as a historical record, which would change test_probe2 instead."
+    },
+    {
+      "chosen": "Left the review's finding on .claude/skills/agent-spec-to-pytest-bdd/SKILL.md:64 (step 6 says every runnable scenario has a model path) out of the fix pass; it stays in tasks/reviews/082-1.md",
+      "rejected": "Fixing it in the fix pass",
+      "why": "done_means (5) forbids any other change to that file in this task.",
+      "would_change": "The owner adding it to task 83, which edits that file's text."
+    }
+  ]
 }

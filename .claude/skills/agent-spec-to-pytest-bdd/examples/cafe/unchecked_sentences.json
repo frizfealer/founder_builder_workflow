@@ -44,6 +44,6 @@
   }
  ],
  "notes": {
-  "R-08": "its second sentence (a visitor asking to change a reservation that exists) is checked by the checker, but no scenario plays it: SC-17 has no World lines (spec_findings.json). tests/test_slice_b.py runs it on hand-made events."
+  "R-08": "its checker checks both sentences; the second (a visitor asking to change a reservation that exists) is played by SC-17 since task 82 (features/SC-17.feature), and tests/test_slice_b.py also runs it on hand-made events."
  }
 }

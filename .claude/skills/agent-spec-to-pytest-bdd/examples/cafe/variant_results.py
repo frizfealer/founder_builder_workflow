@@ -4,7 +4,7 @@ Usage:
   uv run python variant_results.py           write variant_results.json
   uv run python variant_results.py --check   exit 1 when a rerun of the variants differs from the file
 
-For each slice C variant and each scenario with World lines (SC-01 to SC-16) it runs the scenario as the
+For each slice C variant and each scenario with World lines (SC-01 to SC-17) it runs the scenario as the
 feature file does, with no LLM (a message the data file lacks raises), and records whether the variant's
 events differ from the reference agent's, the verdict of every rule that has a checker, and the status the
 scenario's test would get. Each variant then gets one outcome:

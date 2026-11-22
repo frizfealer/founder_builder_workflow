@@ -1,7 +1,7 @@
 # Scenarios
 
 Derived from the policy model in `model.py`, plus the cases the model cannot express. Each
-model-path scenario fixes what the outside world does; the agent is left free.
+scenario fixes what the outside world does; the agent is left free.
 
 ## SC-01 Party of more than 8, visitor leaves
 Kind: model path
@@ -160,3 +160,6 @@ World:
 Kind: conversational
 Rules: R-08
 Why not a path: the model holds only the one table this request is about, so it has no reservation that exists to change.
+World:
+1. The table is free
+2. visitor asks to change a reservation that exists
