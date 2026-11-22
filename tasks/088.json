@@ -37,10 +37,36 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Needs you",
   "added": "2026-11-22",
   "finished": "",
-  "tokens": null,
+  "tokens": {
+    "agents": 730180,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-22",
-  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, to run after task 87. It rewords the owner's three tests and the four park reasons into one list; no ruling is meant to change. Proposed: it waits for his Ready. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"I would set task 88 yes\"), after task 87 merged."
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, to run after task 87. It rewords the owner's three tests and the four park reasons into one list; no ruling is meant to change. Proposed: it waits for his Ready. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"I would set task 88 yes\"), after task 87 merged.",
+  "needs_you": {
+    "question": "checks.py consult 88 your-action task/088: always park, without the advisor, as your-action: only the owner can do the next step. The cause: done_means line (5) does not hold. The advisor ruled FAILS on it (tasks/advice/088-1.md): the three trials t088-1 to t088-3 ran on the main folder's pre-88 manager-advisor definition, because a session loads its agent definitions from the folder it was opened in, so they measured the new list quoted to the old advisor, not the branch's reworded advisor.md. The retry builder appended that correction to E1 of eval/manage/EXPERIMENTS.md (commit 08bdfc5) and found no way to run the trials on the branch's definition from inside the manager's session without a paid command. Will you add the branch's worktree again (`git worktree add build/worktrees/task-088 task/088`), open a Claude Code session in it, and run `/trial manage t088b --n 3` there, then `python3 .claude/skills/skill-iterate/scripts/grade.py eval/manage --set t088b --gate`?",
+    "recommendation": "Yes. It is three native advisor calls, about 100 thousand tokens each by E0 and E1, and the only way to check the reworded advisor.md; once the set is graded and recorded, the next manager run reviews and merges the task.",
+    "if_vetoed": "You reword line (5) to ask only that the quoted list be measured, which the t088 set already meets, or the task stays parked with its branch task/088."
+  },
+  "for_retry": [
+    "blocking (tasks/advice/088-1.md, job c, line 5): the t088 trials ran on the main folder's pre-88 advisor definition, so no trial has measured the branch's reworded advisor.md; three trials from a session opened in the task's worktree are needed, recorded as a new experiment against E0.",
+    "noticed by the builder, wrong only because of this task's change: eval/manage/grading.json's description still says \"the three tests\"; changing grading.json is the owner's decision (eval/manage/README.md)."
+  ],
+  "decided_for_you": [
+    {
+      "chosen": "RULING: FAILS (tasks/advice/088-1.md) on line (5), followed by one retry builder briefed with it",
+      "rejected": "RULING: HOLDS",
+      "why": "The trial advisors ran on the main folder's pre-88 definition, so the trials do not show whether the reworded advisor.md shifts a ruling.",
+      "would_change": "trials dispatched from a session opened in the worktree, or the owner rewording line (5) to ask only for the quoted list to be measured"
+    },
+    {
+      "chosen": "added the builder's Proposed task 95 (cases.py stops on tasks/advice/run-2026-11-22-1647.md) to the working branch in the park commit, with its summary as the builder wrote it",
+      "rejected": "leaving it only on the parked branch",
+      "why": "It is an earlier problem outside this task's change, and the trial setup fails on it whether or not task 88 merges.",
+      "would_change": "the owner dropping task 95"
+    }
+  ]
 }
