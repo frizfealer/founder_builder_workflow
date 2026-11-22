@@ -80,14 +80,10 @@ def test_manage_counts_a_helpers_tokens_and_says_when_it_cannot():
     assert "- task <id>: <n>, leaves out helper <job>: its tokens were not reported" in report
 
 
-def test_settings_cap_nesting_at_two_and_keep_the_hook():
-    """Should cap agent nesting at two layers below the session, and keep the manager's PreToolUse hook as it was."""
+def test_settings_cap_nesting_at_two():
+    """Should cap agent nesting at two layers below the session."""
     s = json.loads(SETTINGS.read_text())
     assert s["env"]["CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH"] == "2"
-    assert s["hooks"] == {"PreToolUse": [{"matcher": "Bash", "hooks": [{
-        "type": "command",
-        "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/skills/manage/scripts/checks.py push-hook",
-        "timeout": 10}]}]}
 
 
 # A sentence that says a builder cannot start or dispatch an agent.

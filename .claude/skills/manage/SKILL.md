@@ -411,6 +411,12 @@ ln -s ../skills/manage/agents/reviewer.md   .claude/agents/manager-reviewer.md
 ln -s ../skills/manage/agents/advisor.md    .claude/agents/manager-advisor.md
 ```
 
+Set `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to `"2"` under `env` in `.claude/settings.json`: it
+holds a builder's helper at level 2, the level rule in `agents/builder.md` (Helpers). The cap binds
+every session in the repo, not only the manager's, and lowers Claude Code's default of 3. A skill
+that needs a third level raises it there and changes that level rule with it; Claude Code's refusal
+at the cap names the setting, not this reason.
+
 ## Records
 
 - Each task's file: `decided_for_you` (one entry per decision made without the owner: chosen,
