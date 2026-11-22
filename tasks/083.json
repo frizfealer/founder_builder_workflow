@@ -1,0 +1,44 @@
+{
+  "id": 83,
+  "title": "BDD skill: its text answers 18 places where the blind run had to guess",
+  "item": "The agent-spec-to-pytest-bdd skill's SKILL.md and references say what to do in 18 of the 47 places task 53's report lists as silent or contradictory",
+  "motivation": "Task 53 ran the BDD skill blind on Harbor Goods, a spec it was not written from, and its report (eval/agent-spec-to-pytest-bdd/blind-1/report.md, section 'Where the builder went beyond the skill's text') lists 47 entries, numbered 1 to 46 plus 29a, where the builder did something the text does not say. The skill was written from the café alone. A builder that has to guess may guess differently on the next spec, so two runs of the skill would build tests that mean different things; and each guess costs review rounds (entry 29a alone took a retry and a fix pass). The skill runs again when the Harbor Goods tests are rebuilt after task 85. Claude in chat sorted the 47: 18 are gaps any spec other than the café would meet and are answered here; 28 are sensible local choices or details of that one task and stay as they are; entry 38 (a builder that cannot start a helper agent) is answered by task 84.",
+  "notes": "THE 18 ENTRIES AND THE ANSWER FOR EACH. Write each answer in the skill's own general words; name no Harbor Goods file, tool or rule (the café stays the one worked example). OPENING. (2) Say how a test folder outside the skill finds agent-spec's scripts: from the repo's root, at .claude/skills/agent-spec/scripts. (4) The opening and references/checkers.md contradict each other on judge cases. checkers.md stands: the skill writes cases for every new judge question and does not run them. The opening is corrected to say that what the skill does not build is the café's probe, its runs and the tests of them, and that it does write judge cases. STEP 1. (6) The list goes into the step 12 report. STEP 2 AND references/data-file.md. (9) A tool with several step labels in model.py takes a list, model_steps. (10, 12, 23) A folder may add a field or a reading the table does not have when the spec needs it; each is labelled like any entry, named in the file's own description, and a reading for the checkers is left out of transcripts. (11) A sentence may be a template over what the agent saw in a tool's answer (a record's fields), not only over values and the fake's ids; the judge knows every rendering. (13) A number the spec writes as a word counts for the number check. STEP 4. (19, 20) A fourth test control, happen, for a World line no tool call causes: it changes what the fake holds directly; when the fake's state no longer allows the line, it changes nothing and records the line as not happened. (21) When a forced World line disagrees with what the fake holds, the World line wins and sets the state. STEP 5. (25) A World line no call causes is played as soon as it is the next line, before the agent's next action, and the agent is not told. STEP 6. (27) When check.replay gives more than one path for a scenario, the test accepts it when every path has the same agent steps, and otherwise the scenario is a finding. (29a) The reference agent raises NotImplementedError with a reason wherever it has no branch for a customer meaning or a tool answer, and never fails with another error; it need not detect every state no scenario reaches. Step 10's findings for unreached cases come from the scenarios left out and the variants not caught, and step 10's Done-when line says so. STEP 9 AND references/variants.md. (39) The brief says its list of files not to open holds until variant_results.json is committed. STEP 10. (42) A fourth kind of finding: a rule sentence that disagrees with the rule's own rows, where the tests had to pick a reading. (44) A scenario left out because its case lies outside the conversation is a finding that proposes dropping the scenario, with no World lines offered. NOT IN THIS TASK: no file under examples/cafe/ and no test code; entry 38; the other 28 entries; the blind-1 folder.",
+  "summary": {
+    "what": [
+      "The skill's instructions gain an answer for 18 places where they were silent or contradicted themselves when used on a second product.",
+      "The fake system gets a rule for events no tool call causes, such as an order shipping by itself.",
+      "The two passages that disagree on judge cases are made to agree: the cases are written and not run.",
+      "The instructions say exactly where the scripted reference agent must stop with a reason."
+    ],
+    "outcome": "A builder following the BDD skill on a spec other than the café finds the answer in the text for 18 choices the last builder had to invent.",
+    "scope": "Changes the wording of the BDD skill's instructions and its three reference files. Changes no test code, no example and nothing in agent-spec.",
+    "risk": "A text change has no test of its own, so a wrong answer would show only on the next run of the skill. The reviewer checks each of the 18 against the report, and the next run's report should list none of them again.",
+    "cost": "One builder run, about 200,000 agent tokens: my estimate from task 67 (212,320)."
+  },
+  "done_means": "(1) For each of the 18 entries the notes name (2, 4, 6, 9, 10, 11, 12, 13, 19, 20, 21, 23, 25, 27, 29a, 39, 42, 44), SKILL.md or the reference file the notes place it in states the answer the notes give, in the step the report lists the entry under. The reviewer checks each one against eval/agent-spec-to-pytest-bdd/blind-1/report.md and fails the line for an entry with no answer or a different one. (2) The opening of SKILL.md and references/checkers.md agree on judge cases: the skill writes them for each new judge question and does not run them. (3) No added sentence names a Harbor Goods file, tool, rule or scenario. (4) The task changes no file outside .claude/skills/agent-spec-to-pytest-bdd/SKILL.md, references/ and assets/. (5) The commands of the skill's verify.txt pass, and tasks.py lint passes.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/agent-spec-to-pytest-bdd/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "bdd"
+  ],
+  "depends_on": [
+    {
+      "id": 82,
+      "soft": false
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-21 and 2026-11-22",
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, after he asked what the task is and why it is needed. It waits on task 82 because both change the BDD skill's SKILL.md. Proposed: it waits for his Ready."
+}

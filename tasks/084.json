@@ -1,0 +1,40 @@
+{
+  "id": 84,
+  "title": "Manager: a builder may start helper agents",
+  "item": "The manager's builder gets the tool that starts a helper agent, with rules for when it may use it, so a task can run a skill step that dispatches its own agents",
+  "motivation": "Two things the manager could not do came from one line. In task 53 the BDD skill's step 9 tells the runner to dispatch a fresh agent for the broken variants; the builder had no tool for it, wrote them itself, and the manager sent three more builders (1,539,479 agent tokens against an estimate of 684,905). And agent-spec's update step starts its own finder and verifier, so Claude in chat planned the Harbor Goods spec update as a session the owner runs himself. The owner pointed out (chat, 2026-11-22) that a subagent can start subagents. Claude Code has allowed it since version 2.1.172, up to 5 levels deep, for an agent whose tools list holds the tool. The builder's list in .claude/skills/manage/agents/builder.md is Read, Edit, Write, Grep, Glob, Bash, Skill: the limit is the repo's own setting.",
+  "notes": "WHAT CHANGES. (a) agents/builder.md's tools list gains the tool that starts an agent (named Agent in current Claude Code; the builder confirms the name against the installed version's documentation, https://code.claude.com/docs/en/sub-agents). The reviewer and the advisor stay read-only and gain nothing. (b) THE RULES, in builder.md. A builder starts a helper only when a step of a skill it is following says to dispatch one, or the task's done_means or notes say so; never to split its own work. For each helper it sets the model explicitly (the owner's standing rule: no agent inherits the session), taking the model the skill's step names and otherwise opus, and it gives the helper the worktree path and the rules that bind the builder itself: stay in the worktree, spend no money, write file text with the file tools. A helper starts no agent of its own. The builder's report lists every helper it started, with its job and what it was allowed to read. (c) DEPTH. The manager's session is level 0, a builder level 1, a helper level 2, and nothing goes deeper. When the installed Claude Code has a setting that caps how deep agents may nest, the task sets it to 2 in the repo's .claude/settings.json; when it has none, the rule in builder.md stands alone and the builder says so under Noticed. (d) TOKENS. A helper's tokens count in the task's agents total; when checks.py tokens cannot see them, the run report says the total leaves helpers out. (e) The manage skill's text no longer says a builder cannot dispatch an agent or run a skill step that does. KNOWN LIMIT: agent definitions are read when a session starts, so this task's own builder runs without the tool and cannot try it. The first proof is the next task that needs it (task 85, the Harbor Goods spec update). A builder that needs a helper and cannot start one stops and names it under Blocked; it does not do the helper's job itself. NOT IN THIS TASK: running a trial through the manager; more than one level of helpers; any change to the reviewer, the advisor, the hooks or the merge checks.",
+  "summary": {
+    "what": [
+      "The manager's builder is allowed to start helper agents.",
+      "It may do so only when a skill step or the task tells it to, and a helper may not start helpers of its own.",
+      "Every helper gets its model set explicitly and the same rules as the builder.",
+      "A builder that needs a helper and cannot start one stops and says so, and does not do the helper's job itself."
+    ],
+    "outcome": "A manager task can run a skill whose steps dispatch their own agents, such as the BDD skill's blind variants and agent-spec's update of a spec, so the owner need not run those in a session of his own.",
+    "scope": "Changes the builder's definition and the manager's instructions, and possibly one setting. Leaves the reviewer, the advisor, the hooks and the merge checks alone.",
+    "risk": "A builder could start helpers it does not need and spend tokens; the rule limits it to steps that ask for one, and the report lists each helper. Whether the tool works for a builder is not proven until task 85 runs, because this task's own builder starts without it; undoing it is removing one word.",
+    "cost": "One builder run. Task 73, a manager task of similar size, used 143,369 agent tokens."
+  },
+  "done_means": "(1) .claude/skills/manage/agents/builder.md's tools line names the tool that starts an agent, and the reviewer's and the advisor's tools lines are unchanged. (2) builder.md holds the rules of the notes' part (b) and the level limit of part (c): when a builder may start a helper, the model set explicitly, the rules passed on, no helper starting an agent, the report listing each helper, and the stop under Blocked when a helper is needed and cannot be started. (3) A test in .claude/skills/manage/tests reads builder.md and fails when the tools line lacks the tool or when the reviewer's or advisor's line gains it. (4) No file under .claude/skills/manage/ says a builder cannot dispatch an agent; the manage command says how a helper's tokens are counted or reported, as in the notes' part (d). (5) When the task sets a nesting cap, it is in .claude/settings.json with the value 2 and the builder's report quotes the documentation line it rests on; when it sets none, the report says why. (6) The manager tests pass, all of them; tasks.py lint passes; the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/",
+    ".claude/settings.json"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "manager"
+  ],
+  "depends_on": [],
+  "status": "Proposed",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-21 and 2026-11-22",
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, after he corrected Claude's claim that a subagent cannot start subagents. Proposed: it waits for his Ready."
+}

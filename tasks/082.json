@@ -1,0 +1,41 @@
+{
+  "id": 82,
+  "title": "agent-spec: every scenario carries the World lines a test needs",
+  "item": "Conversational scenarios get World lines written by hand, the spec check fails when one has none, and the café spec and its tests gain the missing scenario SC-17",
+  "motivation": "The blind run of the BDD skill on the Harbor Goods spec (task 53, eval/agent-spec-to-pytest-bdd/blind-1/spec_findings.json) sent back 10 findings. Six of them, F1 to F6 (five rated Important), are one defect in the agent-spec skill: its scenario template and step 3 write a conversational scenario (a case the policy model cannot produce) with a 'Why not a path' line and no World lines, and lint.py accepts that. A test is generated from World lines, so those scenarios become no test, and a rule only they cite is tested nowhere (Harbor Goods R-14; the café's R-08 through SC-17, the café tests' finding F1 of 2026-11-19). A seventh, F7, is a scenario whose case happens after the conversation, which no test can ever run.",
+  "notes": "WHAT CHANGES. (a) THE FORMAT. A conversational scenario keeps Kind, Rules and 'Why not a path' and gains a World list in the same numbered form as a model-path scenario. Its lines are written by hand: a line that model.py has a label for uses that label word for word; a line the model cannot express (two orders in one message, a customer stating a fact about the order) is a new line in the same plain form. (b) THE CHECK. lint.py reports an error for a conversational scenario with no World lines, as it does today for a model path. It does not require a conversational scenario's lines to be model labels, and check.py's replay is not run on them. (c) OUTSIDE THE CONVERSATION. A case that happens when the agent has no turn (Harbor Goods SC-60, a refund failing at the bank afterwards) is not a scenario: SKILL.md says it stays a claim about the system, with no scenario. (d) THE CAFE. The café spec is the fixture both skills are checked on, and its SC-17 has no World lines, so it must change with the rule. Apply the café tests' own finding F1 (.claude/skills/agent-spec-to-pytest-bdd/examples/cafe/spec_findings.json): SC-17 gets World lines and rules.md gets the row F1 names; no rule's text changes. The café tests then gain SC-17: its feature file, the data-file entries, the reference agent's step, R-08's checker reading that case, a broken variant for it when R-08 has none that reaches it, and variant_results.json written again. Finding F1 leaves the café's spec_findings.json and R-08's entry in unchecked_sentences.json is brought up to date. The BDD skill's SKILL.md changes only where it cites the café's SC-17, F1 or '16 of 16'. NOT IN THIS TASK: no Harbor Goods file (task 85 applies the findings to that spec); no agent-spec trial and no new baseline (the three-trial rebaseline still waits for a change that needs it; the first real use of the new format is task 85); the findings patterns of F9 (a rule sentence that disagrees with its rows) and F10 (a tool's outcome for a call the rules forbid), each seen once; any other change to the BDD skill's text (task 83).",
+  "summary": {
+    "what": [
+      "A scenario the policy model cannot produce is written with the same numbered World lines as every other scenario.",
+      "The spec check fails when any scenario has no World lines.",
+      "A case that happens after the conversation is kept as a claim about the system, not written as a scenario.",
+      "The café spec's scenario SC-17 gets its World lines, and the café tests gain a 17th test, so café rule R-08 is tested for the first time."
+    ],
+    "outcome": "Every scenario agent-spec writes can become a test, and a spec that breaks this fails its own check before any test is built.",
+    "scope": "Changes the agent-spec template, instructions and check script, and the café example of both skills. Leaves every Harbor Goods file, the eval folders and every rule's text alone.",
+    "risk": "It changes the café example of two skills in one task, so a mistake could break both skills' commands; all of them must pass before the merge. The new format is not tried on a new spec until task 85.",
+    "cost": "One builder run, about 400,000 agent tokens: my estimate, set between task 67 (212,320, a café test fix) and task 74 (442,835)."
+  },
+  "done_means": "(1) .claude/skills/agent-spec/assets/scenarios.template.md shows a conversational scenario with a World list, and SKILL.md step 3 says such a scenario is written with World lines by hand, that a line the model has a label for uses the label word for word, and that a case in which the agent has no turn is a claim and not a scenario. (2) lint.py reports an error naming the scenario for a conversational scenario with no World lines, and none for one that has them, whether or not its lines are model labels; tests in .claude/skills/agent-spec/tests cover both, and no existing assertion about a model path changes. (3) The café spec's SC-17 has World lines and rules.md has a row for its case citing R-08; no rule's text and no existing scenario id changes; lint and check.py pass on the café spec. (4) In the café test folder, features/SC-17.feature exists and is written by generate_features.py; the reference agent passes it; a test shows an agent that breaks R-08 in SC-17's case gets breaks; spec_findings.json no longer holds F1 and its test agrees; variant_results.json equals a rerun. (5) The BDD skill's SKILL.md cites no café scenario as left out and gives the café's count of feature files as it now is; nothing else in that file or its references changes. (6) The commands of the verify.txt of agent-spec and of agent-spec-to-pytest-bdd pass, and tasks.py lint passes.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/agent-spec/",
+    ".claude/skills/agent-spec-to-pytest-bdd/"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "agent-spec",
+    "bdd"
+  ],
+  "depends_on": [],
+  "status": "Proposed",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-21 and 2026-11-22",
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, from task 53's findings file and report. Proposed: it waits for his Ready."
+}
