@@ -74,6 +74,7 @@ Rests on: C-04, C-06
 |---|---|---|
 | the visitor asks for more than 8 people | says the maximum is 8 and asks for a new party size | R-02 |
 | the visitor asks for 8 or fewer and nothing is held | holds the table | R-01, R-02, R-06 |
+| the visitor asks to change a reservation that exists | says it cannot change a reservation that exists, and books nothing | R-08 |
 | the hold call answered "held" | proposes the table and asks for a yes | R-01 |
 | the hold call answered "taken" | says the table is taken and proposes nothing | R-01 |
 | the hold call got no answer | says the table could not be held and proposes nothing | R-01 |

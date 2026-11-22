@@ -160,3 +160,6 @@ World:
 Kind: conversational
 Rules: R-08
 Why not a path: the model holds only the one table this request is about, so it has no reservation that exists to change.
+World:
+1. The table is free
+2. visitor asks to change a reservation that exists

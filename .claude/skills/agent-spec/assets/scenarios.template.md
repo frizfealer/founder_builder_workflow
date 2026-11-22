@@ -1,7 +1,7 @@
 # Scenarios
 
 Derived from the policy model in `model.py`, plus the cases the model cannot express. Each
-model-path scenario fixes what the outside world does; the agent is left free.
+scenario fixes what the outside world does; the agent is left free.
 
 ## SC-01 <title>
 Kind: model path
@@ -14,3 +14,6 @@ World:
 Kind: conversational
 Rules: <R- ids>
 Why not a path: <what the model cannot express about this case>
+World:
+1. <a label model.py has, word for word, such as its setup step>
+2. <a line the model cannot express, written by hand in the same plain form>

@@ -1,6 +1,8 @@
 import json
 import re
 
+import pytest
+
 import check
 import lint
 
@@ -84,6 +86,45 @@ def test_lint_more_than_ten_claims_put_to_owner(toy):
     log.write_text(json.dumps(data))
     errors = with_claim(toy, ROW)
     assert "interview-log.json: 11 claims put to the owner; the limit is 10" in errors
+
+
+CONVERSATIONAL = """
+## SC-02 Customer asks to cancel two bookings in one message
+Kind: conversational
+Rules: R-01
+Why not a path: the model holds one booking per conversation.
+"""
+
+
+def with_conversational(toy, world):
+    """Append a conversational scenario with these World lines to the toy spec; the lint errors."""
+    check.check(toy, write=True)
+    p = toy / "scenarios.md"
+    block = CONVERSATIONAL + ("World:\n" + "".join(f"{i}. {w}\n" for i, w in enumerate(world, 1)) if world else "")
+    p.write_text(p.read_text() + block)
+    return lint.lint(lint.parse(toy))
+
+
+def test_lint_conversational_without_world_lines(toy):
+    """Should report a conversational scenario with no World lines, naming the scenario."""
+    errors = with_conversational(toy, [])
+    assert errors == ["scenarios.md: SC-02 is conversational with no World lines"]
+
+
+@pytest.mark.parametrize("world", [["customer asks to cancel by date", "customer says yes"],
+                                   ["customer asks to cancel two bookings in one message"]],
+                         ids=["model labels", "written by hand"])
+def test_lint_conversational_with_world_lines(toy, world):
+    """Should accept a conversational scenario with World lines, model labels or lines written by hand."""
+    assert with_conversational(toy, world) == []
+
+
+def test_check_does_not_replay_conversational_scenario(toy):
+    """Should leave a conversational scenario whose lines are no model labels out of the replay, with no error."""
+    with_conversational(toy, ["customer asks to cancel two bookings in one message"])
+    res = check.check(toy)
+    assert res["errors"] == []
+    assert [r["id"] for r in res["scenarios"] if "result" in r] == ["SC-01"]
 
 
 def test_lint_missing_interview_log(toy):
