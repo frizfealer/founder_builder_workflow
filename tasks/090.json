@@ -1,0 +1,50 @@
+{
+  "id": 90,
+  "title": "Harbor Goods: the spec says what happens when the customer switches orders at a refund-only proposal, or names an order that is not open",
+  "item": "examples/order_support_agent/spec/ gains the rows, scenarios and model steps for a customer who names another order while a refund-only proposal waits, and for one who names an order that is not open while a proposal waits",
+  "motivation": "The verification round of task 85 (finder F2, 2026-11-22) found that the spec's row for a customer who names another order while a proposal waits covers only another open order and only a proposal to cancel. Two cases have no row: the newly named order is not open, and the switch happens at a refund-only proposal. In the second, the order left behind is cancelled with no refund, and R-13 and the owner's row 11 answer (D-19: a cancelled order with no refund is never left without a hand-off) say it must be handed off. The row came from the ans-1 spec unchanged, so the gap predates task 85.",
+  "notes": "Follow agent-spec's Updates paragraph on examples/order_support_agent/spec/. For a switch at a refund-only proposal, the owner's row 11 already settles the order left behind: it is handed off as refund not issued. For a newly named order that is not open, draft the row from the spec's existing rows for an order that is not open; any change to a rule's text stays a before-and-after proposal for the owner, as in task 85's notes, step (e). NOT IN THIS TASK: the R-10 and R-13 rewordings and the second-order question, which are the owner's (run report 2026-11-22); any file under eval/; any skill.",
+  "summary": {
+    "what": [
+      "The Harbor Goods spec says the agent hands off the first order as refund not issued when the customer switches to another order at a refund-only proposal.",
+      "The spec says what the agent does when the customer names an order that is not open while a proposal waits.",
+      "Each new case gets a scenario a test can run and a matching step in the spec's model."
+    ],
+    "outcome": "No path in the spec leaves a cancelled order with no refund and no hand-off when the customer changes the subject, so the agent built from it does not drop money it owes.",
+    "scope": "Changes only files under examples/order_support_agent/spec/. Changes no rule's text without the owner, no file under eval/ and no skill.",
+    "risk": "Low. A row that needs a rule change becomes a proposal for the owner, not a silent rewording.",
+    "cost": "One builder run with the skill's two helper checks and one review, about 300,000 agent tokens: my estimate from task 85's 638,255, a larger update."
+  },
+  "outside_problems": [
+    {
+      "file": "eval/agent-spec/results/ans-1/spec-final/rules.md",
+      "problem": "The row for a customer who names another order while a proposal waits (line 111) covers only another open order and only a proposal to cancel; a switch at a refund-only proposal, or to an order that is not open, has no row, and R-13 then leaves the cancelled order with no hand-off."
+    }
+  ],
+  "done_means": "",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    "examples/order_support_agent/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "agent-spec"
+  ],
+  "depends_on": [
+    {
+      "id": 85,
+      "soft": false
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "manager run 2026-11-22 16:47, run report advisor (job e)",
+  "draft_note": "Proposed by the manager in the run report of 2026-11-22, on the advisor's TASK ruling (tasks/advice/run-2026-11-22-1647.md, item 4), from finder F2 of task 85's verification round. done_means is left for the owner or a later draft."
+}

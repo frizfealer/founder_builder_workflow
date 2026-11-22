@@ -1,5 +1,60 @@
 # Manager runs
 
+## Run 2026-11-22 16:47
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 89: Manager: a builder's helper runs on the model its agent definition names; merge db4b9c6; tokens 145679 (task total 145679; main session: not recorded). builder.md's Helpers rule now gives a helper the model the skill's step names, else the `model:` line of its agent definition, else opus, and still says a helper never inherits the builder's model. The existing sentence check in test_helpers.py was updated to the new rule; it fails when the clause is removed. Review 089-1 PASS with one minor (an overlong line); one fix pass, re-checked PASS (089-2). 636 manager tests and lint pass.
+- task 85: Harbor Goods: the spec takes the owner's later answers and the blind run's findings; merge 6053b6b; tokens 638255 (task total 638255; main session: not recorded). examples/order_support_agent/spec/ holds the ans-1 spec with rows 11 to 13 applied (R-04, R-06, C-74 to C-76, D-19, D-20), World lines on all 66 scenarios, SC-60 removed, and F1 to F8 and F10 applied; F9 stays a proposal. The builder started the finder and the verifier as helpers on opus, the first task to do so. Review 085-1 PASS with four minors; one fix pass of two, re-checked PASS (085-2), three report and future-change minors left open there. try-merge passed; lint 0 errors, check.py 0 errors and 0 breaks, every skill's verify.txt passes.
+- branch task/089 deleted, last commit 53a511551bdfb80d83edbb2c5ce4cb06d5689d52
+- branch task/085 deleted, last commit 3dd87c45010a8d64f5f3b19cbd65a44986dd3732
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 089: 145679
+- task 085: 638255
+- total: 783934
+- run report advisor (job e): 43149, not in the total
+
+### Decided for you
+- task 85 (manager): chose to keep the changed definitions paragraph of rules.md (line 5) over restoring the ans-1 text, because it defines terms rather than stating a rule and both reviews found it agrees with R-04, R-06, R-12, D-11, D-12 and D-19; would change if you count it as rule text under step (e). Before: "The *first lookup* is the one the agent makes when the customer asks about an order, before any cancel or refund call." After: "... before any cancel or refund call for that order. An order is *finished* when the agent has told the customer what happened to it, handed it to staff, or sent the customer to Harbor Goods support, or when the customer stopped answering anywhere but at a refund-only proposal; there the agent still hands off (R-06), and the order is finished with the hand-off." Restoring the old sentence is a one-line change.
+- task 85 (builder): chose to log row 13 as a claim put to you (C-76) and rows 11 and 12 as rule sentences with decisions D-19 and D-20, because row 13 is a fact about the order system and rows 11 and 12 are policy; would change if you want every row logged the same way.
+- task 85 (fix pass): chose to model the refused refund call with two outcomes, a refusal and a timeout, each with no refund, because every other order-system call here can time out; would change if C-76 should allow only the refusal.
+- task 85 (manager): chose to give the reviewer only the sections of the builder's report that lines (5) and (6) name, because those lines judge the report itself; would change if the brief rule were read to forbid any part of the report.
+- task 89 (builder): chose to change the existing sentence check in test_helpers.py over adding a second test, because the exact-sentence match already fails when the clause is removed; would change if you want a separate test.
+- task 85, finder F2's gap (switch at a refund-only proposal): settled on the advisor's ruling (tasks/advice/run-2026-11-22-1647.md) as a Proposed task, 90, because your row 11 answer already says the order left behind is handed off, and the gap came from the ans-1 spec.
+
+### Parked
+- none.
+
+### Needs you
+- task 90 (Proposed): Harbor Goods: the spec says what happens when the customer switches orders at a refund-only proposal, or names an order that is not open. Ready, change or drop.
+  - What:
+    - The Harbor Goods spec says the agent hands off the first order as refund not issued when the customer switches to another order at a refund-only proposal.
+    - The spec says what the agent does when the customer names an order that is not open while a proposal waits.
+    - Each new case gets a scenario a test can run and a matching step in the spec's model.
+  - Outcome: No path in the spec leaves a cancelled order with no refund and no hand-off when the customer changes the subject, so the agent built from it does not drop money it owes.
+  - Scope: Changes only files under examples/order_support_agent/spec/. Changes no rule's text without you, no file under eval/ and no skill.
+  - Risk: Low. A row that needs a rule change becomes a proposal for you, not a silent rewording.
+  - Cost: One builder run with the skill's two helper checks and one review, about 300,000 agent tokens: my estimate from task 85's 638,255, a larger update.
+- task 85: rule R-10 rewording from the blind run's finding F9; the spec keeps the old text. Before: "After a timeout it retries once, then looks the order and its refund up again: …" After: "After a timeout it retries once; when the retry gets no refund either, it looks the order and its refund up again: …"
+  - Question: Change R-10 of the Harbor Goods spec to the proposed wording?
+  - Recommended: yes, since it only says the lookup follows a retry that also failed, which is what the model already does
+  - If you say no: R-10 keeps its text and the BDD tests rebuilt on the spec keep F9's open point
+  - Test 1: only you know the answer. Why: the agent-spec skill puts every change to a rule's text to you, and your recorded words read like the old text.
+- task 85: rule R-13 rewording from the spec's own verification round (round-1 finding F6); the spec keeps the old text. Before: "The agent never leaves a cancelled order without a refund, or a cancel with no answer, without a hand-off." After: "The agent never leaves the order it is working on cancelled with no refund, or with a cancel whose outcome no later cancel call or lookup settled, without a hand-off."
+  - Question: Change R-13 of the Harbor Goods spec to the proposed wording?
+  - Recommended: yes, since it narrows the rule to the order at hand and says when a cancel counts as unanswered
+  - If you say no: R-13 keeps its broader text, which also covers other cancelled, unrefunded orders the lookup shows
+  - Test 1: only you know the answer. Why: it narrows a sentence you gave yourself, and a rule's text is yours to accept.
+- task 85: open gap from the verification round (finder F1): when the customer named two orders and the first is finished, nothing says whether the agent goes on to the second unasked.
+  - Question: Should the agent ask the customer whether to go on with the other order once the first is finished?
+  - Recommended: yes, it asks and starts again from that order's lookup
+  - If you say no: the agent stops after the first order and the customer must ask again
+  - Test 1: only you know the answer. Why: your row 12 answer says only that the agent asks which order first, not who starts the second.
+
 ## Run 2026-11-22 13:24
 
 Stopped because: no task to take (no task is Ready).
