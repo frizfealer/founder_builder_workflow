@@ -1,18 +1,21 @@
 {
   "id": 90,
-  "title": "Harbor Goods: the spec says what happens when the customer switches orders at a refund-only proposal, or names an order that is not open",
-  "item": "examples/order_support_agent/spec/ gains the rows, scenarios and model steps for a customer who names another order while a refund-only proposal waits, and for one who names an order that is not open while a proposal waits",
+  "title": "Harbor Goods: the spec takes the owner's three answers of 2026-11-22 and two cases of a customer changing orders",
+  "item": "examples/order_support_agent/spec/ gains the rows, scenarios and model steps for a customer who names another order while a refund-only proposal waits, and for one who names an order that is not open while a proposal waits; and the spec takes the owner's answers of 2026-11-22: the R-10 and R-13 wordings and the question after the first of two named orders",
   "motivation": "The verification round of task 85 (finder F2, 2026-11-22) found that the spec's row for a customer who names another order while a proposal waits covers only another open order and only a proposal to cancel. Two cases have no row: the newly named order is not open, and the switch happens at a refund-only proposal. In the second, the order left behind is cancelled with no refund, and R-13 and the owner's row 11 answer (D-19: a cancelled order with no refund is never left without a hand-off) say it must be handed off. The row came from the ans-1 spec unchanged, so the gap predates task 85.",
-  "notes": "Follow agent-spec's Updates paragraph on examples/order_support_agent/spec/. For a switch at a refund-only proposal, the owner's row 11 already settles the order left behind: it is handed off as refund not issued. For a newly named order that is not open, draft the row from the spec's existing rows for an order that is not open; any change to a rule's text stays a before-and-after proposal for the owner, as in task 85's notes, step (e). NOT IN THIS TASK: the R-10 and R-13 rewordings and the second-order question, which are the owner's (run report 2026-11-22); any file under eval/; any skill.",
+  "notes": "Follow agent-spec's Updates paragraph on examples/order_support_agent/spec/, with the finder and the verifier of its step 4 started as helpers, as in task 85. PART 1, THE OWNER'S ANSWERS (chat, 2026-11-22, \"yes to all\"; rows 14 to 16 of Round 4 of eval/agent-spec/review-packet.md). Add one question per row to examples/order_support_agent/interview-log.json, the row's text as the recommendation and his yes as the reply; do not ask him again. Row 14: R-10 takes the wording of the row (finding F9 of the blind run). Row 15: R-13's first sentence takes the wording of the row. Row 16: when two orders were named in one message and the first is finished, the agent asks whether to go on with the other, and on a yes starts again from that order's lookup; it gets its row of \"What the agent does\", its rule sentence where one is needed, a model step and a scenario with World lines. The rows are his acceptance for a rule change that says exactly what the row says: apply it and log it in the Decisions table as decided by the owner, with the row and its date. PART 2, THE TWO CASES (finder F2 of task 85's verification round). For a switch to another order at a refund-only proposal, the owner's row 11 already settles the order left behind: it is handed off as refund not issued. For a newly named order that is not open while a proposal waits, draft the row from the spec's existing rows for an order that is not open. RULE TEXT. Every change to a rule's text that rows 11 to 16 do not state stays a before-and-after proposal in the report, and the spec keeps the old text, as in task 85's notes, step (e). NOT IN THIS TASK: any file under eval/; any skill; rebuilding the tests on the spec.",
   "summary": {
     "what": [
-      "The Harbor Goods spec says the agent hands off the first order as refund not issued when the customer switches to another order at a refund-only proposal.",
+      "Rule R-10 takes the wording the owner accepted: the lookup follows a retry that also got no refund.",
+      "Rule R-13 takes the wording the owner accepted: it covers the order the agent is working on.",
+      "When two orders were named and the first is finished, the agent asks whether to go on with the other.",
+      "When the customer switches to another order at a refund-only proposal, the agent hands off the first order as refund not issued.",
       "The spec says what the agent does when the customer names an order that is not open while a proposal waits.",
       "Each new case gets a scenario a test can run and a matching step in the spec's model."
     ],
-    "outcome": "No path in the spec leaves a cancelled order with no refund and no hand-off when the customer changes the subject, so the agent built from it does not drop money it owes.",
-    "scope": "Changes only files under examples/order_support_agent/spec/. Changes no rule's text without the owner, no file under eval/ and no skill.",
-    "risk": "Low. A row that needs a rule change becomes a proposal for the owner, not a silent rewording.",
+    "outcome": "The Harbor Goods spec carries every answer the owner has given up to 2026-11-22, and no path in it leaves a cancelled order with no refund and no hand-off when the customer changes the subject.",
+    "scope": "Changes only the spec folder and its interview log under examples/order_support_agent/. Changes no file under eval/ and no skill. A rule's text changes only where the owner's rows 11 to 16 say so.",
+    "risk": "Low. A rule change the owner has not answered becomes a before-and-after proposal for him, and the reviewer compares every changed rule with his rows.",
     "cost": "One builder run with the skill's two helper checks and one review, about 300,000 agent tokens: my estimate from task 85's 638,255, a larger update."
   },
   "outside_problems": [
@@ -21,7 +24,7 @@
       "problem": "The row for a customer who names another order while a proposal waits (line 111) covers only another open order and only a proposal to cancel; a switch at a refund-only proposal, or to an order that is not open, has no row, and R-13 then leaves the cancelled order with no hand-off."
     }
   ],
-  "done_means": "",
+  "done_means": "(1) Run from the repo's root, agent-spec's lint and check.py on examples/order_support_agent/spec/ report 0 errors and exit 0, and every scenario has World lines. (2) R-10 and R-13 read as rows 14 and 15 of the packet say, each with a row in the Decisions table naming the owner, the row and its date; no other sentence of those two rules differs from the working branch. (3) rules.md, model.py and a scenario with World lines hold row 16: after the first of two named orders is finished the agent asks whether to go on with the other, and on a yes starts from that order's lookup. (4) rules.md has a row, model.py a step and scenarios.md a scenario with World lines for a customer who names another order at a refund-only proposal, with the order left behind handed off as refund not issued; and the same three for a customer who names an order that is not open while a proposal waits. (5) Every rule whose text differs from the working branch either says what one of rows 11 to 16 says and has its Decisions row, or is unchanged in the spec and shown before and after as a proposal in the builder's report. The reviewer compares each changed rule with the packet's rows. (6) The builder's report names the finder and the verifier it started as helpers, each with its model; the reviewer fails the line when the report shows the builder did a helper's job itself. (7) No id of a scenario, rule, claim or decision the spec held before names something else than before; the task changes no file outside examples/order_support_agent/spec/ and examples/order_support_agent/interview-log.json. (8) tasks.py lint passes and the commands of each skill's verify.txt pass.",
   "verified_by": [
     "script",
     "reviewer"
@@ -30,7 +33,7 @@
     "examples/order_support_agent/"
   ],
   "runs_as": "build",
-  "priority": "medium",
+  "priority": "high",
   "tags": [
     "examples",
     "agent-spec"
@@ -41,10 +44,10 @@
       "soft": false
     }
   ],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-22",
   "finished": "",
   "tokens": null,
   "source_chat": "manager run 2026-11-22 16:47, run report advisor (job e)",
-  "draft_note": "Proposed by the manager in the run report of 2026-11-22, on the advisor's TASK ruling (tasks/advice/run-2026-11-22-1647.md, item 4), from finder F2 of task 85's verification round. done_means is left for the owner or a later draft."
+  "draft_note": "Proposed by the manager in the run report of 2026-11-22, on the advisor's TASK ruling (tasks/advice/run-2026-11-22-1647.md, item 4), from finder F2 of task 85's verification round. done_means is left for the owner or a later draft. On 2026-11-22 Claude in chat, on the owner's \"yes to all\", folded his three answers of that day into the task (part 1 of the notes; previously left out as the owner's), wrote done_means, raised the priority to high and set it Ready."
 }
