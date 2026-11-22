@@ -4,7 +4,7 @@
  "default_kind": "rulings",
  "kinds": {
   "rulings": {
-   "description": "One fresh manager-advisor (model opus) rules REACHES HIM, SETTLE or TASK on every case of kind item, briefed by PROMPT.md with the three tests of the manage SKILL.md and DECISIONS.md as they stand. Parks are not replayed.",
+   "description": "One fresh manager-advisor (model fable, its own) rules REACHES HIM, SETTLE or TASK on every case of kind item, briefed by PROMPT.md with the three tests of the manage SKILL.md and DECISIONS.md as they stand. Parks are not replayed.",
    "prompt": "PROMPT.md",
    "baseline_labels": ["baseline-1", "baseline-2", "baseline-3"]
   }

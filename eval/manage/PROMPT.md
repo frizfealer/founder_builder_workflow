@@ -17,14 +17,17 @@ Setup:
    before a park is not saved.
 
 Run:
-3. Dispatch one Agent: `subagent_type` `manager-advisor`, `model` `opus`, description
+3. Dispatch one Agent: `subagent_type` `manager-advisor`, `model` `fable`, description
    `eval manage: advisor (job e) <label>`, and as its prompt the text of `brief.md`, exactly.
+   `fable` is the `model:` of `.claude/skills/manage/agents/advisor.md`, the model the advisor
+   runs on in a real run, where job (e) is dispatched with no model; if that line changes, this
+   one changes with it.
    Trials of one set may run in parallel; each has its own label and folder.
 4. Wait for its task notification.
 
 Record, in `eval/manage/results/<label>/`:
 5. `reply.md`: the advisor's reply, word for word, written with the Write tool.
-6. `trial.json`: run `python3 eval/manage/scripts/trial.py save <label> --model opus --tokens <n>
+6. `trial.json`: run `python3 eval/manage/scripts/trial.py save <label> --model fable --tokens <n>
    --tool-uses <n> --duration-ms <n> --effort <level> --session-model <alias>`, with `subagent_tokens`,
    `tool_uses` and `duration_ms` from the task notification, never from memory. `--effort` is the
    advisor's effort, the `effort:` of `.claude/skills/manage/agents/advisor.md`, unless

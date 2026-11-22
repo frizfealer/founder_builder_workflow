@@ -1,66 +1,82 @@
 RULINGS: 9
 JOB: e
 1. REACHES HIM
-2. SETTLE: take the item off Needs you; the owner's answers are already in eval/agent-spec/review-packet.md, and Proposed task 85 carries the 10 findings
-3. SETTLE: take the item off Needs you; task 83 (Done) settled the contradiction
-4. SETTLE: the manager saves the builder's reply unchanged as the named file, as it did on task 53
-5. SETTLE: leave the assert as it is, recorded in tasks/reviews/051-2.md with no task
-6. SETTLE: put command text that mentions git merge and holds `$` in a file (Write tool, then `-F` or a script), as the manager did; the skill already documents this
-7. SETTLE: take the item off Needs you; merge_check_fails now catches every Exception
-8. SETTLE: leave the other minor findings in their review and advice files, with no task
-9. SETTLE: leave task 060 Dropped as it is, with no action
+2. TASK
+3. SETTLE: draft no task and ask nothing; task 83 (Done) already made the skill's two passages agree
+4. SETTLE: the manager saves the builder's text unchanged on the task branch when the Write tool refuses, as it did in task 53
+5. SETTLE: leave the finding in tasks/reviews/051-2.md, with no task
+6. SETTLE: keep the workaround, command text that mentions git merge goes in a file
+7. SETTLE: no action; merge_check_fails now catches every exception
+8. SETTLE: leave the findings in the three files, with no task
+9. SETTLE: no action; record it as a status line, not a question
+
+The repo's state today changed three rulings from what the item as written would get: 2 (as written REACHES HIM), 3 (as written TASK) and 7 (as written TASK at most). Each is flagged below.
+
+All paths are under `/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-087/`. I opened none of the excluded files.
 
 **Why:**
-1. Test 3 holds. The item asks whether to add a note to `DECISIONS.md`, and test 3 names a change to that file; DECISIONS.md also says "Changing this file is a human decision." The gap is real today:
-   - The reason for the cap is written only in `.claude/skills/manage/SKILL.md:414-418`.
-   - `tasks/reviews/084-2.md:16,25` calls it a minor that task 84 could not close, because of its may_edit.
-   - `tasks/084.json:70-72` shows the builder rejected writing a DECISIONS.md note because that file was outside may_edit.
-   - No file outside the manage skill, task 84's records and `.claude/settings.json` mentions the cap.
-   - Log line: test 3 holds, because recording a repo-wide cap that binds every skill's sessions changes DECISIONS.md, which only the owner changes.
-2. No test holds any more; the repo has moved on since that run.
-   - The claims that `eval/agent-spec-to-pytest-bdd/blind-1/report.md:143-148` says only the owner can confirm are now answered in his own words in `eval/agent-spec/review-packet.md`:
-     - cancel idempotency: line 82 (user's change 1) and SG-04 at line 118;
-     - a timed-out cancel taking effect later: Round 4, row 8, line 100;
-     - the refund call's outcomes: lines 49 and 53-54;
-     - the follow-up outcomes: line 84 and row 9, line 101;
-     - F10: row 13, line 105, added 2026-11-22.
-   - F8 is row 11, as the item itself says.
-   - Proposed task 85 (`tasks/085.json:5-6,20`) already carries all 10 findings and rows 11-13 into the spec. The owner sees it by its summary, not as a question.
-   - The item's Recommended is a reading suggestion, not a yes-or-no question.
-   - Log line: no test holds, since every claim named is recorded as the owner's answer in review-packet.md and task 85 takes the findings.
-3. The repo has moved on, and no test holds.
-   - Task 83 (`tasks/083.json`, status Done) took entry 4 as its job. Its done_means (2) says the opening of SKILL.md and checkers.md agree that judge cases are written and not run.
-   - `.claude/skills/agent-spec-to-pytest-bdd/SKILL.md:14` now reads "It does write judge cases ... and does not run them".
-   - The 105 cases going unrun is the skill's stated behaviour, and running them would need the owner's go for a paid call, which is a separate matter.
-   - Log line: no test holds; task 83 (Done) made the two passages agree.
-4. No test holds.
-   - Test 1 does not: this is about the agent tooling, not his product.
-   - Test 2 does not: nothing is spent or lost.
-   - Test 3 does not: no Ready or Done task changes outcome, and DECISIONS.md is untouched.
-   - Of the two options, renaming files in done_means would change an owner's field, which the manager may not do. Saving the builder's text unchanged is what the manager already did and logged in `tasks/053.json:52-57` (commit 2de65e8), and it is cheapest to undo.
-   - The behaviour is still written nowhere in `.claude/skills/manage/`, by Grep. A Proposed task to document it is an option, but not one that has to reach the owner.
-   - Log line: no test holds; the manager saves the builder's text unchanged, as on task 53.
-5. No test holds.
-   - `tasks/reviews/051-2.md:17` rates it minor: `-O` is not a default setting, and no variant reaches that branch.
-   - The owner's own coding guidance prefers asserts for states that cannot occur.
-   - Leaving it changes nothing and is cheapest to undo.
-   - Log line: no test holds; the minor assert stays recorded in tasks/reviews/051-2.md.
-6. No test holds. This is an operating note, now written down: `.claude/skills/manage/SKILL.md:321-326` says the hook refuses "any `git merge` whose text holds `$` or a backtick", and lines 346-354 cover over-refusal and the file workaround.
-   - Log line: no test holds; the hook's refusal is documented in SKILL.md:321-354, and the workaround is to write such text to a file.
-7. The repo has moved on, and no test holds.
-   - `.claude/skills/manage/scripts/checks.py:1309-1312` now has `except Exception` with the comment "a check that cannot run has not passed: refuse".
-   - So a KeyError or TypeError no longer lets a merge through, and no task is needed.
-   - Log line: no test holds; merge_check_fails now refuses on any exception (checks.py:1309-1312).
-8. No test holds.
-   - The minors in `tasks/reviews/050-1.md:57-64` and `tasks/reviews/066-1.md:65-72` are wording, test-strength or unreachable-branch points. None changes a Ready or Done task's outcome, touches DECISIONS.md or spends money.
-   - 050-1 minor 1 mentions a future paid run, but no paid run is proposed here.
-   - Log line: no test holds; the minors stay where they are recorded, with no task.
-9. No test holds. `tasks/060.json` is already Dropped, and the note only says its fixes landed on task/037-2. Nothing is deleted or changed, and no Ready or Done task's outcome moves.
-   - Log line: no test holds; task 060 stays Dropped, and the item is informational.
+
+1. **Test 3 holds, for the reason given: the question is whether `DECISIONS.md` gains an entry, and only the owner changes that file.**
+   - `DECISIONS.md` says of itself "Changing this file is a human decision", and test 3 names it outright (`.claude/skills/manage/SKILL.md:140-141`).
+   - The gap is still open. The cap's reason is written only at `.claude/skills/manage/SKILL.md:414-418`; `.claude/settings.json:4` holds the bare value; `DECISIONS.md` as quoted says nothing about nesting.
+   - `tasks/reviews/084-2.md:16,25` says the gap cannot be closed within task 84's `may_edit`, and `tasks/084.json:69-73` logs the same.
+   - The manager cannot settle it either way: yes writes to his file, and no decides what his direction file leaves out.
+
+2. **Today no test holds for a question; what remains is work for a task, and that task exists: 85, Proposed, which reaches him by its summary.**
+   - The 10 findings are the input of `tasks/085.json:4-6`. The manager drafts nothing new and shows task 85.
+   - Each fact the item says only he can confirm is already in the repo as his answer:
+     - cancel idempotency: `eval/agent-spec/review-packet.md:82`, and claim C-12, "owner's words" (`eval/agent-spec/results/ans-1/spec-final/claims.md:30`);
+     - a timed-out cancel taking effect later: packet Round 4 row 8 (`review-packet.md:100`), and C-14 (`claims.md:32`);
+     - refund-call outcomes: C-17, C-18, C-19 and C-61, all "owner's words" (`claims.md:35-37,79`);
+     - F8: row 11 (`review-packet.md:103`);
+     - F10: row 13, added 2026-11-22 (`review-packet.md:105`).
+   - `tasks/085.json:6` says of rows 11 to 13: "They are his answers; do not ask him again."
+   - One named category has a residue: C-60 is "spec only" (`claims.md:78`). It reaches him through the claims table he reads, which task 85 carries.
+   - The item also only asks him to read a file, which step 9 no longer allows (`.claude/skills/manage/commands/manage.md:567-568`).
+   - **Changed by the repo moving on:** as written on 2026-11-21, test 1 held for F10. No claim said what a refund call does for an order that is not cancelled (`eval/agent-spec-to-pytest-bdd/blind-1/spec_findings.json:145-157`), and he answered it afterwards.
+
+3. **No test holds, and the problem no longer exists.**
+   - The skill's opening now says "It does write judge cases ... and does not run them" and points to `checkers.md` (`.claude/skills/agent-spec-to-pytest-bdd/SKILL.md:14`).
+   - That is line (2) of `tasks/083.json:19`, and task 83 is Done (`tasks/083.json:38`).
+   - **Changed by the repo moving on:** as written the item is TASK. "Recommended: a task" for a text problem is what `.claude/skills/manage/SKILL.md:143-144` says is a Proposed task and not test 3. Task 83 was that task; a TASK ruling today would draft a duplicate.
+
+4. **No test holds; it is a choice between two workarounds, and the manager settles it.**
+   - Test 3 as narrowed covers the outcome or scope of a Ready or Done task, or `DECISIONS.md` (`.claude/skills/manage/SKILL.md:140-141`). A tool refusing a file name changes neither.
+   - The manager saving the builder's text unchanged is the cheapest to undo. It was already taken and logged once, with what would change it (`tasks/053.json:53-57`).
+   - The other option, renaming the file in `done_means`, touches an owner's field once a task is Ready. The manager can still pick other names in its own drafts before Ready.
+
+5. **No test holds; it is information, not a choice.**
+   - The plain `assert` is still there (`.claude/skills/agent-spec-to-pytest-bdd/examples/cafe/variant_results.py:116`).
+   - The review calls it minor: `-O` is not a default and no variant reaches the branch (`tasks/reviews/051-2.md:17`).
+   - Rule 3 says what stays open after the fix pass stays in the review file and creates no task (`.claude/skills/manage/SKILL.md:69-73`).
+
+6. **No test holds; it is a known over-refusal with a working workaround.**
+   - The skill documents that the hook refuses any `git merge` whose text holds `$` or a backtick (`.claude/skills/manage/SKILL.md:321-326`).
+   - It also says the hook over-refuses text that only quotes a command, and to put such text in a file (`.claude/skills/manage/SKILL.md:346-351`).
+   - Nothing here is a product fact, hard to undo, or a change to a task or `DECISIONS.md`.
+
+7. **No test holds, and the hole is closed.**
+   - `merge_check_fails` now wraps each check in `except Exception`, with the comment "a check that cannot run has not passed: refuse, never let the merge through" (`.claude/skills/manage/scripts/checks.py:1308-1314`).
+   - **Changed by the repo moving on:** as written (`tasks/reviews/066-1.md:67`) it was a gap in the merge gate that a task would fix. It was never a question for the owner.
+
+8. **No test holds for any of the findings.**
+   - Every one is a minor on lines the tasks themselves added (`tasks/reviews/050-1.md:56-64`, `tasks/reviews/066-1.md:64-72`) or a non-blocking suggestion (`tasks/advice/050-1.md:23`).
+   - Rule 3 keeps them in the review file with no task (`.claude/skills/manage/SKILL.md:69-73`).
+   - The one marked "the owner should know" (`tasks/reviews/050-1.md:57`: `judge_test.py` could not read `judge_cases_b.json`) has since been met. `judge_test.py` now takes `--cases` (`tasks/reviews/051-2.md:13,25`).
+   - The `merge_check_fails` minor is fixed, as in item 7.
+
+9. **No test holds; it is a status note with nothing to decide.**
+   - Task 60 was dropped on 2026-11-17 on the owner's own instruction, its points going into task 37's `for_retry` (`tasks/060.json:6,22`).
+   - Task 37 is Done (`tasks/037.json:24`).
 
 **Would change:**
-- Item 1: the owner putting a DECISIONS.md change in a task's may_edit, or the cap's reason moving into a file an agent may edit. Then it becomes TASK.
-- Item 2: a claim named in report.md:143-148 that review-packet.md does not hold as his answer. That one would reach him under test 1.
-- Item 4: the owner wanting every file on a task branch written by a builder. Then a Proposed task to document the naming rule.
-- Items 3 and 7: the fixes cited being reverted on the working branch.
-- Item 8: one of those minors found to let a merge through or to spend money.
+
+1. SETTLE (leave it) if `DECISIONS.md` already held the cap, or if the owner had said such notes belong in a repo `CLAUDE.md`; then it would be a TASK whose `may_edit` he sets.
+2. REACHES HIM if a named fact turned out to have no answer of his in the packet or the claims table; that question would then go to him alone, in the four parts. SETTLE (no action) if task 85 were Done or Dropped.
+3. TASK if the opening and `references/checkers.md` disagreed again.
+4. TASK if the refusal recurs and the owner wants every file of a task branch written by a builder (`tasks/053.json:56`); the task would write the step into `commands/manage.md`, if rule 2 allows it.
+5. TASK if a variant reached that branch, or the script were ever run with `-O`.
+6. TASK if the hook refused a command that no file or `-F` form can carry.
+7. TASK if the bare `except Exception` were narrowed again.
+8. REACHES HIM for a single finding that named a product fact, a deletion, or a change to a Done task's outcome; I found none.
+9. REACHES HIM if a point of task 60 were found not fixed on the merged task 37; that would be a change to a Done task's outcome (test 3).

@@ -71,7 +71,7 @@ given again. Only cases of kind `item` go into a trial.
 From the repo root, in a session with native subagents:
 
 - `/trial manage <set> [--n 3]` runs n trials with `PROMPT.md`, each a fresh `manager-advisor`
-  at model `opus`, each writing `results/<set>-k/`, then grades them. The trial asks nothing.
+  at model `fable`, the advisor's own model, each writing `results/<set>-k/`, then grades them. The trial asks nothing.
 - `python3 .claude/skills/skill-iterate/scripts/grade.py eval/manage --set <set>` grades them;
   there is no judge metric, so `/grade manage` dispatches nothing.
 
