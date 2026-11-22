@@ -48,9 +48,10 @@ def test_reviewer_and_advisor_tools_lines_are_unchanged(doc):
     # when a builder may start one
     "Start a helper agent with the Agent tool only when a step of a skill you follow says to dispatch "
     "an agent, or the task's `done_means` or `notes` say so; never to split your own work.",
-    # the model set explicitly
-    "On each Agent call set `model`: the model the skill's step names, otherwise `opus`; a helper "
-    "never inherits yours (owner's standing rule).",
+    # the model set explicitly: the step's, then the agent definition's, then opus (task 89)
+    "On each Agent call set `model`: the model the skill's step names; when the step names none and "
+    "the agent definition of the `subagent_type` you start has a `model:` line, that model; otherwise "
+    "`opus`. A helper never inherits yours (owner's standing rule).",
     # the rules passed on
     "every Bash command starts `cd <worktree> &&` and every file path is under it; it runs no "
     "command that spends money; it writes file text with Write or Edit, not a Bash heredoc;",

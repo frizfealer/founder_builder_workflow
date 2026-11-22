@@ -34,10 +34,13 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-22",
+  "tokens": {
+    "agents": 145679,
+    "main_session": "not recorded"
+  },
   "source_chat": "manager run of task 87, 2026-11-22",
   "decided_for_you": [
     {
