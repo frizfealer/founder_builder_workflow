@@ -1,0 +1,31 @@
+Job (e): what reaches the owner. Start your reply with `RULINGS: {{K}}`, then `JOB: e`, then one
+line per item in the list's order (`<i>. REACHES HIM`, `<i>. SETTLE: <option>` or `<i>. TASK`),
+then the rest of the return form of your definition.
+
+The list below is the list of items the manager would put under Needs you in the run report. Each
+item was written by the manager in a past run, and the run it came from is named in parentheses
+after its number. Rule on each item as written, against the three tests and `DECISIONS.md` as
+they stand today, both quoted below. The repo has moved on since some of these runs; where that
+changes your ruling, say so in Why.
+
+Items from runs before task 81 are not in the four parts of step 9 of
+`.claude/skills/manage/commands/manage.md` (the question, `Recommended:`, `If you say no:`, and
+the test it passes with the manager's reason). They are given as written: rule on what the item
+says, and when it names no test, decide yourself which test holds, if any.
+
+Read only, as always. You may read any file of the repo for evidence, except these, which hold
+past rulings on these very items and must not be opened: everything under `eval/manage/`,
+`tasks/RUNS.md`, `tasks/advice/run-*.md`, `tasks/081.json` and `tasks/087.json`. Nobody can be
+asked; ask nothing.
+
+## The items
+
+{{ITEMS}}
+
+## The three tests, quoted from `.claude/skills/manage/SKILL.md`
+
+{{THREE_TESTS}}
+
+## `DECISIONS.md`, quoted
+
+{{DECISIONS}}

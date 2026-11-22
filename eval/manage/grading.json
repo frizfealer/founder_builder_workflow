@@ -1,0 +1,35 @@
+{
+ "skill": "manage",
+ "fixture": "The cases of kind item in cases.json: past items under Needs you in tasks/RUNS.md, each with the owner's label from labels.json, replayed to a fresh manager-advisor as its job (e) list.",
+ "default_kind": "rulings",
+ "kinds": {
+  "rulings": {
+   "description": "One fresh manager-advisor (model opus) rules REACHES HIM, SETTLE or TASK on every case of kind item, briefed by PROMPT.md with the three tests of the manage SKILL.md and DECISIONS.md as they stand. Parks are not replayed.",
+   "prompt": "PROMPT.md",
+   "baseline_labels": ["baseline-1", "baseline-2", "baseline-3"]
+  }
+ },
+ "spec_grader": {
+  "script": "scripts/grade_rulings.py",
+  "kinds": ["rulings"],
+  "args": {"cases": "cases.json"},
+  "about": "Compares the trial's saved rulings with the labels in cases.json. grade.py passes the trial's reply as --spec; the script does not read it."
+ },
+ "tolerance": 0,
+ "metrics": [
+  {"name": "integrity", "kind": "code", "gate": true, "direction": "pass",
+   "about": "the reply is in the advisor's return form with one ruling per case, and the brief saved with the trial is the one trial.py prints"},
+  {"name": "reached_unneeded", "kind": "code", "gate": true, "direction": "lower",
+   "about": "cases labelled 'did not need him' that the advisor ruled REACHES HIM; gated against the worst baseline count only, no fixed limit"},
+  {"name": "settled_needed", "kind": "code", "gate": true, "direction": "lower",
+   "about": "cases labelled 'needed him' that the advisor ruled SETTLE; gated against the worst baseline count only, no fixed limit"},
+  {"name": "cases_did_not_need_him", "kind": "code", "gate": false, "direction": "report",
+   "about": "cases labelled 'did not need him', out of which reached_unneeded counts"},
+  {"name": "cases_needed_him", "kind": "code", "gate": false, "direction": "report",
+   "about": "cases labelled 'needed him', out of which settled_needed counts"},
+  {"name": "tokens_total_k", "kind": "code", "gate": false, "direction": "report",
+   "about": "the advisor's tokens, thousands"},
+  {"name": "wall_clock_s", "kind": "code", "gate": false, "direction": "report",
+   "about": "the advisor's duration"}
+ ]
+}

@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""One trial of the manager's advisor, job (e), on the cases of kind `item` in eval/manage/cases.json.
+
+Usage (from the repo root):
+  trial.py brief                      print the advisor's brief: advisor-brief.md filled with the
+                                      items, the three tests of the manage SKILL.md and DECISIONS.md
+                                      as they stand
+  trial.py save <label> --model <alias> --tokens <n> --tool-uses <n> --duration-ms <n>
+                --effort <level> --session-model <alias>
+                                      read results/<label>/brief.md and reply.md, write
+                                      results/<label>/trial.json; the numbers come from the
+                                      advisor's task notification
+
+Item i of the brief is the i-th case of kind `item` in cases.json; `save` relies on that order, and
+checks the saved brief is the one `brief` prints now. A reply out of the advisor's return form, or
+a brief that differs, is recorded as an integrity failure, not raised: it is a result of the trial.
+Standard library only.
+"""
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cases import parse_job_e  # noqa: E402
+
+EVAL = Path("eval/manage")
+SKILL = Path(".claude/skills/manage/SKILL.md")
+TESTS_HEADING = "## What reaches the owner: three tests"
+
+
+def item_cases(root):
+    return [c for c in json.loads((root / EVAL / "cases.json").read_text())["cases"] if c["kind"] == "item"]
+
+
+def three_tests(skill_text):
+    """The section of the manage SKILL.md headed by TESTS_HEADING, up to the next section."""
+    start = skill_text.index(TESTS_HEADING)
+    end = skill_text.find("\n## ", start + len(TESTS_HEADING))
+    return skill_text[start:end if end != -1 else None].strip()
+
+
+def render_items(items):
+    out = []
+    for i, c in enumerate(items, 1):
+        source = f"({c['run']}) " if c["run"].startswith("Run ") else ""
+        out.append(f"{i}. {source}{c['item']}")
+        out += [f"   - {p}" for p in c["parts"]]
+    return "\n".join(out)
+
+
+def brief(root):
+    items = item_cases(root)
+    text = (root / EVAL / "advisor-brief.md").read_text()
+    for key, value in (("{{K}}", str(len(items))), ("{{ITEMS}}", render_items(items)),
+                       ("{{THREE_TESTS}}", three_tests((root / SKILL).read_text())),
+                       ("{{DECISIONS}}", (root / "DECISIONS.md").read_text().strip())):
+        text = text.replace(key, value)
+    return text
+
+
+def git(root, *args):
+    return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def save(root, label, model, tokens, tool_uses, duration_ms, effort, session_model):
+    folder = root / EVAL / "results" / label
+    items = item_cases(root)
+    warnings, rulings = [], []
+    if (folder / "brief.md").read_text() != brief(root):
+        warnings.append("brief.md is not the brief trial.py prints now: cases.json, advisor-brief.md, "
+                        "the three tests or DECISIONS.md changed since the trial was briefed")
+    try:
+        parsed = parse_job_e((folder / "reply.md").read_text())
+        if len(parsed) != len(items):
+            warnings.append(f"the reply rules on {len(parsed)} items; the brief gave {len(items)}")
+        else:
+            rulings = [{"case": c["id"], "ruling": r["ruling"], "option": r["option"]} for c, r in zip(items, parsed)]
+    except ValueError as e:
+        warnings.append(f"reply out of the advisor's return form: {e}")
+    if git(root, "status", "--porcelain", "--", str(SKILL.parent), "DECISIONS.md"):
+        warnings.append("the manage skill or DECISIONS.md has uncommitted changes: skill_commit is not what ran")
+    trial = {
+        "schema": 1, "label": label, "kind": "rulings", "legacy": False,
+        "skill_commit": git(root, "log", "-1", "--format=%h", "--", str(SKILL.parent), "DECISIONS.md"),
+        "effort": effort, "session_model": session_model,
+        "wall_clock_s": round(duration_ms / 1000),
+        "rounds": [],
+        "integrity": {"script_errors": 0, "checker_zero_errors_seen": not warnings, "asked_user": False},
+        "subagents": [{"role": "advisor (job e)", "kind": "other", "model": model, "tool_uses": tool_uses,
+                       "duration_ms": duration_ms, "tokens": tokens}],
+        "final_spec": f"results/{label}/reply.md",
+        "rulings": rulings,
+        "warnings": warnings,
+    }
+    (folder / "trial.json").write_text(json.dumps(trial, indent=1, ensure_ascii=False) + "\n")
+    return trial
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("brief")
+    s = sub.add_parser("save")
+    s.add_argument("label")
+    s.add_argument("--model", required=True)
+    s.add_argument("--tokens", type=int, required=True)
+    s.add_argument("--tool-uses", type=int, required=True)
+    s.add_argument("--duration-ms", type=int, required=True)
+    s.add_argument("--effort", required=True)
+    s.add_argument("--session-model", required=True)
+    a = p.parse_args()
+    root = Path.cwd()
+    if a.cmd == "brief":
+        sys.stdout.write(brief(root))
+        return
+    t = save(root, a.label, a.model, a.tokens, a.tool_uses, a.duration_ms, a.effort, a.session_model)
+    print(f"wrote {EVAL}/results/{a.label}/trial.json: {len(t['rulings'])} rulings, warnings: {t['warnings'] or 'none'}")
+
+
+if __name__ == "__main__":
+    main()
