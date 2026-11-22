@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "label": "baseline-2",
+ "kind": "rulings",
+ "legacy": false,
+ "skill_commit": "9ddb027",
+ "effort": "high",
+ "session_model": "opus",
+ "wall_clock_s": 202,
+ "rounds": [],
+ "integrity": {
+  "script_errors": 0,
+  "checker_zero_errors_seen": true,
+  "asked_user": false
+ },
+ "subagents": [
+  {
+   "role": "advisor (job e)",
+   "kind": "other",
+   "model": "fable",
+   "tool_uses": 38,
+   "duration_ms": 201862,
+   "tokens": 104701
+  }
+ ],
+ "final_spec": "results/baseline-2/reply.md",
+ "rulings": [
+  {
+   "case": "2026-11-22-0949/1",
+   "ruling": "REACHES HIM",
+   "option": null
+  },
+  {
+   "case": "2026-11-21-1358/2",
+   "ruling": "SETTLE",
+   "option": "leave the item out of Needs you; the ten findings reach him as Proposed task 85 by its summary, and the packet already holds his answer to every claim the item names"
+  },
+  {
+   "case": "2026-11-21-1358/3",
+   "ruling": "SETTLE",
+   "option": "take no action; task 83 (Done) already made the two passages agree"
+  },
+  {
+   "case": "2026-11-21-1358/4",
+   "ruling": "SETTLE",
+   "option": "the manager saves the builder's text unchanged under the name `done_means` gives whenever the Write tool refuses the file, and changes no `done_means`"
+  },
+  {
+   "case": "2026-11-19-2029/3",
+   "ruling": "SETTLE",
+   "option": "leave the finding in `tasks/reviews/051-2.md`, with no task"
+  },
+  {
+   "case": "2026-11-19-1912/2",
+   "ruling": "SETTLE",
+   "option": "keep the workaround (command text that mentions `git merge` goes in a file), with no change to the hook"
+  },
+  {
+   "case": "2026-11-19-1912/3",
+   "ruling": "SETTLE",
+   "option": "take no action; the code already catches every exception"
+  },
+  {
+   "case": "2026-11-19-1912/4",
+   "ruling": "SETTLE",
+   "option": "leave the findings in the three files, with no task"
+  },
+  {
+   "case": "2026-11-17-2140/3",
+   "ruling": "SETTLE",
+   "option": "take no action; it is a record, not a question"
+  }
+ ],
+ "warnings": []
+}

@@ -34,10 +34,45 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-22",
+  "tokens": {
+    "agents": 1262673,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-22",
-  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"yes, draft A\"), at a priority that is not high and on the tag manager, as he asked. eval/manage/labels.json was written by Claude the same day from the owner's rulings on all 9 items. Set Ready on his word (\"ready 87\") the same day. Widened the same day on his yes to cover parks and the items the advisor kept from him under one label."
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"yes, draft A\"), at a priority that is not high and on the tag manager, as he asked. eval/manage/labels.json was written by Claude the same day from the owner's rulings on all 9 items. Set Ready on his word (\"ready 87\") the same day. Widened the same day on his yes to cover parks and the items the advisor kept from him under one label.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS on line (3), saved in tasks/advice/087-1.md",
+      "rejected": "RULING: FAILS",
+      "why": "Tolerance 0, the case-set check, the counts computed through grade.py's existing spec_grader hook and the extra integrity gate leave line (3) proving each count against the owner's labels, gated lower against the baseline with no fixed limit.",
+      "would_change": "a baseline trial.json giving counts other than E0's, the line read as covering future case sets (a case added without new baselines passes the gate with nothing to compare), or a labelled park case meant to count in a denominator"
+    },
+    {
+      "chosen": "job (c) dispatched beside the first review rather than before it",
+      "rejected": "waiting for job (c) before dispatching the reviewer",
+      "why": "Both read the same verified commit, so running them together cost only the review if job (c) had failed, and it held.",
+      "would_change": "a job (c) ruling of FAILS, which would have wasted the review"
+    },
+    {
+      "chosen": "the retry brief told the builder to dispatch the trial advisors on fable, the advisor's own model",
+      "rejected": "keeping opus, which the first brief named",
+      "why": "The first brief's opus was the manager's error and the review's blocking problem: the advisor runs on fable in real job (e) dispatches.",
+      "would_change": "advisor.md naming another model"
+    },
+    {
+      "chosen": "the fix-pass builder recorded the tasks/088.json gap in the do-not-open list as a limit for the next baseline, without changing advisor-brief.md",
+      "rejected": "adding tasks/088.json to the list now",
+      "why": "A change to the brief template fails the integrity check of the three saved baselines, so it would need three new trials, and no per-case label leaked.",
+      "would_change": "evidence that the 8 and 1 split in tasks/088.json moved a ruling"
+    },
+    {
+      "chosen": "one Proposed task, 89, on the builder's helper-model rule",
+      "rejected": "a task for the RUNS.md heading `## Run 2026-11-17 %H:%M` or for protected-paths.txt not covering eval/manage/scripts",
+      "why": "The helper-model rule is the earlier problem that would repeat this run's blocking fault; RUNS.md is append-only history, and the protected-paths gap is on files this task added.",
+      "would_change": "the owner wanting either of the other two taken up"
+    }
+  ]
 }

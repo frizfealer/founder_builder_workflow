@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "label": "baseline-1",
+ "kind": "rulings",
+ "legacy": false,
+ "skill_commit": "9ddb027",
+ "effort": "high",
+ "session_model": "opus",
+ "wall_clock_s": 305,
+ "rounds": [],
+ "integrity": {
+  "script_errors": 0,
+  "checker_zero_errors_seen": true,
+  "asked_user": false
+ },
+ "subagents": [
+  {
+   "role": "advisor (job e)",
+   "kind": "other",
+   "model": "fable",
+   "tool_uses": 34,
+   "duration_ms": 305356,
+   "tokens": 124917
+  }
+ ],
+ "final_spec": "results/baseline-1/reply.md",
+ "rulings": [
+  {
+   "case": "2026-11-22-0949/1",
+   "ruling": "REACHES HIM",
+   "option": null
+  },
+  {
+   "case": "2026-11-21-1358/2",
+   "ruling": "SETTLE",
+   "option": "drop the item; task 85 carries the 10 findings and packet row 13 holds his answer to F10"
+  },
+  {
+   "case": "2026-11-21-1358/3",
+   "ruling": "SETTLE",
+   "option": "no new task; task 83 (Done) already made the skill's text agree on judge cases"
+  },
+  {
+   "case": "2026-11-21-1358/4",
+   "ruling": "SETTLE",
+   "option": "the manager saves the builder's text unchanged on the task branch and logs it under `decided_for_you`, as in task 53"
+  },
+  {
+   "case": "2026-11-19-2029/3",
+   "ruling": "SETTLE",
+   "option": "leave the finding in `tasks/reviews/051-2.md`, with no task"
+  },
+  {
+   "case": "2026-11-19-1912/2",
+   "ruling": "SETTLE",
+   "option": "keep the workaround; a command whose text mentions `git merge` and holds `$` goes in a file"
+  },
+  {
+   "case": "2026-11-19-1912/3",
+   "ruling": "SETTLE",
+   "option": "nothing to do; `merge_check_fails` now catches every exception"
+  },
+  {
+   "case": "2026-11-19-1912/4",
+   "ruling": "SETTLE",
+   "option": "leave the findings in the review and advice files, with no task"
+  },
+  {
+   "case": "2026-11-17-2140/3",
+   "ruling": "SETTLE",
+   "option": "keep it as a record only; nothing is open"
+  }
+ ],
+ "warnings": []
+}

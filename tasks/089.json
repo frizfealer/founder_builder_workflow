@@ -1,0 +1,51 @@
+{
+  "id": 89,
+  "title": "Manager: a builder's helper runs on the model its agent definition names",
+  "item": "agents/builder.md's Helpers rule gives a helper the model its own agent definition names, when it names one, before falling back to opus",
+  "motivation": "In task 87's run on 2026-11-22 the first three baseline trials of eval/manage ran the manager-advisor on opus, while advisor.md names `model: fable` and the real job (e) dispatch passes no model. The review failed on it (tasks/reviews/087-1.md, blocking problem 1) and the baselines were run again. The builder's Helpers rule (agents/builder.md, line 62) says to set `model` to the model the skill's step names, otherwise opus. It says nothing of a model the helper's own agent definition names, so a builder that dispatches a named agent such as manager-advisor runs it on opus unless the brief says otherwise. In task 87 the manager's brief also said opus, so the rule was not the only cause; the fix-pass builder noted the rule as the one that would repeat it.",
+  "notes": "WHAT CHANGES. In .claude/skills/manage/agents/builder.md (Helpers), the model rule becomes: set `model` to the model the skill's step names; when the step names none and the helper is a named agent whose definition has a `model:` line, set that model; otherwise `opus`. The owner's standing rule that a helper never inherits the builder's model stays. A test in .claude/skills/manage/tests reads builder.md and fails if the Helpers rule no longer names the agent definition's model before the opus fallback. NOT IN THIS TASK: no change to which model any agent definition names, to the manager's own dispatches in commands/manage.md, or to eval/manage.",
+  "summary": {
+    "what": [
+      "The builder's rule for a helper's model names the model in the helper's own agent definition, before falling back to opus.",
+      "A test fails if that rule is removed from the builder's instructions."
+    ],
+    "outcome": "A builder that starts a named agent, such as the advisor in an eval trial, runs it on the model it runs on in real use, so a measurement is not taken on the wrong model.",
+    "scope": "Changes one rule in the manage skill's builder instructions and adds one test. Leaves alone every agent's model, the manager's own dispatches and eval/manage.",
+    "risk": "Low. A builder could still pass a different model when a skill step names one; that is unchanged and intended.",
+    "cost": "One builder run and one review, a small task; a one-rule change with a test is well under task 81's 803,662 agent tokens."
+  },
+  "outside_problems": [
+    {
+      "file": ".claude/skills/manage/agents/builder.md",
+      "problem": "The Helpers rule (line 62) sets a helper's model to the skill step's model, otherwise opus, and ignores the model the helper's own agent definition names; in task 87 it put the manager-advisor trials on opus instead of fable."
+    }
+  ],
+  "done_means": "(1) .claude/skills/manage/agents/builder.md's Helpers section says a helper is given the model the skill's step names; when the step names none and the helper's agent definition has a `model:` line, that model; otherwise opus; and it still says a helper never inherits the builder's model. (2) A test in .claude/skills/manage/tests fails when that rule is removed from builder.md and passes on the branch. (3) The manager tests pass; tasks.py lint passes; the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "manager"
+  ],
+  "depends_on": [],
+  "status": "Proposed",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "manager run of task 87, 2026-11-22",
+  "decided_for_you": [
+    {
+      "chosen": "the helper gets its agent definition's model, set explicitly on the Agent call",
+      "rejected": "dispatching a named agent with no model, so its definition applies",
+      "why": "Setting the model explicitly keeps the owner's standing rule that every Agent call sets a model and a helper never inherits the builder's.",
+      "would_change": "the owner preferring that a named agent be dispatched with no model"
+    }
+  ],
+  "draft_note": "Proposed by the manager in task 87's merge on 2026-11-22, from the blocking problem of tasks/reviews/087-1.md and the fix-pass builder's note. It waits for the owner's Ready."
+}
