@@ -132,3 +132,17 @@ them.
 
 **Outcome.** The change holds on this eval: neither gated count got worse than the baseline by more
 than its spread, and the gate passes. The baseline stays E0's three.
+
+**Correction (2026-11-22, after the advisor's ruling on done_means line (5)).** The three trials
+`t088-1` to `t088-3` ran on the main folder's pre-88 advisor definition, with the new list quoted
+in the brief. `manager-advisor` is a link under `.claude/agents/` of the repo the session opened
+in, and the session that dispatched them opened in the main folder, where `agents/advisor.md` is
+the text before task 88; the branch's reworded preamble and jobs (b), (d) and (e) of
+`agents/advisor.md` were not what the advisors ran. `skill_commit: 6fe4425` in each `trial.json`
+and "Manage skill commit `6fe4425`" in The change above name the worktree's commit, which
+`trial.py save` reads from `git log`; they do not show which definition ran. So these three
+measure only an advisor on the old definition given the new list, a pairing that never runs
+after the merge; they do not measure the reworded `advisor.md`, and the Outcome above does not
+hold for it. They stay as history, named "new list, pre-88 definition". A set that measures the
+branch's `advisor.md` needs a session opened in the worktree, so that `manager-advisor` resolves
+to the branch's file; it has not been run.
