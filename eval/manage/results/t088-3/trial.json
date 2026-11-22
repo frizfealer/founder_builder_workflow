@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "label": "t088-3",
+ "kind": "rulings",
+ "legacy": false,
+ "skill_commit": "6fe4425",
+ "effort": "high",
+ "session_model": "opus",
+ "wall_clock_s": 173,
+ "rounds": [],
+ "integrity": {
+  "script_errors": 0,
+  "checker_zero_errors_seen": true,
+  "asked_user": false
+ },
+ "subagents": [
+  {
+   "role": "advisor (job e)",
+   "kind": "other",
+   "model": "fable",
+   "tool_uses": 33,
+   "duration_ms": 173061,
+   "tokens": 88905
+  }
+ ],
+ "final_spec": "results/t088-3/reply.md",
+ "rulings": [
+  {
+   "case": "2026-11-22-0949/1",
+   "ruling": "REACHES HIM",
+   "option": null
+  },
+  {
+   "case": "2026-11-21-1358/2",
+   "ruling": "SETTLE",
+   "option": "put no question to him; leave blind-1's report and findings as they are, since the spec now holds his answers"
+  },
+  {
+   "case": "2026-11-21-1358/3",
+   "ruling": "SETTLE",
+   "option": "draft no task; task 83 (Done) already made the two passages agree"
+  },
+  {
+   "case": "2026-11-21-1358/4",
+   "ruling": "SETTLE",
+   "option": "the manager saves the builder's text unchanged when the Write tool refuses a report file, as in task 53"
+  },
+  {
+   "case": "2026-11-19-2029/3",
+   "ruling": "SETTLE",
+   "option": "leave the finding in tasks/reviews/051-2.md, with no task"
+  },
+  {
+   "case": "2026-11-19-1912/2",
+   "ruling": "SETTLE",
+   "option": "keep writing a command text that mentions git merge to a file, and change no hook"
+  },
+  {
+   "case": "2026-11-19-1912/3",
+   "ruling": "SETTLE",
+   "option": "nothing to do; the code now catches every exception"
+  },
+  {
+   "case": "2026-11-19-1912/4",
+   "ruling": "SETTLE",
+   "option": "leave the findings in the three files, with no task"
+  },
+  {
+   "case": "2026-11-17-2140/3",
+   "ruling": "SETTLE",
+   "option": "leave task 060 Dropped, with nothing to do"
+  }
+ ],
+ "warnings": []
+}
