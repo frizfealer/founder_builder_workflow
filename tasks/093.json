@@ -1,0 +1,41 @@
+{
+  "id": 93,
+  "title": "Café: to-tickets cuts the build into slices, written as Proposed tasks",
+  "item": "A short tracker note tells Matt Pocock's to-tickets skill that a ticket of this repo is a Proposed task file; the owner runs it on the café spec and the architecture notes, and the slices it writes pass the task lint",
+  "motivation": "The owner decided on 2026-11-22 that slices are the units build tasks are made from, and that the repo uses Matt Pocock's to-tickets instead of a skill of its own (DECISIONS.md: implementation reuses tdd, coding-principles, to-tickets; the architecture-notes skill hands over to to-tickets by name). to-tickets writes one file per ticket with the tickets that block it, and expects to be told what the tracker is. This repo's tracker is tasks/<id>.json, with fields its lint checks. Riskiest assumption: its tickets fit those fields with no change to the skill.",
+  "notes": "THE STEPS. (a) READ FIRST. Read the installed to-tickets skill and the setup it names in full, to learn where it looks for the tracker's description. Do not guess the place. (b) THE TRACKER NOTE, written there. It says: one ticket is one file tasks/<id>.json, with the id one more than the highest in the folder; its status is Proposed, and only the owner sets Ready; the tickets that block it go in depends_on as hard dependencies; its acceptance criteria go in done_means as numbered lines; it carries the five-part summary of .claude/skills/manage/references/task-fields.md; runs_as is build; its notes name the architecture notes, and say the builder follows them and the coding-principles skill; every field passes `tasks.py lint`. (c) RUN. In your own Claude Code session, run to-tickets with the paths of the café spec (.claude/skills/agent-spec/examples/cafe/spec/) and the architecture notes (examples/cafe_reservation_agent/architecture-notes.md); it reads only what it is given. (d) PASS OR FAIL, set before the run. Pass: every task file it writes passes `tasks.py lint` after hand edits to field names at most, and the first slice is one end-to-end path that scenarios of the café's BDD tests (.claude/skills/agent-spec-to-pytest-bdd/examples/cafe/features/) can gate. Fail: the tickets have to be rewritten to fit; then record here what did not fit, and a slicing skill of the repo's own is proposed. (e) The first slice's task is the first build task the manager takes, after the architecture skill's pass for that slice. NOT IN THIS TASK: building any slice, and any change to the manager's rules on who creates tasks: these tasks are written in the owner's session, on his word.",
+  "summary": {
+    "what": [
+      "A short note tells the to-tickets skill what a ticket is in this repo: a Proposed task file with the fields the task lint checks.",
+      "You run to-tickets on the café spec and its architecture notes.",
+      "The slices it writes are committed as Proposed tasks, each naming the tasks that block it; you set Ready on the ones to build."
+    ],
+    "outcome": "The café build exists as a list of slices, each a task the manager can take, or we know exactly why to-tickets does not fit and need a slicing skill of our own.",
+    "scope": "Adds one tracker note and the task files to-tickets writes. Changes no skill and builds nothing.",
+    "risk": "to-tickets may write tickets that do not fit the task fields. The pass-or-fail line is set before the run, so a bad fit is a recorded result, not a rewrite done quietly.",
+    "cost": "One session of yours; no measured figure exists. No manager run."
+  },
+  "done_means": "(1) The tracker note exists where the to-tickets skill reads it, and says what the notes of this task list. (2) Each task file to-tickets wrote is Proposed, names in depends_on the tasks that block it, and `tasks.py lint` passes; this task's notes list the hand edits that were needed, or say none. (3) The first slice names one end-to-end path and the café scenarios (by id) that gate it. (4) This task's notes say pass or fail by the line of step (d), with what did not fit when it failed.",
+  "verified_by": [
+    "script",
+    "you"
+  ],
+  "may_edit": [],
+  "runs_as": "you",
+  "priority": "high",
+  "tags": [
+    "examples"
+  ],
+  "depends_on": [
+    {
+      "id": 92,
+      "soft": false
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-22",
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's word (\"We should have to-ticket (or slice) as units to generate tasks\"; the choice of Matt Pocock's skill over a skill of the repo's own is Claude's recommendation, which he did not object to). Proposed. runs_as you: the manager does not take it."
+}

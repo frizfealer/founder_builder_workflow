@@ -1,0 +1,41 @@
+{
+  "id": 92,
+  "title": "Café: the first architecture pass on today's spec, with the owner deciding",
+  "item": "The owner runs the first pass of develop-architecture-notes on the café spec in his own Claude Code session; the notes, a passing systems check and the spec findings are committed",
+  "motivation": "The owner holds that the first architecture note is his to review (2026-11-15, 2026-11-22), and the skill's step 5 puts drivers and trade-offs to the user, so the pass cannot run inside a /manage run. It is also the second pass of the findings loop run by hand, after task 85 (tests to spec); task 2 waits for both to learn how many findings need the owner.",
+  "notes": "HOW. In your own Claude Code session, on a branch or worktree of your own (a commit of yours in the main folder ends a /manage run): run /develop-architecture-notes on the spec at .claude/skills/agent-spec/examples/cafe/spec/. No slice is chosen yet, so this is the first pass only, across every capability of the spec. Write the notes to examples/cafe_reservation_agent/architecture-notes.md (a draft of the place: say so if the café agent is to be built in another folder). Then run the skill's scripts/check_systems.py on the notes and the spec. RECORD in this task's notes when it is done: how many significant decisions you accepted and how many stay Proposed; how many spec findings the pass wrote, and how many of them needed you. Task 2 reads those two counts. NOT IN THIS TASK: choosing a slice (task 93), any code, and any change to the café spec; a finding that changes the spec is applied later by agent-spec's update mode.",
+  "summary": {
+    "what": [
+      "You run the architecture-notes skill's first pass on the café spec and answer its questions.",
+      "The notes it writes are committed, with their list of outside systems checked against the spec's.",
+      "Whatever the pass found wrong or unsettled in the café spec is committed as findings; an empty list counts."
+    ],
+    "outcome": "The café agent has architecture notes whose significant decisions are yours, ready for the build to be cut into slices.",
+    "scope": "Adds the notes file and a findings file for the café example. Changes no skill, no code and not the café spec.",
+    "risk": "The skill has never been run by a live agent (its own validation file says so), so the notes may over-design or miss a decision. You read every decision in the pass, which is the guard.",
+    "cost": "One session of yours; no measured figure exists for this skill. No manager run."
+  },
+  "done_means": "(1) examples/cafe_reservation_agent/architecture-notes.md exists with the sections of the skill's template, and every Significant Decision in it is Accepted by the owner or is Proposed with its Revisit when. (2) The skill's scripts/check_systems.py exits 0 on the notes and .claude/skills/agent-spec/examples/cafe/spec/. (3) spec_findings.json is beside the notes (an empty list counts), and this task's notes record the count of findings and how many needed the owner. (4) The skill's last report says \"Ready for to-tickets: yes\", or names the one blocker that is left.",
+  "verified_by": [
+    "script",
+    "you"
+  ],
+  "may_edit": [],
+  "runs_as": "you",
+  "priority": "high",
+  "tags": [
+    "examples"
+  ],
+  "depends_on": [
+    {
+      "id": 91,
+      "soft": false
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-22",
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"Yes for 3. The flow is good. I agree architecture-note.md need my decision\"). Proposed. runs_as you: the manager does not take it."
+}
