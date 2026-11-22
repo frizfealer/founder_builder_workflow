@@ -1,5 +1,51 @@
 # Manager runs
 
+## Run 2026-11-22 09:49
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 82: agent-spec: every scenario carries the World lines a test needs; merge 7dd63e2; tokens 517822 (task total 517822; main session: not recorded). Advisor job (c) on line (4) HOLDS (082-1): the builder wrote the two R-08 variants itself, not blind. Review 082-1 PASS with four minor findings; one fix pass of three, re-checked PASS (082-2). The fourth, step 6 of the BDD SKILL.md, stays open in 082-1 because done_means (5) forbade the edit. agent-spec tests 33, café suite 665, lint pass.
+- task 84: Manager: a builder may start helper agents; merge a7b2e38; tokens 253919 (task total 253919; main session: not recorded). The builder's tools line gains Agent, builder.md holds the helper rules, and `.claude/settings.json` sets `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to "2", resting on https://code.claude.com/docs/en/sub-agents. Review 084-1 PASS with three minor findings; one fix pass, re-checked PASS (084-2), two minors left open there. try-merge passed; 636 manager tests and lint pass. The tool and the cap take effect from the next session.
+- task 83: BDD skill: its text answers 18 places where the blind run had to guess; merge 4468855; tokens 207637 (task total 207637; main session: not recorded). Review 083-1 PASS, all 18 entries checked against the blind run's report; one fix pass of two minors, re-checked PASS (083-2), two wording minors left open there. try-merge passed; café suite 665 and lint pass.
+- branch task/082 deleted, last commit c24eb1365af8b6200456632821f3aa17be28fd3b
+- branch task/084 deleted, last commit 9ddb027e5314570af5a6957a5fd4fd17723d95c4
+- branch task/083 deleted, last commit 569e5893efdc5cb3129deb5b2f69dcd48b3f17bd
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 082: 517822
+- task 084: 253919
+- task 083: 207637
+- total: 979378
+- run report advisor (job e): 97013, not in the total
+
+### Decided for you
+- task 82 (advisor, 082-1): chose to merge with the two R-08 variants the builder wrote itself over a blind rewrite, because line (4) asks only that an agent breaking R-08 in SC-17 gets breaks; would change if the line had required step 9's blind brief.
+- task 82 (builder): chose two R-08 variants, one for the call and one for the message, over one, because R-08's text asks for both; would change if you read the variant brief as one per rule.
+- task 82 (builder): chose to regenerate the five stored probe prompts from today's rules.md, each note saying the earlier probe runs never saw R-08's new row, over keeping the text those runs sent, because test_probe2 requires them equal; would change if you want those prompts kept as a historical record.
+- task 82 (manager): chose to leave the review's finding on step 6 of the BDD SKILL.md out of the fix pass, because done_means (5) forbade any other edit to that file; would change if a task takes it up (below).
+- task 84 (builder): chose a nesting cap of "2" over Claude Code's default of 3, because the notes ask for 2 when the setting exists; would change if a skill outside the manager needs a third level, since the cap binds every session in the repo.
+- task 84 (builder): chose `your-action` over `failed` as the park reason when a builder needs a helper and cannot start one, because only you can then run that step; would change if you want the advisor consulted first.
+- task 84 (builder): chose to have each helper's tokens reported by the builder and added by the manager, because the docs do not say whether a builder's count includes its helpers'; would change if task 85 shows they are already included, when they would be counted twice.
+- task 83 (builder): chose general wording for the 18 answers ("a status that changes on its own", "a visitor's meaning") over the notes' Harbor Goods-like examples, because done_means (3) bars Harbor Goods names; would change on a café example of such a line.
+- task 83 (builder): chose consistency edits beside the 18 answers (variants.md's "never opens", the Done-when lines of steps 4, 6 and 10, the findings template's placeholder), because the old text would contradict the new; would change if you read the notes as allowing no other edit.
+- step 6 of the BDD SKILL.md (line 66) still asks a model-path test of every runnable scenario, which a conversational scenario such as SC-17 cannot pass: not taken up as a task, since rule 2 does not let an agent create it (the line is wrong because of task 82's change and was changed by task 83); the advisor ruled TASK because the fix is a one-line text edit that exempts conversational scenarios (tasks/advice/run-2026-11-22-0949.md).
+- the frozen grader's lint, `eval/agent-spec/new-format/grader/lint.py`, and its FORMAT.md lack task 82's error for a conversational scenario with no World lines: not taken up as a task, since rule 2 does not let an agent create it (the manager took the reading that the grader is wrong only because of task 82's change; the advisor called that arguable); the advisor ruled TASK because the grader should gain the check before the next agent-spec trial.
+- the café's two R-08 variants are not blind-written and nothing marks them, and break-R-08-call carries two faults: not taken up as a task, since rule 2 does not let an agent create it (both are lines task 82 added); the advisor ruled TASK because SKILL.md:82 and variants.md:3 already require blind authors, so a blind helper should rewrite them once task 85 shows a builder can start one.
+- run report: the daily memory review agent was not started, because the auto-mode permission check refused its launch; no memory file was changed.
+
+### Parked
+- none.
+
+### Needs you
+- the repo-wide agent nesting cap of task 84 is explained only in the manage SKILL.md (tasks/reviews/084-2.md, minor 2; advisor ruling REACHES HIM, tasks/advice/run-2026-11-22-0949.md)
+  - Question: Should DECISIONS.md record that agent nesting in this repo is capped at two levels, and why?
+  - Recommended: yes
+  - If you say no: a skill outside the manager that needs a third level hits the cap with no note outside the manage skill saying why.
+  - Test 3: it changes direction. Why: it adds to DECISIONS.md, which only you change.
+
 ## Run 2026-11-21 18:38
 
 Stopped because: no task to take (no task is Ready).
