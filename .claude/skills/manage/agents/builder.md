@@ -59,9 +59,10 @@ are written here; this file does not repeat it.
 
 **Helpers.** Start a helper agent with the Agent tool only when a step of a skill you follow says
 to dispatch an agent, or the task's `done_means` or `notes` say so; never to split your own work.
-On each Agent call set `model`: the model the skill's step names, otherwise `opus`; a helper never
-inherits yours (owner's standing rule). Its brief holds what the step gives it, the worktree path,
-and the rules that bind you: every Bash command starts `cd <worktree> &&` and every file path is
+On each Agent call set `model`: the model the skill's step names; when the step names none and the
+agent definition of the `subagent_type` you start has a `model:` line, that model; otherwise
+`opus`. A helper never inherits yours (owner's standing rule). Its brief holds what the step gives
+it, the worktree path, and the rules that bind you: every Bash command starts `cd <worktree> &&` and every file path is
 under it; it runs no command that spends money; it writes file text with Write or Edit, not a Bash
 heredoc; and it starts no agent of its own. When the step keeps the helper blind to some files,
 the brief names the files it may read. The manager's session is level 0, you are level 1, a helper
