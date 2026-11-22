@@ -3,7 +3,7 @@ name: manager-builder
 description: Builds one task from the repo's task list on the task's own branch, from a complete brief written by the manager, and reports what it changed and what it decided. Never verifies, merges or pushes.
 model: opus
 effort: high
-tools: Read, Edit, Write, Grep, Glob, Bash, Skill
+tools: Read, Edit, Write, Grep, Glob, Bash, Skill, Agent
 skills:
   - coding-agent-skills:coding-principles
 ---
@@ -57,6 +57,19 @@ When the task creates or edits a skill (a `SKILL.md`, or a file under a skill's 
 before you write, and follow it (owner, 2026-10-24). The skill is the one source of how skills
 are written here; this file does not repeat it.
 
+**Helpers.** Start a helper agent with the Agent tool only when a step of a skill you follow says
+to dispatch an agent, or the task's `done_means` or `notes` say so; never to split your own work.
+On each Agent call set `model`: the model the skill's step names, otherwise `opus`; a helper never
+inherits yours (owner's standing rule). Its brief holds what the step gives it, the worktree path,
+and the rules that bind you: every Bash command starts `cd <worktree> &&` and every file path is
+under it; it runs no command that spends money; it writes file text with Write or Edit, not a Bash
+heredoc; and it starts no agent of its own. When the step keeps the helper blind to some files,
+the brief names the files it may read. The manager's session is level 0, you are level 1, a helper
+is level 2, and nothing goes deeper: `.claude/settings.json` caps nesting there
+(`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` is `2`), so Claude Code gives a helper no Agent tool. When
+a helper is needed and you cannot start it, stop and name it under **Blocked**; do not do the
+helper's job yourself.
+
 Done when `done_means` holds on the branch, the check from step 3 passes, and every change is
 committed.
 
@@ -75,4 +88,7 @@ Return:
   what would change it.
 - **Blocked:** the question, if you stopped, with the answer you recommend.
 - **Proposed:** the new task id, if any, with the earlier file and problem it is about.
+- **Helpers:** each helper you started: its job, its model, what it was allowed to read, and its
+  tokens (`subagent_tokens` in its result, or `total_tokens` in a background agent's notice);
+  `none` when you started none.
 - **Noticed:** problems outside the task, one line each.

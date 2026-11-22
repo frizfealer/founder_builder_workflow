@@ -396,7 +396,9 @@ Every other rule here is prose until it is broken once.
 
 - `/manage [--dry-run]`: one run, `commands/manage.md`.
 - `manager-builder` (`agents/builder.md`), `manager-reviewer` (`agents/reviewer.md`) and
-  `manager-advisor` (`agents/advisor.md`).
+  `manager-advisor` (`agents/advisor.md`). Only the builder has the Agent tool: it may start helper
+  agents, one level below it, by the rules in `agents/builder.md` (Helpers); the reviewer and the
+  advisor stay read-only.
 
 ## Installing in a repo
 
@@ -408,6 +410,12 @@ ln -s ../skills/manage/agents/builder.md    .claude/agents/manager-builder.md
 ln -s ../skills/manage/agents/reviewer.md   .claude/agents/manager-reviewer.md
 ln -s ../skills/manage/agents/advisor.md    .claude/agents/manager-advisor.md
 ```
+
+Set `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to `"2"` under `env` in `.claude/settings.json`: it
+holds a builder's helper at level 2, the level rule in `agents/builder.md` (Helpers). The cap binds
+every session in the repo, not only the manager's, and lowers Claude Code's default of 3. A skill
+that needs a third level raises it there and changes that level rule with it; Claude Code's refusal
+at the cap names the setting, not this reason.
 
 ## Records
 

@@ -31,10 +31,45 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-22",
+  "tokens": {
+    "agents": 253919,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-21 and 2026-11-22",
-  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, after he corrected Claude's claim that a subagent cannot start subagents. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"ready 82 83 84\")."
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, after he corrected Claude's claim that a subagent cannot start subagents. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"ready 82 83 84\").",
+  "decided_for_you": [
+    {
+      "chosen": "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH set to \"2\" in .claude/settings.json env (builder)",
+      "rejected": "Leaving Claude Code's default of 3",
+      "why": "The notes ask for 2 when a nesting setting exists, and https://code.claude.com/docs/en/sub-agents documents this one ('this entry in settings.json caps nesting at two layers').",
+      "would_change": "The owner wanting deeper helpers, or a skill outside the manager needing a third level, since the cap binds every session in the repo."
+    },
+    {
+      "chosen": "A builder that stops because it needs a helper and cannot start one parks the task as your-action (builder)",
+      "rejected": "Parking it as failed",
+      "why": "Only the owner can then run that step himself, and the work did not fail.",
+      "would_change": "The owner wanting the advisor consulted first, which failed would do."
+    },
+    {
+      "chosen": "The builder reports each helper's tokens and the manager adds them with checks.py tokens (builder)",
+      "rejected": "Relying on the builder's own subagent_tokens to include its helpers",
+      "why": "The documentation does not say whether a builder's subagent_tokens includes its helpers'.",
+      "would_change": "Task 85's run showing the builder's count already includes its helpers, when the added counts would be counted twice."
+    },
+    {
+      "chosen": "Kept the exact-sentence rule checks in test_helpers.py; the review's minor finding on them stays in tasks/reviews/084-1.md (builder, fix pass)",
+      "rejected": "Cutting them to key phrases",
+      "why": "Key phrases would trade one way of breaking for another and let a partial rule edit through.",
+      "would_change": "The owner ruling that wording churn costs more than that."
+    },
+    {
+      "chosen": "The reason for the repo-wide cap is written in the manage SKILL.md, Installing in a repo (builder, fix pass)",
+      "rejected": "A note in DECISIONS.md or a repo CLAUDE.md, outside may_edit; a $comment key in settings.json",
+      "why": "Only .claude/skills/manage/ and .claude/settings.json are in may_edit, and settings.json is JSON with no comments.",
+      "would_change": "A task whose may_edit names DECISIONS.md or a CLAUDE.md."
+    }
+  ]
 }
