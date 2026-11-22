@@ -35,10 +35,45 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-22",
+  "tokens": {
+    "agents": 207637,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-21 and 2026-11-22",
-  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, after he asked what the task is and why it is needed. It waits on task 82 because both change the BDD skill's SKILL.md. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"ready 82 83 84\")."
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, after he asked what the task is and why it is needed. It waits on task 82 because both change the BDD skill's SKILL.md. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"ready 82 83 84\").",
+  "decided_for_you": [
+    {
+      "chosen": "The example for happen is 'a status that changes on its own during the conversation' (builder)",
+      "rejected": "The summary's 'an order shipping by itself'",
+      "why": "That example is too close to a Harbor Goods World line, which done_means (3) rules out.",
+      "would_change": "A café example of such a line, which the café does not have."
+    },
+    {
+      "chosen": "Entry 29a written with 'a visitor's meaning', the skill's own word (builder)",
+      "rejected": "The notes' 'customer meaning'",
+      "why": "The skill's text calls the person a visitor throughout.",
+      "would_change": "A rename of the skill's vocabulary."
+    },
+    {
+      "chosen": "Entry 23's rule in references/data-file.md, with one pointer sentence in step 4 where the report lists it (builder)",
+      "rejected": "The rule in data-file.md only",
+      "why": "done_means (1) asks for the answer in the step the report lists the entry under.",
+      "would_change": "A reviewer wanting step 2 only."
+    },
+    {
+      "chosen": "Consistency edits beyond the 18 answers: the 'never opens' wording in variants.md, the Done-when lines of steps 4, 6 and 10, and the missing_lines placeholder of assets/spec_findings.template.json (builder)",
+      "rejected": "Leaving the old wording beside the new answers",
+      "why": "Without them the new text would contradict the old.",
+      "would_change": "The owner reading the notes as allowing no edit outside the 18 answers."
+    },
+    {
+      "chosen": "Fix pass: step 6's Done-when line names the agent steps every one of model.py's paths shares, and data-file.md says a field holding labels goes into the check's label keys (builder, fix pass)",
+      "rejected": "'each of model.py's paths'; a second warning in the tools row",
+      "why": "The first could read as the agent following several paths at once, and one sentence in the added-fields paragraph covers every such field.",
+      "would_change": "Line 64 reworded, or reviewers wanting the warning beside the model_steps field."
+    }
+  ]
 }
