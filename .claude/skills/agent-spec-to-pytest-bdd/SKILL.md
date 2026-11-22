@@ -63,7 +63,7 @@ Done when a run from the start of each runnable scenario plays every World line 
 
 `check.replay` may give more than one path for a scenario, when a World line can come before or after an agent step. The test accepts the scenario when every path has the same agent steps; when the paths' agent steps differ, the scenario is a finding (step 10).
 
-Done when a test shows, for every runnable scenario, the reference agent taking the agent steps every one of `model.py`'s paths through that scenario shares (`check.replay`), with every value of its run found in the data file (café: `tests/test_part1.py`, `tests/test_slice_b.py`).
+Done when a test shows, for every runnable scenario of kind model path, the reference agent taking the agent steps every one of `model.py`'s paths through that scenario shares (`check.replay`); for every runnable conversational scenario, which has no model path, the reference agent answering as the row of "What the agent does" for its case says; and every value of each run found in the data file (café: `tests/test_part1.py`, `tests/test_slice_b.py`).
 
 ## 7. Write the rule checkers and the message judge
 
