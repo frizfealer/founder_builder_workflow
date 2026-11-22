@@ -35,10 +35,10 @@
       "soft": false
     }
   ],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-22",
   "finished": "",
   "tokens": null,
   "source_chat": "founder_and_builder project chat, 2026-11-21 and 2026-11-22",
-  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, after he asked what the task is and why it is needed. It waits on task 82 because both change the BDD skill's SKILL.md. Proposed: it waits for his Ready."
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, after he asked what the task is and why it is needed. It waits on task 82 because both change the BDD skill's SKILL.md. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"ready 82 83 84\")."
 }
