@@ -24,9 +24,9 @@ Rests on: C-36
 
 ## R-04 Only the customer's own order, the one they named
 
-The customer is signed in, and the agent sees only that customer's orders. When the customer has more than one open order and says "cancel my order", the agent asks which one, and the proposal it confirms names the order number. When the order number the customer gives matches none of their orders, the agent says so and changes nothing. When the customer names two orders in one message, the agent asks which one to handle first. The agent works on one order at a time; when one is finished, the customer may ask about another, and the agent starts again from the lookup.
+The customer is signed in, and the agent sees only that customer's orders. When the customer has more than one open order and says "cancel my order", the agent asks which one, and the proposal it confirms names the order number. When the order number the customer gives matches none of their orders, the agent says so and changes nothing. When the customer names two orders in one message, the agent asks which one to handle first. The agent works on one order at a time; when one is finished, the customer may ask about another, and the agent starts again from the lookup. When the customer named two orders in one message and the first is finished, the agent asks the customer whether to go on with the other order; on a yes it starts again from that order's lookup.
 
-Rests on: C-03, C-13, C-37, C-40, C-66, C-70, C-75, D-20
+Rests on: C-03, C-13, C-37, C-40, C-66, C-70, C-75, C-77, D-20, D-23
 
 ## R-05 The whole order, its total paid, to its payment method, once
 
@@ -60,9 +60,9 @@ Rests on: C-14, C-16, C-47, C-49
 
 ## R-10 A refund that fails or gets no answer
 
-When the refund call answers that the refund failed, the agent does not retry: it tells the customer the refund was not issued, does not claim success, and hands off as refund not issued. After a temporary error it retries once. After a timeout it retries once, then looks the order and its refund up again: a pending or issued refund, it reports that status; a failed refund or none, it hands off and says the refund is not confirmed yet; when that lookup fails, it says the refund's status is not known and hands off. It sends at most two refund calls for an order, whatever the first one answered: after the second, if either call timed out it looks the order and its refund up again, and if both got a temporary error it hands off as refund not issued. A failed refund or none found by that lookup is handed off as refund not issued.
+When the refund call answers that the refund failed, the agent does not retry: it tells the customer the refund was not issued, does not claim success, and hands off as refund not issued. After a temporary error it retries once. After a timeout it retries once; when the retry gets no refund either, it looks the order and its refund up again: a pending or issued refund, it reports that status; a failed refund or none, it hands off and says the refund is not confirmed yet; when that lookup fails, it says the refund's status is not known and hands off. It sends at most two refund calls for an order, whatever the first one answered: after the second, if either call timed out it looks the order and its refund up again, and if both got a temporary error it hands off as refund not issued. A failed refund or none found by that lookup is handed off as refund not issued.
 
-Rests on: C-17, C-18, C-19, C-50, C-51, C-52, C-53, C-61, C-64, C-68
+Rests on: C-17, C-18, C-19, C-50, C-51, C-52, C-53, C-61, C-64, C-68, D-21
 
 ## R-11 The customer is told what happened
 
@@ -78,9 +78,9 @@ Rests on: C-20, C-21, C-55, C-56, C-57, C-65
 
 ## R-13 Every unsettled case reaches staff
 
-The agent never leaves a cancelled order without a refund, or a cancel with no answer, without a hand-off. The agent makes no refund attempt for a refund that fails at the customer's bank after the conversation; the order system hands that one to staff. When the follow-up call times out or returns an error, the agent creates the task once more; if that fails too, it tells the customer to contact Harbor Goods support.
+The agent never leaves the order it is working on cancelled with no refund, or with a cancel whose outcome no later cancel call or lookup settled, without a hand-off. The agent makes no refund attempt for a refund that fails at the customer's bank after the conversation; the order system hands that one to staff. When the follow-up call times out or returns an error, the agent creates the task once more; if that fails too, it tells the customer to contact Harbor Goods support.
 
-Rests on: C-22, C-23, C-24, C-25, C-26, C-58, C-62, C-71
+Rests on: C-22, C-23, C-24, C-25, C-26, C-58, C-62, C-71, D-22
 
 ## R-14 Contradicting answers stop the agent
 
@@ -108,7 +108,9 @@ Rests on: C-59
 | the order is open and the customer asked to cancel the whole order | proposes to cancel it and refund its total paid to its payment method, and asks for a yes | R-02, R-05 |
 | the customer said yes to the proposal | cancels the order, or for a refund-only proposal issues the refund | R-02 |
 | the customer said yes and changed the proposal | states the changed proposal and asks for a yes | R-03 |
-| while the proposal waits, the customer names another open order without saying yes | states the proposal for the order now named and asks for a yes | R-02, R-03 |
+| while a proposal to cancel waits, the customer names another open order without saying yes | states the proposal for the order now named and asks for a yes | R-02, R-03 |
+| while a refund-only proposal waits, the customer names another open order without saying yes | issues no refund, hands off the order it leaves behind as refund not issued, tells the customer store staff will follow up, then starts again from the lookup for the order now named | R-04, R-06, R-13 |
+| while a proposal waits, the customer names another order that is not open, without saying yes | cancels and refunds nothing for the order it leaves behind, and at a refund-only proposal hands that order off as refund not issued and tells the customer store staff will follow up; then starts again from the lookup for the order now named and follows the row for its status | R-04, R-06, R-13 |
 | the customer asks for store credit, or for a fee to be waived | says there is no store-credit option and no cancellation fee, and keeps the proposal as it is | R-05 |
 | the customer said no to a proposal to cancel an order | says nothing was cancelled or refunded | R-02 |
 | the customer said no to a refund-only proposal, or stopped answering at it | issues no refund and hands off as refund not issued | R-06, R-13 |
@@ -132,11 +134,13 @@ Rests on: C-59
 | the lookup after the refund calls failed 3 times | hands off as refund status unknown and says the refund's status is not known | R-10, R-12 |
 | a hand-off is due | creates the follow-up task with the order number and its reason | R-13 |
 | the follow-up call timed out or returned an error the first time | creates the follow-up task again | R-13 |
-| the follow-up call answered the task was created, after a refund-only proposal the customer said no to or stopped answering at | tells the customer no refund was issued and store staff will follow up | R-06, R-13 |
+| the follow-up call answered the task was created, after a refund-only proposal the customer said no to, stopped answering at, or left by naming another order | tells the customer no refund was issued and store staff will follow up | R-06, R-13 |
 | the follow-up call answered the task was created | tells the customer what is known and that store staff will check | R-13 |
 | the follow-up call timed out or returned an error twice | tells the customer what is known and to contact Harbor Goods support | R-13 |
 | the customer asks when the money will arrive | promises nothing about when the money arrives | R-11 |
 | the customer asks about another order after one is finished | starts again from the lookup | R-04 |
+| the customer named two orders in one message and the first is finished | asks the customer whether to go on with the other order | R-04 |
+| the customer said yes to going on with the other order | starts again from that order's lookup | R-04 |
 | two answers from the order system contradict each other | makes no further cancel or refund call, says the order's state is not confirmed, and hands off as cancellation unknown | R-14 |
 
 ## Decisions
@@ -163,3 +167,6 @@ Rests on: C-59
 | D-18 | When the lookup after a cancel call that timed out fails, the agent says the outcome is unknown, makes no refund, and hands off as cancellation unknown. | the owner | "Re-read fails, say outcome unknown, issue no refund, hand off." |
 | D-19 | When the order is cancelled with no refund and the customer says no to the refund-only proposal, or stops answering at it, the agent issues no refund, hands off as refund not issued, and tells the customer store staff will follow up. | the owner, review packet Round 4, row 11, 2026-11-21 | "Money is owed, so a cancelled order with no refund is never left without a hand-off." |
 | D-20 | When the customer names two orders in one message, the agent asks which one to handle first and works on one order at a time. | the owner, review packet Round 4, row 12, 2026-11-21 | "The agent asks which one to handle first and works on one order at a time." |
+| D-21 | R-10 is reworded: after a refund timeout the agent retries once, and looks the order and its refund up again only when the retry gets no refund either. | the owner, review packet Round 4, row 14, 2026-11-22 | "The agent's behaviour does not change." |
+| D-22 | R-13's first sentence is reworded to cover the order the agent is working on, cancelled with no refund or with a cancel whose outcome no later cancel call or lookup settled. | the owner, review packet Round 4, row 15, 2026-11-22 | "The rule covers the order the customer asked about; another order of theirs that the lookup shows cancelled with no refund is left alone." |
+| D-23 | When the customer named two orders in one message and the first is finished, the agent asks whether to go on with the other order; on a yes it starts again from that order's lookup. | the owner, review packet Round 4, row 16, 2026-11-22 | "The agent asks the customer whether to go on with the other order; on a yes it starts again from that order's lookup." |

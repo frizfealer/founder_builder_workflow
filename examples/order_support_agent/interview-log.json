@@ -142,6 +142,27 @@
    "recommended": "A refund call for an order that is not cancelled: the order system refuses it, answers that the order is not cancelled (the outcome OrderNotCancelled of the user's change 2), and makes no refund.",
    "reply": "Yes. The record says:\n> 13. Added 2026-11-22; the owner agreed in chat on 2026-11-21. From finding F10 of the BDD blind run (eval/agent-spec-to-pytest-bdd/blind-1/spec_findings.json). A refund call for an order that is not cancelled: the order system refuses it, answers that the order is not cancelled (the outcome OrderNotCancelled of the user's change 2), and makes no refund.",
    "answered_by": "record"
+  },
+  {
+   "n": 21,
+   "question": "Finding F9 of the BDD blind run says one sentence of rule R-10 reads against its rows: \"After a timeout it retries once, then looks the order and its refund up again\". Do you accept the rewording?",
+   "recommended": "Rule R-10, wording only, from finding F9 of the BDD blind run. Before: \"After a timeout it retries once, then looks the order and its refund up again\". After: \"After a timeout it retries once; when the retry gets no refund either, it looks the order and its refund up again\". The agent's behaviour does not change.",
+   "reply": "Yes. The record says:\n> 14. Added 2026-11-22; the owner said yes in chat that day. Rule R-10, wording only, from finding F9 of the BDD blind run. Before: \"After a timeout it retries once, then looks the order and its refund up again\". After: \"After a timeout it retries once; when the retry gets no refund either, it looks the order and its refund up again\". The agent's behaviour does not change.",
+   "answered_by": "record"
+  },
+  {
+   "n": 22,
+   "question": "Rule R-13's first sentence says \"The agent never leaves a cancelled order without a refund, or a cancel with no answer, without a hand-off.\" It does not say which order it covers, and \"a cancel with no answer\" is unclear once a later call or lookup settled it. Do you accept the rewording?",
+   "recommended": "Rule R-13, first sentence. Before: \"The agent never leaves a cancelled order without a refund, or a cancel with no answer, without a hand-off.\" After: \"The agent never leaves the order it is working on cancelled with no refund, or with a cancel whose outcome no later cancel call or lookup settled, without a hand-off.\" The rule covers the order the customer asked about; another order of theirs that the lookup shows cancelled with no refund is left alone.",
+   "reply": "Yes. The record says:\n> 15. Added 2026-11-22; the owner said yes in chat that day. Rule R-13, first sentence. Before: \"The agent never leaves a cancelled order without a refund, or a cancel with no answer, without a hand-off.\" After: \"The agent never leaves the order it is working on cancelled with no refund, or with a cancel whose outcome no later cancel call or lookup settled, without a hand-off.\" The rule covers the order the customer asked about; another order of theirs that the lookup shows cancelled with no refund is left alone.",
+   "answered_by": "record"
+  },
+  {
+   "n": 23,
+   "question": "The customer named two orders in one message, and the agent handled the first one it was asked to. What does the agent do when that first order is finished?",
+   "recommended": "The customer named two orders in one message (row 12) and the first is finished. The agent asks the customer whether to go on with the other order; on a yes it starts again from that order's lookup.",
+   "reply": "Yes. The record says:\n> 16. Added 2026-11-22; the owner said yes in chat that day. The customer named two orders in one message (row 12) and the first is finished. The agent asks the customer whether to go on with the other order; on a yes it starts again from that order's lookup.",
+   "answered_by": "record"
   }
  ]
 }
