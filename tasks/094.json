@@ -1,0 +1,44 @@
+{
+  "id": 94,
+  "title": "Repo: one glossary of the workflow's own words, each pointing at the file that defines it",
+  "item": "A glossary file at the repo's root lists each word the workflow's skills share, with one line of meaning and the one file that defines it; a script fails when a pointer is dead or a word has two entries",
+  "motivation": "The owner asked on 2026-11-22 where the workflow's words are defined (\"we should have them defined somewhere\"). They are spread over four files: blocking, minor and pre-existing in the manager's reviewer instructions; the four reasons something needs the owner in the manager's skill text and scripts; Lies, Gap, Unclear and the fields of a finding in agent-spec's verification reference; task, review tag, batch and the like in the manager's Terms section. Nothing lists them in one place, so a new skill or a new reader cannot tell which word is already taken. The owner's rule since 2026-11-08 is that nothing is defined twice, so the glossary points and does not define.",
+  "notes": "THE STEPS. (a) THE FILE. Read the installed domain-modeling skill of the mattpocock-skills plugin first and give the glossary the file name and place that skill reads (its published copies say CONTEXT.md or GLOSSARY.md at the repo's root; do not guess, and name in the report which the installed copy says). The owner uses that skill in his own design sessions, so it must find this file. (b) AN ENTRY is three things: the word; one line of meaning in plain words; and `defined in:` with the path of the one file that defines it. No rule, no how, no example. The defining file stays the authority: the line says no more than that file does. (c) THE FIRST ENTRIES, only words that more than one skill uses or that are shown to the owner: blocking, minor, pre-existing (.claude/skills/manage/agents/reviewer.md); owner-fact, permission, your-action, failed (the one section of .claude/skills/manage/SKILL.md that task 88 writes); finding, Lies, Gap, Unclear (.claude/skills/agent-spec/references/verification.md); task, working branch, protected path, review tag, batch (the Terms section of .claude/skills/manage/SKILL.md). The words of a product (a hold, a reservation, a refund) are not here: they stay in each example's spec. (d) THE CHECK. `checks.py glossary` in .claude/skills/manage/scripts exits 1 and names the entry when: the file an entry points at does not exist; that file does not contain the word; a word has two entries; an entry lacks one of its three parts. It exits 0 otherwise. The command joins the manager's verify.txt, so every task run checks it. Tests cover each failure and the passing file. NOT IN THIS TASK: moving or rewording any definition in the files pointed at; any change to DECISIONS.md; making the domain-modeling skill a step of the manager.",
+  "summary": {
+    "what": [
+      "A glossary file at the top of the repo lists the workflow's own words: the review words, the reasons something needs you, the kinds of spec defect, and the manager's terms.",
+      "Each entry is the word, one line of meaning, and the one file that defines it; the glossary defines nothing itself.",
+      "A script fails when an entry points at a file that is gone or no longer holds the word, or when a word is listed twice, and it runs with every task."
+    ],
+    "outcome": "One place to look up any word the skills share, which cannot drift from the files that define the words.",
+    "scope": "Adds one glossary file, one check to the manager's scripts and one line to the manager's list of commands that must pass. Leaves alone every definition where it is, DECISIONS.md, and the words of the example products.",
+    "risk": "Low. A glossary line could say more than its source and become a second definition; the reviewer reads each line against the file it points at.",
+    "cost": "One builder run and one review. Task 89, a one-rule change with a test, used 145,679 agent tokens; this adds a file and a check with tests, so somewhat more."
+  },
+  "done_means": "(1) The glossary file exists at the place the installed domain-modeling skill reads, and the builder's report names the line of that skill that says so. (2) It holds an entry for each word step (c) of the notes lists, each with the word, one line of meaning and `defined in:` naming one existing file; no entry states a rule or a how. The reviewer reads each line against the file it points at and fails this line when the entry says more than that file. (3) `checks.py glossary` exits 0 on the file, and exits 1 naming the entry for each of: a file that does not exist, a file that does not contain the word, a word with two entries, an entry missing a part; tests cover the five cases. (4) The command is a line of .claude/skills/manage/verify.txt. (5) No file an entry points at changes. (6) The manager tests pass, tasks.py lint passes, and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "repo",
+    "manager"
+  ],
+  "depends_on": [
+    {
+      "id": 88,
+      "soft": false
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-22",
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"3. Yes\"). Proposed: it waits for his Ready. It waits on task 88, which writes the four reasons in one place; may_edit names the manager's folder because its verify.txt is a protected path."
+}
