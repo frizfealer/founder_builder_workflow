@@ -34,10 +34,10 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-22",
   "finished": "",
   "tokens": null,
   "source_chat": "founder_and_builder project chat, 2026-11-22",
-  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"yes, draft A\"), at a priority that is not high and on the tag manager, as he asked. eval/manage/labels.json was written by Claude the same day from the owner's rulings on all 9 items. Proposed: it waits for his Ready. Widened the same day on his yes to cover parks and the items the advisor kept from him under one label."
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"yes, draft A\"), at a priority that is not high and on the tag manager, as he asked. eval/manage/labels.json was written by Claude the same day from the owner's rulings on all 9 items. Set Ready on his word (\"ready 87\") the same day. Widened the same day on his yes to cover parks and the items the advisor kept from him under one label."
 }
