@@ -41,10 +41,21 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-22",
+  "tokens": {
+    "agents": 638255,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-22",
-  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"yes to all\"), after tasks 82 and 84 merged. Row 13 of the packet was recorded by Claude in the same commit, on the owner's agreement of 2026-11-21. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"ready 85\"), once the run on task 87 had ended."
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"yes to all\"), after tasks 82 and 84 merged. Row 13 of the packet was recorded by Claude in the same commit, on the owner's agreement of 2026-11-21. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"ready 85\"), once the run on task 87 had ended.",
+  "decided_for_you": [
+    {
+      "chosen": "keep the spec's changed definitions paragraph (rules.md line 5: 'first lookup' counted per order, and a new definition of 'finished' that defers to R-06 at a refund-only proposal) and merge, with the paragraph before and after shown in the run report of 2026-11-22",
+      "rejected": "restoring the ans-1 paragraph and leaving the new text as a proposal, as step (e) does for a rule's text",
+      "why": "The paragraph defines terms rather than stating a rule, both reviews found it agrees with R-04, R-06, R-12, D-11, D-12 and D-19, and putting the old text back is a one-line change if he disagrees.",
+      "would_change": "the owner counting the definitions paragraph as rule text under step (e) of the notes"
+    }
+  ]
 }
