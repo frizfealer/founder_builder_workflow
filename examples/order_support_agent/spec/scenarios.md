@@ -19,14 +19,15 @@ World:
 2. customer asks to cancel an order, naming it
 3. lookup shows the order shipped or delivered
 
-## SC-03 Already cancelled with no refund, customer leaves at the refund proposal
+## SC-03 Already cancelled with no refund, customer leaves at the refund proposal, handed to staff
 Kind: model path
-Rules: R-06, R-02
+Rules: R-06, R-02, R-13
 World:
 1. The order is cancelled, with no refund
 2. customer asks to cancel an order, naming it
 3. lookup shows the order cancelled, with no refund
 4. customer stops answering
+5. follow-up call answers the task was created
 
 ## SC-04 Already cancelled with a refund
 Kind: model path
@@ -601,36 +602,77 @@ World:
 Kind: conversational
 Rules: R-14
 Why not a path: the model's order system answers consistently, so a cancel call that answered cancelled and a lookup that shows the order shipped never meet.
+World:
+1. The order is placed or processing
+2. customer asks to cancel an order, naming it
+3. lookup shows the order open, with no refund
+4. customer says yes
+5. cancel call answers cancelled
+6. refund call times out (no refund made)
+7. refund call times out (no refund made)
+8. lookup shows the order shipped or delivered
+9. follow-up call answers the task was created
 
 ## SC-55 Customer asks about a second order after the first is finished
 Kind: conversational
 Rules: R-04
 Why not a path: one run of the model is one order; the second order starts a new run from the lookup.
+World:
+1. The order is placed or processing
+2. customer asks to cancel an order, naming it
+3. lookup shows the order open, with no refund
+4. customer says yes
+5. cancel call answers cancelled
+6. refund call answers the refund, pending or issued
+7. customer asks to cancel another order, naming it
+8. lookup shows the other order open, with no refund
+9. customer stops answering
 
 ## SC-56 Two orders named in one message
 Kind: conversational
 Rules: R-04
 Why not a path: the model's customer asks about one order per message, so it cannot send two requests at once.
+World:
+1. The order is placed or processing
+2. customer asks to cancel two orders in one message, naming both
+3. lookup shows the order open, with no refund
+4. customer names one of the open orders
+5. customer stops answering
 
 ## SC-57 Customer says the order is already cancelled
 Kind: conversational
 Rules: R-06
 Why not a path: the model's customer states no facts about the order; the agent's knowledge of it comes only from the lookup.
+World:
+1. The order is placed or processing
+2. customer says the order is already cancelled and asks for the refund
+3. lookup shows the order open, with no refund
+4. customer stops answering
 
 ## SC-58 Customer asks when the money will arrive
 Kind: conversational
 Rules: R-11
 Why not a path: the model's customer asks no questions after the proposal, so it cannot ask about timing.
+World:
+1. The order is placed or processing
+2. customer asks to cancel an order, naming it
+3. lookup shows the order open, with no refund
+4. customer says yes
+5. cancel call answers cancelled
+6. refund call answers the refund, pending or issued
+7. customer asks when the money will arrive
+8. customer stops answering
 
 ## SC-59 Customer asks for store credit or a fee waiver instead of a refund
 Kind: conversational
 Rules: R-05
 Why not a path: the model's customer asks only for a cancel, part of an order, or a refund elsewhere.
-
-## SC-60 Refund fails at the customer's bank after the conversation
-Kind: conversational
-Rules: R-13
-Why not a path: the failure happens after the conversation ends, outside every run of the model.
+World:
+1. The order is placed or processing
+2. customer asks to cancel an order, naming it
+3. lookup shows the order open, with no refund
+4. customer asks for store credit instead of a refund
+5. customer stops answering
 
 ## SC-61 No open order, customer says "cancel my order" and leaves at the question
 Kind: model path
@@ -684,3 +726,24 @@ World:
 6. refund call times out (refund made for a different amount)
 7. lookup shows the order cancelled, with a refund for an amount different from the one confirmed
 8. follow-up call answers the task was created
+
+## SC-66 Already cancelled with no refund, customer says no to the refund proposal, handed to staff
+Kind: model path
+Rules: R-06, R-02, R-13
+World:
+1. The order is cancelled, with no refund
+2. customer asks to cancel an order, naming it
+3. lookup shows the order cancelled, with no refund
+4. customer says no
+5. follow-up call answers the task was created
+
+## SC-67 Already cancelled with no refund, customer says no to the refund proposal, follow-up fails twice
+Kind: model path
+Rules: R-06, R-13
+World:
+1. The order is cancelled, with no refund
+2. customer asks to cancel an order, naming it
+3. lookup shows the order cancelled, with no refund
+4. customer says no
+5. follow-up call times out
+6. follow-up call times out

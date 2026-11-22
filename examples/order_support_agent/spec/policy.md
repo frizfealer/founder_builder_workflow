@@ -32,30 +32,33 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 | A9 | Looking up the orders | Handing to staff | agent creates a follow-up task for store staff: refund not issued |
 | A10 | Proposal waiting for yes | Refunding | customer says yes |
 | A11 | Proposal waiting for yes | Nothing changed, customer told | agent tells the customer: nothing was cancelled or refunded |
-| A12 | Proposal waiting for yes | Cancelling | customer says yes |
-| A13 | Proposal waiting for yes | Customer left | customer stops answering |
-| A14 | Told what can be cancelled | Looking up the orders | customer asks to cancel the whole order, refunded to its payment method |
-| A15 | Told what can be cancelled | Customer left | customer stops answering |
-| A16 | Asked which order | Looking up the orders | customer names one of the open orders |
+| A12 | Proposal waiting for yes | Handing to staff | agent creates a follow-up task for store staff: refund not issued |
+| A13 | Proposal waiting for yes | Cancelling | customer says yes |
+| A14 | Proposal waiting for yes | Customer left | customer stops answering |
+| A15 | Told what can be cancelled | Looking up the orders | customer asks to cancel the whole order, refunded to its payment method |
+| A16 | Told what can be cancelled | Customer left | customer stops answering |
+| A17 | Asked which order | Looking up the orders | customer names one of the open orders |
 |  |  |  | customer names the order they mean |
-| A17 | Asked which order | Customer left | customer stops answering |
-| A18 | Handing to staff | Handed to staff, customer told | agent tells the customer: the order is already cancelled, but its refund failed; store staff will check |
+| A18 | Asked which order | Customer left | customer stops answering |
+| A19 | Handing to staff | Handed to staff, customer told | agent tells the customer: the order is already cancelled, but its refund failed; store staff will check |
+|  |  |  | agent tells the customer: no refund was issued; store staff will follow up |
 |  |  |  | agent tells the customer: the order is cancelled and a refund was made, but for an amount different from the one you confirmed: the amount the order system gave; store staff will check |
 |  |  |  | agent tells the customer: the order is cancelled, but the refund was not issued; store staff will check |
 |  |  |  | agent tells the customer: the order is cancelled, but the refund is not confirmed yet; store staff will check |
 |  |  |  | agent tells the customer: it is not known whether the order was cancelled; no refund was made; store staff will check |
 |  |  |  | agent tells the customer: the cancellation is not confirmed; store staff will check |
 |  |  |  | agent tells the customer: the order is cancelled, but the refund's status is not known; store staff will check |
-| A19 | Handing to staff | Sent to Harbor Goods support | agent tells the customer: the order is already cancelled, but its refund failed; please contact Harbor Goods support |
+| A20 | Handing to staff | Sent to Harbor Goods support | agent tells the customer: the order is already cancelled, but its refund failed; please contact Harbor Goods support |
+|  |  |  | agent tells the customer: no refund was issued; please contact Harbor Goods support |
 |  |  |  | agent tells the customer: the order is cancelled and a refund was made, but for an amount different from the one you confirmed: the amount the order system gave; please contact Harbor Goods support |
 |  |  |  | agent tells the customer: the order is cancelled, but the refund was not issued; please contact Harbor Goods support |
 |  |  |  | agent tells the customer: the order is cancelled, but the refund is not confirmed yet; please contact Harbor Goods support |
 |  |  |  | agent tells the customer: it is not known whether the order was cancelled; no refund was made; please contact Harbor Goods support |
 |  |  |  | agent tells the customer: the cancellation is not confirmed; please contact Harbor Goods support |
 |  |  |  | agent tells the customer: the order is cancelled, but the refund's status is not known; please contact Harbor Goods support |
-| A20 | Cancelling | Refunding | agent issues the refund |
-| A21 | Cancelling | Nothing changed, customer told | agent tells the customer: the order has shipped and was not cancelled; no refund was made |
-| A22 | Cancelling | Handing to staff | agent creates a follow-up task for store staff: cancellation unknown |
+| A21 | Cancelling | Refunding | agent issues the refund |
+| A22 | Cancelling | Nothing changed, customer told | agent tells the customer: the order has shipped and was not cancelled; no refund was made |
+| A23 | Cancelling | Handing to staff | agent creates a follow-up task for store staff: cancellation unknown |
 
 ## Breaks
 

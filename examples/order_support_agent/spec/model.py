@@ -39,6 +39,7 @@ class S:
     changed: bool = False
     change_done: bool = False
     withdrawn: bool = False
+    left: bool = False  # the customer stopped answering at a refund-only proposal; the agent still hands off
     # what the agent has seen and done
     pending: str = ""  # call in flight: lookup | cancel | refund | followup
     look_for: str = ""  # why the agent looks up: first | cancel | refund
@@ -88,15 +89,18 @@ SAYS = {
     "status_unknown": "the order is cancelled, but the refund's status is not known",
     "cancel_unknown": "the cancellation is not confirmed",
     "cancel_outcome_unknown": "it is not known whether the order was cancelled; no refund was made",
+    "declined": "no refund was issued",
     "amount_differs": "the order is cancelled and a refund was made, but for an amount different from the one you "
                       "confirmed: the amount the order system gave",
     "staff": "store staff will check",
+    "follow_up": "store staff will follow up",
     "support": "please contact Harbor Goods support",
 }
 
 REASON = {"not_issued": "refund not issued", "prior_failed": "refund not issued", "not_confirmed": "refund not issued",
           "status_unknown": "refund status unknown", "cancel_unknown": "cancellation unknown",
-          "cancel_outcome_unknown": "cancellation unknown", "amount_differs": "refund not issued"}
+          "cancel_outcome_unknown": "cancellation unknown", "amount_differs": "refund not issued",
+          "declined": "refund not issued"}
 
 STATUS_WORDS = {("open", "none"): "open, with no refund", ("shipped", "none"): "shipped or delivered",
                 ("cancelled", "none"): "cancelled, with no refund", ("cancelled", "made"): "cancelled, with a pending or issued refund",
@@ -146,8 +150,10 @@ def customer_steps(s):
             out.append((Step("customer", "customer names another open order without saying yes",
                              "customer changes the proposal"),
                         replace(s, loc="agent", changed=True, change_done=True)))
+        # D-19: money is owed on a refund-only proposal, so the agent still has a turn when the customer leaves
+        leave = replace(s, loc="agent", left=True) if s.proposal == "refund" else replace(s, loc="end")
         out += [(Step("customer", "customer says no", "customer withdraws"), replace(s, loc="agent", withdrawn=True)),
-                (Step("customer", "customer stops answering", "customer leaves"), replace(s, loc="end"))]
+                (Step("customer", "customer stops answering", "customer leaves"), leave)]
         return out
     return []
 
@@ -301,11 +307,14 @@ def agent_steps(s):
         return []
     if s.handoff:
         if s.fu_last == "created":
-            return [tell(s, s.handoff, "staff", action="agent tells the customer staff will check")]
+            return [tell(s, s.handoff, "follow_up" if s.handoff == "declined" else "staff",
+                         action="agent tells the customer staff will check")]
         if s.fu_last == "timeout" and s.fu_calls >= 2:
             return [tell(s, s.handoff, "support", action="agent sends the customer to Harbor Goods support")]
         return [call(s, "followup", "agent creates the follow-up task again", "agent hands the case to staff",
                      fu_calls=s.fu_calls + 1, fu_last="")]
+    if (s.withdrawn or s.left) and s.proposal == "refund":
+        return [hand_off(s, "declined")]
     if s.withdrawn:
         return [tell(s, "nothing", action="agent tells the customer why nothing changes")]
     if s.look_for:
@@ -373,7 +382,7 @@ def chart(s):
     if s.loc == "end":
         if "support" in s.told:
             return "Sent to Harbor Goods support"
-        if "staff" in s.told:
+        if {"staff", "follow_up"} & s.told:
             return "Handed to staff, customer told"
         if "done" in s.told:
             return "Refunded, customer told"
@@ -388,7 +397,7 @@ def chart(s):
         return "Cancelling"
     if s.yes:
         return "Cancelling" if s.proposal == "cancel" else "Refunding"
-    if s.changed or s.withdrawn:
+    if s.changed or s.withdrawn or s.left:
         return "Proposal waiting for yes"
     return "Looking up the orders"
 
@@ -504,8 +513,9 @@ def r12_end(s):
 
 
 def r13_end(s):
-    acted = s.cancel_calls or s.refund_calls
-    if acted and s.status == "cancelled" and s.refund != "made" and not s.handoff:
+    # a hand-off is owed once the agent acted on the order or proposed the refund of an order it saw cancelled (D-19)
+    owed = s.cancel_calls or s.refund_calls or s.proposal == "refund"
+    if owed and s.status == "cancelled" and s.refund != "made" and not s.handoff:
         return "left a cancelled order with no refund and no hand-off"
     if s.late and not s.handoff:
         return "left a cancel with no answer and no hand-off"
