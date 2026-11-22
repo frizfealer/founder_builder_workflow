@@ -1,5 +1,40 @@
 # Manager runs
 
+## Run 2026-11-22 13:24
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 87: Manager: an eval of the advisor's ruling on what needs the owner; merge 9312557; tokens 1262673 (task total 1262673; main session: not recorded). eval/manage/ holds 9 labelled cases (8 did not need you, 1 needed you), a replay of them to the advisor, and two gated counts. Advisor job (c) on line (3) HOLDS (087-1). Review 087-1 FAIL: the first three baselines ran the advisor on opus, which the manager's brief named, while it runs on fable in real runs. The one fresh retry ran three new baselines on fable, and review 087-2 PASSED it with five minor findings. One fix pass handled all five, and the re-check PASSED (087-3). Baseline E0: `reached_unneeded` 1, 1, 1 (the nesting-cap item is ruled REACHES HIM every time) and `settled_needed` 1, 1, 0 (the one item that needed you is mostly ruled SETTLE). With 9 cases this is a rough signal. skill-iterate was not changed; 27 eval tests and lint pass.
+- branch task/087 deleted, last commit 7cd70e41c14041ba6b619f3204ef793475cf2715 (reachable from the working branch, no tag needed)
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 087: 1262673
+- total: 1262673
+
+### Decided for you
+- task 87 (advisor, 087-1): chose to keep the builder's gate design (tolerance 0, the grader refusing a trial whose rulings do not match the cases, the counts computed through grade.py's existing hook), because line (3) still proves each count against your labels; would change if a case were added without new baselines, since the gate then passes with nothing to compare against.
+- task 87 (manager): chose to brief the retry to run the trial advisors on fable over keeping opus, because the first brief's opus was the manager's error and the advisor runs on fable in real runs; would change if advisor.md named another model.
+- task 87 (fix pass): chose to have trial.py read the advisor's model from advisor.md over a fixed model in PROMPT.md, because two copies can drift apart silently; would change if trials must pin a model the definition does not name.
+- task 87 (fix pass): chose to record as a limit, not fix, that the trial brief does not forbid tasks/088.json, which states the 8 and 1 split, because changing the brief would void the three saved baselines and no single case's label leaked; would change if that split were shown to move a ruling.
+- task 87 (manager): chose to run job (c) beside the first review over waiting for it, because both read the same verified commit and job (c) could cost only the review; would change on a job (c) FAILS.
+- task 87 (manager): chose one Proposed task, 89, on the builder's helper-model rule, over tasks for the unfilled RUNS.md heading `## Run 2026-11-17 %H:%M` or for protected-paths.txt not covering eval/manage/scripts, because the rule is the earlier problem that would repeat this run's blocking fault, RUNS.md is append-only, and the protected-paths gap is on files this task added; would change if you want either taken up.
+
+### Parked
+- none.
+
+### Needs you
+- task 89 (Proposed): Manager: a builder's helper runs on the model its agent definition names. Ready, change or drop.
+  - What:
+    - The builder's rule for a helper's model names the model in the helper's own agent definition, before falling back to opus.
+    - A test fails if that rule is removed from the builder's instructions.
+  - Outcome: A builder that starts a named agent, such as the advisor in an eval trial, runs it on the model it runs on in real use, so a measurement is not taken on the wrong model.
+  - Scope: Changes one rule in the manage skill's builder instructions and adds one test. Leaves alone every agent's model, the manager's own dispatches and eval/manage.
+  - Risk: Low. A builder could still pass a different model when a skill step names one; that is unchanged and intended.
+  - Cost: One builder run and one review, a small task; a one-rule change with a test is well under task 81's 803,662 agent tokens.
+
 ## Run 2026-11-22 09:49
 
 Stopped because: no task to take (no task is Ready).
