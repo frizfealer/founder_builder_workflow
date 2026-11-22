@@ -18,34 +18,44 @@ stateDiagram-v2
     }
     class s8,s10,s7 p1
     state "This order finished" as g2 {
-        s12: Refunded, customer told
+        s14: Refunded, customer told
         s6: Nothing changed, customer told
-        s11: Handed to staff, customer told
-        s13: Sent to Harbor Goods support
+        s12: Handed to staff, customer told
+        s15: Sent to Harbor Goods support
         s9: Customer left
+        s13: Asked about the other order
+        s11: Turned to the other order
     }
-    class s12,s6,s11,s13,s9 p2
+    class s14,s6,s12,s15,s9,s13,s11 p2
     [*] --> s0
     s0 --> s1: A1 - starting situation
     s1 --> s2: A2 - customer asks to cancel
-    s10 --> s12: A3 - agent tells the customer what happened
+    s10 --> s14: A3 - agent tells the customer what happened
     s10 --> s7: A4 - agent hands the case to staff
-    s2 --> s3: A5 - agent proposes
-    s2 --> s4: A6 - agent says what can be cancelled
-    s2 --> s5: A7 - agent asks which order to cancel
-    s2 --> s6: A8 - agent tells the customer why nothing changes
-    s2 --> s7: A9 - agent hands the case to staff
-    s3 --> s10: A10 - customer says yes
-    s3 --> s6: A11 - agent tells the customer why nothing changes
-    s3 --> s7: A12 - agent hands the case to staff
-    s3 --> s8: A13 - customer says yes
-    s3 --> s9: A14 - customer leaves
-    s4 --> s2: A15 - customer asks to cancel the whole order, refunded to its payment method
-    s4 --> s9: A16 - customer leaves
-    s5 --> s2: A17 - customer names one of the open orders (+1 more)
-    s5 --> s9: A18 - customer leaves
-    s7 --> s11: A19 - agent tells the customer staff will check
-    s7 --> s13: A20 - agent sends the customer to Harbor Goods support
-    s8 --> s10: A21 - agent issues the refund
-    s8 --> s6: A22 - agent tells the customer why nothing changes
-    s8 --> s7: A23 - agent hands the case to staff
+    s12 --> s11: A5 - agent turns to the other order
+    s12 --> s13: A6 - agent asks about the other order
+    s13 --> s11: A7 - agent turns to the other order
+    s14 --> s13: A8 - agent asks about the other order
+    s15 --> s11: A9 - agent turns to the other order
+    s15 --> s13: A10 - agent asks about the other order
+    s2 --> s3: A11 - agent proposes
+    s2 --> s4: A12 - agent says what can be cancelled
+    s2 --> s5: A13 - agent asks which order to cancel (+1 more)
+    s2 --> s6: A14 - agent tells the customer why nothing changes
+    s2 --> s7: A15 - agent hands the case to staff
+    s3 --> s10: A16 - customer says yes
+    s3 --> s11: A17 - agent turns to the other order
+    s3 --> s6: A18 - agent tells the customer why nothing changes
+    s3 --> s7: A19 - agent hands the case to staff
+    s3 --> s8: A20 - customer says yes
+    s3 --> s9: A21 - customer leaves
+    s4 --> s2: A22 - customer asks to cancel the whole order, refunded to its payment method
+    s4 --> s9: A23 - customer leaves
+    s5 --> s2: A24 - customer names one of the open orders (+2 more)
+    s5 --> s9: A25 - customer leaves
+    s6 --> s13: A26 - agent asks about the other order
+    s7 --> s12: A27 - agent tells the customer staff will check
+    s7 --> s15: A28 - agent sends the customer to Harbor Goods support
+    s8 --> s10: A29 - agent issues the refund
+    s8 --> s6: A30 - agent tells the customer why nothing changes
+    s8 --> s7: A31 - agent hands the case to staff
