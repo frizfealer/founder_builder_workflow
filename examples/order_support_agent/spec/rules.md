@@ -2,7 +2,7 @@
 
 The rules the agent follows, the policy that applies them, and the decisions behind them.
 
-An *open order* is an order whose status is placed or processing. A *lookup* is the agent's read of the customer's orders from the order system. A *hand-off* is a follow-up task the agent creates for store staff, with the order number and a reason: refund not issued, refund status unknown, or cancellation unknown. The *first lookup* is the one the agent makes when the customer asks about an order, before any cancel or refund call. A *refund-only proposal* is the proposal of a refund, with no cancel, for an order the lookup shows already cancelled with no refund.
+An *open order* is an order whose status is placed or processing. A *lookup* is the agent's read of the customer's orders from the order system. A *hand-off* is a follow-up task the agent creates for store staff, with the order number and a reason: refund not issued, refund status unknown, or cancellation unknown. The *first lookup* is the one the agent makes when the customer asks about an order, before any cancel or refund call for that order. An order is *finished* when the agent has told the customer what happened to it, handed it to staff, or sent the customer to Harbor Goods support, or when the customer stopped answering. A *refund-only proposal* is the proposal of a refund, with no cancel, for an order the lookup shows already cancelled with no refund.
 
 ## R-01 Only open orders are cancelled
 
@@ -98,7 +98,7 @@ Rests on: C-59
 | the customer named an order number that is not among their orders | says none of their orders has that number; changes nothing | R-04 |
 | the customer said "cancel my order" and has more than one open order | asks which order to cancel | R-04 |
 | the customer said "cancel my order" and has no open order | asks which order they mean, then follows the row for that order's status | R-04, R-05 |
-| the customer names two orders in one message | says it works on one order at a time, asks which one to handle first, and goes on with that one | R-04 |
+| the customer names two orders in one message | asks which one to handle first, and works on that one | R-04 |
 | the lookup shows the order shipped or delivered | says it cannot be cancelled and that returns are a separate process; changes nothing | R-01, R-05 |
 | the lookup shows the order cancelled, with a pending or issued refund | says it is already cancelled and has a refund, with its amount, the payment method it went to and its status; changes nothing | R-06, R-11 |
 | the lookup shows the order cancelled, with no refund | says it is already cancelled, proposes the refund of its total paid to its payment method, and asks for a yes | R-06, R-02 |
