@@ -15,9 +15,9 @@ cases:
 
   - id: E02
     title: WHAT does not uniquely determine HOW
-    input: Use CR-3 and CR-4 to derive the architecture for Create Reservation.
+    input: Use R-03 and R-04 of the café spec to derive the architecture for booking a table.
     must:
-      - Keep CR-3/CR-4 as drivers.
+      - Keep R-03/R-04 as drivers.
       - Explain that several execution structures could satisfy them.
     must_not:
       - Claim the requirements uniquely imply AuthorizationService or a global executor.

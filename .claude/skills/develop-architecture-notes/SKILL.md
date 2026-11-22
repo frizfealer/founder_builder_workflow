@@ -3,7 +3,7 @@ name: develop-architecture-notes
 description: Sketch a low-resolution architecture from the whole Agent Spec before to-tickets, then refine it for each thin tracer, recorded as Architecture Notes.
 disable-model-invocation: true
 metadata:
-  version: "0.5.4"
+  version: "0.6.0"
 ---
 
 # Develop Architecture Notes
@@ -17,7 +17,7 @@ Each pass decides now only the questions that pass its test in step 4. Everythin
 
 A **significant decision** is a choice the coding agent would otherwise have to invent while building: a boundary, an owner, a dependency direction, a data or failure responsibility, a deployment shape, or any choice that would be costly to change later in code, data, or real-world effects. Choosing the system of record for reservations is one example. Leave every other choice to the coding agent, which makes it while writing the code. Function names, data structures, and a module's internal layout are examples.
 
-The Agent Spec is the behavioral WHAT. Architecture Notes record only the significant HOW. Write only the Architecture Notes file. Agent Spec, product code, tests, tickets, ADRs, and deployment change only with separate authorization.
+The Agent Spec is the behavioral WHAT. Architecture Notes record only the significant HOW. Write only the Architecture Notes file and, in step 8, `spec_findings.json` beside it. The skill never edits the Agent Spec; what the design work learns about the spec goes to `spec_findings.json`. Product code, tests, tickets, ADRs, and deployment change only with separate authorization.
 
 Pick the branch:
 
@@ -28,17 +28,17 @@ Pick the branch:
 
 ## Output
 
-Write `docs/architecture/architecture-notes.md` from [the template](assets/architecture-notes.template.md). If the project already has an equivalent file or convention, use that instead. An empty Significant Decisions section is valid. For a filled-in example, see [the Café notes](examples/cafe/architecture-notes.md).
+Write `docs/architecture/architecture-notes.md` from [the template](assets/architecture-notes.template.md). If the project already has an equivalent file or convention, use that instead. An empty Significant Decisions section is valid. For a filled-in example, see [the Café notes](examples/cafe/architecture-notes.md); they and the rest of `examples/cafe/` were written from the old one-file spec, before agent-spec wrote a spec folder.
 
 ## 1. Scope
 
-**First pass:** the scope is every capability in the Agent Spec. List them, marking roadmap capabilities that have no `Contract/Rules` section yet, such as Modify Reservation in the Café spec.
+**First pass:** the scope is every capability in the Agent Spec, the one each spec folder's `index.md` states. List them, marking roadmap capabilities that have no rules in `rules.md` yet.
 
 **Tracer pass:** take the next thin tracer from to-tickets as given: its slice, acceptance criteria, and non-goals. If it covers more than one end-to-end path, or depends on a ticket that is not done, explain why and return it to to-tickets.
 
 In either pass, if the product goal or scope itself is unclear, route to `wayfinder` (or another broader planning method) until it is clear.
 
-Read the inputs that bear on the scope: the Agent Spec rules, scenarios, and evals for the capabilities in scope, Quality WHAT, constraints, existing Architecture Notes and ADRs, and, for brownfield work, the affected code.
+Read the inputs that bear on the scope: for the capabilities in scope, the Agent Spec's Systems table and claims in `claims.md`, its rules and the table "What the agent does" in `rules.md`, its policy page in `policy.md` and its scenarios in `scenarios.md`; then Quality WHAT, constraints, existing Architecture Notes and ADRs, and, for brownfield work, the affected code.
 
 Treat existing code as evidence of the current architecture. If it differs from the accepted Architecture Notes, report the mismatch and whether it matters to this scope. Keep the intended architecture unless evidence justifies changing a decision.
 
@@ -46,14 +46,14 @@ Done when the Scope section names the capabilities covered by the vision and, in
 
 ## 2. Extract drivers
 
-A driver states a pressure the design must satisfy and leaves the component choice open. From the Café fixture:
+A driver states a pressure the design must satisfy and leaves the component choice open. From [the café spec's rules](../agent-spec/examples/cafe/spec/rules.md):
 
-- `CR-4` (material changes invalidate prior authorization) creates this pressure: an authorization must record the terms it covers, and the execution path must check the action against those terms before running it. A bare "user said yes" flag would still read as authorized after the party size changes.
-- `CR-5` (unknown outcomes cannot be blindly retried) creates this pressure: the execution path must keep an unknown outcome separate from success and failure, and must not resubmit it automatically.
+- `R-04` (rules.md: "When the visitor changes any part of the proposal after saying yes, the earlier yes no longer counts.") creates this pressure: an authorization must record the terms it covers, and the execution path must check the action against those terms before running it. A bare "user said yes" flag would still read as authorized after the party size changes.
+- `R-11` (rules.md: "When the booking call gets no answer, the agent sends no second booking call.") creates this pressure: the execution path must keep an unknown outcome separate from success and failure, and must not resubmit it automatically.
 
 Look for drivers in three places:
 
-- **Explicit:** Agent Spec rules, Quality WHAT, and constraints.
+- **Explicit:** the Agent Spec's rules in `rules.md`, Quality WHAT, and constraints.
 - **Domain concerns:** goals stated in business words. Translate each into the architecture characteristics it needs; "time to market", for example, means testability and deployability.
 - **Implicit:** characteristics the domain needs that no document states, such as availability, reliability, security, or data integrity.
 
@@ -73,11 +73,13 @@ Done when every explicit rule, quality goal, and constraint in scope, and every 
 
 Show the 3–7 major responsibilities at container/component level, how control and data flow between them, and the external systems at the edge. Classes, functions, and code-level interfaces are the coding agent's choice.
 
+Fill the External systems section: one line per system the agent's tools reach, starting with the system's name in bold, exactly as its row of the Systems table in `claims.md` has it. A system the design needs that the table lacks is a finding for step 8, not a line here.
+
 Keep the simplest shape the drivers allow: every responsibility, and every abstraction between them, traces to a current driver. When two parts need clearly different architecture characteristics, give each its own responsibility. For example, a part that must scale to many concurrent users and a part that serves a few staff need different scalability, so they are separate responsibilities.
 
 If the notes or the existing architecture already hold a vision, build on it and change it only where this scope shows it is insufficient.
 
-Done when every capability in scope touches at least one responsibility and every driver lands on one.
+Done when every capability in scope touches at least one responsibility, every driver lands on one, and External systems has one line per row of the Systems table.
 
 ## 4. Decide what must be decided now
 
@@ -96,7 +98,7 @@ Done when every open question is marked yes or no.
 
 ## 5. Resolve blockers
 
-Some open questions are already answered by something that exists: a system in use, a contract with a provider, or a team that owns the data. For example, in the Café fixture, "does the Create tracer call a real booking API?" is already answered by the project context: it calls a simulated provider. For each open question, first look for such an answer in the spec, the user's statements, or the existing system. If one of them answers it, record the answer as a constraint and stop there. Otherwise, the question is a decision to resolve below. State a constraint or a system owner only when one of those three sources gives it.
+Some open questions are already answered by something that exists: a system in use, a contract with a provider, or a team that owns the data. For example, in the Café fixture, "does the Create tracer call a real booking API?" is already answered by the project context: it calls a simulated provider. For each open question, first look for such an answer in the spec (its claims about each system and about the business are in `claims.md`), the user's statements, or the existing system. If one of them answers it, record the answer as a constraint and stop there. Otherwise, the question is a decision to resolve below. State a constraint or a system owner only when one of those three sources gives it.
 
 For each remaining decision, pick the resolver by the kind of uncertainty. Return to this skill as soon as the blocker is resolved.
 
@@ -146,9 +148,9 @@ An ADR keeps why an important decision was made, even after the decision stops b
 - **It replaces an accepted ADR.** Also recommend marking the old ADR as superseded and linking it to the new one.
 - **Its reasoning is not visible from the code.** A later reader would ask why it was done this way, and the decision is expected to outlast this tracer or constrain more than one capability.
 
-The user writes and updates ADRs. List each recommendation, with the condition it meets, in the step 8 report, and point the user to [the ADR template](assets/adr.template.md).
+The user writes and updates ADRs. List each recommendation, with the condition it meets, in the step 9 report, and point the user to [the ADR template](assets/adr.template.md).
 
-Done when every decision resolved in step 5 has an `AD` entry whose **Why / Trade-off** names an accepted cost and whose **Revisit when** names an observable event, and every decision that meets an ADR condition is listed for the step 8 report.
+Done when every decision resolved in step 5 has an `AD` entry whose **Why / Trade-off** names an accepted cost and whose **Revisit when** names an observable event, and every decision that meets an ADR condition is listed for the step 9 report.
 
 ## 7. Record risks and unknowns
 
@@ -160,14 +162,24 @@ Write each question marked no in step 4 as an `R` entry from the template. Recor
 
 Done when every question marked no in step 4 has an `R` entry whose **Why safe to defer** answers this pass's step 4 question, whose **Resolve before** names a tracer or an observable event, whose **Learn by** names one of the methods the Architecture Notes template lists, such as research or a prototype, and whose **Next evidence** names the specific observation or source that would settle the question.
 
-## 8. Stop designing
+## 8. Write spec findings
 
-Stop when every step's "Done when" holds and no question marked yes in step 4 is still open. Stop with the questions marked no still open; the tracers are how the remaining architecture gets learned.
+The skill never edits the Agent Spec. Whatever this pass learned that makes the spec wrong, or that the spec does not settle, is a finding for agent-spec's findings-file update mode. For example, the design work finds that a system the spec relies on cannot do what a rule needs: the booking system's docs show no call to release a hold, while `R-07` (rules.md: "When the visitor withdraws before the booking, the agent releases its hold and books nothing.") needs one, and `claims.md` C-05 says the call exists.
+
+Write `spec_findings.json` beside the notes from [the findings template](assets/spec_findings.template.json): one finding per defect, in the fields of agent-spec's finding format ([references/verification.md](../agent-spec/references/verification.md)), `id`, `class`, `severity`, `where`, `quote`, `evidence` and `pattern`, plus `needs_owner`: empty, or `owner-fact` when only the owner can say what should be true. When this pass has nothing to report, write `findings` as an empty list.
+
+Done when `spec_findings.json` sits beside the notes and holds one finding for each thing this pass learned that makes the spec wrong or leaves it unsettled, or an empty list.
+
+## 9. Stop designing
+
+Run `python3 .claude/skills/develop-architecture-notes/scripts/check_systems.py <notes file> <spec folder>` and fix the notes until it exits 0.
+
+Stop when every step's "Done when" holds, the script exits 0, and no question marked yes in step 4 is still open. Stop with the questions marked no still open; the tracers are how the remaining architecture gets learned.
 
 - **First pass:** report **Ready for to-tickets: yes.** Tell the user to give to-tickets the paths of the Architecture Notes and the Agent Spec, because to-tickets reads only the references it is given. List the question for each candidate driver still unconfirmed, so the user can answer it now or leave it open.
 - **Tracer pass:** the tracer is safe to build. Report **Ready for thin tracer: yes.**
 
-In either pass, also list each ADR recommendation from step 6. List each `Proposed` decision with its **Revisit when**, so the user can accept it now or leave it for later.
+In either pass, also list each ADR recommendation from step 6. List each `Proposed` decision with its **Revisit when**, so the user can accept it now or leave it for later. Give the path of `spec_findings.json` and its number of findings.
 
 If a question marked yes is still open, report the single next blocker and its resolver from step 5 instead.
 
@@ -183,4 +195,4 @@ Read the new evidence and check five things:
 
 If none apply, report **No architecture change.** and leave the notes as they are. Otherwise update only the affected driver, vision, decision, or risk. Then run the tracer pass for the next ticket from to-tickets.
 
-For worked cases, see [the Café update walkthrough](examples/cafe/update-walkthrough.md).
+For worked cases, see [the Café update walkthrough](examples/cafe/update-walkthrough.md), written from the old one-file spec.

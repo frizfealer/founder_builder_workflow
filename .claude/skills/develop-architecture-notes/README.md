@@ -1,6 +1,8 @@
 # develop-architecture-notes
 
-**v0.5.3**
+The Café example in `examples/cafe/` was written from the old one-file spec, before agent-spec wrote a spec folder.
+
+**v0.6.0**
 
 A thin architecture skill for tracer-first development.
 
@@ -51,19 +53,20 @@ The architecture skill delegates to those primitives when they exist. It does no
 
 ## Agent Spec relationship
 
-The Agent Spec remains behavioral truth:
+The Agent Spec remains behavioral truth. agent-spec writes it as a folder, one capability per folder:
 
 ```text
-Global Contract
-Capabilities
-  Create Reservation
-    Scope & Authority
-    Contract / Rules
-    Scenarios
-    Evaluation
+index.md      the capability
+claims.md     the Systems table and the claims
+rules.md      the rules and the table "What the agent does"
+policy.md     the policy page
+scenarios.md  the scenarios
+model.py      the policy model
 ```
 
-Architecture Notes are a sibling HOW artifact. A rule can create architectural pressure without uniquely determining the implementation.
+Architecture Notes are a sibling HOW artifact. A rule can create architectural pressure without uniquely determining the implementation. The notes' External systems section names the systems of the Systems table in `claims.md`, and `scripts/check_systems.py <notes file> <spec folder>` fails when the two lists differ.
+
+The skill never edits the spec. What the design work shows to be wrong or unsettled in it goes to `spec_findings.json` beside the notes, for agent-spec's findings-file update mode; a pass with nothing to report writes an empty list.
 
 ## Example invocations
 
@@ -72,14 +75,14 @@ First pass, before `to-tickets`:
 ```text
 /develop-architecture-notes
 
-Agent Spec: docs/agent-spec.md
+Agent Spec: docs/spec/ (the spec folder)
 No tracer selected yet. Produce the first-pass Architecture Notes for every capability.
 ```
 
 Then pass both paths to `to-tickets`:
 
 ```text
-/to-tickets docs/architecture/architecture-notes.md docs/agent-spec.md
+/to-tickets docs/architecture/architecture-notes.md docs/spec/
 ```
 
 Tracer pass:
@@ -87,7 +90,7 @@ Tracer pass:
 ```text
 /develop-architecture-notes
 
-Agent Spec: docs/agent-spec.md
+Agent Spec: docs/spec/ (the spec folder)
 Next tracer: Create Reservation happy path through explicit authorization.
 
 Read the relevant Agent Spec, Quality WHAT, existing architecture notes/ADRs,
@@ -123,6 +126,9 @@ v0.3 intentionally removes the v0.2 schema validator. A schema passing cannot es
 The package retains:
 
 - a small deterministic package-integrity test;
+- tests of `scripts/check_systems.py`, of the café rules `SKILL.md` quotes, and of the findings template;
 - authored behavior-eval scenarios for live agent testing.
+
+`verify.txt` lists the commands that must pass for any change to the skill.
 
 See `VALIDATION.md`.

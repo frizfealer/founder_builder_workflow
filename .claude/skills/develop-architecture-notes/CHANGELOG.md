@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+- Copied unchanged from `skills/develop-architecture-notes` at commit 86f6638 of the main branch (v0.5.4) into `.claude/skills/develop-architecture-notes`; the changes below are made on that copy.
+- The skill reads the Agent Spec as agent-spec writes it today, a folder: the capability in `index.md`, the Systems table and the claims in `claims.md`, the rules and the table "What the agent does" in `rules.md`, the policy page in `policy.md`, the scenarios in `scenarios.md`. Step 1 no longer lists the spec's evals, which the spec folder does not hold.
+- Step 2's driver examples quote rules R-04 and R-11 of agent-spec's café spec in place of the old spec's rules. Eval case E02 names R-03 and R-04.
+- `examples/cafe/` is unchanged; README.md and SKILL.md say it was written from the old one-file spec.
+- The notes template gains the section External systems, which step 3 fills. `scripts/check_systems.py` exits 1 when that section and the spec's Systems table name different systems, reading the table with agent-spec's own parser; step 9 runs it.
+- A new step 8 writes what the pass learned that makes the spec wrong, or that the spec does not settle, to `spec_findings.json` beside the notes, from `assets/spec_findings.template.json`; the skill never edits the spec. Stop designing becomes step 9 and reports the findings file.
+- `verify.txt` lists the commands that must pass for any change to the skill.
+
 ## 0.5.4
 
 - `R` entries gain **Why safe to defer**, which gives the reason behind the no in step 4 in that pass's terms. If the reason cannot be written, step 7 sends the question back to step 4 as a blocker.
@@ -29,7 +39,7 @@
 
 ## 0.5.1
 
-- The CR-5 driver example in step 2 no longer names a provider boundary. It now states only the pressure: the execution path keeps an unknown outcome separate from success and failure, and does not resubmit it automatically.
+- The unknown-outcome driver example in step 2 no longer names a provider boundary. It now states only the pressure: the execution path keeps an unknown outcome separate from success and failure, and does not resubmit it automatically.
 - The Café Architecture Vision no longer places reservation lookup in the Booking Provider Boundary, because where Cancel looks up reservations depends on the open system-of-record risk (R3).
 
 ## 0.5.0

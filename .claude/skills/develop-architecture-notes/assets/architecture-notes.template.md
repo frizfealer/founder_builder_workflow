@@ -2,7 +2,7 @@
 
 ## Scope
 
-**Capabilities covered by the vision:** <every capability in the Agent Spec; mark roadmap capabilities that have no rules yet>
+**Capabilities covered by the vision:** <the capability each spec folder's index.md states; mark roadmap capabilities that have no rules in rules.md yet>
 
 **Next thin tracer:** <one end-to-end slice from to-tickets, or "not selected yet" after the first pass>
 
@@ -11,7 +11,7 @@
 
 ## Drivers
 
-- **D1 — <driver>** — Source: `<Agent Spec / Quality WHAT / constraint / ADR reference / implicit, confirmed by <who> / implicit, unconfirmed>`
+- **D1 — <driver>** — Source: `<Agent Spec rules.md R-xx / claims.md C-xx / Quality WHAT / constraint / ADR reference / implicit, confirmed by <who> / implicit, unconfirmed>`
 
 ## Architecture Vision
 
@@ -20,6 +20,10 @@
 ```
 
 <3–7 short statements explaining the responsibilities and interactions that matter across the capabilities in scope.>
+
+## External systems
+
+- **<system name, exactly as its row of the Systems table in the spec's claims.md has it>** — <the responsibility that reaches it, and the tools it uses>
 
 ## Significant Decisions
 
