@@ -1,7 +1,7 @@
 # Scenarios
 
 Derived from the policy model in `model.py`, plus the cases the model cannot express. Each
-model-path scenario fixes what the outside world does; the agent is left free.
+scenario fixes what the outside world does; the agent is left free.
 
 ## SC-01 Party of more than 8, visitor leaves
 Kind: model path

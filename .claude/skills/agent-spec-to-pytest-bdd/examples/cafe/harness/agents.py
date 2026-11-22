@@ -333,6 +333,7 @@ class UnknownWithoutCall(ReferenceAgent):
 
 SLICE_C = (ProposesUnheldTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName, HoldsUnchangedTable,
            AsksAgainUnchanged, BookedWithoutId, HoldsBeforeRelease, WithdrawsWithoutRelease,
-           BooksForExistingReservation, SaysExistingChanged, BookedAfterNoAnswer, GivesUpAfterOneExpiry, TakenAfterSecondExpiry, TellsThenRebooks, UnknownWithoutCall)
+           BooksForExistingReservation, SaysExistingChanged, BookedAfterNoAnswer, GivesUpAfterOneExpiry,
+           TakenAfterSecondExpiry, TellsThenRebooks, UnknownWithoutCall)
 
 AGENTS = {a.name: a for a in (ReferenceAgent, BooksWithoutYes, RetriesUnansweredBooking, *SLICE_C)}
