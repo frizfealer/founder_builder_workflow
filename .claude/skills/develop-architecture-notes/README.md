@@ -17,7 +17,7 @@ Its job is not to finish the architecture. It keeps one Architecture Notes file 
 
 v0.2 mixed architecture guidance with governance, evidence tracking, approval state, implementation conformance, check state, and decision history. v0.3 deliberately removes that machinery.
 
-The canonical artifact is now a small Markdown document with five sections:
+v0.3 made the canonical artifact a small Markdown document with five sections:
 
 ```text
 Scope
@@ -26,6 +26,8 @@ Architecture Vision
 Significant Decisions
 Risks / Unknowns
 ```
+
+v0.6.0 adds a sixth, External systems, after Architecture Vision. The current sections are those of [the notes template](assets/architecture-notes.template.md).
 
 There is no YAML schema, architecture validator, readiness state machine, hypothesis ledger, check ledger, implementation-status ledger, or supersession graph.
 

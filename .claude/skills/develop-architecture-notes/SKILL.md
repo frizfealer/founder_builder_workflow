@@ -172,7 +172,7 @@ Done when `spec_findings.json` sits beside the notes and holds one finding for e
 
 ## 9. Stop designing
 
-Run `python3 .claude/skills/develop-architecture-notes/scripts/check_systems.py <notes file> <spec folder>` and fix the notes until it exits 0.
+Run `uv run python .claude/skills/develop-architecture-notes/scripts/check_systems.py <notes file> <spec folder>` and fix the notes until it exits 0.
 
 Stop when every step's "Done when" holds, the script exits 0, and no question marked yes in step 4 is still open. Stop with the questions marked no still open; the tracers are how the remaining architecture gets learned.
 

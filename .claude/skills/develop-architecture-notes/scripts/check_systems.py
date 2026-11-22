@@ -8,7 +8,8 @@ Usage:
 Each top-level line of the section is "- **<system>** — <...>", with the system's name exactly as
 its row of the Systems table has it. The spec is read with agent-spec's own parser
 (.claude/skills/agent-spec/scripts/lint.py), so the two skills cannot read the table differently.
-Exit 0 when the two lists are equal; exit 1, naming each difference, otherwise.
+Exit 0 when the two lists are equal and the section names each system once; exit 1, naming each
+difference, otherwise.
 """
 
 import re
@@ -39,6 +40,8 @@ def problems(notes_path, spec_dir):
         else:
             out.append(f"{HEADING}: line does not start with a system name in bold: {line}")
     table = [row["system"] for row in spec["systems"]]
+    out += [f"{HEADING}: listed more than once: {s}"
+            for s in dict.fromkeys(listed) if listed.count(s) > 1]
     out += [f"in {TABLE}, not in {HEADING}: {s}" for s in table if s not in listed]
     out += [f"in {HEADING}, not in {TABLE}: {s}" for s in listed if s not in table]
     return out

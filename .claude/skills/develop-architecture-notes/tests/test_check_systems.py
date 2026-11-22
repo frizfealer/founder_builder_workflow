@@ -44,6 +44,14 @@ def test_check_systems_section_system_missing_from_table(tmp_path):
     assert "booking system" not in result.stdout
 
 
+def test_check_systems_system_listed_twice(tmp_path):
+    """Should exit 1 and name the system that the section lists more than once."""
+    result = run(tmp_path, notes_with("- **booking system** — holds and books.",
+                                      "- **booking system** — releases holds."))
+    assert result.returncode == 1
+    assert "External systems: listed more than once: booking system" in result.stdout
+
+
 def test_check_systems_no_section(tmp_path):
     """Should exit 1 when the notes have no External systems section."""
     result = run(tmp_path, "# Architecture Notes\n\n## Scope\n\nx\n\n## Architecture Vision\n\n- **booking system**\n")
