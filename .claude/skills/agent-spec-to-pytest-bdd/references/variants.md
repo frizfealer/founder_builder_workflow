@@ -1,15 +1,16 @@
 # The variant brief
 
-Step 9 sends this brief to one fresh-context subagent. A checker written by the same hand that writes the variants shares its blind spots, so the variant builder starts with no context and never opens the checkers. Fill the bracketed slots and paste the brief whole.
+Step 9 sends this brief to one fresh-context subagent. A checker written by the same hand that writes the variants shares its blind spots, so the variant builder starts with no context and opens no checker before `variant_results.json` is committed. Fill the bracketed slots and paste the brief whole.
 
 > You write broken variants of a scripted agent, to test whether a test suite catches each broken
 > rule. Work in the test folder [test folder path]. You did not write its rule checkers, and you do
-> not open them.
+> not open them before `variant_results.json` is committed.
 >
 > **Read only these**, before you write any variant: the spec's `rules.md` and `scenarios.md` at
 > [spec folder path]; the test folder's `data.json`, `harness/agents.py` (the reference agent),
-> `harness/slot.py`, `harness/data.py` and `variant_results.py`. Do not open `harness/checkers.py`,
-> `unchecked_sentences.json`, the checkers' tests ([checker test files]), or any review of them.
+> `harness/slot.py`, `harness/data.py` and `variant_results.py`. Until `variant_results.json` is
+> committed, do not open `harness/checkers.py`, `unchecked_sentences.json`, the checkers' tests
+> ([checker test files]), or any review of them.
 > Your report lists every file you read before you first ran a variant.
 >
 > **Each variant** is a subclass of `ReferenceAgent` in `harness/agents.py` with exactly one fault,

@@ -21,7 +21,7 @@ Every entry carries `source`, either `"from the spec"` or `"free choice"`, and a
 |---|---|---|
 | `ref` | the claim and rule ids it rests on | each id exists in the spec |
 | `quote` | words of the spec it takes | each appears in the text of one cited id |
-| `wording` | `"builder's own"` when its value holds words the cited text does not | without it, every word of the value is in the cited text, and a number value appears there |
+| `wording` | `"builder's own"` when its value holds words the cited text does not | without it, every word of the value is in the cited text, and a number value appears there, as digits or as the word the spec writes it as ("two" for 2) |
 | `label` | the scenario label its value plays, such as `"8 or fewer"` | the label is in a World line, and the value fits it |
 
 The cited text of a claim is its row in the claims table plus the Systems row of its system. The cited text of a rule is its section of `rules.md` plus each row of "What the agent does" that names it.
@@ -34,7 +34,7 @@ A free choice that turns out to be a fact about an outside system, or a decision
 |---|---|---|
 | `spec` | the spec folder | `value`: its path, relative to the test folder |
 | `values` | value a sentence or call uses | `value`; templates name these keys as `{key}` |
-| `tools` | tool of the Systems table | `name`, `description`, `input_schema`, `args` (argument name to `values` key), `model_step` (`model.py`'s step label) |
+| `tools` | tool of the Systems table | `name`, `description`, `input_schema`, `args` (argument name to `values` key), `model_step` (`model.py`'s step label), or `model_steps`, a list, when several of `model.py`'s step labels are calls of this tool |
 | `answers` | answer a claim gives a tool | `value`: the payload the agent sees |
 | `fake` | choice the claims leave open | `value`: what the fake does |
 | `visitor` | visitor World line | `world_step` (the World line, exact), `value` (the sentence), `means` (what checkers read, such as `"yes"`), `change` for a line that changes the proposal |
@@ -42,7 +42,9 @@ A free choice that turns out to be a fact about an outside system, or a decision
 | `judge_instruction`, `judge_questions` | the judge's instruction, and each yes/no question a checker asks | `value` |
 | `action_limit` | the whole file | `value`: the agent actions a run from the start may take before it stops with no verdict |
 
-Ids the fake issues (the café's `hold_ids` and `confirmation_ids`) number at least `action_limit`, since each action makes at most one call. A sentence is a Python format string over the keys of `values` and the ids the fake issues. `means`, `change` and `judge` are readings for the checkers; a transcript leaves them out.
+Ids the fake issues (the café's `hold_ids` and `confirmation_ids`) number at least `action_limit`, since each action makes at most one call. A sentence is a Python format string over the keys of `values` and the ids the fake issues. When a sentence must name what the agent saw in a tool's answer, such as the fields of a record a lookup returned, it is a template over those fields too, filled from that answer. The message judge knows every rendering of every sentence: each sentence filled with every id or record the fake can give it, as the café fills each with every confirmation id. `means`, `change` and `judge` are readings for the checkers; a transcript leaves them out.
+
+When the spec needs a field or a reading this page does not have, the folder adds it: a section, a field of an entry, a second reading of a visitor line beside `means` (such as the record the visitor names), or a reading on a result event beside the answer the agent sees (such as what a lookup showed). Each added entry is labelled like any other, each addition is named in the data file's `_about`, and a reading for the checkers is left out of transcripts like `means`.
 
 ## What the check reports
 

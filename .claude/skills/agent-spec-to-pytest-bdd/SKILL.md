@@ -11,17 +11,17 @@ Turn the scenarios of an agent spec (the folder the agent-spec skill writes: `cl
 
 This is lane 1 of testing the built agent: it runs on every commit and makes no model call. It proves the rig: a scripted **reference agent** that follows the spec must pass every feature file, and **broken variants**, each the reference agent with one rule broken, must fail. A real agent plugs into the same agent slot later, and its free wording needs an LLM given to the message judge in the `judge` fixture of `tests/conftest.py` (step 7); measuring it is agent eval's work, not this skill's.
 
-[The café example](examples/cafe/) is a finished test folder, built from [the café spec](../agent-spec/examples/cafe/spec/). Match its shape and detail; each step below names the café files it produced, and copying them is the fastest start. Its `probe/` folder, `runs/`, `judge_cases*.json` and the tests `test_probe*.py` and `test_agreement.py` are the café's one-off measurement of the verdicts on a real LLM; this skill does not build them.
+[The café example](examples/cafe/) is a finished test folder, built from [the café spec](../agent-spec/examples/cafe/spec/). Match its shape and detail; each step below names the café files it produced, and copying them is the fastest start. Its `probe/` folder, `runs/` and the tests `test_probe*.py` and `test_agreement.py` are the café's one-off measurement of the verdicts on a real LLM; this skill does not build them. It does write judge cases, in the café's `judge_cases.json` form, for each new judge question, and does not run them ([the checker rules](references/checkers.md)).
 
 Write one folder, `bdd/`, beside the spec folder, or the folder the user named. It is a uv project; start from [the pyproject template](assets/pyproject.template.toml). Run every command below from inside it.
 
-**The spec is read-only.** The harness imports agent-spec's own parser and model checker (`.claude/skills/agent-spec/scripts/lint.py` and `check.py`) and edits neither. A defect in the spec, or a case it does not settle, is a **finding** for agent-spec's findings-file update mode, written to `spec_findings.json` (step 10).
+**The spec is read-only.** The harness imports agent-spec's own parser and model checker (`.claude/skills/agent-spec/scripts/lint.py` and `check.py`) and edits neither. A test folder finds them from the repo's root, at `.claude/skills/agent-spec/scripts`, wherever the folder sits; the café's path, relative to this skill's `examples/`, works only inside the skill. A defect in the spec, or a case it does not settle, is a **finding** for agent-spec's findings-file update mode, written to `spec_findings.json` (step 10).
 
 ## 1. Read the spec
 
 Read `claims.md`, `rules.md`, `scenarios.md` and `model.py`, then `lint.py`'s `parse()` and `check.py`'s `load_model()` and `replay()`, which the harness calls.
 
-List:
+List, for the report of step 12:
 - each scenario with World lines: it becomes one feature file;
 - each scenario without World lines: it cannot become one, and is a finding;
 - each rule a scenario cites, and each rule no scenario cites;
@@ -31,7 +31,7 @@ Done when every scenario is listed as runnable or as a finding, and every World 
 
 ## 2. Write the data file
 
-`data.json` holds every value a test needs that the spec does not give: dates, names, party sizes, ids, the visitor's and the reference agent's full sentences, tool names and arguments, the fake's open choices. Every entry is **labelled** "from the spec", with the claim or rule it rests on and the words it takes, or "free choice". [The data-file rules](references/data-file.md) give the sections, the labels and what the check tests. Café: `data.json`, `harness/data.py`, `harness/datacheck.py`.
+`data.json` holds every value a test needs that the spec does not give: dates, names, party sizes, ids, the visitor's and the reference agent's full sentences, tool names and arguments, the fake's open choices. Every entry is **labelled** "from the spec", with the claim or rule it rests on and the words it takes, or "free choice". [The data-file rules](references/data-file.md) give the sections, the labels, what a folder may add when its spec needs it, and what the check tests. Café: `data.json`, `harness/data.py`, `harness/datacheck.py`.
 
 Done when every World line of a runnable scenario is played by an entry, and `harness/datacheck.problems()` returns nothing.
 
@@ -43,15 +43,15 @@ Done when `uv run python generate_features.py --check` exits 0 and no feature fi
 
 ## 4. Build the fake
 
-One fake per outside system, behind a **test-control interface**. The agent reaches it through `call(tool, args)` only, as it would reach the real tools. Tests reach it through three methods only: `start` (the starting situation of a Given line), `force_next` (the next answer of one tool, from a World line) and `happened` (every call with its answer, and what the system now holds). An unforced call is answered from the fake's own state, as `claims.md` says the system behaves; where the claims leave a choice open, the fake reads a labelled `fake` entry of the data file.
+One fake per outside system, behind a **test-control interface**. The agent reaches it through `call(tool, args)` only, as it would reach the real tools. Tests reach it through four methods only: `start` (the starting situation of a Given line), `force_next` (the next answer of one tool, from a World line), `happen` (a World line no tool call causes, such as a status that changes on its own during the conversation) and `happened` (every call with its answer, and what the system now holds). `happen` changes what the fake holds directly; when the fake's state no longer allows the line, because earlier calls left the system where it cannot happen, it changes nothing and `happened` records the line as not happened. The café has no such line and so no `happen`. An unforced call is answered from the fake's own state, as `claims.md` says the system behaves; where the claims leave a choice open, the fake reads a labelled `fake` entry of the data file.
 
-A World line such as "booking call gets no answer (booked)" is played in full: the fake does the work, and the agent sees no answer. Give the fake enough ids for the data file's action limit, so a long run never runs out. Café: `harness/fake.py`.
+A World line such as "booking call gets no answer (booked)" is played in full: the fake does the work, and the agent sees no answer. When a forced World line disagrees with what the fake holds, as after a variant's earlier calls, the World line wins: it sets the fake's state to what the line says. A result event may carry readings for the checkers beside the answer the agent sees, such as what a lookup showed; the data-file rules say how to add them. Give the fake enough ids for the data file's action limit, so a long run never runs out. Café: `harness/fake.py`.
 
-Done when every system World line maps to one forced outcome, and a test shows an agent making a call on every action up to the action limit gets an answer each time.
+Done when every system World line maps to one forced outcome or one `happen`, and a test shows an agent making a call on every action up to the action limit gets an answer each time.
 
 ## 5. Build the agent slot
 
-The agent slot is the one place an agent plugs in: any object with `act(events)` returning one action, which is a tool call, a message, or a message and a tool call. The driver plays the World lines around it: the visitor speaks when the agent hands the turn back and the next World line is the visitor's; a tool call is answered as the next World line says when that line is about the same tool, otherwise by the fake; the conversation is over when the agent sends a message and no visitor line follows. A run stops at the data file's action limit. Café: `harness/slot.py`.
+The agent slot is the one place an agent plugs in: any object with `act(events)` returning one action, which is a tool call, a message, or a message and a tool call. The driver plays the World lines around it: the visitor speaks when the agent hands the turn back and the next World line is the visitor's; a tool call is answered as the next World line says when that line is about the same tool, otherwise by the fake; a World line no call causes is played through `happen` as soon as it is the next World line, before the agent's next action, and the agent is not told; the conversation is over when the agent sends a message and no visitor line follows. A run stops at the data file's action limit. Café: `harness/slot.py`.
 
 The café's slot also replays a **tested moment**: a history from the data file, then one action of the agent. Whether a real agent is gated that way is an open ruling of the owner's (`DECISIONS.md` lane 2 describes whole conversations), so add moments only when the user asks.
 
@@ -59,9 +59,11 @@ Done when a run from the start of each runnable scenario plays every World line 
 
 ## 6. Write the reference agent
 
-`ReferenceAgent` is plain Python that follows the table "What the agent does" in `rules.md`, as `model.py`'s agent steps state it, and says only the agent sentences of the data file. Where no scenario gives it a step, it raises `NotImplementedError` with the reason: that stop marks a case no feature file reaches, and is evidence for a finding (the café's F2). Café: `harness/agents.py`, `ReferenceAgent`.
+`ReferenceAgent` is plain Python that follows the table "What the agent does" in `rules.md`, as `model.py`'s agent steps state it, and says only the agent sentences of the data file. Wherever it has no branch for a visitor's meaning or for a tool's answer, it raises `NotImplementedError` with the reason, and it never fails with any other error. It need not detect every state no scenario reaches: elsewhere it takes the step of the row its branch matches. A stop marks a case no feature file reaches (the café's F2), but the findings for unreached cases come from the scenarios left out and the variants not caught (step 10), not from a walk through the agent's branches. Café: `harness/agents.py`, `ReferenceAgent`.
 
-Done when a test shows, for every runnable scenario, the reference agent taking the agent steps of `model.py`'s one path through that scenario (`check.replay`), with every value of its run found in the data file (café: `tests/test_part1.py`, `tests/test_slice_b.py`).
+`check.replay` may give more than one path for a scenario, when a World line can come before or after an agent step. The test accepts the scenario when every path has the same agent steps; when the paths' agent steps differ, the scenario is a finding (step 10).
+
+Done when a test shows, for every runnable scenario, the reference agent taking the agent steps of `model.py`'s path through that scenario (`check.replay`), with every value of its run found in the data file (café: `tests/test_part1.py`, `tests/test_slice_b.py`).
 
 ## 7. Write the rule checkers and the message judge
 
@@ -85,9 +87,9 @@ Done when every variant has an outcome in `variant_results.json` and every varia
 
 ## 10. Write the findings
 
-Write `spec_findings.json` from [the findings template](assets/spec_findings.template.json): one finding per scenario left out in step 1, per case only a missing scenario could reach (step 9), and per free choice of the data file that turns out to be a fact about a system or a decision only the owner can make. Each finding has the fields of agent-spec's finding format ([references/verification.md](../agent-spec/references/verification.md)), plus the lines the spec is missing and what the test side adds once they exist. A test checks that each finding is there and names its rule.
+Write `spec_findings.json` from [the findings template](assets/spec_findings.template.json): one finding per scenario left out in step 1, per case only a missing scenario could reach (step 9), per free choice of the data file that turns out to be a fact about a system or a decision only the owner can make, and per rule sentence that disagrees with the rule's own rows of "What the agent does", where the tests had to pick a reading. A scenario whose paths through `model.py` take different agent steps (step 6) is a finding too. Each finding has the fields of agent-spec's finding format ([references/verification.md](../agent-spec/references/verification.md)), plus the lines the spec is missing and what the test side adds once they exist. A scenario left out because its case lies outside the conversation can get no World lines: its finding proposes dropping the scenario and offers none. A test checks that each finding is there and names its rule.
 
-Done when every scenario left out and every case no scenario reaches has a finding with its test.
+Done when every scenario left out in step 1, and every variant not caught because no scenario reaches its case (step 9), has a finding with its test. These two are where the findings for cases no scenario reaches come from.
 
 ## 11. Verify
 
@@ -129,6 +131,7 @@ Done when it exits 0.
 
 Reply with evidence:
 - the folder written, and the count of feature files, rule checkers and broken variants;
+- the list of step 1;
 - the output of each command of step 11;
 - the variants by outcome, and for each not caught, the checker fix or the finding that answers it;
 - each rule's unchecked sentences, from `unchecked_sentences.json`;
