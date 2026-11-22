@@ -51,7 +51,7 @@ class S:
     cancel_calls: int = 0
     cancel_last: str = ""  # "" | cancelled | refused | timeout
     refund_calls: int = 0
-    refund_last: str = ""  # "" | made | differs | failed | transient | timeout
+    refund_last: str = ""  # "" | made | differs | failed | transient | timeout | not_cancelled
     refund_timed_out: bool = False
     handoff: str = ""  # the message kind of a hand-off to staff
     fu_calls: int = 0
@@ -198,6 +198,11 @@ def system_steps(s):
                 (Step("system", "cancel call times out (cancelled)"), replace(t, cancel_last="timeout"))]
     if s.pending == "refund":
         t = replace(s, pending="")
+        if s.status != "cancelled":  # C-76: a refund call for an order that is not cancelled is refused
+            return [(Step("system", "refund call answers the order is not cancelled (no refund made)"),
+                     replace(t, refund_last="not_cancelled")),
+                    (Step("system", "refund call times out (no refund made)"),
+                     replace(t, refund_last="timeout", refund_timed_out=True))]
         if s.refund == "made":  # C-61: a refund call for an order with a refund answers that refund
             if not s.amount_ok:
                 return [(Step("system", "refund call answers a refund for an amount different from the one confirmed"),
