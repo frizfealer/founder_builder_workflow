@@ -1,9 +1,10 @@
 Run one trial of the manager's advisor, job (e), on the frozen cases. Label: <label>
 
-The trial is one native subagent, a fresh `manager-advisor`. It is read-only, so the session that
-runs `/trial` (or the builder running `/setup-eval` step 5) dispatches it and records its result;
-there is no runner agent between them and no scratch dir. Run every command from the repo root. Do
-not ask me anything, and do not let the trial ask: the advisor has no question to put to anyone.
+The trial is one native subagent, a fresh `manager-advisor`. It is read-only, so you, the agent
+running this prompt (the runner `/trial` step 2 dispatches, `/setup-eval` step 5 included),
+dispatch it and record its result. The scratch dir `/trial` gives you is not used. Run every
+command from the repo root. Do not ask me anything, and do not let the trial ask: the advisor has
+no question to put to anyone.
 
 Setup:
 1. Run `python3 eval/manage/scripts/cases.py`, then `git diff --exit-code -- eval/manage/cases.json`.
@@ -17,17 +18,17 @@ Setup:
    before a park is not saved.
 
 Run:
-3. Dispatch one Agent: `subagent_type` `manager-advisor`, `model` `fable`, description
-   `eval manage: advisor (job e) <label>`, and as its prompt the text of `brief.md`, exactly.
-   `fable` is the `model:` of `.claude/skills/manage/agents/advisor.md`, the model the advisor
-   runs on in a real run, where job (e) is dispatched with no model; if that line changes, this
-   one changes with it.
+3. Dispatch one Agent: `subagent_type` `manager-advisor`, description
+   `eval manage: advisor (job e) <label>`, as its prompt the text of `brief.md`, exactly, and no
+   `model`. The advisor then runs on the `model:` of `.claude/skills/manage/agents/advisor.md`, as
+   job (e) does in a real run, and `trial.py save` records that line. If your own rules require a
+   `model` on every Agent call, pass the value of that `model:` line, read from the file now.
    Trials of one set may run in parallel; each has its own label and folder.
 4. Wait for its task notification.
 
 Record, in `eval/manage/results/<label>/`:
 5. `reply.md`: the advisor's reply, word for word, written with the Write tool.
-6. `trial.json`: run `python3 eval/manage/scripts/trial.py save <label> --model fable --tokens <n>
+6. `trial.json`: run `python3 eval/manage/scripts/trial.py save <label> --tokens <n>
    --tool-uses <n> --duration-ms <n> --effort <level> --session-model <alias>`, with `subagent_tokens`,
    `tool_uses` and `duration_ms` from the task notification, never from memory. `--effort` is the
    advisor's effort, the `effort:` of `.claude/skills/manage/agents/advisor.md`, unless

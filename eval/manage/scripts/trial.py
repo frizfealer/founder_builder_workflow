@@ -5,19 +5,22 @@ Usage (from the repo root):
   trial.py brief                      print the advisor's brief: advisor-brief.md filled with the
                                       repo's absolute path, the items, the three tests of the manage
                                       SKILL.md and DECISIONS.md as they stand
-  trial.py save <label> --model <alias> --tokens <n> --tool-uses <n> --duration-ms <n>
+  trial.py save <label> --tokens <n> --tool-uses <n> --duration-ms <n>
                 --effort <level> --session-model <alias>
                                       read results/<label>/brief.md and reply.md, write
                                       results/<label>/trial.json; the numbers come from the
                                       advisor's task notification
 
 Item i of the brief is the i-th case of kind `item` in cases.json; `save` relies on that order, and
-checks the saved brief is the one `brief` prints now. A reply out of the advisor's return form, or
+checks the saved brief is the one `brief` prints now. `save` records as the advisor's model the
+`model:` of .claude/skills/manage/agents/advisor.md, the model a trial dispatched with no `model`
+runs on (PROMPT.md step 3). A reply out of the advisor's return form, or
 a brief that differs, is recorded as an integrity failure, not raised: it is a result of the trial.
 Standard library only.
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -27,7 +30,17 @@ from cases import parse_job_e  # noqa: E402
 
 EVAL = Path("eval/manage")
 SKILL = Path(".claude/skills/manage/SKILL.md")
+ADVISOR = Path(".claude/skills/manage/agents/advisor.md")
 TESTS_HEADING = "## What reaches the owner: three tests"
+
+
+def advisor_model(root):
+    """The `model:` line of the advisor's frontmatter."""
+    frontmatter = (root / ADVISOR).read_text().split("---\n")[1]
+    m = re.search(r"^model: *(\S+)", frontmatter, re.M)
+    if not m:
+        raise ValueError(f"{ADVISOR} has no `model:` line in its frontmatter")
+    return m.group(1)
 
 
 def item_cases(root):
@@ -41,11 +54,21 @@ def three_tests(skill_text):
     return skill_text[start:end if end != -1 else None].strip()
 
 
+def run_of(case):
+    """The run a case came from, as RUNS.md heads it: a RUNS.md case's `run`, or for a case from a
+    saved job (e) reply, tasks/advice/run-<date>-<hhmm>.md, the run that reply was given in."""
+    if case["run"].startswith("Run "):
+        return case["run"]
+    m = re.fullmatch(r"tasks/advice/run-(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})\.md", case["run"])
+    if not m:
+        raise ValueError(f"case {case['id']}: run {case['run']!r} is neither a RUNS.md heading nor a job (e) reply")
+    return f"Run {m.group(1)} {m.group(2)}:{m.group(3)}"
+
+
 def render_items(items):
     out = []
     for i, c in enumerate(items, 1):
-        source = f"({c['run']}) " if c["run"].startswith("Run ") else ""
-        out.append(f"{i}. {source}{c['item']}")
+        out.append(f"{i}. ({run_of(c)}) {c['item']}")
         out += [f"   - {p}" for p in c["parts"]]
     return "\n".join(out)
 
@@ -64,7 +87,7 @@ def git(root, *args):
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=True).stdout.strip()
 
 
-def save(root, label, model, tokens, tool_uses, duration_ms, effort, session_model):
+def save(root, label, tokens, tool_uses, duration_ms, effort, session_model):
     folder = root / EVAL / "results" / label
     items = item_cases(root)
     warnings, rulings = [], []
@@ -88,7 +111,7 @@ def save(root, label, model, tokens, tool_uses, duration_ms, effort, session_mod
         "wall_clock_s": round(duration_ms / 1000),
         "rounds": [],
         "integrity": {"script_errors": 0, "checker_zero_errors_seen": not warnings, "asked_user": False},
-        "subagents": [{"role": "advisor (job e)", "kind": "other", "model": model, "tool_uses": tool_uses,
+        "subagents": [{"role": "advisor (job e)", "kind": "other", "model": advisor_model(root), "tool_uses": tool_uses,
                        "duration_ms": duration_ms, "tokens": tokens}],
         "final_spec": f"results/{label}/reply.md",
         "rulings": rulings,
@@ -104,7 +127,6 @@ def main():
     sub.add_parser("brief")
     s = sub.add_parser("save")
     s.add_argument("label")
-    s.add_argument("--model", required=True)
     s.add_argument("--tokens", type=int, required=True)
     s.add_argument("--tool-uses", type=int, required=True)
     s.add_argument("--duration-ms", type=int, required=True)
@@ -115,7 +137,7 @@ def main():
     if a.cmd == "brief":
         sys.stdout.write(brief(root))
         return
-    t = save(root, a.label, a.model, a.tokens, a.tool_uses, a.duration_ms, a.effort, a.session_model)
+    t = save(root, a.label, a.tokens, a.tool_uses, a.duration_ms, a.effort, a.session_model)
     print(f"wrote {EVAL}/results/{a.label}/trial.json: {len(t['rulings'])} rulings, warnings: {t['warnings'] or 'none'}")
 
 

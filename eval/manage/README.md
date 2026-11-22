@@ -70,8 +70,9 @@ given again. Only cases of kind `item` go into a trial.
 
 From the repo root, in a session with native subagents:
 
-- `/trial manage <set> [--n 3]` runs n trials with `PROMPT.md`, each a fresh `manager-advisor`
-  at model `fable`, the advisor's own model, each writing `results/<set>-k/`, then grades them. The trial asks nothing.
+- `/trial manage <set> [--n 3]` runs n trials with `PROMPT.md`: each runner dispatches a fresh
+  `manager-advisor` with no `model`, so it runs on the `model:` of its definition, as in a real
+  run, and writes `results/<set>-k/`; then the set is graded. The trial asks nothing.
 - `python3 .claude/skills/skill-iterate/scripts/grade.py eval/manage --set <set>` grades them;
   there is no judge metric, so `/grade manage` dispatches nothing.
 
@@ -101,3 +102,11 @@ one more than the worst baseline fails). A `TASK` ruling counts in neither.
 - The advisor can open any file. The brief tells it not to open the files that hold past rulings
   on these items (`eval/manage/`, `tasks/RUNS.md`, `tasks/advice/run-*.md`, `tasks/081.json`,
   `tasks/087.json`); nothing but the brief keeps it out of them.
+- That list leaves out `tasks/088.json`, which states the 8 and 1 split of the cases, and
+  `baseline-1` read it (`EXPERIMENTS.md` E0). Adding it changes the brief, so the saved briefs of
+  the baseline would no longer be the one `trial.py brief` prints: the next baseline adds it to
+  the list in `advisor-brief.md` and is run on it.
+- A case from a saved job (e) reply has for its words the reply's heading for that item, which is
+  the advisor's own earlier ruling on it (a `TASK` heading is the task it proposed). Once such a
+  case is labelled, the brief shows the advisor its earlier ruling. None is labelled today; the
+  change that labels the first one takes this up with the owner, and the baseline is run again.

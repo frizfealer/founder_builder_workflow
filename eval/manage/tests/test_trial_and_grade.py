@@ -107,10 +107,13 @@ def test_grade_shows_missing_counts_when_rulings_do_not_match(eval_dir):
 
 @pytest.fixture
 def repo(tmp_path):
-    """A git repo holding what trial.py reads: cases.json, the brief template, the manage SKILL.md and DECISIONS.md."""
+    """A git repo holding what trial.py reads: cases.json, the brief template, the manage SKILL.md, the advisor's
+    definition and DECISIONS.md."""
     root = tmp_path / "repo"
     (root / "eval" / "manage" / "results" / "t-1").mkdir(parents=True)
-    (root / ".claude" / "skills" / "manage").mkdir(parents=True)
+    (root / ".claude" / "skills" / "manage" / "agents").mkdir(parents=True)
+    (root / ".claude" / "skills" / "manage" / "agents" / "advisor.md").write_text(
+        "---\nname: manager-advisor\nmodel: fable\neffort: high\n---\n\nYou give one ruling. model: not this one\n")
     (root / "eval" / "manage" / "cases.json").write_text(json.dumps({"cases": CASES}))
     shutil.copy(EVAL / "advisor-brief.md", root / "eval" / "manage" / "advisor-brief.md")
     (root / ".claude" / "skills" / "manage" / "SKILL.md").write_text(
@@ -137,13 +140,31 @@ def test_save_maps_rulings_to_cases_in_brief_order(repo):
     folder = repo / "eval" / "manage" / "results" / "t-1"
     (folder / "brief.md").write_text(trial.brief(repo))
     (folder / "reply.md").write_text("RULINGS: 3\nJOB: e\n1. REACHES HIM\n2. SETTLE: leave it\n3. TASK\n\n**Why:** x\n")
-    t = trial.save(repo, "t-1", "opus", 90000, 7, 61500, "high", "opus")
+    t = trial.save(repo, "t-1", 90000, 7, 61500, "high", "opus")
     assert t["rulings"] == [{"case": "r/1", "ruling": "REACHES HIM", "option": None},
                             {"case": "r/2", "ruling": "SETTLE", "option": "leave it"},
                             {"case": "r/3", "ruling": "TASK", "option": None}]
     assert t["integrity"]["checker_zero_errors_seen"] is True and t["warnings"] == []
     assert t["wall_clock_s"] == 62 and t["subagents"][0]["tokens"] == 90000 and len(t["skill_commit"]) >= 7
     assert json.loads((folder / "trial.json").read_text()) == t
+
+
+def test_save_records_the_model_of_the_advisor_definition(repo):
+    """Should record as the advisor's model the `model:` of advisor.md's frontmatter, and follow it when it changes."""
+    folder = repo / "eval" / "manage" / "results" / "t-1"
+    (folder / "brief.md").write_text(trial.brief(repo))
+    (folder / "reply.md").write_text("RULINGS: 3\nJOB: e\n1. TASK\n2. TASK\n3. TASK\n")
+    assert trial.save(repo, "t-1", 1, 1, 1000, "high", "opus")["subagents"][0]["model"] == "fable"
+    advisor = repo / ".claude" / "skills" / "manage" / "agents" / "advisor.md"
+    advisor.write_text(advisor.read_text().replace("model: fable", "model: sonnet"))
+    assert trial.save(repo, "t-1", 1, 1, 1000, "high", "opus")["subagents"][0]["model"] == "sonnet"
+
+
+def test_brief_names_the_run_of_a_case_from_a_job_e_reply():
+    """Should name a case from a saved job (e) reply by its run, as RUNS.md heads it, like a RUNS.md case."""
+    case = {"id": "advice/run-2026-11-22-0949/1", "kind": "item", "run": "tasks/advice/run-2026-11-22-0949.md",
+            "item": "kept one", "parts": []}
+    assert trial.render_items([case]) == "1. (Run 2026-11-22 09:49) kept one"
 
 
 @pytest.mark.parametrize("reply,brief_suffix", [
@@ -156,5 +177,5 @@ def test_save_records_a_bad_reply_or_brief_as_integrity_failure(repo, reply, bri
     folder = repo / "eval" / "manage" / "results" / "t-1"
     (folder / "brief.md").write_text(trial.brief(repo) + brief_suffix)
     (folder / "reply.md").write_text(reply)
-    t = trial.save(repo, "t-1", "opus", 1, 1, 1000, "high", "opus")
+    t = trial.save(repo, "t-1", 1, 1, 1000, "high", "opus")
     assert t["integrity"]["checker_zero_errors_seen"] is False and t["warnings"]

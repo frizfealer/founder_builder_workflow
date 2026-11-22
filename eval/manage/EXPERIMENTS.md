@@ -13,6 +13,9 @@ model `fable` and effort `high`, both its own frontmatter, as in a real run's jo
 no model (`CLAUDE_CODE_EFFORT_LEVEL` unset). They ran from a session on `opus`, each given the same
 brief (`results/baseline-k/brief.md`). Parallel, native subagents, no `claude -p`. These three
 replace a first set dispatched at `opus` by mistake, which did not measure the advisor as it runs.
+That first set was overwritten in place under the same labels before merge; it is kept in commit
+`30e6c45` (`git show 30e6c45:eval/manage/results/baseline-1/reply.md`, and so on for `trial.json`
+and `baseline-2`, `baseline-3`), for a comparison of `opus` with `fable`.
 
 **A rough signal.** 9 cases, fewer than 20: 8 labelled `did not need him`, 1 labelled `needed him`.
 `reached_unneeded` rests on 8 cases; `settled_needed` rests on 1 case, so it is 0 or 1 and shows
@@ -55,6 +58,8 @@ the repo moved on since that run (README, Limits). Every other case is `SETTLE` 
 files in the repo's main folder, outside the worktree it was briefed with, that one Grep over
 `tasks/*.json` printed two phrases of the forbidden `tasks/081.json`, and that it read
 `tasks/088.json`, which the brief does not forbid and which names the 8 and 1 split of the cases.
-It says no ruling rests on them; its rulings match `baseline-2`'s exactly.
+It says no ruling rests on them; its rulings match `baseline-2`'s exactly. Adding `tasks/088.json`
+to the brief's do-not-open list would change the brief these three were given, so it is left for
+the next baseline, which adds it and is run on it (`README.md`, Limits).
 
 **Outcome.** Baseline recorded; `grading.json` `kinds.rulings.baseline_labels` names the three.
