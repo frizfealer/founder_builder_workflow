@@ -129,6 +129,7 @@ def test_brief_holds_items_tests_and_decisions(repo):
     assert "a park" not in b
     assert "1. **Only he knows the answer.**" in b and "Park, never ask" not in b
     assert "The direction." in b and "{{" not in b
+    assert f"The repo is at `{repo.resolve()}`" in b
 
 
 def test_save_maps_rulings_to_cases_in_brief_order(repo):

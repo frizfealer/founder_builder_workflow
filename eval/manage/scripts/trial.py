@@ -3,8 +3,8 @@
 
 Usage (from the repo root):
   trial.py brief                      print the advisor's brief: advisor-brief.md filled with the
-                                      items, the three tests of the manage SKILL.md and DECISIONS.md
-                                      as they stand
+                                      repo's absolute path, the items, the three tests of the manage
+                                      SKILL.md and DECISIONS.md as they stand
   trial.py save <label> --model <alias> --tokens <n> --tool-uses <n> --duration-ms <n>
                 --effort <level> --session-model <alias>
                                       read results/<label>/brief.md and reply.md, write
@@ -53,7 +53,7 @@ def render_items(items):
 def brief(root):
     items = item_cases(root)
     text = (root / EVAL / "advisor-brief.md").read_text()
-    for key, value in (("{{K}}", str(len(items))), ("{{ITEMS}}", render_items(items)),
+    for key, value in (("{{ROOT}}", str(root.resolve())), ("{{K}}", str(len(items))), ("{{ITEMS}}", render_items(items)),
                        ("{{THREE_TESTS}}", three_tests((root / SKILL).read_text())),
                        ("{{DECISIONS}}", (root / "DECISIONS.md").read_text().strip())):
         text = text.replace(key, value)

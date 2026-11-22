@@ -13,6 +13,7 @@ Items from runs before task 81 are not in the four parts of step 9 of
 the test it passes with the manager's reason). They are given as written: rule on what the item
 says, and when it names no test, decide yourself which test holds, if any.
 
+The repo is at `{{ROOT}}`: every path here is relative to it, and you read nothing outside it.
 Read only, as always. You may read any file of the repo for evidence, except these, which hold
 past rulings on these very items and must not be opened: everything under `eval/manage/`,
 `tasks/RUNS.md`, `tasks/advice/run-*.md`, `tasks/081.json` and `tasks/087.json`. Nobody can be
