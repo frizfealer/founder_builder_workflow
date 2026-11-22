@@ -34,7 +34,7 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-22",
   "finished": "",
   "tokens": null,
@@ -47,5 +47,5 @@
       "would_change": "the owner preferring that a named agent be dispatched with no model"
     }
   ],
-  "draft_note": "Proposed by the manager in task 87's merge on 2026-11-22, from the blocking problem of tasks/reviews/087-1.md and the fix-pass builder's note. It waits for the owner's Ready."
+  "draft_note": "Proposed by the manager in task 87's merge on 2026-11-22, from the blocking problem of tasks/reviews/087-1.md and the fix-pass builder's note. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"yes\")."
 }

@@ -25,6 +25,7 @@ named        eval/agent-spec/new-format/grader/
 named        eval/agent-spec/new-format/seeded/
 named        eval/agent-spec/new-format/seeded-clean/
 named        eval/agent-spec/new-format/seeded-defects.md
+named        eval/manage/scripts/
 
 # Frozen trial inputs
 named        eval/agent-spec/PROMPT*.md
