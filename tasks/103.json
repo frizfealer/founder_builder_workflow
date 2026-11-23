@@ -22,10 +22,10 @@
     ],
     "outcome": "The stand-in check points at the one answer it matched, and the next edit of the record or the grader that breaks the grader's tests stops that task.",
     "scope": "Changes one pattern in the stand-in check with its tests, and how the manager's verify step picks the test commands it runs. Changes no word of the interview record, no answer unit, no past result and no baseline.",
-    "risk": "Medium. Splitting numbered rows changes which passage the stand-in check names for later trials, so their stand-in counts are not compared with earlier ones; the change to the verify step touches the manager's own script, whose tests cover it.",
+    "risk": "Medium. Splitting numbered rows changes which passage the stand-in check prints as nearest, though no count; the change to the verify step touches the manager's own script, whose tests cover it.",
     "cost": "One builder run and one review. Task 98, which traced the same four tests, used about 150,000 agent tokens; this has a script change in two places, so somewhat more. My estimate."
   },
-  "done_means": "",
+  "done_means": "(1) A new test under eval/agent-spec/new-format/grader/tests shows that a numbered row of eval/agent-spec/review-packet.md is a passage of its own in check_standin.py's passages(); it fails on the fork point's check_standin.py and passes on the branch. (2) test_nearest_finds_the_cancel_timeout_answer and test_main_prints_default_beside_nearest_passage expect the nearest passage to be Round 4 row 6 alone: it starts with \"6. \" and holds no other numbered row. (3) On a task whose diff touches only eval/agent-spec/, `checks.py verify` runs `uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests`; a test in .claude/skills/manage/tests shows it in a temporary git repo, and no existing assertion about verify changes. (4) eval/agent-spec/review-packet.md, eval/agent-spec/new-format/grader/answer-units.json, and every file under eval/agent-spec/results/ and baseline/ are unchanged. (5) `uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests` and the manager tests pass, all of them; tasks.py lint passes; the commands of each skill's verify.txt pass.",
   "verified_by": [
     "script",
     "reviewer"
@@ -51,5 +51,13 @@
   "finished": "",
   "tokens": null,
   "source_chat": "manager run 2026-11-23, task 98",
-  "draft_note": "Drafted by the manager on 2026-11-23 from the earlier problems found in task 98's run (tasks/reviews/098-1.md and the builder's report). Proposed: it waits for the owner's Ready."
+  "draft_note": "Drafted by the manager on 2026-11-23 from the earlier problems found in task 98's run (tasks/reviews/098-1.md and the builder's report). Proposed: it waits for the owner's Ready. The manager drafted done_means, verified_by, may_edit, runs_as and summary from task 98 on 2026-11-23; the advisor ruled FAILS (tasks/advice/103-1.md), so only the five lines it held are written, without the EXPERIMENTS.md line it named as new scope.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: FAILS (tasks/advice/103-1.md): wrote the five lines it held, renumbered, and dropped the EXPERIMENTS.md line, its what entry and the scope's dated record",
+      "rejected": "RULING: HOLDS",
+      "why": "The EXPERIMENTS.md line traced to no finding, and splitting rows changes the printed nearest passage but no stand-in count.",
+      "would_change": "a result showing a recorded count or metric that reads passages() or nearest()"
+    }
+  ]
 }
