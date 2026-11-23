@@ -46,5 +46,13 @@
   "finished": "",
   "tokens": null,
   "source_chat": "manager run 2026-11-23, task 101",
-  "draft_note": "Drafted by the manager on 2026-11-23 from task 101's builder report (the finder's F1 and the builder's before-and-after proposal). Proposed: it waits for the owner's Ready, and the rule's wording waits for his answer."
+  "draft_note": "Drafted by the manager on 2026-11-23 from task 101's builder report (the finder's F1 and the builder's before-and-after proposal). Proposed: it waits for the owner's Ready, and the rule's wording waits for his answer. The manager drafted done_means from task 101 on 2026-11-23; the advisor ruled FAILS (tasks/advice/104-1.md): the four lines of the change hang on the wording of R-04's sentence, which only the owner can answer, and only two guard lines held, so done_means stays empty until his answer. The choice is open: the wording of the sentence for a customer with exactly one open order and closed orders besides (test 1).",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: FAILS (tasks/advice/104-1.md): left done_means empty and the summary as drafted at task 101's merge",
+      "rejected": "writing the two guard lines it held alone, with the summary rewritten to them",
+      "why": "The two held lines are guards that pass on a branch changing nothing, so writing them alone would describe a task with no change.",
+      "would_change": "the owner's answer on the wording, recorded where a reviewer can read it, after which all six lines can be drafted"
+    }
+  ]
 }
