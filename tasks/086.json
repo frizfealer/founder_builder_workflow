@@ -22,11 +22,11 @@
     "agent-spec"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
+  "finished": "2026-11-22",
   "tokens": {
-    "agents": 88783,
+    "agents": 280117,
     "main_session": "not recorded"
   },
   "source_chat": "founder_and_builder project chat, 2026-11-22",

@@ -122,16 +122,21 @@ One section per scenario, `## SC-<n> <title>`, with these lines:
 ```
 Kind: model path            (or: conversational)
 Rules: R-01, R-04
-World:                      (model path only)
+Why not a path: <reason>    (conversational only)
+World:
 1. <label of a setup, customer or system step>
 2. ...
-Why not a path: <reason>    (conversational only)
 ```
 
 A model-path scenario fixes everything the outside world does, in order: the setup, every
 customer step and every system step. The agent is left free. A world line matches a model step
 whose label equals it, or whose label is the line followed by a parenthetical. The checker
 counts the complete paths that fit: one path, no path, or several (ambiguous).
+
+A conversational scenario has World lines too, since a test is built from them; lint reports one
+that has none. Its lines are written by hand in the same plain form and need not be model
+labels; the checker does not replay them (added 2026-11-22, task 86, after task 82 gave the
+skill's lint the same rule).
 
 ## interview-log.json
 
