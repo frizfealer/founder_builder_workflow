@@ -44,7 +44,8 @@ naming each earlier file and the problem in it (`[{"file": "<path>", "problem": 
 none fits), and `summary`: its five parts what, outcome, scope, risk and cost, to the standard
 of `.claude/skills/manage/references/task-fields.md`, with `what` the list of the changes the
 task makes, one plain sentence each, saying what is done and not how it is checked
-(`tasks.py lint` rejects a new Proposed task without a summary or without its `what`).
+(`tasks.py lint` rejects a new Proposed task without a summary or without its `what`), and `risk`
+starting with `Low.`, `Medium.` or `High.`, the level whose meaning that reference gives.
 `checks.py protected` refuses a branch whose Proposed task's `outside_problems` does not name an
 earlier file and its problem. Report
 anything else you notice under **Noticed**.

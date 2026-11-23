@@ -21,7 +21,7 @@ One JSON object per file, `tasks/<id>.json`, id zero-padded to 3 (`tasks/020.jso
 | `depends_on` | list of `{"id": <int>, "soft": <bool>}`; hard unless `soft` is true | Owner; manager may draft |
 | `tokens` | `null`, or `{"agents": <int>, "main_session": "not recorded"}` | Manager |
 | `draft_note` | text, optional | Whoever drafted the fields |
-| `summary` | optional; `{"what", "outcome", "scope", "risk", "cost"}`: `what` a list of 1 to 6 non-empty texts, the other four each non-empty text, what the owner reads to say Ready, change or drop. The standard of each part is below the table. `tasks.py lint` rejects a summary that lacks one of the other four parts or holds an empty one, and a Proposed or Ready task with an id above 71 that has none; a task up to 71 passes with or without one. It rejects a `what` that is not a list, is empty, holds more than 6 entries or holds an entry that is not non-empty text, and a Proposed or Ready task with an id above 73 whose summary has no `what`; a task up to 73 passes with or without one | Whoever drafts the task: the owner, the manager or the builder for a Proposed task |
+| `summary` | optional; `{"what", "outcome", "scope", "risk", "cost"}`: `what` a list of 1 to 6 non-empty texts, the other four each non-empty text, what the owner reads to say Ready, change or drop. The standard of each part is below the table. `tasks.py lint` rejects a summary that lacks one of the other four parts or holds an empty one, and a Proposed or Ready task with an id above 71 that has none; a task up to 71 passes with or without one. It rejects a `what` that is not a list, is empty, holds more than 6 entries or holds an entry that is not non-empty text, and a Proposed or Ready task with an id above 73 whose summary has no `what`; a task up to 73 passes with or without one. It rejects a Proposed or Ready task with an id above 99 whose summary `risk` starts with none of `Low.`, `Medium.` and `High.`; a task up to 99 passes with or without one | Whoever drafts the task: the owner, the manager or the builder for a Proposed task |
 | `needs_you` | optional; `{"question", "recommendation", "if_vetoed"}`, required when status is Needs you | Manager |
 | `decided_for_you` | optional; list of `{"chosen", "rejected", "why", "would_change"}`, each text; `why` is one sentence, the reason for the choice. The manager writes `why` in every new entry; an entry written before task 68 has none, so `tasks.py lint` accepts an entry without it and rejects a `why` that is not non-empty text | Manager |
 | `outside_needs` | optional; list of distinct values from a fixed set, today only `claude-api`. `checks.py needs` runs one check per value before a builder starts; a failure parks the task | Owner; manager may draft |
@@ -57,7 +57,18 @@ risk, cost. What is a list; the other four are each one or two sentences (owner,
 - **Scope:** what it changes and what it leaves alone, in words the owner already knows, with no
   file name or field name unless the same sentence explains it; a scope line that needs
   explaining is badly written.
-- **Risk:** the worst outcome if it goes wrong, and what guards against it.
+- **Risk:** starts with its level, `Low.`, `Medium.` or `High.`, then the worst outcome if it goes
+  wrong, and what guards against it. The level is the highest whose meaning holds (owner,
+  2026-11-22):
+  - `Low.` A check would catch the worst case, or reverting one merge undoes it; nothing the owner
+    decided or measured changes.
+  - `Medium.` It changes how a skill or the manager decides, or a product rule; a wrong result
+    could pass review unnoticed, and reverting one merge still undoes it.
+  - `High.` It changes a protected measuring file, a baseline or the owner's recorded answers,
+    spends money, or cannot be undone by reverting one merge.
+
+  A Proposed or Ready task with an id above 99 needs the level; a task up to 99 passes with or
+  without it.
 - **Cost:** builder runs, and the agent tokens of a named earlier task of similar size.
 
 A Ready task must have `done_means`, `verified_by`, `runs_as` and `priority`. A draft counts

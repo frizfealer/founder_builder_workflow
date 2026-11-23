@@ -58,7 +58,8 @@ including one the builder added, which you complete in the merge or park commit.
 - Write its `summary`, the five parts what, outcome, scope, risk and cost, to the standard of
   `references/task-fields.md`: `what` is the list of the changes the task makes, one plain
   sentence each, saying what is done and not how it is checked; after a merge, rewrite it so it
-  says what the drafted pass lines say, no more and no less.
+  says what the drafted pass lines say, no more and no less. Its `risk` starts with `Low.`,
+  `Medium.` or `High.`, the level whose meaning `references/task-fields.md` gives.
 - Put each choice the draft would leave open to the four reasons of SKILL.md (What needs the
   owner). When none holds, take the option that is cheapest to undo, write the draft with it, and
   log it in that task's `decided_for_you` with its why. When one holds, leave the choice open,

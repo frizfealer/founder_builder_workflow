@@ -505,7 +505,7 @@ def test_task_fields_documents_the_summary_with_the_standard_of_each_part():
                  "- **Scope:** what it changes and what it leaves alone, in words the owner already knows, with no "
                  "file name or field name unless the same sentence explains it; a scope line that needs explaining "
                  "is badly written.",
-                 "- **Risk:** the worst outcome if it goes wrong, and what guards against it.",
+                 "then the worst outcome if it goes wrong, and what guards against it.",
                  "- **Cost:** builder runs, and the agent tokens of a named earlier task of similar size."]:
         assert part in t, part
     assert "each one or two sentences" in t
@@ -680,3 +680,44 @@ def test_old_label_check_passes_other_senses_of_the_word(sample):
 def test_docs_name_the_third_label_pre_existing(doc, sentence):
     """Should name the third label pre-existing wherever the reviewer, SKILL.md and the manager's command name it."""
     assert sentence in text(doc)
+
+
+# --- task 99: the risk starts with its level -----------------------------------------------------
+
+RISK_MEANINGS = [
+    "- `Low.` A check would catch the worst case, or reverting one merge undoes it; nothing the owner "
+    "decided or measured changes.",
+    "- `Medium.` It changes how a skill or the manager decides, or a product rule; a wrong result could "
+    "pass review unnoticed, and reverting one merge still undoes it.",
+    "- `High.` It changes a protected measuring file, a baseline or the owner's recorded answers, spends "
+    "money, or cannot be undone by reverting one merge.",
+]
+
+
+def test_task_fields_says_the_risk_starts_with_a_level_and_gives_each_meaning_once():
+    """Should say in references/task-fields.md that the risk starts with Low., Medium. or High., give each of the three meanings exactly once, and say which tasks lint holds to it."""
+    t = text("references/task-fields.md")
+    assert "- **Risk:** starts with its level, `Low.`, `Medium.` or `High.`, then the worst outcome if it goes wrong" in t
+    for meaning in RISK_MEANINGS:
+        assert t.count(meaning) == 1, meaning
+    assert "A Proposed or Ready task with an id above 99 needs the level; a task up to 99 passes with or without it." in t
+    assert ("It rejects a Proposed or Ready task with an id above 99 whose summary `risk` starts with none of `Low.`, "
+            "`Medium.` and `High.`; a task up to 99 passes with or without one") in t
+
+
+def test_manage_and_builder_name_the_three_levels_and_point_at_the_reference():
+    """Should have the manager's command and the builder name the three levels where they say how a summary is written, and point at the reference for their meanings."""
+    d = step("commands/manage.md", "**Every task you draft.**", "## 1. Start")
+    assert ("`risk` starts with `Low.`, `Medium.` or `High.`, the level whose meaning `references/task-fields.md` "
+            "gives") in d
+    assert ("and `risk` starting with `Low.`, `Medium.` or `High.`, the level whose meaning that reference gives") \
+        in text("agents/builder.md")
+
+
+def test_no_file_but_the_reference_states_the_risk_meanings():
+    """Should state the meanings of the three levels in references/task-fields.md alone, in no other file of the skill."""
+    marks = ["reverting one merge", "pass review unnoticed", "protected measuring file", "decided or measured"]
+    found = {str(p.relative_to(SKILL)): [m for m in marks if m in " ".join(p.read_text().split())]
+             for p in SKILL.rglob("*") if p.is_file() and p.suffix in {".md", ".txt", ".py", ".json", ".html"}
+             and "tests" not in p.parts}
+    assert {k: v for k, v in found.items() if v} == {"references/task-fields.md": marks}
