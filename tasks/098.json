@@ -1,9 +1,12 @@
 {
   "id": 98,
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-23",
+  "tokens": {
+    "agents": 148133,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-22",
   "title": "Trial grader: its four failing tests agree again with the review packet",
   "item": "The four tests of the agent-spec trial grader that fail on the working branch pass again: the packet sentence one answer unit quotes is whole again, the three stand-in tests expect the packet as it stands with the owner's later answers, and the grader's tests run with every task",
@@ -43,5 +46,25 @@
       "soft": false
     }
   ],
-  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"3. Yes\") to a separate task for the four tests task 86's park named. It waits on task 86, which names the same protected grader folder. Row 13 of the packet was one of the chat edits, made by Claude on 2026-11-22 without running these tests. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"ready tasks 98 and 101\")."
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"3. Yes\") to a separate task for the four tests task 86's park named. It waits on task 86, which names the same protected grader folder. Row 13 of the packet was one of the chat edits, made by Claude on 2026-11-22 without running these tests. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"ready tasks 98 and 101\").",
+  "decided_for_you": [
+    {
+      "chosen": "gave the reviewer only the part of the builder's report that line (3) names (why each stand-in test failed)",
+      "rejected": "no part of the report, or the whole report",
+      "why": "Line (3) is judged on what the builder's report says, and rule 3 keeps the rest of the report out of the review brief.",
+      "would_change": "the owner rewording line (3) to name a file the builder writes instead of the report"
+    },
+    {
+      "chosen": "no fix pass: the two minor findings (verify.txt:5 runs only on a skill-folder diff; test_check_standin.py:40 and :47 accept the 16-row block) stay in tasks/reviews/098-1.md",
+      "rejected": "a fix pass on them",
+      "why": "Each fix needs a file the task may not change or the notes forbid changing (checks.py under .claude/skills/manage/, and check_standin.py without a test showing it wrong), so a fix pass could only break the task's limits.",
+      "would_change": "the owner widening may_edit or the notes"
+    },
+    {
+      "chosen": "added Proposed task 103 for the two earlier problems behind those findings (check_standin.py's MARKED and checks.py verify's choice of verify.txt), with a hard dependency on task 98",
+      "rejected": "two tasks, or none",
+      "why": "Rule 2 allows one Proposed task per task run, and both problems keep the grader's tests from catching the break task 98 fixed.",
+      "would_change": "the owner dropping or splitting task 103"
+    }
+  ]
 }

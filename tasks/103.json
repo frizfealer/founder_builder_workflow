@@ -1,0 +1,55 @@
+{
+  "id": 103,
+  "title": "Trial grader: a numbered row of the review packet is a passage of its own, and the grader's tests run when only the eval changes",
+  "item": "check_standin.py reads each numbered row of the review packet as its own passage, as its docstring promises, with the two stand-in tests tightened to row 6 alone; and the grader's tests run on a task that changes only eval/agent-spec/, not only on one that touches the skill-iterate folder",
+  "motivation": "Found by task 98's run on 2026-11-23 (review tasks/reviews/098-1.md). Two problems that existed before task 98's branch keep the grader's tests from catching what they were meant to catch. First, check_standin.py's MARKED pattern does not match numbered lines, so all 16 Round 4 rows join into one prose passage; the stand-in check prints that whole block as the nearest passage, and task 98's tests could only assert that the block contains row 6. Second, checks.py verify runs a skill's verify.txt only when a task's diff touches that skill's folder, so the grader's test command task 98 added to skill-iterate's verify.txt does not run on a task that edits only eval/agent-spec/review-packet.md or the grader, which is the kind of edit that broke the tests before.",
+  "notes": "WHAT CHANGES. (a) In eval/agent-spec/new-format/grader/check_standin.py, MARKED also matches a numbered list line (`\\d+\\. `), so each numbered row is a passage alone; first add a test that a numbered row is its own passage and see it fail. Then tighten test_nearest_finds_the_cancel_timeout_answer and test_main_prints_default_beside_nearest_passage to expect row 6 alone, not a passage that only contains it. (b) The grader's tests run whenever a task's diff touches eval/agent-spec/: either checks.py verify reads a verify.txt for an eval folder, or another mechanism the builder proposes; the choice is logged. NOT IN THIS TASK: any word of the review packet, answer-units.json, results/ or baseline/, regrading a trial.",
+  "outside_problems": [
+    {
+      "file": "eval/agent-spec/new-format/grader/check_standin.py",
+      "problem": "MARKED (line 25) does not match numbered list lines, so the numbered rows of Round 4 join into one prose passage, against the passages() docstring's promise of each list line alone."
+    },
+    {
+      "file": ".claude/skills/manage/scripts/checks.py",
+      "problem": "verify runs a skill's verify.txt only when the diff touches .claude/skills/<skill>/, so a test command for an eval folder never runs on a task that changes only that eval folder."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The check on the stand-in owner reads each numbered row of the interview record as its own passage, as its own description says it does.",
+      "Two of its tests then expect the one row that answers the question, not a block of sixteen rows that contains it.",
+      "The trial grader's tests run on any task that changes the agent-spec eval folder, not only on one that changes the skill-iterate skill."
+    ],
+    "outcome": "The stand-in check points at the one answer it matched, and the next edit of the record or the grader that breaks the grader's tests stops that task.",
+    "scope": "Changes one pattern in the stand-in check with its tests, and how the manager's verify step picks the test commands it runs. Changes no word of the interview record, no answer unit, no past result and no baseline.",
+    "risk": "Medium. Splitting numbered rows changes which passage the stand-in check names for later trials, so their stand-in counts are not compared with earlier ones; the change to the verify step touches the manager's own script, whose tests cover it.",
+    "cost": "One builder run and one review. Task 98, which traced the same four tests, used about 150,000 agent tokens; this has a script change in two places, so somewhat more. My estimate."
+  },
+  "done_means": "",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    "eval/agent-spec/new-format/grader/",
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "agent-eval",
+    "manager"
+  ],
+  "depends_on": [
+    {
+      "id": 98,
+      "soft": false
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-23",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "manager run 2026-11-23, task 98",
+  "draft_note": "Drafted by the manager on 2026-11-23 from the earlier problems found in task 98's run (tasks/reviews/098-1.md and the builder's report). Proposed: it waits for the owner's Ready."
+}
