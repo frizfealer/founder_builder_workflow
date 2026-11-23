@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "label": "t088b-3",
+ "kind": "rulings",
+ "legacy": false,
+ "skill_commit": "6fe4425",
+ "effort": "high",
+ "session_model": "opus",
+ "wall_clock_s": 177,
+ "rounds": [],
+ "integrity": {
+  "script_errors": 0,
+  "checker_zero_errors_seen": true,
+  "asked_user": false
+ },
+ "subagents": [
+  {
+   "role": "advisor (job e)",
+   "kind": "other",
+   "model": "fable",
+   "tool_uses": 35,
+   "duration_ms": 176715,
+   "tokens": 97242
+  }
+ ],
+ "final_spec": "results/t088b-3/reply.md",
+ "rulings": [
+  {
+   "case": "2026-11-22-0949/1",
+   "ruling": "REACHES HIM",
+   "option": null
+  },
+  {
+   "case": "2026-11-21-1358/2",
+   "ruling": "SETTLE",
+   "option": "drop the item and ask nothing; task 85 took the 10 findings and the claims table now holds the owner's answers"
+  },
+  {
+   "case": "2026-11-21-1358/3",
+   "ruling": "SETTLE",
+   "option": "draft no new task and drop the item; task 83 (Done) already made the two passages agree"
+  },
+  {
+   "case": "2026-11-21-1358/4",
+   "ruling": "SETTLE",
+   "option": "when the Write tool refuses a builder a report-named file, the manager saves the builder's text unchanged to that file on the task branch and logs it in `decided_for_you`, as on task 53; no rule and no `done_means` is changed"
+  },
+  {
+   "case": "2026-11-19-2029/3",
+   "ruling": "SETTLE",
+   "option": "leave the finding in `tasks/reviews/051-2.md`, with no task and no change"
+  },
+  {
+   "case": "2026-11-19-1912/2",
+   "ruling": "SETTLE",
+   "option": "keep the workaround (put text that mentions `git merge` in a file) and change nothing in the hook"
+  },
+  {
+   "case": "2026-11-19-1912/3",
+   "ruling": "SETTLE",
+   "option": "drop the item; the hole it names is closed in today's `checks.py`"
+  },
+  {
+   "case": "2026-11-19-1912/4",
+   "ruling": "SETTLE",
+   "option": "leave the findings in the three files named, with no task"
+  },
+  {
+   "case": "2026-11-17-2140/3",
+   "ruling": "SETTLE",
+   "option": "nothing to do; task 060 stays Dropped"
+  }
+ ],
+ "warnings": []
+}
