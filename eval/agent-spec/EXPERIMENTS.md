@@ -343,3 +343,22 @@ only dropped_real is inconclusive → revert. Per-iteration means of real drops,
 record: e4-base 7.3, it1 (E5) 4.7, it2 (E6) 4.0, it3 (E7, reverted) 5.7, it4+it4b (E8) 3.2.
 A 12-item dropped-only worksheet exists at calibration/2026-11-14/ — unused unless a
 decision hinges on it.
+
+## 2026-11-23 — the stand-in reads Round 4 rows 11 to 16 (task 98)
+
+Not a skill change; a record of what the build2 stand-in may read. Round 4 of
+`review-packet.md` ("the owner's later answers") sits inside "Interview, verbatim", so the
+stand-in reads each row from the commit that added it: rows 11 and 12 from b60ce2e
+(2026-11-21), row 13 from a8b92a4 (2026-11-22), rows 14 to 16 from 2037e5f (2026-11-22). From
+2037e5f on, the stand-in reads all of rows 11 to 16. Rows 1 to 10 came earlier, in eefdfce
+(2026-11-20); trial ans-1 ran at eefdfce, with rows 1 to 10 and without rows 11 to 16.
+
+The three baseline trials switch-base-10..12 ran on 2026-11-15 (skill 807d36e, stand-in brief
+of 8b61191, committed in 0c27a00), before all of Round 4. Their stand-in read fewer of the
+owner's answers, so a stand-in count of a later trial (stand_in_defaults, or a question
+answered from the record) is not compared with theirs.
+
+Task 98 also moved the bracketed note b60ce2e put inside the sentence answer unit U-26 quotes
+to just after it (no word changed), and the three stand-in tests of
+`new-format/grader/tests/test_check_standin.py` now expect the packet with Round 4: the
+nearest passage to the second-cancel question holds row 6, not round 3 Q4.
