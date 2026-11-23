@@ -1,6 +1,6 @@
 {
   "id": 99,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-22",
   "finished": "",
   "tokens": null,
@@ -34,5 +34,5 @@
     "manager"
   ],
   "depends_on": [],
-  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"1. Yes\"). Proposed: it waits for his Ready. It names the manager's folder, as tasks 88 and 94 do, so the manager does not run it beside them."
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"1. Yes\"). Proposed: it waits for his Ready. It names the manager's folder, as tasks 88 and 94 do, so the manager does not run it beside them. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"Others: Yes\")."
 }

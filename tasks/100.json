@@ -1,6 +1,6 @@
 {
   "id": 100,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-22",
   "finished": "",
   "tokens": null,
@@ -26,8 +26,11 @@
     "risk": "Low. A wording that also changed an older kind's field would misdescribe past trials; the task adds build2 lines only.",
     "cost": "One builder run and one review. Task 96, the same kind of change to the same file, used about 220,000 agent tokens, a retry included."
   },
-  "done_means": "",
-  "verified_by": [],
+  "done_means": "(1) .claude/skills/skill-iterate/references/trial-schema.md names the fields subagents[].step, stand_in and checker_final, each with the kind it belongs to (build2) and its meaning as eval/agent-spec/PROMPT-build2.md gives it. The reviewer checks each against that file and against trial.json of eval/agent-spec/results/switch-base-10. (2) What the file says of the older kinds is unchanged: the diff only adds lines. (3) No other file changes, apart from this task's file. (4) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
   "may_edit": [],
   "runs_as": "build",
   "priority": "low",
@@ -35,5 +38,5 @@
     "skill-iterate"
   ],
   "depends_on": [],
-  "draft_note": "Proposed by the manager in the run of 2026-11-22 21:23 from the pre-existing problem in tasks/reviews/096-2.md and the builder of task 96's notice. done_means is left for the owner or a later draft."
+  "draft_note": "Proposed by the manager in the run of 2026-11-22 21:23 from the pre-existing problem in tasks/reviews/096-2.md and the builder of task 96's notice. done_means is left for the owner or a later draft. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"Others: Yes\"); done_means, verified_by, runs_as and priority written by Claude in chat the same day."
 }

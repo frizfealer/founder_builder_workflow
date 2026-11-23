@@ -1,0 +1,44 @@
+{
+  "id": 101,
+  "title": "Harbor Goods: R-04 takes the sentence for \"cancel my order\" with no open order, and a customer with no orders gets a row",
+  "item": "The spec's rule R-04 gains the sentence task 97's builder proposed, widened by the case of a customer with no orders at all, with decision D-24; the table \"What the agent does\" gets the row for that case",
+  "motivation": "Task 97 split the row for \"cancel my order\" with no open order by how many orders the customer has, one or two and more. The run report of 2026-11-22 21:23 put two things to the owner: the row rests on no rule sentence (reviews 097-1 and 097-2), and a signed-in customer with no orders at all now has no row (finder F1). He answered yes to both on 2026-11-23.",
+  "notes": "THE OWNER'S ANSWERS, 2026-11-23, in chat (\"3. Yes\" to both questions as the run report put them). (A) R-04 gains, after \"...names the order number.\", the builder's sentence: \"When the customer has no open order and says \"cancel my order\", the agent names their order if they have exactly one, and asks which one they mean if they have two or more; it then follows that order's status.\", with D-24 logged and added to R-04's Rests on line. (B) The agent tells a signed-in customer who has no orders at all that there are no orders on their account, and changes nothing; as the report said, this case joins the sentence of (A). THE STEPS. Follow agent-spec's Updates paragraph on examples/order_support_agent/spec/. Add one question for each of (A) and (B) to examples/order_support_agent/interview-log.json, with the report's question as the recommendation and his yes as the reply; they are his answers, so do not ask him again, and do NOT add them to eval/agent-spec/review-packet.md, which is a frozen input of the trial grader (task 98). Write R-04's sentence with the no-orders case in it, log D-24, add the row for a customer with no orders, and give the case a scenario with World lines; the model needs a setup with no orders for it, since every setup today has one. Any other change to a rule's text is a before-and-after proposal in the report. NOT IN THIS TASK: any file under eval/; any skill.",
+  "summary": {
+    "what": [
+      "Rule R-04 of the Harbor Goods spec gains the sentence for a customer who says \"cancel my order\" with no open order: one order is named, two or more are asked about.",
+      "The same sentence covers a customer with no orders at all: the agent says there are none on the account and changes nothing, and the table of what the agent does gets that row.",
+      "Your two answers of 2026-11-23 are recorded beside the spec, and the new case gets a scenario a test can run."
+    ],
+    "outcome": "Every case of \"cancel my order\" with no open order has a row that rests on a rule sentence you approved.",
+    "scope": "Changes one rule sentence, one row, one model setup and one scenario of the Harbor Goods spec, and adds two answers to the interview record beside it. Changes no other rule's text, no file used for measuring and no skill.",
+    "risk": "Medium. It changes a product rule's text. The words are the ones you approved, and the spec's own check replays every scenario with the new setup.",
+    "cost": "One builder run with agent-spec's two helper checks and one review. Task 97, one row of the same spec, is the nearest: see the run report of 2026-11-22 21:23 for its count; my estimate is about the same."
+  },
+  "done_means": "(1) R-04 in examples/order_support_agent/spec/rules.md holds the sentence of (A) widened by the case of (B), and no other word of R-04 changes; D-24 is in the Decisions table naming the owner and 2026-11-23, and is on R-04's Rests on line. (2) The table \"What the agent does\" has a row for a signed-in customer with no orders who says \"cancel my order\": the agent says there are no orders on the account and changes nothing. The rows for one order and for two or more are unchanged. (3) model.py has a setup with no orders and the matching step, and scenarios.md has a new scenario with World lines for the case. No id of a scenario, rule or claim that the spec already had names something else than before. (4) examples/order_support_agent/interview-log.json holds the two questions with his replies; eval/agent-spec/review-packet.md is unchanged. (5) Run from the repo's root, agent-spec's lint and check.py on examples/order_support_agent/spec/ report 0 errors and 0 breaks. (6) No other rule's text changes; a wanted change is shown before and after in the report as a proposal. The builder's report names the finder and the verifier it started as helpers, each with its model. (7) No file outside examples/order_support_agent/ changes, apart from this task's file. tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    "examples/order_support_agent/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "agent-spec"
+  ],
+  "depends_on": [
+    {
+      "id": 97,
+      "soft": false
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-23",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-23",
+  "draft_note": "Drafted by Claude in chat on 2026-11-23 from the owner's two answers of that day. Proposed: it waits for his Ready. The four questions of the run report of 2026-11-22 19:12 about task 90's spec are not in it; no answer of his to them is recorded in this chat."
+}
