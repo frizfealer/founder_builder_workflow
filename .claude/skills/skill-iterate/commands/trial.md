@@ -33,18 +33,17 @@ Run trials of skill `$ARGUMENTS` (default n = 3).
    tells the trial to save, round0 (the spec before round 1) included, in that prompt's layout;
    copy a missing one from the run's scratch dir (`run-<set>-k/round<N>/`). Judges read a
    finding against the text it quoted. A prompt that saves no snapshot leaves nothing to check.
-   For kind `build2` (`PROMPT-build2.md` rule 16) a snapshot is a folder `rounds/round<N>/`
-   holding the whole spec folder when the skill writes a spec folder, a file
+   For kind `build2` (the Record list of `PROMPT-build2.md`) a snapshot is a folder
+   `rounds/round<N>/` holding the whole spec folder when the skill writes a spec folder, a file
    `rounds/round<N>-<artifact>` when it writes one file.
 5. Validate each `trial.json` against `references/trial-schema.md` and the record rules of the
    run prompt of step 1; where the two differ, the run prompt holds. Every kind:
-   - `kind`, `skill_commit`, `effort` and `session_model` are set.
    - Each round in `rounds` has start and end, and
      `kept + dropped + preexisting + unknown_kept == merged`.
    - Every subagent dispatched has a row.
-   For kind `build2`, also (`PROMPT-build2.md` rules 13, 15, 16 and 19):
-   - `rounds` lists the step-4 verification rounds, and `rounds/` holds round0 and one snapshot
-     for each of them.
+   For kind `build2`, also (the Record list of `PROMPT-build2.md`):
+   - `kind`, `skill_commit`, `effort` and `session_model` are set.
+   - `rounds` lists the step-4 verification rounds.
    - The owner stand-in has a row.
    - `wall_clock_s` runs from step 1 start to step 5 end, as `run.log` records them.
    - When the skill writes a spec folder, `final_spec` is `results/<set>-k/spec-final` and that
