@@ -22,10 +22,13 @@
     "agent-spec"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Needs you",
   "added": "2026-11-22",
   "finished": "",
-  "tokens": null,
+  "tokens": {
+    "agents": 88783,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-22",
   "draft_note": "Written by Claude in chat on 2026-11-22 on the owner's yes, from the run report of that day (tasks/RUNS.md, Decided for you). done_means, verified_by and the summary written by Claude in chat on 2026-11-22. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"1. Yes\"), given after he was told the task adds World lines to SC-25 and SC-26 of the two protected test specs.",
   "summary": {
@@ -38,5 +41,10 @@
     "scope": "Changes the grader's copy of the spec check with its tests, the format description, and two scenarios in each of the grader's two test specs. Leaves alone every past result, the three baseline trials and the agent-spec skill.",
     "risk": "The two test specs are protected because the grader is proven against them. A careless edit could change what they prove; the task may only add lines to two scenarios, and the three planted defects must still be found exactly.",
     "cost": "One builder run and one review. Task 82, which made the same change in the skill itself plus the café example, used 517,822 agent tokens; this is the smaller half."
+  },
+  "needs_you": {
+    "question": "checks.py consult 86 permission task/086: always park, without the advisor, as permission. The cause: done_means line (6) needs `uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests` to pass, and four of its tests already fail on the working branch, before this task (test_lint.py::test_units_quote_packet_verbatim and three tests in test_check_standin.py). The protected file eval/agent-spec/review-packet.md was edited after the grader was frozen (a bracketed note inside U-26's sentence in b60ce2e, and the Round 4 rows of eefdfce, b60ce2e, a8b92a4 and 2037e5f). Fixing them needs that protected path, which may_edit does not name, or changing existing assertions or the grader's matching, which line (4) forbids. Lines (1) to (5) hold on branch task/086 (commit 60a75cd). Will you accept the task with line (6) reading \"passes but for the four failures that predate it\", and set a separate task to bring those four tests in line with the packet?",
+    "recommendation": "Yes. The four failures are not this task's, and whether the stand-in check should read the packet with its Round 4 rows, which earlier trials' stand-ins never saw, is a grading decision for its own task; you reword line (6), and the next run reviews and merges the branch.",
+    "if_vetoed": "The task stays parked on branch task/086 until the four tests pass, which needs your permission to edit eval/agent-spec/review-packet.md or the grader's tests or matching."
   }
 }
