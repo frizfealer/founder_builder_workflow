@@ -1,5 +1,77 @@
 # Manager runs
 
+## Run 2026-11-23 08:53
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 98: Trial grader: its four failing tests agree again with the review packet; merge c3ceac1; tokens 208184 (task total 208184; main session: not recorded). The bracketed note in review-packet.md now follows the sentence U-26 quotes, word for word. The three stand-in tests now expect the packet with Round 4 rows in it, and the builder showed each cause first: the note inside the bullet for one test, and Round 4's numbered rows read as one passage for the other two (rows 1 to 10 had already broken them). EXPERIMENTS.md has one new entry, and skill-iterate's verify.txt runs the grader's tests; all 37 pass. Review 098-1 PASS with two minors that the task could not fix within its limits; no fix pass. The task file's tokens leave out the advisor's job (d) on task 103 (60051), which `checks.py tokens` counts.
+- task 101: Harbor Goods: R-04 takes the sentence for "cancel my order" with no open order, and a customer with no orders gets a row; merge 913402b; tokens 562261 (task total 562261; main session: not recorded). R-04 has your sentence word for word, widened to a customer with no orders at all, and D-24 is logged. The new row, the model setup and steps, and scenario SC-76 are in, and your two answers are in the interview log. Lint and check.py report 0 errors and 0 breaks. The finder and the verifier ran as helpers on opus. Review 101-1 PASS with one minor; one fix pass put the run report's recommendations in the log word for word, re-checked PASS (101-2). The task file's tokens leave out the advisor's job (d) on task 104 (83750).
+- task 88: Manager: one list of what needs the owner, used for items and for parks; merge 349e071; tokens 323379 (task total 1053559; main session: not recorded). The new branch task/088-2 carried over task/088's work and your t088b trials. SKILL.md has one section of four reasons, and the run report, the advisor's jobs (b) and (e) and `checks.py report-form` name a reason in place of a test number. E2 in eval/manage/EXPERIMENTS.md records t088b: reached_unneeded 1, 1, 1 and settled_needed 1, 1, 1, neither worse than the baseline's worst, set verdict PASS. The 645 manager tests pass. Review 088-1 PASS with five minors; one fix pass on three of them, re-checked PASS (088-2).
+- task 100: skill-iterate: the trial schema lists the build2 fields subagents[].step, stand_in and checker_final; merge ed2e17e; tokens 165624 (task total 165624; main session: not recorded). trial-schema.md names the three fields, matched against switch-base-10, and its diff only adds lines. Review 100-1 PASS with two minors; one fix pass, re-checked PASS (100-2).
+- task 99: Manager: every task's risk starts with low, medium or high; merge 5104bf0; tokens 193310 (task total 193310; main session: not recorded). task-fields.md says the risk starts with `Low.`, `Medium.` or `High.` and gives your three meanings once. `tasks.py lint` rejects a Proposed or Ready task from id 100 on without a level, and manage.md and builder.md point at the reference. All 678 manager tests pass. Review 099-1 PASS with two minors; one fix pass, re-checked PASS (099-2).
+- branch task/098 deleted, last commit dbc05a2a019f5458caaf033b2d9e8dde30a6619f
+- branch task/101 deleted, last commit 8527024a6ce27a2b115ada5148965e1d277ec55e
+- branch task/088 deleted, last commit c7194375da367e3a1c9a2f7aec0a8164d6ade414, kept as tag kept/task-088
+- branch task/088-2 deleted, last commit 7c6365eded5d6b0775b2931ab1fdee8cea0dc80f
+- branch task/100 deleted, last commit 8c37f8e60f19460fa0bfdecb183811ca1ce9db3d
+- branch task/099 deleted, last commit 6ab225dc7a4f40122ae608eff582180c4950894c
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 088: 323379
+- task 098: 208184, the advisor's job (d) on task 103 included
+- task 101: 562261, the finder (85391) and the verifier (102769) helpers and the advisor's job (d) on task 104 included
+- task 100: 165624
+- task 099: 193310
+- total: 1452758
+- run report advisor (job e): 87663, not in the total
+
+### Decided for you
+- task 98: chose to give the reviewer only the part of the builder's report that line (3) names over no part or the whole report, because line (3) is judged on that report and rule 3 keeps the rest out of a review; would change if you reword line (3) to name a file instead.
+- task 98: chose no fix pass over one for the two minors of review 098-1 (verify.txt runs only on a skill-folder diff; the two stand-in tests accept the 16-row block), because each fix needs a file the task could not change; would change if you widen the task's limits.
+- task 98: chose to draft Proposed task 103 for the two earlier problems behind those minors (check_standin.py's pattern for numbered rows; `checks.py verify`'s choice of verify.txt) over two tasks or none, because one task run may add one Proposed task and both keep the grader's tests from catching a break; would change if you drop or split task 103.
+- task 103: the advisor ruled FAILS on the drafted fields (tasks/advice/103-1.md), so the manager wrote the five lines it held and dropped the EXPERIMENTS.md line as new scope, because splitting rows changes the printed nearest passage but no count; would change if a recorded metric reads that passage.
+- task 101: chose to draft Proposed task 104 for finder F1 over putting the builder's proposal to you as a question, because the gap was there before the branch and a new task fixes it; would change if you drop task 104.
+- task 104: the advisor ruled FAILS on the drafted fields (tasks/advice/104-1.md), and the manager left done_means empty rather than write the two guard lines it held alone, because they pass on a branch that changes nothing; would change once your answer on the wording is recorded (Needs you).
+- task 88: chose to record your t088b trials as E2 and run no new trials, because they ran on the branch's advisor and the skill tree at 6471f01 is the same as at 6fe4425 (ab8bd94, checked with git); would change if the sentence the fix pass added to What needs the owner is held to need its own measurement.
+- task 88: the reviewer's line numbers for EXPERIMENTS.md were those of the diff file, so the manager sorted the finding at its real lines (152-154), where `checks.py unmerged` puts it on the branch's lines; would change if the review meant another sentence.
+- task 88: left open in the review files: E2's line 180 (the fix pass changed the quoted section after measurement), the scope sentence's reach to job (e) items, and one long template line, because the fix pass runs once; would change if you ask for them.
+- task 99: chose to brief the fix pass with the review's first fix: keep the overlap rule, credit you only on the three meanings, and name the rule the manager's (task 99). The other choice was to put the rule to you. Keeping it is cheaper to undo, and without it two writers could give the same task different levels. Would change if you choose another rule for a task that fits two levels.
+- task 99: left open in review 099-2: the meanings test scans .md files only, because the fix pass runs once and no other file states the meanings; would change if a meaning is copied into a script.
+- task 100: chose no Proposed task for the builder's notice that build2 trials other than switch-base-10 record the three fields differently or not at all, because no script reads them; would change if a grader starts to.
+- eval/manage/grading.json still says "the three tests of the manage SKILL.md": not taken up as a task, since rule 2 does not let an agent create it; the advisor ruled TASK because no reason holds (nothing waits on it, task 88 is Done and its may_edit covered the file) and it is a minor of review 088-1 that stays in the review file (tasks/advice/run-2026-11-23-0853.md). Ask for the change in chat if you want it.
+- `checks.py consult` prints a shorter owner-fact text than SKILL.md's list ("or what he wants" is missing): not taken up as a task, since rule 2 does not let an agent create it; the advisor ruled TASK because no reason holds (a later task has its own scope and leaves task 88 as merged) and the drift is task 88's own (tasks/advice/run-2026-11-23-0853.md). Ask for the task in chat if you want it.
+
+### Parked
+- none
+
+### Needs you
+- task 103 (Proposed): Trial grader: a numbered row of the review packet is a passage of its own, and the grader's tests run when only the eval changes. Ready, change or drop.
+  - What:
+    - The check on the stand-in owner reads each numbered row of the interview record as its own passage, as its own description says it does.
+    - Two of its tests then expect the one row that answers the question, not a block of sixteen rows that contains it.
+    - The trial grader's tests run on any task that changes the agent-spec eval folder, not only on one that changes the skill-iterate skill.
+  - Outcome: The stand-in check points at the one answer it matched, and the next edit of the record or the grader that breaks the grader's tests stops that task.
+  - Scope: Changes one pattern in the stand-in check with its tests, and how the manager's verify step picks the test commands it runs. Changes no word of the interview record, no answer unit, no past result and no baseline.
+  - Risk: Medium. Splitting numbered rows changes which passage the stand-in check prints as nearest, though no count; the change to the verify step touches the manager's own script, whose tests cover it.
+  - Cost: One builder run and one review. Task 98, which traced the same four tests, used about 150,000 agent tokens; this has a script change in two places, so somewhat more. My estimate.
+- task 104 (Proposed): Harbor Goods: "cancel my order" from a customer with exactly one open order and other closed orders has a rule and a row. Ready, change or drop.
+  - What:
+    - Rule R-04 of the Harbor Goods spec says what the agent does when a customer with exactly one open order, and closed orders besides, says "cancel my order".
+    - The table of what the agent does gets that row, and the model and a new scenario cover the case.
+    - Your answer to the wording is recorded beside the spec before the rule changes.
+  - Outcome: Every case of "cancel my order" has a row that rests on a rule sentence you approved.
+  - Scope: Changes one rule sentence, adds one row, one model step, one scenario and one decision of the Harbor Goods spec, and one answer to the interview record. Changes no file used for measuring and no skill.
+  - Risk: Medium. It changes a product rule's text, so the wording waits for your answer; the spec's own check replays every scenario with the new step.
+  - Cost: One builder run with agent-spec's two helper checks and one review. Task 101, a rule sentence and a row of the same spec, used about 460,000 agent tokens; expect about the same.
+- task 104 (draft): the wording of R-04 for a customer with exactly one open order and closed orders besides
+  - Question: Should R-04 say that, when the customer has exactly one open order and says "cancel my order", the agent names that order in its proposal?
+  - Recommended: yes, with task 101's builder's sentence: "...the agent asks which one, and the proposal it confirms names the order number; when they have exactly one open order, the agent names that order in its proposal."
+  - If you say no: the agent asks which order is meant in that case too, or task 104 is dropped and the case keeps no rule sentence and no model step; say which.
+  - Reason: owner-fact, what you want your product's agent to do. Why: the repo holds no answer (the run of 2026-11-22 21:23 judged the rows to cover the case, but task 101's finder showed no model step reaches it), and a rule's text changes only on your word; evidence in tasks/104.json and tasks/advice/104-1.md.
+
 ## Run 2026-11-22 21:23
 
 Stopped because: no task to take (no task is Ready).
