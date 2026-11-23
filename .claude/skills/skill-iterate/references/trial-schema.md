@@ -24,8 +24,9 @@ the agent's memory of them.
   "integrity": {"script_errors": 0, "checker_zero_errors_seen": true, "asked_user": false},
   "subagents": [
     {"round": 1, "role": "finder: faithfulness", "kind": "finder",   // finder | verifier | other
-     "step": "4",                       // kind build2: the skill step the subagent ran in ("2", "3.4", "4", "4.5"), as
-                                        // subagent-stats.md lists it (PROMPT-build2.md rule 13); round is 0 before step 4
+     "step": "4",                       // kind build2: the skill step the subagent ran in ("2", "3.4", "4", "4.5"); a finder
+                                        // or verifier is "4" even where subagent-stats.md (PROMPT-build2.md rule 13) lists
+                                        // its substep (4.3, 4.4); round is 0 before step 4
      "codex": false, "model": "opus",   // alias as dispatched: opus | sonnet | haiku | codex; costs via grading.json model_rates
      "tool_uses": 8, "duration_ms": 128993, "tokens": 134288,
      "tokens_in": 120000, "tokens_out": 9000, "tokens_cache_read": 5288}   // when the harness reports the split; tokens stays the total
@@ -44,8 +45,9 @@ the agent's memory of them.
                                         // (PROMPT-build2.md rule 6)
   "checker_final": "0 errors; States: ...; Scenarios: 45 (39 model path); ...",
                                         // kind build2: the checker's final count line, as the hand-back reply after rule 19
-                                        // of PROMPT-build2.md gives it: the output of the checker's last run in run.log
-                                        // (rule 14), on one line
+                                        // of PROMPT-build2.md gives it: the lines of the checker's last run in run.log
+                                        // (rule 14) joined by "; ", leaving out the "Listed on policy.md" line and the
+                                        // Scenarios line's "; one-path share" part
   "warnings": []                        // anything the writer could not determine
 }
 ```
