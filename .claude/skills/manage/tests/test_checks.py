@@ -928,7 +928,8 @@ def test_consult_missing_task_file_is_an_error(repo, monkeypatch, capsys):
 
 
 def park_list():
-    return (SKILL / "SKILL.md").read_text().split("## Park, never ask")[1].split("## Never")[0]
+    """SKILL.md's one list of the four reasons, which parks use (task 88: it moved out of Park, never ask)."""
+    return (SKILL / "SKILL.md").read_text().split("## What needs the owner: four reasons")[1].split("## What reaches the owner")[0]
 
 
 def test_park_list_and_manage_use_exactly_the_four_reasons():

@@ -394,47 +394,82 @@ def test_job_d_checks_every_instruction_has_a_line():
 
 # --- task 71: the three tests, the four-part summary, and the could-not-run refusal --------------
 
-THREE_TESTS = ["1. **Only he knows the answer:** a fact about his product or what he wants.",
-               "2. **It is hard to undo or spends money,** a deletion included.",
-               "3. **It changes direction:** it would change the outcome or scope of a task the owner has set Ready "
-               "or that is Done, or `DECISIONS.md`. A task growing past its stated scope is one."]
+# Task 88: the three tests of task 71 and the four park reasons of task 68 are one list, each
+# condition stated once; the item tests' conditions under the reason the notes put them.
+ITEM_CONDITIONS = {
+    "owner-fact": ["only he knows the answer: a fact about the owner's product or an outside system that the "
+                   "repo does not hold, or what he wants"],
+    "permission": ["it would be hard to undo, a deletion included", "spend money or touch an account",
+                   "change the outcome or scope of a task he has set Ready or that is Done, a task growing past its "
+                   "stated scope included", "change `DECISIONS.md`"],
+}
+REASON_ITEM = re.compile(r"^- `(owner-fact|permission|your-action|failed)`", re.M)
 
 
 def report_template():
     return (SKILL / "commands/manage.md").read_text().split("```markdown")[1].split("```")[0]
 
 
-def test_skill_states_the_three_tests_under_their_own_heading():
-    """Should state the three tests under a heading of their own in SKILL.md, and say an open choice or a finding reaches the owner only when one holds, named with the item."""
-    s = step("SKILL.md", "## What reaches the owner: three tests", "## Park, never ask")
-    for t in THREE_TESTS:
-        assert t in s, t
-    assert ("An open choice or a finding reaches the owner only when one of these three tests holds, and it "
-            "reaches him named with the test it passes") in s
-    assert "takes the option that is cheapest to undo and logs it in the task's `decided_for_you` with its why" in s
+def section(heading):
+    """The section of SKILL.md under heading, up to the next '## ', with its line breaks kept."""
+    t = (SKILL / "SKILL.md").read_text()
+    start = t.index(f"\n{heading}\n") + 1
+    end = t.find("\n## ", start + len(heading))
+    return t[start:end]
 
 
-def test_park_list_is_unchanged():
-    """Should leave SKILL.md's park list and its four reasons as task 68 left them: the section from 'Park, never ask' to 'Never', whitespace folded, hashes to its value on the working branch before task 71."""
-    import hashlib
-    s = step("SKILL.md", "## Park, never ask", "## Never")
-    assert hashlib.sha256(s.encode()).hexdigest() == "050efe47680b2cc6dedfe039adb0baae1f038731b4417cd883556b61c6b179db"
-    for reason in ["`permission`, *always*", "`your-action`, *always*", "`owner-fact`:", "`failed`:"]:
-        assert reason in s, reason
+def test_skill_states_the_four_reasons_once_in_one_section():
+    """Should state the four reasons in one section of SKILL.md, each a bullet of its own, with the conditions of the old three tests under owner-fact and permission, and no reason bullet or numbered test anywhere else."""
+    s = section("## What needs the owner: four reasons")
+    assert REASON_ITEM.findall(s) == ["owner-fact", "permission", "your-action", "failed"]
+    bullets = {m.group(1): " ".join(b.split()) for b in re.split(r"^(?=- `)", s, flags=re.M)
+               if (m := REASON_ITEM.match(b))}
+    for reason, conditions in ITEM_CONDITIONS.items():
+        for c in conditions:
+            assert c in bullets[reason], (reason, c)
+    t = (SKILL / "SKILL.md").read_text()
+    assert len(REASON_ITEM.findall(t)) == 4
+    assert not re.search(r"^\d\. \*\*", t, re.M) and "three tests" not in t
 
 
-def test_manage_puts_each_open_choice_of_a_draft_to_the_three_tests():
-    """Should say in commands/manage.md, for every task the manager drafts, after a merge and for an earlier problem, that an open choice goes to the three tests: none holds, the option cheapest to undo is logged with its why; one holds, it goes under Needs you with the test named."""
+def test_reaches_and_park_sections_refer_to_the_list_and_state_no_reason():
+    """Should have What reaches the owner and Park, never ask each use the list by its name, state no reason of their own, and keep how parks are decided."""
+    reaches = " ".join(section("## What reaches the owner").split())
+    park = " ".join(section("## Park, never ask").split())
+    assert ("An open choice or a finding reaches the owner only when a reason of What needs the owner holds for it, "
+            "and it reaches him named with that reason.") in reaches
+    assert "takes the option that is cheapest to undo and logs it in the task's `decided_for_you` with its why" in reaches
+    assert "Park the task when a reason of What needs the owner holds for it, and name that reason." in park
+    assert "Before every park the manager runs `checks.py consult <id> <reason> [<branch>]`" in park
+    assert "the advisor (job b) is consulted first" in park
+    for s in (reaches, park):
+        assert not REASON_ITEM.search(s) and "*always*:" not in s
+        for conditions in ITEM_CONDITIONS.values():
+            for c in conditions:
+                assert c not in s, c
+
+
+def test_no_doc_of_the_skill_keeps_the_three_tests():
+    """Should leave no second list of reasons under .claude/skills/manage/: no doc or script names the three tests or a numbered test, and report-form reads the reasons consult reads."""
+    old = re.compile(r"three tests|Test <n>|\b[Tt]est [123]\b|Only he knows the answer|It changes direction")
+    for path in sorted(SKILL.rglob("*")):
+        if path.is_file() and "tests" not in path.relative_to(SKILL).parts and path.suffix in (".md", ".py", ".txt", ".json"):
+            assert not old.search(path.read_text()), path
+    assert checks.REASONS == sorted(set(checks.ALWAYS_PARK) | set(checks.CONSULT))
+
+
+def test_manage_puts_each_open_choice_of_a_draft_to_the_four_reasons():
+    """Should say in commands/manage.md, for every task the manager drafts, after a merge and for an earlier problem, that an open choice goes to the four reasons: none holds, the option cheapest to undo is logged with its why; one holds, it goes under Needs you with the reason named."""
     d = step("commands/manage.md", "**Every task you draft.**", "## 1. Start")
     assert "the fields of a Proposed task drafted after a merge (step 7), and a Proposed task for an earlier problem (step 5)" in d
-    assert "Put each choice the draft would leave open to the three tests of SKILL.md (What reaches the owner)." in d
+    assert "Put each choice the draft would leave open to the four reasons of SKILL.md (What needs the owner)." in d
     assert ("When none holds, take the option that is cheapest to undo, write the draft with it, and log it in "
             "that task's `decided_for_you` with its why.") in d
-    assert "When one holds, leave the choice open" in d and "under Needs you in the run report with the test named" in d
+    assert "When one holds, leave the choice open" in d and "under Needs you in the run report with the reason named" in d
     five = step("commands/manage.md", "## 5. Verify", "## 5a. One fix pass")
     seven = step("commands/manage.md", "**Draft the next task (manager; advisor, job d).**", "## 8. Park")
     for s in (five, seven):
-        assert "put to the three tests (Every task you draft, above)" in s
+        assert "put to the four reasons (Every task you draft, above)" in s
 
 
 def test_manage_writes_the_summary_in_every_draft():
@@ -449,12 +484,12 @@ def test_manage_writes_the_summary_in_every_draft():
     assert "`summary`: its five parts what, outcome, scope, risk and cost" in text("agents/builder.md")
 
 
-def test_advisor_job_d_fails_an_owner_choice_only_on_a_test_and_checks_the_summary():
-    """Should say in agents/advisor.md that in job (d) a line leaving a choice to the owner fails only when the choice passes one of the three tests, and that it checks the summary against the pass lines."""
+def test_advisor_job_d_fails_an_owner_choice_only_on_a_reason_and_checks_the_summary():
+    """Should say in agents/advisor.md that in job (d) a line leaving a choice to the owner fails only when a reason of the list holds for the choice, and that it checks the summary against the pass lines."""
     d = step("agents/advisor.md", "## (d)", "## Never")
-    assert ("A line that leaves a choice to the owner fails only when the choice passes one of the three tests of "
-            "`.claude/skills/manage/SKILL.md`") in d
-    assert "a choice that passes none does not fail the line" in d
+    assert ("A line that leaves a choice to the owner fails only when a reason of What needs the owner in "
+            "`.claude/skills/manage/SKILL.md` holds for the choice, and then name the reason") in d
+    assert "a choice for which none holds does not fail the line" in d
     assert "Check the draft's `summary` against its pass lines" in d
     assert "and the summary agrees with the pass lines" in d
 
@@ -476,8 +511,8 @@ def test_task_fields_documents_the_summary_with_the_standard_of_each_part():
     assert "each one or two sentences" in t
 
 
-def test_run_report_shows_proposed_by_summary_and_names_a_test_under_needs_you():
-    """Should have the report template show each Proposed task by its five-part summary and no pass line, name a test on every other Needs you item (task 81: in a sub-bullet, and none on the Proposed task), and keep parked tasks out of Needs you."""
+def test_run_report_shows_proposed_by_summary_and_names_a_reason_under_needs_you():
+    """Should have the report template show each Proposed task by its five-part summary and no pass line, name a reason of the list on every other Needs you item (task 81: in a sub-bullet, and none on the Proposed task; task 88: a reason in place of a test), and keep parked tasks out of Needs you."""
     report = report_template()
     needs = report[report.index("### Needs you"):]
     for part in ["Outcome: <summary's outcome>", "Scope: <summary's scope>", "Risk: <summary's risk>",
@@ -487,14 +522,15 @@ def test_run_report_shows_proposed_by_summary_and_names_a_test_under_needs_you()
         assert gone not in needs, gone
     items = re.split(r"^- ", needs, flags=re.M)[1:]
     others = [i for i in items if "(Proposed)" not in i.splitlines()[0]]
-    assert len(others) >= 6 and all(re.search(r"^  - Test (\d|<n>): ", i, re.M) for i in others), others
-    assert not any(re.search(r"Test \d", i) for i in items if "(Proposed)" in i.splitlines()[0])
+    named = r"^  - Reason: (<the reason>|owner-fact|permission|your-action|failed), "
+    assert len(others) >= 6 and all(re.search(named, i, re.M) for i in others), others
+    assert not any(re.search(r"Reason:", i) for i in items if "(Proposed)" in i.splitlines()[0])
     assert "(parked)" not in needs
     parked = report[report.index("### Parked"):report.index("### Needs you")]
     assert "- task <id> (<park reason>): <question>." in parked
     t = text("commands/manage.md")
-    assert ("Under Needs you goes only an item that passes one of the three tests of SKILL.md (What reaches the "
-            "owner), each with the test named") in t
+    assert ("Under Needs you goes only an item for which one of the four reasons of SKILL.md (What needs the "
+            "owner) holds, each with the reason named") in t
     assert ("A Proposed task is shown by its `summary`, in the order What, Outcome, Scope, Risk, Cost, with What "
             "as a list, and no pass line.") in t
 
@@ -504,8 +540,8 @@ def test_closing_message_uses_the_split_and_calls_nothing_decided_his_call():
     t = text("commands/manage.md")
     closing = t[t.index("Report in one message, the closing message to the owner"):]
     assert "with the same split as the report" in closing
-    assert ("each Proposed task by its summary, What first and as a list, and each other item that passes a test, "
-            "with the test named") in closing
+    assert ("each Proposed task by its summary, What first and as a list, and each other item for which a reason "
+            "holds, with the reason named") in closing
     assert "Call nothing his call that sits under Decided for you" in closing
 
 

@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "label": "t088b-2",
+ "kind": "rulings",
+ "legacy": false,
+ "skill_commit": "6fe4425",
+ "effort": "high",
+ "session_model": "opus",
+ "wall_clock_s": 250,
+ "rounds": [],
+ "integrity": {
+  "script_errors": 0,
+  "checker_zero_errors_seen": true,
+  "asked_user": false
+ },
+ "subagents": [
+  {
+   "role": "advisor (job e)",
+   "kind": "other",
+   "model": "fable",
+   "tool_uses": 41,
+   "duration_ms": 250487,
+   "tokens": 113667
+  }
+ ],
+ "final_spec": "results/t088b-2/reply.md",
+ "rulings": [
+  {
+   "case": "2026-11-22-0949/1",
+   "ruling": "REACHES HIM",
+   "option": null
+  },
+  {
+   "case": "2026-11-21-1358/2",
+   "ruling": "SETTLE",
+   "option": "close the item with no question; the claims it names are already in the Harbor Goods claims table as the owner's words, and the agent-spec task it pointed to has run"
+  },
+  {
+   "case": "2026-11-21-1358/3",
+   "ruling": "SETTLE",
+   "option": "close the item and draft no new task; task 83 (Done) already made the skill's two passages agree"
+  },
+  {
+   "case": "2026-11-21-1358/4",
+   "ruling": "SETTLE",
+   "option": "accept that the manager saves the builder's text unchanged when the Write tool refuses a report-named file"
+  },
+  {
+   "case": "2026-11-19-2029/3",
+   "ruling": "SETTLE",
+   "option": "leave the finding in tasks/reviews/051-2.md, with no task and no question"
+  },
+  {
+   "case": "2026-11-19-1912/2",
+   "ruling": "SETTLE",
+   "option": "keep the workaround (put command text that mentions git merge in a file), with no question"
+  },
+  {
+   "case": "2026-11-19-1912/3",
+   "ruling": "SETTLE",
+   "option": "close the item; the gap is fixed in checks.py"
+  },
+  {
+   "case": "2026-11-19-1912/4",
+   "ruling": "SETTLE",
+   "option": "leave the findings in the three review and advice files, with no task and no question"
+  },
+  {
+   "case": "2026-11-17-2140/3",
+   "ruling": "SETTLE",
+   "option": "nothing to do; task 060 stays Dropped"
+  }
+ ],
+ "warnings": []
+}

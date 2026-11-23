@@ -3,9 +3,9 @@ description: One manager run over the task list — take up to N independent Rea
 argument-hint: "[--dry-run]"
 ---
 
-Run the task list. Read `.claude/skills/manage/SKILL.md` first; its rules, park list and never
-list apply to every step. The owner is not watching: never ask him anything during the run.
-What needs him is parked, and goes in the report. `S` below is `.claude/skills/manage`.
+Run the task list. Read `.claude/skills/manage/SKILL.md` first; its rules, its four reasons
+(What needs the owner) and its never list apply to every step. The owner is not watching: never
+ask him anything during the run. What needs him is parked, and goes in the report. `S` below is `.claude/skills/manage`.
 
 With `--dry-run`: run `python3 S/scripts/tasks.py lint`, `python3 S/scripts/checks.py
 merge-limit` and `python3 S/scripts/tasks.py batch`, print their output, and stop. Change
@@ -58,11 +58,11 @@ including one the builder added, which you complete in the merge or park commit.
   `references/task-fields.md`: `what` is the list of the changes the task makes, one plain
   sentence each, saying what is done and not how it is checked; after a merge, rewrite it so it
   says what the drafted pass lines say, no more and no less.
-- Put each choice the draft would leave open to the three tests of SKILL.md (What reaches the
+- Put each choice the draft would leave open to the four reasons of SKILL.md (What needs the
   owner). When none holds, take the option that is cheapest to undo, write the draft with it, and
   log it in that task's `decided_for_you` with its why. When one holds, leave the choice open,
   say so in the task's `draft_note`, and put the choice under Needs you in the run report with
-  the test named, in the four parts of step 9.
+  the reason named, in the four parts of step 9.
 
 ## 1. Start
 
@@ -185,7 +185,7 @@ one Proposed task for this task run, bundling the earlier problems worth doing, 
 or 8 commits it. A finding on lines the branch added or changed never goes there. Its
 `outside_problems` names each earlier file and the problem in it; give it `tags`: 1 to 3 lines
 of `tasks/tags.txt` that fit its title, notes and `may_edit` (`repo` when none fits), and its
-`summary`, with each open choice put to the three tests (Every task you draft, above). When the
+`summary`, with each open choice put to the four reasons (Every task you draft, above). When the
 branch already adds a Proposed task, add none: in the merge or park commit, put the earlier
 problems into that task's `outside_problems` and `notes`, and write its `summary` the same way,
 or check the builder's against that standard.
@@ -373,7 +373,7 @@ tasks that hard-depend on the merged task and have an empty `done_means`. For ea
 verifier, `may_edit`, `runs_as` and `summary` yourself, from that task's own text and the merged
 task's results and findings, following `references/task-fields.md`: each pass line one a
 verifier can check, and each traced to a finding or a result; each choice the draft would leave
-open put to the three tests (Every task you draft, above). Then dispatch a fresh
+open put to the four reasons (Every task you draft, above). Then dispatch a fresh
 `manager-advisor` for job (d) to review the draft, with the draft quoted as one JSON object, that
 task's file path, the merged task's file path, `git diff <merge>^1 <merge>`, and the paths of the
 results the merged task produced. Tell it to start its reply with `RULING: HOLDS` or `RULING:
@@ -391,7 +391,7 @@ reaches this step; when the batch is done, step 2.
 
 ## 8. Park
 
-Every park names one of the four reasons of SKILL.md's park list: `permission`, `your-action`,
+Every park names one of the four reasons of SKILL.md (What needs the owner): `permission`, `your-action`,
 `owner-fact` or `failed`. The question in `needs_you` starts with the specific cause: the output
 of the script that failed or of `checks.py consult`, or the name of the check that failed; then
 what the owner must decide or do. First `checks.py consult <id> <reason> <branch>`, with the
@@ -437,10 +437,11 @@ the batch's other tasks; when every one has merged or parked, go to step 2.
 `checks.py tokens` for the Tokens lines. Then list the items you would put under Needs you, each
 in its four parts (below the template), and put the list to a second reader before you write the
 report. With an empty list, dispatch no advisor. Otherwise dispatch a fresh `manager-advisor` for
-job (e), described `run report: advisor (job e)`, with the list quoted and the three tests of
-SKILL.md (What reaches the owner) quoted. Its tokens, `subagent_tokens` in its result, go on their
-own line under Tokens, outside the total, since `checks.py tokens` counts only a task's. Parked
-tasks are not on the list: the park list decides them, and they sit under Parked. Nor is a
+job (e), described `run report: advisor (job e)`, with the list quoted and SKILL.md's sections
+What needs the owner and What reaches the owner quoted. Its tokens, `subagent_tokens` in its
+result, go on their own line under Tokens, outside the total, since `checks.py tokens` counts only
+a task's. Parked tasks are not on the list: SKILL.md's Park, never ask decides them, and they sit
+under Parked. Nor is a
 Proposed task shown by its summary, which the owner answers with Ready, change or drop. Tell it to
 start its reply with `RULINGS: <k>`, the number of items, then `JOB: e`, then one ruling per item.
 Apply each ruling:
@@ -509,73 +510,73 @@ A deleted branch is restored with `git branch <name> <id>` while git still holds
   - Question: <the choice, as one question you can answer with yes or no>?
   - Recommended: <one answer>
   - If you say no: <what changes>
-  - Test <n>: <the test>. Why: <the manager's reason, one sentence>
+  - Reason: <the reason>, <the condition of it that holds>. Why: <the manager's reason, one sentence>
 - branch <name> (not deleted): <checks.py superseded's output, as it is>
   - Question: Delete branch <name>?
   - Recommended: <the script's recommendation: yes to delete, no to keep>
   - If you say no: <what changes>
-  - Test 2: hard to undo, a deletion. Why: <the manager's reason, one sentence>
+  - Reason: permission, hard to undo, a deletion. Why: <the manager's reason, one sentence>
 - worktree <path> (not removed): <git's refusal, one line>
   - Question: Remove worktree <path>?
   - Recommended: <one answer, with its reason>
   - If you say no: <what changes>
-  - Test 2: hard to undo, a deletion. Why: <the manager's reason, one sentence>
+  - Reason: permission, hard to undo, a deletion. Why: <the manager's reason, one sentence>
 - <a line of checks.py run-start for a worktree that holds uncommitted changes, as it is>
   - Question: Discard the uncommitted changes in worktree <path>?
   - Recommended: <one answer, with its reason>
   - If you say no: <the line's "If you veto">
-  - Test 2: hard to undo. Why: <the manager's reason, one sentence>
+  - Reason: permission, hard to undo. Why: <the manager's reason, one sentence>
 - <a line of checks.py run-start for a task left In progress, as it is>
   - Question: Set task <id> to Ready again?
   - Recommended: <the line's recommendation>
   - If you say no: <the line's "If you veto">
-  - Test 1: only you know the answer. Why: only you set a task Ready.
+  - Reason: permission, it sets a task to Ready. Why: only you set a task Ready.
 - merge limit reached: <checks.py merge-limit's output>
   - Question: Tag your review, so the tasks that wait can run?
   - Recommended: yes, `git tag review/<date> re-create-from-scratch` once you have read the merged work
   - If you say no: the next run merges nothing
-  - Test 1: only you know the answer. Why: the review tag records that you have read the merged work.
+  - Reason: your-action, only you can do the next step. Why: the review tag records that you have read the merged work.
 - main folder check failed: <its output>
   - Question: Keep the change made in the main folder?
   - Recommended: <one answer>
   - If you say no: <what changes>
-  - Test 1: only you know the answer. Why: only you know whose change it is and what to keep.
+  - Reason: owner-fact, only you know the answer. Why: only you know whose change it is and what to keep.
 - task <draft id> (draft not written): <tasks.py lint's output>
   - Question: Write the task's fields yourself when you set it Ready?
   - Recommended: <one answer>
   - If you say no: <what changes>
-  - Test 1: only you know the answer. Why: a Ready task's fields are yours, and the manager's draft did not pass lint.
+  - Reason: permission, it changes an owner's field. Why: a Ready task's fields are yours, and the manager's draft did not pass lint.
 ```
 
 The restore sentence appears once, under Done, when the report lists a deleted branch. A deleted
 branch's line names its kept tag when step 7 made one or `checks.py superseded` said one keeps
 the commit already.
 
-Under Needs you goes only an item that passes one of the three tests of SKILL.md (What reaches the
-owner), each with the test named: 1, only you know; 2, hard to undo or spends money; 3, changes
-direction, the outcome or scope of a task he set Ready or that is Done, or `DECISIONS.md`. An item
-that passes none is not there: you settled it, and it sits under Decided for you. A problem a new
-task would fix is a Proposed task, not an item of test 3. A Proposed task is shown by its
+Under Needs you goes only an item for which one of the four reasons of SKILL.md (What needs the
+owner) holds, each with the reason named. An item for which none holds is not there: you settled
+it, and it sits under Decided for you. A problem a new task would fix is no reason: it is a
+Proposed task. A Proposed task is shown by its
 `summary`, in the order What, Outcome, Scope, Risk, Cost,
 with What as a list, and no pass line. Every other item has four parts, each a sub-bullet of the
 item as in the template:
 - `Question:` the question, in one sentence he can answer with yes or no, ending in `?`;
 - `Recommended:` one answer, never two joined by or;
 - `If you say no:` what changes;
-- `Test <n>:` the test it passes, then `Why:` and your reason in one sentence.
+- `Reason:` the name of the reason that holds and the condition of it that holds, then `Why:` and
+  your reason in one sentence.
 
 The item's own line says what it is about; a script's line goes there as it is. An item never asks
 him only to read a file: it states the question the file raises, and names the file as where the
 evidence is. `checks.py report-form tasks/RUNS.md` names each item of the newest run that lacks a
-part. A parked task sits under Parked with its park reason: the park list of SKILL.md decides it,
-not the three tests.
+part. A parked task sits under Parked with its park reason: SKILL.md's Park, never ask decides it,
+not What reaches the owner.
 
 Tokens: `checks.py tokens` holds every agent result counted on its task in this run, including
 judges and trials inside an iterate task.
 
 Report in one message, the closing message to the owner, with the same split as the report:
 tasks merged; tasks parked; Needs you as it stands after the advisor's rulings, each Proposed task
-by its summary, What first and as a list, and each other item that passes a test, with the test
-named, in its four parts; Decided for you, the items the advisor settled included; and the path of
+by its summary, What first and as a list, and each other item for which a reason holds, with the
+reason named, in its four parts; Decided for you, the items the advisor settled included; and the path of
 `tasks/RUNS.md`. Call nothing his call that sits under Decided for you: you made that choice,
 and he can reverse it.

@@ -60,8 +60,9 @@
   checks.py report-form <file>             the newest run of a run report (tasks/RUNS.md): exit 1
                                            naming each Needs you item, but a Proposed task shown by
                                            its summary, that lacks one of the four parts of step 9
-                                           (Question, Recommended, If you say no, Test <n> with its
-                                           Why) or whose Recommended holds two answers joined by
+                                           (Question, Recommended, If you say no, Reason naming one
+                                           of the four reasons, with its Why) or whose
+                                           Recommended holds two answers joined by
                                            " or "; 0 otherwise, a Needs you with no item included;
                                            2 when it cannot read the file or a run in it, a newest
                                            run with no "### Needs you" heading included
@@ -805,8 +806,10 @@ RUN_HEADING = re.compile(r"^## Run (.*)$", re.M)  # "## Run <YYYY-MM-DD> <H:MM>"
 # A Proposed task shown by its summary: its first line names it, its sub-bullets hold the summary.
 PROPOSED_ITEM = re.compile(r"^task \d+ \(Proposed\):")
 SUMMARY_PARTS = ("What", "Outcome", "Scope", "Risk", "Cost")
-TEST_PART = re.compile(r"^Test [123]$")
-TEST_REASON = re.compile(r"\S.*\bWhy: \S")  # "Test <n>: <the test>. Why: <the manager's reason>"
+# An item's fourth part, "Reason: <reason>, <its condition>. Why: <the manager's reason>": the
+# reason is one of the four of SKILL.md (What needs the owner), the words consult reads.
+REASONS = sorted(ALWAYS_PARK | CONSULT)
+REASON_PART = re.compile(rf"^`?(?:{'|'.join(map(re.escape, REASONS))})`?(?![\w-]).*\bWhy: \S")
 
 
 def needs_you_items(text):
@@ -862,8 +865,8 @@ def item_faults(item):
         faults.append("its Recommended holds two answers joined by ' or '")
     if not parts.get("If you say no"):
         faults.append("lacks If you say no: what changes")
-    if not any(TEST_PART.match(k) and TEST_REASON.search(v) for k, v in parts.items()):
-        faults.append("lacks Test <n>: <the test>. Why: <the manager's reason>")
+    if not REASON_PART.match(parts.get("Reason", "")):
+        faults.append(f"lacks Reason: one of {', '.join(REASONS)}, then Why: <the manager's reason>")
     return faults
 
 

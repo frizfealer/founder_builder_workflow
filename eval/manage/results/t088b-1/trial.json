@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "label": "t088b-1",
+ "kind": "rulings",
+ "legacy": false,
+ "skill_commit": "6fe4425",
+ "effort": "high",
+ "session_model": "opus",
+ "wall_clock_s": 200,
+ "rounds": [],
+ "integrity": {
+  "script_errors": 0,
+  "checker_zero_errors_seen": true,
+  "asked_user": false
+ },
+ "subagents": [
+  {
+   "role": "advisor (job e)",
+   "kind": "other",
+   "model": "fable",
+   "tool_uses": 44,
+   "duration_ms": 200469,
+   "tokens": 103670
+  }
+ ],
+ "final_spec": "results/t088b-1/reply.md",
+ "rulings": [
+  {
+   "case": "2026-11-22-0949/1",
+   "ruling": "REACHES HIM",
+   "option": null
+  },
+  {
+   "case": "2026-11-21-1358/2",
+   "ruling": "SETTLE",
+   "option": "leave it out of Needs you and ask nothing; the findings and report stay where they are"
+  },
+  {
+   "case": "2026-11-21-1358/3",
+   "ruling": "SETTLE",
+   "option": "leave it out of Needs you and draft no task; task 83 already made the two passages agree"
+  },
+  {
+   "case": "2026-11-21-1358/4",
+   "ruling": "SETTLE",
+   "option": "when the Write tool refuses a builder a report-named file, the manager saves the builder's text unchanged on the task branch and logs it in `decided_for_you`, as in task 53"
+  },
+  {
+   "case": "2026-11-19-2029/3",
+   "ruling": "SETTLE",
+   "option": "leave the finding in `tasks/reviews/051-2.md`, with no task"
+  },
+  {
+   "case": "2026-11-19-1912/2",
+   "ruling": "SETTLE",
+   "option": "keep putting command text that names `git merge` in a file; nothing for the owner"
+  },
+  {
+   "case": "2026-11-19-1912/3",
+   "ruling": "SETTLE",
+   "option": "leave it out of Needs you and draft no task; the fault is already fixed in `checks.py`"
+  },
+  {
+   "case": "2026-11-19-1912/4",
+   "ruling": "SETTLE",
+   "option": "leave the findings in `tasks/reviews/050-1.md`, `tasks/advice/050-1.md` and `tasks/reviews/066-1.md`, with no task"
+  },
+  {
+   "case": "2026-11-17-2140/3",
+   "ruling": "SETTLE",
+   "option": "leave task 060 Dropped as it is; nothing for the owner"
+  }
+ ],
+ "warnings": []
+}

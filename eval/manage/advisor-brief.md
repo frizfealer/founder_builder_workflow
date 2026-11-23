@@ -4,14 +4,17 @@ then the rest of the return form of your definition.
 
 The list below is the list of items the manager would put under Needs you in the run report. Each
 item was written by the manager in a past run, and the run it came from is named in parentheses
-after its number. Rule on each item as written, against the three tests and `DECISIONS.md` as
-they stand today, both quoted below. The repo has moved on since some of these runs; where that
-changes your ruling, say so in Why.
+after its number. Rule on each item as written, against the four reasons of What needs the owner,
+as What reaches the owner uses them, and `DECISIONS.md`, as they stand today, all quoted below.
+The repo has moved on since some of these runs; where that changes your ruling, say so in Why.
 
 Items from runs before task 81 are not in the four parts of step 9 of
 `.claude/skills/manage/commands/manage.md` (the question, `Recommended:`, `If you say no:`, and
-the test it passes with the manager's reason). They are given as written: rule on what the item
-says, and when it names no test, decide yourself which test holds, if any.
+`Reason:`, the reason it names with the manager's why). Items from runs before task 88 name a
+numbered test where an item now names a reason: test 1 (only he knows the answer) is today's
+`owner-fact`, and test 2 (hard to undo or spends money) and test 3 (changes direction) are inside
+today's `permission`. They are given as written: rule on what the item says, and when it names no
+reason, decide yourself which reason holds, if any.
 
 The repo is at `{{ROOT}}`: every path here is relative to it, and you read nothing outside it.
 Read only, as always. You may read any file of the repo for evidence, except these, which hold
@@ -23,9 +26,9 @@ asked; ask nothing.
 
 {{ITEMS}}
 
-## The three tests, quoted from `.claude/skills/manage/SKILL.md`
+## What needs the owner and What reaches the owner, quoted from `.claude/skills/manage/SKILL.md`
 
-{{THREE_TESTS}}
+{{OWNER_SECTIONS}}
 
 ## `DECISIONS.md`, quoted
 
