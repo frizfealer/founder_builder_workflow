@@ -69,7 +69,7 @@ User answer: "Yes to all"
 
 Items the assistant marked as its own derivations, all confirmed:
 - A request to cancel only some items: the agent says only the whole order can be cancelled.
-- An already cancelled order: the agent reports that and changes nothing. [Replaced on 2026-11-19 for an order cancelled with no refund or a failed refund: see Round 4, rows 5 and 11. It still holds for an order cancelled with a pending or issued refund.] An order number matching none of the customer's orders: the agent says so and changes nothing.
+- An already cancelled order: the agent reports that and changes nothing. An order number matching none of the customer's orders: the agent says so and changes nothing. [Replaced on 2026-11-19 for an order cancelled with no refund or a failed refund: see Round 4, rows 5 and 11. It still holds for an order cancelled with a pending or issued refund.]
 - One handoff call covers both the failed-refund case and the unknown-cancellation case, with a reason argument.
 
 ### Tool confirmation turn
