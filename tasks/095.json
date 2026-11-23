@@ -3,7 +3,7 @@
   "title": "Eval of the manager's advisor: the case builder reads a job (e) reply whose Why has no ruling heading",
   "item": "eval/manage/scripts/cases.py rebuilds cases.json again on the working branch, so step 1 of eval/manage/PROMPT.md and the eval test that compares cases.json with the script's output pass",
   "motivation": "Found by the builder of task 88 on 2026-11-22. Step 1 of eval/manage/PROMPT.md runs `python3 eval/manage/scripts/cases.py`, and it now stops with `ValueError: tasks/advice/run-2026-11-22-1647.md: item 4 (TASK) has no '**4. TASK: <words>**' heading`. That reply, saved by the run of 2026-11-22 16:47, heads its items under Why with the reason that holds (`**No test holds: ...**`), not with the ruling and number. So the eval test `test_committed_cases_json_is_what_the_script_builds` fails on the working branch, and no trial can confirm that cases.json is current before it runs. Task 88's three trials ran on the committed cases.json, which the failing script left unchanged.",
-  "notes": "The case builder takes the words of an item a saved job (e) reply ruled SETTLE or TASK from the reply's bold heading for that item, `**<i>. <RULING>: <words>**`, since the manager's own list is not saved (eval/manage/README.md, The cases). The advisor's return form does not ask for that heading, so a reply can leave it out. Either the case builder finds the item's words another way, or the advisor's return form asks for the heading; the second changes the manager's advisor and is a protected path. A new case that this reply yields has no label, so it is left out and listed for the owner, and cases.json does not change; a change to cases.json is the owner's, with a new baseline.",
+  "notes": "The case builder takes the words of an item a saved job (e) reply ruled SETTLE or TASK from the reply's bold heading for that item, `**<i>. <RULING>: <words>**`, since the manager's own list is not saved (eval/manage/README.md, The cases). The advisor's return form does not ask for that heading, so a reply can leave it out. Either the case builder finds the item's words another way, or the advisor's return form asks for the heading; the second changes the manager's advisor and is a protected path. A new case that this reply yields has no label, so it is left out and listed for the owner, and cases.json does not change; a change to cases.json is the owner's, with a new baseline. CHOSEN 2026-11-22 (Claude in chat, with the owner's Ready): the case builder is changed, not the advisor's return form, so no file of the manage skill changes.",
   "outside_problems": [
     {
       "file": "eval/manage/scripts/cases.py",
@@ -21,15 +21,20 @@
     ],
     "outcome": "The first step of every trial of the manager's advisor runs again, and the eval's own tests pass.",
     "scope": "Changes only the script that builds the eval's cases and its tests. Leaves alone the cases the eval measures, the owner's labels and the baseline.",
-    "risk": "A script that reads more replies could add a case by mistake; the cases file is compared with the committed one, and a new case without the owner's label is left out.",
+    "risk": "Low. A script that reads more replies could add a case by mistake; the cases file is compared with the committed one, and a new case without the owner's label is left out.",
     "cost": "One builder run and one review. Task 87, which built this eval, is far larger; this is a fix to one function and its tests."
   },
-  "done_means": "",
-  "verified_by": [],
-  "may_edit": [],
-  "runs_as": "",
-  "priority": "",
-  "status": "Proposed",
+  "done_means": "(1) Run from the repo's root on the task's branch, `python3 eval/manage/scripts/cases.py` exits 0. (2) For an item of a saved job (e) reply that has no `**<i>. <RULING>: <words>**` heading, the script either takes the item's words from the rest of the item, or prints the reply's path and the item it could not read and goes on; it never stops on one. A test covers a reply shaped like tasks/advice/run-2026-11-22-1647.md. (3) eval/manage/cases.json is byte for byte the committed file. A case the newly read reply would add has no label of the owner's: it is left out, and the builder's report lists it for him. (4) The tests under eval/manage/tests pass, test_committed_cases_json_is_what_the_script_builds among them, and no existing assertion changes. (5) No file under .claude/skills/manage/ or tasks/advice/ changes, nor eval/manage/labels.json, grading.json or the baseline. (6) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    "eval/manage/scripts/"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "status": "Ready",
   "added": "2026-11-22",
   "finished": "",
   "tokens": null,
@@ -39,5 +44,5 @@
   ],
   "depends_on": [],
   "source_chat": "builder of task 88, 2026-11-22",
-  "draft_note": "Proposed by the builder of task 88, which met the failure at step 1 of the eval's run prompt. done_means is left for the manager's draft or the owner."
+  "draft_note": "Proposed by the builder of task 88, which met the failure at step 1 of the eval's run prompt. done_means is left for the manager's draft or the owner. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"2. Yes\"); done_means, verified_by, runs_as, priority and may_edit written by Claude in chat the same day."
 }

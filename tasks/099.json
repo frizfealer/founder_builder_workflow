@@ -1,0 +1,38 @@
+{
+  "id": 99,
+  "status": "Proposed",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-22",
+  "title": "Manager: every task's risk starts with low, medium or high",
+  "item": "The risk part of a task's summary starts with one of three level words, the task-fields reference says what each means, and the task lint rejects a new task whose risk starts with none",
+  "motivation": "The owner, 2026-11-22: \"for the risk there should be a summary of low, medium high, but there is no such summary\". The risk part is free text: some tasks open with \"Low.\" and others (88, 95) give no level, and nothing checks it. He reads the summary to say Ready, change or drop, and the level is what he compares across tasks.",
+  "notes": "WHAT CHANGES. (a) .claude/skills/manage/references/task-fields.md: the standard of the risk part says it starts with `Low.`, `Medium.` or `High.`, then the worst outcome and what guards against it, as today. THE THREE MEANINGS, agreed with the owner on 2026-11-22. Low: a check would catch the worst case, or reverting one merge undoes it; nothing the owner decided or measured changes. Medium: it changes how a skill or the manager decides, or a product rule; a wrong result could pass review unnoticed, and reverting one merge still undoes it. High: it changes a protected measuring file, a baseline or the owner's recorded answers, spends money, or cannot be undone by reverting one merge. (b) .claude/skills/manage/scripts/tasks.py lint: a Proposed or Ready task with an id from 100 on whose summary risk does not start with one of the three words is a problem; tasks up to 99 pass as they are. (c) Wherever the manager's text tells the manager or a builder how to write a summary (commands/manage.md, agents/builder.md), it names the three words and points at the reference; it does not repeat the meanings. (d) The run report shows the level as the first word of each Risk line, which follows from (a). NOT IN THIS TASK: rewriting the risk of any existing task; any change to what parks a task or what reaches the owner.",
+  "summary": {
+    "what": [
+      "The risk line of every new task starts with one word: Low, Medium or High.",
+      "The description of a task's fields says what each of the three means.",
+      "The check on task files rejects a new task whose risk line starts with none of them."
+    ],
+    "outcome": "You can compare the risk of any two tasks at a glance, and a task without a level cannot be put to you.",
+    "scope": "Changes the manager's description of task fields, its check on task files, and the places that tell agents how to write a summary. Leaves alone every existing task, and what parks a task or reaches you.",
+    "risk": "Low. A check that is too strict would reject a correctly written task; it applies only to tasks numbered 100 and up, and its tests cover both a passing and a failing risk line.",
+    "cost": "One builder run and one review. Task 73, which added the what list to summaries in the same files, is the nearest: see its token count in tasks/073.json."
+  },
+  "done_means": "(1) .claude/skills/manage/references/task-fields.md says the risk part starts with `Low.`, `Medium.` or `High.` and gives the three meanings of the notes, each once. (2) `tasks.py lint` reports a problem for a Proposed or Ready task with an id of 100 or more whose summary risk starts with none of the three words, and none for one that does; tasks with an id up to 99 lint as before. Tests cover the three cases. (3) commands/manage.md and agents/builder.md name the three words where they say how a summary is written and point at the reference; no file but the reference states the meanings. (4) The manager tests pass, all of them; tasks.py lint passes on the task list as it is; the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "manager"
+  ],
+  "depends_on": [],
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"1. Yes\"). Proposed: it waits for his Ready. It names the manager's folder, as tasks 88 and 94 do, so the manager does not run it beside them."
+}

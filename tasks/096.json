@@ -21,12 +21,15 @@
     "risk": "Low. A wording that also changed an older kind's field would misdescribe past trials; the task allows only build2 additions.",
     "cost": "One builder run and one review on a short documentation change. Task 41, which changed two steps of /trial and added a test, used about 300,000 agent tokens; this is smaller."
   },
-  "done_means": "",
-  "verified_by": [],
+  "done_means": "(1) .claude/skills/skill-iterate/references/trial-schema.md says that a trial of a spec folder saves each round's snapshot as the folder rounds/round<N>/; that a build2 trial's wall_clock_s runs from the start of its step 1 to the end of its step 5; and names the field final_spec with what it points at. Each of the three agrees with the Record list of eval/agent-spec/PROMPT-build2.md, and the reviewer checks it against that file and against trial.json of results/switch-base-10. (2) What the file says of the older kinds is unchanged: the diff only adds lines, or changes lines so that they name the kind they apply to. (3) No other file changes, apart from this task's file. (4) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
   "may_edit": [],
-  "runs_as": "",
-  "priority": "",
-  "status": "Proposed",
+  "runs_as": "build",
+  "priority": "low",
+  "status": "Ready",
   "added": "2026-11-22",
   "finished": "",
   "tokens": null,
@@ -35,5 +38,5 @@
   ],
   "depends_on": [],
   "source_chat": "manager run 2026-11-22, from the reviews of task 41",
-  "draft_note": "Proposed by the manager in the run of 2026-11-22 from the pre-existing problem in tasks/reviews/041-2.md and the builder of task 41's notice. done_means is left for the owner or a later draft."
+  "draft_note": "Proposed by the manager in the run of 2026-11-22 from the pre-existing problem in tasks/reviews/041-2.md and the builder of task 41's notice. done_means is left for the owner or a later draft. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"2. Yes\"); done_means, verified_by, runs_as, priority and may_edit written by Claude in chat the same day."
 }
