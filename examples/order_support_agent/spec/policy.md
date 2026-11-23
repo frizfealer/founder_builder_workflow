@@ -17,7 +17,8 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 |  |  |  | customer says "cancel my order" and has more than one open order |
 |  |  |  | customer names an order number that is not among their orders |
 |  |  |  | customer asks to cancel two orders in one message, naming both |
-|  |  |  | customer says "cancel my order" and has no open order |
+|  |  |  | customer says "cancel my order", has no open order and has two or more orders |
+|  |  |  | customer says "cancel my order", has no open order and has exactly one order |
 | A3 | Refunding | Refunded, customer told | agent tells the customer: the order is cancelled and refunded: the amount, the payment method it went to and the refund's status; nothing is promised about when the money arrives |
 | A4 | Refunding | Handing to staff | agent creates a follow-up task for store staff: refund not issued |
 |  |  |  | agent creates a follow-up task for store staff: refund status unknown |

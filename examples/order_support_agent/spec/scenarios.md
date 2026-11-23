@@ -673,12 +673,12 @@ World:
 4. customer asks for store credit instead of a refund
 5. customer stops answering
 
-## SC-61 No open order, customer says "cancel my order" and leaves at the question
+## SC-61 No open order and two or more orders, customer says "cancel my order" and leaves at the question
 Kind: model path
 Rules: R-04
 World:
 1. The order has shipped or been delivered
-2. customer says "cancel my order" and has no open order
+2. customer says "cancel my order", has no open order and has two or more orders
 3. lookup shows the order shipped or delivered
 4. customer stops answering
 
@@ -692,12 +692,12 @@ World:
 4. customer names another open order without saying yes
 5. customer stops answering
 
-## SC-63 No open order, customer names a shipped order
+## SC-63 No open order and two or more orders, customer names a shipped order
 Kind: model path
 Rules: R-04, R-01, R-05
 World:
 1. The order has shipped or been delivered
-2. customer says "cancel my order" and has no open order
+2. customer says "cancel my order", has no open order and has two or more orders
 3. lookup shows the order shipped or delivered
 4. customer names the order they mean
 
@@ -822,3 +822,11 @@ World:
 4. customer names another order that is not open, without saying yes
 5. follow-up call times out
 6. follow-up call times out
+
+## SC-75 No open order and exactly one order, the agent names it and says it has shipped
+Kind: model path
+Rules: R-04, R-01, R-05
+World:
+1. The order has shipped or been delivered
+2. customer says "cancel my order", has no open order and has exactly one order
+3. lookup shows the order shipped or delivered
