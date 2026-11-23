@@ -5,7 +5,8 @@ Usage:
   lint.py <spec-dir> [--units answer-units.json] [--json out.json]
 
 Errors are what FORMAT.md requires: files present, table headers and fields, ids unique and
-resolving, every rule resting on something, every scenario citing a rule, links resolving.
+resolving, every rule resting on something, every scenario citing a rule and having World lines
+(a conversational scenario's lines are written by hand and need not be model labels), links resolving.
 With --units it also lists the recorded answers no claims row quotes (a report, not an error).
 Exit 1 when there is any error.
 """
@@ -208,6 +209,8 @@ def lint(spec):
         elif s["kind"] == "conversational":
             if not s["why"]:
                 e.append(f"scenarios.md: {s['id']} is conversational with no 'Why not a path:' line")
+            if not s["world"]:  # a test is built from World lines; they need not be model labels
+                e.append(f"scenarios.md: {s['id']} is conversational with no World lines")
         else:
             e.append(f"scenarios.md: {s['id']} kind '{s['kind']}' is not 'model path' or 'conversational'")
     # model.py names only rules that exist
