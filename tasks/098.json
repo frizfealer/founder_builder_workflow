@@ -1,6 +1,6 @@
 {
   "id": 98,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-22",
   "finished": "",
   "tokens": null,
@@ -43,5 +43,5 @@
       "soft": false
     }
   ],
-  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"3. Yes\") to a separate task for the four tests task 86's park named. Proposed: it waits for his Ready. It waits on task 86, which names the same protected grader folder. Row 13 of the packet was one of the chat edits, made by Claude on 2026-11-22 without running these tests."
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"3. Yes\") to a separate task for the four tests task 86's park named. It waits on task 86, which names the same protected grader folder. Row 13 of the packet was one of the chat edits, made by Claude on 2026-11-22 without running these tests. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"ready tasks 98 and 101\")."
 }

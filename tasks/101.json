@@ -35,10 +35,10 @@
       "soft": false
     }
   ],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-23",
   "finished": "",
   "tokens": null,
   "source_chat": "founder_and_builder project chat, 2026-11-23",
-  "draft_note": "Drafted by Claude in chat on 2026-11-23 from the owner's two answers of that day. Proposed: it waits for his Ready. The four questions of the run report of 2026-11-22 19:12 about task 90's spec are not in it; no answer of his to them is recorded in this chat."
+  "draft_note": "Drafted by Claude in chat on 2026-11-23 from the owner's two answers of that day. The four questions of the run report of 2026-11-22 19:12 about task 90's spec are not in it; no answer of his to them is recorded in this chat. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"ready tasks 98 and 101\")."
 }
