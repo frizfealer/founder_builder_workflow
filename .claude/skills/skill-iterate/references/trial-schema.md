@@ -15,6 +15,7 @@ the agent's memory of them.
   "effort": "high",                     // the session's effort level; subagents inherit it
   "session_model": "opus",              // the session's model alias; subagents inherit it unless dispatched otherwise
   "wall_clock_s": 1588,                 // first round start to last round end
+                                        // kind build2: step 1 start to step 5 end, as run.log records them
   "rounds": [
     {"n": 1, "start": "2026-11-08T15:23:37Z", "end": "2026-11-08T15:35:15Z", "seconds": 698,
      "merged": 18, "kept": 14, "dropped": 4, "preexisting": 0, "unknown_kept": 0,
@@ -34,6 +35,7 @@ the agent's memory of them.
      "verified": true,                  // true when a verifier ruled on it; false when it went straight to fix
      "status": "fixed"}                 // fixed | answered | open | dropped | pre-existing
   ],
+  "final_spec": "results/<label>/spec-final",  // kind build2, skill writes a spec folder: path from eval/<skill>/ to the copy of the final spec folder
   "warnings": []                        // anything the writer could not determine
 }
 ```
@@ -50,3 +52,9 @@ Rules for the writer:
 
 Per-round snapshots of the artifact live beside it in `rounds/round<N>-<artifact>` (round0 = before round 1). Judge verdicts live in `judge/<metric>.verdict.json`; `grade.py` writes the task
 file `judge/<metric>.task.md` when the verdict is missing.
+
+A trial of kind `build2` records as the Record list of `eval/agent-spec/PROMPT-build2.md` says:
+when the skill writes a spec folder, it saves each round's snapshot as the folder
+`rounds/round<N>/`, holding the whole spec folder (round0 included), and copies the final spec
+folder to `spec-final/`, which `final_spec` points at; when the skill writes one file, it saves
+`rounds/round<N>-<artifact>` and `agent-spec-final.md`.
