@@ -1,9 +1,12 @@
 {
   "id": 100,
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-23",
+  "tokens": {
+    "agents": 165624,
+    "main_session": "not recorded"
+  },
   "source_chat": "manager run 2026-11-22 21:23, from the review of task 96",
   "title": "skill-iterate: the trial schema lists the build2 fields subagents[].step, stand_in and checker_final",
   "item": "references/trial-schema.md of skill-iterate describes the three fields every build2 trial records that it does not yet name: subagents[].step, stand_in and checker_final",
@@ -38,5 +41,19 @@
     "skill-iterate"
   ],
   "depends_on": [],
-  "draft_note": "Proposed by the manager in the run of 2026-11-22 21:23 from the pre-existing problem in tasks/reviews/096-2.md and the builder of task 96's notice. done_means is left for the owner or a later draft. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"Others: Yes\"); done_means, verified_by, runs_as and priority written by Claude in chat the same day."
+  "draft_note": "Proposed by the manager in the run of 2026-11-22 21:23 from the pre-existing problem in tasks/reviews/096-2.md and the builder of task 96's notice. done_means is left for the owner or a later draft. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"Others: Yes\"); done_means, verified_by, runs_as and priority written by Claude in chat the same day.",
+  "decided_for_you": [
+    {
+      "chosen": "one fix pass on the two minor wording findings of tasks/reviews/100-1.md (step and checker_final comments); the re-check tasks/reviews/100-2.md passed, with one minor whitespace point left open in it",
+      "rejected": "leaving them in the review file",
+      "why": "checks.py unmerged put both on lines the branch added.",
+      "would_change": "nothing; they are fixed"
+    },
+    {
+      "chosen": "no Proposed task for the builder's notice that build2 trials other than switch-base-10 record these fields differently or not at all",
+      "rejected": "a task to align past trials or the schema with each of them",
+      "why": "No script reads the three fields, and changing past results is outside what any task may do here.",
+      "would_change": "a grader or metric starting to read stand_in, checker_final or subagents[].step"
+    }
+  ]
 }
