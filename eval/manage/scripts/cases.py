@@ -6,7 +6,8 @@ Usage (from the repo root): python3 eval/manage/scripts/cases.py
 Sources:
 - tasks/RUNS.md, the lines under "### Needs you" of every run: kind `item`.
 - tasks/advice/run-*.md, saved job (e) replies: each item ruled SETTLE or TASK, kind `item`. An
-  item ruled REACHES HIM stayed under Needs you, so RUNS.md already holds it.
+  item ruled REACHES HIM stayed under Needs you, so RUNS.md already holds it. An item with no
+  heading the script can read is printed with its reply's path and is not a case.
 - tasks/advice/*.md whose first line is `RULING: PARK` or `RULING: NO PARK` (job b): kind `park`.
 - eval/manage/labels.json, the owner's labels, keyed by `run` and `item` word for word. For a
   RUNS.md line `run` is the run's heading ("Run 2026-11-22 09:49") and `item` the line after "- ";
@@ -93,20 +94,49 @@ def parse_job_e(text):
     return rulings
 
 
+def why_section(text):
+    """The lines of a reply between its `**Why:**` line and its `**Would change:**` line (either may
+    be a `- ` bullet), or "" when it has no Why line. Would change also names items in bold
+    (`**Item 4:**`), so an item's heading is looked for under Why only."""
+    lines, inside = [], False
+    for l in text.splitlines():
+        head = l.strip().removeprefix("- ")
+        if head.startswith("**Why:**"):
+            inside = True
+        elif head.startswith("**Would change:**"):
+            break
+        elif inside:
+            lines.append(l)
+    return "\n".join(lines)
+
+
+def item_words(text, n, ruling):
+    """The words of item n of a job (e) reply, or None when the reply has no heading for it.
+    The advisor's return form does not fix the heading, so three shapes are read:
+    `**<n>. <RULING>: <words>**` (words after the ruling), and under Why a numbered entry
+    `<n>. **<words>**` or a bullet `- **Item <n> <words>**` (the whole bold text)."""
+    m = re.search(rf"^\*\*{n}\. {ruling}\b:?\s*(.+?)\*\*\s*$", text, re.M)
+    if m:
+        return m.group(1).strip()
+    m = re.search(rf"^\s*(?:{n}\.\s+\*\*(.+?)\*\*|[-*]\s+\*\*(Item {n}\b.+?)\*\*)", why_section(text), re.M)
+    return (m.group(1) or m.group(2)).strip() if m else None
+
+
 def job_e_candidates(path, text):
-    """The items a saved job (e) reply ruled SETTLE or TASK, kind `item`. Their words are the reply's
-    bold heading for the item under Why (`**<i>. TASK: <words>**`), since the manager's own list is
-    not saved."""
-    out = []
+    """The items a saved job (e) reply ruled SETTLE or TASK, kind `item`, and those it could not read.
+    An item's words are the reply's bold heading for it (item_words), since the manager's own list
+    is not saved. Returns (candidates, unread); an unread item is {"run", "n", "ruled"}."""
+    out, unread = [], []
     for r in parse_job_e(text):
         if r["ruling"] == "REACHES HIM":
             continue
-        m = re.search(rf"^\*\*{r['n']}\. {r['ruling']}\b:?\s*(.+?)\*\*\s*$", text, re.M)
-        if not m:
-            raise ValueError(f"{path}: item {r['n']} ({r['ruling']}) has no '**{r['n']}. {r['ruling']}: <words>**' heading")
+        words = item_words(text, r["n"], r["ruling"])
+        if words is None:
+            unread.append({"run": path, "n": r["n"], "ruled": r["ruling"]})
+            continue
         out.append({"id": f"advice/{Path(path).stem}/{r['n']}", "kind": "item", "run": path,
-                    "item": m.group(1).strip(), "parts": [], "ruled": r["ruling"]})
-    return out
+                    "item": words, "parts": [], "ruled": r["ruling"]})
+    return out, unread
 
 
 def job_b_candidate(path, text):
@@ -140,10 +170,12 @@ def build(runs_text, job_e_replies, other_replies, labels):
             continue
         candidates.append({"id": f"{run_slug(l['run'])}/{l['n']}", "kind": "item", "run": l["run"],
                            "item": l["item"], "parts": l["parts"]})
-    job_e_rulings = 0
+    job_e_rulings, unread = 0, []
     for path in sorted(job_e_replies):
         job_e_rulings += len(parse_job_e(job_e_replies[path]))
-        candidates += job_e_candidates(path, job_e_replies[path])
+        found, not_read = job_e_candidates(path, job_e_replies[path])
+        candidates += found
+        unread += not_read
     job_b = [c for c in (job_b_candidate(p, other_replies[p]) for p in sorted(other_replies)) if c]
     candidates += job_b
 
@@ -162,7 +194,8 @@ def build(runs_text, job_e_replies, other_replies, labels):
     runs = sum(1 for l in runs_text.splitlines() if l.startswith("## "))
     report = {"lines": len(lines), "runs": runs, "job_e_replies": len(job_e_replies),
               "job_e_rulings": job_e_rulings, "job_b_replies": len(job_b), "excluded": excluded,
-              "unlabelled": unlabelled, "unmatched_labels": [{"run": r, "item": i} for r, i in by_key]}
+              "unread": unread, "unlabelled": unlabelled,
+              "unmatched_labels": [{"run": r, "item": i} for r, i in by_key]}
     return cases, report
 
 
@@ -176,6 +209,9 @@ def print_report(cases, report, out):
     count = lambda key, val: sum(1 for c in cases if c[key] == val)
     print(f"cases kept: {len(cases)} (item {count('kind', 'item')}, park {count('kind', 'park')}; "
           f"needed him {count('label', 'needed him')}, did not need him {count('label', 'did not need him')})", file=out)
+    for u in report["unread"]:
+        print(f"could not read item {u['n']} ({u['ruled']}) of {u['run']}: no heading for it under Why; "
+              "it is not a case", file=out)
     print(f"left out for having no label: {len(report['unlabelled'])}", file=out)
     for c in report["unlabelled"]:
         ruled = f", ruled {c['ruled']}" if c.get("ruled") else ""

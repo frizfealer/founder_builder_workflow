@@ -176,6 +176,80 @@ def test_print_report_names_each_unlabelled_case_with_its_source():
     assert "run: tasks/advice/090-1.md" in text
 
 
+# Shaped like tasks/advice/run-2026-11-22-1647.md: the items under Why are a numbered list headed by
+# the reason that holds, not by '**<i>. <RULING>: <words>**', and Would change names items in bold.
+JOB_E_REASON_HEADINGS = """RULINGS: 2
+JOB: e
+1. REACHES HIM
+2. TASK
+
+- **Why:**
+  1. **Test 1 holds: the wording is his to accept.**
+     - evidence.
+  2. **No test holds: his own words already answer it, and the fix is spec work for a new task.**
+     - evidence.
+
+- **Would change:**
+  - **Item 2:** a recorded answer of his.
+"""
+
+# Shaped like tasks/advice/run-2026-11-22-1912.md: each item under Why is a bullet headed '**Item <i> (...): ...**'.
+JOB_E_ITEM_HEADINGS = """RULINGS: 2
+JOB: e
+1. REACHES HIM
+2. TASK
+
+- **Why:**
+  - **Item 1 (F3): test 1 holds.** Whether the agent hands off is his.
+  - **Item 2 (F5, one order): no test holds as named; it is a Proposed task.**
+    - evidence.
+
+- **Would change:**
+  - **Item 2:** a row the owner stated himself.
+"""
+
+# No heading for item 2 anywhere under Why.
+JOB_E_NO_HEADING = """RULINGS: 2
+JOB: e
+1. REACHES HIM
+2. SETTLE: keep it
+
+Why: item 1 is his; item 2 is settled by the skill.
+"""
+
+
+def build_job_e(text, path="tasks/advice/run-2026-12-02-1000.md"):
+    return cases.build("", {path: text}, {}, [])
+
+
+def test_build_job_e_reply_headed_by_reasons_takes_the_items_bold_words():
+    """Should take an item's words from the bold heading of its numbered entry under Why when the reply has no ruling heading, and not stop."""
+    _, report = build_job_e(JOB_E_REASON_HEADINGS)
+    assert [(c["id"], c["ruled"], c["item"]) for c in report["unlabelled"]] == [
+        ("advice/run-2026-12-02-1000/2", "TASK",
+         "No test holds: his own words already answer it, and the fix is spec work for a new task.")]
+    assert report["unread"] == []
+
+
+def test_build_job_e_reply_headed_by_item_takes_the_items_bold_words():
+    """Should take an item's words from its '**Item <i> ...**' bullet under Why, not from Would change."""
+    _, report = build_job_e(JOB_E_ITEM_HEADINGS)
+    assert [(c["id"], c["item"]) for c in report["unlabelled"]] == [
+        ("advice/run-2026-12-02-1000/2", "Item 2 (F5, one order): no test holds as named; it is a Proposed task.")]
+
+
+def test_build_job_e_item_with_no_heading_is_reported_and_the_build_goes_on():
+    """Should list an item it cannot read with its reply's path, make no case of it, and still build the other replies."""
+    kept, report = cases.build(RUNS, {"tasks/advice/run-2026-12-01-1000.md": JOB_E,
+                                      "tasks/advice/run-2026-12-02-1000.md": JOB_E_NO_HEADING}, {}, LABELS)
+    assert report["unread"] == [{"run": "tasks/advice/run-2026-12-02-1000.md", "n": 2, "ruled": "SETTLE"}]
+    assert not any(c["run"] == "tasks/advice/run-2026-12-02-1000.md" for c in kept + report["unlabelled"])
+    assert any(c["run"] == "tasks/advice/run-2026-12-01-1000.md" for c in kept)
+    out = io.StringIO()
+    cases.print_report(kept, report, out)
+    assert "could not read item 2 (SETTLE) of tasks/advice/run-2026-12-02-1000.md" in out.getvalue()
+
+
 def test_parse_job_e_rejects_a_reply_out_of_form():
     """Should refuse a job (e) reply whose ruling lines do not follow the advisor's return form."""
     with pytest.raises(ValueError):
