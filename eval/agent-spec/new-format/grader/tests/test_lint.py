@@ -1,3 +1,4 @@
+import check
 import lint
 import pytest
 from conftest import EVAL
@@ -108,9 +109,15 @@ def test_lint_conversational_without_world_lines(clean, copy_of):
     assert with_conversational(copy_of(clean), []) == ["scenarios.md: SC-99 is conversational with no World lines"]
 
 
-@pytest.mark.parametrize("world", [["The order is placed or processing", "customer says yes"],
-                                   ["customer asks to cancel two orders in one message"]],
+@pytest.mark.parametrize("world, model_labels",
+                         [(["The order is placed or processing", "customer says yes"], True),
+                          (["customer asks to cancel two orders in one message"], False)],
                          ids=["model labels", "written by hand"])
-def test_lint_conversational_with_world_lines(clean, copy_of, world):
+def test_lint_conversational_with_world_lines(clean, copy_of, world, model_labels):
     """Should accept a conversational scenario with World lines, model labels or lines written by hand."""
+    # lint never reads what the lines say, so each case first proves its premise against the model:
+    # the hand-written case is the one that fails if lint ever requires model labels.
+    _, edges = check.explore(check.load_model(clean))
+    labels = {st.label for out in edges.values() for st, _ in out}
+    assert [any(check.matches(w, l) for l in labels) for w in world] == [model_labels] * len(world)
     assert with_conversational(copy_of(clean), world) == []

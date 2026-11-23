@@ -122,10 +122,10 @@ One section per scenario, `## SC-<n> <title>`, with these lines:
 ```
 Kind: model path            (or: conversational)
 Rules: R-01, R-04
+Why not a path: <reason>    (conversational only)
 World:
 1. <label of a setup, customer or system step>
 2. ...
-Why not a path: <reason>    (conversational only)
 ```
 
 A model-path scenario fixes everything the outside world does, in order: the setup, every
