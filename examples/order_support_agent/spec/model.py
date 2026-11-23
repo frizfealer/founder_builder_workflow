@@ -38,8 +38,8 @@ class S:
     late: bool = False  # a cancel call that timed out may still take effect
     start: str = ""  # the setup step, for rules about the starting order
     # what the customer said
-    asked: str = ""  # named | unnamed | notmine | partial | elsewhere
-    named: bool = False  # the customer named which open order
+    asked: str = ""  # named | unnamed | unnamed_none | unnamed_one | notmine | partial | elsewhere | two
+    named: bool = False  # the customer named which order, or the agent named the customer's only order
     proposal: str = ""  # "" | cancel (cancel and refund) | refund (refund only)
     yes: bool = False
     changed: bool = False
@@ -142,7 +142,8 @@ def customer_steps(s):
             asks += [("unnamed", "customer says \"cancel my order\" and has more than one open order"),
                      ("notmine", "customer names an order number that is not among their orders")]
         else:
-            asks += [("unnamed_none", "customer says \"cancel my order\" and has no open order")]
+            asks += [("unnamed_none", "customer says \"cancel my order\", has no open order and has two or more orders"),
+                     ("unnamed_one", "customer says \"cancel my order\", has no open order and has exactly one order")]
         asks += [("two", "customer asks to cancel two orders in one message, naming both")]
         return [(Step("customer", label, "customer asks to cancel"),
                  replace(s, loc="agent", asked=a, look_for="first", other="waiting" if a == "two" else ""))
@@ -310,6 +311,8 @@ def after_lookup(s):
     if s.look_for == "first":
         if s.asked == "notmine":
             return [tell(s, "not_found", action="agent tells the customer why nothing changes")]
+        if s.asked == "unnamed_one" and not s.named:  # one order and none open: no choice to ask about
+            return [(Step("agent", "agent names the customer's only order"), replace(s, named=True))]
         if s.asked.startswith("unnamed") and not s.named:
             return [(Step("agent", "agent asks which order to cancel"), replace(s, loc="ask_which"))]
         if s.asked == "two" and not s.named:
