@@ -1,0 +1,39 @@
+{
+  "id": 97,
+  "title": "Harbor Goods: \"cancel my order\" with no open order names the customer's only order instead of asking which",
+  "item": "The row of examples/order_support_agent/spec/rules.md for a customer who says \"cancel my order\" with no open order asks \"which order?\" even when the customer has only one order; with one order the agent names it and follows the row for its status",
+  "motivation": "Found by the finder of task 90 (F5, 2026-11-22) and ruled TASK by the run report's advisor (tasks/advice/run-2026-11-22-1912.md, item 5). Row 100 of rules.md, \"the customer said 'cancel my order' and has no open order: asks which order they mean, then follows the row for that order's status\", came from the ans-1 spec unchanged and asks the question even when the customer has a single order, a turn with no choice in it.",
+  "notes": "Follow agent-spec's Updates paragraph on examples/order_support_agent/spec/. The change is one row of \"What the agent does\", its model step and a scenario with World lines: with exactly one order and none open, the agent names that order and follows the row for its status; with two or more, it still asks. Whether R-04's text needs a sentence for it is a before-and-after proposal for the owner, as in task 90's notes, and the spec keeps the old rule text. NOT IN THIS TASK: any file under eval/; any skill.",
+  "outside_problems": [
+    {
+      "file": "examples/order_support_agent/spec/rules.md",
+      "problem": "Row 100, for \"cancel my order\" with no open order, asks which order the customer means even when the customer has only one order."
+    }
+  ],
+  "summary": {
+    "what": [
+      "When a customer with no open order and only one order says \"cancel my order\", the agent names that order and goes on from its status instead of asking which order.",
+      "The spec's model gets the matching step and a scenario a test can run."
+    ],
+    "outcome": "The Harbor Goods agent no longer asks a question with only one possible answer.",
+    "scope": "Changes one row of the spec's table of what the agent does, one model step and one new scenario under examples/order_support_agent/spec/. Changes no rule's text without your word, no file under eval/ and no skill.",
+    "risk": "Low. The row for a customer with two or more orders must keep asking; the spec's own check replays every scenario.",
+    "cost": "One builder run with agent-spec's two helper checks and one review. Task 90, a larger update of the same spec, used about 650,000 agent tokens; this is one row."
+  },
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "",
+  "priority": "",
+  "status": "Proposed",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "tags": [
+    "examples",
+    "agent-spec"
+  ],
+  "depends_on": [],
+  "source_chat": "manager run 2026-11-22 19:12, run report advisor (job e)",
+  "draft_note": "Proposed by the manager in the run report of 2026-11-22 19:12, on the advisor's TASK ruling (tasks/advice/run-2026-11-22-1912.md, item 5), from finder F5 of task 90. done_means is left for the owner or a later draft."
+}
