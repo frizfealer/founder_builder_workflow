@@ -1,0 +1,53 @@
+{
+  "id": 96,
+  "title": "skill-iterate: the trial schema describes what a build2 trial records",
+  "item": "references/trial-schema.md of skill-iterate gives the spec-folder snapshot layout, the build2 meaning of wall_clock_s and the final_spec field, as PROMPT-build2.md and the build2 trials have them",
+  "motivation": "Found by the reviewer and the builder of task 41 on 2026-11-22. Task 41 brought /trial steps 4 and 5 in line with eval/agent-spec/PROMPT-build2.md and had step 5 say the run prompt holds where it and the schema differ, because the schema is out of date for build2: its last paragraph gives snapshots only as rounds/round<N>-<artifact>, with no rounds/round<N>/ folder for a spec folder; line 17 gives wall_clock_s as first round start to last round end, where PROMPT-build2.md rule 19 and the build2 baselines (switch-base-10 to -12) count from step 1 start to step 5 end; and it has no final_spec field, which every build2 trial records.",
+  "notes": "Change only .claude/skills/skill-iterate/references/trial-schema.md, and only to describe what build2 trials already record; leave the older kinds' meaning as it is, since past trials of those kinds were written against it. Not in this task: PROMPT-build2.md (protected), the grader grade.py (protected; its snapshot glob at line 187 looks only for round*-agent-spec.md, which today affects only the recall_key and recall_found judge notes, not build2's key_recall), and every results folder.",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/skill-iterate/references/trial-schema.md",
+      "problem": "Its last paragraph gives per-round snapshots only as rounds/round<N>-<artifact>, line 17 defines wall_clock_s as first round start to last round end, and it has no final_spec field, so it disagrees with PROMPT-build2.md rules 15, 16 and 19 and with the build2 baseline trials."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The description of a trial's record file in skill-iterate says that a trial of a spec folder saves each round's snapshot as a folder.",
+      "It says how a build2 trial counts its wall-clock time, from the trial's first step to its last.",
+      "It names the field that points at the trial's final spec."
+    ],
+    "outcome": "The trial record's description agrees with what build2 trials write, so /trial no longer needs its note that the run prompt wins where the two differ.",
+    "scope": "Changes one reference file of the skill-iterate skill. Leaves alone the trial prompt, the grader, the older kinds' fields and every past result.",
+    "risk": "Low. A wording that also changed an older kind's field would misdescribe past trials; the task allows only build2 additions.",
+    "cost": "One builder run and one review on a short documentation change. Task 41, which changed two steps of /trial and added a test, used about 300,000 agent tokens; this is smaller."
+  },
+  "done_means": "(1) .claude/skills/skill-iterate/references/trial-schema.md says that a trial of a spec folder saves each round's snapshot as the folder rounds/round<N>/; that a build2 trial's wall_clock_s runs from the start of its step 1 to the end of its step 5; and names the field final_spec with what it points at. Each of the three agrees with the Record list of eval/agent-spec/PROMPT-build2.md, and the reviewer checks it against that file and against trial.json of results/switch-base-10. (2) What the file says of the older kinds is unchanged: the diff only adds lines, or changes lines so that they name the kind they apply to. (3) No other file changes, apart from this task's file. (4) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "status": "Done",
+  "added": "2026-11-22",
+  "finished": "2026-11-22",
+  "tokens": {
+    "agents": 217773,
+    "main_session": "not recorded"
+  },
+  "tags": [
+    "skill-iterate"
+  ],
+  "depends_on": [],
+  "source_chat": "manager run 2026-11-22, from the reviews of task 41",
+  "draft_note": "Proposed by the manager in the run of 2026-11-22 from the pre-existing problem in tasks/reviews/041-2.md and the builder of task 41's notice. done_means is left for the owner or a later draft. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"2. Yes\"); done_means, verified_by, runs_as, priority and may_edit written by Claude in chat the same day.",
+  "decided_for_you": [
+    {
+      "chosen": "a fresh retry after the fix pass's commit failed checks.py verify, on the first builder's own check (it fails any removed line, stricter than done_means line 2)",
+      "rejected": "merging the fix pass's commit, which line (2) allows",
+      "why": "a failing command fails step 5 whatever its cause; the retry restored the older line word for word and kept the build2 line, so both the check and the review finding hold",
+      "would_change": "the owner preferring that the older wall_clock_s line name the kinds it covers, which needs the check loosened"
+    }
+  ]
+}

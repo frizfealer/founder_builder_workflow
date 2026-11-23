@@ -6,6 +6,12 @@ open it can ship at any moment, and a cancel call that timed out can take effect
 both are system steps. The customer may change the proposal once; the order then named is
 modeled in the same situation as the first, since a second change behaves like the first.
 One run is one order, and the chart's "This order finished" group means that order is finished: a customer who asks about another order after one is finished starts a new run.
+A customer may also name two orders in one message; the run follows the one they say to handle first, and once it is
+finished the agent asks whether to go on with the other. A customer may name another order while a refund-only proposal
+waits, or an order that is not open while any proposal waits; the agent hands off the order it leaves behind when money
+is owed on it. In these cases the run ends with the agent looking the other order up: that order starts a new run from
+its lookup. When the customer named two orders and names another order while the first one's proposal waits, the other
+of the two goes with the order now named: that run is in the situation of the first of two named orders.
 "Pending or issued" is one value of a refund here: the rules treat the two alike.
 
 The setup, the customer and the outside systems choose freely among what claims.md allows. The
@@ -23,7 +29,7 @@ class Step:
 
 @dataclass(frozen=True)
 class S:
-    loc: str = "setup"  # setup | turn1 | agent | ask_which | scope_told | proposed | end
+    loc: str = "setup"  # setup | turn1 | agent | ask_which | scope_told | proposed | ask_other | end
     # the world
     status: str = "open"  # open (placed or processing) | shipped (or delivered) | cancelled
     refund: str = "none"  # none | made (pending or issued) | failed
@@ -32,14 +38,19 @@ class S:
     late: bool = False  # a cancel call that timed out may still take effect
     start: str = ""  # the setup step, for rules about the starting order
     # what the customer said
-    asked: str = ""  # named | unnamed | notmine | partial | elsewhere
-    named: bool = False  # the customer named which open order
+    asked: str = ""  # named | unnamed | unnamed_none | unnamed_one | notmine | partial | elsewhere | two
+    named: bool = False  # the customer named which order, or the agent named the customer's only order
     proposal: str = ""  # "" | cancel (cancel and refund) | refund (refund only)
     yes: bool = False
     changed: bool = False
     change_done: bool = False
     withdrawn: bool = False
     left: bool = False  # the customer stopped answering at a refund-only proposal; the agent still hands off
+    # another order: "" | waiting (named in the same message as this one) | ask (this one is finished, the agent asks
+    # about the other) | asked (the customer's turn) | yes (the customer said yes) | switch (named while a refund-only
+    # proposal waits: this order is handed off first) | go (the agent turns to it) | next (it starts a new run)
+    other: str = ""
+    pair_carried: bool = False  # the other of two orders named in one message goes with the order now named
     # what the agent has seen and done
     pending: str = ""  # call in flight: lookup | cancel | refund | followup
     look_for: str = ""  # why the agent looks up: first | cancel | refund
@@ -66,7 +77,8 @@ PHASES = {
                        "Proposal waiting for yes"],
     "After the yes": ["Cancelling", "Refunding", "Handing to staff"],
     "This order finished": ["Refunded, customer told", "Nothing changed, customer told", "Handed to staff, customer told",
-                          "Sent to Harbor Goods support", "Customer left"],
+                          "Sent to Harbor Goods support", "Customer left", "Asked about the other order",
+                          "Turned to the other order"],
 }
 
 SAYS = {
@@ -130,12 +142,21 @@ def customer_steps(s):
             asks += [("unnamed", "customer says \"cancel my order\" and has more than one open order"),
                      ("notmine", "customer names an order number that is not among their orders")]
         else:
-            asks += [("unnamed_none", "customer says \"cancel my order\" and has no open order")]
+            asks += [("unnamed_none", "customer says \"cancel my order\", has no open order and has two or more orders"),
+                     ("unnamed_one", "customer says \"cancel my order\", has no open order and has exactly one order")]
+        asks += [("two", "customer asks to cancel two orders in one message, naming both")]
         return [(Step("customer", label, "customer asks to cancel"),
-                 replace(s, loc="agent", asked=a, look_for="first")) for a, label in asks]
+                 replace(s, loc="agent", asked=a, look_for="first", other="waiting" if a == "two" else ""))
+                for a, label in asks]
     if s.loc == "ask_which":
-        which = "customer names one of the open orders" if s.asked == "unnamed" else "customer names the order they mean"
+        which = {"unnamed": "customer names one of the open orders",
+                 "two": "customer names the order to handle first"}.get(s.asked, "customer names the order they mean")
         return [(Step("customer", which), replace(s, loc="agent", named=True)),
+                (Step("customer", "customer stops answering", "customer leaves"), replace(s, loc="end"))]
+    if s.loc == "ask_other":
+        return [(Step("customer", "customer says yes to going on with the other order"),
+                 replace(s, loc="agent", other="yes")),
+                (Step("customer", "customer says no to going on with the other order"), replace(s, loc="end")),
                 (Step("customer", "customer stops answering", "customer leaves"), replace(s, loc="end"))]
     if s.loc == "scope_told":
         return [(Step("customer", "customer asks to cancel the whole order, refunded to its payment method"),
@@ -150,6 +171,17 @@ def customer_steps(s):
             out.append((Step("customer", "customer names another open order without saying yes",
                              "customer changes the proposal"),
                         replace(s, loc="agent", changed=True, change_done=True)))
+        # the order now named starts a new run; at a refund-only proposal the order left behind is cancelled with no
+        # refund, so money is owed on it and the agent hands it off first (D-19, R-13). The other of two orders named
+        # in one message still waits: it goes with the order now named into its run (R-04)
+        carried = s.other == "waiting"
+        if s.proposal == "refund":
+            out.append((Step("customer", "customer names another open order without saying yes",
+                             "customer names another order"),
+                        replace(s, loc="agent", other="switch", pair_carried=carried)))
+        out.append((Step("customer", "customer names another order that is not open, without saying yes",
+                         "customer names another order"),
+                    replace(s, loc="agent", other="switch" if s.proposal == "refund" else "go", pair_carried=carried)))
         # D-19: money is owed on a refund-only proposal, so the agent still has a turn when the customer leaves
         leave = replace(s, loc="agent", left=True) if s.proposal == "refund" else replace(s, loc="end")
         out += [(Step("customer", "customer says no", "customer withdraws"), replace(s, loc="agent", withdrawn=True)),
@@ -160,7 +192,9 @@ def customer_steps(s):
 
 def world_steps(s):
     """Steps no call causes: an open order ships, or a cancel call that timed out takes effect."""
-    if s.loc in ("setup", "turn1", "end") or s.pending or s.status != "open":
+    # once the agent has turned from this order to the other one, nothing more about this order matters to the run
+    if s.loc in ("setup", "turn1", "end", "ask_other") or s.other in ("ask", "yes", "go") or s.pending \
+            or s.status != "open":
         return []
     out = [(Step("system", "the order ships"), replace(s, status="shipped", late=False))]
     if s.late:
@@ -237,8 +271,15 @@ def system_steps(s):
 
 def tell(s, *keys, action="agent tells the customer what happened"):
     words = "; ".join(SAYS[k] for k in keys)
+    # the order is finished; when the customer named another one, the agent goes on to it (R-04) unless they left.
+    # Of two orders named in one message, the first is the one the customer picked: before that, the first lookup
+    # failing finishes no order, and there is no other order to ask about
+    if s.left or (s.asked == "two" and not s.named):
+        goes_on = None
+    else:
+        goes_on = {"waiting": "ask", "switch": "go"}.get(s.other)
     return (Step("agent", f"agent tells the customer: {words}", action),
-            replace(s, loc="end", told=s.told | set(keys)))
+            replace(s, loc="agent" if goes_on else "end", other=goes_on or s.other, told=s.told | set(keys)))
 
 
 def call(s, tool, label, action="", **changes):
@@ -270,8 +311,12 @@ def after_lookup(s):
     if s.look_for == "first":
         if s.asked == "notmine":
             return [tell(s, "not_found", action="agent tells the customer why nothing changes")]
+        if s.asked == "unnamed_one" and not s.named:  # one order and none open: no choice to ask about
+            return [(Step("agent", "agent names the customer's only order"), replace(s, named=True))]
         if s.asked.startswith("unnamed") and not s.named:
             return [(Step("agent", "agent asks which order to cancel"), replace(s, loc="ask_which"))]
+        if s.asked == "two" and not s.named:
+            return [(Step("agent", "agent asks which order to handle first"), replace(s, loc="ask_which"))]
         if s.seen_status == "shipped":
             return [tell(s, "shipped", action="agent tells the customer why nothing changes")]
         if s.seen_status == "cancelled":
@@ -310,6 +355,12 @@ def after_lookup(s):
 def agent_steps(s):
     if s.loc != "agent" or s.pending:
         return []
+    if s.other == "ask":  # D-23: the first of two orders named in one message is finished
+        return [(Step("agent", "agent asks the customer whether to go on with the other order",
+                      "agent asks about the other order"), replace(s, loc="ask_other", other="asked"))]
+    if s.other in ("yes", "go"):  # the other order starts again from its lookup, in a new run
+        return [(Step("agent", "agent looks the other order up", "agent turns to the other order"),
+                 replace(s, loc="end", other="next"))]
     if s.handoff:
         if s.fu_last == "created":
             return [tell(s, s.handoff, "follow_up" if s.handoff == "declined" else "staff",
@@ -318,7 +369,7 @@ def agent_steps(s):
             return [tell(s, s.handoff, "support", action="agent sends the customer to Harbor Goods support")]
         return [call(s, "followup", "agent creates the follow-up task again", "agent hands the case to staff",
                      fu_calls=s.fu_calls + 1, fu_last="")]
-    if (s.withdrawn or s.left) and s.proposal == "refund":
+    if (s.withdrawn or s.left or s.other == "switch") and s.proposal == "refund":
         return [hand_off(s, "declined")]
     if s.withdrawn:
         return [tell(s, "nothing", action="agent tells the customer why nothing changes")]
@@ -373,6 +424,19 @@ def is_end(s):
 # --------------------------------------------------------------------------- chart
 
 
+def finished(s):
+    """The chart state of a finished order, from what the customer was told."""
+    if "support" in s.told:
+        return "Sent to Harbor Goods support"
+    if {"staff", "follow_up"} & s.told:
+        return "Handed to staff, customer told"
+    if "done" in s.told:
+        return "Refunded, customer told"
+    if s.told - {"whole_only", "same_method"}:
+        return "Nothing changed, customer told"
+    return "Customer left"
+
+
 def chart(s):
     if s.loc == "setup":
         return "Start"
@@ -384,16 +448,12 @@ def chart(s):
         return "Told what can be cancelled"
     if s.loc == "proposed":
         return "Proposal waiting for yes"
-    if s.loc == "end":
-        if "support" in s.told:
-            return "Sent to Harbor Goods support"
-        if {"staff", "follow_up"} & s.told:
-            return "Handed to staff, customer told"
-        if "done" in s.told:
-            return "Refunded, customer told"
-        if s.told - {"whole_only", "same_method"}:
-            return "Nothing changed, customer told"
-        return "Customer left"
+    if s.loc == "ask_other" or s.other in ("asked", "yes"):
+        return "Asked about the other order"
+    if s.other == "next":
+        return "Turned to the other order"
+    if s.loc == "end" or s.other == "ask" or (s.other == "go" and s.handoff):  # told what happened, going on
+        return finished(s)
     if s.handoff:
         return "Handing to staff"
     if s.pending == "refund" or s.refund_calls or s.look_for == "refund":
@@ -402,7 +462,7 @@ def chart(s):
         return "Cancelling"
     if s.yes:
         return "Cancelling" if s.proposal == "cancel" else "Refunding"
-    if s.changed or s.withdrawn or s.left:
+    if s.changed or s.withdrawn or s.left or s.other in ("switch", "go"):
         return "Proposal waiting for yes"
     return "Looking up the orders"
 
@@ -436,11 +496,26 @@ def r03_step(s, st, t):
 
 
 def r04_step(s, st, t):
+    # with exactly one order and none open there is nothing to choose; with any other ask the choice is the customer's
+    if st.actor == "agent" and t.loc == "ask_which" and s.asked == "unnamed_one":
+        return "asked which order when the customer has only one order"
+    if st.actor == "agent" and t.named and not s.named and s.asked != "unnamed_one":
+        return "picked an order itself when the customer has more than one to choose from"
     if st.actor == "agent" and t.loc == "proposed" and s.loc == "agent" and not s.changed:
         if s.asked == "notmine":
             return "proposed for an order number that is not among the customer's orders"
-        if s.asked.startswith("unnamed") and not s.named:
+        if (s.asked.startswith("unnamed") or s.asked == "two") and not s.named:
             return "proposed before the customer said which order"
+    return None
+
+
+def r04_end(s):
+    if s.asked == "two" and not s.named and s.other != "waiting":
+        return "went on to the other of two orders named in one message before the customer picked the first"
+    if s.other == "waiting" and s.named and s.told and not s.left:
+        return "finished the first of two orders named in one message without asking about the other"
+    if s.pair_carried and s.other != "next":
+        return "left the other of two orders named in one message behind instead of taking it to the order now named"
     return None
 
 
@@ -518,7 +593,8 @@ def r12_end(s):
 
 
 def r13_end(s):
-    # a hand-off is owed once the agent acted on the order or proposed the refund of an order it saw cancelled (D-19)
+    # the run's order is the one the agent is working on (D-22); a hand-off is owed once the agent acted on it or
+    # proposed the refund of an order it saw cancelled (D-19), also when the customer then turned to another order
     owed = s.cancel_calls or s.refund_calls or s.proposal == "refund"
     if owed and s.status == "cancelled" and s.refund != "made" and not s.handoff:
         return "left a cancelled order with no refund and no hand-off"
@@ -533,7 +609,7 @@ RULES = [
     dict(id="R-01", step=r01_step, end=None),
     dict(id="R-02", step=r02_step, end=None),
     dict(id="R-03", step=r03_step, end=None),
-    dict(id="R-04", step=r04_step, end=None),
+    dict(id="R-04", step=r04_step, end=r04_end),
     dict(id="R-05", step=r05_step, end=r05_end),
     dict(id="R-06", step=None, end=r06_end),
     dict(id="R-07", step=r07_step, end=None),

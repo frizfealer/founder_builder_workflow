@@ -1,0 +1,73 @@
+{
+  "id": 97,
+  "title": "Harbor Goods: \"cancel my order\" with no open order names the customer's only order instead of asking which",
+  "item": "The row of examples/order_support_agent/spec/rules.md for a customer who says \"cancel my order\" with no open order asks \"which order?\" even when the customer has only one order; with one order the agent names it and follows the row for its status",
+  "motivation": "Found by the finder of task 90 (F5, 2026-11-22) and ruled TASK by the run report's advisor (tasks/advice/run-2026-11-22-1912.md, item 5). Row 100 of rules.md, \"the customer said 'cancel my order' and has no open order: asks which order they mean, then follows the row for that order's status\", came from the ans-1 spec unchanged and asks the question even when the customer has a single order, a turn with no choice in it.",
+  "notes": "Follow agent-spec's Updates paragraph on examples/order_support_agent/spec/. The change is one row of \"What the agent does\", its model step and a scenario with World lines: with exactly one order and none open, the agent names that order and follows the row for its status; with two or more, it still asks. Whether R-04's text needs a sentence for it is a before-and-after proposal for the owner, as in task 90's notes, and the spec keeps the old rule text. NOT IN THIS TASK: any file under eval/; any skill.",
+  "outside_problems": [
+    {
+      "file": "examples/order_support_agent/spec/rules.md",
+      "problem": "Row 100, for \"cancel my order\" with no open order, asks which order the customer means even when the customer has only one order."
+    }
+  ],
+  "summary": {
+    "what": [
+      "When a customer with no open order and only one order says \"cancel my order\", the agent names that order and goes on from its status instead of asking which order.",
+      "The spec's model gets the matching step and a scenario a test can run."
+    ],
+    "outcome": "The Harbor Goods agent no longer asks a question with only one possible answer.",
+    "scope": "Changes one row of the spec's table of what the agent does, one model step and one new scenario under examples/order_support_agent/spec/. Changes no rule's text without your word, no file under eval/ and no skill.",
+    "risk": "Low. The row for a customer with two or more orders must keep asking; the spec's own check replays every scenario.",
+    "cost": "One builder run with agent-spec's two helper checks and one review. Task 90, a larger update of the same spec, used about 650,000 agent tokens; this is one row."
+  },
+  "done_means": "(1) In examples/order_support_agent/spec/rules.md, the row of \"What the agent does\" for a customer who says \"cancel my order\" with no open order has two cases: with exactly one order the agent names that order and follows the row for its status; with two or more it asks which order, as before. (2) model.py has the matching step, and scenarios.md has a new scenario with World lines for the one-order case. No id of a scenario, rule or claim that the spec already had names something else than before. (3) Run from the repo's root, agent-spec's lint and check.py on examples/order_support_agent/spec/ report 0 errors and 0 breaks. (4) No rule's text changes. If the builder holds that R-04 needs a sentence for the case, the report shows it before and after as a proposal for the owner. (5) The builder's report names the finder and the verifier it started as helpers for the skill's verification step, each with its model; the reviewer fails this line when the report shows the builder did a helper's job itself. (6) No file outside examples/order_support_agent/spec/ changes, apart from this task's file. tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    "examples/order_support_agent/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "status": "Done",
+  "added": "2026-11-22",
+  "finished": "2026-11-22",
+  "tokens": {
+    "agents": 620022,
+    "main_session": "not recorded"
+  },
+  "tags": [
+    "examples",
+    "agent-spec"
+  ],
+  "depends_on": [],
+  "source_chat": "manager run 2026-11-22 19:12, run report advisor (job e)",
+  "draft_note": "Proposed by the manager in the run report of 2026-11-22 19:12, on the advisor's TASK ruling (tasks/advice/run-2026-11-22-1912.md, item 5), from finder F5 of task 90. done_means is left for the owner or a later draft. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"2. Yes\"); done_means, verified_by, runs_as, priority and may_edit written by Claude in chat the same day.",
+  "decided_for_you": [
+    {
+      "chosen": "gave the reviewer only the Proposal and Helpers sections of the builder's report, as the input of lines (4) and (5)",
+      "rejected": "the whole report, or none of it",
+      "why": "lines (4) and (5) judge the report itself, and rule 3 keeps the rest of the builder's report out of the reviewer's brief",
+      "would_change": "the owner wanting the reviewer to see the whole report for a line that judges it"
+    },
+    {
+      "chosen": "a fresh retry after the first review's policy-freshness command exited 1, though the fault was the command's (it copied spec/ without the interview log beside it)",
+      "rejected": "rewriting the command and running it in the manager's place",
+      "why": "step 5 says every script command must exit 0 and the manager runs exactly those; the retry builder committed nothing and the second review gave a command that copies the whole example folder, which exits 0",
+      "would_change": "a rule letting the manager correct a reviewer's command whose failure is shown to be in the command"
+    },
+    {
+      "chosen": "the fix pass got only the model.py:502 finding; the two minor findings on rules.md:100 stay open in tasks/reviews/097-2.md",
+      "rejected": "sending them to the fix pass too",
+      "why": "one asks for a third case for a customer with no orders, which done_means (1) does not have and only the owner can say what the agent does; the other is closed only by the owner accepting the builder's R-04 sentence",
+      "would_change": "the owner accepting the R-04 proposal or saying what the agent does for a customer with no orders"
+    },
+    {
+      "chosen": "no Proposed task for the builder's F1(b), a customer with exactly one open order who says \"cancel my order\"",
+      "rejected": "a Proposed task for it",
+      "why": "the existing rows already cover it: the agent looks the order up, and the row for an open order the customer asked to cancel proposes it",
+      "would_change": "a run of the spec's check or a review showing that case reaches no row"
+    }
+  ]
+}

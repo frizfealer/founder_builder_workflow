@@ -29,12 +29,27 @@ Run trials of skill `$ARGUMENTS` (default n = 3).
 3b. If a runner's hand-back carries a REPORT.MD section because the harness refused its write,
    write that text to `results/<set>-k/report.md` yourself (standing approval from the human,
    2026-11-11) and log it under *Decided for you*.
-4. Copy each round snapshot the run saved (`round<N>/<artifact>`, round0 included) into
-   `results/<set>-k/rounds/round<N>-<artifact>`; judges read a finding against the text it quoted.
-5. Validate each `trial.json` against `references/trial-schema.md`: every round has start and
-   end, `kept + dropped + preexisting + unknown_kept == merged`, every subagent has a row. A file
-   that fails validation is fixed from the trial's own log files, not from memory; what could
-   not be determined goes in `warnings`.
+4. Check that `results/<set>-k/rounds/` holds every round snapshot the run prompt of step 1
+   tells the trial to save, round0 (the spec before round 1) included, in that prompt's layout;
+   copy a missing one from the run's scratch dir (`run-<set>-k/round<N>/`). Judges read a
+   finding against the text it quoted. A prompt that saves no snapshot leaves nothing to check.
+   For kind `build2` (the Record list of `PROMPT-build2.md`) a snapshot is a folder
+   `rounds/round<N>/` holding the whole spec folder when the skill writes a spec folder, a file
+   `rounds/round<N>-<artifact>` when it writes one file.
+5. Validate each `trial.json` against `references/trial-schema.md` and the record rules of the
+   run prompt of step 1; where the two differ, the run prompt holds. Every kind:
+   - Each round in `rounds` has start and end, and
+     `kept + dropped + preexisting + unknown_kept == merged`.
+   - Every subagent dispatched has a row.
+   For kind `build2`, also (the Record list of `PROMPT-build2.md`):
+   - `kind`, `skill_commit`, `effort` and `session_model` are set.
+   - `rounds` lists the step-4 verification rounds.
+   - The owner stand-in has a row.
+   - `wall_clock_s` runs from step 1 start to step 5 end, as `run.log` records them.
+   - When the skill writes a spec folder, `final_spec` is `results/<set>-k/spec-final` and that
+     folder exists; when it writes one file, `agent-spec-final.md` exists.
+   A file that fails validation is fixed from the trial's own log files, not from memory; what
+   could not be determined goes in `warnings`.
 6. Run `/grade <skill> --set <set>`.
 7. Commit the new files this run added to its results folders, in one commit, and nothing else,
    on the branch the session is on. Commit them yourself: they are new files in folders of their

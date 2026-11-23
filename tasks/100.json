@@ -1,0 +1,39 @@
+{
+  "id": 100,
+  "status": "Proposed",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "manager run 2026-11-22 21:23, from the review of task 96",
+  "title": "skill-iterate: the trial schema lists the build2 fields subagents[].step, stand_in and checker_final",
+  "item": "references/trial-schema.md of skill-iterate describes the three fields every build2 trial records that it does not yet name: subagents[].step, stand_in and checker_final",
+  "motivation": "Found by the second reviewer of task 96 (tasks/reviews/096-2.md) and noticed by its builder on 2026-11-22. Task 96 brought the schema in line with build2 for the snapshot folder, wall_clock_s and final_spec only. build2 trials also record subagents[].step, a stand_in object (questions, answered_by_record, answered_by_stand_in_default) and checker_final (switch-base-10 trial.json lines 37 and 214-219), and the schema names none of them, so a writer following only the schema would not write them.",
+  "notes": "Change only .claude/skills/skill-iterate/references/trial-schema.md, and only to describe what build2 trials already record, as task 96 did: name each field, the kind it belongs to, and its meaning as eval/agent-spec/PROMPT-build2.md gives it. Leave the older kinds' text as it is. Not in this task: PROMPT-build2.md and grade.py (both protected), and every results folder.",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/skill-iterate/references/trial-schema.md",
+      "problem": "It does not list the fields subagents[].step, stand_in and checker_final, which every build2 trial records (eval/agent-spec/results/switch-base-10/trial.json lines 37 and 214-219)."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The description of a trial's record file in skill-iterate names the step each subagent of a build2 trial ran in.",
+      "It describes the record of the stand-in's answers that a build2 trial keeps.",
+      "It names the field for the spec checker's final result."
+    ],
+    "outcome": "The trial record's description lists every field a build2 trial writes, so a trial written from it alone is complete.",
+    "scope": "Changes one reference file of the skill-iterate skill. Leaves alone the trial prompt, the grader, the older kinds' fields and every past result.",
+    "risk": "Low. A wording that also changed an older kind's field would misdescribe past trials; the task adds build2 lines only.",
+    "cost": "One builder run and one review. Task 96, the same kind of change to the same file, used about 220,000 agent tokens, a retry included."
+  },
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "skill-iterate"
+  ],
+  "depends_on": [],
+  "draft_note": "Proposed by the manager in the run of 2026-11-22 21:23 from the pre-existing problem in tasks/reviews/096-2.md and the builder of task 96's notice. done_means is left for the owner or a later draft."
+}

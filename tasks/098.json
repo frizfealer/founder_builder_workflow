@@ -1,0 +1,47 @@
+{
+  "id": 98,
+  "status": "Proposed",
+  "added": "2026-11-22",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-22",
+  "title": "Trial grader: its four failing tests agree again with the review packet",
+  "item": "The four tests of the agent-spec trial grader that fail on the working branch pass again: the packet sentence one answer unit quotes is whole again, the three stand-in tests expect the packet as it stands with the owner's later answers, and the grader's tests run with every task",
+  "motivation": "Found by task 86's run on 2026-11-22: 4 of the 34 tests under eval/agent-spec/new-format/grader/tests fail on the working branch. The grader's tests pin the text of eval/agent-spec/review-packet.md, and that protected file was edited from chat after the grader was frozen: a bracketed note was put inside the sentence answer unit U-26 quotes (b60ce2e), and Round 4 rows with the owner's later answers were added (eefdfce, b60ce2e, a8b92a4, 2037e5f; rows 11 to 16). The rows were added on purpose, so that a trial's stand-in for the owner answers from them. Nobody ran the grader's tests after those edits, because no list of commands that must pass names them.",
+  "notes": "THE STEPS. (a) U-26. In eval/agent-spec/review-packet.md, move the bracketed note out of the sentence U-26 quotes, to directly after that sentence, with not a word of the note or the sentence changed, so that test_units_quote_packet_verbatim passes with answer-units.json untouched. (b) THE THREE STAND-IN TESTS (test_check_standin.py: test_passages_come_from_the_readable_record_only, test_nearest_finds_the_cancel_timeout_answer, test_main_prints_default_beside_nearest_passage). First say in the report, for each, why it fails: which passage of the Round 4 rows the check now reads or ranks first. Then change the test's expectation to the packet as it stands, with the Round 4 rows part of what the stand-in may read. Change check_standin.py itself only if a test shows the check, and not the expectation, is wrong; say so in the report when you do. (c) THE RECORD. Append one entry to eval/agent-spec/EXPERIMENTS.md: from which commit on the stand-in reads rows 11 to 16, and that the three baseline trials switch-base-10 to -12 ran before them, so a stand-in count of a later trial is not compared with theirs. (d) SO IT CANNOT REPEAT UNSEEN. Add the grader's test command to .claude/skills/skill-iterate/verify.txt, so every task run runs it. NOT IN THIS TASK: any change to a Round 4 row's words or to any answer of the owner; answer-units.json; any results or baseline folder; regrading a trial.",
+  "summary": {
+    "what": [
+      "One sentence of the file that holds your interview answers gets back its original form: a note that was put inside it moves to just after it.",
+      "Three tests of the check on the stand-in owner are updated to expect that file as it is today, with your later answers in it.",
+      "A dated note records from when trials' stand-ins could read those later answers, so their counts are not compared with the older baseline's.",
+      "The grader's tests join the commands that must pass on every task, so a later edit cannot break them unseen."
+    ],
+    "outcome": "All 34 tests of the trial grader pass again, and the next break of this kind stops a task instead of being found by accident.",
+    "scope": "Changes the place of one note in the protected answers file, three test expectations of the grader, one line of a commands list, and adds one dated record. Changes no word of any answer of yours, no past result and no baseline.",
+    "risk": "High. It edits a protected measuring file and the grader's own tests. Updating a test to match today's file could hide a real fault in the check; the builder must first say why each test fails, and the reviewer reads that before the changed expectation.",
+    "cost": "One builder run and one review. Task 89, a one-rule change with a test, used 145,679 agent tokens; this has four tests to trace, so about two to three times that. My estimate."
+  },
+  "done_means": "(1) `uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests` passes, all 34 tests and any this task adds. (2) In eval/agent-spec/review-packet.md the only change is the place of the bracketed note of b60ce2e: the sentence U-26 quotes is whole, the note follows it, and `git diff` shows no other changed word. eval/agent-spec/new-format/grader/answer-units.json is unchanged. (3) The builder's report says, for each of the three stand-in tests, which passage made it fail, before it shows the changed expectation. The reviewer fails this line when an expectation changed without that reason, or when check_standin.py changed without a test that shows the check was wrong. (4) eval/agent-spec/EXPERIMENTS.md has one new entry with what step (c) of the notes names; no earlier entry changes. (5) .claude/skills/skill-iterate/verify.txt has the grader's test command as a line. (6) No file under eval/agent-spec/results/ or baseline/ changes. tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    "eval/agent-spec/review-packet.md",
+    "eval/agent-spec/new-format/grader/",
+    ".claude/skills/skill-iterate/verify.txt"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "skill-iterate",
+    "agent-spec"
+  ],
+  "depends_on": [
+    {
+      "id": 86,
+      "soft": false
+    }
+  ],
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"3. Yes\") to a separate task for the four tests task 86's park named. Proposed: it waits for his Ready. It waits on task 86, which names the same protected grader folder. Row 13 of the packet was one of the chat edits, made by Claude on 2026-11-22 without running these tests."
+}

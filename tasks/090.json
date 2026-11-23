@@ -44,10 +44,33 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-22",
+  "tokens": {
+    "agents": 646431,
+    "main_session": "not recorded"
+  },
   "source_chat": "manager run 2026-11-22 16:47, run report advisor (job e)",
-  "draft_note": "Proposed by the manager in the run report of 2026-11-22, on the advisor's TASK ruling (tasks/advice/run-2026-11-22-1647.md, item 4), from finder F2 of task 85's verification round. done_means is left for the owner or a later draft. On 2026-11-22 Claude in chat, on the owner's \"yes to all\", folded his three answers of that day into the task (part 1 of the notes; previously left out as the owner's), wrote done_means, raised the priority to high and set it Ready."
+  "draft_note": "Proposed by the manager in the run report of 2026-11-22, on the advisor's TASK ruling (tasks/advice/run-2026-11-22-1647.md, item 4), from finder F2 of task 85's verification round. done_means is left for the owner or a later draft. On 2026-11-22 Claude in chat, on the owner's \"yes to all\", folded his three answers of that day into the task (part 1 of the notes; previously left out as the owner's), wrote done_means, raised the priority to high and set it Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "put the review's finding at model.py:269 with 305-306 and 370-371 on the fix pass",
+      "rejected": "treating it as an earlier problem for a Proposed task, as `checks.py unmerged` reported for lines 370-371 alone",
+      "why": "The fault is the branch's own: line 269, which the branch added, sets other to ask, and the unchanged lines only show the path that reaches it.",
+      "would_change": "the same question being asked on the working branch before this task"
+    },
+    {
+      "chosen": "left the review's finding that rules.md:142-143 has no row for a no or no answer to \"go on with the other order?\" off the fix pass, and put it to the owner as the builder's open finding F3",
+      "rejected": "having the fix pass write a row for it",
+      "why": "What the agent does then with a cancelled order that has no refund is a rule of his product that rows 11 to 16 do not settle, so the builder may not write it.",
+      "would_change": "the owner's answer to F3"
+    },
+    {
+      "chosen": "left the review's finding on the strength of build/task-090-scratch/check_done.py in the review file",
+      "rejected": "a fix pass on it",
+      "why": "The script is git-ignored scratch, not a file of the branch, and the reviewer's own commands (lint and check.py, which replays every scenario) exit 0.",
+      "would_change": "the check being committed as part of the spec"
+    }
+  ]
 }

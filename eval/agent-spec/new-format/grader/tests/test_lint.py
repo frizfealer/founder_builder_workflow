@@ -1,5 +1,22 @@
+import check
 import lint
+import pytest
 from conftest import EVAL
+
+CONVERSATIONAL = """
+## SC-99 Customer asks to cancel two orders in one message
+Kind: conversational
+Rules: R-02
+Why not a path: the model holds one order number per message.
+"""
+
+
+def with_conversational(d, world):
+    """Append a conversational scenario with these World lines to the spec in d; the lint errors."""
+    p = d / "scenarios.md"
+    block = CONVERSATIONAL + ("World:\n" + "".join(f"{i}. {w}\n" for i, w in enumerate(world, 1)) if world else "")
+    p.write_text(p.read_text() + block)
+    return lint.lint(lint.parse(d))
 
 
 def test_lint_clean_copy(clean, units):
@@ -85,3 +102,22 @@ def test_lint_docs_source_without_quote(clean, copy_of):
     p = d / "claims.md"
     p.write_text(p.read_text().replace("| owner's words | at most one refund per order |", "| docs | |", 1))
     assert "claims.md: C-40 is sourced 'docs' but has no quote" in lint.lint(lint.parse(d))
+
+
+def test_lint_conversational_without_world_lines(clean, copy_of):
+    """Should report a conversational scenario with no World lines, naming the scenario."""
+    assert with_conversational(copy_of(clean), []) == ["scenarios.md: SC-99 is conversational with no World lines"]
+
+
+@pytest.mark.parametrize("world, model_labels",
+                         [(["The order is placed or processing", "customer says yes"], True),
+                          (["customer asks to cancel two orders in one message"], False)],
+                         ids=["model labels", "written by hand"])
+def test_lint_conversational_with_world_lines(clean, copy_of, world, model_labels):
+    """Should accept a conversational scenario with World lines, model labels or lines written by hand."""
+    # lint never reads what the lines say, so each case first proves its premise against the model:
+    # the hand-written case is the one that fails if lint ever requires model labels.
+    _, edges = check.explore(check.load_model(clean))
+    labels = {st.label for out in edges.values() for st, _ in out}
+    assert [any(check.matches(w, l) for l in labels) for w in world] == [model_labels] * len(world)
+    assert with_conversational(copy_of(clean), world) == []

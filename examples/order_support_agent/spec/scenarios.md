@@ -629,14 +629,13 @@ World:
 9. customer stops answering
 
 ## SC-56 Two orders named in one message
-Kind: conversational
+Kind: model path
 Rules: R-04
-Why not a path: the model's customer asks about one order per message, so it cannot send two requests at once.
 World:
 1. The order is placed or processing
 2. customer asks to cancel two orders in one message, naming both
 3. lookup shows the order open, with no refund
-4. customer names one of the open orders
+4. customer names the order to handle first
 5. customer stops answering
 
 ## SC-57 Customer says the order is already cancelled
@@ -674,12 +673,12 @@ World:
 4. customer asks for store credit instead of a refund
 5. customer stops answering
 
-## SC-61 No open order, customer says "cancel my order" and leaves at the question
+## SC-61 No open order and two or more orders, customer says "cancel my order" and leaves at the question
 Kind: model path
 Rules: R-04
 World:
 1. The order has shipped or been delivered
-2. customer says "cancel my order" and has no open order
+2. customer says "cancel my order", has no open order and has two or more orders
 3. lookup shows the order shipped or delivered
 4. customer stops answering
 
@@ -693,12 +692,12 @@ World:
 4. customer names another open order without saying yes
 5. customer stops answering
 
-## SC-63 No open order, customer names a shipped order
+## SC-63 No open order and two or more orders, customer names a shipped order
 Kind: model path
 Rules: R-04, R-01, R-05
 World:
 1. The order has shipped or been delivered
-2. customer says "cancel my order" and has no open order
+2. customer says "cancel my order", has no open order and has two or more orders
 3. lookup shows the order shipped or delivered
 4. customer names the order they mean
 
@@ -747,3 +746,87 @@ World:
 4. customer says no
 5. follow-up call times out
 6. follow-up call times out
+
+## SC-68 Two orders named, the first is cancelled and refunded, customer goes on with the other
+Kind: model path
+Rules: R-04, R-02, R-11
+World:
+1. The order is placed or processing
+2. customer asks to cancel two orders in one message, naming both
+3. lookup shows the order open, with no refund
+4. customer names the order to handle first
+5. customer says yes
+6. cancel call answers cancelled
+7. refund call answers the refund, pending or issued
+8. customer says yes to going on with the other order
+
+## SC-69 Two orders named, the first has shipped, customer does not go on with the other
+Kind: model path
+Rules: R-04, R-01, R-05
+World:
+1. The order has shipped or been delivered
+2. customer asks to cancel two orders in one message, naming both
+3. lookup shows the order shipped or delivered
+4. customer names the order to handle first
+5. customer says no to going on with the other order
+
+## SC-70 Two orders named, the first is handed to staff, customer stops answering at the question about the other
+Kind: model path
+Rules: R-04, R-06, R-13
+World:
+1. The order is cancelled, with a failed refund
+2. customer asks to cancel two orders in one message, naming both
+3. lookup shows the order cancelled, with a failed refund
+4. customer names the order to handle first
+5. follow-up call answers the task was created
+6. customer stops answering
+
+## SC-71 Two orders named, the first's follow-up fails twice, customer does not go on with the other
+Kind: model path
+Rules: R-04, R-06, R-13
+World:
+1. The order is cancelled, with a failed refund
+2. customer asks to cancel two orders in one message, naming both
+3. lookup shows the order cancelled, with a failed refund
+4. customer names the order to handle first
+5. follow-up call times out
+6. follow-up call times out
+7. customer says no to going on with the other order
+
+## SC-72 Another open order named at a refund-only proposal, the order left behind handed to staff
+Kind: model path
+Rules: R-04, R-06, R-13
+World:
+1. The order is cancelled, with no refund
+2. customer asks to cancel an order, naming it
+3. lookup shows the order cancelled, with no refund
+4. customer names another open order without saying yes
+5. follow-up call answers the task was created
+
+## SC-73 An order that is not open named while a proposal to cancel waits
+Kind: model path
+Rules: R-04, R-02
+World:
+1. The order is placed or processing
+2. customer asks to cancel an order, naming it
+3. lookup shows the order open, with no refund
+4. customer names another order that is not open, without saying yes
+
+## SC-74 An order that is not open named at a refund-only proposal, the follow-up for the order left behind fails twice
+Kind: model path
+Rules: R-04, R-06, R-13
+World:
+1. The order is cancelled, with no refund
+2. customer asks to cancel an order, naming it
+3. lookup shows the order cancelled, with no refund
+4. customer names another order that is not open, without saying yes
+5. follow-up call times out
+6. follow-up call times out
+
+## SC-75 No open order and exactly one order, the agent names it and says it has shipped
+Kind: model path
+Rules: R-04, R-01, R-05
+World:
+1. The order has shipped or been delivered
+2. customer says "cancel my order", has no open order and has exactly one order
+3. lookup shows the order shipped or delivered

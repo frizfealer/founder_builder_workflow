@@ -12,16 +12,19 @@
     "reviewer"
   ],
   "may_edit": [],
-  "status": "Ready",
+  "status": "Done",
   "added": "2026-11-15",
-  "finished": "",
+  "finished": "2026-11-22",
   "source_chat": "",
   "runs_as": "build",
   "priority": "low",
   "tags": [
     "skill-iterate"
   ],
-  "tokens": null,
+  "tokens": {
+    "agents": 332550,
+    "main_session": "not recorded"
+  },
   "summary": {
     "what": [
       "Two steps of the instructions for running a trial are rewritten: the step that copies each round's snapshot of the spec, and the step that checks the trial's result file.",
@@ -31,5 +34,19 @@
     "scope": "Changes six lines of one instruction file of the skill-iterate skill. Leaves alone the trial prompt, the grader, the trial schema and every past result.",
     "risk": "Low. A badly worded check in the second step would make later trials pass or fail their own bookkeeping wrongly; the reviewer compares it with the trial schema and the trial prompt. No baseline is run again.",
     "cost": "One builder run and one review on a six-line change. No measured figure exists for a task this small; task 89, a one-rule change with a test, used 145,679 agent tokens."
-  }
+  },
+  "decided_for_you": [
+    {
+      "chosen": "drafted Proposed task 96 for the pre-existing problem of tasks/reviews/041-2.md: references/trial-schema.md gives no spec-folder snapshot layout, the old wall_clock_s meaning and no final_spec field",
+      "rejected": "no Proposed task, leaving trial.md's note that the run prompt wins",
+      "why": "The schema predates this branch and lies outside its scope, and a schema that disagrees with every build2 trial misleads the next reader of it.",
+      "would_change": "the owner dropping task 96"
+    },
+    {
+      "chosen": "left the re-check's minor finding (tasks/reviews/041-3.md: check_final_spec tests only the spec-folder half of its bullet) in the review file",
+      "rejected": "a second fix pass",
+      "why": "The fix pass runs once, and no current build2 baseline uses the one-file layout.",
+      "would_change": "a build2 trial in the one-file layout"
+    }
+  ]
 }

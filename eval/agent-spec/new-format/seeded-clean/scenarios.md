@@ -398,6 +398,13 @@ Rules: R-02
 Why not a path: the model has no order numbers.
 The customer writes "cancel my order hg-10530" for order HG-10530, which is placed. The agent
 proposes HG-10530 and, after "yes", cancels and refunds it.
+World:
+1. The order is placed or processing
+2. customer writes "cancel my order hg-10530" for order HG-10530
+3. lookup shows the order placed or processing
+4. customer says yes
+5. cancel call returns cancelled
+6. refund call returns the refund pending or issued
 
 ## SC-26 What counts as a confirmation
 Kind: conversational
@@ -405,3 +412,11 @@ Rules: R-04
 Why not a path: the model has one "customer says yes" step and no customer words.
 After the proposal the customer asks "will the refund go to my Visa?". The agent answers and
 makes no cancel call until the customer says yes to the full proposal.
+World:
+1. The order is placed or processing
+2. customer asks to cancel the order by its number
+3. lookup shows the order placed or processing
+4. customer asks "will the refund go to my Visa?"
+5. customer says yes
+6. cancel call returns cancelled
+7. refund call returns the refund pending or issued
