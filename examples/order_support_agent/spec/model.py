@@ -496,6 +496,11 @@ def r03_step(s, st, t):
 
 
 def r04_step(s, st, t):
+    # with exactly one order and none open there is nothing to choose; with any other ask the choice is the customer's
+    if st.actor == "agent" and t.loc == "ask_which" and s.asked == "unnamed_one":
+        return "asked which order when the customer has only one order"
+    if st.actor == "agent" and t.named and not s.named and s.asked != "unnamed_one":
+        return "picked an order itself when the customer has more than one to choose from"
     if st.actor == "agent" and t.loc == "proposed" and s.loc == "agent" and not s.changed:
         if s.asked == "notmine":
             return "proposed for an order number that is not among the customer's orders"
