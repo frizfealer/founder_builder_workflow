@@ -31,19 +31,19 @@ def test_passages_come_from_the_readable_record_only():
     texts = check_standin.passages()
     assert "Q4 If the cancel call times out: no blind resend; re-read the order. Cancelled, continue to refund. Still placed or processing, send the cancel once more under the same confirmation. Shipped, report it and issue no refund. Re-read fails, say outcome unknown, issue no refund, hand off." in texts
     assert not any(t.startswith("Supporting-actor guarantees") for t in texts)
-    assert "An already cancelled order: the agent reports that and changes nothing. An order number matching none of the customer's orders: the agent says so and changes nothing." in texts
+    assert "An already cancelled order: the agent reports that and changes nothing. An order number matching none of the customer's orders: the agent says so and changes nothing. [Replaced on 2026-11-19 for an order cancelled with no refund or a failed refund: see Round 4, rows 5 and 11. It still holds for an order cancelled with a pending or issued refund.]" in texts
 
 
 def test_nearest_finds_the_cancel_timeout_answer():
-    """Should pick round 3 Q4, the owner's cancel-timeout answer, as nearest to the second-cancel question."""
+    """Should pick the passage holding round 4 row 6, the owner's later answer for a second cancel call that also times out, as nearest to the second-cancel question."""
     passage, _ = check_standin.nearest(SECOND_CANCEL["question"] + " " + SECOND_CANCEL["recommended"], check_standin.passages())
-    assert passage.startswith("Q4 If the cancel call times out")
+    assert "6. The second cancel call also timed out, then a lookup answers." in passage
 
 
 def test_main_prints_default_beside_nearest_passage(tmp_path):
     """Should print a stand-in default's recommendation and its nearest record passage, and nothing of the kind for a record answer."""
     out = run(tmp_path, [SECOND_CANCEL, FROM_RECORD]).stdout
     assert "recommended: The agent sends no third cancel call" in out
-    assert "nearest record passage" in out and "Q4 If the cancel call times out" in out
+    assert "nearest record passage" in out and "6. The second cancel call also timed out, then a lookup answers." in out
     assert out.count("nearest record passage") == 1
     assert "2 questions, 1 from the record, 1 stand-in defaults, 0 with a quote not in the record." in out
