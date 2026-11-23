@@ -114,11 +114,16 @@ def item_words(text, n, ruling):
     """The words of item n of a job (e) reply, or None when the reply has no heading for it.
     The advisor's return form does not fix the heading, so three shapes are read:
     `**<n>. <RULING>: <words>**` (words after the ruling), and under Why a numbered entry
-    `<n>. **<words>**` or a bullet `- **Item <n> <words>**` (the whole bold text)."""
+    `<n>. **<words>**` or a bullet `- **Item <n> <words>**` (the whole bold text). A numbered entry
+    counts only at the indent of Why's outermost numbered bold lines, so a numbered sub-list in an
+    earlier item's evidence is not taken for item n."""
     m = re.search(rf"^\*\*{n}\. {ruling}\b:?\s*(.+?)\*\*\s*$", text, re.M)
     if m:
         return m.group(1).strip()
-    m = re.search(rf"^\s*(?:{n}\.\s+\*\*(.+?)\*\*|[-*]\s+\*\*(Item {n}\b.+?)\*\*)", why_section(text), re.M)
+    why = why_section(text)
+    indents = re.findall(r"^([ \t]*)\d+\.\s+\*\*", why, re.M)
+    outer = re.escape(min(indents, key=len)) if indents else ""
+    m = re.search(rf"^(?:{outer}{n}\.\s+\*\*(.+?)\*\*|\s*[-*]\s+\*\*(Item {n}\b.+?)\*\*)", why, re.M)
     return (m.group(1) or m.group(2)).strip() if m else None
 
 
@@ -160,7 +165,8 @@ def job_b_candidate(path, text):
 
 def build(runs_text, job_e_replies, other_replies, labels):
     """Cases and what was left out. job_e_replies and other_replies map a reply's repo path to its
-    text. Returns (cases, report); report holds the counts, the excluded lines and the unlabelled."""
+    text. Returns (cases, report); report holds the counts, the excluded lines, the job (e) items
+    it could not read (unread) and the unlabelled."""
     lines = needs_you_lines(runs_text)
     candidates, excluded = [], {}
     for l in lines:
