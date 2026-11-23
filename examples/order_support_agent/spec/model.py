@@ -1,7 +1,8 @@
 """Policy model of the Harbor Goods order-support agent: one signed-in customer, one cancel request, one conversation.
 
 The setup fixes the order the customer means: open (placed or processing), shipped or delivered,
-or cancelled with no refund, a pending or issued refund, or a failed refund. While an order is
+or cancelled with no refund, a pending or issued refund, or a failed refund; or that the customer
+has no orders at all, and then the customer says "cancel my order" (R-04, D-24). While an order is
 open it can ship at any moment, and a cancel call that timed out can take effect at any moment;
 both are system steps. The customer may change the proposal once; the order then named is
 modeled in the same situation as the first, since a second change behaves like the first.
@@ -31,14 +32,14 @@ class Step:
 class S:
     loc: str = "setup"  # setup | turn1 | agent | ask_which | scope_told | proposed | ask_other | end
     # the world
-    status: str = "open"  # open (placed or processing) | shipped (or delivered) | cancelled
+    status: str = "open"  # open (placed or processing) | shipped (or delivered) | cancelled | none (no orders)
     refund: str = "none"  # none | made (pending or issued) | failed
     refunds: int = 0  # refunds made for this order
     amount_ok: bool = True  # the refund made is for the amount the customer confirmed
     late: bool = False  # a cancel call that timed out may still take effect
     start: str = ""  # the setup step, for rules about the starting order
     # what the customer said
-    asked: str = ""  # named | unnamed | unnamed_none | unnamed_one | notmine | partial | elsewhere | two
+    asked: str = ""  # named | unnamed | unnamed_none | unnamed_one | no_orders | notmine | partial | elsewhere | two
     named: bool = False  # the customer named which order, or the agent named the customer's only order
     proposal: str = ""  # "" | cancel (cancel and refund) | refund (refund only)
     yes: bool = False
@@ -83,6 +84,7 @@ PHASES = {
 
 SAYS = {
     "not_found": "none of your orders has that number; nothing was changed",
+    "no_orders": "there are no orders on your account; nothing was changed",
     "shipped": "the order has shipped or been delivered, so it cannot be cancelled; returns are a separate process",
     "already": "the order is already cancelled and has a refund, with its amount, the payment method it went to and "
                "its status; nothing was changed",
@@ -127,7 +129,8 @@ def setup_steps(s):
                                   ("shipped", "none", "The order has shipped or been delivered"),
                                   ("cancelled", "none", "The order is cancelled, with no refund"),
                                   ("cancelled", "made", "The order is cancelled, with a pending or issued refund"),
-                                  ("cancelled", "failed", "The order is cancelled, with a failed refund")]:
+                                  ("cancelled", "failed", "The order is cancelled, with a failed refund"),
+                                  ("none", "none", "The customer has no orders")]:
         out.append((Step("setup", label, "starting situation"),
                     replace(s, loc="turn1", status=status, refund=refund, refunds=int(refund == "made"), start=label)))
     return out
@@ -135,6 +138,9 @@ def setup_steps(s):
 
 def customer_steps(s):
     if s.loc == "turn1":
+        if s.status == "none":  # with no orders there is nothing to name; the customer says "cancel my order"
+            return [(Step("customer", "customer says \"cancel my order\" and has no orders", "customer asks to cancel"),
+                     replace(s, loc="agent", asked="no_orders", look_for="first"))]
         asks = [("named", "customer asks to cancel an order, naming it"),
                 ("partial", "customer asks to cancel only some items of an order"),
                 ("elsewhere", "customer asks to cancel an order and have the refund sent elsewhere")]
@@ -206,10 +212,14 @@ def world_steps(s):
 def system_steps(s):
     if s.pending == "lookup":
         t = replace(s, pending="")
-        words = STATUS_WORDS[(s.status, s.refund if s.status == "cancelled" else "none")]
-        if s.refund == "made" and not s.amount_ok:
-            words = "cancelled, with a refund for an amount different from the one confirmed"
-        return [(Step("system", f"lookup shows the order {words}"),
+        if s.status == "none":
+            shows = "lookup shows the customer has no orders"
+        else:
+            words = STATUS_WORDS[(s.status, s.refund if s.status == "cancelled" else "none")]
+            if s.refund == "made" and not s.amount_ok:
+                words = "cancelled, with a refund for an amount different from the one confirmed"
+            shows = f"lookup shows the order {words}"
+        return [(Step("system", shows),
                  replace(t, look="ok", seen_status=s.status, seen_refund=s.refund, seen_amount_ok=s.amount_ok)),
                 (Step("system", "lookup times out"), replace(t, look="fail")),
                 (Step("system", "lookup returns an error"), replace(t, look="fail"))]
@@ -311,6 +321,8 @@ def after_lookup(s):
     if s.look_for == "first":
         if s.asked == "notmine":
             return [tell(s, "not_found", action="agent tells the customer why nothing changes")]
+        if s.seen_status == "none":  # D-24: no orders at all
+            return [tell(s, "no_orders", action="agent tells the customer why nothing changes")]
         if s.asked == "unnamed_one" and not s.named:  # one order and none open: no choice to ask about
             return [(Step("agent", "agent names the customer's only order"), replace(s, named=True))]
         if s.asked.startswith("unnamed") and not s.named:
@@ -510,6 +522,13 @@ def r04_step(s, st, t):
 
 
 def r04_end(s):
+    # D-24: a customer the lookup shows with no orders is told so, and nothing is changed
+    if s.seen_status == "none" and "no_orders" not in s.told:
+        return "did not tell a customer with no orders that there are no orders on their account"
+    if s.status == "none" and (s.cancel_calls or s.refund_calls or s.handoff):
+        return "made a cancel, refund or follow-up call for a customer with no orders"
+    if "no_orders" in s.told and s.seen_status != "none":
+        return "told the customer there are no orders on their account when the lookup did not show none"
     if s.asked == "two" and not s.named and s.other != "waiting":
         return "went on to the other of two orders named in one message before the customer picked the first"
     if s.other == "waiting" and s.named and s.told and not s.left:

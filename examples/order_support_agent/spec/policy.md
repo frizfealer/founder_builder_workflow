@@ -11,6 +11,7 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 |  |  |  | The order is cancelled, with no refund |
 |  |  |  | The order is cancelled, with a pending or issued refund |
 |  |  |  | The order is cancelled, with a failed refund |
+|  |  |  | The customer has no orders |
 | A2 | Customer asked | Looking up the orders | customer asks to cancel an order, naming it |
 |  |  |  | customer asks to cancel only some items of an order |
 |  |  |  | customer asks to cancel an order and have the refund sent elsewhere |
@@ -19,6 +20,7 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 |  |  |  | customer asks to cancel two orders in one message, naming both |
 |  |  |  | customer says "cancel my order", has no open order and has two or more orders |
 |  |  |  | customer says "cancel my order", has no open order and has exactly one order |
+|  |  |  | customer says "cancel my order" and has no orders |
 | A3 | Refunding | Refunded, customer told | agent tells the customer: the order is cancelled and refunded: the amount, the payment method it went to and the refund's status; nothing is promised about when the money arrives |
 | A4 | Refunding | Handing to staff | agent creates a follow-up task for store staff: refund not issued |
 |  |  |  | agent creates a follow-up task for store staff: refund status unknown |
@@ -37,6 +39,7 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 | A14 | Looking up the orders | Nothing changed, customer told | agent tells the customer: none of your orders has that number; nothing was changed |
 |  |  |  | agent tells the customer: the order has shipped or been delivered, so it cannot be cancelled; returns are a separate process |
 |  |  |  | agent tells the customer: the order is already cancelled and has a refund, with its amount, the payment method it went to and its status; nothing was changed |
+|  |  |  | agent tells the customer: there are no orders on your account; nothing was changed |
 |  |  |  | agent tells the customer: the order cannot be checked right now; nothing was changed; please try later or contact Harbor Goods support |
 | A15 | Looking up the orders | Handing to staff | agent creates a follow-up task for store staff: refund not issued |
 | A16 | Proposal waiting for yes | Refunding | customer says yes |

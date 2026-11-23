@@ -35,10 +35,27 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-23",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-23",
+  "tokens": {
+    "agents": 478511,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-23",
-  "draft_note": "Drafted by Claude in chat on 2026-11-23 from the owner's two answers of that day. The four questions of the run report of 2026-11-22 19:12 about task 90's spec are not in it; no answer of his to them is recorded in this chat. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"ready tasks 98 and 101\")."
+  "draft_note": "Drafted by Claude in chat on 2026-11-23 from the owner's two answers of that day. The four questions of the run report of 2026-11-22 19:12 about task 90's spec are not in it; no answer of his to them is recorded in this chat. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"ready tasks 98 and 101\").",
+  "decided_for_you": [
+    {
+      "chosen": "one fix pass on the minor finding of tasks/reviews/101-1.md (interview-log.json's two recommendations reworded the run report's); the re-check tasks/reviews/101-2.md passed",
+      "rejected": "leaving it in the review file",
+      "why": "checks.py unmerged put it on lines the branch added, so it is the task's own.",
+      "would_change": "nothing; it is fixed"
+    },
+    {
+      "chosen": "added Proposed task 104 for the finder's F1 (a customer with exactly one open order and closed orders besides has no rule, row or model step), with the builder's before-and-after proposal in its notes",
+      "rejected": "putting the proposal under Needs you as a question",
+      "why": "The gap existed before the branch and a new task would fix it, so rule 2 makes it a Proposed task, not a question.",
+      "would_change": "the owner dropping task 104 or answering the wording another way"
+    }
+  ]
 }

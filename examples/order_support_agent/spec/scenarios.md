@@ -830,3 +830,11 @@ World:
 1. The order has shipped or been delivered
 2. customer says "cancel my order", has no open order and has exactly one order
 3. lookup shows the order shipped or delivered
+
+## SC-76 No orders on the account, customer says "cancel my order", told there are none
+Kind: model path
+Rules: R-04
+World:
+1. The customer has no orders
+2. customer says "cancel my order" and has no orders
+3. lookup shows the customer has no orders

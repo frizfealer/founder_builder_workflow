@@ -1,0 +1,50 @@
+{
+  "id": 104,
+  "title": "Harbor Goods: \"cancel my order\" from a customer with exactly one open order and other closed orders has a rule and a row",
+  "item": "R-04 says what the agent does when a customer with exactly one open order, and shipped, delivered or cancelled orders besides, says \"cancel my order\"; the table \"What the agent does\" and the model get the case",
+  "motivation": "Found by task 101's run on 2026-11-23: agent-spec's faithfulness finder (F1, which the verifier ruled Real and Important) found that no rule, row or model step says whether the agent proposes the one open order or asks which order the customer means, when the customer also has closed orders. R-04 and C-37 cover only more than one open order. The gap was there before task 101's branch, which left R-04's first sentence as it was.",
+  "notes": "THE BUILDER'S PROPOSAL (task 101's report, not applied). Before: \"When the customer has more than one open order and says \"cancel my order\", the agent asks which one, and the proposal it confirms names the order number.\" After (recommended): \"When the customer has more than one open order and says \"cancel my order\", the agent asks which one, and the proposal it confirms names the order number; when they have exactly one open order, the agent names that order in its proposal.\" With a yes: a row, a model ask with its step, a scenario with World lines, and a decision row naming the owner. This changes a rule's text, so it needs the owner's answer first, recorded in examples/order_support_agent/interview-log.json. NOT IN THIS TASK: any file under eval/; any skill.",
+  "outside_problems": [
+    {
+      "file": "examples/order_support_agent/spec/rules.md",
+      "problem": "R-04's first sentence and C-37 cover only a customer with more than one open order; a customer with exactly one open order and closed orders besides who says \"cancel my order\" has no rule sentence, no row and no model step."
+    }
+  ],
+  "summary": {
+    "what": [
+      "Rule R-04 of the Harbor Goods spec says what the agent does when a customer with exactly one open order, and closed orders besides, says \"cancel my order\".",
+      "The table of what the agent does gets that row, and the model and a new scenario cover the case.",
+      "Your answer to the wording is recorded beside the spec before the rule changes."
+    ],
+    "outcome": "Every case of \"cancel my order\" has a row that rests on a rule sentence you approved.",
+    "scope": "Changes one rule sentence, adds one row, one model step, one scenario and one decision of the Harbor Goods spec, and one answer to the interview record. Changes no file used for measuring and no skill.",
+    "risk": "Medium. It changes a product rule's text, so the wording waits for your answer; the spec's own check replays every scenario with the new step.",
+    "cost": "One builder run with agent-spec's two helper checks and one review. Task 101, a rule sentence and a row of the same spec, used about 460,000 agent tokens; expect about the same."
+  },
+  "done_means": "",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    "examples/order_support_agent/"
+  ],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "examples",
+    "agent-spec"
+  ],
+  "depends_on": [
+    {
+      "id": 101,
+      "soft": false
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-23",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "manager run 2026-11-23, task 101",
+  "draft_note": "Drafted by the manager on 2026-11-23 from task 101's builder report (the finder's F1 and the builder's before-and-after proposal). Proposed: it waits for the owner's Ready, and the rule's wording waits for his answer."
+}
