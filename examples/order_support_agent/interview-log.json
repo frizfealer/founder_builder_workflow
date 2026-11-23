@@ -167,14 +167,14 @@
   {
    "n": 24,
    "question": "Run report of 2026-11-22 21:23, task 97 (proposal, R-04): the row for \"cancel my order\" with no open order now names the customer's only order, but no rule sentence states it. The builder proposes adding to R-04, after \"...names the order number.\": \"When the customer has no open order and says \"cancel my order\", the agent names their order if they have exactly one, and asks which one they mean if they have two or more; it then follows that order's status.\", with D-24 logged and added to R-04's Rests on line. Read it together with the next question: a yes there would add the no-orders case to this sentence. Should R-04 gain that sentence, with D-24 logged for it?",
-   "recommended": "Yes: R-04 gains that sentence, with D-24 logged for it and added to R-04's Rests on line; the row then rests on a rule sentence, and the spec's trace from row to input closes.",
+   "recommended": "yes; the row then rests on a rule sentence, and the spec's trace from row to input closes.",
    "reply": "3. Yes",
    "answered_by": "owner"
   },
   {
    "n": 25,
    "question": "Run report of 2026-11-22 21:23, task 97 (gap, finder F1): the row now splits by order count, one order or two or more, so a signed-in customer with no orders at all who says \"cancel my order\" has no row. Before, the one row covered them, though badly. The model cannot reach that case, since every setup has one order. Should the agent tell a signed-in customer who has no orders at all that there are no orders on their account, and change nothing?",
-   "recommended": "Yes: the agent tells a signed-in customer who has no orders at all that there are no orders on their account, and changes nothing; it matches the row for an order number that is not among the customer's orders. With a yes to the question before, this case joins that sentence of R-04.",
+   "recommended": "yes; it matches the row for an order number that is not among the customer's orders.",
    "reply": "3. Yes",
    "answered_by": "owner"
   }
