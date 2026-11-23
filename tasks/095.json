@@ -34,10 +34,13 @@
   ],
   "runs_as": "build",
   "priority": "high",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-22",
+  "tokens": {
+    "agents": 197994,
+    "main_session": "not recorded"
+  },
   "tags": [
     "manager",
     "skill-iterate"
