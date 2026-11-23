@@ -348,8 +348,8 @@ def test_advisor_has_job_e_with_its_rulings_first_lines_and_items_it_never_settl
     for ruling in ["`REACHES HIM`", "`SETTLE: <option>`", "`TASK`"]:
         assert ruling in e, ruling
     assert "the option that is cheapest to undo" in e and "rule 2 of `.claude/skills/manage/SKILL.md`" in e
-    assert ("Never rule `SETTLE` on an item of `permission` that is hard to undo or spends money, a deletion "
-            "included, on the review tag at the task limit, or on a line a script printed for Needs you (a branch not deleted, a worktree not "
+    assert ("Never rule `SETTLE` on an item of `permission` that is hard to undo or spends money (a deletion "
+            "included), on the review tag at the task limit, or on a line a script printed for Needs you (a branch not deleted, a worktree not "
             "removed): rule `REACHES HIM`, and they reach him as they are.") in e
     a = text("agents/advisor.md")
     assert "first line `RULINGS: <k>`, k the number of items (job e)" in a and "`JOB: e`" in a

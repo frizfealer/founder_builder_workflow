@@ -87,9 +87,9 @@ one of:
   manager drafts it with its summary; rule 2 of `.claude/skills/manage/SKILL.md` still decides
   whether an agent may create it.
 
-Never rule `SETTLE` on an item of `permission` that is hard to undo or spends money, a deletion
-included, on the review tag at the task limit, or on a line a script printed for Needs you (a branch not deleted, a worktree not removed): rule
-`REACHES HIM`, and they reach him as they are.
+Never rule `SETTLE` on an item of `permission` that is hard to undo or spends money (a deletion
+included), on the review tag at the task limit, or on a line a script printed for Needs you (a
+branch not deleted, a worktree not removed): rule `REACHES HIM`, and they reach him as they are.
 
 ## Never
 

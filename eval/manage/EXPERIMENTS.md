@@ -150,7 +150,11 @@ to the branch's file; it has not been run.
 ## E2 — one list of reasons, on the branch's advisor (task 88, 2026-11-23)
 
 **The change.** E1's, unchanged: manage skill commit `6fe4425`, the last commit of
-`.claude/skills/manage/` on branch `task/088` and on its retry branch `task/088-2`. This set
+`.claude/skills/manage/` on branch `task/088`. The retry branch `task/088-2` does not hold
+`6fe4425`: it was cut from the working branch at `806389a` and got the same work as one new
+commit, `6471f01`, whose `.claude/skills/manage/` is the same tree as at `6fe4425` (`ab8bd94`).
+So `skill_commit: 6fe4425` in each `trial.json` names a commit on `task/088`, not on
+`task/088-2`; on `task/088-2` the skill text these trials measured is at `6471f01`. This set
 measures what E1's three did not: the reworded `agents/advisor.md` running as the advisor.
 
 **What ran.** Three trials, `t088b-1` to `t088b-3`, run by the owner with `/trial manage t088b

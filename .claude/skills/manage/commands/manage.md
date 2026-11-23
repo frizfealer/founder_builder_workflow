@@ -5,7 +5,8 @@ argument-hint: "[--dry-run]"
 
 Run the task list. Read `.claude/skills/manage/SKILL.md` first; its rules, its four reasons
 (What needs the owner) and its never list apply to every step. The owner is not watching: never
-ask him anything during the run. What needs him is parked, and goes in the report. `S` below is `.claude/skills/manage`.
+ask him anything during the run. What needs him is parked, and goes in the report. `S` below is
+`.claude/skills/manage`.
 
 With `--dry-run`: run `python3 S/scripts/tasks.py lint`, `python3 S/scripts/checks.py
 merge-limit` and `python3 S/scripts/tasks.py batch`, print their output, and stop. Change
@@ -391,10 +392,11 @@ reaches this step; when the batch is done, step 2.
 
 ## 8. Park
 
-Every park names one of the four reasons of SKILL.md (What needs the owner): `permission`, `your-action`,
-`owner-fact` or `failed`. The question in `needs_you` starts with the specific cause: the output
-of the script that failed or of `checks.py consult`, or the name of the check that failed; then
-what the owner must decide or do. First `checks.py consult <id> <reason> <branch>`, with the
+Every park names one of the four reasons of SKILL.md (What needs the owner): `permission`,
+`your-action`, `owner-fact` or `failed`. The question in `needs_you` starts with the specific
+cause: the output of the script that failed or of `checks.py consult`, or the name of the check
+that failed; then what the owner must decide or do.
+First `checks.py consult <id> <reason> <branch>`, with the
 task's branch, or without it when there is none (the outside-need park at step 3). It also
 checks the always-park conditions the repo shows, whatever the reason; when one holds, the task
 parks under the one reason its output names, `permission` when a permission condition holds
@@ -577,6 +579,6 @@ judges and trials inside an iterate task.
 Report in one message, the closing message to the owner, with the same split as the report:
 tasks merged; tasks parked; Needs you as it stands after the advisor's rulings, each Proposed task
 by its summary, What first and as a list, and each other item for which a reason holds, with the
-reason named, in its four parts; Decided for you, the items the advisor settled included; and the path of
-`tasks/RUNS.md`. Call nothing his call that sits under Decided for you: you made that choice,
-and he can reverse it.
+reason named, in its four parts; Decided for you, the items the advisor settled included; and the
+path of `tasks/RUNS.md`. Call nothing his call that sits under Decided for you: you made that
+choice, and he can reverse it.

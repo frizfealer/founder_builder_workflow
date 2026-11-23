@@ -144,11 +144,13 @@ both, 2026-11-22).
   included; spend money or touch an account; change the outcome or scope of a task he has set
   Ready or that is Done, a task growing past its stated scope included; change `DECISIONS.md` or
   another protected path the task's `may_edit` does not name; change an owner's field or set a
-  task to Ready; or need anything else from the never list. He allows or refuses. On a task it
-  shows as: the protected-path check fails; a blocking problem can be fixed only in a protected
-  path the task's `may_edit` does not name (park at once, with no retry, and name that path in the
-  recommendation); or the builder stops because `done_means` needs such a path. A builder spends
-  money (`claude -p`, `ant`, a paid API call) only when its task's `outside_needs` names the need
+  task to Ready; or need anything else from the never list. He allows or refuses. Its conditions
+  are about going on: a change outside the task's scope that a review finds on the branch is a
+  review finding like any other, not `permission`. On a task it shows as: the protected-path check
+  fails; a blocking problem can be fixed only in a protected path the task's `may_edit` does not
+  name (park at once, with no retry, and name that path in the recommendation); or the builder
+  stops because `done_means` needs such a path. A builder spends money
+  (`claude -p`, `ant`, a paid API call) only when its task's `outside_needs` names the need
   (`claude-api`); otherwise it stops, and the task parks (`permission`).
 - `your-action`, *always*: only he can do the next step: check his line, fix a login or credit, or
   run the task himself. `checks.py owner <id>` fails, a line is verified by `you` and
