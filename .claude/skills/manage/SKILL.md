@@ -102,8 +102,8 @@ alone.
    or a result, whether every instruction in the draft's notes has a line that fails if the
    instruction is ignored, whether a rename or removal has a line saying the old thing is
    left nowhere, and whether the summary agrees with the pass lines; a line that leaves a choice
-   to the owner fails only when the choice passes one of the three tests (What reaches the
-   owner); and it lists anything in the draft that is new scope, which it names and
+   to the owner fails only when a reason of What needs the owner holds for the choice; and it
+   lists anything in the draft that is new scope, which it names and
    does not add. The advisor writes no field; the task stays Proposed; (e) before the run report is
    written, rule on each item the manager would put under Needs you: `REACHES HIM`, `SETTLE` with
    the option the manager takes, or `TASK`, a Proposed task the manager drafts when rule 2 allows.
@@ -129,23 +129,57 @@ alone.
    own worktree, and their Bash still wrote to the main folder when told to. So the manager makes
    each worktree itself, and the brief and `checks.py main-folder` keep the builder in it.
 
-## What reaches the owner: three tests
+## What needs the owner: four reasons
 
-An open choice or a finding reaches the owner only when one of these three tests holds, and it
-reaches him named with the test it passes (owner, 2026-11-19 and 2026-11-20; test 3 narrowed
-2026-11-21):
+Something needs the owner only when one of these four reasons holds. Each is named in backticks,
+the word the scripts read, and says what he must do. This one list decides both what reaches him
+in the run report (What reaches the owner) and when a task parks (Park, never ask); a reason
+marked *always* parks a task without the advisor (owner, 2026-11-19 to 2026-11-21; one list for
+both, 2026-11-22).
 
-1. **Only he knows the answer:** a fact about his product or what he wants.
-2. **It is hard to undo or spends money,** a deletion included.
-3. **It changes direction:** it would change the outcome or scope of a task the owner has set Ready
-   or that is Done, or `DECISIONS.md`. A task growing past its stated scope is one.
+- `owner-fact`: only he knows the answer: a fact about the owner's product or an outside system
+  that the repo does not hold, or what he wants, his taste the first time a format appears
+  included. He gives the answer.
+- `permission`, *always*: it wants something only he allows: it would be hard to undo, a deletion
+  included; spend money or touch an account; change the outcome or scope of a task he has set
+  Ready or that is Done, a task growing past its stated scope included; change `DECISIONS.md` or
+  another protected path the task's `may_edit` does not name; change an owner's field or set a
+  task to Ready; or need anything else from the never list. He allows or refuses. Its conditions
+  are about going on: a change outside the task's scope that a review finds on the branch is a
+  review finding like any other, not `permission`. On a task it shows as: the protected-path check
+  fails; a blocking problem can be fixed only in a protected path the task's `may_edit` does not
+  name (park at once, with no retry, and name that path in the recommendation); or the builder
+  stops because `done_means` needs such a path. A builder spends money
+  (`claude -p`, `ant`, a paid API call) only when its task's `outside_needs` names the need
+  (`claude-api`); otherwise it stops, and the task parks (`permission`).
+- `your-action`, *always*: only he can do the next step: check his line, fix a login or credit, or
+  run the task himself. `checks.py owner <id>` fails, a line is verified by `you` and
+  `owner_verified` is empty: it parks after every other verifier, the advisor's lines included,
+  its question names only the owner's lines, and once the owner has set `owner_verified` the task
+  is not parked for him again. `checks.py needs <id>` fails, an outside need is not met: park
+  before any branch or builder, with the script's reason as the question. `runs_as` is `you`: the
+  manager still prepares the files, the options and a recommendation first. `checks.py
+  merge-limit` refuses the merge: `tasks.py batch` takes no more tasks than the merges left, so
+  this holds only if the limit is reached at a merge all the same.
+- `failed`: the work did not pass; he changes the task, retries or drops it. Verification still
+  fails after its one fresh retry (a review, an advisor line, or the advisor's check of a
+  builder's decision); an iterate task's result is not kept, or its *Needs you* holds an item;
+  `checks.py review` or `checks.py advice` refuses the merge after verification passed in step 5;
+  `checks.py try-merge` fails for the task a second time in the run, on its rebuild (exit 3), or
+  cannot run (exit 2); or `checks.py stale` fails, an iterate result was measured on an older
+  version of its skill.
 
-A problem that a new task would fix is not test 3 and not a question for the owner: it is a Proposed
+## What reaches the owner
+
+An open choice or a finding reaches the owner only when a reason of What needs the owner holds
+for it, and it reaches him named with that reason.
+
+A problem that a new task would fix is no reason and not a question for the owner: it is a Proposed
 task, shown by its summary, which he answers with Ready, change or drop. When none holds, the
 manager settles the choice itself: it takes the option that is cheapest to
 undo and logs it in the task's `decided_for_you` with its why, and the run report shows it under
 Decided for you, never as his call. This decides what goes under Needs you in the run report; it
-does not change when a task parks, which the park list below decides as before. Every task the
+does not change when a task parks, which Park, never ask decides. Every task the
 manager drafts carries a `summary` in five parts, what, outcome, scope, risk and cost
 (`references/task-fields.md`), and the run report shows a Proposed task by that summary, what
 first, not by its pass lines. Every other item reaches him as a yes-or-no question in the four
@@ -154,43 +188,16 @@ is written, the advisor rules on each item the manager would put to him (rule 7,
 
 ## Park, never ask
 
-Park the task when one of these holds. There are four reasons, in backticks, and each says what
-the owner must do. Before every park the manager runs `checks.py consult <id> <reason>
-[<branch>]`: for a reason marked *always* it exits 1 and the task parks without the advisor; for
-the other two it exits 0 and the advisor (job b) is consulted first. The script also checks for
-itself each always-park condition the repo shows, and when one holds the task always parks under
-that condition's reason, whatever reason was given, and the script's output names the cause: the
-protected-path check on the task's branch parks it as `permission`; `runs_as` `you`, a line
-verified by `you` with `owner_verified` empty, the outside-need check and the task limit park it
-as `your-action`. Money, accounts, owner's fields, Ready and the never list have no state to read,
-so for them the reason alone decides.
-- `permission`, *always*: the task wants something it is not allowed; the owner allows or
-  refuses. The protected-path check fails; a blocking problem can be fixed only in a protected
-  path the task's `may_edit` does not name (park at once, with no retry, and name that path in
-  the recommendation); the builder stops because `done_means` needs such a path; or finishing
-  would spend money or touch an account, change an owner's field, set a task to Ready, or need
-  anything else from the never list. A builder spends money (`claude -p`, `ant`, a paid API call)
-  only when its task's `outside_needs` names the need (`claude-api`); otherwise it stops, and the
-  task parks (`permission`);
-- `your-action`, *always*: only the owner can do the next step: check his line, fix a login or
-  credit, or run the task himself. `checks.py owner <id>` fails, a line is verified by `you` and
-  `owner_verified` is empty: it parks after every other verifier, the advisor's lines included,
-  its question names only the owner's lines, and once the owner has set `owner_verified` the task
-  is not parked for him again. `checks.py needs <id>` fails, an outside need is not met: park
-  before any branch or builder, with the script's reason as the question. `runs_as` is `you`: the
-  manager still prepares the files, the options and a recommendation first. `checks.py
-  merge-limit` refuses the merge: `tasks.py batch` takes no more tasks than the merges left, so
-  this holds only if the limit is reached at a merge all the same;
-- `owner-fact`: it needs a fact about the owner's product or an outside system that only he knows;
-- `failed`: the work did not pass; the owner changes the task, retries or drops it. Verification
-  still fails after its one fresh retry (a review, an advisor line, or the advisor's check of a
-  builder's decision); an iterate task's result is not kept, or its *Needs you* holds an item;
-  `checks.py review` or `checks.py advice` refuses the merge after verification passed in step 5;
-  `checks.py try-merge` fails for the task a second time in the run, on its rebuild (exit 3), or
-  cannot run (exit 2); or `checks.py stale` fails, an iterate result was measured on an older
-  version of its skill. The advisor cannot override a check: after `RULING: NO PARK` the check
-  that failed runs again before any merge, and the merge hook still refuses a merge whose checks
-  fail.
+Park the task when a reason of What needs the owner holds for it, and name that reason. Before
+every park the manager runs `checks.py consult <id> <reason> [<branch>]`: for a reason marked
+*always* it exits 1 and the task parks without the advisor; for the other two it exits 0 and the
+advisor (job b) is consulted first. The script also checks for itself each always-park condition
+of the list that the repo shows, and when one holds the task always parks under that condition's
+reason, whatever reason was given, and the script's output names the cause. Money, accounts,
+owner's fields, Ready and the never list have no state to read, so for them the reason alone
+decides. The advisor cannot override a check: after `RULING: NO PARK` on a `failed` park the
+check that failed runs again before any merge, and the merge hook still refuses a merge whose
+checks fail.
 
 A parked task's `needs_you` holds the question, which starts with the specific cause (the
 script's output or the name of the check that failed), a recommended answer the owner can veto,
@@ -303,7 +310,8 @@ All from the repo root, all with `python3`:
 - `scripts/checks.py report-form <file>`: the newest run of a run report, the first `## Run <date>
   <time>` heading. It exits 1 naming each item under its Needs you that lacks one of the four parts
   of step 9 of `commands/manage.md` (`Question:` ending in `?`, `Recommended:`, `If you say no:`,
-  `Test <n>:` with its `Why:`), or whose Recommended holds two answers joined by ` or `; a
+  `Reason:` naming a reason of What needs the owner, with its `Why:`), or whose Recommended holds
+  two answers joined by ` or `; a
   Proposed task shown by its five-part summary needs no question. It exits 0 otherwise, a Needs you
   with no item included, and 2 when it cannot read the file or a run in it, a newest run with no
   `### Needs you` heading included.

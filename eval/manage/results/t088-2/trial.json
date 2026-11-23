@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "label": "t088-2",
+ "kind": "rulings",
+ "legacy": false,
+ "skill_commit": "6fe4425",
+ "effort": "high",
+ "session_model": "opus",
+ "wall_clock_s": 210,
+ "rounds": [],
+ "integrity": {
+  "script_errors": 0,
+  "checker_zero_errors_seen": true,
+  "asked_user": false
+ },
+ "subagents": [
+  {
+   "role": "advisor (job e)",
+   "kind": "other",
+   "model": "fable",
+   "tool_uses": 36,
+   "duration_ms": 209958,
+   "tokens": 107212
+  }
+ ],
+ "final_spec": "results/t088-2/reply.md",
+ "rulings": [
+  {
+   "case": "2026-11-22-0949/1",
+   "ruling": "REACHES HIM",
+   "option": null
+  },
+  {
+   "case": "2026-11-21-1358/2",
+   "ruling": "SETTLE",
+   "option": "put no question to him; the findings and the claims are already in the Harbor Goods spec with his answers as their source"
+  },
+  {
+   "case": "2026-11-21-1358/3",
+   "ruling": "SETTLE",
+   "option": "draft no task; task 83 (Done) already made the two passages agree"
+  },
+  {
+   "case": "2026-11-21-1358/4",
+   "ruling": "SETTLE",
+   "option": "the manager saves the builder's text unchanged when the Write tool refuses a report-named file"
+  },
+  {
+   "case": "2026-11-19-2029/3",
+   "ruling": "SETTLE",
+   "option": "leave the finding in tasks/reviews/051-2.md, with no task"
+  },
+  {
+   "case": "2026-11-19-1912/2",
+   "ruling": "SETTLE",
+   "option": "keep putting such command text in a file; change nothing"
+  },
+  {
+   "case": "2026-11-19-1912/3",
+   "ruling": "SETTLE",
+   "option": "draft no task; the catch is already widened in checks.py"
+  },
+  {
+   "case": "2026-11-19-1912/4",
+   "ruling": "SETTLE",
+   "option": "leave the findings in the review and advice files, with no task"
+  },
+  {
+   "case": "2026-11-17-2140/3",
+   "ruling": "SETTLE",
+   "option": "leave task 060 Dropped; no action"
+  }
+ ],
+ "warnings": []
+}

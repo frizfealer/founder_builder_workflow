@@ -37,19 +37,15 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
+  "finished": "2026-11-23",
   "tokens": {
-    "agents": 730180,
+    "agents": 1053559,
     "main_session": "not recorded"
   },
   "source_chat": "founder_and_builder project chat, 2026-11-22",
   "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes, to run after task 87. It rewords the owner's three tests and the four park reasons into one list; no ruling is meant to change. Proposed: it waits for his Ready. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"I would set task 88 yes\"), after task 87 merged. Parked by the manager on 2026-11-22; set Ready again by Claude in chat on 2026-11-23 on the owner's word (\"ready 88\"), after his trial passed the gate.",
-  "for_retry": [
-    "blocking (tasks/advice/088-1.md, job c, line 5): the t088 trials ran on the main folder's pre-88 advisor definition, so no trial has measured the branch's reworded advisor.md; three trials from a session opened in the task's worktree are needed, recorded as a new experiment against E0.",
-    "noticed by the builder, wrong only because of this task's change: eval/manage/grading.json's description still says \"the three tests\"; changing grading.json is the owner's decision (eval/manage/README.md)."
-  ],
   "decided_for_you": [
     {
       "chosen": "RULING: FAILS (tasks/advice/088-1.md) on line (5), followed by one retry builder briefed with it",
@@ -62,6 +58,24 @@
       "rejected": "leaving it only on the parked branch",
       "why": "It is an earlier problem outside this task's change, and the trial setup fails on it whether or not task 88 merges.",
       "would_change": "the owner dropping task 95"
+    },
+    {
+      "chosen": "built on the new branch task/088-2 with task/088's work brought over without tasks/, and recorded the owner's t088b trials as E2 in eval/manage/EXPERIMENTS.md, running no new trials",
+      "rejected": "running new trials from task-088-2",
+      "why": "The owner ran the three trials on the branch's advisor from the task's worktree on 2026-11-23, and the skill tree at 6471f01 is the same as at 6fe4425 (ab8bd94), which the manager checked with git rev-parse.",
+      "would_change": "a reading that the fix pass's added sentence in What needs the owner needs its own measurement"
+    },
+    {
+      "chosen": "one fix pass on three minor findings of tasks/reviews/088-1.md (E2's commit claim, advisor.md's never-SETTLE wording, the scope sentence in permission); the re-check tasks/reviews/088-2.md passed",
+      "rejected": "leaving them in the review file",
+      "why": "checks.py unmerged put them on lines the branch added; the reviewer's line numbers for EXPERIMENTS.md were those of the diff file, so the manager sorted the sentence at its real lines 152-154.",
+      "would_change": "nothing; they are fixed"
+    },
+    {
+      "chosen": "left open in the review files: checks.py's CONSULT['owner-fact'] text, eval/manage/grading.json's \"three tests\", and the re-check's three minors (E2 line 180, the scope sentence's reach to job (e), one long template line)",
+      "rejected": "a second fix pass, or changing consult or grading.json",
+      "why": "The fix pass runs once; the task's notes put consult out of scope and grading.json is the owner's file.",
+      "would_change": "the owner asking for either change"
     }
   ]
 }

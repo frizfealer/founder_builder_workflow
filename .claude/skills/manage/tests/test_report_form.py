@@ -16,7 +16,7 @@ ITEM = """- task 53 result: the skill's text contradicts itself on judge cases
   - Question: Should the skill's opening sentence win over references/checkers.md?
   - Recommended: yes
   - If you say no: checkers.md wins, and the opening sentence is reworded instead
-  - Test 3: changes direction. Why: task 52, which is Done, built the skill on the opening sentence's reading.
+  - Reason: permission, it changes the outcome of a task that is Done. Why: task 52, which is Done, built the skill on the opening sentence's reading.
 """
 PROPOSED = """- task 82 (Proposed): Settle the BDD skill's text on judge cases. Ready, change or drop.
   - What:
@@ -51,7 +51,7 @@ def test_report_form_passes_a_complete_item(repo):
 
 
 @pytest.mark.parametrize("part, named", [("  - Question:", "lacks Question"), ("  - Recommended:", "lacks Recommended"),
-                                         ("  - If you say no:", "lacks If you say no"), ("  - Test 3:", "lacks Test <n>")])
+                                         ("  - If you say no:", "lacks If you say no"), ("  - Reason:", "lacks Reason")])
 def test_report_form_names_an_item_lacking_a_part(repo, part, named):
     """Should exit 1 naming the item and the part when an item lacks one of its four parts."""
     lacking = "".join(line + "\n" for line in ITEM.splitlines() if not line.startswith(part))
@@ -64,14 +64,27 @@ def test_report_form_names_an_item_lacking_a_part(repo, part, named):
 @pytest.mark.parametrize("part, bad, named", [
     ("  - Question:", "  - Question: The skill's opening sentence should win.", "lacks Question"),
     ("  - Question:", "  - Question: Should the opening win? Or should checkers.md?", "lacks Question"),
-    ("  - Test 3:", "  - Test 3: changes direction.", "lacks Test <n>"),
-    ("  - Test 3:", "  - Test 4: it matters. Why: it does.", "lacks Test <n>"),
+    ("  - Reason:", "  - Reason: permission, it changes the outcome of a task that is Done.", "lacks Reason"),
+    ("  - Reason:", "  - Reason: it matters. Why: it does.", "lacks Reason"),
+    ("  - Reason:", "  - Reason: permissions, it matters. Why: it does.", "lacks Reason"),
+    ("  - Reason:", "  - Reason: changes direction. Why: it names permission.", "lacks Reason"),
+    ("  - Reason:", "  - Test 3: changes direction. Why: it does.", "lacks Reason"),
 ])
 def test_report_form_names_a_part_not_in_its_form(repo, part, bad, named):
-    """Should name a question that is not one sentence ending in ?, and a test with no Why or a number that is no test, as a part the item lacks."""
+    """Should name a question that is not one sentence ending in ?, and a Reason with no Why, one that names none of the four reasons first, or the old Test <n> part, as a part the item lacks."""
     item = "".join((bad if line.startswith(part) else line) + "\n" for line in ITEM.splitlines())
     code, out = form(repo, item)
     assert code == 1 and named in out, out
+    if named == "lacks Reason":
+        assert "one of failed, owner-fact, permission, your-action" in out, out
+
+
+@pytest.mark.parametrize("reason", ["owner-fact", "permission", "your-action", "failed", "`permission`"])
+def test_report_form_passes_an_item_naming_each_of_the_four_reasons(repo, reason):
+    """Should exit 0 for an item whose Reason names any one of the four reasons of SKILL.md (What needs the owner), in backticks or not."""
+    item = ITEM.replace("Reason: permission,", f"Reason: {reason},")
+    code, out = form(repo, item)
+    assert code == 0 and "holds 1 item(s)" in out, out
 
 
 def test_report_form_refuses_two_answers_joined_by_or(repo):
@@ -139,7 +152,7 @@ def test_report_form_exits_2_when_it_cannot_read_a_run(repo, content):
 
 def test_report_template_is_in_the_form_report_form_checks():
     """Should have step 9's template pass report-form, so the form the manager is shown and the form the script checks are one."""
-    filled = (report_template().replace("<date> <time>", "2026-11-22 16:12").replace("Test <n>:", "Test 1:")
+    filled = (report_template().replace("<date> <time>", "2026-11-22 16:12").replace("Reason: <the reason>,", "Reason: owner-fact,")
               .replace("task <id> (Proposed)", "task 82 (Proposed)"))
     run_key, items, fails = checks.report_form(filled)
     assert fails == [] and run_key == "2026-11-22-1612"
@@ -259,14 +272,15 @@ def test_hook_reads_only_the_commit_that_names_the_report(run, command):
 
 # --- the skill text -----------------------------------------------------------------------------
 
-def test_skill_narrows_test_3_and_sends_a_new_task_to_a_proposed_task():
-    """Should state test 3 as the notes narrow it, and say a problem a new task would fix is a Proposed task and not a question for the owner."""
-    s = step("SKILL.md", "## What reaches the owner: three tests", "## Park, never ask")
-    assert ("3. **It changes direction:** it would change the outcome or scope of a task the owner has set Ready "
-            "or that is Done, or `DECISIONS.md`.") in s
-    assert ("A problem that a new task would fix is not test 3 and not a question for the owner: it is a Proposed "
+def test_skill_keeps_test_3_narrowed_and_sends_a_new_task_to_a_proposed_task():
+    """Should keep test 3 as task 81 narrowed it, now a condition of permission, and say a problem a new task would fix is a Proposed task and not a question for the owner."""
+    reasons = step("SKILL.md", "## What needs the owner: four reasons", "## What reaches the owner")
+    assert ("change the outcome or scope of a task he has set Ready or that is Done, a task growing past its "
+            "stated scope included; change `DECISIONS.md`") in reasons
+    s = step("SKILL.md", "## What reaches the owner", "## Park, never ask")
+    assert ("A problem that a new task would fix is no reason and not a question for the owner: it is a Proposed "
             "task, shown by its summary, which he answers with Ready, change or drop.") in s
-    assert "what gets built next" not in s
+    assert "what gets built next" not in reasons + s
 
 
 def test_step_9_gives_every_item_four_parts_and_never_only_a_file_to_read():
@@ -275,7 +289,8 @@ def test_step_9_gives_every_item_four_parts_and_never_only_a_file_to_read():
     for part in ["`Question:` the question, in one sentence he can answer with yes or no",
                  "`Recommended:` one answer, never two joined by or",
                  "`If you say no:` what changes",
-                 "`Test <n>:` the test it passes, then `Why:` and your reason in one sentence"]:
+                 "`Reason:` the name of the reason that holds and the condition of it that holds, then `Why:` "
+                 "and your reason in one sentence"]:
         assert part in s, part
     assert ("An item never asks him only to read a file: it states the question the file raises, and names the "
             "file as where the evidence is.") in s
@@ -333,8 +348,8 @@ def test_advisor_has_job_e_with_its_rulings_first_lines_and_items_it_never_settl
     for ruling in ["`REACHES HIM`", "`SETTLE: <option>`", "`TASK`"]:
         assert ruling in e, ruling
     assert "the option that is cheapest to undo" in e and "rule 2 of `.claude/skills/manage/SKILL.md`" in e
-    assert ("Never rule `SETTLE` on an item of test 2 (hard to undo, spends money, a deletion), on the review tag at "
-            "the task limit, or on a line a script printed for Needs you (a branch not deleted, a worktree not "
+    assert ("Never rule `SETTLE` on an item of `permission` that is hard to undo or spends money (a deletion "
+            "included), on the review tag at the task limit, or on a line a script printed for Needs you (a branch not deleted, a worktree not "
             "removed): rule `REACHES HIM`, and they reach him as they are.") in e
     a = text("agents/advisor.md")
     assert "first line `RULINGS: <k>`, k the number of items (job e)" in a and "`JOB: e`" in a

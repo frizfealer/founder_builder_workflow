@@ -117,7 +117,8 @@ def repo(tmp_path):
     (root / "eval" / "manage" / "cases.json").write_text(json.dumps({"cases": CASES}))
     shutil.copy(EVAL / "advisor-brief.md", root / "eval" / "manage" / "advisor-brief.md")
     (root / ".claude" / "skills" / "manage" / "SKILL.md").write_text(
-        "# manage\n\n## What reaches the owner: three tests\n\n1. **Only he knows the answer.**\n\n## Park, never ask\n\nx\n")
+        "# manage\n\n## What needs the owner: four reasons\n\n- `owner-fact`: only he knows the answer.\n\n"
+        "## What reaches the owner\n\nAn item reaches him only when a reason holds.\n\n## Park, never ask\n\nx\n")
     (root / "DECISIONS.md").write_text("# Decisions\n\nThe direction.\n")
     for cmd in (["init", "-q"], ["add", "."], ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "init"]):
         subprocess.run(["git", *cmd], cwd=root, check=True)
@@ -125,12 +126,14 @@ def repo(tmp_path):
 
 
 def test_brief_holds_items_tests_and_decisions(repo):
-    """Should brief the advisor on the item cases only, in order with their parts, the three tests section and DECISIONS.md."""
+    """Should brief the advisor on the item cases only, in order with their parts, SKILL.md's list of reasons and the section that uses it for items, and DECISIONS.md."""
     b = trial.brief(repo)
     assert "`RULINGS: 3`" in b
     assert "1. (Run 2026-12-01 10:00) needed one\n   - Question: Q?\n2. (Run 2026-12-01 10:00) unneeded one" in b
     assert "a park" not in b
-    assert "1. **Only he knows the answer.**" in b and "Park, never ask" not in b
+    assert ("## What needs the owner: four reasons\n\n- `owner-fact`: only he knows the answer.\n\n"
+            "## What reaches the owner\n\nAn item reaches him only when a reason holds.") in b
+    assert "## Park, never ask" not in b
     assert "The direction." in b and "{{" not in b
     assert f"The repo is at `{repo.resolve()}`" in b
 

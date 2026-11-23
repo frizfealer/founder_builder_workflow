@@ -3,8 +3,9 @@
 
 Usage (from the repo root):
   trial.py brief                      print the advisor's brief: advisor-brief.md filled with the
-                                      repo's absolute path, the items, the three tests of the manage
-                                      SKILL.md and DECISIONS.md as they stand
+                                      repo's absolute path, the items, the sections What needs the
+                                      owner and What reaches the owner of the manage SKILL.md, and
+                                      DECISIONS.md, as they stand
   trial.py save <label> --tokens <n> --tool-uses <n> --duration-ms <n>
                 --effort <level> --session-model <alias>
                                       read results/<label>/brief.md and reply.md, write
@@ -31,7 +32,8 @@ from cases import parse_job_e  # noqa: E402
 EVAL = Path("eval/manage")
 SKILL = Path(".claude/skills/manage/SKILL.md")
 ADVISOR = Path(".claude/skills/manage/agents/advisor.md")
-TESTS_HEADING = "## What reaches the owner: three tests"
+# The sections job (e) rules by: the one list of reasons and how an item uses it (task 88).
+OWNER_HEADINGS = ("## What needs the owner: four reasons", "## What reaches the owner")
 
 
 def advisor_model(root):
@@ -47,11 +49,15 @@ def item_cases(root):
     return [c for c in json.loads((root / EVAL / "cases.json").read_text())["cases"] if c["kind"] == "item"]
 
 
-def three_tests(skill_text):
-    """The section of the manage SKILL.md headed by TESTS_HEADING, up to the next section."""
-    start = skill_text.index(TESTS_HEADING)
-    end = skill_text.find("\n## ", start + len(TESTS_HEADING))
-    return skill_text[start:end if end != -1 else None].strip()
+def owner_sections(skill_text):
+    """The sections of the manage SKILL.md headed by OWNER_HEADINGS, each up to the next section, in that
+    order. Raises ValueError when a heading is not a line of its own."""
+    out = []
+    for heading in OWNER_HEADINGS:
+        start = skill_text.index(f"\n{heading}\n") + 1
+        end = skill_text.find("\n## ", start + len(heading))
+        out.append(skill_text[start:end if end != -1 else None].strip())
+    return "\n\n".join(out)
 
 
 def run_of(case):
@@ -77,7 +83,7 @@ def brief(root):
     items = item_cases(root)
     text = (root / EVAL / "advisor-brief.md").read_text()
     for key, value in (("{{ROOT}}", str(root.resolve())), ("{{K}}", str(len(items))), ("{{ITEMS}}", render_items(items)),
-                       ("{{THREE_TESTS}}", three_tests((root / SKILL).read_text())),
+                       ("{{OWNER_SECTIONS}}", owner_sections((root / SKILL).read_text())),
                        ("{{DECISIONS}}", (root / "DECISIONS.md").read_text().strip())):
         text = text.replace(key, value)
     return text
@@ -93,7 +99,7 @@ def save(root, label, tokens, tool_uses, duration_ms, effort, session_model):
     warnings, rulings = [], []
     if (folder / "brief.md").read_text() != brief(root):
         warnings.append("brief.md is not the brief trial.py prints now: cases.json, advisor-brief.md, "
-                        "the three tests or DECISIONS.md changed since the trial was briefed")
+                        "the SKILL.md sections it quotes or DECISIONS.md changed since the trial was briefed")
     try:
         parsed = parse_job_e((folder / "reply.md").read_text())
         if len(parsed) != len(items):
