@@ -1,5 +1,64 @@
 # Manager runs
 
+## Run 2026-11-22 21:23
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 86: skill-iterate: the frozen grader of agent-spec trials checks World lines on every scenario; merge ca2c0ec; tokens 191334 (task total 280117; main session: not recorded). The new branch task/086-2 carried over task/086's work. The grader's lint reports a conversational scenario with no World lines, FORMAT.md states the rule, and SC-25 and SC-26 got the same World lines in seeded/ and seeded-clean/. Lint and check.py print the same as before on both folders. The grader tests pass but for the four known failures, which task 98 covers. Review 086-1 PASS with two minors; one fix pass, re-checked PASS (086-2).
+- task 95: Eval of the manager's advisor: the case builder reads a job (e) reply whose Why has no ruling heading; merge 2662e81; tokens 197994 (task total 197994; main session: not recorded). cases.py reads an item headed by its reason under Why, as in the 16:47 and 19:12 replies. It lists an item it cannot read and goes on. cases.json is byte for byte as committed, and 32 eval tests pass. Review 095-1 PASS with three minors; one fix pass, re-checked PASS (095-2).
+- task 97: Harbor Goods: "cancel my order" with no open order names the customer's only order instead of asking which; merge 4f27d58; tokens 620022 (task total 620022; main session: not recorded). Row 100 has two cases, model.py has the naming step, and new scenario SC-75 covers it. SC-61 and SC-63 now name the two-or-more case. Lint and check.py report 0 errors and 0 breaks. The finder and the verifier ran as helpers on opus. Review 097-1 PASS, but one of its commands failed (the command's fault), so one retry, which changed nothing; review 097-2 PASS. One fix pass made R-04's model check catch an agent that asks "which order?" with one order; re-checked PASS (097-3).
+- task 96: skill-iterate: the trial schema describes what a build2 trial records; merge 05c3249; tokens 217773 (task total 217773; main session: not recorded). trial-schema.md gives the build2 snapshot folder `rounds/round<N>/`, the build2 wall_clock_s span (step 1 start to step 5 end) and the field final_spec. The diff only adds lines. Review 096-1 PASS with one minor. The fix pass failed the builder's own check, so one retry; review 096-2 PASS.
+- branch task/086 deleted, last commit 60a75cdf8d3d8934151e8312ae2ace90df5df9ba, kept as tag kept/task-086
+- branch task/086-2 deleted, last commit 08612b8cfd9f86320b7b3aa4a126c97505a15502
+- branch task/095 deleted, last commit 269ba1136a9a4052a78b90bbaed5188cdeb9c1d3
+- branch task/097 deleted, last commit fa5bfc06c7486d1782f56c92d04f66ced062e014
+- branch task/096 deleted, last commit 859af5144c609e87ed4ff91f197208de766e5552
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 086: 191334
+- task 095: 197994
+- task 097: 620022, the finder (95761) and the verifier (112951) helpers included
+- task 096: 217773
+- total: 1227123
+- run report advisor (job e): 63135, not in the total
+
+### Decided for you
+- task 97: chose to give the reviewer only the Proposal and Helpers sections of the builder's report over the whole report, because lines (4) and (5) judge the report and rule 3 keeps the rest out of a review; would change if you want the reviewer to see the whole report for such a line.
+- task 97: chose a fresh retry over correcting the review's failing command myself, because step 5 says every script command must exit 0. The command copied only spec/ into a temp folder, without the interview log beside it, so check.py reported 73 claim errors, and it did the same on the working branch. The retry committed nothing, and review 097-2's corrected command exits 0. Would change if a rule let the manager correct a reviewer's command whose failure is shown to be in the command.
+- task 97: chose to leave the two minors on rules.md:100 (no case for a customer with no orders; no rule sentence for the new case) out of the fix pass, because only you can settle them. They are under Needs you; would change if you answer them.
+- task 97: chose not to propose a task for the builder's F1(b), a customer with exactly one open order who says "cancel my order", because the existing rows already cover it: the lookup, then the row for an open order the customer asked to cancel; would change if a review or the spec's check shows that case reaches no row.
+- task 96: chose a fresh retry over merging the fix pass's commit, because that commit changed the older wall_clock_s line to name its kinds, which line (2) allows but the builder's own check refuses. The retry restored that line word for word and kept the new build2 line; would change if you want the older line to name its kinds, which needs the check loosened.
+- task 96: chose to draft Proposed task 100 for the pre-existing gap in review 096-2 (the schema does not list subagents[].step, stand_in and checker_final), because every build2 trial writes them; would change if you drop task 100.
+- task 95: eval/manage/README.md (The cases) still gives its counts as 53 lines in 20 runs, and names only the bold-heading form of a reply. The README is not in the task's may_edit and no review flagged it, so it stays as it is; would change if you want it brought up to date.
+- task 95, the two newly read job (e) items with no label of yours (`tasks/advice/run-2026-11-22-1647.md` item 4, ruled TASK, "No test holds: his own words already answer it, and the fix is spec work for a new task."; `tasks/advice/run-2026-11-22-1912.md` item 5, ruled TASK, "Item 5 (F5, "which order?" with one order): no test holds as named; it is a Proposed task."): settled on the advisor's ruling (tasks/advice/run-2026-11-22-2123.md): both stay unlabelled and out of cases.json, because whether to label them now is not a fact only you have, done_means (3) already fixed that state, and you can label them in chat at any time.
+
+### Parked
+- none
+
+### Needs you
+- task 100 (Proposed): skill-iterate: the trial schema lists the build2 fields subagents[].step, stand_in and checker_final. Ready, change or drop.
+  - What:
+    - The description of a trial's record file in skill-iterate names the step each subagent of a build2 trial ran in.
+    - It describes the record of the stand-in's answers that a build2 trial keeps.
+    - It names the field for the spec checker's final result.
+  - Outcome: The trial record's description lists every field a build2 trial writes, so a trial written from it alone is complete.
+  - Scope: Changes one reference file of the skill-iterate skill. Leaves alone the trial prompt, the grader, the older kinds' fields and every past result.
+  - Risk: Low. A wording that also changed an older kind's field would misdescribe past trials; the task adds build2 lines only.
+  - Cost: One builder run and one review. Task 96, the same kind of change to the same file, used about 220,000 agent tokens, a retry included.
+- task 97 (proposal, R-04): the row for "cancel my order" with no open order now names the customer's only order, but no rule sentence states it. The builder proposes adding to R-04, after "...names the order number.": "When the customer has no open order and says "cancel my order", the agent names their order if they have exactly one, and asks which one they mean if they have two or more; it then follows that order's status.", with D-24 logged and added to R-04's Rests on line. Read it together with the next item: a yes there would add the no-orders case to this sentence.
+  - Question: Should R-04 gain that sentence, with D-24 logged for it?
+  - Recommended: yes; the row then rests on a rule sentence, and the spec's trace from row to input closes.
+  - If you say no: R-04 stays as it reads and the row rests on no rule sentence, as reviews 097-1 and 097-2 note.
+  - Test 1: only you know the answer. Why: a rule's text changes only on your word, by task 97's notes.
+- task 97 (gap, finder F1): the row now splits by order count, one order or two or more, so a signed-in customer with no orders at all who says "cancel my order" has no row. Before, the one row covered them, though badly. The model cannot reach that case, since every setup has one order.
+  - Question: Should the agent tell a signed-in customer who has no orders at all that there are no orders on their account, and change nothing?
+  - Recommended: yes; it matches the row for an order number that is not among the customer's orders.
+  - If you say no: the case stays without a row until you say what the agent does.
+  - Test 1: only you know the answer. Why: it is a rule of your agent that no input of yours settles, and a third case changes task 97's done_means (1).
+
 ## Run 2026-11-22 19:12
 
 Stopped because: no task to take (no task is Ready).
