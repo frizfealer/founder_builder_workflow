@@ -58,14 +58,16 @@ risk, cost. What is a list; the other four are each one or two sentences (owner,
   file name or field name unless the same sentence explains it; a scope line that needs
   explaining is badly written.
 - **Risk:** starts with its level, `Low.`, `Medium.` or `High.`, then the worst outcome if it goes
-  wrong, and what guards against it. The level is the highest whose meaning holds (owner,
-  2026-11-22):
+  wrong, and what guards against it. The three meanings are the owner's (2026-11-22):
   - `Low.` A check would catch the worst case, or reverting one merge undoes it; nothing the owner
     decided or measured changes.
   - `Medium.` It changes how a skill or the manager decides, or a product rule; a wrong result
     could pass review unnoticed, and reverting one merge still undoes it.
   - `High.` It changes a protected measuring file, a baseline or the owner's recorded answers,
     spends money, or cannot be undone by reverting one merge.
+
+  When more than one meaning holds, the level is the highest of them. That rule is the
+  manager's (task 99), and the owner may change it.
 
   A Proposed or Ready task with an id above 99 needs the level; a task up to 99 passes with or
   without it.

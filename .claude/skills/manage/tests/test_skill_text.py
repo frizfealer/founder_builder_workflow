@@ -715,9 +715,10 @@ def test_manage_and_builder_name_the_three_levels_and_point_at_the_reference():
 
 
 def test_no_file_but_the_reference_states_the_risk_meanings():
-    """Should state the meanings of the three levels in references/task-fields.md alone, in no other file of the skill."""
-    marks = ["reverting one merge", "pass review unnoticed", "protected measuring file", "decided or measured"]
-    found = {str(p.relative_to(SKILL)): [m for m in marks if m in " ".join(p.read_text().split())]
-             for p in SKILL.rglob("*") if p.is_file() and p.suffix in {".md", ".txt", ".py", ".json", ".html"}
-             and "tests" not in p.parts}
-    assert {k: v for k, v in found.items() if v} == {"references/task-fields.md": marks}
+    """Should state the meanings of the three levels in references/task-fields.md alone, in no other .md file of the repo's skills or its root."""
+    repo = SKILL.parents[2]
+    meanings = [m.split(".` ", 1)[1] for m in RISK_MEANINGS]
+    docs = [p for p in [*(repo / ".claude" / "skills").rglob("*.md"), *repo.glob("*.md")]
+            if p != SKILL / "references/task-fields.md" and "tests" not in p.relative_to(repo).parts]
+    found = {str(p.relative_to(repo)): [m for m in meanings if m in " ".join(p.read_text().split())] for p in docs}
+    assert {k: v for k, v in found.items() if v} == {}
