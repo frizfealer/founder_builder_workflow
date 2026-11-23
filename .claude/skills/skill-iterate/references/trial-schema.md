@@ -46,7 +46,7 @@ Rules for the writer:
   its lints). A helper the runner wrote during the run does not count.
 - `kept` is the verifier/decision outcome, not the finder's opinion. Pre-existing findings are
   `kept: null`, `status: "pre-existing"`.
-- `wall_clock_s` excludes waiting for a subagent after the last round ended (every kind but `build2`).
+- `wall_clock_s` excludes waiting for a subagent after the last round ended.
 - Kind `build2`: `wall_clock_s` is step 1 start to step 5 end, as rule 19 of
   `eval/agent-spec/PROMPT-build2.md` says; the exclusion above does not apply.
 - A subagent that never returned still gets a row, with `tool_uses` and `duration_ms` null.
