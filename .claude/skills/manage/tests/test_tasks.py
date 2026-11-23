@@ -315,6 +315,45 @@ def test_lint_summary_with_what_still_checks_the_other_four(part):
     assert any(f"summary part(s) ['{part}'] must be non-empty text" in e for e in errs), part
 
 
+# --- task 99: the risk starts with its level ------------------------------------------------------
+
+LEVELLED = {"what": WHAT, "outcome": SUMMARY["outcome"], "scope": SUMMARY["scope"], "cost": SUMMARY["cost"]}
+
+
+@pytest.mark.parametrize("level", ["Low.", "Medium.", "High."])
+@pytest.mark.parametrize("status", ["Proposed", "Ready"])
+def test_lint_new_task_whose_risk_starts_with_a_level_passes(level, status):
+    """Should accept a Proposed or Ready task with an id of 100 or more whose summary risk starts with Low., Medium. or High."""
+    risk = f"{level} A task missing from the board; the board test guards it."
+    assert tasks.lint(as_files(task(100, status=status) | {"summary": LEVELLED | {"risk": risk}}), TAGS) == []
+
+
+@pytest.mark.parametrize("risk", ["A task missing from the board; the board test guards it.", "low. A task missing.",
+                                  "Low risk: a task missing.", "Low A task missing.", "Lower. A task missing.",
+                                  "None. A task missing.", " Low. A task missing."])
+@pytest.mark.parametrize("status", ["Proposed", "Ready"])
+def test_lint_new_task_whose_risk_starts_with_no_level(risk, status):
+    """Should reject a Proposed or Ready task with an id of 100 or more whose summary risk starts with none of Low., Medium., High."""
+    errs = tasks.lint(as_files(task(100, status=status) | {"summary": LEVELLED | {"risk": risk}}), TAGS)
+    assert any(f"a {status} task with an id above 99 needs a summary risk that starts with "
+               "Low., Medium. or High." in e for e in errs), errs
+
+
+@pytest.mark.parametrize("status", ["Backlog", "In progress", "Done", "Dropped"])
+def test_lint_task_above_99_of_other_status_passes_without_a_level(status):
+    """Should not ask a task of 100 or more for a risk level unless it is Proposed or Ready."""
+    t = task(100, status=status) | ({"finished": "2026-11-20"} if status in tasks.CLOSED else {})
+    assert tasks.lint(as_files(t | {"summary": LEVELLED | {"risk": SUMMARY["risk"]}}), TAGS) == []
+
+
+@pytest.mark.parametrize("task_id", [1, 74, 99])
+@pytest.mark.parametrize("status", ["Proposed", "Ready"])
+def test_lint_task_up_to_99_passes_with_or_without_a_level(task_id, status):
+    """Should lint a Proposed or Ready task with an id of 99 or below as before: its risk passes with a level or without one."""
+    for risk in (SUMMARY["risk"], "Low. " + SUMMARY["risk"]):
+        assert tasks.lint(as_files(task(task_id, status=status) | {"summary": LEVELLED | {"risk": risk}}), TAGS) == []
+
+
 def test_lint_for_retry_strings():
     """Should accept for_retry as a list of strings and fail anything else."""
     assert tasks.lint(as_files(task(1) | {"for_retry": ["probe/fake.py: IndexError on a 4th hold"]}), TAGS) == []

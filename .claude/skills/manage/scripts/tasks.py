@@ -61,7 +61,8 @@ REQUIRED = ["id", "title", "item", "motivation", "status", "added", "finished", 
 # verifier_of_line: the one verifier of a done_means line, keyed by the line's number.
 # may_delete: the paths a task branch may delete or rename that existed when it left the working branch.
 # outside_problems: for a Proposed task, each earlier file and the problem in it the task is about.
-# summary: the parts the owner reads to say Ready, change or drop (task 71; what, task 73).
+# summary: the parts the owner reads to say Ready, change or drop (task 71; what, task 73; risk's level,
+# task 99).
 OPTIONAL = ["draft_note", "needs_you", "decided_for_you", "outside_needs", "for_retry", "owner_verified",
             "verifier_of_line", "may_delete", "outside_problems", "summary"]
 NEEDS_YOU_KEYS = ["question", "recommendation", "if_vetoed"]
@@ -77,6 +78,11 @@ SUMMARY_FROM_ID = 72
 WHAT = "what"
 WHAT_MAX = 6
 WHAT_FROM_ID = 74
+# risk starts with its level, one of these words and a full stop; references/task-fields.md gives their
+# meanings. A Proposed or Ready task with an id from this one on needs it; tasks up to 99 pass as they
+# are (task 99).
+RISK_LEVELS = ["Low.", "Medium.", "High."]
+RISK_FROM_ID = 100
 
 
 def task_path(root, task_id):
@@ -259,6 +265,11 @@ def lint_task(name, t, allowed_tags):
             elif new_draft and t["id"] >= WHAT_FROM_ID:
                 e(f"{name}: a {status} task with an id above {WHAT_FROM_ID - 1} needs a summary {WHAT}, "
                   f"a list of 1 to {WHAT_MAX} sentences")
+            risk = sm.get("risk")
+            if (new_draft and t["id"] >= RISK_FROM_ID and isinstance(risk, str) and risk.strip()
+                    and not risk.startswith(tuple(RISK_LEVELS))):
+                e(f"{name}: a {status} task with an id above {RISK_FROM_ID - 1} needs a summary risk that "
+                  f"starts with {', '.join(RISK_LEVELS[:-1])} or {RISK_LEVELS[-1]}")
     elif new_draft and t["id"] >= SUMMARY_FROM_ID:
         e(f"{name}: a {status} task with an id above {SUMMARY_FROM_ID - 1} needs a summary "
           f"({', '.join(([WHAT] if t['id'] >= WHAT_FROM_ID else []) + SUMMARY_PARTS)})")
