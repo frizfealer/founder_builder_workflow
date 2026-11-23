@@ -18,7 +18,7 @@
     "outcome": "You can compare the risk of any two tasks at a glance, and a task without a level cannot be put to you.",
     "scope": "Changes the manager's description of task fields, its check on task files, and the places that tell agents how to write a summary. Leaves alone every existing task, and what parks a task or reaches you.",
     "risk": "Low. A check that is too strict would reject a correctly written task; it applies only to tasks numbered 100 and up, and its tests cover both a passing and a failing risk line.",
-    "cost": "One builder run and one review. Task 73, which added the what list to summaries in the same files, is the nearest: see its token count in tasks/073.json."
+    "cost": "One builder run and one review. Task 73, which added the what list to summaries in the same files, used 143,369 agent tokens; this is about the same size."
   },
   "done_means": "(1) .claude/skills/manage/references/task-fields.md says the risk part starts with `Low.`, `Medium.` or `High.` and gives the three meanings of the notes, each once. (2) `tasks.py lint` reports a problem for a Proposed or Ready task with an id of 100 or more whose summary risk starts with none of the three words, and none for one that does; tasks with an id up to 99 lint as before. Tests cover the three cases. (3) commands/manage.md and agents/builder.md name the three words where they say how a summary is written and point at the reference; no file but the reference states the meanings. (4) The manager tests pass, all of them; tasks.py lint passes on the task list as it is; the commands of each skill's verify.txt pass.",
   "verified_by": [
