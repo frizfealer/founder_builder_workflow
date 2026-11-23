@@ -1,0 +1,37 @@
+{
+  "id": 102,
+  "title": "Manager: a run does not start while a work folder's link to the repo points somewhere else",
+  "item": "The start-of-run check refuses to start, naming the folder, when a git worktree of the repo has a link that points at a path outside the repo's own folder",
+  "motivation": "On 2026-11-23 Claude in chat created the worktree build/worktrees/task-088 from its own side of the connection, where the repo sits at another path. Git wrote that path into the worktree's `.git` file and into the repo's `.git/worktrees/task-088/gitdir`, so on the owner's computer every git command in that folder failed with \"not a git repository\", after he had been sent there to run a trial. Nothing checks these links. The owner's rule: a mechanical check is code, and a rule broken once becomes a script.",
+  "notes": "WHAT CHANGES. `checks.py run-start` in .claude/skills/manage/scripts gains one check, before it marks the run active. For each worktree the repo records (the folders of `.git/worktrees/`): read the worktree's own `.git` file and the repo's `gitdir` file for it. The check fails, names the worktree and prints both paths when the worktree's `.git` file names a folder that is not this repo's `.git/worktrees/<name>` (a relative path that resolves to it passes), or when the repo's `gitdir` file names a path that is not inside this repo's folder. A worktree whose folder no longer exists is left to the existing checks. The failure is one line in the form the other run-start lines have, with what to do: `git worktree repair` run from the repo's folder on the owner's computer. SKILL.md's entry for run-start names the new check in one sentence. Tests in temporary git repos: a healthy worktree with absolute links, one with a relative `.git` link, one whose `.git` file points at another path, one whose `gitdir` points at another path. NOT IN THIS TASK: repairing a link (the manager reports and does not rewrite git's own files), and any change to how the manager creates its worktrees.",
+  "summary": {
+    "what": [
+      "Before a run starts, the manager checks every work folder git knows of: does its link point at this repo, and does the repo's record of it point at a folder inside this repo.",
+      "If either points somewhere else, the run does not start, and the message names the folder and the one command that repairs it."
+    ],
+    "outcome": "A work folder created with a wrong path, by a chat session or anyone else, is caught at the next run's start instead of when you try to use it.",
+    "scope": "Adds one check to the manager's start-of-run script, with its tests, and one sentence to the manager's skill text. Repairs nothing by itself and leaves alone how the manager makes its own work folders.",
+    "risk": "Low. A check that is too strict would stop every run from starting; its tests cover a healthy folder with either kind of link, and reverting one merge removes it.",
+    "cost": "One builder run and one review. Task 89, a one-rule change with a test, used 145,679 agent tokens; this has four test cases in temporary repos, so somewhat more."
+  },
+  "done_means": "(1) `checks.py run-start` exits non-zero before marking a run active, naming the worktree and both paths, when a worktree's `.git` file names a folder other than this repo's `.git/worktrees/<name>`, and when the repo's `gitdir` file for a worktree names a path outside the repo's folder. Its message names `git worktree repair`. (2) It starts as before for a worktree with absolute links into this repo and for one whose `.git` file holds a relative path that resolves to it. (3) Tests in temporary git repos cover the four cases, and no existing assertion about run-start changes. (4) SKILL.md's entry for run-start names the check in one sentence. (5) The manager tests pass, all of them; tasks.py lint passes; the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "manager"
+  ],
+  "depends_on": [],
+  "status": "Proposed",
+  "added": "2026-11-23",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-23",
+  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes (\"Yes to both\"), after Claude's own mistake with build/worktrees/task-088. Proposed: it waits for his Ready. It names the manager's folder, as tasks 88, 94 and 99 do, so the manager does not run it beside them."
+}
