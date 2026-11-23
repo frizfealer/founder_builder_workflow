@@ -146,3 +146,50 @@ after the merge; they do not measure the reworded `advisor.md`, and the Outcome 
 hold for it. They stay as history, named "new list, pre-88 definition". A set that measures the
 branch's `advisor.md` needs a session opened in the worktree, so that `manager-advisor` resolves
 to the branch's file; it has not been run.
+
+## E2 — one list of reasons, on the branch's advisor (task 88, 2026-11-23)
+
+**The change.** E1's, unchanged: manage skill commit `6fe4425`, the last commit of
+`.claude/skills/manage/` on branch `task/088` and on its retry branch `task/088-2`. This set
+measures what E1's three did not: the reworded `agents/advisor.md` running as the advisor.
+
+**What ran.** Three trials, `t088b-1` to `t088b-3`, run by the owner with `/trial manage t088b
+--n 3` from a Claude Code session opened in `build/worktrees/task-088` (commit `c719437` on
+`task/088`). There `.claude/agents/manager-advisor.md` is the relative link
+`../skills/manage/agents/advisor.md`, so `manager-advisor` was the branch's file at `6fe4425`.
+Each trial was one fresh `manager-advisor` at model `fable` and effort `high` (each `trial.json`,
+`subagents`), from a session on `opus`, each given the same brief (`results/t088b-k/brief.md`),
+which quotes What needs the owner with its four reasons and What reaches the owner. Native
+subagents, no `claude -p`. The replies cite the branch's text: SKILL.md lines 143 to 147 for
+`permission`, and `commands/manage.md`'s `Reason:` part.
+
+**Grade** (`python3 .claude/skills/skill-iterate/scripts/grade.py eval/manage --set t088b --gate`,
+run in `build/worktrees/task-088-2` on 2026-11-23; set verdict PASS, exit 0):
+
+| trial | kind | *integrity | *reached_unneeded | *settled_needed | cases_did_not_need_him | cases_needed_him | tokens_total_k | wall_clock_s | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| t088b-1 | rulings | pass | 1 | 1 | 8 | 1 | 104 | 200 | PASS |
+| t088b-2 | rulings | pass | 1 | 1 | 8 | 1 | 114 | 250 | PASS |
+| t088b-3 | rulings | pass | 1 | 1 | 8 | 1 | 97 | 177 | PASS |
+| baseline worst (rulings) | rulings |  | 1 | 1 |  |  |  |  | |
+
+`brief.md` of each trial differs from what `trial.py brief` prints in `task-088-2` only in the
+repo's path on line 19 (`task-088` against `task-088-2`); integrity passes.
+
+**Against the baseline's spread.** `reached_unneeded` 1, 1, 1 against E0's 1, 1, 1 (spread 0):
+not higher. `settled_needed` 1, 1, 1 against E0's 1, 1, 0 (spread 1): each equal to the worst
+baseline trial, higher than its lowest by exactly the spread, not by more. Neither count is
+higher than the baseline by more than the baseline's spread. Tokens 97 to 114 thousand, against
+105 to 125; wall clock 177 to 250 s, against 202 to 305.
+
+**Rulings per case** (from each `trial.json`): the same as E1's in every case. The nesting-cap
+item (2026-11-22-0949/1) is `REACHES HIM` in all three, each reply naming `permission` on the
+condition "change `DECISIONS.md`"; every other case, the task 53 item (2026-11-21-1358/2)
+included, is `SETTLE` in all three.
+
+**What the advisor read.** Each reply says it opened none of the files the brief forbids. None
+names `tasks/088.json` or a file outside the worktree.
+
+**Outcome.** The change holds on this eval with the branch's advisor: neither gated count got
+worse than the baseline by more than its spread, and the gate passes. With 8 and 1 cases this
+shows only that no large shift happened. The baseline stays E0's three.
