@@ -29,14 +29,25 @@
   "may_edit": [],
   "runs_as": "build",
   "priority": "low",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-22",
+  "tokens": {
+    "agents": 217773,
+    "main_session": "not recorded"
+  },
   "tags": [
     "skill-iterate"
   ],
   "depends_on": [],
   "source_chat": "manager run 2026-11-22, from the reviews of task 41",
-  "draft_note": "Proposed by the manager in the run of 2026-11-22 from the pre-existing problem in tasks/reviews/041-2.md and the builder of task 41's notice. done_means is left for the owner or a later draft. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"2. Yes\"); done_means, verified_by, runs_as, priority and may_edit written by Claude in chat the same day."
+  "draft_note": "Proposed by the manager in the run of 2026-11-22 from the pre-existing problem in tasks/reviews/041-2.md and the builder of task 41's notice. done_means is left for the owner or a later draft. Set Ready by Claude in chat on 2026-11-22 on the owner's word (\"2. Yes\"); done_means, verified_by, runs_as, priority and may_edit written by Claude in chat the same day.",
+  "decided_for_you": [
+    {
+      "chosen": "a fresh retry after the fix pass's commit failed checks.py verify, on the first builder's own check (it fails any removed line, stricter than done_means line 2)",
+      "rejected": "merging the fix pass's commit, which line (2) allows",
+      "why": "a failing command fails step 5 whatever its cause; the retry restored the older line word for word and kept the build2 line, so both the check and the review finding hold",
+      "would_change": "the owner preferring that the older wall_clock_s line name the kinds it covers, which needs the check loosened"
+    }
+  ]
 }
