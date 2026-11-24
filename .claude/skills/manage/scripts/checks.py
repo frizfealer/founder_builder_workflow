@@ -68,10 +68,12 @@
                                            run with no "### Needs you" heading included
   checks.py glossary [<file>]              the glossary, GLOSSARY.md at the repo's root by default:
                                            exit 1 naming each entry that lacks its word, its one
-                                           line of meaning or its "defined in: <file>" line, points
-                                           at a file that does not exist or does not contain the
-                                           word, or repeats a word; 0 otherwise; 2 when it cannot
-                                           read the file or it has no "## Language" heading
+                                           line of meaning or its "defined in: <file>" line (an
+                                           "_Avoid_:" line is skipped), points at a file that does
+                                           not exist, cannot be read or does not define the word as
+                                           a line's bold or code term or a heading's first word, or
+                                           repeats a word; 0 otherwise; 2 when it cannot read the
+                                           glossary or it has no "## Language" heading
   checks.py run-start | run-end            mark a manager run active / no longer active. run-start
                                            also removes each leftover worktree under build/worktrees/
                                            that holds no uncommitted change, reports the others, and
@@ -906,11 +908,23 @@ def check_report_form(path):
 
 # At the repo's root, where the domain-modeling skill of the mattpocock-skills plugin reads it. An
 # entry is three lines: the word, one line of meaning, and the one file that defines the word,
-# which stays the authority (task 94).
+# which stays the authority (task 94). That skill's format adds an "_Avoid_:" line to an entry;
+# the check skips it, so the owner can edit the file through the skill.
 GLOSSARY = "GLOSSARY.md"
 GLOSSARY_SECTION = "## Language"
 GLOSSARY_WORD = re.compile(r"^\*\*(.+)\*\*:$")
 GLOSSARY_SOURCE = re.compile(r"^defined in: (\S.*)$")
+GLOSSARY_AVOID = "_Avoid_:"
+
+
+def glossary_defines(text, word):
+    """Whether text defines word, in any case, the way the files the glossary points at do: as the
+    term a line starts with, after an optional "- " or "* ", in bold (**word**, **word:**,
+    **word.**) or code (`word`), or as a heading's first word. A word that shows only in running
+    text is not defined there."""
+    w = re.escape(word)
+    term = rf"^[ \t]*(?:[-*][ \t]+)?(?:\*\*{w}[:.]?\*\*|`{w}`)|^#+[ \t]+{w}(?!\w)"
+    return re.search(term, text, re.I | re.M) is not None
 
 
 def glossary_entries(text):
@@ -934,12 +948,14 @@ def glossary_entries(text):
 
 def check_glossary(path):
     """(ok, message) for the glossary file at path; each entry's file is read relative to the
-    glossary's folder. A word is found in its file as a whole word, in any case. Raises OSError or
-    UnicodeDecodeError when the glossary cannot be read, ValueError like glossary_entries."""
+    glossary's folder and must define the word as glossary_defines says. An entry's file that
+    cannot be read fails that entry. Raises OSError or UnicodeDecodeError when the glossary itself
+    cannot be read, ValueError like glossary_entries."""
     root = Path(path).parent
     entries = glossary_entries(Path(path).read_text())
     fails, seen = [], {}
     for n, lines in entries:
+        lines = [line for line in lines if not line.startswith(GLOSSARY_AVOID)]
         word = GLOSSARY_WORD.match(lines[0])
         source = GLOSSARY_SOURCE.match(lines[-1])
         name = f"entry {word.group(1)!r} (line {n})" if word else f"entry at line {n}"
@@ -964,11 +980,18 @@ def check_glossary(path):
         target = root / source
         if not target.is_file():
             fails.append(f"{name}: defined in {source}, which does not exist")
-        elif not re.search(rf"(?<!\w){re.escape(word)}(?!\w)", target.read_text(), re.I):
-            fails.append(f"{name}: {source} does not contain {word!r}")
+            continue
+        try:
+            text = target.read_text()
+        except (OSError, UnicodeDecodeError) as e:
+            fails.append(f"{name}: cannot read {source}: {e}")
+            continue
+        if not glossary_defines(text, word):
+            fails.append(f"{name}: {source} does not define {word!r} as a line's bold or code term "
+                         f"or a heading's first word")
     if fails:
         return False, "\n".join(f"FAIL {f}" for f in fails)
-    return True, f"{path}: {len(entries)} entries, each pointing at a file that holds its word"
+    return True, f"{path}: {len(entries)} entries, each pointing at a file that defines its word"
 
 
 # --- active run and the hook -------------------------------------------------------------------
