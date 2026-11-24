@@ -27,10 +27,10 @@
     "agent-spec"
   ],
   "depends_on": [],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-23",
   "finished": "",
   "tokens": null,
   "source_chat": "founder_and_builder project chat, 2026-11-23",
-  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes. Proposed: it waits for his Ready."
+  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"Set ready 105\")."
 }
