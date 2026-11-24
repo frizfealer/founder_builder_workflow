@@ -130,6 +130,29 @@ def test_verify_prints_changed_existing_tests_not_added_ones(skills, tmp_path):
     assert "beta/SKILL.md" not in msg
 
 
+GRADER_TESTS = "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests"
+
+
+@pytest.mark.parametrize("also_skill", [False, True])
+def test_verify_runs_the_eval_folders_list_when_only_eval_changes(skills, tmp_path, also_skill):
+    """Should run the grader's tests from the working branch's eval/agent-spec/verify.txt on a diff that touches only eval/agent-spec/, and run that command once when a touched skill's list holds it too (task 103)."""
+    skills.write("eval/agent-spec/verify.txt", (SKILL.parents[2] / "eval/agent-spec/verify.txt").read_text())
+    skills.write("eval/agent-spec/new-format/grader/tests/test_grader.py", "def test_g():\n    assert True\n")
+    skills.write("eval/agent-spec/review-packet.md", "# packet\n")
+    skills.write(".claude/skills/beta/verify.txt", f"{GRADER_TESTS}\n")
+    skills.commit("an eval folder with its list")
+    files = {"eval/agent-spec/review-packet.md": "# packet, changed\n"}
+    if also_skill:
+        files[".claude/skills/beta/SKILL.md"] = "b\n"
+    name, path = branch(skills, tmp_path, files)
+    code, msg = verify(skills, name, path)
+    assert code == 0, msg
+    assert f"skill folders the diff touches: {'beta' if also_skill else 'none'}" in msg
+    assert "eval folders the diff touches: agent-spec" in msg
+    assert re.findall(r"^\[.*\] exit 0: (.*)$", msg, re.M) == [GRADER_TESTS]
+    assert "1 passed" in msg
+
+
 @pytest.mark.parametrize("case", ["no branch", "no task file", "uncommitted", "not at the branch"])
 def test_verify_cannot_run_exits_2(skills, tmp_path, monkeypatch, capsys, case):
     """Should exit 2, running no command, when there is no such branch, no task file on the working branch, or the worktree holds uncommitted changes or is not at the branch's last commit."""
@@ -191,6 +214,14 @@ def test_protected_list_names_every_verify_txt():
     assert ("named", ".claude/skills/*/verify.txt") in rules
     for skill in LISTS:
         assert "named" in {r for r, p in rules if checks.matches(p, f".claude/skills/{skill}/verify.txt")}
+
+
+def test_eval_list_runs_the_grader_tests_and_is_protected():
+    """Should list the grader's tests in eval/agent-spec/verify.txt, calling no model, and protect each eval folder's verify.txt under the named rule (task 103)."""
+    listed = checks.verify_commands((SKILL.parents[2] / "eval/agent-spec/verify.txt").read_text())
+    assert GRADER_TESTS in listed and [c for c in listed if checks.paid_calls(c)] == []
+    rules = checks.parse_list((SKILL / "protected-paths.txt").read_text())
+    assert "named" in {r for r, p in rules if checks.matches(p, "eval/agent-spec/verify.txt")}
 
 
 # --- the skill text --------------------------------------------------------------------------------
