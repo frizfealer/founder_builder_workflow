@@ -111,6 +111,9 @@ def test_format_lists_each_finding():
         (FULL.replace("| order named | yes, no |", "| order named | yes |"), "2 to 4 values"),
         (FULL.replace("| row b | none | no | does b |", "| row b | none | does b |"), "cells"),
         (FULL.replace("| spec row | open orders |", "| spec row | open order |"), "header"),
+        (FULL.replace("| row d | several | no | does d |", "| row d | several | no | does d |\n|  |  |  |  |"), "row 5"),
+        (FULL.replace("| order named | yes, no |", "| order named | yes, no | extra |"), "customer means: condition row"),
+        (FULL.replace("| order named | yes, no |", "| open orders | yes, no |"), "more than once"),
     ],
 )
 def test_check_rejects_malformed_table(broken, message):

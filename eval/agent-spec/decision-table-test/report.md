@@ -57,8 +57,12 @@ There are 9. 2 show a gap (gap 9), and **7 match no gap**:
     one and several) go on to T-2, as the table's note says.
   - T-3 `said yes=yes, changes=nothing` and `said yes=no, changes=nothing` are the plain yes
     and the plain no. Their spec rows were left out of the tables.
-- **2 are not covered anywhere, and no gap names them.**
-  - T-3 `said yes=no, what the reply changes=something else`.
+- **1 is covered in part by a spec row the table writer left out.**
+  - T-3 `said yes=no, what the reply changes=something else`. The spec row for a customer who
+    asks for store credit or a fee waiver says the agent "keeps the proposal as it is"
+    (`rules.md` line 112). The comparer put this line under no gap; reading it as partly
+    covered is the builder's.
+- **1 is not covered anywhere, and no gap names it.**
   - T-4 `the order asked about=the finished one`.
 
 ## What the result says

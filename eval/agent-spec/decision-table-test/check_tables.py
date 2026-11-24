@@ -22,6 +22,7 @@ that breaks the format stops the script with a ValueError naming the problem. Pr
 finding and exits 0 whatever it finds: it measures, it does not gate.
 """
 import itertools
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -48,7 +49,7 @@ def _tables(lines: list[str]) -> list[list[list[str]]]:
         if line.lstrip().startswith("|"):
             current.append(_cells(line))
         elif current:
-            tables.append([row for row in current if not all(set(c) <= set("-: ") for c in row)])
+            tables.append([row for row in current if not all(re.fullmatch(":?-+:?", c) for c in row)])
             current = []
     return tables
 
@@ -61,7 +62,12 @@ def _check_section(title: str, lines: list[str]) -> Result:
     if domain_table[0] != ["condition", "values"]:
         raise ValueError(f"{title}: the first table's header must be | condition | values |")
     domains = {}
-    for name, values in (row for row in domain_table[1:]):
+    for row in domain_table[1:]:
+        if len(row) != 2:
+            raise ValueError(f"{title}: condition row {row!r} has {len(row)} cells, needs 2")
+        name, values = row
+        if name in domains:
+            raise ValueError(f"{title}: condition {name!r} is named more than once")
         domains[name] = [v.strip() for v in values.split(",")]
         if not 2 <= len(domains[name]) <= 4:
             raise ValueError(f"{title}: condition {name!r} needs 2 to 4 values, has {len(domains[name])}")
