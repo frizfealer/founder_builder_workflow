@@ -1,0 +1,14 @@
+T-1 The customer asked to cancel: which of their orders do they mean: 5 unclaimed, 0 claimed twice
+  unclaimed: order numbers named=none, named order is theirs=yes, open orders they have=one
+  unclaimed: order numbers named=none, named order is theirs=no, open orders they have=one
+  unclaimed: order numbers named=one, named order is theirs=yes, open orders they have=none
+  unclaimed: order numbers named=one, named order is theirs=yes, open orders they have=one
+  unclaimed: order numbers named=one, named order is theirs=yes, open orders they have=several
+T-2 The order the customer means is known: what the agent does with it: 0 unclaimed, 0 claimed twice
+T-3 A proposal is waiting and the customer's reply changes it: 3 unclaimed, 0 claimed twice
+  unclaimed: the customer said yes=yes, what the reply changes=nothing
+  unclaimed: the customer said yes=no, what the reply changes=nothing
+  unclaimed: the customer said yes=no, what the reply changes=something else
+T-4 One order is finished and the customer asks about an order: 1 unclaimed, 0 claimed twice
+  unclaimed: the order asked about=the finished one
+total: 9 unclaimed, 0 claimed twice

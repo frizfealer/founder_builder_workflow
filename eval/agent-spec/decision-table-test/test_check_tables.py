@@ -118,6 +118,12 @@ def test_check_rejects_malformed_table(broken, message):
         check_tables.check(broken)
 
 
+def test_saved_output_matches_tables():
+    """Should find check_output.txt equal to what the script prints on tables.md today."""
+    got = check_tables.format_results(check_tables.check((HERE / "tables.md").read_text()))
+    assert got == (HERE / "check_output.txt").read_text()
+
+
 def test_check_rejects_more_than_three_conditions():
     """Should stop when a table has more than three conditions."""
     text = """\

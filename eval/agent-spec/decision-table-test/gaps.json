@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "gap": "Two orders named in one message, the first finished: nothing says whether the agent goes on to the second unasked.",
+    "sources": ["task 85, finder F1"]
+  },
+  {
+    "id": 2,
+    "gap": "The customer names another order while a refund-only proposal waits.",
+    "sources": ["task 85, finder F2", "task 90"]
+  },
+  {
+    "id": 3,
+    "gap": "The customer names another order that is not open while a proposal waits.",
+    "sources": ["task 90"]
+  },
+  {
+    "id": 4,
+    "gap": "The customer says no, or does not answer, to \"go on with the other order?\".",
+    "sources": ["run report 2026-11-22 19:12, question 1"]
+  },
+  {
+    "id": 5,
+    "gap": "R-04 says \"two orders\" where three could be named.",
+    "sources": ["run report 2026-11-22 19:12, question 2"]
+  },
+  {
+    "id": 6,
+    "gap": "The switch to a newly named order at a proposal rests on no rule sentence.",
+    "sources": ["run report 2026-11-22 19:12, question 4"]
+  },
+  {
+    "id": 7,
+    "gap": "\"Cancel my order\" with no open order and only one order: the agent asks which.",
+    "sources": ["task 97"]
+  },
+  {
+    "id": 8,
+    "gap": "A customer with no orders at all.",
+    "sources": ["task 101"]
+  },
+  {
+    "id": 9,
+    "gap": "Exactly one open order with closed orders besides.",
+    "sources": ["task 104"]
+  }
+]
