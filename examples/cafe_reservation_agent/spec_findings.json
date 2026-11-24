@@ -1,0 +1,25 @@
+{
+ "_about": "Findings for agent-spec from these Architecture Notes, against ../../.claude/skills/agent-spec/examples/cafe/spec/, each in the fields of the finding format of agent-spec's references/verification.md (id, class, severity, where, quote, evidence, pattern) plus needs_owner, for agent-spec's findings-file update mode. With nothing to report, findings is an empty list.",
+ "findings": [
+  {
+   "id": "F1",
+   "class": "Gap",
+   "severity": "Important",
+   "where": "claims.md Systems table (search free tables); rules.md What the agent does",
+   "quote": "absent",
+   "evidence": "The Systems table lists the tool 'search free tables', but no claim says what a search answers or whether it can go unanswered, and no rule or row of 'What the agent does' says when the agent searches. AD-2 of the Architecture Notes shows the search results as a list the visitor picks from, so the spec needs the search's answers, what the agent does when the search gets no answer, and that a pick is not a yes (R-03) and leads to a hold before any proposal (R-01).",
+   "pattern": "A tool listed in the Systems table that no claim or rule covers.",
+   "needs_owner": "owner-fact"
+  },
+  {
+   "id": "F2",
+   "class": "Unclear",
+   "severity": "Important",
+   "where": "rules.md R-03; claims.md C-08",
+   "quote": "The agent books only after the visitor says yes to the full proposal: café, date, time, party size and name.",
+   "evidence": "The spec does not say what form the yes takes. The owner decided in the first architecture pass (AD-2): on a channel that shows buttons, only a press of the yes button for the proposal shown counts, and a typed yes books nothing while the agent points to the button; on a channel without buttons, a typed reply that only says yes to the proposal just shown counts, and a yes with a change counts as a change (R-04). A press of an older proposal's button is refused. 'What the agent does' has no row for a typed yes on a button channel or for a stale button press.",
+   "pattern": "A rule that depends on a visitor's act without saying which acts count.",
+   "needs_owner": ""
+  }
+ ]
+}
