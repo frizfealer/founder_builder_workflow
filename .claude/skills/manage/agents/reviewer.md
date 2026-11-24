@@ -27,8 +27,8 @@ review before yours, or, when no review came before because the retry followed a
 `checks.py verify`, that failed output.
 
 The output of `checks.py verify` is evidence: the manager ran each command in the task's
-worktree before you were dispatched, the lists of the skill folders the diff touches and the
-builder's check, and it shows each command's exit code and the end of its output. A part may
+worktree before you were dispatched, the lists of the skill and eval folders the diff touches and
+the builder's check, and it shows each command's exit code and the end of its output. A part may
 cite it, the command and its exit code, as it cites a file and line. It proves only what its
 commands test: the builder wrote its own check, so judge whether that check would pass even if
 the work were wrong.

@@ -91,9 +91,10 @@
                                            when it cannot run (no active run, uncommitted changes)
   checks.py verify <task-id> <branch> <worktree> [<command>...]
                                            after each builder, before any advisor or reviewer: for
-                                           each skill folder the branch's diff against the working
-                                           branch touches, the commands of its verify.txt as the
-                                           working branch holds it, then each command given, all run
+                                           each skill folder and each eval/<name>/ folder the
+                                           branch's diff against the working branch touches, the
+                                           commands of its verify.txt as the working branch holds
+                                           it, each once, then each command given, all run
                                            in the worktree; prints each with its exit code and the
                                            end of its output, and each existing test file the diff
                                            changes. During a run it then records, in the run's state,
@@ -127,8 +128,8 @@ The protected-path list and the task's "may edit" are read from the working bran
 the task's branch, so a branch cannot grant itself an edit; what the branch changed in its own
 task file is read against that file's copy at the fork point. needs, owner and consult read the
 task file from the working branch too; a task file the working branch does not hold is an error.
-verify reads each skill's verify.txt from the working branch for the same reason: a task cannot
-shorten the list that judges it.
+verify reads each skill's and eval folder's verify.txt from the working branch for the same
+reason: a task cannot shorten the list that judges it.
 """
 import fnmatch
 import json
@@ -1150,7 +1151,8 @@ def check_try_merge(repo, task_id, worktree, commands, base=WORKING_BRANCH):
 # --- the commands before the review ------------------------------------------------------------
 
 SKILLS_DIR = ".claude/skills"
-VERIFY_LIST = "verify.txt"  # in each skill folder: one command per line, run from the worktree root
+EVAL_DIR = "eval"  # an eval folder may hold a verify.txt, as a skill folder does, or have none
+VERIFY_LIST = "verify.txt"  # in a skill or eval folder: one command per line, run from the worktree root
 VERIFY_TIMEOUT = 600  # seconds per command; one that has not exited by then fails
 OUTPUT_TAIL = 20  # lines of each command's output printed
 
@@ -1166,10 +1168,18 @@ def is_test(path):
     return "tests" in parts[:-1] or fnmatch.fnmatchcase(parts[-1], "test_*.py")
 
 
+def touched(changes, root):
+    """The names of the folders directly under root that hold a path of changes."""
+    depth = root.count("/") + 1
+    return sorted({p.split("/")[depth] for _, p in changes
+                   if p.startswith(f"{root}/") and p.count("/") > depth})
+
+
 def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
-    """(code, message). For each skill folder under SKILLS_DIR that the branch's diff against its fork
-    point from base touches, the commands of its verify.txt as base holds it, never the branch's or
-    the worktree's copy; then each command of extra. Each runs as a shell command from the worktree,
+    """(code, message). For each skill folder under SKILLS_DIR and each eval folder under EVAL_DIR
+    that the branch's diff against its fork point from base touches, the commands of its verify.txt
+    as base holds it, never the branch's or the worktree's copy, each command once however many
+    lists hold it; then each command of extra. Each runs as a shell command from the worktree,
     all of them, whatever an earlier one gave. The message has one line per command with its exit
     code, the end of its output, one line for each touched folder with no verify.txt on base, and
     each test file the diff changes or deletes that base held at the fork point. Code 0 when every
@@ -1194,18 +1204,23 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
     out = git(repo, "diff", "--name-status", "--no-renames", "-z", fork, branch).stdout
     fields = out.split("\0")[:-1]
     changes = list(zip(fields[0::2], fields[1::2]))
-    skills = sorted({p.split("/")[2] for _, p in changes
-                     if p.startswith(f"{SKILLS_DIR}/") and p.count("/") >= 3})
+    skills = touched(changes, SKILLS_DIR)
+    evals = touched(changes, EVAL_DIR)
 
     lines = [f"task {task_id}: the commands for {branch}, run in {worktree}",
-             f"skill folders the diff touches: {', '.join(skills) or 'none'}"]
+             f"skill folders the diff touches: {', '.join(skills) or 'none'}",
+             f"eval folders the diff touches: {', '.join(evals) or 'none'}"]
     commands = []
-    for skill in skills:
-        text = show(repo, base, f"{SKILLS_DIR}/{skill}/{VERIFY_LIST}")
+    folders = ([(skill, f"{SKILLS_DIR}/{skill}") for skill in skills]
+               + [(f"{EVAL_DIR}/{name}", f"{EVAL_DIR}/{name}") for name in evals])
+    for label, folder in folders:
+        text = show(repo, base, f"{folder}/{VERIFY_LIST}")
         if text is None:
-            lines.append(f"{SKILLS_DIR}/{skill}/: no {VERIFY_LIST} on {base}, so no command of its own runs")
+            lines.append(f"{folder}/: no {VERIFY_LIST} on {base}, so no command of its own runs")
             continue
-        commands += [(skill, c) for c in verify_commands(text)]
+        for c in verify_commands(text):
+            if c not in (listed for _, listed in commands):
+                commands.append((label, c))
     commands += [("given", c) for c in extra]
     failed = []
     for label, cmd in commands:

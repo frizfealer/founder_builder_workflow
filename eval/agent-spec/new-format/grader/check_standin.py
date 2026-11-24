@@ -22,7 +22,7 @@ from lint import norm  # noqa: E402
 
 EVAL = Path(__file__).resolve().parents[2]
 RECORD = ("product-idea.md", "review-packet.md", "owner-brief.md")
-MARKED = re.compile(r"^(>|-|\||Q\d)")
+MARKED = re.compile(r"^(>|-|\||Q\d|\d+\. )")
 
 
 def readable(name):

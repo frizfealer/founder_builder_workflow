@@ -46,10 +46,13 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-23",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-24",
+  "tokens": {
+    "agents": 228851,
+    "main_session": "not recorded"
+  },
   "source_chat": "manager run 2026-11-23, task 98",
   "draft_note": "Drafted by the manager on 2026-11-23 from the earlier problems found in task 98's run (tasks/reviews/098-1.md and the builder's report). Proposed: it waits for the owner's Ready. The manager drafted done_means, verified_by, may_edit, runs_as and summary from task 98 on 2026-11-23; the advisor ruled FAILS (tasks/advice/103-1.md), so only the five lines it held are written, without the EXPERIMENTS.md line it named as new scope. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"Yes\" to Ready for 94, 102, 103 and 104).",
   "decided_for_you": [
@@ -58,6 +61,18 @@
       "rejected": "RULING: HOLDS",
       "why": "The EXPERIMENTS.md line traced to no finding, and splitting rows changes the printed nearest passage but no stand-in count.",
       "would_change": "a result showing a recorded count or metric that reads passages() or nearest()"
+    },
+    {
+      "chosen": "the builder's step (b): a verify.txt per eval folder, read from the working branch like a skill's list and protected as `named eval/*/verify.txt`, with eval/agent-spec/verify.txt holding the grader tests; each command runs once however many lists hold it",
+      "rejected": "counting any change under eval/ as touching skill-iterate, or mapping eval/<skill>/ to that skill's verify.txt",
+      "why": "The notes leave the mechanism to the builder and ask that the choice be logged, and an eval folder's own list keeps eval knowledge out of checks.py and runs only that folder's tests.",
+      "would_change": "the owner wanting eval tests owned by a skill's list rather than by the eval folder"
+    },
+    {
+      "chosen": "one fix pass on four minor wording findings of tasks/reviews/103-1.md; the re-check tasks/reviews/103-2.md passed",
+      "rejected": "leaving them in the review file",
+      "why": "Three are on lines the branch changed, and the review says reviewer.md's line is incomplete only because of the branch's change, so all four are the task's own.",
+      "would_change": "nothing; they are fixed"
     }
   ]
 }
