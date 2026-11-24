@@ -1,5 +1,47 @@
 # Manager runs
 
+## Run 2026-11-23 20:33
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 105: agent-spec: a test of decision tables on the first Harbor Goods spec, against the nine gaps found later; merge 0e70ce6; tokens 338712 (task total 338712; main session: not recorded). The result fails its bar. The tables and the script show 1 of the 9 gaps, against the bar of 5 you set before the run, and 0 of 9 on a stricter reading of gap 9. Of the eight gaps not shown, two are ordering matters (gaps 1 and 4), two have no condition in the tables (2 and 3), two are wording (5 and 6) and two are wrong answers in a claimed cell (7 and 8). 7 of the 9 unclaimed combinations match no gap. A blind helper on opus wrote tables.md from spec-final alone, and a second helper did the comparison. Everything is in eval/agent-spec/decision-table-test/report.md. Review 105-1 passed with three minors; one fix pass, re-checked PASS (105-2).
+- task 104: Harbor Goods: "cancel my order" from a customer with exactly one open order and other closed orders has a rule and a row; merge adbb6fc; tokens 491852 (task total 491852; main session: not recorded). R-04 has your sentence word for word, and D-25 is on its Rests on line. A new row, two model asks with their step, and SC-77 to SC-80 are in, and your yes is question 26 of the interview log. check.py reports 0 errors and 0 breaks, and lint 0 errors. The finder and the verifier ran as helpers on opus, and the finder's one Important gap (F1) was fixed on the branch. Review 104-1 passed with five minors; one fix pass on four of them, re-checked PASS (104-2).
+- task 94: Repo: one glossary of the workflow's own words, each pointing at the file that defines it; merge f342ad5; tokens 296443 (task total 296443; main session: not recorded). GLOSSARY.md sits at the repo root, where the installed domain-modeling skill reads it (GLOSSARY-FORMAT.md line 34), and holds the 16 words. `checks.py glossary` fails an entry whose file is missing, cannot be read or does not define the word, and fails a word listed twice or an entry missing a part. It is a line of the manager's verify.txt. grading.json's description now names the four reasons, with the same grade table, and `checks.py consult` prints SKILL.md's owner-fact condition. The advisor ruled HOLDS on the builder's whole-word, any-case match (094-1 in tasks/advice). Review 094-1 passed with four minors; one fix pass fixed three, re-checked PASS (094-2).
+- task 103: Trial grader: a numbered row of the review packet is a passage of its own, and the grader's tests run when only the eval changes; merge 1789b20; tokens 228851 (task total 228851; main session: not recorded). check_standin.py takes each numbered row alone, and the two stand-in tests expect row 6 alone; against the fork point's script they fail. `checks.py verify` now also runs the verify.txt of each eval folder the diff touches, each command once. eval/agent-spec/verify.txt runs the grader's tests, and `eval/*/verify.txt` is protected. The 699 manager tests and 38 grader tests pass. Review 103-1 passed with five minors; one fix pass on four, re-checked PASS (103-2).
+- branch task/105 deleted, last commit 2b4f2b48f8ba92cd8646d088bb63781b7577c2ec
+- branch task/104 deleted, last commit bdf364c150f460c0f9e1b828243ef3e2f1af2913
+- branch task/094 deleted, last commit 06e0f1855687a99a706631484525325167baeb64
+- branch task/103 deleted, last commit 3ca83bdb186c127e17f0f0430b5e427afb9d469c
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 105: 338712, the blind table writer (61508) and the comparer (52364) helpers included
+- task 104: 491852, the finder (103759) and the verifier (90236) helpers included
+- task 094: 296443
+- task 103: 228851
+- task 102: 40382
+- total: 1396240
+
+### Decided for you
+- task 104: chose to count the reviewer's SC-79 command as passing when it reads five lines after the heading (`grep -A5`) over a retry or a park, because its `grep -A4` stops one line short of the World line it looks for, which is there; would change if you want a reviewer's command run exactly as written even when the command is what fails.
+- task 105: chose to count the no-model-call line as held after the fix pass added `import re`, by running the reviewer's module list with `re` added, over a retry to remove it, because `re` is a standard-library module and makes no model call; would change on the same rule as the item above.
+- task 94: chose to sort two findings by the lines of the new glossary code they describe (checks.py:940-953 and :967) over the review's numbers (978-984 and 995, the latter a blank line), because the code they name is all new on the branch; would change if a finding named code the branch did not add.
+- task 94: left open, as the builder did, that `checks.py glossary` runs only on a task that touches the manager's folder, over changing how verify picks its lists, because that is outside the task's scope; would change if you want the glossary checked on every task. Task 103's eval-folder lists are the mechanism such a change could use. Three minors of the re-check stay in tasks/reviews/094-2.md, among them a traceback on an entry made only of `_Avoid_` lines.
+- task 104: no Proposed task for the finder's F2 (C-70 quotes the record's "Not a decision" note as your words) or F4 (R-04's heading "Only the customer's own order, the one they named" no longer fits a rule in which the agent names the order; the builder suggests "Only the customer's own order: the one they named, or their only one"), because you said on 2026-11-23 that this task's gaps are listed and get no task; would change if you take up Harbor Goods gaps again.
+- task 104: no Proposed task for the review's point that agent-spec's check.py exits 0 when it finds breaks, because it also reports breaks policy.md lists as known, so exit 0 looks intended; would change if you say a break should fail check.py.
+- task 104: the builder's model note stays open in the builder's report: with more than one open order, one may ship before the lookup and leave exactly one open, and the model then asks which order where the new clause would name it; no task, on your same word.
+- task 105: chose to report the measured 1 of 9 as the task's result over reading the bar as a done_means line, because done_means asks for the count against the bar and the notes say to report it as it comes out; what to do next is task 106, already Proposed.
+- task 102: the advisor ruled PARK (tasks/advice/102-1.md), so the task parked before any builder ran (Parked).
+- task 102: the first park commit (3c68f2f) held a needs_you that tasks.py lint rejected; the second park commit (5309884) wrote it in the form lint reads. Nothing else changed between them.
+
+### Parked
+- task 102 (permission): done_means (1) makes run-start fail when a worktree's gitdir names a path outside the repo's folder. The existing test test_run_start_removes_clean_leftover_and_reports_dirty_one asserts that run-start passes with such a worktree, and line (3) forbids changing that assertion. Your own worktree ../fbw-cafe-architecture is such a worktree, with healthy links both ways: built as written, the check would refuse every run while it exists. Reword done_means (1) so that a healthy worktree outside the repo's folder passes, and set the task Ready again? Recommended: yes. The check fails when a worktree's .git file does not name this repo's .git/worktrees/<name>, or when that folder's gitdir does not name the worktree's .git file, with a test for a healthy outside worktree. Say also whether a worktree whose folder was deleted should stop the run too. If you veto: line (3) must change instead, and SKILL.md's advice to work in ../my-work no longer holds for a run; or you drop the task.
+
+### Needs you
+- none
+
 ## Run 2026-11-23 08:53
 
 Stopped because: no task to take (no task is Ready).
