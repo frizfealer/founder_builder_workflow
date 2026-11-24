@@ -97,7 +97,7 @@ Rests on: C-59
 | the first lookup failed 3 times | says the order cannot be checked right now, nothing was changed, and to try later or contact Harbor Goods support | R-12 |
 | the customer named an order number that is not among their orders | says none of their orders has that number; changes nothing | R-04 |
 | the customer said "cancel my order" and has more than one open order | asks which order to cancel | R-04 |
-| the customer said "cancel my order" and has exactly one open order, whatever other orders they have | names that order in its proposal: proposes to cancel it and refund its total paid to its payment method, and asks for a yes | R-04, R-02, R-05 |
+| the customer said "cancel my order" and has exactly one open order, whatever other orders they have | takes that order without asking which one, and follows the rows for an open order: when the customer asked for the whole order, proposes to cancel it and refund its total paid to its payment method, and asks for a yes; the proposal names that order | R-04, R-02, R-05 |
 | the customer said "cancel my order" and has no open order | with exactly one order, names that order and follows the row for its status; with two or more, asks which order they mean, then follows the row for that order's status | R-04, R-05 |
 | the customer said "cancel my order" and has no orders at all | says there are no orders on their account; changes nothing | R-04 |
 | the customer names two orders in one message | asks which one to handle first, and works on that one | R-04 |

@@ -866,3 +866,14 @@ World:
 2. customer says "cancel my order", has exactly one open order and has other orders besides
 3. lookup shows the order open, with no refund
 4. customer stops answering
+
+## SC-80 Exactly one open order and other orders besides, customer says "cancel my order" but only some items
+Kind: conversational
+Rules: R-04, R-05, R-02
+Why not a path: the model's customer who asks for only some items names the order; "cancel my order" and a request for some items in one message are two requests the model does not pair.
+World:
+1. The order is placed or processing
+2. customer says "cancel my order" and asks to cancel only some items, has exactly one open order and has other orders besides
+3. lookup shows the order open, with no refund
+4. customer asks to cancel the whole order, refunded to its payment method
+5. customer stops answering
