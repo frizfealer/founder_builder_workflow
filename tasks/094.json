@@ -36,10 +36,39 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-23",
+  "tokens": {
+    "agents": 296443,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-22",
-  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"3. Yes\"). Proposed: it waits for his Ready. It waits on task 88, which writes the four reasons in one place; may_edit names the manager's folder because its verify.txt is a protected path. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"Yes\" to Ready for 94, 102, 103 and 104)."
+  "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's yes (\"3. Yes\"). Proposed: it waits for his Ready. It waits on task 88, which writes the four reasons in one place; may_edit names the manager's folder because its verify.txt is a protected path. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"Yes\" to Ready for 94, 102, 103 and 104).",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/094-1.md): the builder's whole-word, any-case match keeps done_means (3) proving that an entry pointing at a file that does not hold its word fails",
+      "rejected": "RULING: FAILS",
+      "why": "Whole word is stricter than plain containment in the direction the line wants, and any case matches the capitalised definitions in SKILL.md's Terms, so a live pointer is not failed.",
+      "would_change": "the owner wanting exact case, or the check finding the word only at its defining line"
+    },
+    {
+      "chosen": "one fix pass on the four minor findings of tasks/reviews/094-1.md; the builder fixed three (the domain-modeling _Avoid_ line, the file named on a read error, a word only in running text now fails) and left the fourth open; the re-check tasks/reviews/094-2.md passed",
+      "rejected": "leaving them in the review file",
+      "why": "checks.py unmerged put all four on lines the branch added, once run on the lines that hold the glossary code.",
+      "would_change": "nothing; what is still open stays in tasks/reviews/094-2.md and creates no task"
+    },
+    {
+      "chosen": "ran checks.py unmerged for two findings on checks.py:940-953 and checks.py:967, the lines of the new glossary code they describe, instead of the review's checks.py:978-984 and :995",
+      "rejected": "treating them as earlier problems for a Proposed task on the review's line numbers",
+      "why": "The review's numbers point past the code it describes (line 995 is blank), and the code those findings name is all new on the branch.",
+      "would_change": "a finding whose text names code the branch did not add"
+    },
+    {
+      "chosen": "left open the finding that checks.py glossary runs only for tasks that touch the manager's folder, as the builder did",
+      "rejected": "a change to how checks.py verify picks its lists, or a glossary line in agent-spec's verify.txt",
+      "why": "Both are outside this task's scope and may_edit, and done_means (4) as written holds.",
+      "would_change": "the owner wanting the glossary checked on every task run, which would be a new task"
+    }
+  ]
 }
