@@ -1,0 +1,45 @@
+{
+  "id": 107,
+  "title": "Café: the spec takes the two findings of the first architecture pass, and the notes take the owner's answer on table search",
+  "item": "The café spec says what counts as a yes on a channel with buttons and on one without (finding F2), drops the unused request \"search free tables\" from what the agent uses (finding F1, on the owner's answer), and decision AD-2 of the architecture notes no longer shows a list of free tables in the first version",
+  "motivation": "The owner ran the first architecture pass on the café spec on 2026-11-23 (task 92). It wrote two findings for agent-spec in examples/cafe_reservation_agent/spec_findings.json. F1: the Systems table lists the request \"search free tables\", but no claim says what it answers and no rule says when the agent uses it, while decision AD-2 of the notes shows its results as a list to pick from. F2: rule R-03 does not say what form the visitor's yes takes, which he decided in AD-2. This is the second pass of the findings loop run by hand (after task 85), and the first from architecture back to the spec.",
+  "notes": "THE OWNER'S ANSWERS. F1, 2026-11-24, in chat: \"leave search out\". The first version shows no list of free tables: the visitor gives date, time and party size, the agent asks the booking system to hold a table, and the booking system answers held or taken, as the spec has it today. F2, 2026-11-23, in the architecture pass (AD-2): on a channel that shows buttons, only a press of the yes button for the proposal shown counts as the yes, and a typed yes books nothing while the agent points the visitor to the button; on a channel that shows no buttons, a typed reply that only says yes to the proposal just shown counts; a yes that also changes something is a change and needs a new proposal and a new yes (R-04); a press of an older proposal's button is refused. They are his answers; do not ask him again. THE STEPS. (a) THE SPEC. Follow agent-spec's Updates paragraph on .claude/skills/agent-spec/examples/cafe/spec/ with the findings file examples/cafe_reservation_agent/spec_findings.json. For F1: the Systems table no longer lists \"search free tables\" among the tools the agent uses, with a decision row naming the owner and 2026-11-24; add no claim or rule about searching. For F2: R-03 says what counts as a yes on each kind of channel, in his words above, with a decision row; \"What the agent does\" gets a row for a typed yes where a button is shown and a row for a press of an older proposal's button; the model and scenarios with World lines cover both. A change to any other rule's text is a before-and-after proposal in the report. (b) THE NOTES. In examples/cafe_reservation_agent/architecture-notes.md, following the develop-architecture-notes skill's rules for changing a decision: AD-2 keeps the yes button and loses the list of free tables, which moves to Risks / Unknowns as a later version with its Resolve before; the External systems line and the vision name only hold, book and release; AD-2 stays Accepted, since the owner made the change. Then scripts/check_systems.py must exit 0 on the notes and the spec. (c) THE FINDINGS FILE stays as the pass wrote it; the builder's report says, for F1 and F2, applied with the lines changed. NOT IN THIS TASK: the café's BDD tests under .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/, whose check will stop on the changed scenarios; bringing them in line, with a way for a test to send a button press, is its own task after this one. Any change to a skill.",
+  "summary": {
+    "what": [
+      "The café spec's rule on the visitor's yes says what counts on each kind of channel: where a button is shown only the button press counts, elsewhere a typed yes does.",
+      "The table of what the agent does gets a row for a typed yes where a button is shown, and one for a press of an old proposal's button, each with a scenario a test can run.",
+      "The request to search free tables, which no rule used, comes off the list of what the agent uses, on your answer of 2026-11-24.",
+      "The architecture notes keep the yes button and move the list of free tables to a later version."
+    ],
+    "outcome": "The café spec and its architecture notes agree with each other and with your two answers, so the build can be cut into slices from them.",
+    "scope": "Changes the café spec (one rule's text, two rows, the model, two scenarios, the list of the booking system's requests) and one decision of the architecture notes. Leaves alone the café's tests, every skill and every file used for measuring.",
+    "risk": "Medium. It changes a product rule's text, in the words you gave. The café's tests will stop on the changed scenarios until a later task brings them in line, which is expected and is said in the task.",
+    "cost": "One builder run with agent-spec's two helper checks and one review. Task 101, a similar update of the Harbor Goods spec, used 478,511 agent tokens; expect about the same."
+  },
+  "done_means": "(1) R-03 in .claude/skills/agent-spec/examples/cafe/spec/rules.md says what counts as a yes on a channel with buttons and on one without, as the notes give it, with a decision row naming the owner; no other rule's text changes. (2) \"What the agent does\" has a row for a typed yes where a button is shown and a row for a press of an older proposal's button; model.py has the matching steps; scenarios.md has a scenario with World lines for each. No id the spec already had names something else than before. (3) The Systems table of claims.md no longer lists \"search free tables\" among the agent's tools, a decision row names the owner and 2026-11-24, and the spec holds no claim or rule about searching. (4) Run from the repo's root, agent-spec's lint and check.py on .claude/skills/agent-spec/examples/cafe/spec/ report 0 errors and 0 breaks. (5) In examples/cafe_reservation_agent/architecture-notes.md, AD-2 has no list of free tables, the list is a risk with its Resolve before, the External systems line names hold, book and release, and AD-2 is Accepted; check_systems.py exits 0 on the notes and the spec. (6) The builder's report says for F1 and F2 what was applied, names the finder and the verifier it started as helpers, and says which café feature files the BDD drift check now stops on. (7) No file under .claude/skills/agent-spec-to-pytest-bdd/ changes. tasks.py lint passes. Of the commands of each skill's verify.txt, the report names any that fails only because of the café scenarios this task changed; every other one passes.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/agent-spec/"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "examples",
+    "agent-spec"
+  ],
+  "depends_on": [
+    {
+      "id": 92,
+      "soft": false
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-24",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-24",
+  "draft_note": "Drafted by Claude in chat on 2026-11-24 to hold the owner's answer to F1 (\"leave search out\") with his decision of the architecture pass. Proposed: it waits for his Ready, and for task 92 to be closed. Line (7) needs a look before Ready: if a skill's verify.txt runs the café's BDD tests, this task cannot merge without the tests task, and the two are then one task."
+}
