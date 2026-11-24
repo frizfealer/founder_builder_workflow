@@ -66,6 +66,12 @@
                                            " or "; 0 otherwise, a Needs you with no item included;
                                            2 when it cannot read the file or a run in it, a newest
                                            run with no "### Needs you" heading included
+  checks.py glossary [<file>]              the glossary, GLOSSARY.md at the repo's root by default:
+                                           exit 1 naming each entry that lacks its word, its one
+                                           line of meaning or its "defined in: <file>" line, points
+                                           at a file that does not exist or does not contain the
+                                           word, or repeats a word; 0 otherwise; 2 when it cannot
+                                           read the file or it has no "## Language" heading
   checks.py run-start | run-end            mark a manager run active / no longer active. run-start
                                            also removes each leftover worktree under build/worktrees/
                                            that holds no uncommitted change, reports the others, and
@@ -586,7 +592,9 @@ ALWAYS_PARK = {
                    "run the task himself",
 }
 CONSULT = {
-    "owner-fact": "it needs a fact about the owner's product or an outside system",
+    "owner-fact": "only he knows the answer: a fact about the owner's product or an outside system that "
+                  "the repo does not hold, or what he wants, his taste the first time a format appears "
+                  "included; he gives the answer",
     "failed": "the work did not pass; the owner changes the task, retries or drops it",
 }
 # The always-park conditions the repo shows: each parks under its reason, whatever reason is given.
@@ -892,6 +900,75 @@ def check_report_form(path):
         return False, "\n".join([f"{path}: the newest run, {run}, is not in the form of step 9:"] + fails)
     return True, (f"{path}: the newest run, {run}, holds {len(items)} item(s) under Needs you, each in "
                   f"the form of step 9")
+
+
+# --- the glossary ------------------------------------------------------------------------------
+
+# At the repo's root, where the domain-modeling skill of the mattpocock-skills plugin reads it. An
+# entry is three lines: the word, one line of meaning, and the one file that defines the word,
+# which stays the authority (task 94).
+GLOSSARY = "GLOSSARY.md"
+GLOSSARY_SECTION = "## Language"
+GLOSSARY_WORD = re.compile(r"^\*\*(.+)\*\*:$")
+GLOSSARY_SOURCE = re.compile(r"^defined in: (\S.*)$")
+
+
+def glossary_entries(text):
+    """[(line number, lines)] for each entry: each run of non-blank lines below the '## Language'
+    heading, headings skipped. Raises ValueError when there is no such heading."""
+    lines = text.splitlines()
+    if GLOSSARY_SECTION not in lines:
+        raise ValueError(f"no {GLOSSARY_SECTION!r} heading")
+    start = lines.index(GLOSSARY_SECTION) + 1
+    entries, current = [], None
+    for n, line in enumerate(lines[start:], start + 1):
+        if not line.strip() or line.startswith("#"):
+            current = None
+            continue
+        if current is None:
+            current = (n, [])
+            entries.append(current)
+        current[1].append(line.rstrip())
+    return entries
+
+
+def check_glossary(path):
+    """(ok, message) for the glossary file at path; each entry's file is read relative to the
+    glossary's folder. A word is found in its file as a whole word, in any case. Raises OSError or
+    UnicodeDecodeError when the glossary cannot be read, ValueError like glossary_entries."""
+    root = Path(path).parent
+    entries = glossary_entries(Path(path).read_text())
+    fails, seen = [], {}
+    for n, lines in entries:
+        word = GLOSSARY_WORD.match(lines[0])
+        source = GLOSSARY_SOURCE.match(lines[-1])
+        name = f"entry {word.group(1)!r} (line {n})" if word else f"entry at line {n}"
+        meaning = len(lines) - bool(word) - bool(source)
+        missing = []
+        if not word:
+            missing.append("no **<word>**: line first")
+        if meaning == 0:
+            missing.append("no line of meaning")
+        elif meaning > 1:
+            missing.append(f"{meaning} lines of meaning")
+        if not source:
+            missing.append("no defined in: <file> line last")
+        if missing:
+            fails.append(f"{name}: {'; '.join(missing)}")
+            continue
+        word, source = word.group(1), source.group(1).strip()
+        if word.lower() in seen:
+            fails.append(f"{name}: a second entry for the word, after line {seen[word.lower()]}")
+            continue
+        seen[word.lower()] = n
+        target = root / source
+        if not target.is_file():
+            fails.append(f"{name}: defined in {source}, which does not exist")
+        elif not re.search(rf"(?<!\w){re.escape(word)}(?!\w)", target.read_text(), re.I):
+            fails.append(f"{name}: {source} does not contain {word!r}")
+    if fails:
+        return False, "\n".join(f"FAIL {f}" for f in fails)
+    return True, f"{path}: {len(entries)} entries, each pointing at a file that holds its word"
 
 
 # --- active run and the hook -------------------------------------------------------------------
@@ -1552,6 +1629,13 @@ def main(argv):
             ok, msg = check_report_form(argv[1])
         except (OSError, UnicodeDecodeError, ValueError) as e:
             print(f"FAIL report-form cannot read {argv[1]}: {e}")
+            return 2
+    elif cmd == "glossary" and len(argv) in (1, 2):
+        path = argv[1] if len(argv) == 2 else GLOSSARY
+        try:
+            ok, msg = check_glossary(path)
+        except (OSError, UnicodeDecodeError, ValueError) as e:
+            print(f"FAIL glossary cannot read {path}: {e}")
             return 2
     elif cmd == "run-start":
         ok, msg = run_start(".", base)
