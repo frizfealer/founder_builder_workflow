@@ -838,3 +838,31 @@ World:
 1. The customer has no orders
 2. customer says "cancel my order" and has no orders
 3. lookup shows the customer has no orders
+
+## SC-77 Exactly one open order and other orders besides, the order ships before the lookup, customer leaves at the question which order
+Kind: model path
+Rules: R-04
+World:
+1. The order is placed or processing
+2. customer says "cancel my order", has exactly one open order and has other orders besides
+3. the order ships
+4. lookup shows the order shipped or delivered
+5. customer stops answering
+
+## SC-78 Exactly one open order and no other orders, the order ships before the lookup, the agent names it and says it has shipped
+Kind: model path
+Rules: R-04, R-01, R-05
+World:
+1. The order is placed or processing
+2. customer says "cancel my order", has exactly one open order and no other orders
+3. the order ships
+4. lookup shows the order shipped or delivered
+
+## SC-79 Exactly one open order and other orders besides, the agent names that order in its proposal, customer leaves
+Kind: model path
+Rules: R-04, R-02
+World:
+1. The order is placed or processing
+2. customer says "cancel my order", has exactly one open order and has other orders besides
+3. lookup shows the order open, with no refund
+4. customer stops answering
