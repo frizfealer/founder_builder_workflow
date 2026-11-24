@@ -1,0 +1,36 @@
+{
+  "id": 105,
+  "title": "agent-spec: a test of decision tables on the first Harbor Goods spec, against the nine gaps found later",
+  "item": "On the first Harbor Goods spec (trial ans-1), the rows of \"What the agent does\" that turn on which order the customer means are rewritten as tables with condition columns by an agent that has not seen the later gaps; a script lists every combination no row claims; the list is compared with the nine gaps the later tasks found one at a time",
+  "motivation": "Since the first Harbor Goods spec, nine of the eleven gaps its checking rounds raised are of one family: which order the customer means (rule R-04). Tasks 85, 90, 97 and 101 closed them one per round and used 2,383,219 agent tokens together; each round found the next. The cause, as Claude put it to the owner on 2026-11-23: the conditions of those rows are prose in the table and hand-added flags in the model, so no script can see a combination nobody listed, and an LLM finder finds one per round. The owner's idea the same day: give the rows variables, as scenarios already have. Riskiest assumption, to be tested before any change to the skill: a table with condition columns, checked by a script, would have shown most of these gaps at once.",
+  "notes": "THE NINE GAPS (the labelled set; write them to eval/agent-spec/decision-table-test/gaps.json with these sources). (1) Two orders named in one message, the first finished: nothing says whether the agent goes on to the second unasked (task 85, finder F1). (2) The customer names another order while a refund-only proposal waits (task 85 finder F2, task 90). (3) The customer names another order that is not open while a proposal waits (task 90). (4) The customer says no, or does not answer, to \"go on with the other order?\" (run report 2026-11-22 19:12, question 1). (5) R-04 says \"two orders\" where three could be named (same report, question 2). (6) The switch to a newly named order at a proposal rests on no rule sentence (same report, question 4). (7) \"Cancel my order\" with no open order and only one order: the agent asks which (task 97). (8) A customer with no orders at all (task 101). (9) Exactly one open order with closed orders besides (task 104). THE STEPS. (a) BLIND TABLES. Start a helper agent that may read only eval/agent-spec/results/ans-1/spec-final/ and this paragraph, and not this task's list of gaps, any later spec, tasks/ or tasks/RUNS.md. It picks the rows of rules.md's \"What the agent does\" that turn on which order the customer means, groups them by the decision the agent faces, and rewrites each group as a table in eval/agent-spec/decision-table-test/tables.md: one column per condition, each with two to four values that are classes (none, one, several; open, not open), a last column for what the agent does, the row's own words kept, and `any` allowed in a condition cell. At most three conditions per table; a group that needs more is split. It adds no row the spec does not have. (b) THE SCRIPT. eval/agent-spec/decision-table-test/check_tables.py reads tables.md, expands `any`, and prints each combination no row claims and each that two rows claim. Tests cover a full table, one with an unclaimed combination, one with a doubly claimed one. (c) THE COMPARISON. A second helper, given the script's output and gaps.json, marks each gap as shown by an unclaimed combination (naming it), or not shown with the reason (a wrong answer in a claimed cell, a wording matter, an ordering matter). It also counts the unclaimed combinations that match no gap. eval/agent-spec/decision-table-test/report.md gives both counts and the tables. PASS OR FAIL, set before the run: pass when at least 5 of the 9 gaps are shown, with no model call in the script. Claude first named 7 of 9 and lowered it to 5 on 2026-11-23 after working one table through with the owner: a table shows missing cases, not wrong ones. Report the number as it comes out; do not tune the tables after seeing the comparison. NOT IN THIS TASK: any change to the agent-spec skill, to any spec, or to a protected file; the fallback rule (task 106).",
+  "summary": {
+    "what": [
+      "An agent that has not seen the later gaps rewrites part of the first Harbor Goods spec as tables with condition columns, the way scenarios have variables.",
+      "A script lists every combination of conditions that no row covers.",
+      "That list is compared with the nine gaps the later tasks found one at a time, and the count is reported against a pass bar set beforehand."
+    ],
+    "outcome": "We know, from a count and not an opinion, whether tables with condition columns would have shown most of the which-order gaps in one pass.",
+    "scope": "Adds one folder of test material under the agent-spec eval folder: the tables, a small script with tests, the list of gaps and a report. Changes no skill, no spec and no protected file.",
+    "risk": "Low. It measures and changes nothing that is used. The one way it misleads is a table writer who knows the answers, so the tables are written by an agent that may read only the first spec.",
+    "cost": "One builder run with two helpers and one review; Claude's estimate is 200,000 to 300,000 agent tokens, with no measured figure for a task of this kind."
+  },
+  "done_means": "(1) eval/agent-spec/decision-table-test/holds gaps.json with the nine gaps and their sources, tables.md, check_tables.py with its tests, and report.md. (2) The builder's report names the helper that wrote tables.md, its model and what it was allowed to read; the reviewer fails this line when the helper could read the gaps, a later spec, tasks/ or tasks/RUNS.md, or when the builder wrote or changed the tables itself. (3) Every row of tables.md keeps the words of a row of eval/agent-spec/results/ans-1/spec-final/rules.md, and no row is added; the reviewer checks five rows of its choosing. (4) check_tables.py makes no model call; its tests pass; its output on tables.md is saved beside it. (5) report.md gives, for each of the nine gaps, shown (with the combination) or not shown (with the reason), the count shown out of 9 against the bar of 5, and the count of unclaimed combinations that match no gap. (6) No file outside eval/agent-spec/decision-table-test/ changes, apart from this task's file. tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "agent-spec"
+  ],
+  "depends_on": [],
+  "status": "Proposed",
+  "added": "2026-11-23",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-23",
+  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes. Proposed: it waits for his Ready."
+}

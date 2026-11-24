@@ -1,0 +1,43 @@
+{
+  "id": 106,
+  "title": "agent-spec: every spec has a fallback rule for a case no row covers",
+  "item": "The agent-spec skill asks the owner once what the agent does in a case no row of \"What the agent does\" covers, writes that as a rule and a last row, and its finders report a missing case only when the fallback would be wrong for money or for the customer",
+  "motivation": "The owner said yes to this direction on 2026-11-23. The Harbor Goods table has 77 rows and no row for anything else, so every case nobody listed is a gap by definition, and each checking round finds one more (tasks 85, 90, 97, 101, 104). A finder has no bar for whether a missing case matters: silence is a Gap, and a Gap is ruled Real. With a fallback the owner chose, an unlisted case is safe by default, and what is left to find is the cases where that default is wrong.",
+  "notes": "Draft of the change, for one /iterate round on agent-spec; plan first and change one thing. (a) INTERVIEW. Step 2 asks once, as a decision of the owner's: in a case no row covers, what does the agent do? Recommended answer to put to him: it changes nothing, says it cannot help with that here, and hands off to staff. His answer is a rule with a decision row. (b) THE TABLE. \"What the agent does\" ends with the fallback row, citing that rule. (c) THE CHECKER still prints every state in which only the fallback applies, as a list for the owner and not as an error, so he sees how much rests on the fallback; a state with no step at all stays an error. (d) THE FINDERS. A missing case is a Gap finding only when the fallback would be wrong there: money owed or taken, an action that cannot be undone, or a customer left without an answer they were promised. The brief says so, with one example each way. (e) MEASURE with the eval of agent-spec as it stands: three trials against the build2 baseline, the gated counts no worse, and the number of Gap findings per trial reported beside the baseline's. NOT IN THIS TASK: decision tables (task 105 tests that idea first); any change to an existing example's spec.",
+  "summary": {
+    "what": [
+      "The agent-spec interview asks you once what the agent does when no row covers a case, recommending: change nothing, say so, hand off to staff.",
+      "Your answer becomes a rule and the last row of the table of what the agent does.",
+      "The spec's checker lists the situations that rest on that fallback, so you can see them.",
+      "The skill's finders report a missing case only when the fallback would be wrong for money or for the customer."
+    ],
+    "outcome": "A new spec is safe in the cases nobody thought of, and its checking rounds stop producing one more uncovered case each time.",
+    "scope": "Changes the agent-spec skill: one interview question, the table's last row, one list the checker prints, and the finders' brief. Leaves alone every existing spec, and the grader until a trial shows it must follow.",
+    "risk": "Medium. It changes what the skill's finders report, so a real gap could now go unreported; three trials against the baseline, and the printed list of what rests on the fallback, are the guard.",
+    "cost": "One change and three trials. The one trial run on 2026-11-21 (ans-1) used 483,489 subagent tokens, so about 1.5 million for the three, plus the change."
+  },
+  "done_means": "Draft, rewritten when the task is taken up through /iterate. (1) SKILL.md, the rules template and the finders' brief hold what (a), (b) and (d) of the notes say, each once. (2) check.py prints the states only the fallback covers and still reports a state with no step as an error; tests cover both. (3) Three trials are run and graded against the build2 baseline: no gated count is worse, and eval/agent-spec/EXPERIMENTS.md records the experiment with the count of Gap findings per trial beside the baseline's. (4) The commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "metrics",
+    "script"
+  ],
+  "may_edit": [],
+  "runs_as": "iterate",
+  "priority": "medium",
+  "tags": [
+    "agent-spec",
+    "skill-iterate"
+  ],
+  "depends_on": [
+    {
+      "id": 105,
+      "soft": true
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-23",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-23",
+  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes to the direction (\"Fallback rule, yes\"). Proposed: it waits for his Ready, and its done_means is a draft."
+}

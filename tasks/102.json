@@ -28,10 +28,10 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-23",
   "finished": "",
   "tokens": null,
   "source_chat": "founder_and_builder project chat, 2026-11-23",
-  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes (\"Yes to both\"), after Claude's own mistake with build/worktrees/task-088. Proposed: it waits for his Ready. It names the manager's folder, as tasks 88, 94 and 99 do, so the manager does not run it beside them."
+  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes (\"Yes to both\"), after Claude's own mistake with build/worktrees/task-088. It names the manager's folder, as tasks 88, 94 and 99 do, so the manager does not run it beside them. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"Yes\" to Ready for 94, 102, 103 and 104)."
 }
