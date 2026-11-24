@@ -27,10 +27,33 @@
     "agent-spec"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-23",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-23",
+  "tokens": {
+    "agents": 338712,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-23",
-  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"Set ready 105\")."
+  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"Set ready 105\").",
+  "decided_for_you": [
+    {
+      "chosen": "one fix pass on the three minor findings of tasks/reviews/105-1.md (the report's \"not covered anywhere\" for a T-3 line, and two input checks of check_tables.py); the re-check tasks/reviews/105-2.md passed",
+      "rejected": "leaving them in the review file",
+      "why": "checks.py unmerged put all three on files only the branch has, so they are the task's own.",
+      "would_change": "nothing; they are fixed"
+    },
+    {
+      "chosen": "counted done_means (4)'s no-model-call line as held after the fix pass added `import re` to check_tables.py, by running the reviewer's import-allowlist command with `re` added to its list (exit 0)",
+      "rejected": "a fresh retry to remove `import re`, or a park",
+      "why": "The reviewer's command is a list of allowed modules standing in for \"makes no model call\", and `re` is a standard-library module that makes none, so the line itself holds.",
+      "would_change": "the owner wanting the reviewer's commands run exactly as written even when the command, not the work, is what fails"
+    },
+    {
+      "chosen": "kept the measured result as the task's outcome: 1 of 9 gaps shown, against the bar of 5, so the decision-table idea fails its test as set before the run",
+      "rejected": "reading the bar as a done_means line that fails the task",
+      "why": "done_means asks for the count reported against the bar, not for the bar to be met, and the notes say to report the number as it comes out.",
+      "would_change": "nothing in this task; what to do with the result is the owner's next choice (task 106, the fallback rule, is Proposed)"
+    }
+  ]
 }
