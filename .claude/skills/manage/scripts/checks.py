@@ -1151,7 +1151,7 @@ def check_try_merge(repo, task_id, worktree, commands, base=WORKING_BRANCH):
 # --- the commands before the review ------------------------------------------------------------
 
 SKILLS_DIR = ".claude/skills"
-EVAL_DIR = "eval"  # its folders hold a verify.txt too, so an eval-only change runs its tests
+EVAL_DIR = "eval"  # an eval folder may hold a verify.txt, as a skill folder does, or have none
 VERIFY_LIST = "verify.txt"  # in a skill or eval folder: one command per line, run from the worktree root
 VERIFY_TIMEOUT = 600  # seconds per command; one that has not exited by then fails
 OUTPUT_TAIL = 20  # lines of each command's output printed

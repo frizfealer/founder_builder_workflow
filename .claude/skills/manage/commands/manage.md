@@ -142,9 +142,10 @@ iterate task, run it once its work above ends with a result to keep. When there 
 (its `runs_as` is iterate or you) or the builder reports no check, give no extra command. It
 finds the skill folders and `eval/<name>/` folders that `git diff <working branch>...<branch>`
 touches, reads each one's `verify.txt` from the working branch, never the branch's copy, runs
-every command of those lists in the worktree and then the builder's check, and prints each command with its exit code and the
-end of its output, and each existing test file the diff changes. Last, it writes the task's
-record in the run's state: the branch's last commit, and passed or failed. The merge hook reads
+every command of those lists in the worktree, once however many lists hold it, and then the
+builder's check, and prints each command with its exit code and the end of its output, and each
+existing test file the diff changes. Last, it writes the task's record in the run's state: the
+branch's last commit, and passed or failed. The merge hook reads
 that record (step 7); only the script writes it, never you. On exit 1 dispatch no advisor and no
 reviewer: it is a failed step 5. When the task has not had its one fresh retry, that retry
 (step 5, On a fail) gets the output quoted as the fault to fix; when it has, park (reason
