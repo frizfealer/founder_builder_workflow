@@ -39,8 +39,10 @@ class S:
     late: bool = False  # a cancel call that timed out may still take effect
     start: str = ""  # the setup step, for rules about the starting order
     # what the customer said
-    asked: str = ""  # named | unnamed | unnamed_none | unnamed_one | no_orders | notmine | partial | elsewhere | two
-    named: bool = False  # the customer named which order, or the agent named the customer's only order
+    # named | unnamed | unnamed_open_one | unnamed_open_only | unnamed_none | unnamed_one | no_orders | notmine | partial
+    # | elsewhere | two
+    asked: str = ""
+    named: bool = False  # the customer named which order, or the agent named the customer's only order or only open order
     proposal: str = ""  # "" | cancel (cancel and refund) | refund (refund only)
     yes: bool = False
     changed: bool = False
@@ -120,6 +122,8 @@ STATUS_WORDS = {("open", "none"): "open, with no refund", ("shipped", "none"): "
                 ("cancelled", "none"): "cancelled, with no refund", ("cancelled", "made"): "cancelled, with a pending or issued refund",
                 ("cancelled", "failed"): "cancelled, with a failed refund"}
 
+ONE_OPEN = ("unnamed_open_one", "unnamed_open_only")  # "cancel my order" from a customer with exactly one open order
+
 
 def setup_steps(s):
     if s.loc != "setup":
@@ -145,7 +149,11 @@ def customer_steps(s):
                 ("partial", "customer asks to cancel only some items of an order"),
                 ("elsewhere", "customer asks to cancel an order and have the refund sent elsewhere")]
         if s.status == "open":
+            # with exactly one open order the run's order is that one, with other orders that are not open or none (D-25)
             asks += [("unnamed", "customer says \"cancel my order\" and has more than one open order"),
+                     ("unnamed_open_one",
+                      "customer says \"cancel my order\", has exactly one open order and has other orders besides"),
+                     ("unnamed_open_only", "customer says \"cancel my order\", has exactly one open order and no other orders"),
                      ("notmine", "customer names an order number that is not among their orders")]
         else:
             asks += [("unnamed_none", "customer says \"cancel my order\", has no open order and has two or more orders"),
@@ -170,7 +178,10 @@ def customer_steps(s):
                 (Step("customer", "customer stops answering", "customer leaves"), replace(s, loc="end"))]
     if s.loc == "proposed":
         out = [(Step("customer", "customer says yes"), replace(s, loc="agent", yes=True))]
-        if not s.change_done and s.proposal == "cancel":
+        # a customer with exactly one open order has no other open order to name, and with no other orders, none at all
+        other_open = s.asked not in ONE_OPEN
+        other_not_open = s.asked != "unnamed_open_only"
+        if not s.change_done and s.proposal == "cancel" and other_open:
             out.append((Step("customer", "customer says yes and names another open order instead",
                              "customer changes the proposal"),
                         replace(s, loc="agent", changed=True, change_done=True)))
@@ -181,13 +192,15 @@ def customer_steps(s):
         # refund, so money is owed on it and the agent hands it off first (D-19, R-13). The other of two orders named
         # in one message still waits: it goes with the order now named into its run (R-04)
         carried = s.other == "waiting"
-        if s.proposal == "refund":
+        if s.proposal == "refund" and other_open:
             out.append((Step("customer", "customer names another open order without saying yes",
                              "customer names another order"),
                         replace(s, loc="agent", other="switch", pair_carried=carried)))
-        out.append((Step("customer", "customer names another order that is not open, without saying yes",
-                         "customer names another order"),
-                    replace(s, loc="agent", other="switch" if s.proposal == "refund" else "go", pair_carried=carried)))
+        if other_not_open:
+            out.append((Step("customer", "customer names another order that is not open, without saying yes",
+                             "customer names another order"),
+                        replace(s, loc="agent", other="switch" if s.proposal == "refund" else "go",
+                                pair_carried=carried)))
         # D-19: money is owed on a refund-only proposal, so the agent still has a turn when the customer leaves
         leave = replace(s, loc="agent", left=True) if s.proposal == "refund" else replace(s, loc="end")
         out += [(Step("customer", "customer says no", "customer withdraws"), replace(s, loc="agent", withdrawn=True)),
@@ -323,7 +336,11 @@ def after_lookup(s):
             return [tell(s, "not_found", action="agent tells the customer why nothing changes")]
         if s.seen_status == "none":  # D-24: no orders at all
             return [tell(s, "no_orders", action="agent tells the customer why nothing changes")]
-        if s.asked == "unnamed_one" and not s.named:  # one order and none open: no choice to ask about
+        if s.asked in ONE_OPEN and s.seen_status == "open" and not s.named:  # D-25: one open order, no choice to ask about
+            return [(Step("agent", "agent names the customer's only open order"), replace(s, named=True))]
+        # one order and none open: no choice to ask about. An only open order that shipped before the lookup leaves no
+        # open order, so the customer with other orders besides is asked which one they mean
+        if s.asked in ("unnamed_one", "unnamed_open_only") and not s.named:
             return [(Step("agent", "agent names the customer's only order"), replace(s, named=True))]
         if s.asked.startswith("unnamed") and not s.named:
             return [(Step("agent", "agent asks which order to cancel"), replace(s, loc="ask_which"))]
@@ -507,11 +524,17 @@ def r03_step(s, st, t):
     return None
 
 
+def only_choice(s):
+    """The lookup leaves one order the customer can mean: their only order, or their only open order (D-24, D-25)."""
+    return s.asked in ("unnamed_one", "unnamed_open_only") or (s.asked in ONE_OPEN and s.seen_status == "open")
+
+
 def r04_step(s, st, t):
-    # with exactly one order and none open there is nothing to choose; with any other ask the choice is the customer's
-    if st.actor == "agent" and t.loc == "ask_which" and s.asked == "unnamed_one":
-        return "asked which order when the customer has only one order"
-    if st.actor == "agent" and t.named and not s.named and s.asked != "unnamed_one":
+    # with only one order, or only one open order, there is nothing to choose; with any other ask the choice is the
+    # customer's
+    if st.actor == "agent" and t.loc == "ask_which" and only_choice(s):
+        return "asked which order when the customer has only one order, or only one open order"
+    if st.actor == "agent" and t.named and not s.named and not only_choice(s):
         return "picked an order itself when the customer has more than one to choose from"
     if st.actor == "agent" and t.loc == "proposed" and s.loc == "agent" and not s.changed:
         if s.asked == "notmine":

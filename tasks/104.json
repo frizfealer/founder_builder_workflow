@@ -41,10 +41,13 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-23",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-23",
+  "tokens": {
+    "agents": 491852,
+    "main_session": "not recorded"
+  },
   "source_chat": "manager run 2026-11-23, task 101",
   "draft_note": "Drafted by the manager on 2026-11-23 from task 101's builder report (the finder's F1 and the builder's before-and-after proposal). Proposed: it waits for the owner's Ready, and the rule's wording waits for his answer. The manager drafted done_means from task 101 on 2026-11-23; the advisor ruled FAILS (tasks/advice/104-1.md): the four lines of the change hang on the wording of R-04's sentence, which only the owner can answer, and only two guard lines held, so done_means stays empty until his answer. The choice is open: the wording of the sentence for a customer with exactly one open order and closed orders besides (test 1). done_means written by Claude in chat on 2026-11-23 after the owner's yes to the wording. Set Ready by Claude in chat on 2026-11-23 on the owner's word (\"Yes\" to Ready for 94, 102, 103 and 104).",
   "decided_for_you": [
@@ -53,6 +56,30 @@
       "rejected": "writing the two guard lines it held alone, with the summary rewritten to them",
       "why": "The two held lines are guards that pass on a branch changing nothing, so writing them alone would describe a task with no change.",
       "would_change": "the owner's answer on the wording, recorded where a reviewer can read it, after which all six lines can be drafted"
+    },
+    {
+      "chosen": "one fix pass on the four minor findings of tasks/reviews/104-1.md (a stale model comment, impossible steps for the new asks, the new row repeating the whole-order proposal, SC-79 not pinning the case alone); the re-check tasks/reviews/104-2.md passed",
+      "rejected": "leaving them in the review file",
+      "why": "Two are on lines the branch added (checks.py unmerged exit 0), and the review says the other two are wrong only because of the branch's change, so all four are the task's own.",
+      "would_change": "nothing; they are fixed"
+    },
+    {
+      "chosen": "counted the reviewer's SC-79 command as passing when run with `grep -A5` instead of its `grep -A4` (exit 0)",
+      "rejected": "a fresh retry, or a park",
+      "why": "The World line the command looks for is the fifth line after SC-79's heading, so `-A4` could not reach it; the scenario itself holds the line the command was written to find.",
+      "would_change": "the owner wanting the reviewer's commands run exactly as written even when the command, not the work, is what fails"
+    },
+    {
+      "chosen": "no Proposed task for the review's point that agent-spec's check.py exits 0 when it finds breaks",
+      "rejected": "a Proposed task to make check.py exit 1 on breaks",
+      "why": "check.py also reports breaks that policy.md lists as known, so exiting 0 on breaks looks intended, and the point stays in tasks/reviews/104-1.md.",
+      "would_change": "the owner saying a break should fail check.py"
+    },
+    {
+      "chosen": "the finder's F2 (C-70's quote is the record's \"Not a decision\" note) and F4 (R-04's heading no longer fits a body where the agent names the order) listed in the run report with no Proposed task",
+      "rejected": "a Proposed task for either",
+      "why": "The owner said on 2026-11-23 that a gap this task's checking round finds is listed in the report and gets no Proposed task.",
+      "would_change": "the owner taking up Harbor Goods gaps again"
     }
   ]
 }

@@ -16,6 +16,8 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 |  |  |  | customer asks to cancel only some items of an order |
 |  |  |  | customer asks to cancel an order and have the refund sent elsewhere |
 |  |  |  | customer says "cancel my order" and has more than one open order |
+|  |  |  | customer says "cancel my order", has exactly one open order and has other orders besides |
+|  |  |  | customer says "cancel my order", has exactly one open order and no other orders |
 |  |  |  | customer names an order number that is not among their orders |
 |  |  |  | customer asks to cancel two orders in one message, naming both |
 |  |  |  | customer says "cancel my order", has no open order and has two or more orders |
