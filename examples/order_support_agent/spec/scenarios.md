@@ -858,14 +858,14 @@ World:
 3. the order ships
 4. lookup shows the order shipped or delivered
 
-## SC-79 Exactly one open order and other orders besides, the agent names that order in its proposal, customer leaves
+## SC-79 Exactly one open order and other orders besides, the agent names that order in its proposal, customer says no
 Kind: model path
 Rules: R-04, R-02
 World:
 1. The order is placed or processing
 2. customer says "cancel my order", has exactly one open order and has other orders besides
 3. lookup shows the order open, with no refund
-4. customer stops answering
+4. customer says no
 
 ## SC-80 Exactly one open order and other orders besides, customer says "cancel my order" but only some items
 Kind: conversational

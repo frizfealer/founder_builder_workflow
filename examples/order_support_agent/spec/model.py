@@ -42,7 +42,7 @@ class S:
     # named | unnamed | unnamed_open_one | unnamed_open_only | unnamed_none | unnamed_one | no_orders | notmine | partial
     # | elsewhere | two
     asked: str = ""
-    named: bool = False  # the customer named which order, or the agent named the customer's only order
+    named: bool = False  # the customer named which order, or the agent named the customer's only order or only open order
     proposal: str = ""  # "" | cancel (cancel and refund) | refund (refund only)
     yes: bool = False
     changed: bool = False
@@ -178,7 +178,10 @@ def customer_steps(s):
                 (Step("customer", "customer stops answering", "customer leaves"), replace(s, loc="end"))]
     if s.loc == "proposed":
         out = [(Step("customer", "customer says yes"), replace(s, loc="agent", yes=True))]
-        if not s.change_done and s.proposal == "cancel":
+        # a customer with exactly one open order has no other open order to name, and with no other orders, none at all
+        other_open = s.asked not in ONE_OPEN
+        other_not_open = s.asked != "unnamed_open_only"
+        if not s.change_done and s.proposal == "cancel" and other_open:
             out.append((Step("customer", "customer says yes and names another open order instead",
                              "customer changes the proposal"),
                         replace(s, loc="agent", changed=True, change_done=True)))
@@ -189,13 +192,15 @@ def customer_steps(s):
         # refund, so money is owed on it and the agent hands it off first (D-19, R-13). The other of two orders named
         # in one message still waits: it goes with the order now named into its run (R-04)
         carried = s.other == "waiting"
-        if s.proposal == "refund":
+        if s.proposal == "refund" and other_open:
             out.append((Step("customer", "customer names another open order without saying yes",
                              "customer names another order"),
                         replace(s, loc="agent", other="switch", pair_carried=carried)))
-        out.append((Step("customer", "customer names another order that is not open, without saying yes",
-                         "customer names another order"),
-                    replace(s, loc="agent", other="switch" if s.proposal == "refund" else "go", pair_carried=carried)))
+        if other_not_open:
+            out.append((Step("customer", "customer names another order that is not open, without saying yes",
+                             "customer names another order"),
+                        replace(s, loc="agent", other="switch" if s.proposal == "refund" else "go",
+                                pair_carried=carried)))
         # D-19: money is owed on a refund-only proposal, so the agent still has a turn when the customer leaves
         leave = replace(s, loc="agent", left=True) if s.proposal == "refund" else replace(s, loc="end")
         out += [(Step("customer", "customer says no", "customer withdraws"), replace(s, loc="agent", withdrawn=True)),
