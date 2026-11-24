@@ -1,0 +1,108 @@
+{
+  "gaps": [
+    {
+      "id": 1,
+      "shown": false,
+      "combinations": [],
+      "reason_kind": "ordering",
+      "explanation": "The gap is about what happens after the first of two named orders is finished: whether the agent moves to the second without being asked. The T-1 'several' cell is claimed and T-4 only has a column for which order the customer asks about, so nothing expresses the agent's next step across turns; the T-4 unclaimed line (asking about the finished one again) is a different situation."
+    },
+    {
+      "id": 2,
+      "shown": false,
+      "combinations": [],
+      "reason_kind": "no condition",
+      "explanation": "T-3 has no column for the kind of proposal waiting (cancel and refund, or refund-only), so a refund-only proposal falls into the claimed cell 'said yes=no, what the reply changes=the order' and the gap never surfaces as its own combination."
+    },
+    {
+      "id": 3,
+      "shown": false,
+      "combinations": [],
+      "reason_kind": "no condition",
+      "explanation": "T-3's 'what the reply changes=the order' is defined as naming another open order, and no value or column covers naming another order that is not open. None of the three T-3 unclaimed lines is this case: 'something else' means some other part of the proposal, not a non-open order."
+    },
+    {
+      "id": 4,
+      "shown": false,
+      "combinations": [],
+      "reason_kind": "ordering",
+      "explanation": "The gap is about the customer's reply to the agent's question 'go on with the other order?', which comes after one order is finished. No table has a condition for that question or its answer. The T-3 'said yes=no' lines are about a reply to a proposal, which is a different question."
+    },
+    {
+      "id": 5,
+      "shown": false,
+      "combinations": [],
+      "reason_kind": "wording",
+      "explanation": "The gap is that the rule's words say 'two orders'. T-1 quietly widens the value to 'several' (two or more), and that cell is claimed, so the script cannot flag the mismatch between the rule's words and the case of three orders."
+    },
+    {
+      "id": 6,
+      "shown": false,
+      "combinations": [],
+      "reason_kind": "wording",
+      "explanation": "The gap is that no rule sentence backs the row about switching to a newly named order. The T-3 cell 'said yes=no, what the reply changes=the order' is claimed by that row, and the script checks which cells are covered, not which rule sentence a row rests on."
+    },
+    {
+      "id": 7,
+      "shown": false,
+      "combinations": [],
+      "reason_kind": "wrong answer in a claimed cell",
+      "explanation": "'Cancel my order' with no open order is the claimed T-1 cell 'named=none, open orders=none', whose row says the agent asks which order they mean, and that is the wrong answer when the customer has only one order. T-1 also has no column for the customer's total number of orders, so the one-order case cannot appear as a separate combination."
+    },
+    {
+      "id": 8,
+      "shown": false,
+      "combinations": [],
+      "reason_kind": "wrong answer in a claimed cell",
+      "explanation": "A customer with no orders who says 'cancel my order' lands in the claimed T-1 cell 'named=none, open orders=none', whose row has the agent ask which order they mean, and there is none to name. T-1 has no column for having no orders at all, so this case never shows up as its own combination."
+    },
+    {
+      "id": 9,
+      "shown": true,
+      "combinations": [
+        "T-1 The customer asked to cancel: which of their orders do they mean: order numbers named=none, named order is theirs=yes, open orders they have=one",
+        "T-1 The customer asked to cancel: which of their orders do they mean: order numbers named=none, named order is theirs=no, open orders they have=one"
+      ],
+      "reason_kind": null,
+      "explanation": "Both lines are 'cancel my order' with exactly one open order (they differ only in 'named order is theirs', which means nothing when no number is named). A reader who sees them has to ask what the agent does in that case, and that is the gap. The 'closed orders besides' part has no column, but it only matters once that question is asked."
+    }
+  ],
+  "unclaimed": [
+    {
+      "combination": "T-1 The customer asked to cancel: which of their orders do they mean: order numbers named=none, named order is theirs=yes, open orders they have=one",
+      "gaps": [9]
+    },
+    {
+      "combination": "T-1 The customer asked to cancel: which of their orders do they mean: order numbers named=none, named order is theirs=no, open orders they have=one",
+      "gaps": [9]
+    },
+    {
+      "combination": "T-1 The customer asked to cancel: which of their orders do they mean: order numbers named=one, named order is theirs=yes, open orders they have=none",
+      "gaps": []
+    },
+    {
+      "combination": "T-1 The customer asked to cancel: which of their orders do they mean: order numbers named=one, named order is theirs=yes, open orders they have=one",
+      "gaps": []
+    },
+    {
+      "combination": "T-1 The customer asked to cancel: which of their orders do they mean: order numbers named=one, named order is theirs=yes, open orders they have=several",
+      "gaps": []
+    },
+    {
+      "combination": "T-3 A proposal is waiting and the customer's reply changes it: the customer said yes=yes, what the reply changes=nothing",
+      "gaps": []
+    },
+    {
+      "combination": "T-3 A proposal is waiting and the customer's reply changes it: the customer said yes=no, what the reply changes=nothing",
+      "gaps": []
+    },
+    {
+      "combination": "T-3 A proposal is waiting and the customer's reply changes it: the customer said yes=no, what the reply changes=something else",
+      "gaps": []
+    },
+    {
+      "combination": "T-4 One order is finished and the customer asks about an order: the order asked about=the finished one",
+      "gaps": []
+    }
+  ]
+}
