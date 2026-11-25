@@ -34,19 +34,44 @@
       "soft": true
     }
   ],
-  "status": "In progress",
+  "status": "Needs you",
   "added": "2026-11-23",
   "finished": "",
-  "tokens": null,
+  "tokens": {
+    "agents": 3290538,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-23",
   "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes to the direction (\"Fallback rule, yes\"). Its done_means is a draft. Task 105 failed its bar on 2026-11-23 (1 of 9). Set Ready by Claude in chat on 2026-11-24 on the owner's word (\"4. Yes\"), with the pass line of (3) written the same day. Parked 2026-11-24 as your-action: its trials need a session at effort high. Set Ready again by Claude in chat on 2026-11-25 on the owner's word that he starts the next /manage at effort high.",
-  "needs_you": null,
+  "needs_you": {
+    "question": "grade.py eval/agent-spec --set it5 --gate exits 1 (failed): owner_lines worst 259 (254, 255, 259) against baseline worst 221, ceiling 243, in all three trials; one_path_share 0.8 in it5-2 (baseline 1.0); wall_clock_s 1971 and 1966 in it5-1 and it5-3 (ceiling 1966). Pass line (3) fails too: 11 Gap findings (4, 4, 3) against the baseline's 7. The question, the last row and the checker list worked in all three trials, and the advisor reads the owner_lines failure as the baseline's age, not this edit: ans-1, run before this edit, already had 260 owner lines, and the baseline (2026-11-15) predates every Round 4 answer the stand-in now reads; 6 of the 11 Gap findings quote Round 4 rows. Evidence: eval/agent-spec/results/it5/REPORT.md and E9 in eval/agent-spec/EXPERIMENTS.md on branch iterate/agent-spec/it5 (0c6b014), and tasks/advice/106-1.md. Will you allow a build2 baseline roll as its own measurement task, and then rewrite pass line (3) against the new baseline before setting 106 Ready again?",
+    "recommendation": "Yes: a task that runs three build2 trials of the current skill without this edit and names them as the baseline, then pass line (3) rewritten with the new baseline's Gap count, then 106 Ready again. Keep iterate/agent-spec/it5 unmerged and undeleted. The retry runs on a fresh branch with its own three trials (about 1.3 million tokens, as this set), since a baseline change makes checks.py stale fail this branch; it also fixes the one defect the edit caused in all three trials: the recommended answer 'hands off to staff' gives the hand-off tool no order and no reason (it5-1 F7, it5-3 F4 kept; it5-2 F4 dropped).",
+    "if_vetoed": "Task 106 is dropped as failed; the branch stays until you delete it, specs keep having no last row, and every agent-spec change keeps failing owner_lines against the 2026-11-15 baseline."
+  },
   "decided_for_you": [
     {
       "chosen": "park before the branch and the advisor's proposal, on 2026-11-24",
       "rejected": "run steps 1 to 3 of /iterate (propose, apply) and park at /trial step 0",
       "why": "the trials cannot run at this session's effort, so the edit would wait unmeasured and cost tokens for nothing",
       "would_change": "a session at effort high, or the owner naming a medium-effort baseline"
+    },
+    {
+      "chosen": "RULING: PARK (tasks/advice/106-1.md), job b, park as failed",
+      "rejected": "RULING: NO PARK",
+      "why": "grade.py --gate is a deterministic code gate that fails, and every way past it (a baseline roll, a new tolerance, a rewritten pass line, a second round) is the owner's.",
+      "would_change": "grade.py --set it5 --gate exiting 0 on 0c6b014, the owner having allowed a baseline roll or rewritten pass line (3), or a trial shown to have failed on infrastructure."
+    },
+    {
+      "chosen": "run the iteration with the problem statement naming the gated metrics as must-not-worsen and the Gap count, which is not a grading.json metric, as the reported quantity",
+      "rejected": "stop at /iterate's precondition that the problem names a grading.json metric that should move",
+      "why": "pass line (3), set by the owner before the run, asks for a no-harm trial and says no metric is expected to move.",
+      "would_change": "the owner naming a grading.json metric the change should move, or a Gap-count metric added to grading.json."
+    },
+    {
+      "chosen": "write report.md of it5-1, it5-2 and it5-3 from each runner's hand-back",
+      "rejected": "leave the trials without report.md",
+      "why": "the harness refused each runner's write, and /trial step 3b gives the main session standing approval to write it.",
+      "would_change": "a harness that lets subagents write report files."
     }
   ]
 }
