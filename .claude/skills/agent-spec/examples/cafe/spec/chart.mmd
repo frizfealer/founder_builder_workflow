@@ -9,15 +9,16 @@ stateDiagram-v2
         s3: Asked for a party size
         s2: Holding a table
         s6: Proposal waiting for yes
-        s13: Yes to an earlier proposal
+        s14: Yes to an earlier proposal
     }
-    class s1,s4,s3,s2,s6,s13 p0
+    class s1,s4,s3,s2,s6,s14 p0
     state "After the yes" as g1 {
         s8: Booking
         s9: Releasing the hold
         s12: Change could not be made
+        s13: Yes after a change that failed
     }
-    class s8,s9,s12 p1
+    class s8,s9,s12,s13 p1
     state "Conversation over" as g2 {
         s10: Booked, visitor told
         s7: Nothing booked, visitor told
@@ -32,8 +33,8 @@ stateDiagram-v2
     s1 --> s4: A4 - agent tells the visitor - it cannot list free tables, and asks for the date, time and party size it should try to hold
     s12 --> s13: A5 - visitor says yes to the proposal shown before the change
     s12 --> s7: A6 - visitor leaves
-    s13 --> s6: A7 - agent asks for a yes to the proposal it last showed, and books nothing
-    s13 --> s7: A8 - agent tells the visitor what happened
+    s13 --> s7: A7 - agent tells the visitor what happened
+    s14 --> s6: A8 - agent asks for a yes to the proposal it last showed, and books nothing
     s2 --> s12: A9 - agent tells the visitor what happened
     s2 --> s6: A10 - agent proposes the table and asks for a yes
     s2 --> s7: A11 - agent tells the visitor what happened
@@ -42,7 +43,7 @@ stateDiagram-v2
     s4 --> s1: A14 - visitor asks for a table for more than 8
     s4 --> s2: A15 - visitor asks for a table for 8 or fewer
     s4 --> s5: A16 - visitor leaves
-    s6 --> s13: A17 - visitor says yes to an earlier proposal
+    s6 --> s14: A17 - visitor says yes to an earlier proposal
     s6 --> s5: A18 - visitor leaves
     s6 --> s8: A19 - visitor says yes
     s6 --> s9: A20 - visitor changes the proposal

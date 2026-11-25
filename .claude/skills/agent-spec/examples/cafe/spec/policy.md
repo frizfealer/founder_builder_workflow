@@ -11,10 +11,10 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 | A2 | Visitor asked | Holding a table | visitor asks for a table for 8 or fewer |
 | A3 | Visitor asked | Asked for a party size | agent tells the visitor: the largest party is 8 people, and asks for a new party size |
 | A4 | Visitor asked | Asked for the date, time and party size | agent tells the visitor: it cannot list free tables, and asks for the date, time and party size it should try to hold |
-| A5 | Change could not be made | Yes to an earlier proposal | visitor says yes to the proposal shown before the change |
+| A5 | Change could not be made | Yes after a change that failed | visitor says yes to the proposal shown before the change |
 | A6 | Change could not be made | Nothing booked, visitor told | visitor stops answering |
-| A7 | Yes to an earlier proposal | Proposal waiting for yes | agent asks for a yes to the proposal it last showed, and books nothing |
-| A8 | Yes to an earlier proposal | Nothing booked, visitor told | agent tells the visitor: the change could not be made, and they may ask again |
+| A7 | Yes after a change that failed | Nothing booked, visitor told | agent tells the visitor: the change could not be made, and they may ask again |
+| A8 | Yes to an earlier proposal | Proposal waiting for yes | agent asks for a yes to the proposal it last showed, and books nothing |
 | A9 | Holding a table | Change could not be made | agent tells the visitor: the table could not be held |
 |  |  |  | agent tells the visitor: the table is taken |
 | A10 | Holding a table | Proposal waiting for yes | agent proposes the table and asks for a yes |

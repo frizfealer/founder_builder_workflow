@@ -47,7 +47,7 @@ INITIAL = S()
 PHASES = {
     "Before the yes": ["Visitor asked", "Asked for the date, time and party size", "Asked for a party size",
                        "Holding a table", "Proposal waiting for yes", "Yes to an earlier proposal"],
-    "After the yes": ["Booking", "Releasing the hold", "Change could not be made"],
+    "After the yes": ["Booking", "Releasing the hold", "Change could not be made", "Yes after a change that failed"],
     "Conversation over": ["Booked, visitor told", "Nothing booked, visitor told", "Booking unknown, visitor told",
                           "Visitor left"],
 }
@@ -219,8 +219,10 @@ def chart(s):
         return "Nothing booked, visitor told" if s.told - {"max8", "no_list"} else "Visitor left"
     if s.asks_free:
         return "Visitor asked"
-    if s.earlier_yes or s.yes_after_failed_change:
+    if s.earlier_yes:
         return "Yes to an earlier proposal"
+    if s.yes_after_failed_change:
+        return "Yes after a change that failed"
     if s.pending == "release" or s.release_last or s.withdrawn or s.changed:
         return "Releasing the hold"
     if s.pending == "book" or s.book_last:
