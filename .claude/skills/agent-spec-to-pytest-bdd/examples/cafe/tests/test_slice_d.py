@@ -2,7 +2,7 @@
 
 The lines of task 52's done_means each test serves:
 1. SKILL.md's verify step names, in this order, generate_features.py --check (the drift check and the data-file
-   checks), the reference agent over all the feature files (17 since task 82), and variant_results.py --check
+   checks), the reference agent over all the feature files (18 since task 107), and variant_results.py --check
    (the mutation test);
 2. each command it names, run in the café folder, exits 0; its last, the whole suite, is the run these tests are in;
 3. the class ProbeAgent and the --agent probe choice are gone, and the commands of line 2 pass without them.
@@ -51,11 +51,11 @@ def test_run_skill_verify_command_in_cafe_exits_0(verify_runs, cmd):
     assert proc.returncode == 0, proc.stdout + proc.stderr
 
 
-def test_run_reference_agent_passes_all_17_feature_files(verify_runs):
-    """Should pass each of the 17 feature files with the reference agent, the default of --agent."""
-    assert len(list((HERE / "features").glob("*.feature"))) == 17
+def test_run_reference_agent_passes_all_18_feature_files(verify_runs):
+    """Should pass each of the 18 feature files with the reference agent, the default of --agent."""
+    assert len(list((HERE / "features").glob("*.feature"))) == 18
     proc = verify_runs["uv run pytest tests/test_scenarios.py"]
-    assert proc.returncode == 0 and re.search(r"\b17 passed\b", proc.stdout), proc.stdout
+    assert proc.returncode == 0 and re.search(r"\b18 passed\b", proc.stdout), proc.stdout
 
 
 def test_check_probe_agent_deleted():

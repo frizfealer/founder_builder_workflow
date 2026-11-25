@@ -200,7 +200,7 @@ def allowed():
     """Every key and value data.json gives outside its moments, its probe moments, its probe prompts and its
     labels, each template filled with every id the fake can issue: the only values a run may contain."""
     v = values()
-    ids = [dict(hold_id=h, confirmation_id=c, free_tables=[]) for h, c in zip(v["hold_ids"], v["confirmation_ids"])]
+    ids = [dict(hold_id=h, confirmation_id=c) for h, c in zip(v["hold_ids"], v["confirmation_ids"])]
     out = set()
 
     def walk(x):

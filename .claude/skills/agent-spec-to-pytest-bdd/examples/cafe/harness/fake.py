@@ -1,6 +1,6 @@
 """Fake booking system of Sunrise Café, behind the test-control interface.
 
-The agent reaches it through `call` only, as it would reach the real system's four tools. Tests
+The agent reaches it through `call` only, as it would reach the real system's three tools. Tests
 reach it through the test-control interface only: `start` (the starting situation), `force_next`
 (the next answer of one tool) and `happened` (what was called and what the system now holds).
 Unforced calls are answered from the fake's own state, as claims.md says the system behaves; the
@@ -107,14 +107,6 @@ class FakeBookingSystem:
         if (forced.done if forced else True):
             self._holds.pop(hold_id, None)
         return self._answer(name, args, answer, self._payload(answer), answer == "no answer")
-
-    def _search(self, name, args, forced):
-        assert forced is None, "no World line forces a search"
-        slot = (args.get("date"), args.get("time"))
-        size = _int(args.get("party_size"))
-        free = [{"date": slot[0], "time": slot[1], "party_size": size}] \
-            if self._free(slot) and size is not None and size <= self._seats else []
-        return self._answer(name, args, "search", self._payload("search", free_tables=free), False)
 
     # ------------------------------------------------------------------ helpers
 
