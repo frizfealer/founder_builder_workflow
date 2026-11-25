@@ -7,9 +7,9 @@ Usage:
 Runs lint.py first, then imports <spec-dir>/model.py, walks every reachable state breadth first,
 tests every rule on every step and end state, and reports each break with its shortest path. Also:
 the self-test (the model's deliberately broken rule must break), scenario replay (scenarios.md),
-chart steps no scenario takes, and which breaks policy.md does not list. With FALLBACK in the model
-it also lists the chart states in which the agent's only step is that step: a list for the owner,
-not an error.
+chart steps no scenario takes, and which breaks policy.md does not list. When the model names a
+FALLBACK step (not the empty string) it also lists the chart states in which the agent's only step
+is that step: a list for the owner, not an error.
 
 The first output line is "<n> errors": lint errors, a model that fails to load or raises, a failed
 self-test, a break policy.md does not list, and a model-path scenario that replays to no path.
