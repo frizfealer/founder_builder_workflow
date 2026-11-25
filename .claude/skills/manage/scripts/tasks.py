@@ -65,7 +65,15 @@ REQUIRED = ["id", "title", "item", "motivation", "status", "added", "finished", 
 # task 99).
 OPTIONAL = ["draft_note", "needs_you", "decided_for_you", "outside_needs", "for_retry", "owner_verified",
             "verifier_of_line", "may_delete", "outside_problems", "summary"]
-NEEDS_YOU_KEYS = ["question", "recommendation", "if_vetoed"]
+# leaves_open: what the recommended answer removes, changes or commits the owner to, with the follow-up
+# question that creates and its own recommended answer, or "nothing" (task 111).
+NEEDS_YOU_KEYS = ["question", "recommendation", "leaves_open", "if_vetoed"]
+# needs_you is written at each park and cleared when the task is Ready again, so a task's id does not
+# date it. No task held one while task 111 was built; the ones a manager run that started before task
+# 111 merged could still park in the form before it, with no leaves_open, are the ones In progress
+# then. Their needs_you passes with or without it; every other needs_you is written after task 111
+# and needs it.
+NEEDS_YOU_BEFORE_111 = {106, 110}
 DECIDED_KEYS = ["chosen", "rejected", "would_change"]
 # why: one sentence, the reason for the choice. Optional, since entries written before task 68 have none.
 DECIDED_WHY = "why"
@@ -216,11 +224,16 @@ def lint_task(name, t, allowed_tags):
             if not t[k]:
                 e(f"{name}: a Ready task needs {k}")
     ny = t.get("needs_you")
-    if ny is not None and not (isinstance(ny, dict) and set(ny) == set(NEEDS_YOU_KEYS)
+    keys = set(NEEDS_YOU_KEYS)
+    if (isinstance(ny, dict) and "leaves_open" not in ny
+            and isinstance(t["id"], int) and t["id"] in NEEDS_YOU_BEFORE_111):
+        keys.discard("leaves_open")
+    if ny is not None and not (isinstance(ny, dict) and set(ny) == keys
                                and all(isinstance(ny[k], str) and ny[k].strip() for k in ny)):
-        e(f"{name}: needs_you must hold non-empty {NEEDS_YOU_KEYS}")
+        e(f"{name}: needs_you must hold non-empty {NEEDS_YOU_KEYS} (leaves_open: what the recommended "
+          f"answer leaves open, or nothing)")
     if status == "Needs you" and not ny:
-        e(f"{name}: a Needs you task needs needs_you (question, recommendation, if_vetoed)")
+        e(f"{name}: a Needs you task needs needs_you ({', '.join(NEEDS_YOU_KEYS)})")
     dfy = t.get("decided_for_you")
     if dfy is not None and not (isinstance(dfy, list) and all(
         isinstance(d, dict) and set(d) - {DECIDED_WHY} == set(DECIDED_KEYS)

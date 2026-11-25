@@ -59,10 +59,10 @@
                                            their fields, the advisor reviews the draft)
   checks.py report-form <file>             the newest run of a run report (tasks/RUNS.md): exit 1
                                            naming each Needs you item, but a Proposed task shown by
-                                           its summary, that lacks one of the four parts of step 9
-                                           (Question, Recommended, If you say no, Reason naming one
-                                           of the four reasons, with its Why) or whose
-                                           Recommended holds two answers joined by
+                                           its summary, that lacks one of the five parts of step 9
+                                           (Question, Recommended, Leaves open, If you say no,
+                                           Reason naming one of the four reasons, with its Why) or
+                                           whose Recommended holds two answers joined by
                                            " or "; 0 otherwise, a Needs you with no item included;
                                            2 when it cannot read the file or a run in it, a newest
                                            run with no "### Needs you" heading included
@@ -117,7 +117,7 @@
                                            record says passed on its last commit, the run report's
                                            commit (a git commit naming tasks/RUNS.md) unless
                                            report-form passes on it and, when its Needs you holds an
-                                           item of the four-part form, the commit names this run's
+                                           item of the five-part form, the commit names this run's
                                            tasks/advice/run-<date>-<time>.md, and claude -p or
                                            ant unless the command names the worktree of a task that
                                            needs claude-api (reads the hook's JSON on stdin)
@@ -819,7 +819,7 @@ RUN_HEADING = re.compile(r"^## Run (.*)$", re.M)  # "## Run <YYYY-MM-DD> <H:MM>"
 # A Proposed task shown by its summary: its first line names it, its sub-bullets hold the summary.
 PROPOSED_ITEM = re.compile(r"^task \d+ \(Proposed\):")
 SUMMARY_PARTS = ("What", "Outcome", "Scope", "Risk", "Cost")
-# An item's fourth part, "Reason: <reason>, <its condition>. Why: <the manager's reason>": the
+# An item's last part, "Reason: <reason>, <its condition>. Why: <the manager's reason>": the
 # reason is one of the four of SKILL.md (What needs the owner), the words consult reads.
 REASONS = sorted(ALWAYS_PARK | CONSULT)
 REASON_PART = re.compile(rf"^`?(?:{'|'.join(map(re.escape, REASONS))})`?(?![\w-]).*\bWhy: \S")
@@ -857,9 +857,9 @@ def needs_you_items(text):
 
 
 def item_faults(item):
-    """None for a Proposed task shown by its summary; else each part of the four-part form of
+    """None for a Proposed task shown by its summary; else each part of the five-part form of
     step 9 that the item lacks, and a Recommended of two answers joined by ' or '; [] when it has
-    all four. Each part is a sub-bullet "- <label>: <text>" of the item."""
+    all five. Each part is a sub-bullet "- <label>: <text>" of the item."""
     parts = {}
     for line in item[1:]:
         if line.startswith("- "):
@@ -876,6 +876,8 @@ def item_faults(item):
         faults.append("lacks Recommended: one answer")
     elif " or " in recommended:
         faults.append("its Recommended holds two answers joined by ' or '")
+    if not parts.get("Leaves open"):
+        faults.append("lacks Leaves open: what the recommended answer leaves open, or nothing")
     if not parts.get("If you say no"):
         faults.append("lacks If you say no: what changes")
     if not REASON_PART.match(parts.get("Reason", "")):
@@ -1491,7 +1493,7 @@ def report_commit(command):
 def report_commit_fails(repo, paths):
     """One line for each reason the run report's commit may not be made, read in the main folder
     repo: report-form fails on RUNS_FILE, or the newest run's Needs you holds an item of the
-    four-part form and paths, the commit's, name no saved ADVICE_DIR/run-<run>.md; empty when
+    five-part form and paths, the commit's, name no saved ADVICE_DIR/run-<run>.md; empty when
     neither holds."""
     try:
         run, items, fails = report_form((Path(repo) / RUNS_FILE).read_text())
@@ -1502,7 +1504,7 @@ def report_commit_fails(repo, paths):
     if (any(item_faults(i) is not None for i in items)
             and not (reply in paths and (Path(repo) / reply).is_file())):
         out.append(f"no advisor reply of this run is in the commit: run {run}'s Needs you holds an item "
-                   f"of the four-part form, so the advisor's reply (job e) is saved as {reply} and named "
+                   f"of the five-part form, so the advisor's reply (job e) is saved as {reply} and named "
                    f"in the git commit beside {RUNS_FILE}")
     return out
 
@@ -1625,7 +1627,7 @@ def push_hook(event, base=WORKING_BRANCH):
             # The commit itself is refused, not a command its message names: no message hint.
             return 2, ("Refused: a manager run is active, and the run report commits only when "
                        f"checks.py report-form passes on {RUNS_FILE} and, when the newest run's Needs "
-                       "you holds an item of the four-part form, the commit holds this run's advisor "
+                       "you holds an item of the five-part form, the commit holds this run's advisor "
                        f"reply, {ADVICE_DIR}/run-<date>-<time>.md. Fix what this names once and commit "
                        "again; when it is refused a second time, commit nothing and give the report, "
                        "with this message, in your final message. " + " ".join(why))

@@ -185,9 +185,13 @@ Decided for you, never as his call. This decides what goes under Needs you in th
 does not change when a task parks, which Park, never ask decides. Every task the
 manager drafts carries a `summary` in five parts, what, outcome, scope, risk and cost
 (`references/task-fields.md`), and the run report shows a Proposed task by that summary, what
-first, not by its pass lines. Every other item reaches him as a yes-or-no question in the four
+first, not by its pass lines. Every other item reaches him as a yes-or-no question in the five
 parts of step 9 of `commands/manage.md`, and only after a second reader agreed: before the report
 is written, the advisor rules on each item the manager would put to him (rule 7, job e).
+Every question put to him, a park's `needs_you` and an item under Needs you alike, says after its
+recommended answer what that answer leaves open (`leaves_open`, `Leaves open:`): what it removes,
+changes or commits him to, with the follow-up question that raises and its own recommended answer,
+or `nothing`.
 
 ## Park, never ask
 
@@ -204,7 +208,7 @@ checks fail.
 
 A parked task's `needs_you` holds the question, which starts with the specific cause (the
 script's output or the name of the check that failed), a recommended answer the owner can veto,
-and what changes if he vetoes.
+what that answer leaves open, and what changes if he vetoes.
 
 ## Never
 
@@ -312,9 +316,9 @@ All from the repo root, all with `python3`:
   instruction to invoke a skill with the Skill tool. Step 1 ends the run when one of them is not
   among the skills the manager's session lists.
 - `scripts/checks.py report-form <file>`: the newest run of a run report, the first `## Run <date>
-  <time>` heading. It exits 1 naming each item under its Needs you that lacks one of the four parts
-  of step 9 of `commands/manage.md` (`Question:` ending in `?`, `Recommended:`, `If you say no:`,
-  `Reason:` naming a reason of What needs the owner, with its `Why:`), or whose Recommended holds
+  <time>` heading. It exits 1 naming each item under its Needs you that lacks one of the five parts
+  of step 9 of `commands/manage.md` (`Question:` ending in `?`, `Recommended:`, `Leaves open:`,
+  `If you say no:`, `Reason:` naming a reason of What needs the owner, with its `Why:`), or whose Recommended holds
   two answers joined by ` or `; a
   Proposed task shown by its five-part summary needs no question. It exits 0 otherwise, a Needs you
   with no item included, and 2 when it cannot read the file or a run in it, a newest run with no
@@ -338,7 +342,7 @@ All from the repo root, all with `python3`:
     and any `git merge` whose text holds `$` or a backtick;
   - the run report's commit, a `git commit` that names `tasks/RUNS.md`, when `checks.py
     report-form` fails on the main folder's `tasks/RUNS.md`, or when the newest run's Needs you
-    holds an item of the four-part form and the commit does not name this run's saved advisor reply,
+    holds an item of the five-part form and the commit does not name this run's saved advisor reply,
     `tasks/advice/run-<date>-<time>.md`; its refusal names which. Step 9 commits before `run-end`, so
     the run is still active;
   - `claude -p` (`--print`) or `ant`, unless the command's text or its folder names the worktree

@@ -1,5 +1,6 @@
 """Task 81: a second reader decides what reaches the owner. checks.py report-form reads the newest
-run of a run report and names each Needs you item that is not in the four-part form of step 9; the
+run of a run report and names each Needs you item that is not in the form of step 9 (five parts since
+task 111, which added Leaves open); the
 hook refuses the run report's commit while report-form fails or an item has no saved ruling of the
 advisor (job e); and the skill text narrows test 3 and adds the advisor's job (e)."""
 import re
@@ -15,6 +16,7 @@ from test_skill_text import report_template, step, text
 ITEM = """- task 53 result: the skill's text contradicts itself on judge cases
   - Question: Should the skill's opening sentence win over references/checkers.md?
   - Recommended: yes
+  - Leaves open: the 105 judge cases the builder wrote follow checkers.md; should they be removed? Recommended: yes.
   - If you say no: checkers.md wins, and the opening sentence is reworded instead
   - Reason: permission, it changes the outcome of a task that is Done. Why: task 52, which is Done, built the skill on the opening sentence's reading.
 """
@@ -51,9 +53,10 @@ def test_report_form_passes_a_complete_item(repo):
 
 
 @pytest.mark.parametrize("part, named", [("  - Question:", "lacks Question"), ("  - Recommended:", "lacks Recommended"),
+                                         ("  - Leaves open:", "lacks Leaves open"),
                                          ("  - If you say no:", "lacks If you say no"), ("  - Reason:", "lacks Reason")])
 def test_report_form_names_an_item_lacking_a_part(repo, part, named):
-    """Should exit 1 naming the item and the part when an item lacks one of its four parts."""
+    """Should exit 1 naming the item and the part when an item lacks one of its five parts."""
     lacking = "".join(line + "\n" for line in ITEM.splitlines() if not line.startswith(part))
     code, out = form(repo, ITEM + lacking)
     assert code == 1, out
@@ -94,6 +97,32 @@ def test_report_form_refuses_two_answers_joined_by_or(repo):
     assert code == 1 and "item 1 (task 53 result" in out and "two answers joined by ' or '" in out, out
 
 
+# --- task 111: what the recommended answer leaves open ---------------------------------------------
+
+LEAVES_OPEN = next(line + "\n" for line in ITEM.splitlines() if line.startswith("  - Leaves open:"))
+
+
+@pytest.mark.parametrize("leaves_open", ["  - Leaves open: nothing\n", "  - Leaves open: nothing.\n", LEAVES_OPEN])
+def test_report_form_passes_an_item_whose_leaves_open_says_nothing_or_a_follow_up(repo, leaves_open):
+    """Should exit 0 for an item whose Leaves open says nothing, and for one that names what a yes leaves open with its follow-up question."""
+    code, out = form(repo, ITEM.replace(LEAVES_OPEN, leaves_open))
+    assert code == 0 and "holds 1 item(s)" in out, out
+
+
+@pytest.mark.parametrize("leaves_open", ["", "  - Leaves open:\n", "  - Leaves open:   \n"])
+def test_report_form_refuses_an_item_without_leaves_open(repo, leaves_open):
+    """Should exit 1 naming the item when its Leaves open is missing or empty, since nothing is written as the word nothing."""
+    code, out = form(repo, ITEM.replace(LEAVES_OPEN, leaves_open))
+    assert code == 1 and "item 1 (task 53 result" in out and "lacks Leaves open" in out, out
+
+
+def test_report_form_leaves_a_run_written_before_task_111_unread(repo):
+    """Should pass a report whose older run holds an item in the four-part form of before task 111, since only the newest run is read, and refuse that item as the newest run's."""
+    before = ITEM.replace(LEAVES_OPEN, "")
+    assert form(repo, ITEM, older=before)[0] == 0
+    assert form(repo, before, older=ITEM)[0] == 1
+
+
 def test_report_form_passes_a_proposed_task_shown_by_its_summary(repo):
     """Should exit 0 for a Proposed task shown by its five-part summary, which has no question of its own, and still check the items beside it."""
     assert form(repo, PROPOSED)[0] == 0
@@ -101,8 +130,8 @@ def test_report_form_passes_a_proposed_task_shown_by_its_summary(repo):
     assert code == 1 and "item 2 " in out and "item 1 " not in out, out
 
 
-def test_report_form_holds_a_proposed_task_without_its_summary_to_the_four_parts(repo):
-    """Should read a (Proposed) item that lacks its summary as an item of the four-part form, and name what it lacks."""
+def test_report_form_holds_a_proposed_task_without_its_summary_to_the_five_parts(repo):
+    """Should read a (Proposed) item that lacks its summary as an item of the five-part form, and name what it lacks."""
     code, out = form(repo, PROPOSED.split("  - Outcome")[0])
     assert code == 1 and "item 1 (task 82 (Proposed)" in out and "lacks Question" in out, out
 
@@ -157,7 +186,7 @@ def test_report_template_is_in_the_form_report_form_checks():
     run_key, items, fails = checks.report_form(filled)
     assert fails == [] and run_key == "2026-11-22-1612"
     kinds = [checks.item_faults(i) for i in items]
-    assert kinds.count(None) == 1 and len(kinds) >= 6, items  # one Proposed task, the rest four-part
+    assert kinds.count(None) == 1 and len(kinds) >= 6, items  # one Proposed task, the rest five-part
 
 
 def test_report_template_items_for_run_start_lines_pass_report_form_with_the_lines_run_start_prints(repo):
@@ -217,7 +246,7 @@ def test_hook_refuses_report_commit_with_malformed_item(run):
 
 
 def test_hook_refuses_report_commit_with_item_and_no_saved_ruling(run):
-    """Should refuse the run report's commit when its Needs you holds an item of the four-part form and the commit holds no advisor reply of this run, and name the reply it expects."""
+    """Should refuse the run report's commit when its Needs you holds an item of the five-part form and the commit holds no advisor reply of this run, and name the reply it expects."""
     run.write("tasks/RUNS.md", report(ITEM))
     code, err = hook(run, COMMIT_REPORT_ONLY)
     assert code == 2 and f"no advisor reply of this run is in the commit" in err and REPLY in err, err
@@ -236,8 +265,8 @@ def test_hook_allows_report_commit_with_form_and_saved_ruling(run):
 
 
 @pytest.mark.parametrize("needs", ["- none.\n", PROPOSED])
-def test_hook_allows_report_commit_with_no_four_part_item_and_no_ruling(run, needs):
-    """Should allow the run report's commit with no advisor reply when Needs you holds no item of the four-part form."""
+def test_hook_allows_report_commit_with_no_five_part_item_and_no_ruling(run, needs):
+    """Should allow the run report's commit with no advisor reply when Needs you holds no item of the five-part form."""
     run.write("tasks/RUNS.md", report(needs))
     assert hook(run, COMMIT_REPORT_ONLY) == (0, "")
 
@@ -283,11 +312,13 @@ def test_skill_keeps_test_3_narrowed_and_sends_a_new_task_to_a_proposed_task():
     assert "what gets built next" not in reasons + s
 
 
-def test_step_9_gives_every_item_four_parts_and_never_only_a_file_to_read():
-    """Should have step 9 give every Needs you item but a Proposed task its four parts, and say an item never asks the owner only to read a file."""
+def test_step_9_gives_every_item_five_parts_and_never_only_a_file_to_read():
+    """Should have step 9 give every Needs you item but a Proposed task its five parts, and say an item never asks the owner only to read a file."""
     s = step("commands/manage.md", "## 9. End", "Tokens: `checks.py tokens` holds")
     for part in ["`Question:` the question, in one sentence he can answer with yes or no",
                  "`Recommended:` one answer, never two joined by or",
+                 "`Leaves open:` one or two sentences on what the recommended answer removes, changes or commits",
+                 "When there is nothing, the part says `nothing`; it is always there",
                  "`If you say no:` what changes",
                  "`Reason:` the name of the reason that holds and the condition of it that holds, then `Why:` "
                  "and your reason in one sentence"]:
@@ -364,3 +395,45 @@ def test_skill_describes_report_form_and_the_hook_refusing_the_report_commit():
     s = step("SKILL.md", "## What the scripts enforce", "## Commands and agents")
     assert "`scripts/checks.py report-form <file>`" in s
     assert "the run report's commit, a `git commit` that names `tasks/RUNS.md`" in s
+
+
+# --- task 111: Leaves open in the forms, the advisor and SKILL.md -----------------------------------
+
+def test_forms_hold_leaves_open_after_the_recommendation():
+    """Should have every five-part item of step 9's template, the Parked line and step 8's needs_you hold what a yes leaves open right after the recommendation."""
+    needs = report_template()[report_template().index("### Needs you"):]
+    items = [i for i in re.split(r"^(?=- )", needs, flags=re.M)[1:] if "(Proposed)" not in i.splitlines()[0]]
+    assert len(items) >= 8
+    for i in items:
+        labels = [l.strip()[2:].split(":")[0] for l in i.splitlines()[1:]]
+        assert labels == ["Question", "Recommended", "Leaves open", "If you say no", "Reason"], i
+    parked = report_template()[report_template().index("### Parked"):report_template().index("### Needs you")]
+    assert "Recommended: <answer>. Leaves open: <what a yes leaves open, or nothing>. If you veto:" in parked
+    park = step("commands/manage.md", "## 8. Park", "## 9. End")
+    assert ("`needs_you` holds, in this order, `question`, `recommendation`, `leaves_open` and `if_vetoed`: the "
+            "question, then step 9's `Recommended:`, `Leaves open:` and `If you say no:`") in park
+    assert "write the consequence it names into `leaves_open`" in park
+
+
+def test_advisor_rules_on_leaves_open_in_jobs_b_and_e_and_returns_a_nothing_once():
+    """Should have the advisor rule on Leaves open in jobs (b) and (e), and return an item once when the part says nothing and it can name a consequence."""
+    b = step("agents/advisor.md", "## (b)", "## (c)")
+    e = step("agents/advisor.md", "## (e)", "## What a yes leaves open")
+    assert "rule on `leaves_open` (What a yes leaves open, below)" in b
+    assert "Rule on each item's `Leaves open:` too (What a yes leaves open, below)" in e
+    rule = step("agents/advisor.md", "## What a yes leaves open, jobs (b) and (e)", "## Never")
+    assert "Rule on it as on the rest of the question" in rule
+    assert ("When the part says `nothing` and you can name a consequence of the recommended answer, return it to "
+            "the manager once, under **Returned:**") in rule
+    assert "- **Returned:** for jobs b and e" in text("agents/advisor.md")
+    s = step("commands/manage.md", "## 9. End", "```markdown")
+    assert "For each item the reply returns under **Returned:**" in s
+
+
+def test_skill_names_leaves_open_in_one_sentence():
+    """Should have SKILL.md name the part once, in one sentence, for a park's needs_you and a Needs you item alike."""
+    s = text("SKILL.md")
+    sentence = ("Every question put to him, a park's `needs_you` and an item under Needs you alike, says after its "
+                "recommended answer what that answer leaves open (`leaves_open`, `Leaves open:`)")
+    assert s.count(sentence) == 1
+    assert "four parts of step 9" not in s and "four-part form" not in s
