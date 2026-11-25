@@ -62,14 +62,17 @@ Run trials of skill `$ARGUMENTS` (default n = 3).
    Clear the scratch dir `run-<set>-k/`, dispatch the trial as step 2 does, take the rerun
    through steps 3 to 5b, and add to its `trial.json.warnings` the line `rerun: the first attempt
    failed <command>; kept as results/<set>-k-invalid/`. When the rerun fails a validity command
-   too, the set stops: skip steps 6 and 7, grade nothing, and report both attempts in step 8
+   too, set it aside the same way, as `results/<set>-k-invalid-2/` with its `trial.json` renamed
+   to `trial.invalid.json`, so no invalid attempt holds a `trial.json`. Then the set stops: skip
+   step 6, grade nothing, commit the set's folders in step 7, and report both attempts in step 8
    under *Needs you*. Only a validity command's exit code makes a trial invalid. A trial that
    fails a gated metric in step 6 is a result of the skill and is never rerun for that.
 6. Run `/grade <skill> --set <set>`.
 7. Commit the new files this run added to its results folders, in one commit, and nothing else,
    on the branch the session is on. Commit them yourself: they are new files in folders of their
    own, so the owner is not asked. The folders are `eval/<skill>/results/<set>-<k>/` for each k
-   of 1..n, and `eval/<skill>/results/<set>-<k>-invalid/` for each trial step 5b set aside; call
+   of 1..n, and `eval/<skill>/results/<set>-<k>-invalid/` and
+   `eval/<skill>/results/<set>-<k>-invalid-2/` for each attempt step 5b set aside; call
    them `<folders>`. Run
    `git status --porcelain --untracked-files=all -- eval/<skill>/results/` and read the path of
    each line as `/grade` step 4 reads it (`commands/grade.md`). Sort its lines:

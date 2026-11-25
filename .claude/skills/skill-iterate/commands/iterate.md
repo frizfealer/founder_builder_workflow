@@ -51,7 +51,10 @@ recommendation. The two-round cap limits editor churn, not the advisor's authori
 
 `/trial <skill> <set> --n <n>` on the branch. Reruns on infrastructure failure or a failed
 validity command follow `/trial`'s own rules. When `/trial` stops the set ungraded, skip steps 5
-and 6 and put the stop under *Needs you* in step 7.
+and 6 and put the stop under *Needs you* in step 7. Step 7's `EXPERIMENTS.md` entry then records
+the stop in place of grade table rows and a verdict. It is an entry whose trials are ungraded, so
+it holds up the next `/iterate` (the second precondition) until the human rules on the stop; that
+is intended, since the set's measurement is in doubt.
 
 ## 5. Grade
 

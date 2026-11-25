@@ -41,9 +41,10 @@ def validity_commands(eval_dir):
 
 
 def run_validity(eval_dir, label):
-    """Run each validity command from the repo root with the trial's results folder last; the exit codes."""
+    """Run each validity command from the repo root with the trial's results folder last; one
+    finished process per command."""
     folder = f"eval/{eval_dir.name}/results/{label}"
-    return [subprocess.run(shlex.split(c) + [folder], cwd=REPO, capture_output=True, text=True).returncode
+    return [subprocess.run(shlex.split(c) + [folder], cwd=REPO, capture_output=True, text=True)
             for c in validity_commands(eval_dir)]
 
 
@@ -53,14 +54,18 @@ def test_validity_txt_names_check_standin():
 
 
 def test_validity_fails_trial_with_quote_not_in_record():
-    """Should exit 1 on it6-3, whose stand-in quoted three passages the record does not hold."""
-    assert run_validity(EVAL, "it6-3") == [1]
+    """Should exit 1 on it6-3, whose stand-in quoted three passages the record does not hold, by
+    finding those quotes rather than by crashing."""
+    (run,) = run_validity(EVAL, "it6-3")
+    assert run.returncode == 1, run.stderr
+    assert "NOT IN RECORD" in run.stdout, run.stdout
+    assert "3 with a quote not in the record." in run.stdout, run.stdout
 
 
 @pytest.mark.parametrize("label", ["base-1125-1", "base-1125-2", "base-1125-3", "it6-1", "it6-2", "it6-4"])
 def test_validity_passes_trial_with_every_quote_in_record(label):
     """Should exit 0 on the baseline trials and on it6's trials whose quotes are all in the record."""
-    assert run_validity(EVAL, label) == [0]
+    assert [r.returncode for r in run_validity(EVAL, label)] == [0]
 
 
 def test_trial_md_states_the_validity_step():
@@ -74,7 +79,9 @@ def test_trial_md_states_the_validity_step():
     assert "rerun the trial once, under the same label, by step 3's rule for a trial that dies on infrastructure" in s
     assert "move `results/<set>-k/` to `results/<set>-k-invalid/`" in s
     assert "`trial.json.warnings`" in s and "kept as results/<set>-k-invalid/" in s
-    assert "When the rerun fails a validity command too, the set stops: skip steps 6 and 7, grade nothing" in s
+    assert ("When the rerun fails a validity command too, set it aside the same way, as `results/<set>-k-invalid-2/` "
+            "with its `trial.json` renamed to `trial.invalid.json`") in s
+    assert "Then the set stops: skip step 6, grade nothing, commit the set's folders in step 7" in s
     assert "Only a validity command's exit code makes a trial invalid." in s
     assert "fails a gated metric in step 6 is a result of the skill and is never rerun for that" in s
     text = TRIAL_MD.read_text()
@@ -84,7 +91,8 @@ def test_trial_md_states_the_validity_step():
 def test_trial_md_commits_and_reports_the_set_aside_folder():
     """Should commit each <set>-k-invalid folder with the run's folders in step 7, and name every
     rerun and its cause in step 8's report."""
-    assert "and `eval/<skill>/results/<set>-<k>-invalid/` for each trial step 5b set aside" in step("7", "8")
+    assert ("and `eval/<skill>/results/<set>-<k>-invalid/` and `eval/<skill>/results/<set>-<k>-invalid-2/` "
+            "for each attempt step 5b set aside") in step("7", "8")
     report = flat(TRIAL_MD.read_text().split("\n8. ", 1)[1])
     assert "every rerun with its cause" in report
     assert "for a step 3 rerun, the infrastructure failure" in report
@@ -95,6 +103,8 @@ def test_iterate_md_skips_grading_a_stopped_set():
     """Should skip /iterate's grade and verdict steps when /trial stops the set ungraded."""
     text = flat(ITERATE_MD.read_text())
     assert "When `/trial` stops the set ungraded, skip steps 5 and 6" in text
+    assert "records the stop in place of grade table rows and a verdict" in text
+    assert "it holds up the next `/iterate` (the second precondition) until the human rules on the stop" in text
 
 
 def test_grade_skips_a_folder_set_aside(tmp_path):
@@ -104,7 +114,8 @@ def test_grade_skips_a_folder_set_aside(tmp_path):
     assert old == ("trial.json", "trial.invalid.json")
     (tmp_path / "grading.json").write_text(json.dumps({"skill": "demo", "kinds": {"k": {"baseline_labels": []}}, "metrics": []}))
     trial = json.dumps({"label": "s-1", "kind": "unlisted"})
-    for folder, name in (("s-1", "trial.json"), ("s-1-invalid", "trial.invalid.json")):
+    for folder, name in (("s-1", "trial.json"), ("s-1-invalid", "trial.invalid.json"),
+                         ("s-1-invalid-2", "trial.invalid.json")):
         (tmp_path / "results" / folder).mkdir(parents=True)
         (tmp_path / "results" / folder / name).write_text(trial)
     out = subprocess.run([sys.executable, str(GRADE), str(tmp_path), "--set", "s"], capture_output=True, text=True)
