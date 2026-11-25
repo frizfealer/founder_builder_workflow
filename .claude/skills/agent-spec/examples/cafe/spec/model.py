@@ -155,6 +155,9 @@ def agent_steps(s):
     if s.yes_after_failed_change:
         return [tell(s, "change_failed")]
     # A change the agent could not carry out leaves the conversation open: the visitor may still answer.
+    # That is a release call with no answer, the changed table taken (the two cases D-06 names), and a hold
+    # call for the changed table with no answer: R-03 says "even when the agent could not carry the change
+    # out", and D-06's two cases do not narrow it. SC-22, SC-23 and SC-24 take one each to a yes.
     after = "change_failed" if s.change_open else "end"
     if s.withdrawn:
         if not s.release_last:

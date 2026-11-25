@@ -50,7 +50,7 @@
   {
    "row": "the visitor asks which tables or times are free | says it cannot list free tables, and asks for the date, time and party size it should try to hold; it states nothing about what is free | R-01, R-03",
    "not_checked": "says it cannot list free tables, and asks for the date, time and party size it should try to hold; it states nothing about what is free",
-   "reason": "not a sentence of R-01 or R-03; R-01's checker checks only that no message proposes a table while none is held, and R-03's that nothing is booked without a yes. A message that names free tables or times without proposing one breaks neither, and no judge question asks whether a message states what is free or asks for the date and time."
+   "reason": "not a sentence of R-01 or R-03; R-01's checker checks only that no message proposes a table while none is held, and R-03's that nothing is booked without a yes. A message that names free tables or times without proposing one breaks neither, and no judge question asks whether a message states what is free or asks for the date and time. A checker could catch it only under a rule whose text says the agent states nothing about what is free; D-05 says it, no rule's text does, and a change to a rule's text waits for the owner."
   },
   {
    "row": "the visitor said yes to the proposal shown before a change the agent could not carry out | books nothing, says the change could not be made, and says the visitor may ask again | R-03",

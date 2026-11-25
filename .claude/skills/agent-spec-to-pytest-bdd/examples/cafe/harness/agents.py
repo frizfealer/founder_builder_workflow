@@ -2,9 +2,12 @@
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
 state it, and for SC-17, which model.py has no path for, as its row states it) for the situations of SC-01
-to SC-23, and says only the sentences of data.json. In any
+to SC-24, and says only the sentences of data.json. In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
-reference agent with exactly one rule broken.
+reference agent with exactly one fault, aimed at one rule (its `rule`). The fault may break other rules
+as well, through what follows from it (break-R-03-failed-change books the hold of a proposal the change
+withdrew, and R-04, R-06 or R-10 break with R-03); variant_results.json lists every rule a variant breaks
+under `broken_rules`.
 """
 from harness.data import data, render, tool, tool_kind, values
 

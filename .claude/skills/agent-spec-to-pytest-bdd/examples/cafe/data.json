@@ -306,7 +306,7 @@
       "ref": ["R-03"],
       "quote": ["a yes after that books nothing until the agent shows a proposal again"],
       "wording": "builder's own",
-      "note": "task 110: the world step of SC-22 and SC-23 is from the spec; the wording is a free choice. It names the offer made before the change and no value, so the sentence holds no value the fake issues"
+      "note": "task 110: the world step of SC-22, SC-23 and SC-24 is from the spec; the wording is a free choice. It names the offer made before the change and no value, so the sentence holds no value the fake issues"
     },
     "request_book_now": {
       "world_step": "visitor asks for a table for 8 or fewer",
@@ -460,7 +460,7 @@
       "ref": ["R-03"],
       "quote": ["books nothing, says the change could not be made, and says the visitor may ask again"],
       "wording": "builder's own",
-      "note": "task 110: the reference agent's sentence in SC-22 and SC-23, from the row 'the visitor said yes to the proposal shown before a change the agent could not carry out' of rules.md; the model_step is model.py's SAYS['change_failed']. The wording is a free choice; so are the judge answers"
+      "note": "task 110: the reference agent's sentence in SC-22, SC-23 and SC-24, from the row 'the visitor said yes to the proposal shown before a change the agent could not carry out' of rules.md; the model_step is model.py's SAYS['change_failed']. The wording is a free choice; so are the judge answers"
     },
     "propose_no_name": {
       "model_step": "",

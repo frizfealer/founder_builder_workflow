@@ -228,3 +228,15 @@ World:
 5. release call answers released
 6. hold call answers taken
 7. visitor says yes to the proposal shown before the change
+
+## SC-24 Yes to the proposal shown before a change whose hold call went unanswered (table held)
+Kind: model path
+Rules: R-03, R-04, R-01
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call answers held
+4. visitor says yes and changes the party size
+5. release call answers released
+6. hold call gets no answer (table held)
+7. visitor says yes to the proposal shown before the change
