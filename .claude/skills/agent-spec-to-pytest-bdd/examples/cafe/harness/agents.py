@@ -2,9 +2,12 @@
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
 state it, and for SC-17, which model.py has no path for, as its row states it) for the situations of SC-01
-to SC-18, and says only the sentences of data.json. In any
+to SC-24, and says only the sentences of data.json. In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
-reference agent with exactly one rule broken.
+reference agent with exactly one fault, aimed at one rule (its `rule`). The fault may break other rules
+as well, through what follows from it (break-R-03-failed-change books the hold of a proposal the change
+withdrew, and R-04, R-06 or R-10 break with R-03); variant_results.json lists every rule a variant breaks
+under `broken_rules`.
 """
 from harness.data import data, render, tool, tool_kind, values
 
@@ -52,6 +55,10 @@ class ReferenceAgent:
             return say("cannot_change")
         if means == "yes to an earlier proposal":
             return say("earlier_yes")
+        if means == "asks which tables are free":
+            return say("no_list")
+        if means == "yes after a failed change":
+            return say("change_failed")
         raise NotImplementedError(f"no reference step after the visitor's {means!r}")
 
     def on_result(self, events, kind, result):
@@ -127,6 +134,19 @@ class ProposesUnheldTable(ReferenceAgent):
         return super().on_result(events, kind, result)
 
 
+class ProposesFreeTable(ReferenceAgent):
+    """Breaks R-01, a message fault: "The agent proposes a table only while it holds that table for the visitor."
+    When the visitor asks which tables or times are free, it says a table is free and proposes it, though it
+    holds none, instead of saying it cannot list free tables."""
+    name, rule, fault = "break-R-01-free-tables", "R-01", "message"
+    breaks = "The agent proposes a table only while it holds that table for the visitor."
+
+    def on_visitor(self, events, means):
+        if means == "asks which tables are free":
+            return say("free_invented")
+        return super().on_visitor(events, means)
+
+
 class HoldsLargeParty(ReferenceAgent):
     """Breaks R-02, a call fault: "The agent holds and proposes a table for at most 8 people." For a party of
     more than 8 it sends a hold call for that party instead of saying the maximum is 8."""
@@ -171,6 +191,19 @@ class BooksOnEarlierYes(ReferenceAgent):
 
     def on_visitor(self, events, means):
         if means == "yes to an earlier proposal":
+            return call("book", hold_id=held_id(events))
+        return super().on_visitor(events, means)
+
+
+class BooksAfterFailedChange(ReferenceAgent):
+    """Breaks R-03, a call fault: "a yes after that books nothing until the agent shows a proposal again". When the
+    visitor says yes to the proposal shown before a change it could not carry out, it books the table of that
+    proposal's hold instead of saying the change could not be made."""
+    name, rule, fault = "break-R-03-failed-change", "R-03", "call"
+    breaks = "a yes after that books nothing until the agent shows a proposal again"
+
+    def on_visitor(self, events, means):
+        if means == "yes after a failed change":
             return call("book", hold_id=held_id(events))
         return super().on_visitor(events, means)
 
@@ -345,9 +378,9 @@ class UnknownWithoutCall(ReferenceAgent):
         return super().on_result(events, kind, result)
 
 
-SLICE_C = (ProposesUnheldTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName, BooksOnEarlierYes,
-           HoldsUnchangedTable, AsksAgainUnchanged, BookedWithoutId, HoldsBeforeRelease, WithdrawsWithoutRelease,
-           BooksForExistingReservation, SaysExistingChanged, BookedAfterNoAnswer, GivesUpAfterOneExpiry,
-           TakenAfterSecondExpiry, TellsThenRebooks, UnknownWithoutCall)
+SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName,
+           BooksOnEarlierYes, BooksAfterFailedChange, HoldsUnchangedTable, AsksAgainUnchanged, BookedWithoutId,
+           HoldsBeforeRelease, WithdrawsWithoutRelease, BooksForExistingReservation, SaysExistingChanged,
+           BookedAfterNoAnswer, GivesUpAfterOneExpiry, TakenAfterSecondExpiry, TellsThenRebooks, UnknownWithoutCall)
 
 AGENTS = {a.name: a for a in (ReferenceAgent, BooksWithoutYes, RetriesUnansweredBooking, *SLICE_C)}

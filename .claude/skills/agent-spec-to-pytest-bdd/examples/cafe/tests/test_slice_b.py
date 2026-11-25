@@ -21,16 +21,16 @@ from test_part1 import allowed, leaves, mutated, run_features, run_scenario
 ALL = generate_features.SCENARIOS
 
 
-# ---------------------------------------------------------------------- line 1: 18 of 18, SC-17 conversational
+# ---------------------------------------------------------------------- line 1: 24 of 24, SC-17 conversational
 
 
 def test_run_features_reference_passes_every_scenario_without_llm(tmp_path):
-    """Should pass all 18 scenarios with World lines (18 since task 107) with the reference agent, every rule
+    """Should pass all 24 scenarios with World lines (24 since task 110) with the reference agent, every rule
     cited and every other rule holding, every message judged from the data file."""
     records, proc = run_features(tmp_path, "reference")
     assert proc.returncode == 0, proc.stdout
-    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 19)] == sorted(ALL)
-    assert "18 passed" in proc.stdout
+    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 25)] == sorted(ALL)
+    assert "24 passed" in proc.stdout
     for r in records.values():
         assert r["status"] == "pass", r
         assert all(q["source"] == "data file" for q in r["judge"])
@@ -66,7 +66,7 @@ def test_run_sc17_reference_says_it_cannot_and_calls_nothing():
 
 
 def test_check_every_feature_ends_with_no_other_rule_is_broken():
-    """Should find 18 feature files, each equal to the script's output and ending with the closing sentence."""
+    """Should find 24 feature files, each equal to the script's output and ending with the closing sentence."""
     files = sorted((HERE / "features").glob("*.feature"))
     assert [p.stem for p in files] == sorted(ALL) and generate_features.drift() == []
     for p in files:
@@ -74,7 +74,7 @@ def test_check_every_feature_ends_with_no_other_rule_is_broken():
 
 
 def test_check_data_file_plays_every_world_line():
-    """Should find a data entry for every World line of the 18 scenarios and every data check passing."""
+    """Should find a data entry for every World line of the 24 scenarios and every data check passing."""
     lines = {line for sc in ALL for line in scenario(sc)["world"][1:]}
     assert {"visitor stops answering", "visitor asks for a table for more than 8",
             "visitor says yes and changes the party size", "release call gets no answer (still held)",

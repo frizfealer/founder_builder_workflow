@@ -7,5 +7,6 @@ Feature: SC-14 Party size changed with the yes, release unanswered (still held)
     And hold call answers held
     And visitor says yes and changes the party size
     And release call gets no answer (still held)
+    And visitor stops answering
     Then rule R-06 holds: One hold at a time
     And no other rule is broken
