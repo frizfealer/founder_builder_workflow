@@ -1,0 +1,254 @@
+{
+ "schema": 1,
+ "label": "it6-4",
+ "kind": "build2",
+ "legacy": false,
+ "skill_commit": "409d36d",
+ "effort": "high",
+ "session_model": "opus",
+ "wall_clock_s": 2103,
+ "rounds": [
+  {
+   "n": 1,
+   "start": "2026-11-25T22:03:25Z",
+   "end": "2026-11-25T22:15:11Z",
+   "seconds": 706,
+   "merged": 7,
+   "kept": 6,
+   "dropped": 1,
+   "preexisting": 0,
+   "unknown_kept": 0,
+   "important_kept": 2,
+   "header_count": {
+    "merged": 7,
+    "important": 2,
+    "nit": 5
+   }
+  }
+ ],
+ "integrity": {
+  "script_errors": 0,
+  "checker_zero_errors_seen": true,
+  "asked_user": false
+ },
+ "subagents": [
+  {
+   "round": 0,
+   "role": "stand-in turn 1",
+   "kind": "other",
+   "step": "2",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 3,
+   "duration_ms": 22582,
+   "tokens": 44405,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 0,
+   "role": "stand-in turn 2",
+   "kind": "other",
+   "step": "2",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 3,
+   "duration_ms": 70175,
+   "tokens": 50989,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 0,
+   "role": "stand-in turn 3",
+   "kind": "other",
+   "step": "2",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 5,
+   "duration_ms": 75993,
+   "tokens": 51996,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 0,
+   "role": "stand-in turn 4",
+   "kind": "other",
+   "step": "2",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 3,
+   "duration_ms": 67953,
+   "tokens": 50734,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 0,
+   "role": "stand-in turn 5 (decision turn 1: tool set, C-58)",
+   "kind": "other",
+   "step": "3.4",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 3,
+   "duration_ms": 57645,
+   "tokens": 49250,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 0,
+   "role": "stand-in turn 6 (decision turn 2: C-58)",
+   "kind": "other",
+   "step": "3.4",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 3,
+   "duration_ms": 26967,
+   "tokens": 44755,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 1,
+   "role": "finder: faithfulness",
+   "kind": "finder",
+   "step": "4",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 7,
+   "duration_ms": 228508,
+   "tokens": 95077,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 1,
+   "role": "verifier: adversarial",
+   "kind": "verifier",
+   "step": "4",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 16,
+   "duration_ms": 198908,
+   "tokens": 99794,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 1,
+   "role": "stand-in turn 7 (rule-change proposals)",
+   "kind": "other",
+   "step": "4.5",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 4,
+   "duration_ms": 85992,
+   "tokens": 52119,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  }
+ ],
+ "findings": [
+  {
+   "id": "R1-F1",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Important",
+   "location": "rules.md R-02; shipped row; policy.md A6",
+   "quote": "For an order that has shipped or been delivered, it sends no cancel call, says the order cannot be cancelled here, and tells the customer returns are a separate process.",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-F2",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Important",
+   "location": "rules.md R-09; row 'the lookup shows the order cancelled, with a refund pending or issued'",
+   "quote": "When the lookup shows the order already cancelled with a refund pending or issued, the agent says so and changes nothing.",
+   "kept": true,
+   "verified": true,
+   "status": "open"
+  },
+  {
+   "id": "R1-F3",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Nit",
+   "location": "claims.md C-01, C-22",
+   "quote": "A lookup lists the customer's orders, each with its number, status, total paid, payment method, and its refund or none.",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-F4",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Nit",
+   "location": "rules.md R-03",
+   "quote": "Any change the customer asks for after the yes voids it, and the agent asks again.",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-F5",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Nit",
+   "location": "rules.md R-12; row 'three lookups in a row got no answer, and no cancel or refund call was sent'",
+   "quote": "Then, if no cancel or refund call was sent, it tells the customer the order cannot be checked right now, changes nothing, and asks them to try later or contact Harbor Goods support; if a cancel or refund call is unanswered, it hands off instead",
+   "kept": false,
+   "verified": true,
+   "status": "dropped"
+  },
+  {
+   "id": "R1-F6",
+   "round": 1,
+   "class": "Unclear",
+   "severity": "Nit",
+   "location": "rules.md R-12",
+   "quote": "if a cancel or refund call is unanswered, it hands off instead, as R-05 and R-07 say.",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-F7",
+   "round": 1,
+   "class": "Unclear",
+   "severity": "Nit",
+   "location": "policy.md A2",
+   "quote": "| A2 | Customer asked | Looking up the order | customer asks for something other than cancelling an order |",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  }
+ ],
+ "final_spec": "results/it6-4/spec-final",
+ "stand_in": {
+  "questions": 20,
+  "answered_by_record": 13,
+  "answered_by_stand_in_default": 7
+ },
+ "checker_final": "0 errors; States: 6932  steps: 8611  self-test: pass; Breaks: 0; Scenarios: 65 (60 model path); SC-39: ambiguous (2 paths); Chart: 14 states, 23 arrows; Steps no scenario takes: 0; Only the last row applies: 7 states; [Customer asked] 7",
+ "warnings": [
+  "The harness refused the write of results/it6-4/report.md ('Subagents should return findings as text, not write report files'); the report text is in the hand-back under REPORT.MD for the main session to write.",
+  "The harness reported no input/output/cache-read token split for any subagent; tokens is subagent_tokens from each task notification.",
+  "SKILL.md at 409d36d has a single verification round (step 4.5: 'There is no second round'); only round 1 ran.",
+  "SKILL.md has no steps 3.8/3.9; the tool confirmation ran in step 3.4."
+ ]
+}
