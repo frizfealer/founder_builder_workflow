@@ -1,0 +1,49 @@
+{
+  "id": 113,
+  "title": "skill-iterate: a trial whose owner stand-in writes a record passage the record does not hold is caught before grading",
+  "item": "/trial runs the frozen check_standin.py on every trial it validates, and a trial whose stand-in reply quotes a passage the record does not hold is reported before the set is graded, so it is not read as the skill's failure",
+  "motivation": "In task 106's set it6, trial it6-3 failed the gated metric quote_valid on three quotes the owner stand-in wrote as record passages (C-53, C-56, C-58); the skill copied them word for word. eval/agent-spec/new-format/grader/check_standin.py already exits 1 on such a trial (it6-3: 3 quotes not in the record; it6-1, it6-2 and base-1125-1..3: 0), but neither /trial nor grading.json runs it, so the fault surfaced only as a failed gate after about 800,000 agent tokens.",
+  "notes": "Drafted by the manager on 2026-11-25 from task 106's park (tasks/advice/106-2.md). What to decide before Ready: whether a trial that fails check_standin.py is rerun as an infrastructure failure under /trial step 3, or only reported beside the grade table. Either way it touches the measurement (commands/trial.md, and grading.json if the check becomes a metric), which is yours. This task changes eval/agent-spec/ only if the check is added there; if it is, task 106's it6 result goes stale (checks.py stale) unless 106 merges first.",
+  "summary": {
+    "what": [
+      "Each trial's stand-in replies are checked against the record by the script that already exists for it.",
+      "A trial whose stand-in quoted a passage the record does not hold is reported before the set is graded."
+    ],
+    "outcome": "A trial failed by its stand-in is seen as a harness fault at once, not read later as the skill's failure in the grade table.",
+    "scope": "Changes the trial command's validation step, and possibly the grading file if the check becomes a metric. Leaves alone the stand-in's brief, the frozen inputs, the baselines and every skill.",
+    "risk": "High. It changes a protected measuring file; a wrong rule could rerun a trial that failed on the skill's own sourcing, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, about 200,000 agent tokens, like task 108's change to a command's steps (290,376)."
+  },
+  "done_means": "",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/commands/trial.md"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "skill-iterate",
+    "agent-eval"
+  ],
+  "depends_on": [
+    {
+      "id": 106,
+      "soft": true
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-25",
+  "finished": "",
+  "tokens": null,
+  "outside_problems": [
+    {
+      "file": ".claude/commands/trial.md",
+      "problem": "Step 5 validates each trial.json but never runs eval/agent-spec/new-format/grader/check_standin.py, so a trial whose owner stand-in wrote a record passage the record does not hold (it6-3, task 106) reaches grading and fails quote_valid as if the skill were at fault."
+    }
+  ],
+  "source_chat": "task 106's park, 2026-11-25 (tasks/advice/106-2.md)",
+  "draft_note": "Drafted by the manager on 2026-11-25 in task 106's park commit, under rule 2: a problem that existed before task 106's branch and lies outside its change. done_means is left for you, since the choice in its notes (rerun or report) changes the measurement. may_edit, verified_by, runs_as, priority, tags and depends_on are drafts."
+}
