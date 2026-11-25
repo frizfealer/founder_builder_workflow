@@ -72,7 +72,8 @@ NEEDS_YOU_KEYS = ["question", "recommendation", "leaves_open", "if_vetoed"]
 # date it. No task held one while task 111 was built; the ones a manager run that started before task
 # 111 merged could still park in the form before it, with no leaves_open, are the ones In progress
 # then. Their needs_you passes with or without it; every other needs_you is written after task 111
-# and needs it.
+# and needs it. The exemption does not expire by itself: empty this set once neither task is In
+# progress, or a later park of either passes without leaves_open.
 NEEDS_YOU_BEFORE_111 = {106, 110}
 DECIDED_KEYS = ["chosen", "rejected", "would_change"]
 # why: one sentence, the reason for the choice. Optional, since entries written before task 68 have none.

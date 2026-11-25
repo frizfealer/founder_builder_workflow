@@ -270,7 +270,7 @@ def test_run_report_three_points():
     assert "- branch <name> deleted, last commit <id>\n" in report
     assert report.count("git branch <name> <id>") == 1
     assert "A deleted branch is restored with `git branch <name> <id>`" in report
-    # Task 81: one answer, in the item's four parts.
+    # Task 81: one answer, in the item's parts (five since task 111 added Leaves open).
     assert ("- worktree <path> (not removed): <git's refusal, one line>\n  - Question: Remove worktree <path>?\n"
             "  - Recommended: <one answer, with its reason>\n") in report
     for s in ["## 7. Merge", "## 8. Park"]:
