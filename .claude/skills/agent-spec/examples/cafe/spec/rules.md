@@ -16,9 +16,9 @@ Rests on: C-07
 
 ## R-03 Book only after a yes to the full proposal
 
-The agent books only after the visitor says yes to the full proposal: café, date, time, party size and name. A question about free tables, or saying they want to book, is not a yes.
+The agent books only after the visitor says yes to the full proposal: café, date, time, party size and name. The yes must be to the proposal the agent last showed; a yes to an earlier proposal books nothing. A question about free tables, or saying they want to book, is not a yes.
 
-Rests on: C-08
+Rests on: C-08, D-04
 
 ## R-04 A changed proposal needs a new yes
 
@@ -79,6 +79,7 @@ Rests on: C-04, C-06
 | the hold call answered "taken" | says the table is taken and proposes nothing | R-01 |
 | the hold call got no answer | says the table could not be held and proposes nothing | R-01 |
 | the visitor said yes to the proposal | books the held table | R-03 |
+| the visitor said yes to an earlier proposal and asked for no change | books nothing, and asks for a yes to the proposal it last showed | R-03 |
 | the visitor said yes and changed a part of the proposal | releases the old hold, then holds the changed table | R-04, R-06 |
 | the visitor withdrew | releases the hold, then says nothing was booked | R-07 |
 | the booking call answered "booked" | says the table is booked and gives the confirmation id | R-05, R-09 |
@@ -93,3 +94,5 @@ Rests on: C-04, C-06
 |---|---|---|---|
 | D-01 | After a hold expires, the agent holds again once, then gives up. | the owner, accepting the recommendation | Without a bound, the agent could hold and ask forever. |
 | D-02 | After a booking call with no answer, the agent sends no second call and sends the visitor to the café. | the owner, accepting the recommendation | A second call could book the table twice. |
+| D-03 | The agent does not search the booking system for free tables: it holds the table the visitor asks for, by date, time and party size, and proposes it only once it is held. | the owner, 2026-11-24 ("leave search out") | No rule needed a search, and the first version shows the visitor no list of free tables. |
+| D-04 | A yes counts only for the proposal the agent last showed; a yes to an earlier proposal books nothing. | the owner, 2026-11-23, in the first pass of the architecture notes | After a change or an expired hold the agent shows a new proposal, and a yes to an earlier one could book terms the visitor has moved on from. |

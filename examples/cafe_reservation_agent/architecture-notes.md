@@ -34,25 +34,25 @@ Constraint: the booking system, owned by Sunrise Café, keeps every hold and res
 Visitor
   |
 Channel (web chat with buttons, or text only)
-  |  typed messages             button press: "yes to proposal N", "pick table T"
+  |  typed messages             button press: "yes to proposal N"
   v                                   |
 Conversation agent (AI model)         |
-  |  asks the tools to hold, book,    |
-  |  release or search                |
+  |  asks the tools to hold, book     |
+  |  or release                       |
   v                                   v
 Booking tools with the conversation's booking record
   |
 booking system (Sunrise Café)
 ```
 
-- **Channel** shows the agent's messages, the yes button and the list of free tables, and passes typed messages to the conversation agent. A button press goes straight to the booking record as a yes or a pick that names the proposal or table it was shown for, without the AI model reading it.
+- **Channel** shows the agent's messages and the yes button, and passes typed messages to the conversation agent. A button press goes straight to the booking record as a yes that names the proposal it was shown for, without the AI model reading it.
 - **Conversation agent** asks for the details, reads typed changes and withdrawals, chooses which tool to call, and tells the visitor what each outcome means. It never reaches the booking system except through the booking tools.
 - **Booking tools** are the only part that calls the booking system. They keep the conversation's booking record: the held table and its terms, the yes and the proposal it answers, the number of re-holds, and how each call ended (answered or unanswered). They refuse any call the rules forbid (AD-1).
 - Every unanswered call comes back to the conversation agent as "unknown", separate from success and failure, and the tools never resend it.
 
 ## External systems
 
-- **booking system** — reached only by the booking tools, which use hold a table, book the held table, release a hold, and search free tables.
+- **booking system** — reached only by the booking tools, which use hold a table, book the held table, and release a hold.
 
 ## Significant Decisions
 
@@ -73,26 +73,25 @@ No tool changes or cancels a reservation that exists (R-08).
 
 **Revisit when:** a second capability, such as changing a reservation, needs checks that do not fit one conversation's booking record, or the booking system turns out to enforce one of these rules itself (R1).
 
-### AD-2 — The yes is a button and free tables are a list; the other answers stay typed
+### AD-2 — The yes is a button; the other answers stay typed
 
-**Decision:** We will make two of the agent's questions a closed choice and leave the rest as free text.
-- **The yes to the proposal** is a button tied to the exact proposal shown. On a channel that shows buttons, only the button press counts as the yes. A typed "yes" books nothing, and the agent points the visitor to the button. On a channel that shows no buttons, a typed reply that only says yes to the proposal just shown counts as the yes. A yes that also changes something counts as a change, which needs a new proposal and a new yes (R-04). Each new proposal, including the one after an expired hold (R-10), gets a new button. A press of an older proposal's button is refused.
-- **Picking a table** from a search of free tables is a list on a channel with buttons, and numbered lines on a channel without them. A pick is not a yes. The agent holds the picked table and then proposes it (R-01, R-03).
+**Decision:** We will make one of the agent's questions a closed choice and leave the rest as free text.
+- **The yes to the proposal** is a button tied to the exact proposal shown. On a channel that shows buttons, only the button press counts as the yes. A typed "yes" books nothing, and the agent points the visitor to the button. On a channel that shows no buttons, a typed reply that only says yes to the proposal just shown counts as the yes. A yes that also changes something counts as a change, which needs a new proposal and a new yes (R-04). Each new proposal, including the one after an expired hold (R-10), gets a new button. A press of an older proposal's button is refused, as R-03 has it: a yes to an earlier proposal books nothing.
 - **Typed:** date, time, party size (also when asked again after a party over 8), name, a change to the proposal, and withdrawing.
 
-**Why / Trade-off:** On a channel with buttons, the yes reaches the booking record as an event that names its proposal, so D1 does not depend on the AI model reading a message right, and a yes can never carry a hidden change. The table list saves the visitor from guessing which times are free. Keeping everything else typed serves D7. Without this decision, a Propose ticket could show a button while a Book ticket reads the yes from the model's interpretation of text. We accept two ways of giving the yes, so the agent must know which kind of channel it is on, and each kind needs its own tests. On a channel without buttons the yes still depends on the model's reading, so a tracer on a button channel is no evidence for a text-only one. This changes what counts as a yes in R-03, so it goes back to the spec as finding F2.
+**Why / Trade-off:** On a channel with buttons, the yes reaches the booking record as an event that names its proposal, so D1 does not depend on the AI model reading a message right, and a yes can never carry a hidden change. Keeping everything else typed serves D7. Without this decision, a Propose ticket could show a button while a Book ticket reads the yes from the model's interpretation of text. We accept two ways of giving the yes, so the agent must know which kind of channel it is on, and each kind needs its own tests. On a channel without buttons the yes still depends on the model's reading, so a tracer on a button channel is no evidence for a text-only one. The spec says what the yes counts for (R-03: only the proposal the agent last showed); how the visitor gives it on each kind of channel stays here, on the user's ruling of 2026-11-24 that channels are how visitors interact.
 
-**Status:** Accepted. The user chose the yes button and the table list, and decided that only the button counts where a button is shown and a typed yes counts elsewhere.
+**Status:** Accepted. The user chose the yes button, and decided that only the button counts where a button is shown and a typed yes counts elsewhere. On 2026-11-24 the user took the list of free tables out of this decision and out of the first version ("leave search out"); it is now R5.
 
 **Revisit when:** conversation tests show visitors on a button channel stalling because their typed yes did not book, or the café chooses a channel that cannot show buttons (R3).
 
 ## Risks / Unknowns
 
-- **R1 — The booking system's real calls and answers are unknown.** The Systems table lists no docs. C-01 and C-05 rest on the spec only, and no claim covers what a search of free tables answers.
+- **R1 — The booking system's real calls and answers are unknown.** The Systems table lists no docs. C-01 and C-05 rest on the spec only.
   - **Why safe to defer:** only the booking tools call the booking system (AD-1), so every ticket maps its answers in the same place, and no ticket can map them differently from another.
   - **Resolve before:** the first tracer that calls the real booking system instead of a stand-in.
   - **Learn by:** ask the user
-  - **Next evidence:** the café's documentation for the booking system, or recorded answers to a hold, a booking, a release and a search, including one call that times out.
+  - **Next evidence:** the café's documentation for the booking system, or recorded answers to a hold, a booking and a release, including one call that times out.
 
 - **R2 — The booking record may be lost if the program restarts during a conversation.** A lost record of an unanswered booking call could let the agent book the same table again.
   - **Why safe to defer:** AD-1 makes the booking tools the one owner of the record. How it is stored stays inside them, so tickets cannot choose different owners.
@@ -111,3 +110,9 @@ No tool changes or cancels a reservation that exists (R-08).
   - **Resolve before:** a channel without buttons goes live.
   - **Learn by:** engineering eval
   - **Next evidence:** conversation tests of scenarios SC-09, SC-10 and SC-14 with the change, the withdrawal and the yes typed.
+
+- **R5 — A list of free tables for the visitor to pick from is a later version.** The first version has none: the visitor names the date, time and party size, and the agent holds that table (spec decision D-03). The spec lists no search of free tables, so a list needs the search's answers, what the agent does when the search gets no answer, and that a pick is not a yes, in the spec first.
+  - **Why safe to defer:** no ticket of the first version can show a list, since the booking tools offer no search (External systems), so no two tickets can show it in conflicting ways.
+  - **Resolve before:** the user asks for a version that shows the visitor free tables to pick from.
+  - **Learn by:** later human decision
+  - **Next evidence:** the user's choice to show free tables, and the booking system's answer to a search of free tables (R1).

@@ -163,3 +163,16 @@ Why not a path: the model holds only the one table this request is about, so it 
 World:
 1. The table is free
 2. visitor asks to change a reservation that exists
+
+## SC-18 Yes to an earlier proposal after a hold expired
+Kind: model path
+Rules: R-03, R-10, R-01
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call answers held
+4. visitor says yes
+5. booking call answers hold expired
+6. hold call answers held
+7. visitor says yes to an earlier proposal
+8. visitor stops answering
