@@ -1,5 +1,7 @@
 # agent-spec: the fallback points the customer to staff instead of calling a hand-off it cannot fill   (it6, 2026-11-25)
 
+**Final verdict: PASS** on it6-1, it6-2 and the replacement trial it6-4, and the question under "Needs you" is answered; see "Replacement trial it6-4" at the end. The FAIL verdict and the question below are the first grading's, kept as the record.
+
 Change: 8e4205a, a1b52b5, c2f41c2 (it5's edit, cherry-picked from 2566d16, 472d18c, 0ea015f), 5bd9820 and 409d36d on branch iterate/agent-spec/it6; the fallback's recommended answer becomes "changes nothing, says it cannot help with that here, and tells the customer how to reach staff; it calls a hand-off request only when a system claim in `claims.md` says the spec's tools have one that accepts a case with no order".
 Verdict: FAIL — quote_valid, worst 0.94 (it6-3) against the absolute minimum 1.0 and baseline worst 1.0; `grade.py --set it6 --gate` exits 1. Every other gated metric passes in all three trials. Hypothesis held in every trial: no kept finding says the fallback calls a hand-off without an order or a reason (it5 had one per trial).
 

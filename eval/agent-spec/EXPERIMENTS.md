@@ -403,6 +403,29 @@ against this baseline in a scratch copy on 2026-11-25, pass the gate in all thre
 (owner_lines 254, 255, 259; answer_reach 0.84, 0.84, 0.81; one_path_share 1.0, 0.8, 0.95;
 wall_clock_s 1971, 1802, 1966) with 4, 4 and 3 Gap findings. The owner chose the retry.
 
+## E9 — The owner's answer for a case no row covers is a rule and the last row; a missing case is a Gap only where that row would be wrong (2026-11-25, /iterate set it5, task 106)
+
+*Copied word for word from the E9 entry at commit 0c6b014 of branch iterate/agent-spec/it5, which was never merged, so the record does not depend on that branch. Its skill commits came over to iterate/agent-spec/it6 unchanged as 8e4205a, a1b52b5 and c2f41c2 (from 2566d16, 472d18c and 0ea015f). Its trial folders results/it5 and it5-1..3 exist only on that branch. The verdict below is against the old baseline switch-base-10..12; against base-1125-1..3 the three trials pass the gate (section 2026-11-25 above).*
+
+**Hypothesis.** A case no row of "What the agent does" covers gets the owner's own last row, so a finder reports it as a Gap only where that row would be wrong (money, an action that cannot be undone, an answer promised). Gap findings summed over three trials should not exceed the baseline's 7 (2, 1, 4) and should fall, with no gated metric worse.
+
+**Change.** Commits 2566d16, 472d18c and 0ea015f on `iterate/agent-spec/it5`. Step 2 asks the fallback question with a recommendation (change nothing, say so, hand off to staff); the rules template ends the table with "any case no row above covers"; step 3.2 names that row's step in `FALLBACK`; `check.py` prints "Only the last row applies" with the chart states only that step covers (a report, not an error; `no-step` unchanged), with two tests; the Gap class in `references/verification.md` counts an unlisted case only where the last row would be wrong, with one example each way; the verifier may not refute such a Gap by citing the last row.
+
+**Trials.** it5-1..3 (build2, native subagents, opus, effort high, skill 0ea015f).
+
+| trial | lint_errors | one_path_share | answer_reach | owner_lines | wall_clock_s | key_recall | unsourced_claims | Gap findings | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| it5-1 | 0 | 1.0 | 0.84 | 254 | 1971 | 0.67 | 0 | 4 of 12 | FAIL: owner_lines; wall_clock_s |
+| it5-2 | 0 | 0.8 | 0.84 | 255 | 1802 | 0.67 | 0 | 4 of 7 | FAIL: one_path_share; owner_lines |
+| it5-3 | 0 | 0.95 | 0.81 | 259 | 1966 | 0.67 | 0 | 3 of 8 | FAIL: owner_lines; wall_clock_s |
+| baseline worst (switch-base-10..12) | 7 | 1.0 | 0.84 | 221 | 1787 | 0.44 | 3 | 2, 1, 4 | |
+
+**Verdict.** FAIL. Deciding metric owner_lines, worst 259 against baseline worst 221 (ceiling 243), outside tolerance in all three trials. Hypothesis not met: Gap findings 11 against 7 (3.7 against 2.3 per trial). Task 106's pass line (3) fails on both counts.
+
+**Reading (advisor).** Mostly not this edit's doing. The edit adds about 5 owner lines by construction; the specs grew about 37 on average, and ans-1 (skill eefdfce, before this edit) already stood at 260. The baseline ran on 2026-11-15, before the stand-in could read any Round 4 answer, and 6 of the 11 Gap findings quote Round 4 rows; 3 more are the same money-mismatch gap (the lookup after the refund retries) in every trial, a kind this edit left alone. wall_clock_s is over its ceiling by 5 s and 0.3 s. What is this edit's doing: the recommended answer "hands off to staff" met the same defect in all three trials, since the hand-off tool takes an order and a closed list of reasons that a case no rule covers lacks (it5-1 F7, it5-3 F4 kept; it5-2 F4 dropped by citing the new not-a-Gap example). The question, the last row and the checker list worked in all three (1, 0 and 0 states only the last row covers).
+
+**Outcome.** Not kept; the branch stays unmerged for the owner's decision.
+
 ## E10 — The fallback points the customer to staff, not to a hand-off request (2026-11-25, /iterate set it6, task 106 retry)
 
 **Hypothesis.** it5's fallback edit (E9, on the unmerged branch iterate/agent-spec/it5) recommended "hands off to staff", and in every it5 trial the hand-off request needed an order and a reason an uncovered case lacks. With the recommendation "changes nothing, says it cannot help with that here, and tells the customer how to reach staff; it calls a hand-off request only when a system claim says the tools have one that accepts a case with no order", no kept finding should say the fallback calls a hand-off without an order or a reason. No gated metric should be worse than base-1125-1..3, and Gap findings over three trials should be at most the baseline's 16.
