@@ -76,8 +76,8 @@ no gated metric fails in any trial of its set (`.claude/skills/skill-iterate/SKI
 
 `base-1125-1`, `-2` and `-3`: three trials of the skill at 68f3599, graded 2026-11-25 (they replace
 `switch-base-10`, `-11` and `-12` of 2026-11-15; see EXPERIMENTS.md, 2026-11-25). Their
-worst values: `one_path_share` 1.0, `answer_reach` 0.84, `owner_lines` 221, `wall_clock_s`
-1787, `key_recall` 0.44, `cost_usd` 4.06. `switch-base-1` to `-9` are the switch's earlier
+worst values: `one_path_share` 0.77, `answer_reach` 0.74, `owner_lines` 274, `wall_clock_s`
+2322, `key_recall` 0.67, `cost_usd` 4.28. `switch-base-1` to `-12` are the switch's
 trials, kept as history.
 
 ## Retired kinds (history)
