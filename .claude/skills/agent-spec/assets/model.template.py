@@ -10,7 +10,7 @@ The checker (scripts/check.py) imports this file and uses only these names:
   RULES = [{"id": "R-01", "step": f or None, "end": g or None}, ...]
   SELFTEST = {"id": "selftest", "step": f or None, "end": g or None}
   PHASES (optional)          {"<phase>": ["<chart state>", ...]}: groups and colors chart states
-  FALLBACK (optional)        the label of the agent step of the last row of "What the agent does";
+  FALLBACK                   the label of the agent step of the last row of "What the agent does";
                              the checker lists the chart states where the agent has no other step
 
 A step has .actor (setup, customer, system or agent), .label (plain words) and, optionally,
