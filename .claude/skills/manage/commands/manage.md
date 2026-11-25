@@ -45,7 +45,8 @@ rev-parse <branch>`, as that reply's `<read>`. Right after step 7 or 8 saves the
 `checks.py record-read <reply> <read>` with the reply's path (`tasks/reviews/<id>-<n>.md`,
 `tasks/advice/<id>-<n>.md`): it writes `"<id>-<n>": "<full commit id>"` to `read.json` in the same
 folder, and that change goes in the same commit as the reply. The reply itself is saved word for
-word, as before. An advisor reply that read no branch (job d, a park with no branch) gets no entry.
+word, as before. An advisor reply that read no branch (job d, a park with no branch) gets no entry,
+and nor does a command recheck's reply (step 5).
 On exit 2 the entry is not written: put its output under Decided for you in the run report and go
 on; an entry never stops a merge or a park.
 
@@ -202,7 +203,8 @@ or check the builder's against that standard.
   it, quoted. When no review came before it, because the retry followed a `checks.py verify`
   that failed, add that failed output instead, quoted. Not the builder's report. Tell it to look for what is wrong. For `script`, it
   names the commands that prove its lines; run exactly those yourself in the worktree (`cd
-  <worktree> && <command>`), and every one must exit 0.
+  <worktree> && <command>`), and every one must exit 0. One that exits non-zero gets its command
+  recheck (below) before it counts.
 - **advisor:** for each line the advisor verifies, dispatch a fresh `manager-advisor` for job
   (a) with the line's number and text quoted and only the paths the line names, in the task's
   worktree: not the task file, not the diff, not another reply. When the line names its inputs
@@ -234,11 +236,34 @@ to `tasks/advice/<id>-<n>.md` and logs each ruling under `decided_for_you`: `cho
 ruling with the file it is saved in, `rejected` the other ruling, `why` the reply's *Why* in one
 sentence, `would_change` the reply's *Would change*.
 
+**A reviewer's command that fails (command recheck).** When a command a reviewer named exits
+non-zero, here or in step 5a, the command may be at fault and not the work. Never correct the
+command yourself or run another in its place, and do not yet count it as a fail: dispatch a fresh
+`manager-reviewer` for a command recheck with the task file's path, the command, its exit code and
+output, the line of `done_means` it stands for, quoted, `git diff <working branch>...<branch>` and
+`<worktree>`, and ask it one question: is the command at fault, or the work? A command recheck is
+not a review: its reply starts `RECHECK: COMMAND`, with a corrected command and the file and line
+that show why, or `RECHECK: WORK`, and any other reply counts as `WORK`.
+- On `COMMAND`, run the corrected command once in the worktree. Exit 0 counts as the reviewer's
+  command passing, and from then on the corrected command stands in for it, in step 5a and in
+  step 7's `try-merge`. Any other exit is a failed step 5, and so is `WORK`.
+- One command recheck per command: a corrected command, or a command already rechecked, that
+  fails later is a failed step 5 with no recheck.
+- A command of a skill's or eval folder's `verify.txt` is not the reviewer's: `checks.py verify`
+  runs it, it gets no recheck, and its failure is the work's, as step 4 says.
+- Step 7 or 8 saves the reply word for word to `tasks/reviews/<id>-recheck-<k>.md` (`k` counts
+  from 1 for the task), a name `checks.py review`, `read` and `miss` do not read, and logs the
+  recheck as one `decided_for_you` entry: `chosen` the ruling with that file, the reviewer's
+  command and its exit code, and on `COMMAND` the corrected command and its exit code; `rejected`
+  the other ruling; `why` the reply's reason in one sentence; `would_change` if the line means
+  what the other ruling takes it to mean.
+
 On a fail: if a blocking problem can be fixed only in a protected path the task's `may_edit`
 does not name, park at once (reason `permission`) with that path in the recommendation. Otherwise,
 one fresh retry: dispatch a new `manager-builder`, in the same worktree and branch, with only
-the blocking problems, each advisor reply that did not hold, and the output of a `checks.py
-verify` that failed, told to fix those and change nothing else, then `checks.py verify` again and
+the blocking problems, each advisor reply that did not hold, the output of a `checks.py
+verify` that failed, and each reviewer's command that failed with its output and its command
+recheck's reply, told to fix those and change nothing else, then `checks.py verify` again and
 job (c) on its decisions, in that order (step 4), then a new `manager-reviewer` and a new `manager-advisor` for each advisor line.
 If it still fails, park (reason `failed`).
 
@@ -271,7 +296,9 @@ Otherwise run one fix pass, with its three limits:
   problems, not the pre-existing problems, not the verdict. Tell it to fix those, change
   nothing else, and commit.
 - The re-check looks only at those fixes. Once its builder has committed, run `checks.py verify`
-  as in step 4, and the `script` commands of step 5 again in the worktree; each must exit 0.
+  as in step 4, and the `script` commands of step 5 again in the worktree, a corrected command
+  in place of the one it corrects; each must exit 0, after its command recheck (step 5) when
+  it has not had one.
   Then dispatch a fresh `manager-reviewer` with the task file's path, the fix list, `git diff
   <before> <branch>` and `<worktree>`, told to judge only whether each finding is fixed and
   whether a fix broke something, and to start its reply `VERDICT: PASS` or `VERDICT: FAIL`.
@@ -299,7 +326,8 @@ with its output: the result was measured on an older version of the skill.
 
 Before each merge after the first of the run: `checks.py try-merge <id> <worktree> <command>...`
 with the task's check commands: every command `checks.py verify` ran in step 4, each skill's list
-and the builder's check, and the ones step 5 ran for `script`. It
+and the builder's check, and the ones step 5 ran for `script`, a corrected command in place of
+the one it corrects. It
 merges the updated working branch into the worktree without committing, runs each command
 there, and undoes the merge. On exit 1 the task goes back to its builder once: cut
 `task/<id>-<n>` from the working branch in a new worktree (step 3's names), dispatch a fresh
@@ -308,7 +336,8 @@ the script's output quoted as the fault to fix, then steps 4 to 7 for it again. 
 2, park (reason `failed`) with its output.
 
 Then, on the working branch in the main folder, write each reviewer reply from steps 5 and 5a
-verbatim to `tasks/reviews/<id>-<n>.md` and each advisor reply verbatim to
+verbatim to `tasks/reviews/<id>-<n>.md`, each command recheck's reply as step 5 says, and each
+advisor reply verbatim to
 `tasks/advice/<id>-<n>.md` (id zero-padded to 3; `n` counts on from the task's highest existing
 number in that folder, from 1), each followed by its `checks.py record-read <reply> <read>`. They
 stay uncommitted until the merge commit, `read.json` with them. One task at a time holds saved
@@ -346,8 +375,8 @@ output, under the reason for the check its output names: `permission` for `check
 `checks.py advice`, `failed` for a verify record that says failed, and `failed` when its output
 says the merge checks could not run. Then set
 the task file's `status` to Done, `finished` to today, `tokens` (its `agents` so far plus this run's count from `checks.py tokens`), and
-`decided_for_you` with each advisor ruling, remove its `for_retry`, add the Proposed task from
-step 5, and commit all of it with the subject `Merge task <id>: <title>`.
+`decided_for_you` with each advisor ruling and each command recheck, remove its `for_retry`, add
+the Proposed task from step 5, and commit all of it with the subject `Merge task <id>: <title>`.
 Write that subject with the Write tool to `build/merge-message-<id>.txt` in the main folder
 (git-ignored), not with echo or a heredoc, and commit with `git commit -F
 build/merge-message-<id>.txt`: bash then expands nothing in the title, whatever it holds, and the
@@ -423,12 +452,13 @@ On the working branch, edit only this task's file: `status` Needs you, `needs_yo
 `for_retry` is the findings step 5 sorted into it, replacing any earlier list, and the field is
 removed when step 5 sorted none. A park before step 5 (the outside-need park at step 3) leaves
 `for_retry` as it is, so an earlier list is not lost. Write each reviewer reply
-from step 5 verbatim to `tasks/reviews/<id>-<n>.md` and each advisor reply, the job (b) one
+from step 5 verbatim to `tasks/reviews/<id>-<n>.md`, each command recheck's reply as step 5
+says, and each advisor reply, the job (b) one
 included, to `tasks/advice/<id>-<n>.md`, numbered as in step 7 and, as there, only while no
 other task holds saved replies uncommitted, each followed by its
-`checks.py record-read <reply> <read>` when it read a branch, log each advisor ruling under
-`decided_for_you`, and add the Proposed task from step 5. Then `checks.py miss <id>`, and for each
-line it prints write one miss file as in step 7. Commit all of it, `read.json` and any miss file
+`checks.py record-read <reply> <read>` when it read a branch, log each advisor ruling and each
+command recheck under `decided_for_you`, and add the Proposed task from step 5. Then `checks.py
+miss <id>`, and for each line it prints write one miss file as in step 7. Commit all of it, `read.json` and any miss file
 included, as `task <id>: parked`. The task's branches stay, when it has any. Remove every
 worktree of the task's branches
 (`git worktree list` shows them; a task rebuilt after `try-merge` has two) with `git worktree

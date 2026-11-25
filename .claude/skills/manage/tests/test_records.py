@@ -276,6 +276,18 @@ def test_read_json_is_no_task_file_for_lint_protected_or_reply_checks(repo):
     assert checks.check_review(repo.path, 1) == (True, "tasks/reviews/001-1.md: VERDICT: PASS")
 
 
+def test_recheck_reply_is_not_read_as_a_review(repo):
+    """Should leave checks.py review, read and miss on the task's numbered review replies when a command recheck's reply is saved as tasks/reviews/<id>-recheck-<k>.md, and refuse it a read.json entry."""
+    reviewed_and_advised(repo)
+    save(repo, "tasks/reviews/001-recheck-1.md", "RECHECK: COMMAND", "")
+    assert checks.check_review(repo.path, 1) == (True, "tasks/reviews/001-1.md: VERDICT: PASS")
+    assert cli(repo, "read", "1", "task/001")[1].startswith("task 1: tasks/reviews/001-1.md read ")
+    assert cli(repo, "miss", "1")[1].startswith("task 1: tasks/reviews/001-1.md passed ")
+    code, out, _ = cli(repo, "record-read", "tasks/reviews/001-recheck-1.md", "task/001")
+    assert code == 2 and "is not tasks/reviews/<id>-<n>.md" in out
+    assert entries(repo, "tasks/reviews") == {"001-1": tip(repo, "task/001")}
+
+
 # --- the text ---------------------------------------------------------------------------------
 
 def text(doc):

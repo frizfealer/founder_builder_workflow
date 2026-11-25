@@ -722,3 +722,69 @@ def test_no_file_but_the_reference_states_the_risk_meanings():
             if p != SKILL / "references/task-fields.md" and "tests" not in p.relative_to(repo).parts]
     found = {str(p.relative_to(repo)): [m for m in meanings if m in " ".join(p.read_text().split())] for p in docs}
     assert {k: v for k, v in found.items() if v} == {}
+
+
+# --- task 108: a reviewer's command that fails goes back to a reviewer -----------------------------
+
+def test_reviewer_step_5_cites_the_matched_line_and_tests_the_line_itself():
+    """Should have the reviewer cite, for each command, the file and line it will match on the branch, and test the line of done_means itself, with the two cases of 2026-11-23."""
+    s = step("agents/reviewer.md", "5. If `verified_by` includes `script`", "A command recheck comes after")
+    assert "Cite the file and line, on the branch as it stands, that the command will match" in s
+    assert "Make the command test the line of `done_means` itself, not a stand-in narrower than the line." in s
+    assert "task 104's `grep -A4` read four lines after a heading, and the line it looked for was the fifth" in s
+    assert "task 105's list of allowed modules stood in for it, and failed when a fix pass added `import re`" in s
+    assert "every command you name has the file and line it will match" in s
+    commands = text("agents/reviewer.md").split("- **Commands:**", 1)[1]
+    assert "the part of `done_means` it tests, and the file and line it will match (`path:12`)" in commands
+
+
+def test_reviewer_answers_a_command_recheck_command_or_work():
+    """Should give the reviewer the command recheck's brief and its two reply forms, COMMAND with a corrected command and WORK, each with the file and line."""
+    t = text("agents/reviewer.md")
+    r = t[t.index("A command recheck comes after"):t.index("Return, first line exactly")]
+    assert "the command, its output, the line of `done_means` it stands for, the diff and the worktree" in r
+    assert "is the command at fault, or the work?" in r
+    assert "`RECHECK: COMMAND` when the line holds and the command missed it; then under **Command:** a corrected command" in r
+    assert "`RECHECK: WORK` when the line does not hold; then under **Why:** the file and line that show it." in r
+    assert "in place of the Return below" in r
+
+
+def test_manage_step_5_rechecks_a_failed_reviewer_command_once():
+    """Should have step 5 send a failed reviewer's command to one fresh reviewer with the command, its output, the line and the diff, run a corrected command once, recheck each command once, never edit it, and leave a verify.txt failure as the work's."""
+    s = step("commands/manage.md", "**A reviewer's command that fails (command recheck).**", "On a fail: ")
+    assert "Never correct the command yourself or run another in its place, and do not yet count it as a fail" in s
+    assert ("dispatch a fresh `manager-reviewer` for a command recheck with the task file's path, the command, its exit "
+            "code and output, the line of `done_means` it stands for, quoted, `git diff <working branch>...<branch>` "
+            "and `<worktree>`") in s
+    assert "`RECHECK: COMMAND`, with a corrected command and the file and line that show why, or `RECHECK: WORK`" in s
+    assert "On `COMMAND`, run the corrected command once in the worktree. Exit 0 counts as the reviewer's command passing" in s
+    assert "Any other exit is a failed step 5, and so is `WORK`." in s
+    assert ("One command recheck per command: a corrected command, or a command already rechecked, that fails later is "
+            "a failed step 5 with no recheck.") in s
+    assert ("A command of a skill's or eval folder's `verify.txt` is not the reviewer's: `checks.py verify` runs it, it "
+            "gets no recheck, and its failure is the work's") in s
+    assert "here or in step 5a" in s
+    assert "gets its command recheck (below) before it counts" in step("commands/manage.md", "- **reviewer**, **script:**", "- **advisor:**")
+    assert "after its command recheck (step 5) when it has not had one" in step("commands/manage.md", "## 5a. One fix pass", "## 6.")
+
+
+def test_manage_logs_each_recheck_and_saves_its_reply():
+    """Should log each command recheck as one decided_for_you entry with both commands and the reason, and save its reply under tasks/reviews/ in the merge and the park."""
+    s = step("commands/manage.md", "**A reviewer's command that fails (command recheck).**", "On a fail: ")
+    assert "Step 7 or 8 saves the reply word for word to `tasks/reviews/<id>-recheck-<k>.md`" in s
+    assert ("one `decided_for_you` entry: `chosen` the ruling with that file, the reviewer's command and its exit code, "
+            "and on `COMMAND` the corrected command and its exit code; `rejected` the other ruling; `why` the reply's "
+            "reason in one sentence") in s
+    for start, end in [("## 7. Merge", "## 8. Park"), ("## 8. Park", "## 9. End")]:
+        part = step("commands/manage.md", start, end)
+        assert "each command recheck's reply as step 5 says" in part, start
+        assert "each command recheck" in part.split("each command recheck's reply", 1)[1], start
+
+
+def test_skill_rule_3_says_who_runs_the_reviewers_commands():
+    """Should say in SKILL.md rule 3, in one sentence, that the manager runs the reviewer's commands, never edits one, and has a failed one rechecked once, and name the recheck file in Records."""
+    rule3 = step("SKILL.md", "3. The builder never verifies", "4. One merge commit per task.")
+    assert ("The manager runs the commands the reviewer names and never edits one: when one fails, a fresh reviewer is "
+            "asked once whether the command or the work is at fault, and a corrected command it gives runs once in its "
+            "place, while a failed command of a skill's `verify.txt` is the work's (step 5 of `commands/manage.md`).") in rule3
+    assert "`tasks/reviews/<id>-recheck-<k>.md`" in text("SKILL.md").split("## Records", 1)[1]

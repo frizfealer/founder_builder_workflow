@@ -62,7 +62,10 @@ alone.
    and a brief written from the task file, the diff and the output of `checks.py verify`, which
    runs the cheap checks before it, not from the builder's report. It
    labels each problem blocking, minor or pre-existing; `agents/reviewer.md` defines the
-   labels. Only a blocking problem fails the review. A fail
+   labels. The manager runs the commands the reviewer names and never edits one: when one fails,
+   a fresh reviewer is asked once whether the command or the work is at fault, and a corrected
+   command it gives runs once in its place, while a failed command of a skill's `verify.txt` is
+   the work's (step 5 of `commands/manage.md`). Only a blocking problem fails the review. A fail
    gets one fresh retry, whose builder fixes the blocking problems and changes nothing else.
    If the retry fails too, the park that follows consults the advisor (rule 7, job b), and one
    `RULING: NO PARK` from it per task run can send one more fresh builder briefed with its reply.
@@ -434,7 +437,9 @@ at the cap names the setting, not this reason.
   findings on files or lines only its branch has, `tokens`. With tasks side by side, every agent's
   description starts `task <id>:`, so each result, its tokens and its decisions belong to one
   task; `checks.py tokens` counts the tokens per task.
-- `tasks/reviews/<id>-<n>.md`: each reviewer reply verbatim, in the task's merge or park commit.
+- `tasks/reviews/<id>-<n>.md`: each reviewer reply verbatim, in the task's merge or park commit;
+  a command recheck's reply goes to `tasks/reviews/<id>-recheck-<k>.md`, a name `checks.py
+  review`, `read` and `miss` do not read.
 - `tasks/advice/<id>-<n>.md`: each advisor reply verbatim, in the task's merge or park commit,
   or for job (d) in the drafted task's commit.
 - `tasks/advice/run-<date>-<time>.md`: job (e)'s reply verbatim, `<date>` and `<time>` those of
