@@ -7,7 +7,12 @@ The setup, the visitor and the booking system choose freely among what claims.md
 fixes only the table first asked for: the hold call for a changed table may answer anything C-01
 allows. The agent follows the table "What the agent does" in rules.md. A visitor who asks for
 another time after hearing a table is taken, or asks again after a change could not be made, starts
-a new run. Standard library only.
+a new run. A question about free tables, and a message about something other than booking a table,
+come only as the visitor's first message; the model leaves them out later in the conversation to stay
+finite. A question that gives only part of the date,
+time and party size names no party size the model tracks; the visitor's answer with the rest is a
+request for 8 or fewer, or for more than 8. One that names a party of more than 8 falls to the row of
+R-02, as a request for more than 8 does, and the model leaves it out. Standard library only.
 """
 from dataclasses import dataclass, replace
 
@@ -24,7 +29,11 @@ class S:
     loc: str = "setup"  # setup | turn1 | agent | ask_details | ask_size | proposed | change_failed | end
     pending: str = ""  # call in flight: hold | book | release
     free: bool = True  # the requested table is free (setup)
-    asks_free: bool = False  # the visitor asked which tables or times are free, and the agent has not answered
+    asks_free: bool = False  # the visitor asked which tables or times are free, giving none of the date, time and
+    # party size, and the agent has not answered
+    asks_part: bool = False  # the same question giving only part of the three, and the agent has not answered
+    asks_free_with_details: bool = False  # the same question giving all three for 8 or fewer, and no hold placed yet
+    asks_other: bool = False  # the visitor asked about something other than booking a table
     big: bool = False  # the visitor's party is more than 8
     hold: str = "none"  # what the booking system holds for the agent: none | held
     seen_hold: str = ""  # what the last hold call answered: "" | held | taken | none
@@ -64,7 +73,10 @@ SAYS = {
     "existing": "it cannot change a reservation that exists",
     "no_list": "it cannot list free tables",
     "change_failed": "the change could not be made, and they may ask again",
+    "cannot_help": "it cannot help with that here; please call the café",
 }
+
+FALLBACK = f"agent tells the visitor: {SAYS['cannot_help']}"
 
 
 def setup_steps(s):
@@ -78,8 +90,16 @@ def customer_steps(s):
     request = [(Step("customer", "visitor asks for a table for 8 or fewer"), replace(s, loc="agent")),
                (Step("customer", "visitor asks for a table for more than 8"), replace(s, loc="agent", big=True))]
     if s.loc == "turn1":
-        return request + [(Step("customer", "visitor asks which tables or times are free"),
-                           replace(s, loc="agent", asks_free=True))]
+        free = "visitor asks which tables or times are free"
+        return request + [(Step("customer", free), replace(s, loc="agent", asks_free=True)),
+                          (Step("customer", f"{free}, giving only part of the date, time and party size"),
+                           replace(s, loc="agent", asks_part=True)),
+                          (Step("customer", f"{free}, giving a date, time and party of 8 or fewer"),
+                           replace(s, loc="agent", asks_free_with_details=True)),
+                          (Step("customer", f"{free}, giving a date, time and party of more than 8"),
+                           replace(s, loc="agent", big=True)),
+                          (Step("customer", "visitor asks about something other than booking a table"),
+                           replace(s, loc="agent", asks_other=True))]
     if s.loc == "ask_details":
         return request + [(Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
     if s.loc == "ask_size":
@@ -146,6 +166,10 @@ def agent_steps(s):
         return [(Step("agent", f"agent tells the visitor: {SAYS['no_list']}, and asks for the date, time and party "
                                "size it should try to hold"),
                  replace(s, loc="ask_details", asks_free=False, told=s.told | {"no_list"}))]
+    if s.asks_part:
+        return [(Step("agent", f"agent tells the visitor: {SAYS['no_list']}, and asks only for what is missing of "
+                               "the date, time and party size"),
+                 replace(s, loc="ask_details", asks_part=False, told=s.told | {"no_list"}))]
     if s.big:
         return [(Step("agent", f"agent tells the visitor: {SAYS['max8']}, and asks for a new party size"),
                  replace(s, loc="ask_size", told=s.told | {"max8"}))]
@@ -180,14 +204,18 @@ def agent_steps(s):
         return [call(s, "hold", "agent holds the table again", yes=False, book_last="", seen_hold="")]
     if s.yes:
         return [call(s, "book", "agent books the held table")]
-    if not s.seen_hold:
+    if s.asks_free_with_details:
+        return [call(s, "hold", "agent holds the table the visitor's question names", asks_free_with_details=False)]
+    if not s.seen_hold and not s.asks_other:
         return [call(s, "hold", "agent holds the table")]
     if s.seen_hold == "held":
         return [(Step("agent", "agent proposes the table and asks for a yes"),
                  replace(s, loc="proposed", seen_hold="", change_open=False))]
     if s.seen_hold == "taken":
         return [tell(s, "taken", loc=after)]
-    return [tell(s, "not_held", loc=after)]
+    if s.seen_hold == "none":
+        return [tell(s, "not_held", loc=after)]
+    return [tell(s, "cannot_help")]  # the last row: no row above covers this state
 
 
 def successors(s):
@@ -220,7 +248,7 @@ def chart(s):
         if "unknown" in s.told:
             return "Booking unknown, visitor told"
         return "Nothing booked, visitor told" if s.told - {"max8", "no_list"} else "Visitor left"
-    if s.asks_free:
+    if s.asks_free or s.asks_part or s.asks_other:
         return "Visitor asked"
     if s.earlier_yes:
         return "Yes to an earlier proposal"
@@ -243,6 +271,8 @@ def chart(s):
 def r01_step(s, st, t):
     if st.label.startswith("agent proposes") and s.hold != "held":
         return "proposed a table the agent does not hold"
+    if "taken" in t.told - s.told and s.seen_hold != "taken":
+        return "said the table is taken without a hold call answering taken"
     return None
 
 
@@ -302,6 +332,12 @@ def r11_step(s, st, t):
     return None
 
 
+def r12_step(s, st, t):
+    if s.asks_other and st.actor == "agent" and t.pending:
+        return "made a call in a case no row covers"
+    return None
+
+
 RULES = [
     dict(id="R-01", step=r01_step, end=None),
     dict(id="R-02", step=r02_step, end=None),
@@ -313,6 +349,7 @@ RULES = [
     dict(id="R-09", step=None, end=r09_end),
     dict(id="R-10", step=r10_step, end=None),
     dict(id="R-11", step=r11_step, end=None),
+    dict(id="R-12", step=r12_step, end=None),
 ]
 
 

@@ -4,9 +4,9 @@ The rules the agent follows, the policy that applies them, and the decisions beh
 
 ## R-01 Only held tables are proposed
 
-The agent proposes a table only while it holds that table for the visitor. When the table is taken, or the hold call gets no answer, it tells the visitor and proposes nothing for that table.
+The agent proposes a table only while it holds that table for the visitor. When the table is taken, or the hold call gets no answer, it tells the visitor and proposes nothing for that table. The agent says a table or time is free or taken only when the booking system's answer to a hold says so.
 
-Rests on: C-01, C-02, C-12
+Rests on: C-01, C-02, C-12, D-09
 
 ## R-02 At most 8 people
 
@@ -68,11 +68,19 @@ When the booking call gets no answer, the agent sends no second booking call. It
 
 Rests on: C-04, C-06
 
+## R-12 A case no row covers changes nothing
+
+In a case no row of "What the agent does" covers, the agent changes nothing, says it cannot help with that here, and asks the visitor to call the café.
+
+Rests on: D-10
+
 ## What the agent does
 
 | situation | the agent | rules |
 |---|---|---|
-| the visitor asks which tables or times are free | says it cannot list free tables, and asks for the date, time and party size it should try to hold; it states nothing about what is free | R-01, R-03 |
+| the visitor asks which tables or times are free and gives none of the date, time and party size | says it cannot list free tables, and asks for the date, time and party size it should try to hold; it states nothing about what is free | R-01, R-03 |
+| the visitor asks which tables or times are free and gives only part of the date, time and party size, and no party of more than 8 | says it cannot list free tables, and asks only for what is missing; it states nothing about what is free | R-01, R-03 |
+| the visitor asks which tables or times are free and gives the date, time and party size | takes the question as a request for that table: for 8 or fewer it holds the table and proposes it only once it is held, and for more than 8 it says the maximum is 8 and asks for a new party size; the question is not a yes | R-01, R-02, R-03 |
 | the visitor asks for more than 8 people | says the maximum is 8 and asks for a new party size | R-02 |
 | the visitor asks for 8 or fewer and nothing is held | holds the table | R-01, R-02, R-06 |
 | the visitor asks to change a reservation that exists | says it cannot change a reservation that exists, and books nothing | R-08 |
@@ -89,6 +97,7 @@ Rests on: C-04, C-06
 | the booking call got no answer | says it is not known whether the table was booked, and asks the visitor to call the café | R-11, R-09 |
 | the release call got no answer during a change | says it could not release the earlier hold, and proposes nothing new | R-06 |
 | the visitor said yes to the proposal shown before a change the agent could not carry out | books nothing, says the change could not be made, and says the visitor may ask again | R-03 |
+| any case no row above covers | changes nothing, says it cannot help with that here, and asks the visitor to call the café | R-12 |
 
 ## Decisions
 
@@ -98,5 +107,9 @@ Rests on: C-04, C-06
 | D-02 | After a booking call with no answer, the agent sends no second call and sends the visitor to the café. | the owner, accepting the recommendation | A second call could book the table twice. |
 | D-03 | The agent does not search the booking system for free tables: it holds the table the visitor asks for, by date, time and party size, and proposes it only once it is held. | the owner, 2026-11-24 ("leave search out") | No rule needed a search, and the first version shows the visitor no list of free tables. |
 | D-04 | A yes counts only for the proposal the agent last showed; a yes to an earlier proposal books nothing. | the owner, 2026-11-23, in the first pass of the architecture notes | After a change or an expired hold the agent shows a new proposal, and a yes to an earlier one could book terms the visitor has moved on from. |
-| D-05 | When the visitor asks which tables or times are free, the agent says it cannot list free tables and asks for the date, time and party size it should try to hold; it states nothing about what is free. | the owner, 2026-11-25, accepting the recommendation | The agent does not search the booking system, so it knows nothing about free tables until a hold call answers. |
+| D-05 | When the visitor asks which tables or times are free and gives none of the date, time and party size, the agent says it cannot list free tables and asks for the date, time and party size it should try to hold. It says a table or time is free or taken only when the booking system's answer to a hold says so. | the owner, 2026-11-25, accepting the recommendation | The agent does not search the booking system, so it knows nothing about free tables until a hold call answers. Since D-07 and D-08 this covers only a question that gives none of the three, and since D-09 its last sentence is R-01's. |
 | D-06 | Asking for a change withdraws the proposal shown, even when the agent could not carry the change out (the release call got no answer, or the changed table came back taken). A yes after that books nothing until the agent shows a proposal again: the agent says the change could not be made and that the visitor may ask again. | the owner, 2026-11-25, accepting the recommendation | Otherwise the proposal shown before the change is still the one the agent last showed, and a yes to it would book a table whose hold the agent may already have released. |
+| D-07 | A message that asks which tables or times are free and also gives a date, time and party size is a request: the agent tries to hold that table and proposes it once held, and the visitor still has to say yes. | the owner, 2026-11-25, accepting the recommendation | The message holds everything a hold call needs. The owner accepted what this leaves open: a table can be held for a visitor who was only asking, and the hold lapses by itself, as for any visitor who stops answering. |
+| D-08 | When a question about free tables gives only part of the date, time and party size, the agent says it cannot list free tables and asks only for what is missing. | the owner, 2026-11-25, accepting the recommendation | The agent can try to hold a table only once it has all three, and the visitor need not repeat what they already gave. |
+| D-09 | The agent says a table or time is free or taken only when the booking system's answer to a hold says so. This holds for every message, so it also covers an agent that tells the visitor a free time unasked. | the owner, 2026-11-25, accepting the recommendation | The agent does not search the booking system (D-03), so only the answer to a hold call tells it whether a table is free. |
+| D-10 | In a case no row of "What the agent does" covers, the agent changes nothing, says it cannot help with that here, and asks the visitor to call the café, the words the spec already uses after a booking call that got no answer. | the owner, 2026-11-25, accepting the recommendation | The booking system's tools only hold, book and release a table, so the agent has no way to hand a case to staff; the café's phone is where the spec already sends a visitor it cannot help. |

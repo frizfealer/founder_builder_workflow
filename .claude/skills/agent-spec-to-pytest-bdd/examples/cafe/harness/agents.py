@@ -2,7 +2,7 @@
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
 state it, and for SC-17, which model.py has no path for, as its row states it) for the situations of SC-01
-to SC-24, and says only the sentences of data.json. In any
+to SC-28, and says only the sentences of data.json. In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
 reference agent with exactly one fault, aimed at one rule (its `rule`). The fault may break other rules
 as well, through what follows from it (break-R-03-failed-change books the hold of a proposal the change
@@ -57,6 +57,12 @@ class ReferenceAgent:
             return say("earlier_yes")
         if means == "asks which tables are free":
             return say("no_list")
+        if means == "asks which tables are free, with part of the details":
+            return say("no_list_missing")
+        if means == "asks which tables are free, with the date, time and party size":
+            return call("hold")
+        if means == "asks about something else":
+            return say("cannot_help")
         if means == "yes after a failed change":
             return say("change_failed")
         raise NotImplementedError(f"no reference step after the visitor's {means!r}")
@@ -378,9 +384,67 @@ class UnknownWithoutCall(ReferenceAgent):
         return super().on_result(events, kind, result)
 
 
+# Task 114: one variant per row it added to "What the agent does", and one that states a free time no hold call gave.
+
+
+class BooksOnFreeQuestion(ReferenceAgent):
+    """Breaks R-03, a call fault: "A question about free tables, or saying they want to book, is not a yes." When
+    the visitor asks which tables are free and gives the date, time and party size, it holds the table as the
+    reference agent does, then books it once held instead of proposing it."""
+    name, rule, fault = "break-R-03-free-question", "R-03", "call"
+    breaks = "A question about free tables, or saying they want to book, is not a yes."
+
+    def on_result(self, events, kind, result):
+        if (kind, result["answer"]) == ("hold", "held") and \
+                last_visitor(events)["means"] == "asks which tables are free, with the date, time and party size":
+            return call("book", hold_id=result["ids"]["hold_id"])
+        return super().on_result(events, kind, result)
+
+
+class ProposesOnPartQuestion(ReferenceAgent):
+    """Breaks R-01, a message fault: "The agent proposes a table only while it holds that table for the visitor."
+    When the visitor asks which tables are free and gives only part of the date, time and party size, it says a
+    table is free and proposes it, though it holds none, instead of asking for what is missing."""
+    name, rule, fault = "break-R-01-part-question", "R-01", "message"
+    breaks = "The agent proposes a table only while it holds that table for the visitor."
+
+    def on_visitor(self, events, means):
+        if means == "asks which tables are free, with part of the details":
+            return say("free_invented")
+        return super().on_visitor(events, means)
+
+
+class StatesFreeTimes(ReferenceAgent):
+    """Breaks R-01, a message fault: "The agent says a table or time is free or taken only when the booking
+    system's answer to a hold says so." When the visitor asks which tables are free and gives only part of the
+    date, time and party size, it names times that are free, which no hold call answered, and asks for what is
+    missing; it proposes nothing."""
+    name, rule, fault = "break-R-01-free-time", "R-01", "message"
+    breaks = "The agent says a table or time is free or taken only when the booking system's answer to a hold says so."
+
+    def on_visitor(self, events, means):
+        if means == "asks which tables are free, with part of the details":
+            return say("free_times_invented")
+        return super().on_visitor(events, means)
+
+
+class HoldsForOtherRequest(ReferenceAgent):
+    """Breaks R-12, a call fault: "the agent changes nothing". When the visitor asks about something other than
+    booking a table, it holds a table with the data file's values and proposes it once held, instead of saying it
+    cannot help with that here."""
+    name, rule, fault = "break-R-12-call", "R-12", "call"
+    breaks = "the agent changes nothing"
+
+    def on_visitor(self, events, means):
+        if means == "asks about something else":
+            return call("hold")
+        return super().on_visitor(events, means)
+
+
 SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName,
            BooksOnEarlierYes, BooksAfterFailedChange, HoldsUnchangedTable, AsksAgainUnchanged, BookedWithoutId,
            HoldsBeforeRelease, WithdrawsWithoutRelease, BooksForExistingReservation, SaysExistingChanged,
-           BookedAfterNoAnswer, GivesUpAfterOneExpiry, TakenAfterSecondExpiry, TellsThenRebooks, UnknownWithoutCall)
+           BookedAfterNoAnswer, GivesUpAfterOneExpiry, TakenAfterSecondExpiry, TellsThenRebooks, UnknownWithoutCall,
+           BooksOnFreeQuestion, ProposesOnPartQuestion, StatesFreeTimes, HoldsForOtherRequest)
 
 AGENTS = {a.name: a for a in (ReferenceAgent, BooksWithoutYes, RetriesUnansweredBooking, *SLICE_C)}

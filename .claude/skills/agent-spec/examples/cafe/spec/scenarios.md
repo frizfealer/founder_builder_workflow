@@ -240,3 +240,35 @@ World:
 5. release call answers released
 6. hold call gets no answer (table held)
 7. visitor says yes to the proposal shown before the change
+
+## SC-25 Visitor asks which tables are free with only part of the details, then leaves
+Kind: model path
+Rules: R-01, R-03
+World:
+1. The table is free
+2. visitor asks which tables or times are free, giving only part of the date, time and party size
+3. visitor stops answering
+
+## SC-26 Visitor asks which tables are free with the date, time and party size; the table is held and proposed
+Kind: model path
+Rules: R-01, R-03
+World:
+1. The table is free
+2. visitor asks which tables or times are free, giving a date, time and party of 8 or fewer
+3. hold call answers held
+4. visitor stops answering
+
+## SC-27 Visitor asks which tables are free with the date, time and a party of more than 8, then leaves
+Kind: model path
+Rules: R-02, R-03
+World:
+1. The table is free
+2. visitor asks which tables or times are free, giving a date, time and party of more than 8
+3. visitor stops answering
+
+## SC-28 Visitor asks about something other than booking a table
+Kind: model path
+Rules: R-12
+World:
+1. The table is free
+2. visitor asks about something other than booking a table

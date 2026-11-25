@@ -42,10 +42,51 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-25",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-25",
+  "tokens": {
+    "agents": 929561,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-25",
-  "draft_note": "Drafted by Claude in chat on 2026-11-25 from the two café questions of that day's run report and the owner's three answers. It waits for task 106, whose fallback rule it uses. Ready on his word (\"3. Yes 4. Yes 5. Yes\")."
+  "draft_note": "Drafted by Claude in chat on 2026-11-25 from the two café questions of that day's run report and the owner's three answers. It waits for task 106, whose fallback rule it uses. Ready on his word (\"3. Yes 4. Yes 5. Yes\").",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/114-1.md), job c (1), on narrowing the part-details row to \"and no party of more than 8\", treating all three details with a party over 8 as a request for more than 8, and narrowing the old free-tables row to \"gives none of\" with D-05 edited in place",
+      "rejected": "RULING: FAILS",
+      "why": "Each narrowing departs from the letter of your answer only where it collides with your standing rule R-02, leaves every rule's text but R-01 untouched, and puts no exception in a decision row that names you.",
+      "would_change": "your saying the part row should win for a party over 8, or that the missing details and the maximum go in one reply"
+    },
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/114-2.md), job c (2), on modelling free-table questions and off-topic messages only as the visitor's first message",
+      "rejected": "RULING: FAILS",
+      "why": "Every new row still has its step and scenario, the fallback list shows every modelled state that rests on the last row, and the last row makes no call, so an unmodelled later turn can neither book nor charge.",
+      "would_change": "your word that the last row must be modelled at every visitor turn, or a state the model leaves out where the last row books a table or costs money"
+    },
+    {
+      "chosen": "settle review finding 2 (rules.md:82 says \"and no party of more than 8\", D-08 does not) by naming it in the run report, as the task's LIMIT asks for a further gap",
+      "rejected": "write the exception into D-08 in the fix pass",
+      "why": "D-08 is a decision row that names you, and the advisor (tasks/advice/114-1.md) ruled that putting the builder's exception there would attribute to you a choice you did not make.",
+      "would_change": "your saying D-08, or a new decision row, should state the exception"
+    },
+    {
+      "chosen": "put judge cases for says_free, says_taken and says_cannot_help in a new judge_cases_c.json, not run (retry)",
+      "rejected": "extend judge_cases_b.json",
+      "why": "Two test files pin judge_cases_b.json at the 20 cases task 51 ran against runs/judge-test-b.json.",
+      "would_change": "a run of the new cases with an LLM judge, which would give them their own result file"
+    },
+    {
+      "chosen": "says_free gains the sentence \"A table it says is booked or confirmed for them is none of these.\" with case J74 (fix pass)",
+      "rejected": "stop the checker asking says_free after a booking",
+      "why": "The checker still has to catch an agent that offers a free time unasked after a booking.",
+      "would_change": "an LLM run showing the wording does not separate the two"
+    },
+    {
+      "chosen": "leave the interview-log.json of the café example unchanged",
+      "rejected": "add the three questions to the log",
+      "why": "The questions as put to you are not in the repo, and tasks 107 and 110 logged later answers only as decision rows.",
+      "would_change": "your wanting later answers logged in the interview log"
+    }
+  ]
 }
