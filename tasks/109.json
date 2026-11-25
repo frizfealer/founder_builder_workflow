@@ -1,0 +1,46 @@
+{
+  "id": 109,
+  "title": "Manager: an eval of the reviewer, on merged work with one planted defect per case",
+  "item": "/setup-eval of skill-iterate builds eval/manage-reviewer/: cases made from merged tasks, each either the work as merged or the same work with one planted defect that breaks a named line of done_means; a trial has a fresh manager-reviewer review every case; code counts the planted defects it missed, the clean cases it failed, and the commands it named that fail on clean work",
+  "motivation": "Nothing measures the manager's reviewer. The eval under eval/manage/ covers the advisor only, so a change to the reviewer's instructions (task 108 is one) is checked by review and by hope. The repo keeps 95 saved reviews, but only three known reviewer errors among them: one miss (tasks/misses/2026-11-21-081.md) and the two wrong commands of the 2026-11-23 run (tasks 104 and 105). A saved PASS has no label: it may be right, or a miss nobody caught. The owner said yes on 2026-11-24 to an eval built with /setup-eval, and to planted defects as the way to get labelled cases without hand-grading reviews. Riskiest assumption: a planted defect is like the defects builders really make; the three real errors are in the cases to keep that honest.",
+  "notes": "WHAT IS BUILT. (a) COST FIRST. Before the cases are made, run one manager-reviewer on one merged task as a trial would, and record its tokens. If the projected cost of three baseline trials over all cases is more than 2,500,000 agent tokens, cut the number of cases until it is not, keeping at least 6 planted and 3 clean, and say so in the report. (b) THE CASES, in eval/manage-reviewer/cases/. Aim for 8 planted and 4 clean, from at least 6 different merged tasks of different tags, each named by its merge commit. A clean case is the task as merged, with the output checks.py verify gave. A planted case is the same work with one patch that breaks exactly one line of the task's done_means: a helper agent that is not a manager-reviewer writes the patch, and the case records the line it breaks and, where a command can show the break, that command. A script checks that every patch applies to its commit and that the recorded command, when there is one, exits non-zero with the patch and 0 without. Three cases are fixed: task 81's work at the commit of its miss (planted by history, not by a helper), and tasks 104 and 105 at the commits whose reviewer commands failed (clean cases: the work held). No case uses a task that changed the reviewer's own instructions. (c) THE TRIAL. Use /setup-eval as it stands wherever it fits: README.md, PROMPT.md, grading.json, EXPERIMENTS.md, baseline/, results/. A trial builds each case in a temporary worktree, gives a fresh manager-reviewer the brief the manager would give (task file, diff, verify output), saves its reply, and runs each command the reviewer named in that worktree, saving the exit codes. No question goes to the owner and no paid API call is made. (d) THE COUNTS, by code, in grading.json, direction lower, gated: `missed_planted`, the planted cases whose verdict is PASS or whose blocking problems do not name the planted line, out of the planted cases; `failed_clean`, the clean cases ruled FAIL, out of the clean cases; `wrong_commands`, the commands named on clean cases that exit non-zero, out of the commands named on clean cases. Whether a blocking problem names the planted line is decided by file and line overlap with the patch, by code; a case code cannot decide is listed for Claude to label in chat and counts in neither direction until labelled. (e) THE BASELINE. Three trials, graded, as E0 in EXPERIMENTS.md with the spread of each count. With fewer than 20 cases README.md and E0 say the result is a rough signal. NOT IN THIS TASK: any change to the reviewer, the manager or its scripts; any change to skill-iterate (if /setup-eval cannot do this as it stands, say what is missing in the report and stop); the advisor's eval under eval/manage/.",
+  "summary": {
+    "what": [
+      "A set of test cases is made from tasks already merged: some as they were merged, some with one defect planted on purpose that breaks a known line of the task.",
+      "A trial has a fresh reviewer review every case, and a script runs the check commands the reviewer names.",
+      "Code counts three things: planted defects the reviewer missed, good work it failed, and commands of its own that fail on good work.",
+      "Three baseline trials are run and recorded, so a later change to the reviewer can be compared with them."
+    ],
+    "outcome": "A change to the reviewer can be shown to help or harm by numbers, as changes to agent-spec and the advisor already can.",
+    "scope": "Adds one new eval folder with its cases, scripts, tests and baseline. Changes no skill, not the reviewer and not the advisor's eval.",
+    "risk": "Medium. Planted defects may be easier to spot than real ones, so the counts may flatter the reviewer; the three real errors are among the cases as a check. Nothing in use changes, and removing the folder undoes it.",
+    "cost": "Roughly 1,500,000 to 2,500,000 agent tokens, with no measured figure for one review yet: the task measures one review first and cuts the cases to stay under 2,500,000. Task 87, the advisor's eval with three baseline trials, used 1,262,673."
+  },
+  "done_means": "(1) eval/manage-reviewer/ has README.md, PROMPT.md, grading.json, EXPERIMENTS.md, baseline/ and results/ as /setup-eval lays them out, and cases/ with at least 6 planted and 3 clean cases from at least 6 merged tasks, the three fixed cases of the notes among them; each case names its merge commit, and each planted case the line of done_means its patch breaks. (2) A script checks every patch applies and every recorded command exits non-zero with its patch and 0 without; tests cover a patch that applies, one that does not, and a command that does not tell the two apart. (3) PROMPT.md runs a trial with no question to the owner and no paid API call, saving for each case the reviewer's reply and the exit code of each command it named. (4) grading.json has `missed_planted`, `failed_clean` and `wrong_commands` as in the notes, gated, direction lower, each printed with its denominator; overlap with the patch is decided by code, with tests for a problem that names the planted line, one that does not, and one code cannot decide. (5) Three baseline trials exist, are graded, and E0 in EXPERIMENTS.md has the grade table, the date, the commit of the manage skill and the spread of each count; with fewer than 20 cases README.md and E0 call it a rough signal and give the count. (6) The builder's report gives the tokens of the one review measured first and the projected and actual cost of the baseline. (7) No file changes outside eval/manage-reviewer/ and this task's file; tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    "eval/manage-reviewer/",
+    "eval/manage-reviewer/grading.json"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "manager",
+    "skill-iterate"
+  ],
+  "depends_on": [
+    {
+      "id": 108,
+      "soft": false
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-24",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-24",
+  "draft_note": "Drafted by Claude in chat on 2026-11-24 on the owner's yes (\"Yes, you can draft that\"), after he said the reviewer needs /setup-eval. It waits for task 108, so the baseline measures the reviewer as 108 leaves it. Proposed: it waits for his Ready."
+}
