@@ -49,8 +49,9 @@ recommendation. The two-round cap limits editor churn, not the advisor's authori
 
 ## 4. Trial
 
-`/trial <skill> <set> --n <n>` on the branch. Reruns on infrastructure failure follow
-`/trial`'s own rule.
+`/trial <skill> <set> --n <n>` on the branch. Reruns on infrastructure failure or a failed
+validity command follow `/trial`'s own rules. When `/trial` stops the set ungraded, skip steps 5
+and 6 and put the stop under *Needs you* in step 7.
 
 ## 5. Grade
 
