@@ -1,0 +1,57 @@
+{
+  "id": 110,
+  "title": "Café spec: what the agent does when a visitor asks which tables are free, and when a visitor says yes after a change went wrong",
+  "item": "The owner decides two cases the café spec has no row for, and the spec, its model and one scenario each take his answers: (a) a visitor who asks which tables or times are free, now that the agent does not search (D-03); (b) a visitor who says yes to the proposal shown before a change, after the changed table came back taken or the old hold could not be released",
+  "motivation": "Task 107's faithfulness finder and its verifier found both, as Real and Important (F3 and F2 of that run), on the café spec at .claude/skills/agent-spec/examples/cafe/spec/. Both were in rules.md before task 107 and lie outside it: task 107 changed only R-03's sentence on a yes to an earlier proposal, its row, the list of the booking system's requests and two decisions. (a) R-03 says \"A question about free tables, or saying they want to book, is not a yes.\" and no row of \"What the agent does\" says what the agent then replies; with search left out on the owner's answer of 2026-11-24 (\"leave search out\"), nothing tells the agent to ask for a date, time and party size, and nothing stops it inventing what is free. (b) After \"the release call got no answer during a change\" (\"says it could not release the earlier hold, and proposes nothing new\") or after the changed table comes back \"taken\", the model ends the conversation, and no row says what the agent does when the visitor then says yes to the proposal shown before the change, whose hold may still be in place.",
+  "notes": "Recommended answers to put to the owner, each written so that yes accepts it. (a) When the visitor asks which tables or times are free, the agent says it cannot list free tables, and asks for the date, time and party size it should try to hold; it states nothing about what is free. (b) After a change the agent could not carry out, a yes to the proposal shown before the change books nothing: the visitor changed it, so it no longer counts (R-04), and the agent says the change could not be made and that the visitor may ask again. Each answer that changes a rule's text is put to him as a before-and-after proposal, under agent-spec's Updates paragraph. The café's BDD tests in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/ follow the spec in the same task, as in task 107: feature files generated again, a visitor sentence per new World line, the reference agent's step, one broken variant per new row, variant_results.json brought in line, and nothing under runs/ or probe/ changed.",
+  "summary": {
+    "what": [
+      "You decide what the agent says when a visitor asks which tables are free, now that it does not search for them.",
+      "You decide what happens when a visitor says yes to the old proposal after a change the agent could not carry out.",
+      "The café spec gets a row, a model step and a scenario for each answer.",
+      "The café's tests are generated again from the spec, with one test agent per new row that gets the case wrong and must be caught."
+    ],
+    "outcome": "The café spec says what the agent does in both cases, so no build of it has to invent an answer, and its tests check that it does it.",
+    "scope": "Changes the café spec (two rows, the model, two scenarios, and a rule's text only if your answer needs it) and the café's tests. Leaves alone every skill's own text and scripts, the architecture notes, the recorded real-agent runs, and Harbor Goods.",
+    "risk": "Medium. It changes product rules of the café; the spec's checker and the café's existing tests guard against breaking what already holds, and reverting one merge removes it.",
+    "cost": "One builder run with agent-spec's two helper checks and one review, after one turn with you. About 600,000 agent tokens: task 107, one row with its tests, is the nearest, and this is two."
+  },
+  "done_means": "(1) rules.md of the café spec has a row of \"What the agent does\" for a visitor who asks which tables or times are free and one for a yes to the proposal shown before a change the agent could not carry out, each as the owner answered, with a decision row naming the owner; a rule whose text changes changes only as he accepted. (2) model.py has the matching steps, scenarios.md a scenario with World lines for each, and check.py reads \"0 errors\" with \"Steps no scenario takes: 0\". (3) In .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/, generate_features.py --check passes, each new scenario passes with the reference agent, one broken variant per new row is caught, variant_results.py --check passes, and no file under runs/ or probe/ changes. (4) No file changes outside .claude/skills/agent-spec/examples/cafe/, .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/ and this task's file; tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/agent-spec/",
+    ".claude/skills/agent-spec-to-pytest-bdd/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "agent-spec",
+    "bdd",
+    "examples"
+  ],
+  "depends_on": [
+    {
+      "id": 107,
+      "soft": false
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-24",
+  "finished": "",
+  "tokens": null,
+  "outside_problems": [
+    {
+      "file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md",
+      "problem": "R-03 names a visitor's question about free tables, but no row of \"What the agent does\" says what the agent replies to a visitor who asks which tables or times are free; since the owner left search out, nothing tells it to ask for a date, time and party size or stops it inventing what is free."
+    },
+    {
+      "file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md",
+      "problem": "After the release call gets no answer during a change, or the changed table comes back taken, no row of \"What the agent does\" says what the agent does when the visitor then says yes to the proposal shown before the change, whose hold may still be in place."
+    }
+  ],
+  "source_chat": "task 107's build, 2026-11-24: findings F2 and F3 of its agent-spec verification",
+  "draft_note": "Drafted by the builder of task 107 on 2026-11-24 from two Real findings of its finder and verifier that lay outside task 107. done_means, verified_by, may_edit, runs_as, priority, tags and depends_on are drafts for the owner. Proposed: it waits for his Ready."
+}

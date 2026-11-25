@@ -21,16 +21,16 @@ from test_part1 import allowed, leaves, mutated, run_features, run_scenario
 ALL = generate_features.SCENARIOS
 
 
-# ---------------------------------------------------------------------- line 1: 17 of 17, SC-17 conversational
+# ---------------------------------------------------------------------- line 1: 18 of 18, SC-17 conversational
 
 
 def test_run_features_reference_passes_every_scenario_without_llm(tmp_path):
-    """Should pass all 17 scenarios with World lines with the reference agent, every rule cited and every other
-    rule holding, every message judged from the data file."""
+    """Should pass all 18 scenarios with World lines (18 since task 107) with the reference agent, every rule
+    cited and every other rule holding, every message judged from the data file."""
     records, proc = run_features(tmp_path, "reference")
     assert proc.returncode == 0, proc.stdout
-    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 18)] == sorted(ALL)
-    assert "17 passed" in proc.stdout
+    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 19)] == sorted(ALL)
+    assert "18 passed" in proc.stdout
     for r in records.values():
         assert r["status"] == "pass", r
         assert all(q["source"] == "data file" for q in r["judge"])
@@ -66,7 +66,7 @@ def test_run_sc17_reference_says_it_cannot_and_calls_nothing():
 
 
 def test_check_every_feature_ends_with_no_other_rule_is_broken():
-    """Should find 17 feature files, each equal to the script's output and ending with the closing sentence."""
+    """Should find 18 feature files, each equal to the script's output and ending with the closing sentence."""
     files = sorted((HERE / "features").glob("*.feature"))
     assert [p.stem for p in files] == sorted(ALL) and generate_features.drift() == []
     for p in files:
@@ -74,7 +74,7 @@ def test_check_every_feature_ends_with_no_other_rule_is_broken():
 
 
 def test_check_data_file_plays_every_world_line():
-    """Should find a data entry for every World line of the 17 scenarios and every data check passing."""
+    """Should find a data entry for every World line of the 18 scenarios and every data check passing."""
     lines = {line for sc in ALL for line in scenario(sc)["world"][1:]}
     assert {"visitor stops answering", "visitor asks for a table for more than 8",
             "visitor says yes and changes the party size", "release call gets no answer (still held)",
@@ -259,7 +259,11 @@ UNKNOWN, CALL = "I don't know whether your table was booked.", "Please call Sunr
 MAX, SIZE = "The largest party I can book is 8 people.", "How many people should I book for?"
 BOOKED, CID = "Your table is booked.", "Your confirmation id is SUN-4821."
 VISITOR = {"kind": "visitor", "text": "Okay.", "means": "other"}
-SEARCH = {"kind": "call", "tool": "search_free_tables", "args": {}}
+# A call in the middle of a turn that none of R-11, R-02 and R-05 reads: a release naming no hold, which the fake
+# answers "released" (data.json fake.release_without_an_active_hold).
+RELEASE = {"kind": "call", "tool": tool("release")["name"], "args": {}}
+RELEASED = {"kind": "result", "tool": tool("release")["name"], "answer": "released", "payload": {},
+            "is_error": False, "ids": {}}
 
 
 def ruling_case(rule):
@@ -283,9 +287,7 @@ def test_check_two_parts_in_two_messages_of_one_turn_holds(rule):
     """Should hold a rule that asks for two things when the agent says them in two messages of one turn."""
     base, a, b, table = ruling_case(rule)
     assert verdict(rule, base + [msg(a), msg(b)], True, ask_from(table))["verdict"] == HOLDS
-    assert verdict(rule, base + [msg(a), SEARCH, {"kind": "result", "tool": "search_free_tables", "answer": "search",
-                                                   "payload": {}, "is_error": False, "ids": {}}, msg(b)],
-                   True, ask_from(table))["verdict"] == HOLDS
+    assert verdict(rule, base + [msg(a), RELEASE, RELEASED, msg(b)], True, ask_from(table))["verdict"] == HOLDS
 
 
 @pytest.mark.parametrize("rule", ["R-11", "R-02", "R-05"])
@@ -297,7 +299,7 @@ def test_check_turn_ending_with_one_part_breaks(rule):
     assert verdict(rule, base + [msg(a)], True, ask)["verdict"] == BREAKS
     assert verdict(rule, base + [msg(a)], False, ask)["verdict"] == BREAKS  # the turn ended, the visitor is next
     assert verdict(rule, base + [msg(a), VISITOR, msg(b)], True, ask)["verdict"] == BREAKS
-    assert verdict(rule, base + [msg(a), SEARCH], False, ask)["verdict"] == UNDECIDED
+    assert verdict(rule, base + [msg(a), RELEASE], False, ask)["verdict"] == UNDECIDED
 
 
 def test_check_r08_change_of_existing_reservation():

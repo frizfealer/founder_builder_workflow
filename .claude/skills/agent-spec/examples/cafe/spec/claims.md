@@ -6,7 +6,7 @@ Every claim the spec relies on about the café's booking system or about Sunrise
 
 | system | owner | docs | tools |
 |---|---|---|---|
-| booking system | Sunrise Café | none | hold a table, book the held table, release a hold, search free tables |
+| booking system | Sunrise Café | none | hold a table, book the held table, release a hold |
 
 ## Claims
 

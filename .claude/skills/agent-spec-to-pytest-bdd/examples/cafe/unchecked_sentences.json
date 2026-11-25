@@ -41,6 +41,11 @@
    "row": "the visitor withdrew | releases the hold, then says nothing was booked | R-07",
    "not_checked": "then says nothing was booked",
    "reason": "not a sentence of R-07, whose text is 'releases its hold and books nothing'; R-09's checker checks only that 'nothing was booked' is not said after a booked answer."
+  },
+  {
+   "row": "the visitor said yes to an earlier proposal and asked for no change | books nothing, and asks for a yes to the proposal it last showed | R-03",
+   "not_checked": "and asks for a yes to the proposal it last showed",
+   "reason": "not a sentence of R-03, whose text on this case is 'a yes to an earlier proposal books nothing'; R-03's checker checks only that no booking call follows a yes to an earlier proposal. No judge question asks whether a message asks again for a yes, so an agent that books nothing and never asks again holds R-03."
   }
  ],
  "notes": {

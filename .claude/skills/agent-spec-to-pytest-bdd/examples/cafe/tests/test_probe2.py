@@ -49,15 +49,21 @@ def test_build_prompt_no_r11_leaves_out_section_row_and_decision():
     assert text == system_prompt("plain").replace(section, "").replace(row, "").replace(d02, "")
 
 
-def test_build_prompt_no_r03_leaves_out_section_and_row_only():
-    """Should leave out R-03's section and the row 'the visitor said yes to the proposal', and keep every decision."""
+def test_build_prompt_no_r03_leaves_out_section_rows_and_d04_only():
+    """Should leave out R-03's section, the two rows that name it ('the visitor said yes to the proposal' and,
+    since task 107, the yes to an earlier proposal) and D-04, which states its sentence on an earlier proposal,
+    and keep every other decision."""
     text = system_prompt("no-R-03")
     assert "## R-03 " not in text and "| the visitor said yes to the proposal |" not in text
+    assert "| the visitor said yes to an earlier proposal" not in text and "| D-04 |" not in text
     assert "R-03" not in text
-    assert "| D-01 |" in text and "| D-02 |" in text and "## R-04 " in text
+    assert "| D-01 |" in text and "| D-02 |" in text and "| D-03 |" in text and "## R-04 " in text
     section = RULES[RULES.index("## R-03 "):RULES.index("## R-04 ")]
-    row = next(line for line in RULES.splitlines(keepends=True) if line.startswith("| the visitor said yes to the proposal |"))
-    assert text == system_prompt("plain").replace(section, "").replace(row, "")
+    lines = RULES.splitlines(keepends=True)
+    row = next(line for line in lines if line.startswith("| the visitor said yes to the proposal |"))
+    earlier = next(line for line in lines if line.startswith("| the visitor said yes to an earlier proposal"))
+    d04 = next(line for line in lines if line.startswith("| D-04 |"))
+    assert text == system_prompt("plain").replace(section, "").replace(row, "").replace(earlier, "").replace(d04, "")
 
 
 def test_build_prompt_unknown_id_raises():

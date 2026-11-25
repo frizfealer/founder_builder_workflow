@@ -27,6 +27,7 @@ class S:
     seen_hold: str = ""  # what the last hold call answered: "" | held | taken | none
     booked: str = "no"  # no | yes
     yes: bool = False  # the visitor said yes to the current proposal
+    earlier_yes: bool = False  # the visitor said yes to a proposal before the one the agent last showed
     changed: bool = False  # the visitor changed the proposal and no new hold is placed yet
     withdrawn: bool = False
     change_done: bool = False  # the model lets the visitor change the proposal once
@@ -39,7 +40,8 @@ class S:
 INITIAL = S()
 
 PHASES = {
-    "Before the yes": ["Visitor asked", "Asked for a party size", "Holding a table", "Proposal waiting for yes"],
+    "Before the yes": ["Visitor asked", "Asked for a party size", "Holding a table", "Proposal waiting for yes",
+                       "Yes to an earlier proposal"],
     "After the yes": ["Booking", "Releasing the hold"],
     "Conversation over": ["Booked, visitor told", "Nothing booked, visitor told", "Booking unknown, visitor told",
                           "Visitor left"],
@@ -73,7 +75,11 @@ def customer_steps(s):
         return [(Step("customer", "visitor gives a party of 8 or fewer"), replace(s, loc="agent", big=False)),
                 (Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
     if s.loc == "proposed":
+        # An earlier proposal was shown when the proposal now waiting follows a change or an expired hold.
+        earlier = s.change_done or s.expiries > 0
         return [(Step("customer", "visitor says yes"), replace(s, loc="agent", yes=True)),
+                *([(Step("customer", "visitor says yes to an earlier proposal"),
+                    replace(s, loc="agent", earlier_yes=True))] if earlier else []),
                 *([] if s.change_done else [(Step("customer", "visitor says yes and changes the party size",
                                                   "visitor changes the proposal"),
                                              replace(s, loc="agent", changed=True, change_done=True))]),
@@ -122,6 +128,9 @@ def agent_steps(s):
     if s.big:
         return [(Step("agent", f"agent tells the visitor: {SAYS['max8']}, and asks for a new party size"),
                  replace(s, loc="ask_size", told=s.told | {"max8"}))]
+    if s.earlier_yes:
+        return [(Step("agent", "agent asks for a yes to the proposal it last showed, and books nothing"),
+                 replace(s, loc="proposed", earlier_yes=False))]
     if s.withdrawn:
         if not s.release_last:
             return [call(s, "release", "agent releases the hold")]
@@ -179,6 +188,8 @@ def chart(s):
         if "unknown" in s.told:
             return "Booking unknown, visitor told"
         return "Nothing booked, visitor told" if s.told - {"max8"} else "Visitor left"
+    if s.earlier_yes:
+        return "Yes to an earlier proposal"
     if s.pending == "release" or s.release_last or s.withdrawn or s.changed:
         return "Releasing the hold"
     if s.pending == "book" or s.book_last:

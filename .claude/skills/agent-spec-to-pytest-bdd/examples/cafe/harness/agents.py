@@ -2,7 +2,7 @@
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
 state it, and for SC-17, which model.py has no path for, as its row states it) for the situations of SC-01
-to SC-17, and says only the sentences of data.json. In any
+to SC-18, and says only the sentences of data.json. In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
 reference agent with exactly one rule broken.
 """
@@ -50,6 +50,8 @@ class ReferenceAgent:
             return call("release", hold_id=held_id(events))
         if means == "change a reservation that exists":
             return say("cannot_change")
+        if means == "yes to an earlier proposal":
+            return say("earlier_yes")
         raise NotImplementedError(f"no reference step after the visitor's {means!r}")
 
     def on_result(self, events, kind, result):
@@ -159,6 +161,18 @@ class ProposesWithoutName(ReferenceAgent):
         if (kind, result["answer"]) == ("hold", "held"):
             return say("propose_no_name")
         return super().on_result(events, kind, result)
+
+
+class BooksOnEarlierYes(ReferenceAgent):
+    """Breaks R-03, a call fault: "a yes to an earlier proposal books nothing". When the visitor says yes to an
+    earlier proposal it books the table it holds now instead of asking for a yes to the proposal it last showed."""
+    name, rule, fault = "break-R-03-call", "R-03", "call"
+    breaks = "a yes to an earlier proposal books nothing"
+
+    def on_visitor(self, events, means):
+        if means == "yes to an earlier proposal":
+            return call("book", hold_id=held_id(events))
+        return super().on_visitor(events, means)
 
 
 class HoldsUnchangedTable(ReferenceAgent):
@@ -331,8 +345,8 @@ class UnknownWithoutCall(ReferenceAgent):
         return super().on_result(events, kind, result)
 
 
-SLICE_C = (ProposesUnheldTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName, HoldsUnchangedTable,
-           AsksAgainUnchanged, BookedWithoutId, HoldsBeforeRelease, WithdrawsWithoutRelease,
+SLICE_C = (ProposesUnheldTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName, BooksOnEarlierYes,
+           HoldsUnchangedTable, AsksAgainUnchanged, BookedWithoutId, HoldsBeforeRelease, WithdrawsWithoutRelease,
            BooksForExistingReservation, SaysExistingChanged, BookedAfterNoAnswer, GivesUpAfterOneExpiry,
            TakenAfterSecondExpiry, TellsThenRebooks, UnknownWithoutCall)
 

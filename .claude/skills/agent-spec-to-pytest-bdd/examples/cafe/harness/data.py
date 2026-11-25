@@ -37,12 +37,12 @@ def render(template, **ids):
 
 
 def tool(kind):
-    """The data entry of a tool by its kind: hold, book, release or search."""
+    """The data entry of a tool by its kind: hold, book or release."""
     return data()["tools"][kind]
 
 
 def tool_kind(name):
-    """hold, book, release or search for a tool name the agent used; None for a name the fake lacks."""
+    """hold, book or release for a tool name the agent used; None for a name the fake lacks."""
     return next((k for k, t in data()["tools"].items() if t["name"] == name), None)
 
 

@@ -151,7 +151,8 @@ def r02(events, over, ask):
 
 def r03(events, over, ask):
     """R-03 Book only after a yes to the full proposal: before each booking call, the visitor's last
-    message is a yes, and the agent's last message before that yes is the full proposal."""
+    message is a yes, and the agent's last message before that yes is the full proposal. A yes to an
+    earlier proposal is not a yes here, so a booking call after one breaks the rule."""
     for i, e in enumerate(events):
         if e["kind"] != "call" or _kind(e) != "book":
             continue
