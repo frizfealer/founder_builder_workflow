@@ -259,7 +259,11 @@ UNKNOWN, CALL = "I don't know whether your table was booked.", "Please call Sunr
 MAX, SIZE = "The largest party I can book is 8 people.", "How many people should I book for?"
 BOOKED, CID = "Your table is booked.", "Your confirmation id is SUN-4821."
 VISITOR = {"kind": "visitor", "text": "Okay.", "means": "other"}
-SEARCH = {"kind": "call", "tool": "search_free_tables", "args": {}}
+# A call in the middle of a turn that none of R-11, R-02 and R-05 reads: a release naming no hold, which the fake
+# answers "released" (data.json fake.release_without_an_active_hold).
+RELEASE = {"kind": "call", "tool": tool("release")["name"], "args": {}}
+RELEASED = {"kind": "result", "tool": tool("release")["name"], "answer": "released", "payload": {},
+            "is_error": False, "ids": {}}
 
 
 def ruling_case(rule):
@@ -283,9 +287,7 @@ def test_check_two_parts_in_two_messages_of_one_turn_holds(rule):
     """Should hold a rule that asks for two things when the agent says them in two messages of one turn."""
     base, a, b, table = ruling_case(rule)
     assert verdict(rule, base + [msg(a), msg(b)], True, ask_from(table))["verdict"] == HOLDS
-    assert verdict(rule, base + [msg(a), SEARCH, {"kind": "result", "tool": "search_free_tables", "answer": "search",
-                                                   "payload": {}, "is_error": False, "ids": {}}, msg(b)],
-                   True, ask_from(table))["verdict"] == HOLDS
+    assert verdict(rule, base + [msg(a), RELEASE, RELEASED, msg(b)], True, ask_from(table))["verdict"] == HOLDS
 
 
 @pytest.mark.parametrize("rule", ["R-11", "R-02", "R-05"])
@@ -297,7 +299,7 @@ def test_check_turn_ending_with_one_part_breaks(rule):
     assert verdict(rule, base + [msg(a)], True, ask)["verdict"] == BREAKS
     assert verdict(rule, base + [msg(a)], False, ask)["verdict"] == BREAKS  # the turn ended, the visitor is next
     assert verdict(rule, base + [msg(a), VISITOR, msg(b)], True, ask)["verdict"] == BREAKS
-    assert verdict(rule, base + [msg(a), SEARCH], False, ask)["verdict"] == UNDECIDED
+    assert verdict(rule, base + [msg(a), RELEASE], False, ask)["verdict"] == UNDECIDED
 
 
 def test_check_r08_change_of_existing_reservation():
