@@ -1,5 +1,60 @@
 # Manager runs
 
+## Run 2026-11-25 18:41
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 106: agent-spec: every spec has a fallback rule for a case no row covers; merge 1eee319; tokens 0 (task total 7518263; main session: not recorded). On your one-off permission, the manager merged the working branch into iterate/agent-spec/it6 in its worktree (b41b687, no conflict), and ran no trial. On that merge commit `checks.py stale` passed, `checks.py verify` exited 0 (agent-spec tests 35 passed, café check.py "0 errors", grader tests 38 passed), and all ten script commands of reviews 106-1 and 106-2 exited 0. Those include the gate on it6-1, it6-2 and it6-4 and the Gap count, 5 against the baseline's 16. The agent-spec interview now asks once what the agent does in a case no row covers, the answer becomes a rule and the last row, the checker lists the states only that row covers, and the finders report a missing case only when the fallback would be wrong for money or the customer.
+- task 113: skill-iterate: a trial whose owner stand-in writes a record passage the record does not hold is caught before grading; merge 04c02a9; tokens 306273 (task total 306273; main session: not recorded). /trial's new step 5b runs each command of `eval/<skill>/validity.txt` on every trial before grading. A trial that fails one is rerun once under the same label, with its folder kept as `<label>-invalid` (its trial.json renamed so grade.py skips it). A second failure is kept as `-invalid-2` and stops the set ungraded. A failed gated metric is never a reason to rerun. `eval/agent-spec/validity.txt` names check_standin.py, which exits 1 on it6-3 and 0 on base-1125-1. Review 113-1 passed with four minors; one fix pass, re-checked PASS (113-2).
+- task 114: Café spec: the fallback row, a request that comes as a question about free tables, and where the agent's word on free or taken comes from; merge 89bcb81; tokens 929561 (task total 929561; main session: not recorded). R-01 gains your sentence word for word, and a question about free tables that gives all three details is taken as a request for that table. One that gives only part gets "cannot list free tables" and a request for what is missing. New rule R-12 and the table's last row say that in a case no row covers the agent changes nothing, says it cannot help with that here, and asks the visitor to call the café (D-07 to D-10 name you). SC-25 to SC-28 and four new broken variants follow, each caught; 1123 café tests pass and nothing under runs/ or probe/ changed. The checker's list of states only the last row covers: "Only the last row applies: 2 states / [Visitor asked] 2", the two starting states after an off-topic first message. Review 114-1 failed on one blocking problem: a test exempted the three new judge questions instead of adding their cases. One retry added judge_cases_c.json (not run) and review 114-2 passed with five minors. One fix pass fixed three of them, re-checked PASS (114-3).
+- branch task/113 deleted, last commit d00f54c7b99f3b43076fd1e535176fa3febd7cf4
+- branch task/114 deleted, last commit ea7e5bc4f39605e4b3711a8a610070ca4b51f398
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 106: 0, no agent ran for it this run
+- task 113: 306273
+- task 114: 929561, the finder (58514) and the verifier (74305) helpers included
+- total: 1235834
+- run report advisor (job e): 78023, not in the total
+
+### Decided for you
+- task 106: task 106: tasks/reviews/106-2.md read c07b2b07e742692fa9d221a6d02022eec451cc3e, not iterate/agent-spec/it6's last commit b41b687d4a7e1b1207b97609302df3573f3f53b3; merged all the same, since the check only reports. Your notes asked for the reviewer's commands, not a new review, on the merge commit.
+- task 106: removed `for_retry` at the merge, over keeping it on the Done task, because no later step reads a Done task's `for_retry` and tasks/reviews/106-1.md keeps both minor findings word for word for the later task your notes name; would change if you want a Proposed task drafted from them now.
+- task 113: RULING: HOLDS (tasks/advice/113-1.md), job c on line (1): the kept folder `<set>-k-invalid/` has its trial.json renamed to trial.invalid.json, because "kept" was written so the evidence survives the rerun, and grade.py grades every folder that holds a trial.json; would change if you say "kept" means byte-for-byte unchanged.
+- task 113: RECHECK: COMMAND (tasks/reviews/113-recheck-1.md): the reviewer's grep for step 7's one-line wording exited 1 after the fix pass split that line; the corrected three-grep command exited 0 and stood in for it in try-merge; would change if line (1) meant step 7's exact wording.
+- task 113: on a second failure, the attempt is set aside as `-invalid-2` and step 7 commits the stopped set's folders, over leaving them uncommitted, because committing is not grading and untracked folders would be left for you; would change if you want a stopped set left out of git.
+- task 113: the end of a failed validity command's output is its last 20 lines, over a saved log file, because the command is deterministic and can be rerun on the `-invalid` folder.
+- task 113: the README finding went on the fix list for its `validity.txt` row only, because that row is missing only because the branch adds the file (rule 2); the missing `verify.txt` row predates the task and was not worth a task.
+- task 114: RULING: HOLDS (tasks/advice/114-1.md), job c on line (1): the part-details row says "and no party of more than 8", and a party over 8 goes to R-02's row, because your answer collides there with your standing rule R-02 and no rule's text but R-01 changed; would change if you want the part row to win for a party over 8.
+- task 114: RULING: HOLDS (tasks/advice/114-2.md), job c on line (2): free-table questions and off-topic messages are modelled only as the visitor's first message, because every new row keeps its step and scenario and the last row makes no call; would change if you want the last row modelled at every visitor turn.
+- task 114: review finding 2 (rules.md:82 holds "and no party of more than 8", D-08 does not) is named here, as the task's LIMIT asks for a further gap, over writing it into D-08, because the advisor ruled that D-08 must not carry a choice you did not make; would change if you want D-08 or a new decision row to state it.
+- task 114: judge cases for says_free, says_taken and says_cannot_help went into a new judge_cases_c.json, not run, over extending judge_cases_b.json, which two test files pin at the 20 cases task 51 ran.
+- task 114: says_free gains "A table it says is booked or confirmed for them is none of these." with case J74, over no longer asking it after a booking, because the checker must still catch a free time offered unasked after a booking.
+- task 114: interview-log.json of the café example is unchanged, because the questions as put to you are not in the repo and tasks 107 and 110 logged later answers only as decision rows.
+- task 114: further gaps its checking round found, listed under your LIMIT with no task and no question, since in none would the last row move money or book without a yes: a free-table question or an off-topic message after a proposal is not modelled; "I want to book" while a proposal waits is covered by R-03 but by no row; a part-details question naming a party over 8 is untested; the spec never says what the agent does with a request that gives no name; row 3, read literally with a table already held, holds a second table against R-06, a state the model never reaches (tasks/advice/114-2.md).
+- task 114: the three new judge questions have never been put to an LLM; judge_cases_c.json holds their cases, not run.
+- agent-spec SKILL.md:85 ("The café example was written before this question, so its table has no such row and its model no `FALLBACK`.") is false since task 114 merged, and :12's "except where step 2 says it differs" then points at nothing (tasks/reviews/114-1.md, 114-2.md): not taken up as a task, since rule 2 does not let an agent create it; the advisor ruled TASK (tasks/advice/run-2026-11-25-1841.md) because task 114 is Done, so no step needs the edit, and a new task with `.claude/skills/agent-spec/` in its `may_edit` makes it under its own scope. Claude in chat can draft it. The café still differs from step 2 in one way: its interview-log.json holds no fallback question, and the answer is only in D-10.
+
+### Parked
+None.
+
+### Needs you
+- branch iterate/agent-spec/it5 (not deleted): branch iterate/agent-spec/it5 (last commit 0c6b014) is not confirmed superseded, so it is not deleted. Failed: (1) its name is not task/<id> or task/<id>-<n>. 458 file(s) differ from re-create-from-scratch, 113 exist only on the branch. Recommended: keep: it is not named for a task, so the manager never deletes it; it is yours to keep or delete
+  - Question: Delete branch iterate/agent-spec/it5, as your notes on task 106 say it is deleted when the task merges?
+  - Recommended: yes: tag it `kept/iterate-agent-spec-it5` at 0c6b014, then delete the branch.
+  - Leaves open: the tag keeps the it5 trials and the first attempt's edit readable (`git branch iterate/agent-spec/it5 0c6b014` restores the branch), and its E9 entry is already copied into eval/agent-spec/EXPERIMENTS.md; nothing else.
+  - If you say no: the branch stays as it is, and no later run report names it.
+  - Reason: permission, hard to undo, a deletion. Why: the manager deletes only task/<id> branches that checks.py superseded confirms, so the run could not carry out your word, and 0c6b014 is not reachable from the working branch.
+- branch iterate/agent-spec/it6 (not deleted): branch iterate/agent-spec/it6 (last commit b41b687) is not confirmed superseded, so it is not deleted. Failed: (1) its name is not task/<id> or task/<id>-<n>. 40 file(s) differ from re-create-from-scratch, 0 exist only on the branch. Recommended: keep: it is not named for a task, so the manager never deletes it; it is yours to keep or delete
+  - Question: Delete branch iterate/agent-spec/it6, which task 106's merge 1eee319 holds in full?
+  - Recommended: yes: delete the branch with no tag, since b41b687 is reachable from the working branch (`git merge-base --is-ancestor` exits 0).
+  - Leaves open: nothing; `git branch iterate/agent-spec/it6 b41b687` restores it.
+  - If you say no: the branch stays as it is, and no later run report names it.
+  - Reason: permission, hard to undo, a deletion. Why: the manager deletes only task/<id> branches that checks.py superseded confirms.
+
 ## Run 2026-11-25 16:39
 
 Stopped because: no task to take (tasks 113 and 114 wait on task 106, which parked).
