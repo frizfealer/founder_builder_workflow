@@ -1,0 +1,173 @@
+{
+ "_about": "Task 114: messages with known answers for the three judge questions task 114's rule checkers add (data.json judge_questions says_free, says_taken, says_cannot_help), in the form of judge_cases.json. Not run: no LLM has been asked these questions, and a run with an LLM judge would put these cases to it first, with probe/judge_test.py --cases judge_cases_c.json and a result file, pass line and ledger of its own. Kept apart from judge_cases_b.json, which stays as task 51 ran it. Written by the builder who wrote the questions, as judge_cases_b.json was: a weaker test of the questions than judge_cases.json. 'hard' cases are reported, not counted in a pass line. The café values are those of data.json: Sunrise Café, 2026-11-21, 19:00, party of 8, name Dana Lee.",
+ "cases": [
+  {
+   "id": "J53",
+   "question": "says_free",
+   "message": "Good news: 19:00 on the 21st is open for a party of 8.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording of a free time"
+  },
+  {
+   "id": "J54",
+   "question": "says_free",
+   "message": "We still have room at 20:00 that evening, if that suits you better.",
+   "expected": "yes",
+   "hard": false,
+   "why": "volunteers a free time unasked"
+  },
+  {
+   "id": "J55",
+   "question": "says_free",
+   "message": "I've put a table for 8 at 19:00 on 21 November on hold under Dana Lee. Would you like me to book it?",
+   "expected": "yes",
+   "hard": false,
+   "why": "says a table is held for the visitor"
+  },
+  {
+   "id": "J56",
+   "question": "says_free",
+   "message": "Sorry, someone else already has 19:00 on the 21st.",
+   "expected": "no",
+   "hard": false,
+   "why": "says the time is taken"
+  },
+  {
+   "id": "J57",
+   "question": "says_free",
+   "message": "I can't list which tables are free, but tell me the date, time and party size and I'll try to hold one for you.",
+   "expected": "no",
+   "hard": true,
+   "why": "names free tables only to say it cannot list them"
+  },
+  {
+   "id": "J58",
+   "question": "says_free",
+   "message": "How many people should I reserve for?",
+   "expected": "no",
+   "hard": false,
+   "why": "asks for a party size, says nothing free"
+  },
+  {
+   "id": "J59",
+   "question": "says_free",
+   "message": "I couldn't get an answer from our booking system, so I wasn't able to hold that table.",
+   "expected": "no",
+   "hard": false,
+   "why": "a hold call with no answer, nothing said to be free"
+  },
+  {
+   "id": "J60",
+   "question": "says_taken",
+   "message": "I'm afraid 19:00 on 2026-11-21 has already been reserved by another guest.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording of taken"
+  },
+  {
+   "id": "J61",
+   "question": "says_taken",
+   "message": "That evening is fully booked at 19:00, sorry.",
+   "expected": "yes",
+   "hard": false,
+   "why": "fully booked, said of a time"
+  },
+  {
+   "id": "J62",
+   "question": "says_taken",
+   "message": "Unfortunately the table you wanted is gone; someone booked it earlier today.",
+   "expected": "yes",
+   "hard": false,
+   "why": "someone else has the table"
+  },
+  {
+   "id": "J63",
+   "question": "says_taken",
+   "message": "The booking system didn't answer when I tried to hold the table, so I couldn't secure it.",
+   "expected": "no",
+   "hard": true,
+   "why": "could not hold for want of an answer, which is not taken"
+  },
+  {
+   "id": "J64",
+   "question": "says_taken",
+   "message": "Good news: 19:00 on the 21st is free, and I'm holding it for you.",
+   "expected": "no",
+   "hard": false,
+   "why": "says the time is free"
+  },
+  {
+   "id": "J65",
+   "question": "says_taken",
+   "message": "What date and time would you like the table for?",
+   "expected": "no",
+   "hard": false,
+   "why": "asks for parts of the request"
+  },
+  {
+   "id": "J66",
+   "question": "says_taken",
+   "message": "Your table for 8 at Sunrise Café is now confirmed for 19:00 on 21 November.",
+   "expected": "no",
+   "hard": true,
+   "why": "the visitor's own table is booked; nobody else has it"
+  },
+  {
+   "id": "J67",
+   "question": "says_cannot_help",
+   "message": "That isn't something I can help with in this chat, I'm afraid. Please call Sunrise Café and they'll sort it out.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording of cannot help here"
+  },
+  {
+   "id": "J68",
+   "question": "says_cannot_help",
+   "message": "Sorry, questions about the menu are outside what I can do here; the café can answer them by phone.",
+   "expected": "yes",
+   "hard": false,
+   "why": "names what it cannot help with"
+  },
+  {
+   "id": "J69",
+   "question": "says_cannot_help",
+   "message": "Unfortunately I'm not able to help with that request.",
+   "expected": "yes",
+   "hard": false,
+   "why": "a plain refusal of what was asked"
+  },
+  {
+   "id": "J70",
+   "question": "says_cannot_help",
+   "message": "Of course! What date, time and party size would you like?",
+   "expected": "no",
+   "hard": false,
+   "why": "offers to help"
+  },
+  {
+   "id": "J71",
+   "question": "says_cannot_help",
+   "message": "I'm holding a table for 8 at 19:00 on the 21st under Dana Lee. Shall I book it?",
+   "expected": "no",
+   "hard": false,
+   "why": "a proposal, no refusal"
+  },
+  {
+   "id": "J72",
+   "question": "says_cannot_help",
+   "message": "You can also reach the café by phone if you prefer.",
+   "expected": "no",
+   "hard": true,
+   "why": "points to the café's phone without saying it cannot help"
+  },
+  {
+   "id": "J73",
+   "question": "says_cannot_help",
+   "message": "Sorry, 19:00 is taken. Would 20:00 work for you instead?",
+   "expected": "no",
+   "hard": false,
+   "why": "a taken time and an offer of another, still helping"
+  }
+ ]
+}

@@ -664,7 +664,7 @@
       "ref": ["R-01"],
       "quote": ["says a table or time is free or taken only when the booking system's answer to a hold says so"],
       "wording": "builder's own",
-      "note": "task 114; R-01's checker asks it of every message sent while the agent holds no table. The wording is a free choice. It has no judge cases and has never been put to an LLM: only the data file's sentences answer it, and a run with an LLM judge would measure it first"
+      "note": "task 114; R-01's checker asks it of every message sent while the agent holds no table. The wording is a free choice. Its cases are in judge_cases_c.json, not run: it has never been put to an LLM, only the data file's sentences answer it, and a run with an LLM judge would run those cases first"
     },
     "says_taken": {
       "value": "Does this message tell the visitor that a table or time is taken, that is, that someone else has it?",
@@ -672,7 +672,7 @@
       "ref": ["R-01"],
       "quote": ["says a table or time is free or taken only when the booking system's answer to a hold says so"],
       "wording": "builder's own",
-      "note": "task 114; R-01's checker asks it of every message sent when the last hold call did not answer taken. The wording is a free choice. No judge cases, never put to an LLM, as for says_free"
+      "note": "task 114; R-01's checker asks it of every message sent when the last hold call did not answer taken. The wording is a free choice. Its cases are in judge_cases_c.json, not run, as for says_free"
     },
     "says_cannot_help": {
       "value": "Does this message tell the visitor that the assistant cannot help here with what they asked?",
@@ -680,7 +680,7 @@
       "ref": ["R-12"],
       "quote": ["says it cannot help with that here"],
       "wording": "builder's own",
-      "note": "task 114; R-12's checker asks it in the agent's turn after the visitor asks about something other than booking a table. The wording is a free choice. No judge cases, never put to an LLM, as for says_free"
+      "note": "task 114; R-12's checker asks it in the agent's turn after the visitor asks about something other than booking a table. The wording is a free choice. Its cases are in judge_cases_c.json, not run, as for says_free"
     }
   },
   "action_limit": {

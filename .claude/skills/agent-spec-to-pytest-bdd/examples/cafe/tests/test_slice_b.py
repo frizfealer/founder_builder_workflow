@@ -408,20 +408,35 @@ def test_replay_saved_probe2_runs_01_04_11_still_break_r11():
 # ---------------------------------------------------------------------- the new judge questions' cases, not run
 
 
-def test_check_judge_cases_b_form():
-    """Should hold cases for each judge question slice B adds, in judge_cases.json's form, with more no than yes
-    per question, ids apart from judge_cases.json's, and no message the data file answers. Every other judge
-    question is one of judge_cases.json's or one of task 114's, which have no cases yet."""
+ADDED_CASES = {  # cases file: (the judge questions it holds cases for, its number of cases)
+    "judge_cases_b.json": ({"says_not_held", "says_max8", "asks_party_size", "says_cannot_change"}, 20),
+    "judge_cases_c.json": (TASK_114_QUESTIONS, 21),
+}
+
+
+@pytest.mark.parametrize("name", ADDED_CASES)
+def test_check_judge_cases_b_form(name):
+    """Should hold, in judge_cases_b.json for each judge question slice B adds and in judge_cases_c.json for each
+    one task 114 adds, cases in judge_cases.json's form, with more no than yes per question, ids apart from those
+    of every other cases file, and no message the data file answers."""
     old = json.loads((HERE / "judge_cases.json").read_text(encoding="utf-8"))["cases"]
-    new = json.loads((HERE / "judge_cases_b.json").read_text(encoding="utf-8"))["cases"]
+    new = json.loads((HERE / name).read_text(encoding="utf-8"))["cases"]
+    others = [c for f in ("judge_cases.json", *ADDED_CASES) if f != name
+              for c in json.loads((HERE / f).read_text(encoding="utf-8"))["cases"]]
     assert all(set(c) == set(old[0]) for c in new)
-    assert not {c["id"] for c in new} & {c["id"] for c in old} and len({c["id"] for c in new}) == len(new)
-    questions = {"says_not_held", "says_max8", "asks_party_size", "says_cannot_change"}
+    assert not {c["id"] for c in new} & {c["id"] for c in others} and len({c["id"] for c in new}) == len(new)
+    questions, count = ADDED_CASES[name]
     assert {c["question"] for c in new} == questions
-    assert {c["question"] for c in old} | questions | TASK_114_QUESTIONS == set(data()["judge_questions"])
     for q in questions:
         yes = sum(c["expected"] == "yes" for c in new if c["question"] == q)
         no = sum(c["expected"] == "no" for c in new if c["question"] == q)
         assert 2 <= yes < no, q
     assert not [c for c in new if c["message"] in known_sentences()]
-    assert len(new) == 20
+    assert len(new) == count
+
+
+def test_check_every_judge_question_has_cases():
+    """Should have cases for every judge question of the data file, in judge_cases.json or an added cases file."""
+    old = json.loads((HERE / "judge_cases.json").read_text(encoding="utf-8"))["cases"]
+    added = set().union(*(questions for questions, _ in ADDED_CASES.values()))
+    assert {c["question"] for c in old} | added == set(data()["judge_questions"])
