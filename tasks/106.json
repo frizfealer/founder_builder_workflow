@@ -16,7 +16,7 @@
     "risk": "Medium. It changes what the skill's finders report, so a real gap could now go unreported; three trials against the baseline, and the printed list of what rests on the fallback, are the guard.",
     "cost": "One change and three trials. The one trial run on 2026-11-21 (ans-1) used 483,489 subagent tokens, so about 1.5 million for the three, plus the change."
   },
-  "done_means": "Draft, rewritten when the task is taken up through /iterate. (1) SKILL.md, the rules template and the finders' brief hold what (a), (b) and (d) of the notes say, each once. (2) check.py prints the states only the fallback covers and still reports a state with no step as an error; tests cover both. (3) Three trials are run and graded against the build2 baseline: no gated count is worse, and eval/agent-spec/EXPERIMENTS.md records the experiment with the count of Gap findings per trial beside the baseline's. (4) The commands of each skill's verify.txt pass.",
+  "done_means": "Draft, rewritten when the task is taken up through /iterate. (1) SKILL.md, the rules template and the finders' brief hold what (a), (b) and (d) of the notes say, each once. (2) check.py prints the states only the fallback covers and still reports a state with no step as an error; tests cover both. (3) PASS OR FAIL, set before the run: three trials are run and graded against the build2 baseline (switch-base-10..12); pass when no gated count is worse and the three trials hold no more Gap findings together than the baseline's three (7: 2, 1 and 4, counted 2026-11-24 from the class fields of the trials' findings files; the builder recounts and uses its own count if it differs, saying so). eval/agent-spec/EXPERIMENTS.md records the experiment with the count of Gap findings per trial beside the baseline's. The trials show that the change does no harm; with 1 to 4 Gap findings a trial they cannot show a halving, so none is asked. (4) The commands of each skill's verify.txt pass.",
   "verified_by": [
     "metrics",
     "script"
@@ -34,10 +34,10 @@
       "soft": true
     }
   ],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-23",
   "finished": "",
   "tokens": null,
   "source_chat": "founder_and_builder project chat, 2026-11-23",
-  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes to the direction (\"Fallback rule, yes\"). Proposed: it waits for his Ready, and its done_means is a draft."
+  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes to the direction (\"Fallback rule, yes\"). Its done_means is a draft. Task 105 failed its bar on 2026-11-23 (1 of 9). Set Ready by Claude in chat on 2026-11-24 on the owner's word (\"4. Yes\"), with the pass line of (3) written the same day."
 }
