@@ -1,0 +1,38 @@
+{
+  "id": 111,
+  "title": "Manager: an item put to the owner says what its recommended answer leaves open",
+  "item": "Each item the manager puts to the owner (a park question, a run-report item) gains a part `leaves_open`: what the recommended answer removes or changes and the follow-up question that creates, with its own recommended answer, or the word nothing; the advisor rules on that part, and the script that checks an item's form refuses an item without it",
+  "motivation": "On 2026-11-24 the owner answered the café finding F1 with \"leave search out\". Nobody asked him the question that answer creates: what does the agent say when a visitor asks which tables are free? The spec's checking round found the hole one task later (task 110), at the cost of a full round. He asked on 2026-11-25 why he was not reminded, and said the rule Claude took on in chat (project doc chat-working-rules, rule 4) must hold for the manager's advisor too, since every item the manager puts to him carries a recommended answer. An item has a question, a recommendation and what happens on a veto; none says what a yes leaves open.",
+  "notes": "WHAT CHANGES. (a) THE FORM. `needs_you` of a task and each item under Needs you of a run report gain `leaves_open`, after the recommendation: one or two sentences on what the recommended answer removes, changes or commits him to that the question itself does not say, and, when that creates a further question only he can answer, that question with its own recommended answer, so he answers both at once. When there is nothing, the part says `nothing`; it is never left out. An answer that removes something the product or the workflow offered always has a follow-up: what happens when someone asks for it. (b) THE ADVISOR, jobs (b) and (e): it rules on `leaves_open` as on the rest of the item, and returns the item to the manager once when the part says nothing and the advisor can name a consequence. (c) THE SCRIPT. The check that refuses an item with no yes-or-no question or no recommendation also refuses one with no `leaves_open`, and the lint of a task file does the same for `needs_you`. Parked tasks already in the repo are not rewritten: the check applies to items written after this task merges, and the tests say how it tells. (d) commands/manage.md shows the part in its forms and SKILL.md names it in one sentence; GLOSSARY.md gets the word if checks.py glossary asks for it. NOT IN THIS TASK: the agent-spec interview and the architecture-notes skill, which also put recommended answers to the owner; the reviewer; the eval under eval/manage/ (if a fixed case file there pins an item's form, say so in the report and stop, since that file is protected).",
+  "summary": {
+    "what": [
+      "Every question the manager puts to you gets one more part: what a yes would leave open.",
+      "When a yes creates a further question only you can answer, that question comes with it, with its own recommended answer, so you answer both at once.",
+      "The advisor checks that part, and a script refuses a question without it."
+    ],
+    "outcome": "You answer a question and its consequence together, so a later checking round does not have to find the hole your answer left.",
+    "scope": "Changes the manager's question form, the advisor's instructions, one script check and its tests. Leaves alone the reviewer, the builders, the other skills and the parked tasks already written.",
+    "risk": "Low. The new part could fill with filler text; the word nothing is allowed, and the advisor returns a nothing it can disprove. Reverting one merge removes it.",
+    "cost": "One builder run and one review. Task 99, a change to the manager's forms of this size, used 193,310 agent tokens."
+  },
+  "done_means": "(1) commands/manage.md's forms for a park question and a run-report item hold `leaves_open` after the recommendation, with what it says and that `nothing` is written when there is nothing. (2) The advisor's instructions for jobs (b) and (e) say it rules on `leaves_open` and returns an item once when the part says nothing and it can name a consequence. (3) The script check of an item's form and the lint of `needs_you` refuse an item without `leaves_open`, for items written after this task; tests cover an item with the part, one without, one with `nothing`, and a parked task written before this task, which still passes. (4) SKILL.md names the part in one sentence. (5) The manager tests pass, all of them; tasks.py lint passes on the repo as it stands; checks.py glossary passes; the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "manager"
+  ],
+  "depends_on": [],
+  "status": "Ready",
+  "added": "2026-11-25",
+  "finished": "2026-11-24",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-25",
+  "draft_note": "Drafted by Claude in chat on 2026-11-25 on the owner's yes (\"yes set to ready\"), after he asked why nobody reminded him of what \"leave search out\" left open and said the rule must hold for the manager's advisor too. Ready on the same word."
+}
