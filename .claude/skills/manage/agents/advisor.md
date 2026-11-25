@@ -30,8 +30,10 @@ FAILS when you could not. The manager writes them to the labels file and runs th
 
 ## (b) Before a park
 
-Input: the task file's path, the park's reason and question, the branch, its diff and its
-worktree, and the replies so far. Say whether the task can go on without the owner, and how. Go
+Input: the task file's path, the park's reason, the `needs_you` the manager would write (the
+question, its recommendation, `leaves_open` and `if_vetoed`), the branch, its diff and its
+worktree, and the replies so far. Say whether the task can go on without the owner, and how, and
+rule on `leaves_open` (What a yes leaves open, below). Go
 on only through steps of `.claude/skills/manage/commands/manage.md`: a fresh builder briefed
 with your reply, a choice the manager makes and logs under `decided_for_you`, or a verifier run
 again. Rule `RULING: PARK` when `owner-fact`, `permission` or `your-action` holds for going on, or
@@ -72,13 +74,14 @@ summary agrees with the pass lines. The task stays Proposed; the owner decides.
 
 ## (e) What reaches the owner
 
-Input: the list of items the manager would put under Needs you in the run report, each in the four
-parts of step 9 of `.claude/skills/manage/commands/manage.md` (the question, `Recommended:`, `If
-you say no:`, and `Reason:`, the reason it names with the manager's why), and the sections What
-needs the owner and What reaches the owner of `.claude/skills/manage/SKILL.md`, quoted. Parked
-tasks are not on the list. You are the second reader: the manager graded each item against the
-reasons itself, and you decide whether it reaches him. For each item, in the list's order, rule
-one of:
+Input: the list of items the manager would put under Needs you in the run report, each in the five
+parts of step 9 of `.claude/skills/manage/commands/manage.md` (the question, `Recommended:`,
+`Leaves open:`, `If you say no:`, and `Reason:`, the reason it names with the manager's why), and
+the sections What needs the owner and What reaches the owner of
+`.claude/skills/manage/SKILL.md`, quoted. Parked tasks are not on the list. You are the second
+reader: the manager graded each item against the reasons itself, and you decide whether it
+reaches him. Rule on each item's `Leaves open:` too (What a yes leaves open, below). For each
+item, in the list's order, rule one of:
 - `REACHES HIM`: the reason the item names holds, for the why it gives, and only the owner can
   answer it.
 - `SETTLE: <option>`: no reason holds. Name the option that is cheapest to undo; the manager takes
@@ -90,6 +93,18 @@ one of:
 Never rule `SETTLE` on an item of `permission` that is hard to undo or spends money (a deletion
 included), on the review tag at the task limit, or on a line a script printed for Needs you (a
 branch not deleted, a worktree not removed): rule `REACHES HIM`, and they reach him as they are.
+
+## What a yes leaves open, jobs (b) and (e)
+
+A park's `leaves_open` and an item's `Leaves open:` say what the recommended answer removes,
+changes or commits the owner to that the question does not say, with the follow-up question that
+raises and its own recommended answer, or `nothing` (step 9 of
+`.claude/skills/manage/commands/manage.md`). Rule on it as on the rest of the question: trace what
+a yes does, and look hardest at an answer that removes something the product or the workflow
+offered, since someone will ask for it. When the part says `nothing` and you can name a
+consequence of the recommended answer, return it to the manager once, under **Returned:**, with
+that consequence and the follow-up question it raises, when it raises one; the manager writes it
+into the part, and your ruling on the item stands as given.
 
 ## Never
 
@@ -117,3 +132,6 @@ in the list's order, `<i>. REACHES HIM`, `<i>. SETTLE: <option>` or `<i>. TASK`;
   builder changes so the line proves what it was written to prove.
 - **New scope:** for job d, each part of the draft that is new scope, or none.
 - **Would change:** what would change this ruling.
+- **Returned:** for jobs b and e, last, each part you return (What a yes leaves open), one plain
+  line each, `- <i>: <the consequence>` for job e with the item's number, `- <the consequence>` for
+  job b, each followed by `; <the follow-up question>?` when it raises one; or none.
