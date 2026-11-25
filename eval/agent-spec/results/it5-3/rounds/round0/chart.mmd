@@ -1,0 +1,62 @@
+stateDiagram-v2
+    classDef p0 fill:#dbeafe
+    classDef p1 fill:#fde68a
+    classDef p2 fill:#bbf7d0
+    classDef p3 fill:#fbcfe8
+    classDef p4 fill:#e9d5ff
+    state "Start" as s0
+    state "Finding the order" as g0 {
+        s1: Customer asked
+        s2: Looking up the orders
+        s5: Asked which order
+    }
+    class s1,s2,s5 p0
+    state "Before the yes" as g1 {
+        s3: Proposal waiting for yes
+        s6: Refund proposal waiting for yes
+    }
+    class s3,s6 p1
+    state "After the yes" as g2 {
+        s8: Cancelling
+        s12: Checking the order again
+        s10: Refunding
+    }
+    class s8,s12,s10 p2
+    state "Handing off" as g3 {
+        s7: Handing off to staff
+    }
+    class s7 p3
+    state "Conversation over" as g4 {
+        s13: Cancelled and refunded, customer told
+        s4: Nothing changed, customer told
+        s11: Handed off, customer told
+        s9: Customer left
+    }
+    class s13,s4,s11,s9 p4
+    [*] --> s0
+    s0 --> s1: A1 - starting situation
+    s1 --> s2: A2 - customer asks to cancel
+    s10 --> s12: A3 - agent looks up the orders
+    s10 --> s13: A4 - agent tells the customer what happened
+    s10 --> s7: A5 - agent hands off to staff
+    s12 --> s10: A6 - agent refunds
+    s12 --> s13: A7 - agent tells the customer what happened
+    s12 --> s4: A8 - agent tells the customer what happened
+    s12 --> s7: A9 - agent hands off to staff
+    s12 --> s8: A10 - agent cancels
+    s2 --> s3: A11 - agent proposes
+    s2 --> s4: A12 - agent tells the customer what happened
+    s2 --> s5: A13 - agent asks which order, naming the order numbers
+    s2 --> s6: A14 - agent proposes
+    s2 --> s7: A15 - agent hands off to staff
+    s3 --> s4: A16 - agent tells the customer what happened
+    s3 --> s8: A17 - customer says yes
+    s3 --> s9: A18 - customer leaves
+    s5 --> s2: A19 - customer says which order
+    s5 --> s9: A20 - customer leaves
+    s6 --> s10: A21 - customer says yes
+    s6 --> s7: A22 - agent hands off to staff
+    s7 --> s11: A23 - agent tells the customer what happened
+    s8 --> s10: A24 - agent refunds
+    s8 --> s12: A25 - agent looks up the orders
+    s8 --> s4: A26 - agent tells the customer what happened

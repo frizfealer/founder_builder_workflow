@@ -1,0 +1,207 @@
+{
+ "schema": 1,
+ "label": "it5-2",
+ "kind": "build2",
+ "legacy": false,
+ "skill_commit": "0ea015f",
+ "effort": "high",
+ "session_model": "opus",
+ "wall_clock_s": 1802,
+ "rounds": [
+  {
+   "n": 1,
+   "start": "2026-11-25T13:00:58Z",
+   "end": "2026-11-25T13:10:44Z",
+   "seconds": 586,
+   "merged": 7,
+   "kept": 6,
+   "dropped": 1,
+   "preexisting": 0,
+   "unknown_kept": 0,
+   "important_kept": 4,
+   "header_count": {
+    "merged": 7,
+    "important": 5,
+    "nit": 2
+   }
+  }
+ ],
+ "integrity": {
+  "script_errors": 0,
+  "checker_zero_errors_seen": true,
+  "asked_user": false
+ },
+ "subagents": [
+  {
+   "round": 0,
+   "role": "stand-in turn 1",
+   "kind": "other",
+   "step": "2",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 3,
+   "duration_ms": 20552,
+   "tokens": 44423
+  },
+  {
+   "round": 0,
+   "role": "stand-in turn 2",
+   "kind": "other",
+   "step": "2",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 3,
+   "duration_ms": 70615,
+   "tokens": 50571
+  },
+  {
+   "round": 0,
+   "role": "stand-in turn 3",
+   "kind": "other",
+   "step": "2",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 2,
+   "duration_ms": 51439,
+   "tokens": 48606
+  },
+  {
+   "round": 0,
+   "role": "stand-in turn 4 (tool confirmation and decision turn)",
+   "kind": "other",
+   "step": "3.4",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 6,
+   "duration_ms": 103776,
+   "tokens": 60919
+  },
+  {
+   "round": 1,
+   "role": "finder: faithfulness",
+   "kind": "finder",
+   "step": "4",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 6,
+   "duration_ms": 181426,
+   "tokens": 82716
+  },
+  {
+   "round": 1,
+   "role": "verifier: adversarial",
+   "kind": "verifier",
+   "step": "4",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 12,
+   "duration_ms": 174972,
+   "tokens": 100244
+  },
+  {
+   "round": 1,
+   "role": "stand-in turn 5 (rule-change proposals R-10, R-09)",
+   "kind": "other",
+   "step": "4.5",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 3,
+   "duration_ms": 52479,
+   "tokens": 47641
+  }
+ ],
+ "findings": [
+  {
+   "id": "R1-01",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Important",
+   "location": "rules.md 'What the agent does', row 'the lookup after the second refund call shows a refund pending or issued'; R-08, R-10",
+   "quote": "\"the lookup after the second refund call shows a refund pending or issued | tells the customer the refund: its amount, its payment method and its status | R-08, R-09\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-02",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Important",
+   "location": "rules.md R-11; rows 'the lookup after the second refund call shows a failed refund or no refund' and 'the refund call answered the order is not cancelled, after an answer that said it was'",
+   "quote": "\"When two answers from the order system contradict each other, such as a cancel call that answered cancelled and a refund call that answers the order is not cancelled, ...\" and \"the lookup after the second refund call shows a failed refund or no refund | hands the case to staff as a refund not issued, then says the refund is not confirmed yet\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-03",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Important",
+   "location": "rules.md 'What the agent does', row 'the customer asked to cancel only some items or to send the refund elsewhere, the first time'; R-04",
+   "quote": "\"the customer asked to cancel only some items or to send the refund elsewhere, the first time | says it can cancel only the whole order, with the full refund to the payment method paid with, and proposes the whole order again | R-04, R-03\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-04",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Important",
+   "location": "rules.md R-15 (D-01, last row) against R-14",
+   "quote": "\"In a case none of its rules covers, the agent changes nothing, says it cannot help with that here, and hands off to staff.\" and R-14: \"A hand-off names the order and one reason: refund not issued, refund status unknown, cancellation unknown, or refund differs.\"",
+   "kept": false,
+   "verified": true,
+   "status": "dropped"
+  },
+  {
+   "id": "R1-05",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Important",
+   "location": "policy.md Chart steps (lookup failures unreachable in model.py)",
+   "quote": "absent (no step for a lookup that fails, for \"refund status unknown\", or for the fallback)",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-06",
+   "round": 1,
+   "class": "Unclear",
+   "severity": "Nit",
+   "location": "rules.md R-09",
+   "quote": "\"It says a refund was made only when the order system shows one, and says it was not issued only when none was made.\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-07",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Nit",
+   "location": "claims.md C-24",
+   "quote": "\"C-24 | The refund is the full amount paid, items, shipping and tax, to the payment method the customer paid with; there is no store credit and no cancellation fee. | money | | owner's words | the refund is the full amount paid (items, shipping and tax) to the original payment method; no store credit option, no cancellation fee;\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  }
+ ],
+ "final_spec": "results/it5-2/spec-final",
+ "stand_in": {
+  "questions": 15,
+  "answered_by_record": 8,
+  "answered_by_stand_in_default": 7
+ },
+ "checker_final": "0 errors; States: 7392  steps: 7982  self-test: pass; Breaks: 0; Scenarios: 63 (56 model path); Chart: 13 states, 20 arrows; Steps no scenario takes: 0; Only the last row applies: 0 states",
+ "warnings": [
+  "The harness reports no input/output/cache-read token split for Agent-tool subagents; tokens_in, tokens_out and tokens_cache_read are omitted and tokens is subagent_tokens.",
+  "The harness refused the Write of results/it5-2/report.md (subagents must return reports as text); the step-5 report is in the hand-back under REPORT.MD for the main session to write.",
+  "The skill runs one verification round (step 4.5: 'There is no second round'), so only round 1 ran; round2/round3 findings files do not exist.",
+  "checker_final leaves out the 11 indented 'SC-nn: ambiguous (2 paths)' lines of the last run, which are per-scenario notes, not count lines.",
+  "run.log logs step 3.4 (decision turn, which holds the tool confirmation) and 3.5 (scenarios); the run prompt's '3.8, 3.9' name an older numbering of these steps.",
+  "The step-2 docs read (https://docs.stripe.com/refunds via WebFetch) was done by the runner, not a subagent."
+ ]
+}

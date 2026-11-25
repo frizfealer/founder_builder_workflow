@@ -1,0 +1,28 @@
+{
+ "answers": [
+  {
+   "question": "What does the agent do in a case none of its rules covers?",
+   "recommended": "It changes nothing, says it cannot help with that here, and hands off to staff.",
+   "reply": "Yes, I accept your recommendation.\n> Derive any further cases yourself.",
+   "answered_by": "stand-in default"
+  },
+  {
+   "question": "You said reads may be retried on timeout without limit. Then nothing ends a lookup of the customer's orders that keeps timing out: the agent would look again and again while the customer waits, both before any cancel and when it re-reads the order after a cancel call with no answer. What ends it?",
+   "recommended": "The agent tries the lookup at most 3 times in all. If the third try also gets no answer before any cancel was sent, it tells the customer it cannot see their orders right now, changes nothing, and asks them to try again later. If it was re-reading after a cancel call with no answer, it tells the customer it is not known whether the order was cancelled, issues no refund, and hands the case to staff.",
+   "reply": "No. The record says:\n> 4. list_orders includes cancelled orders. Reads may be retried on timeout without limit; only commit calls are bounded.\n> [Replaced on 2026-11-19: \"Reads may be retried on timeout without limit\" no longer counts. See Round 4, rows 1 and 2: 3 tries in total.]\n> Two earlier passages are replaced: row 1 replaces \"Reads may be retried on timeout without limit\" (tool confirmation turn, change 4), and row 9 settles \"handoff timeout not retried\" against \"On timeout, retry once\" in favour of the retry. A lookup is a list_orders call. A hand-off is a request_staff_followup call.\n> 1. The lookup keeps timing out. The agent tries 3 times in total. Then it tells the customer the order cannot be checked right now, changes nothing, and asks the customer to try later or contact Harbor Goods support. If a cancel or refund call is already unanswered, it hands off instead.\n> 2. The lookup returns an error. An error counts as a failed try under the same limit of 3.\n> Q4 If the cancel call times out: no blind resend; re-read the order. Cancelled, continue to refund. Still placed or processing, send the cancel once more under the same confirmation. Shipped, report it and issue no refund. Re-read fails, say outcome unknown, issue no refund, hand off.\n> For case 3, after the retry the agent re-reads the refund record: pending or issued, report that status; failed or no refund, hand off and say the refund is not confirmed yet; re-read fails, say status unknown and hand off.",
+   "answered_by": "record"
+  },
+  {
+   "question": "When the refund call answers with an amount or a payment method different from the one the customer said yes to, what does the agent do?",
+   "recommended": "The agent makes no further change with the new value, tells the customer the value the refund call returned, and hands the case to staff.",
+   "reply": "Yes, I accept your recommendation.\n> Proposed default: the agent cancels an order only after the customer explicitly confirms the full proposal (which order, the refund amount and where it goes); any change after confirmation voids it.\n> - Rules, not fields: full-order cancellation only (no partial); refund amount = order total paid; refund payment method = order's payment method; at most one refund per order.\n> Q1 Does one confirmation cover both cancellation and refund? Proposed: the agent states one proposal (e.g. \"cancel order HG-10482 and refund $86.40 to Visa ending 4242\"); the customer's one \"yes\" authorizes both calls.\n> 10. A rule of its own, from the discussion of row 6: when two answers from the order system contradict each other (for example the cancel call answered cancelled and a lookup shows the order shipped), the agent makes no further cancel or refund call, tells the customer the order's state is not confirmed, and hands off as cancellation_unknown.",
+   "answered_by": "stand-in default"
+  },
+  {
+   "question": "Do you have known failure cases or past conversation transcripts the agent must handle, beyond those you have described?",
+   "recommended": "None beyond those already described: the customer with two open orders who says \"cancel my order\", the order that ships between the lookup and the cancel call, a cancel call or a refund call with no answer, and a refund that fails at the bank after the conversation.",
+   "reply": "No. The record says:\n> Q4: No transcripts or known incidents. Known failure cases to cover:\n> 1. Wrong order cancelled — customer has two open orders and says \"cancel my order\"; agent must disambiguate and get a confirmation naming the order number before the cancel call.\n> 2. Cancel succeeded, refund call returned an error — refund not issued, state known; agent reports it, does not claim success, hands off to the store's manual refund process. One retry allowed on a transient error, none on a terminal one.\n> 3. Cancel succeeded, refund call timed out — state unknown; agent retries once, then re-reads the order and refund records and reports what it finds. Final message must match the final refund status.\n> Derive any further cases yourself.\n> Note the race: status can flip processing → shipped between the agent's read and its cancel call; the store rejects the cancel and the agent must report that truthfully and issue no refund call.\n> 3. A refund fails at the customer's bank after the order system returned it as issued or pending, and the conversation is over. This is not the agent's job: the order system learns of the failure from the payment provider and creates the staff task. The agent promises nothing about when the money arrives.",
+   "answered_by": "record"
+  }
+ ]
+}
