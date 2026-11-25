@@ -44,5 +44,5 @@ Do not handle failures as you name them; people who do run out of energy after t
   Add every outcome the inputs declare for the tool.
 - [ ] **Each outcome the agent can detect becomes a system claim** in `claims.md` and a system step in `model.py`. Drop what has no detectable form; convert the undetectable into the detectable ("the customer forgot" becomes "the customer stops answering").
 - [ ] **Each outcome gets a row of "What the agent does"**, written as what the agent observes ("the cancel call got no answer", not "the network was slow"). Outcomes with the same handling share a row.
-- [ ] **A row that branches on a lookup covers every result**: nothing found, a match, a record that does not match, and no answer. A missing branch is the else-branch a coder will invent, and the checker reports it as a state with no step out.
-- [ ] **An outcome no rule handles needs a new rule or a decision for the owner.** Finding it now is cheaper than a coder inventing the else-branch.
+- [ ] **A row that branches on a lookup covers every result**: nothing found, a match, a record that does not match, and no answer. A missing branch falls to the table's last row, and the checker lists it among the states only that row covers.
+- [ ] **An outcome no rule handles needs a new rule or a decision for the owner.** Left out, it falls to the last row, which may be wrong there.

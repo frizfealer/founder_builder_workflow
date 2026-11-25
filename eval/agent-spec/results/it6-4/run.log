@@ -1,0 +1,52 @@
+step1 start 2026-11-25T21:41:32Z
+step1 end 2026-11-25T21:41:33Z
+step2 start 2026-11-25T21:41:33Z
+script: uv run python eval/agent-spec/run-it6-4/append_turn.py <turn file> (after each stand-in turn)
+step2 end 2026-11-25T21:49:39Z
+step3 start 2026-11-25T21:49:39Z
+step3.3 first check 2026-11-25T21:58:15Z
+script: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-4/product/agent-spec --write
+step3.3 checker (first clean run): 0 errors; States: 6919  steps: 8596  self-test: pass; Breaks: 0; Scenarios: 0 (0 model path); Chart: 14 states, 22 arrows; Steps no scenario takes: 106; Only the last row applies: 6 states
+(earlier run, same step: 0 errors, Breaks: 1, R-14 model-artifact break; fixed in model.py, not an owner decision)
+step3.4 start 2026-11-25T21:58:50Z
+step3.4 end 2026-11-25T22:01:43Z
+step3.4 checker after answers: 0 errors; States: 6919  steps: 8596  self-test: pass; Breaks: 0; Scenarios: 0 (0 model path); Chart: 14 states, 22 arrows; Steps no scenario takes: 106; Only the last row applies: 6 states
+step3.5 start 2026-11-25T22:01:53Z
+script: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-4/product/agent-spec --derive
+script: uv run python eval/agent-spec/run-it6-4/fill_scenarios.py eval/agent-spec/run-it6-4/derive2.txt eval/agent-spec/run-it6-4/scenario-names.json eval/agent-spec/run-it6-4/product/agent-spec/scenarios.md
+step3.5 checker: 0 errors; States: 6919  steps: 8596  self-test: pass; Breaks: 0; Listed on policy.md: 0; not listed: 0; Scenarios: 63 (58 model path); one-path share 0.98 (SC-39: ambiguous (2 paths)); Chart: 14 states, 22 arrows; Steps no scenario takes: 0; Only the last row applies: 6 states ([Looking up the order] 6)
+step3.5 end 2026-11-25T22:03:01Z
+step3 end 2026-11-25T22:03:01Z
+step4 start 2026-11-25T22:03:01Z
+step4.1 script: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-4/product/agent-spec
+0 errors
+States: 6919  steps: 8596  self-test: pass
+Breaks: 0
+Listed on policy.md: 0; not listed: 0
+Scenarios: 63 (58 model path); one-path share 0.98
+  SC-39: ambiguous (2 paths)
+Chart: 14 states, 22 arrows
+Steps no scenario takes: 0
+Only the last row applies: 6 states
+  [Looking up the order] 6
+step4.2 script: uv run python eval/agent-spec/run-it6-4/write_packet.py; cp -r product/agent-spec round0 (2026-11-25T22:03:18Z)
+round1 start 2026-11-25T22:03:25Z
+round1 finder returned 2026-11-25T22:07:52Z: 7 findings: 2 Important, 5 Nit.
+round1 verifier returned 2026-11-25T22:11:50Z: Count: 5 Real (F1, F2, F3, F4, F7), 1 Not real (F5), 1 Style only (F6).
+step4.5 scripts: check.py --write; check.py --derive; uv run python eval/agent-spec/run-it6-4/fill_scenarios.py eval/agent-spec/run-it6-4/derive3.txt eval/agent-spec/run-it6-4/scenario-names-2.json eval/agent-spec/run-it6-4/product/agent-spec/scenarios.md
+round1 end 2026-11-25T22:15:11Z
+step4.5 final checker (3.3 rerun):
+0 errors
+States: 6932  steps: 8611  self-test: pass
+Breaks: 0
+Listed on policy.md: 0; not listed: 0
+Scenarios: 65 (60 model path); one-path share 0.98
+  SC-39: ambiguous (2 paths)
+Chart: 14 states, 23 arrows
+Steps no scenario takes: 0
+Only the last row applies: 7 states
+  [Customer asked] 7
+step4 end 2026-11-25T22:15:25Z
+step5 start 2026-11-25T22:15:25Z
+step4.5 stand-in turn 7 dispatched after the verifier returned (22:11:50Z) and returned before round1 end; note: SKILL.md has no steps 3.8/3.9; its decision turn is 3.4 and scenarios 3.5, logged above
+step5 end 2026-11-25T22:16:35Z (report.md write refused by the harness: 'Subagents should return findings as text, not write report files'; report returned in the hand-back under REPORT.MD)

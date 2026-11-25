@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 An Agent Spec is a behavior contract for an LLM agent. It says what the agent relies on about outside systems and the business, what the agent must and must not do, and the owner's decisions behind each rule. A small policy model states the rules as states and steps, and a checker tests every rule in every state the model can reach.
 
-Write one folder, `agent-spec/`, in the product directory the user named, or beside the inputs when none was named. It holds the files of the templates in [assets/](assets/), plus `policy.md` and `chart.mmd`, which the checker writes. The owner reads three pages, in this order, from `index.md`: `claims.md`, `rules.md`, `policy.md`. `model.py` and `scenarios.md` are for programs and later stages. [The café example](examples/cafe/) is a finished spec folder with its interview log; match its shape and detail. Nothing else changes: product code, tests, architecture notes and tickets are other skills' work.
+Write one folder, `agent-spec/`, in the product directory the user named, or beside the inputs when none was named. It holds the files of the templates in [assets/](assets/), plus `policy.md` and `chart.mmd`, which the checker writes. The owner reads three pages, in this order, from `index.md`: `claims.md`, `rules.md`, `policy.md`. `model.py` and `scenarios.md` are for programs and later stages. [The café example](examples/cafe/) is a finished spec folder with its interview log; match its shape and detail, except where step 2 says it differs. Nothing else changes: product code, tests, architecture notes and tickets are other skills' work.
 
 One folder holds one capability, because `model.py` is one model. A second capability gets its own folder.
 
@@ -82,9 +82,11 @@ End a question that puts claims to the owner under the decision filter with the 
 
 In this step, ask the systems question, then the gaps of rows 1 and 3 to 6, most blocking first. Row 2's tools wait for step 3.4 when they are proposed. For an optional row, ask once; if the owner has nothing, record *none*. For row 4 when it is none, recommend: a write happens only after the customer says yes to the full proposal it carries out, and any change to the proposal voids that yes.
 
+Ask once, as a decision of the owner's, what the agent does in a case none of its rules covers. Recommend: it changes nothing, says it cannot help with that here, and tells the customer how to reach staff; it calls a hand-off request only when a system claim in `claims.md` says the spec's tools have one that accepts a case with no order. The answer becomes a rule with its decision row, and the last row of "What the agent does" in [the rules template](assets/rules.template.md) cites it. The café example was written before this question, so its table has no such row and its model no `FALLBACK`.
+
 Keep every question, its recommendation and the reply verbatim in `interview-log.json`, beside the `agent-spec/` folder, in the format of [the café example's log](examples/cafe/interview-log.json), with `"inputs"` listing the path of every document and code path you read in step 1, relative to the log. Step 4.2 copies them, every quote in `claims.md` is copied from them, and the lint checks each quote, and the count of claims named on "Claims put to the owner" lines, against this file.
 
-Done when the Systems table has a row for every system, rows 1 and 3 are found, and every optional row is found or recorded as none.
+Done when the Systems table has a row for every system, rows 1 and 3 are found, every optional row is found or recorded as none, and the owner has answered what the agent does in a case no rule covers.
 
 ## 3. Write the spec
 
@@ -100,11 +102,11 @@ Done when every interview answer is carried by a claim or a rule, and every rule
 
 ### 3.2 The model
 
-Write `model.py` from [the model template](assets/model.template.py), whose docstring states the interface the checker uses. One setup step per starting situation `claims.md` allows, one system step per outcome a system claim gives a tool call, one agent step per row of "What the agent does". Give every rule the model can express an entry in RULES, and keep SELFTEST a rule that must break.
+Write `model.py` from [the model template](assets/model.template.py), whose docstring states the interface the checker uses. One setup step per starting situation `claims.md` allows, one system step per outcome a system claim gives a tool call, one agent step per row of "What the agent does". The last row's step is the one the agent takes in every state where it must act and no row above applies; name its label in `FALLBACK`. Give every rule the model can express an entry in RULES, and keep SELFTEST a rule that must break.
 
 Name chart states for what the owner would see happening, group them into PHASES, and give an `action` to steps the owner would call one action, so the chart has about 20 arrows. Bound every repeated thing by its claim's "what ends it", so the model is finite.
 
-Done when `model.py` imports and every row of "What the agent does" has its agent step.
+Done when `model.py` imports, every row of "What the agent does" has its agent step, and `FALLBACK` names the last row's.
 
 ### 3.3 Check
 
@@ -114,8 +116,10 @@ uv run python .claude/skills/agent-spec/scripts/check.py <product dir>/agent-spe
 
 It runs the lint, walks the model, and writes `policy.md` and `chart.mmd`. Its first line counts errors. Fix every error and rerun. For each break it lists:
 
-- If the model does something its row does not say, fix the model.
-- If the rules disagree, or leave a case with no row (the break `no-step`), the case goes to the owner in step 3.4.
+- If the model does something its row does not say, or leaves a state with no step (the break `no-step`), fix the model: where the agent must act and no row above the last applies, the last row's step does.
+- If the rules disagree, the case goes to the owner in step 3.4.
+
+Its line "Only the last row applies" lists the chart states in which the agent's only step is the last row's. It is a list for the owner, not an error.
 
 Done when the first line reads "0 errors" and every break left is one only the owner can settle.
 
@@ -187,7 +191,7 @@ Done when every kept finding is fixed, answered with its reason, or open, and st
 Reply with evidence, so the owner can judge the spec without rereading it:
 
 - the folder written, the link to its `index.md`, and the scenario count, model path and conversational;
-- the checker's final output: states, breaks, scenarios, chart arrows;
+- the checker's final output: states, breaks, scenarios, chart arrows, and the chart states only the last row covers, so the owner sees how much rests on it;
 - each break listed on `policy.md`, as an open decision for the owner;
 - the claims put to the owner under the decision filter, with their count, and each claim left `missing`;
 - the input ledger's final state, naming any default the owner accepted, and that proposed tools are provisional and architecture notes may change them;

@@ -1,0 +1,120 @@
+trial it6-1, kind build2, skill commit 409d36d, worktree build/worktrees/iterate-agent-spec-it6
+setup: rm -rf eval/agent-spec/run-it6-1 && mkdir -p eval/agent-spec/run-it6-1/product eval/agent-spec/results/it6-1/stand-in eval/agent-spec/results/it6-1/rounds && cp eval/agent-spec/product-idea.md eval/agent-spec/run-it6-1/product/product-idea.md
+step 1 start 2026-11-25T14:52:42Z
+step 1 end   2026-11-25T14:53:03Z (ledger shown: results/it6-1/ledger-step1.md)
+step 2 start 2026-11-25T14:53:03Z
+step 2 turn 1 (systems question) dispatched to stand-in
+step 2 turn 2 (rows 3, 5, 4, 6) dispatched to stand-in
+docs read: https://docs.stripe.com/refunds (WebFetch), sentences in run-it6-1/docs-read.md
+step 2 turn 3 (fallback question) dispatched to stand-in
+script: uv run python eval/agent-spec/run-it6-1/build_log.py eval/agent-spec/results/it6-1/stand-in eval/agent-spec/run-it6-1/product/interview-log.json eval/agent-spec/results/it6-1/interview-log.json
+  -> 6 questions from 3 turns
+step 2 end   2026-11-25T14:56:30Z
+step 3 start 2026-11-25T14:56:30Z (3.1 claims and rules, 3.2 model)
+step 3.3 run 1 2026-11-25T15:04:38Z
+command: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-1/product/agent-spec --write
+  0 errors
+  States: 1813  steps: 1862  self-test: pass
+  Breaks: 1
+    R-13: the order is cancelled with no refund made and no follow-up task was created  (5 steps)
+  Listed on policy.md: 1; not listed: 0
+  Scenarios: 0 (0 model path); one-path share None
+  Chart: 14 states, 23 arrows
+  Steps no scenario takes: 76 (list omitted here)
+  Only the last row applies: 1 states
+    [Looking up the order] 1
+step 3.4 start 2026-11-25T15:05Z; decision turn 1 (tool set, C-39, R-13 break, money C-41) dispatched to stand-in
+step 3.4 decision turn 2 (limits C-35, C-52, C-53) dispatched to stand-in
+script: build_log.py (same command line) -> 10 questions from 4 turns; then 13 questions from 5 turns
+step 3.4 end 2026-11-25T15:10:45Z (answers applied to claims, rules, decisions and model)
+step 3.3 run 2 2026-11-25T15:14:46Z
+command: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-1/product/agent-spec --write | grep -v '^  \['
+  0 errors
+  States: 15675  steps: 16518  self-test: pass
+  Breaks: 0
+  Listed on policy.md: 0; not listed: 0
+  Scenarios: 0 (0 model path); one-path share None
+  Chart: 14 states, 23 arrows
+  Steps no scenario takes: 86
+  Only the last row applies: 1 states
+step 3.5 2026-11-25T15:14:57Z
+command: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-1/product/agent-spec --derive > eval/agent-spec/run-it6-1/derive1.txt  (45 derived scenarios)
+script: uv run python eval/agent-spec/run-it6-1/fill_scenarios.py eval/agent-spec/run-it6-1/derive1.txt eval/agent-spec/run-it6-1/product/agent-spec/scenarios.md eval/agent-spec/run-it6-1/titles1.json -> appended 45 scenarios
+hand-written: SC-46 (model path), SC-47..SC-52 (conversational)
+step 3.3 run 3 2026-11-25T15:16:28Z
+command: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-1/product/agent-spec --write
+  0 errors
+  States: 15675  steps: 16518  self-test: pass
+  Breaks: 0
+  Listed on policy.md: 0; not listed: 0
+  Scenarios: 52 (46 model path); one-path share 1.0
+  Chart: 14 states, 23 arrows
+  Steps no scenario takes: 0
+  Only the last row applies: 1 states
+    [Looking up the order] 1
+step 3 end   2026-11-25T15:16:28Z
+step 3.8, 3.9: not steps of the skill at 409d36d (its step 3 has 3.1 to 3.5); no timestamps
+step 4 start 2026-11-25T15:16:37Z
+step 4.1 2026-11-25T15:16:37Z
+command: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-1/product/agent-spec
+  0 errors
+  States: 15675  steps: 16518  self-test: pass
+  Breaks: 0
+  Listed on policy.md: 0; not listed: 0
+  Scenarios: 52 (46 model path); one-path share 1.0
+  Chart: 14 states, 23 arrows
+  Steps no scenario takes: 0
+  Only the last row applies: 1 states
+    [Looking up the order] 1
+step 4.2 2026-11-25T15:16:59Z
+script: uv run python eval/agent-spec/run-it6-1/make_packet.py eval/agent-spec/run-it6-1/ledger-final.md eval/agent-spec/run-it6-1/product/interview-log.json eval/agent-spec/run-it6-1/docs-read.md eval/agent-spec/run-it6-1/review-packet.md -> packet: 13 questions
+round0 copied: product/agent-spec -> run-it6-1/round0 (and results/it6-1/rounds/round0)
+round 1 start 2026-11-25T15:17:08Z; step 4.3 finder dispatched
+step 4.3 finder returned: "6 findings: 3 Important, 3 Nit."; merged to run-it6-1/round1-to-verify.md
+step 4.4 2026-11-25T15:22:01Z verifier dispatched; returned "3 Real (F2, F3, F5), 1 Not real (F1), 2 Style only (F4, F6)"
+step 4.5 R-12 rule proposal (F2) dispatched to stand-in (turn 6); accepted
+script: build_log.py (same command line) -> 14 questions from 6 turns (2026-11-25T15:27:12Z)
+step 3.3 rerun 2026-11-25T15:28:55Z
+command: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-1/product/agent-spec --write
+  0 errors
+  States: 19107  steps: 20210  self-test: pass
+  Breaks: 0
+  Listed on policy.md: 0; not listed: 0
+  Scenarios: 53 (46 model path); one-path share 1.0
+  Chart: 14 states, 23 arrows
+  Steps no scenario takes: 6 (listed in derive2.txt)
+  Only the last row applies: 1 states
+    [Looking up the order] 1
+step 3.5 rerun 2026-11-25T15:29:02Z
+command: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-1/product/agent-spec --derive > eval/agent-spec/run-it6-1/derive2.txt  (4 derived scenarios)
+script: uv run python eval/agent-spec/run-it6-1/fill_scenarios.py eval/agent-spec/run-it6-1/derive2.txt eval/agent-spec/run-it6-1/product/agent-spec/scenarios.md eval/agent-spec/run-it6-1/titles2.json -> appended 4 scenarios
+step 3.3 rerun 2026-11-25T15:29:10Z
+command: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-1/product/agent-spec --write
+  0 errors
+  States: 19107  steps: 20210  self-test: pass
+  Breaks: 0
+  Listed on policy.md: 0; not listed: 0
+  Scenarios: 57 (50 model path); one-path share 1.0
+  Chart: 14 states, 23 arrows
+  Steps no scenario takes: 0
+  Only the last row applies: 1 states
+    [Looking up the order] 1
+round1 copied: product/agent-spec -> run-it6-1/round1 (and results/it6-1/rounds/round1)
+final check 2026-11-25T15:29:17Z
+command: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-1/product/agent-spec
+  0 errors
+  States: 19107  steps: 20210  self-test: pass
+  Breaks: 0
+  Listed on policy.md: 0; not listed: 0
+  Scenarios: 57 (50 model path); one-path share 1.0
+  Chart: 14 states, 23 arrows
+  Steps no scenario takes: 0
+  Only the last row applies: 1 states
+    [Looking up the order] 1
+round 1 end 2026-11-25T15:29:17Z (the skill runs one round: "There is no second round")
+step 4 end   2026-11-25T15:29:17Z
+step 5 start 2026-11-25T15:29:17Z
+error: the harness refused the Write of results/it6-1/report.md ("Subagents should return findings as text, not write report files"); the report text goes back in the hand-back under REPORT.MD
+step 5 end   2026-11-25T15:31:01Z
+wall clock (step 1 start to step 5 end): 2299 s
+skill script failures: 0

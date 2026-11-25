@@ -1,0 +1,21 @@
+# Runner notes, it6-1
+
+- SKILL.md at 409d36d names no grilling / grill-with-docs step, so neither was invoked.
+- Step 2, turn 1: the systems question was sent alone, because the skill says it comes before any other question and the later questions depend on its answer.
+- Turn 1 reply (record) named three systems: order system (Harbor Goods, no docs), payment provider (Stripe-like, docs.stripe.com, called by the order system only), staff task queue (Harbor Goods, no docs). It also quoted a recorded passage that the order system, not the agent, creates the staff task when a refund fails at the payment provider.
+- All stand-ins dispatched as general-purpose on opus (the skill names no model for the owner's turns).
+- Turn 2 (rows 3, 5, 4, 6): every recommendation was rejected from the record; the replies brought in the record's statuses, fields, the cancel-timeout policy, the cancelled-with-no-refund rows, two-orders row, and three known failure cases. Rows 3 to 6 then counted as found, so step 2 asked only the fallback question after that (turn 3, stand-in default accepted).
+- Docs: the payment provider has public docs, so I read https://docs.stripe.com/refunds and recorded sentences (refund destination, refund total cap, failed refunds, 5-10 business days) as docs claims instead of asking.
+- Step 3.3 run 1 found one break (R-13 vs R-03: an order cancelled with no refund whose first lookup fails gets no hand-off). Put to the owner in 3.4 turn 1 with a recommended R-13 rewording; the stand-in said No and quoted the owner's own R-13 wording ("the order it is working on") and the lookup rule (3 tries, hand off only if a cancel or refund call is already unanswered). I adopted the owner's wording verbatim for R-13 and logged D-09; the model's R-13 check covers only the order the agent is working on.
+- 3.4 turn 1, tool set: stand-in said No and quoted the recorded tool set. I took the record's tools and outcomes (idempotent cancel, idempotent refund keyed on order number, OrderNotCancelled, follow-up idempotent, lookups 3 tries, follow-up retry once then "contact Harbor Goods support"). The money question was accepted as stand-in default with the reason refund_amount_differs; I kept that fourth reason because the owner accepted it in that answer, though the recorded tool lists three reasons. A finder may flag this.
+- 3.4 turn 1, C-39 (decision-filter claim): answered from the record (issue_refund idempotent), so C-39 is owner's words. Claims put to the owner: 1 (C-39).
+- 3.4 turn 2: C-35 answered from the record (row 6: after the second cancel timeout, act on a lookup); C-52, C-53 accepted as stand-in defaults.
+- The 3.4 turns ran one after the other, not in parallel, to keep 4 questions per turn.
+- Round 1 keep/drop:
+  - F1 dropped (Not real). I agreed R-05 settles case (a), and that R-06 (refund only to the payment method used) plus R-13 (hand-off) settle case (b). The verifier cited R-07 rather than R-06 for (b), so this drop is the least certain of my decisions. The case stays an open question in the report.
+  - F4 and F6 had Style only verdicts. I kept both because neither is a phrasing preference: F4 is a claim saying more than its quote, and F6 is a coined term with no definition at first use.
+  - F5 (Real) I answered rather than fixed. Under rule 4 of the run prompt the stand-in's replies are the user's replies, and the skill names an accepted recommendation "the owner, accepting the recommendation".
+  - F2 needed a rule-text change (R-12), so it went to the stand-in as a proposal (turn 6), which accepted it.
+- Turn 6's reply quoted a recorded rule no claim carried: contradicting answers lead to a hand-off as cancellation_unknown. I added it as C-67, R-17 and D-16 in step 4.5, because step 3.1's done-condition says every interview answer must be carried. It is not from a finding.
+- Dispatch timing: the finder ran 15:17 to about 15:21, and the verifier 15:22 to about 15:25. I made no edits to the spec while either was running.
+- The harness refused report.md (a subagent write rule). The report goes back in the hand-back under REPORT.MD, as rule 17 says.

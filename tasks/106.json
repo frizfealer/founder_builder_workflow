@@ -34,9 +34,9 @@
       "soft": true
     }
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-23",
-  "finished": "",
+  "finished": "2026-11-25",
   "tokens": {
     "agents": 7518263,
     "main_session": "not recorded"
@@ -128,10 +128,12 @@
       "rejected": "RULING: NO PARK",
       "why": "checks.py stale fails because task 110 changed the café example that SKILL.md tells each trial runner to match, and both merging on the measured result and measuring again are yours.",
       "would_change": "your yes naming the merge of the working branch into iterate/agent-spec/it6 with no trial; your rewrite of pass line (3) to a set measured on the current agent-spec; or checks.py stale exiting 0 on a branch whose trials ran with task 110's café example"
+    },
+    {
+      "chosen": "remove for_retry at the merge, as step 7 of manage.md says; the two minor findings stay in tasks/reviews/106-1.md",
+      "rejected": "keep for_retry on the Done task, as the notes say the two findings stay for a later task",
+      "why": "A Done task's for_retry is read by no later step, and the review file keeps both findings word for word for the later task the notes name.",
+      "would_change": "your wanting a Proposed task drafted from the two findings now"
     }
-  ],
-  "for_retry": [
-    "minor, .claude/skills/agent-spec/tests/test_check.py:112-122: the toy model has no state where the agent has two steps (tests/fixtures/toy/model.py:30-42). So a fallback_states that listed states where FALLBACK is *among* the agent's steps, not the *only* one, would still pass. This is about test strength. A toy state with two agent steps, one of them FALLBACK, would catch it. (tasks/reviews/106-1.md; left out of the fix pass because the notes allow no further edit to the skill)",
-    "minor, .claude/skills/agent-spec/scripts/check.py:194 and :289: if FALLBACK names a label that no agent step has (a typo, or a label with a hidden-part parenthetical as model.template.py:26-28 allows), the checker prints \"Only the last row applies: 0 states\" with no warning. The owner would then read that nothing rests on the fallback. SKILL.md's Done line at :109 asks for this, but nothing checks it. (tasks/reviews/106-1.md; left out of the fix pass because the notes allow no further edit to the skill)"
   ]
 }

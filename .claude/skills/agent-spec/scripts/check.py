@@ -7,7 +7,9 @@ Usage:
 Runs lint.py first, then imports <spec-dir>/model.py, walks every reachable state breadth first,
 tests every rule on every step and end state, and reports each break with its shortest path. Also:
 the self-test (the model's deliberately broken rule must break), scenario replay (scenarios.md),
-chart steps no scenario takes, and which breaks policy.md does not list.
+chart steps no scenario takes, and which breaks policy.md does not list. When the model names a
+FALLBACK step (not the empty string) it also lists the chart states in which the agent's only step
+is that step: a list for the owner, not an error.
 
 The first output line is "<n> errors": lint errors, a model that fails to load or raises, a failed
 self-test, a break policy.md does not list, and a model-path scenario that replays to no path.
@@ -19,7 +21,8 @@ with an empty Rules line to fill in.
 
 Optional names in model.py: PHASES = {"<phase>": ["<chart state>", ...]} groups chart states and
 colors them; a step's `action` (a short name, such as "customer asks to cancel") makes steps with
-the same action between the same two chart states share one arrow.
+the same action between the same two chart states share one arrow. `FALLBACK = "<label>"` names
+the agent step of the last row of "What the agent does".
 """
 import importlib.util
 import json
@@ -184,6 +187,15 @@ def uncovered(m, edges, scen_rows):
     return sorted(every - taken)
 
 
+def fallback_states(m, edges):
+    """{chart state: reachable states} in which the agent's only step is the FALLBACK step. A list for the owner, not an error."""
+    out = {}
+    for s, steps in edges.items():
+        if {st.label for st, _ in steps if st.actor == "agent"} == {m.FALLBACK}:
+            out[m.chart(s)] = out.get(m.chart(s), 0) + 1
+    return out
+
+
 COLORS = ["#dbeafe", "#fde68a", "#bbf7d0", "#fbcfe8", "#e9d5ff", "#fed7aa"]
 
 
@@ -274,6 +286,7 @@ def check(spec_dir, write=False):
         scen = run_scenarios(m, spec_dir)
         arrows = chart_arrows(m, edges)
         unc = uncovered(m, edges, scen)
+        fb = fallback_states(m, edges) if getattr(m, "FALLBACK", "") else None
     except ModelError as e:
         res.update(error=str(e), selftest="FAIL")
         res["errors"] = lint.lint(lint.parse(spec_dir)) + [f"model.py: {e}"]
@@ -300,6 +313,7 @@ def check(spec_dir, write=False):
         "chart_states": len({n for a, b, _ in arrows for n in (a, b)}),
         "chart_arrows": len(arrows),
         "uncovered_steps": [{"chart_state": a, "step": b} for a, b in unc],
+        "fallback_states": fb,
     })
     res["errors"] = lint.lint(lint.parse(spec_dir)) + check_errors(res)
     return res
@@ -392,6 +406,10 @@ def main():
     print(f"Steps no scenario takes: {len(res['uncovered_steps'])}")
     for u in res["uncovered_steps"]:
         print(f"  [{u['chart_state']}] {u['step']}")
+    if res["fallback_states"] is not None:
+        print(f"Only the last row applies: {sum(res['fallback_states'].values())} states")
+        for name, n in res["fallback_states"].items():
+            print(f"  [{name}] {n}")
     if "--derive" in args and res["uncovered_steps"]:
         print("\nDerived scenarios (append to scenarios.md, then fill in each Rules line):\n")
         print(derive(args[0]))

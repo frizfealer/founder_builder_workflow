@@ -12,11 +12,12 @@ Rests on: <C- and D- ids>
 
 ## What the agent does
 
-<!-- The policy model.py encodes: one row per situation the agent can be in, in the order a conversation meets them. -->
+<!-- The policy model.py encodes: one row per situation the agent can be in, in the order a conversation meets them. The last row is the owner's answer for a case no row above covers, and cites the rule that states it. -->
 
 | situation | the agent | rules |
 |---|---|---|
 | <what has happened so far, in plain words> | <what the agent does next> | <R- ids> |
+| any case no row above covers | <the owner's answer: what the agent does then> | <the R- id of that rule> |
 
 ## Decisions
 

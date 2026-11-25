@@ -1,0 +1,51 @@
+stateDiagram-v2
+    classDef p0 fill:#dbeafe
+    classDef p1 fill:#fde68a
+    classDef p2 fill:#bbf7d0
+    state "Start" as s0
+    state "Before the yes" as g0 {
+        s1: Customer asked
+        s2: Looking up the order
+        s4: Asked which order
+        s6: Cancel proposal waiting for yes
+        s7: Refund proposal waiting for yes
+    }
+    class s1,s2,s4,s6,s7 p0
+    state "After the yes" as g1 {
+        s9: Cancelling
+        s10: Refunding
+        s8: Handing off to staff
+    }
+    class s9,s10,s8 p1
+    state "Conversation over" as g2 {
+        s12: Cancelled and refunded, customer told
+        s11: Handed to staff, customer told
+        s13: Told to contact support
+        s3: Nothing changed, customer told
+        s5: Customer left
+    }
+    class s12,s11,s13,s3,s5 p2
+    [*] --> s0
+    s0 --> s1: A1 - starting situation
+    s1 --> s2: A2 - customer asks to cancel
+    s1 --> s3: A3 - agent tells the customer what happened
+    s1 --> s4: A4 - agent asks which order to handle first
+    s10 --> s12: A5 - agent tells the customer what happened
+    s10 --> s8: A6 - agent hands off to staff
+    s2 --> s3: A7 - agent tells the customer what happened
+    s2 --> s4: A8 - agent asks which order to cancel
+    s2 --> s6: A9 - agent proposes
+    s2 --> s7: A10 - agent proposes
+    s2 --> s8: A11 - agent hands off to staff
+    s4 --> s2: A12 - customer names one order
+    s4 --> s5: A13 - customer leaves
+    s6 --> s3: A14 - agent tells the customer what happened
+    s6 --> s5: A15 - customer leaves
+    s6 --> s9: A16 - agent cancels the order
+    s7 --> s10: A17 - agent issues the refund
+    s7 --> s8: A18 - agent hands off to staff
+    s8 --> s11: A19 - agent tells the customer what happened
+    s8 --> s13: A20 - agent tells the customer what happened
+    s9 --> s10: A21 - agent issues the refund
+    s9 --> s3: A22 - agent tells the customer what happened
+    s9 --> s8: A23 - agent hands off to staff
