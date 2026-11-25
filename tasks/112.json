@@ -1,0 +1,37 @@
+{
+  "id": 112,
+  "title": "agent-spec: a new build2 baseline, on the answers the stand-in reads today",
+  "item": "The owner runs three build2 trials of the agent-spec skill as it stands on the working branch, they are graded, and on his word their labels replace switch-base-10..12 as the build2 baseline in eval/agent-spec/grading.json; the three trials of task 106 (it5-1..3) are then graded against the new baseline as a number to decide on, without rerunning",
+  "motivation": "Task 106 failed its gate on 2026-11-25 against a baseline that no longer fits. The build2 baseline (switch-base-10..12) ran on 2026-11-15, before the owner's later Harbor Goods answers (rows 11 to 16) were in the review packet the stand-in reads. Every spec built since is longer: owner_lines was 254, 255 and 259 in task 106's trials and 260 in ans-1, which ran before that task's edit, against a baseline worst of 221 and a ceiling of 243. 6 of the 11 Gap findings of task 106's trials quote the later rows. So no change to agent-spec can pass the gate today, whatever it does (tasks/advice/106-1.md). The owner allowed the roll on 2026-11-25 (\"yes\"); making a trial a baseline is his (skill-iterate's trial command).",
+  "notes": "THE STEPS. (a) THE OWNER, in a Claude Code session opened in the main folder at effort high and model Opus, as the old baseline ran: `/trial agent-spec base-1125 --n 3`, then `/grade agent-spec --set base-1125`. A builder cannot do this: a trial's runner starts its own helpers, and under a builder that is one level deeper than the repo allows. (b) CLAUDE IN CHAT, on his word after he has seen the grade table: eval/agent-spec/grading.json `kinds.build2.baseline_labels` names the three new labels and the description gives the date and why; eval/agent-spec/EXPERIMENTS.md gets an entry with the grade table, the spread of each gated metric across the three, the commit of the skill, and the old baseline's worst values beside the new; the old result folders stay. Every test that reads eval/agent-spec/grading.json is run before the commit. (c) THE NUMBER TO DECIDE ON: grade it5-1..3 of branch iterate/agent-spec/it5 against the new baseline, in a scratch copy and not on the working branch, and put the table to the owner with a recommendation: retry task 106 with the hand-off defect fixed, or drop it. That branch stays unmerged and undeleted until he decides. (d) Task 106's pass line (3) is rewritten against the new baseline only if he chooses the retry. NOT IN THIS TASK: any change to the skill, the grader, a tolerance or a metric; the retry of task 106.",
+  "summary": {
+    "what": [
+      "You run three trials of the agent-spec skill as it stands today, and they are graded.",
+      "On your word, those three become the reference every later change to agent-spec is measured against.",
+      "The three trials task 106 already ran are then graded against the new reference, with no new trial, so you can decide on a retry from a number."
+    ],
+    "outcome": "A change to agent-spec can pass or fail on its own effect again, and you know whether the fallback rule is worth a retry before paying for one.",
+    "scope": "Adds three trial result folders and changes which trials the grading file names as the baseline, with a record of why. Changes no skill, no metric and no tolerance, and keeps the old baseline's files.",
+    "risk": "Medium. It moves the reference for every later agent-spec change, so a bad set of three would hide or invent regressions; the spread across the three is recorded and the old values are kept beside the new.",
+    "cost": "Three trials you start with one command, about 1,350,000 agent tokens (task 106's three used 434,000, 435,000 and 477,000), and about 35 minutes if they run side by side. No manager run."
+  },
+  "done_means": "(1) Three build2 trials base-1125-1..3 exist under eval/agent-spec/results/, run at effort high on Opus at the working branch's skill commit, graded, with no script error. (2) eval/agent-spec/grading.json names them as the build2 baseline, on the owner's word recorded in this task, and the tests that read that file pass. (3) eval/agent-spec/EXPERIMENTS.md has the entry of step (b). (4) The table of step (c) has been put to the owner and his choice for task 106 is recorded in tasks/106.json.",
+  "verified_by": [
+    "script",
+    "you"
+  ],
+  "may_edit": [],
+  "runs_as": "you",
+  "priority": "high",
+  "tags": [
+    "agent-spec",
+    "skill-iterate"
+  ],
+  "depends_on": [],
+  "status": "Proposed",
+  "added": "2026-11-25",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-25",
+  "draft_note": "Drafted by Claude in chat on 2026-11-25 on the owner's yes to a new baseline as its own task, after task 106 parked as failed. Proposed. runs_as you: the manager does not take it; he runs the trials, and Claude in chat names the baseline on his word."
+}
