@@ -109,6 +109,28 @@ def test_cli_counts_selftest_failure(toy):
     assert r.stdout.splitlines()[0] == "1 errors"
 
 
+def test_cli_lists_states_only_fallback_covers(toy):
+    """Should list each chart state whose only agent step is the model's FALLBACK step, and count no error for it."""
+    run(toy, "--write")
+    assert "Only the last row applies" not in run(toy).stdout
+    m = toy / "model.py"
+    m.write_text(m.read_text() + '\nFALLBACK = "agent proposes the cancel"\n')
+    r = run(toy)
+    assert r.stdout.splitlines()[0] == "0 errors", r.stdout
+    assert "Only the last row applies: 1 states\n  [Agent deciding] 1\n" in r.stdout
+
+
+def test_cli_reports_state_with_no_step(toy):
+    """Should report a state with no step as the break no-step, an error until policy.md lists it, also when the model names a FALLBACK."""
+    run(toy, "--write")
+    m = toy / "model.py"
+    m.write_text(m.read_text().replace('if s.loc == "told":', 'if s.loc == "told" and s.result == "ok":')
+                 + '\nFALLBACK = "agent proposes the cancel"\n')
+    r = run(toy)
+    assert "policy.md: break no-step: the agent has no step here is not listed; rerun with --write" in r.stdout
+    assert r.returncode == 1
+
+
 def test_cafe_example_is_a_clean_spec():
     """Should find the café example free of errors and breaks, with every step taken by a scenario that replays to one path."""
     res = check.check(SKILL / "examples" / "cafe" / "spec")
