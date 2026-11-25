@@ -1,0 +1,51 @@
+{
+  "id": 114,
+  "title": "Café spec: the fallback row, a request that comes as a question about free tables, and where the agent's word on free or taken comes from",
+  "item": "The café spec takes three answers of the owner: a last row for any case no row covers, a row that treats a question about free tables that gives date, time and party size as a request, and a sentence in R-01 that the agent says a table or time is free or taken only on the booking system's answer to a hold; the café's BDD tests follow in the same task",
+  "motivation": "Task 110's checking round put two questions on the café spec to the owner (run report of 2026-11-25): what the agent does when a message asks what is free and also gives the details of a booking, and whether R-01 should forbid stating what is free. It is the third round of café gaps in a row (tasks 107, 110), each found by the round before. The owner asked on 2026-11-25 whether this is the same creep as on Harbor Goods; it is, and the fallback rule of task 106 is the fix for the class, so this task also gives the café spec its fallback row. Claude in chat proposes no further café spec task before the build is cut into slices (task 93).",
+  "notes": "THE OWNER'S ANSWERS, 2026-11-25, in chat (\"3. Yes 4. Yes 5. Yes\", to the answers as Claude put them). They are his; do not ask him again. (a) A message that asks which tables or times are free and also gives a date, time and party size is a request: the agent tries to hold that table and proposes it once held, and the visitor still has to say yes (R-01, R-03). When the message gives only part of the three, the agent says it cannot list free tables and asks only for what is missing. He accepted what this leaves open: a table can be held for a visitor who was only asking, and the hold lapses by itself, as for any visitor who stops answering. (b) R-01 gains this sentence, in these words: \"The agent says a table or time is free or taken only when the booking system's answer to a hold says so.\" It holds for every message, so it also covers an agent that volunteers a free time unasked; D-05 is brought in line with it. (c) THE FALLBACK, through the skill as task 106 leaves it: to the skill's question what the agent does in a case no row covers, his answer is that the agent changes nothing, says it cannot help with that here, and asks the visitor to call the café (the spec's own words for a booking call that got no answer). It is a rule with a decision row and the last row of \"What the agent does\"; the checker's list of the states only that row covers is in the builder's report. Each answer that changes a rule's text is written under agent-spec's Updates paragraph with a decision row naming the owner and 2026-11-25; a change to any other rule's text is a before-and-after proposal in the report. THE CAFÉ TESTS in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/ follow the spec in the same task, as in tasks 107 and 110: feature files generated again, a visitor sentence per new World line, the reference agent's steps, one broken variant per new row and one that states a free time the booking system never gave, each caught, variant_results.json brought in line, and nothing under runs/ or probe/ changed. A LIMIT, on the owner's word of 2026-11-25: a further gap this task's checking round finds in the café spec is listed in the run report with no Proposed task and no question to him, unless the fallback row would do harm there (money, or a booking the visitor did not agree to).",
+  "summary": {
+    "what": [
+      "A visitor who asks what is free and gives a date, time and party size is treated as asking for that table: the agent tries to hold it and proposes it. With only part of the details, the agent asks for what is missing.",
+      "Rule R-01 gains your sentence: the agent says a table or time is free or taken only when the booking system's answer says so.",
+      "The spec gets its last row for any case no row covers: the agent changes nothing, says it cannot help with that here, and asks the visitor to call the café.",
+      "The café's tests are generated again, with one broken test agent per new row that must be caught."
+    ],
+    "outcome": "The café spec is safe in the cases nobody listed, and no build of it can invent a free table without a test catching it. Further gaps of this kind fall to the last row and need no task.",
+    "scope": "Changes the café spec (R-01's text, three rows, the model, their scenarios, the decisions) and the café's tests. Leaves alone every skill's own text and scripts, the architecture notes, the recorded real-agent runs, and Harbor Goods.",
+    "risk": "Medium. It changes product rules of the café, and it is the first use of the fallback row on an existing spec; the spec's checker and the café's 896 tests guard what already holds, and reverting one merge removes it.",
+    "cost": "One builder run with agent-spec's two helper checks and one review. About 850,000 to 1,000,000 agent tokens: task 107, one row with its tests, used 847,596."
+  },
+  "done_means": "(1) rules.md of the café spec has R-01 with the sentence of (b) word for word, a row for a question about free tables that gives all three details and one for a question that gives only part, and a fallback rule with the last row of \"What the agent does\", each as the owner answered, with decision rows naming him; D-05 agrees with R-01; a rule whose text changes changes only as he accepted. (2) model.py has the matching steps, scenarios.md a scenario with World lines for each new row, check.py reads \"0 errors\" with \"Steps no scenario takes: 0\", and the report holds the checker's list of the states only the fallback covers. (3) In .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/, generate_features.py --check passes, each new scenario passes with the reference agent, one broken variant per new row and one that states a free time the booking system never gave are caught, variant_results.py --check passes, and no file under runs/ or probe/ changes. (4) No file changes outside .claude/skills/agent-spec/examples/cafe/, .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/ and this task's file; tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/agent-spec/",
+    ".claude/skills/agent-spec-to-pytest-bdd/"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "agent-spec",
+    "bdd",
+    "examples"
+  ],
+  "depends_on": [
+    {
+      "id": 106,
+      "soft": false
+    },
+    {
+      "id": 110,
+      "soft": false
+    }
+  ],
+  "status": "Ready",
+  "added": "2026-11-25",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-25",
+  "draft_note": "Drafted by Claude in chat on 2026-11-25 from the two café questions of that day's run report and the owner's three answers. It waits for task 106, whose fallback rule it uses. Ready on his word (\"3. Yes 4. Yes 5. Yes\")."
+}
