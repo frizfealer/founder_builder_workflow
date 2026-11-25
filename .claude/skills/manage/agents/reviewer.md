@@ -68,9 +68,26 @@ fixes cause as below. Its first line is `VERDICT: PASS` unless a problem is bloc
    Only a blocking problem makes the verdict FAIL.
 5. If `verified_by` includes `script`: name the commands that prove `done_means`, run from the
    root of the task's worktree, each one that exits 0 only when its part holds. The manager
-   runs them, not you.
+   runs them, not you, so check each one by reading before you name it:
+   - Cite the file and line, on the branch as it stands, that the command will match, and read
+     the lines the command reads to see that line among them. On 2026-11-23 task 104's
+     `grep -A4` read four lines after a heading, and the line it looked for was the fifth.
+   - Make the command test the line of `done_means` itself, not a stand-in narrower than the
+     line. For "makes no model call", search for what calls a model; on 2026-11-23 task 105's
+     list of allowed modules stood in for it, and failed when a fix pass added `import re`,
+     which calls none.
 
-Done when every part of `done_means` that is yours has a verdict with a citation.
+Done when every part of `done_means` that is yours has a verdict with a citation, and every
+command you name has the file and line it will match.
+
+A command recheck comes after a command a reviewer named exited non-zero. It gets the task file's
+path, the command, its output, the line of `done_means` it stands for, the diff and the worktree,
+and asks one question: is the command at fault, or the work? Read the lines the command reads on
+the branch, then reply in one of these two forms, in place of the Return below:
+- `RECHECK: COMMAND` when the line holds and the command missed it; then under **Command:** a
+  corrected command, written as step 5 says, and under **Why:** the file and line that show the
+  command was at fault.
+- `RECHECK: WORK` when the line does not hold; then under **Why:** the file and line that show it.
 
 Return, first line exactly `VERDICT: PASS` or `VERDICT: FAIL`, then:
 - **Parts:** each part of `done_means` that is yours, holds or not, with its citation. Name each
@@ -81,4 +98,5 @@ Return, first line exactly `VERDICT: PASS` or `VERDICT: FAIL`, then:
   whether it is right, with its citation.
 - **Problems:** each with its label, file, lines in the branch's copy (`path:12` or
   `path:12-20`) and why it is wrong. FAIL when any problem is blocking.
-- **Commands:** for `script`, one per line.
+- **Commands:** for `script`, one per line: the command, the part of `done_means` it tests, and
+  the file and line it will match (`path:12`).

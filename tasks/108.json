@@ -29,10 +29,45 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-24",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-24",
+  "tokens": {
+    "agents": 290376,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-24",
-  "draft_note": "Drafted by Claude in chat on 2026-11-24 on the owner's yes, after the two corrected commands of the 2026-11-23 run report; the owner moved the correction from the manager to the reviewer. Set Ready the same day on his word (\"this task can be ready as well\"). It names the manager's folder, as task 102 does, so the manager runs it after 102."
+  "draft_note": "Drafted by Claude in chat on 2026-11-24 on the owner's yes, after the two corrected commands of the 2026-11-23 run report; the owner moved the correction from the manager to the reviewer. Set Ready the same day on his word (\"this task can be ready as well\"). It names the manager's folder, as task 102 does, so the manager runs it after 102.",
+  "decided_for_you": [
+    {
+      "chosen": "save a recheck reply as tasks/reviews/<id>-recheck-<k>.md (builder)",
+      "rejected": "number it with the reviews as <id>-<n>.md",
+      "why": "a numbered reply starting RECHECK: would become the latest review and make checks.py review refuse the merge, and the task may not change scripts",
+      "would_change": "the owner preferring one numbering with checks.py review taught to skip rechecks"
+    },
+    {
+      "chosen": "any recheck reply that is neither RECHECK: COMMAND nor RECHECK: WORK counts as WORK (builder)",
+      "rejected": "bare COMMAND/WORK first lines",
+      "why": "a fixed prefix is easy to match and cannot be mistaken for a VERDICT: line",
+      "would_change": "a script written later to read these replies"
+    },
+    {
+      "chosen": "rechecks apply to the commands the manager runs in steps 5 and 5a; try-merge failures are handled as before (builder)",
+      "rejected": "rechecking in try-merge",
+      "why": "the task names step 5, and a try-merge failure may come from the merge with the updated branch",
+      "would_change": "a reviewer command that fails only in try-merge"
+    },
+    {
+      "chosen": "the retry brief also gets the failed reviewer command, its output and the recheck reply (builder)",
+      "rejected": "leaving the retry brief as it was",
+      "why": "on a WORK ruling the retry builder would not learn what failed",
+      "would_change": "the owner wanting that brief unchanged"
+    },
+    {
+      "chosen": "fix pass on both minor findings, the SKILL.md one included",
+      "rejected": "a Proposed task for the SKILL.md lines, which checks.py unmerged called earlier",
+      "why": "the review says those lines are wrong only because of the branch's change, which makes them the task's own under rule 2",
+      "would_change": "a reading that the lines were wrong before the branch"
+    }
+  ]
 }
