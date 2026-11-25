@@ -1,0 +1,5 @@
+# The validity commands /trial runs on every trial of this eval folder before grading, one per
+# line (.claude/skills/skill-iterate/commands/trial.md step 5b holds the rules). No command here
+# calls a model.
+# check_standin.py: every line the owner stand-in quoted as a record passage is in the record.
+python3 eval/agent-spec/new-format/grader/check_standin.py

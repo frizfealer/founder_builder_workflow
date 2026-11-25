@@ -50,11 +50,30 @@ Run trials of skill `$ARGUMENTS` (default n = 3).
      folder exists; when it writes one file, `agent-spec-final.md` exists.
    A file that fails validation is fixed from the trial's own log files, not from memory; what
    could not be determined goes in `warnings`.
+5b. When `eval/<skill>/validity.txt` exists, run each of its commands on each trial before
+   grading. Each line of it that is not blank and does not start with `#` is one command; run it
+   from the repo root with the trial's results folder, `eval/<skill>/results/<set>-k`, as its
+   last argument. A command that exits nonzero makes the trial a harness failure, not a result
+   of the skill. Keep the trial's label, the command and the last 20 lines of its output for
+   step 8, and rerun the trial once, under the same label, by step 3's rule for a trial that
+   dies on infrastructure, with these differences. Its folder is kept, not cleared: move
+   `results/<set>-k/` to `results/<set>-k-invalid/` and rename the `trial.json` in it to
+   `trial.invalid.json`, since grade.py grades every results folder that holds a `trial.json`.
+   Clear the scratch dir `run-<set>-k/`, dispatch the trial as step 2 does, take the rerun
+   through steps 3 to 5b, and add to its `trial.json.warnings` the line `rerun: the first attempt
+   failed <command>; kept as results/<set>-k-invalid/`. When the rerun fails a validity command
+   too, set it aside the same way, as `results/<set>-k-invalid-2/` with its `trial.json` renamed
+   to `trial.invalid.json`, so no invalid attempt holds a `trial.json`. Then the set stops: skip
+   step 6, grade nothing, commit the set's folders in step 7, and report both attempts in step 8
+   under *Needs you*. Only a validity command's exit code makes a trial invalid. A trial that
+   fails a gated metric in step 6 is a result of the skill and is never rerun for that.
 6. Run `/grade <skill> --set <set>`.
 7. Commit the new files this run added to its results folders, in one commit, and nothing else,
    on the branch the session is on. Commit them yourself: they are new files in folders of their
    own, so the owner is not asked. The folders are `eval/<skill>/results/<set>-<k>/` for each k
-   of 1..n; call them `<folders>`. Run
+   of 1..n, and `eval/<skill>/results/<set>-<k>-invalid/` and
+   `eval/<skill>/results/<set>-<k>-invalid-2/` for each attempt step 5b set aside; call
+   them `<folders>`. Run
    `git status --porcelain --untracked-files=all -- eval/<skill>/results/` and read the path of
    each line as `/grade` step 4 reads it (`commands/grade.md`). Sort its lines:
    - status `??`, or an `A` in either of its two letters, with the path inside one of
@@ -68,7 +87,9 @@ Run trials of skill `$ARGUMENTS` (default n = 3).
    requires. The paths after `--` keep every other staged or dirty file out of the commit. Then
    `git status --porcelain -- <paths>` must print nothing. Report the commit hash and every path
    in `<changed>`.
-8. Report the table, the set summary, wall clock per trial, and any rerun.
+8. Report the table, the set summary, wall clock per trial, and every rerun with its cause: for
+   a step 3 rerun, the infrastructure failure; for a step 5b rerun, the trial's label, the
+   validity command and the last 20 lines of its output.
 
 Trials never edit the skill, `grading.json`, frozen inputs or baseline folders. Product
 questions the skill raises about the fixture are left open in the trial's own report.

@@ -32,6 +32,7 @@ interview guard, not whether its questions are the right ones for a real owner.
 | `PROMPT-build2.md` | The run prompt for one build2 trial: setup, the stand-in rules, what to record in `results/<label>/`. Frozen. |
 | `stand-in-brief.md`, `owner-brief.md`, `product-idea.md`, `review-packet.md` | The fixture (above). Frozen. |
 | `grading.json` | Kinds, baselines, metrics and gates, the key and the judge context, read by `.claude/skills/skill-iterate/scripts/grade.py`. Changing it is a human decision. |
+| `validity.txt` | The validity commands `/trial` runs on every trial before grading (`.claude/skills/skill-iterate/commands/trial.md` step 5b): here `check_standin.py`. A trial that fails one is a harness failure, rerun once, not a result of the skill. |
 | `new-format/FORMAT.md` | The files a new-format spec folder must have, as the frozen grader reads them. |
 | `new-format/grader/` | The frozen grader: `lint.py`, `check.py` (the model checker), `grade_spec.py` (all code metrics of one trial; `grade.py` runs it as `spec_grader`), `answer-units.json` (the recorded answer units), `check_standin.py` (checks the stand-in quoted the record verbatim), `calibrate_key.py`, and `tests/`. Copies, not the skill's own scripts, so a skill change cannot move them. |
 | `new-format/key-build2.md`, `new-format/judge-brief-key.md` | The 9 known defects the `key_recall` judge looks for in a trial's final spec, and the brief it applies. |

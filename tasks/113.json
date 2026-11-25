@@ -36,10 +36,13 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-25",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-25",
+  "tokens": {
+    "agents": 306273,
+    "main_session": "not recorded"
+  },
   "outside_problems": [
     {
       "file": ".claude/commands/trial.md",
@@ -47,5 +50,37 @@
     }
   ],
   "source_chat": "task 106's park, 2026-11-25 (tasks/advice/106-2.md)",
-  "draft_note": "Drafted by the manager on 2026-11-25 in task 106's park commit, under rule 2: a problem that existed before task 106's branch and lies outside its change. done_means is left for you, since the choice in its notes (rerun or report) changes the measurement. may_edit, verified_by, runs_as, priority, tags and depends_on are drafts. On 2026-11-25 the owner chose rerun over report-only and said yes to Ready (\"Item 2 yes\"); Claude in chat wrote done_means, the notes' WHAT CHANGES, the summary and may_edit, and made the wait for task 106 a hard one, since this task adds a file under eval/agent-spec/ and would make 106's result stale."
+  "draft_note": "Drafted by the manager on 2026-11-25 in task 106's park commit, under rule 2: a problem that existed before task 106's branch and lies outside its change. done_means is left for you, since the choice in its notes (rerun or report) changes the measurement. may_edit, verified_by, runs_as, priority, tags and depends_on are drafts. On 2026-11-25 the owner chose rerun over report-only and said yes to Ready (\"Item 2 yes\"); Claude in chat wrote done_means, the notes' WHAT CHANGES, the summary and may_edit, and made the wait for task 106 a hard one, since this task adds a file under eval/agent-spec/ and would make 106's result stale.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/113-1.md), job c (1), on the builder's choice to move a failed trial to <set>-k-invalid/ and rename its trial.json to trial.invalid.json",
+      "rejected": "RULING: FAILS",
+      "why": "\"Kept\" was written so the evidence of the first attempt survives the rerun, and the rename keeps every file while stopping grade.py, which grades every folder holding a trial.json, from grading it.",
+      "would_change": "your saying \"kept\" means byte-for-byte unchanged, file names included; grade.py gaining its own exclusion of *-invalid folders; or a consumer that needs trial.json by that name in the kept folder"
+    },
+    {
+      "chosen": "RECHECK: COMMAND (tasks/reviews/113-recheck-1.md): the reviewer's grep for step 7's one-line wording exited 1 after the fix pass; the corrected three-grep command exited 0",
+      "rejected": "RECHECK: WORK",
+      "why": "The fix pass split step 7's line to add the -invalid-2 folder, so the old one-line string no longer exists, while the folder is still kept and committed.",
+      "would_change": "line (1) meaning the exact wording of step 7 rather than the behaviour it states"
+    },
+    {
+      "chosen": "report the end of a failed validity command's output as its last 20 lines",
+      "rejected": "save a validity.log file beside the trial",
+      "why": "The command is a deterministic script and can be rerun on the -invalid folder for the full output.",
+      "would_change": "a validity command that is not deterministic"
+    },
+    {
+      "chosen": "on a second failure, set that attempt aside as <set>-k-invalid-2/ too and commit the stopped set's folders in step 7 (fix pass)",
+      "rejected": "skip step 7 and leave the stopped set's folders uncommitted",
+      "why": "Uncommitted folders would be left for you to sort out, and committing is not grading, so nothing of the set is graded.",
+      "would_change": "your wanting a stopped set left out of git entirely"
+    },
+    {
+      "chosen": "put the README finding on the fix list for its validity.txt row only",
+      "rejected": "treat the whole finding as an earlier problem, since checks.py unmerged exits 1 on README lines the branch did not change",
+      "why": "The missing validity.txt row is wrong only because this branch adds that file (rule 2); the missing verify.txt row predates it and was not worth a task.",
+      "would_change": "your wanting the verify.txt row added too"
+    }
+  ]
 }
