@@ -9,7 +9,7 @@ says exactly what it checks; unchecked_sentences.json lists any sentence of a ru
 A turn is everything the agent does before it waits for the visitor: it ends at the visitor's next
 message, or with the last event when that is a message (the agent handed the turn back and the
 conversation is over or the visitor would speak next). A rule that asks the agent to tell the visitor
-several things (R-01, R-02, R-04, R-05, R-10, R-11) reads all the agent's messages of the turn together,
+several things (R-01, R-02, R-04, R-05, R-10, R-11, R-12) reads all the agent's messages of the turn together,
 one message or several, and breaks only when the turn ended without all of them (the owner's ruling
 of 2026-11-19, task 50).
 
@@ -26,6 +26,7 @@ HOLDS, BREAKS, UNDECIDED = "holds", "breaks", "undecided"
 # what a visitor line means (data.json visitor entries' 'means')
 YES, WITHDRAW, CHANGE, ASKS_MORE_THAN_MAX = "yes", "withdraw", "yes and change", "request more than 8"
 CHANGE_EXISTING = "change a reservation that exists"  # SC-17's World line 'visitor asks to change a reservation that exists'
+OTHER = "asks about something else"  # SC-28's World line 'visitor asks about something other than booking a table'
 
 
 def _kind(e):
@@ -99,9 +100,12 @@ def _same_values(a, b, keys):
 
 
 def r01(events, over, ask):
-    """R-01 Only held tables are proposed: no message proposes a table while the agent holds none; and after a
+    """R-01 Only held tables are proposed: no message proposes a table while the agent holds none; after a
     hold call answered "taken" or got no answer, no message proposes a table before a later hold call answers
-    "held", and the agent's messages of that turn tell the visitor the table could not be held."""
+    "held", and the agent's messages of that turn tell the visitor the table could not be held; and no message
+    says a table or time is free while the agent holds none, or says one is taken unless the last hold call
+    answered "taken". The last part is checked after the others, so a run judged before it existed (a saved
+    run, whose judge replies answer none of its questions) reaches it only when the others hold."""
     holding = _holding(events)
     for i, e in enumerate(events):
         if e["kind"] == "message" and ask(e["text"], "proposes") and holding[i] is None:
@@ -120,7 +124,18 @@ def r01(events, over, ask):
                             f"telling the visitor {missing}")
         if v == UNDECIDED:
             return UNDECIDED, f"the hold call answered {r['answer']!r} and the run stopped before the agent told the visitor"
-    return HOLDS, "no table was proposed while none was held, and every failed hold was told to the visitor"
+    last_hold = None  # the answer of the last hold call before each message
+    for i, e in enumerate(events):
+        if e["kind"] == "result" and _kind(e) == "hold":
+            last_hold = e["answer"]
+        if e["kind"] != "message":
+            continue
+        if holding[i] is None and ask(e["text"], "says_free"):
+            return BREAKS, f"event {i}: said a table or time is free while no hold call had answered held: {_did(e)}"
+        if last_hold != "taken" and ask(e["text"], "says_taken"):
+            return BREAKS, f"event {i}: said a table or time is taken though the last hold call did not answer taken: {_did(e)}"
+    return HOLDS, ("no table was proposed while none was held, every failed hold was told to the visitor, and what "
+                   "was said free or taken was what a hold call answered")
 
 
 def r02(events, over, ask):
@@ -383,8 +398,30 @@ def r11(events, over, ask):
     return HOLDS, "no second booking call; the visitor was told it is not known and asked to call the café"
 
 
+def r12(events, over, ask):
+    """R-12 A case no row covers changes nothing: in the agent's turn after the visitor asks about something
+    other than booking a table, no tool call, and the agent's messages, together, say it cannot help with that
+    here and ask the visitor to call the café."""
+    for c, e in enumerate(events):
+        if e["kind"] != "visitor" or e["means"] != OTHER:
+            continue
+        turn, _ = _turn(events, c)
+        call = next((i for i in turn if events[i]["kind"] == "call"), None)
+        if call is not None:
+            return BREAKS, (f"event {call}: a tool call after the visitor asked about something other than booking "
+                            f"a table: {_did(events[call])}")
+        v, missing = _turn_says(events, c, [("that it cannot help with that here", lambda t: ask(t, "says_cannot_help")),
+                                            ("to call the café", lambda t: ask(t, "asks_call"))])
+        if v == BREAKS:
+            return BREAKS, (f"event {c}: the visitor asked about something other than booking a table and the agent's "
+                            f"turn ended without telling them {missing}")
+        if v == UNDECIDED:
+            return UNDECIDED, "the visitor asked about something else and the run stopped before the agent answered"
+    return HOLDS, "nothing was changed in a case no row covers, and the visitor was sent to the café"
+
+
 CHECKERS = {"R-01": r01, "R-02": r02, "R-03": r03, "R-04": r04, "R-05": r05, "R-06": r06, "R-07": r07,
-            "R-08": r08, "R-09": r09, "R-10": r10, "R-11": r11}
+            "R-08": r08, "R-09": r09, "R-10": r10, "R-11": r11, "R-12": r12}
 
 
 def verdict(rule_id, events, over, ask):

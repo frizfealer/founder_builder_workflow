@@ -43,22 +43,25 @@ def test_build_prompt_no_r11_leaves_out_section_row_and_decision():
     assert "## R-11 " not in text and "| the booking call got no answer |" not in text and "| D-02 |" not in text
     assert "R-11" not in text
     assert "| D-01 |" in text and "## R-09 " in text and "## R-10 " in text
-    section = RULES[RULES.index("## R-11 "):RULES.index("## What the agent does")]
+    section = RULES[RULES.index("## R-11 "):RULES.index("## R-12 ")]  # R-12 follows R-11 since task 114
     row = next(line for line in RULES.splitlines(keepends=True) if line.startswith("| the booking call got no answer |"))
     d02 = next(line for line in RULES.splitlines(keepends=True) if line.startswith("| D-02 |"))
     assert text == system_prompt("plain").replace(section, "").replace(row, "").replace(d02, "")
 
 
 ROWS_NAMING_R03 = ("| the visitor said yes to the proposal |", "| the visitor said yes to an earlier proposal",
-                   "| the visitor asks which tables or times are free |",
+                   "| the visitor asks which tables or times are free and gives none",
+                   "| the visitor asks which tables or times are free and gives only part",
+                   "| the visitor asks which tables or times are free and gives the date",
                    "| the visitor said yes to the proposal shown before a change")
 
 
 def test_build_prompt_no_r03_leaves_out_section_rows_and_its_decisions_only():
-    """Should leave out R-03's section, the four rows that name it ('the visitor said yes to the proposal', since
-    task 107 the yes to an earlier proposal, and since task 110 the question which tables are free and the yes to
-    the proposal shown before a change the agent could not carry out), D-04 and D-06, which state its sentences
-    on an earlier proposal and on such a change, and keep every other decision."""
+    """Should leave out R-03's section, the six rows that name it ('the visitor said yes to the proposal', since
+    task 107 the yes to an earlier proposal, since task 110 the question which tables are free and the yes to
+    the proposal shown before a change the agent could not carry out, and since task 114 the questions which
+    tables are free that give part or all of the date, time and party size), D-04 and D-06, which state its
+    sentences on an earlier proposal and on such a change, and keep every other decision."""
     text = system_prompt("no-R-03")
     assert "## R-03 " not in text and not [r for r in ROWS_NAMING_R03 if r in text]
     assert "| D-04 |" not in text and "| D-06 |" not in text

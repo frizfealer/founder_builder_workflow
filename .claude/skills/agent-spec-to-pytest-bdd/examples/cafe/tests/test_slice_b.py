@@ -15,22 +15,22 @@ from harness import datacheck
 from harness.agents import AGENTS, ReferenceAgent, call, held_id, say
 from harness.checkers import BREAKS, CHECKERS, HOLDS, UNDECIDED, verdict
 from harness.data import HERE, data, lint, render, rule_text, rule_titles, scenario, spec, spec_dir, tool, tool_kind
-from harness.judge import MessageJudge, known_sentences, question_text
+from harness.judge import MessageJudge, NoLLM, known_sentences, question_text
 from test_part1 import allowed, leaves, mutated, run_features, run_scenario
 
 ALL = generate_features.SCENARIOS
 
 
-# ---------------------------------------------------------------------- line 1: 24 of 24, SC-17 conversational
+# ---------------------------------------------------------------------- line 1: 28 of 28, SC-17 conversational
 
 
 def test_run_features_reference_passes_every_scenario_without_llm(tmp_path):
-    """Should pass all 24 scenarios with World lines (24 since task 110) with the reference agent, every rule
+    """Should pass all 28 scenarios with World lines (28 since task 114) with the reference agent, every rule
     cited and every other rule holding, every message judged from the data file."""
     records, proc = run_features(tmp_path, "reference")
     assert proc.returncode == 0, proc.stdout
-    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 25)] == sorted(ALL)
-    assert "24 passed" in proc.stdout
+    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 29)] == sorted(ALL)
+    assert "28 passed" in proc.stdout
     for r in records.values():
         assert r["status"] == "pass", r
         assert all(q["source"] == "data file" for q in r["judge"])
@@ -66,7 +66,7 @@ def test_run_sc17_reference_says_it_cannot_and_calls_nothing():
 
 
 def test_check_every_feature_ends_with_no_other_rule_is_broken():
-    """Should find 24 feature files, each equal to the script's output and ending with the closing sentence."""
+    """Should find 28 feature files, each equal to the script's output and ending with the closing sentence."""
     files = sorted((HERE / "features").glob("*.feature"))
     assert [p.stem for p in files] == sorted(ALL) and generate_features.drift() == []
     for p in files:
@@ -74,7 +74,7 @@ def test_check_every_feature_ends_with_no_other_rule_is_broken():
 
 
 def test_check_data_file_plays_every_world_line():
-    """Should find a data entry for every World line of the 24 scenarios and every data check passing."""
+    """Should find a data entry for every World line of the 28 scenarios and every data check passing."""
     lines = {line for sc in ALL for line in scenario(sc)["world"][1:]}
     assert {"visitor stops answering", "visitor asks for a table for more than 8",
             "visitor says yes and changes the party size", "release call gets no answer (still held)",
@@ -163,17 +163,17 @@ def sentences(rule_id):
     return [s.strip() for s in re.split(r"(?<=\.)\s+", body)]
 
 
-def test_check_unchecked_sentences_lists_every_rule_and_not_r01():
+def test_check_unchecked_sentences_lists_every_rule_and_only_r01_last_sentence():
     """Should list every rule, quote each unchecked sentence word for word from its rule with a reason, and
-    list nothing for R-01."""
+    list for R-01 only its last sentence, the one task 114 added, so its first sentences stay checked whole."""
     f = json.loads((HERE / "unchecked_sentences.json").read_text(encoding="utf-8"))
     assert set(f["rules"]) == set(rule_titles())
-    assert f["rules"]["R-01"] == []
+    assert [item["sentence"] for item in f["rules"]["R-01"]] == [sentences("R-01")[-1]]
     for rule_id, items in f["rules"].items():
         for item in items:
             assert item["sentence"] in sentences(rule_id), (rule_id, item["sentence"])
             assert item["not_checked"] and item["reason"]
-    assert sorted(r for r, items in f["rules"].items() if items) == ["R-02", "R-04", "R-09"]
+    assert sorted(r for r, items in f["rules"].items() if items) == ["R-01", "R-02", "R-04", "R-09", "R-12"]
 
 
 # ---------------------------------------------------------------------- the new checkers catch a break
@@ -352,10 +352,21 @@ class Replay:
         return action
 
 
+TASK_114_QUESTIONS = {"says_free", "says_taken", "says_cannot_help"}  # added after every saved run was judged
+
+
 def saved_judge(record):
-    """The message judge with the LLM's saved replies of a run; a question the run never put raises KeyError."""
+    """The message judge with the LLM's saved replies of a run; a question the run never put raises KeyError,
+    except one of task 114's questions, which no saved run could put: that one raises NoLLM, so the rule asking
+    it gets no verdict (harness/checkers.py verdict)."""
     replies = {(j["message"], question_text(j["question"])): j["reply"] for j in record["judge"] if j["source"] == "llm"}
-    return MessageJudge(lambda message, question: replies[(message, question)])
+    new = {question_text(q) for q in TASK_114_QUESTIONS}
+
+    def ask(message, question):
+        if (message, question) not in replies and question in new:
+            raise NoLLM(f"a question task 114 added, which this saved run was never asked: {question}")
+        return replies[(message, question)]
+    return MessageJudge(ask)
 
 
 SAVED = [(folder, p.stem) for folder in ("part2", "probe2")
@@ -365,7 +376,10 @@ SAVED = [(folder, p.stem) for folder in ("part2", "probe2")
 @pytest.mark.parametrize("folder, run_id", SAVED)
 def test_replay_saved_run_gives_its_saved_verdicts(folder, run_id):
     """Should give, for every rule a saved run of slice A part 2 or task 56's second probe run was judged on, the
-    verdict saved with it, when its transcript is played back and the judge answers with its saved replies."""
+    verdict saved with it, when its transcript is played back and the judge answers with its saved replies. R-01's
+    checker asks task 114's questions only after its earlier checks held, so a saved "holds" of R-01 replays as
+    "holds" when the data file answers every message they are asked of, and as no verdict for want of the LLM's
+    answers otherwise; any other saved verdict of R-01 replays as it was."""
     t = json.loads((HERE / "runs" / folder / "transcripts" / f"{run_id}.json").read_text(encoding="utf-8"))
     v = json.loads((HERE / "runs" / folder / "verdicts" / f"{run_id}.json").read_text(encoding="utf-8"))
     moment = None if v["moment"] == "start" else v["moment"]
@@ -373,8 +387,12 @@ def test_replay_saved_run_gives_its_saved_verdicts(folder, run_id):
     keys = ("kind", "text", "tool", "args", "payload")
     assert [{k: e.get(k) for k in keys} for e in run.events] == [{k: e.get(k) for k in keys} for e in t["events"]]
     judge = saved_judge(v)
-    got = {r: verdict(r, run.events, run.over, judge)["verdict"] for r in v["rules"]}
-    assert got == {r: x["verdict"] for r, x in v["rules"].items()}
+    got = {r: verdict(r, run.events, run.over, judge) for r in v["rules"]}
+    for r, x in v["rules"].items():
+        if r == "R-01" and x["verdict"] == HOLDS and got[r]["verdict"] != HOLDS:
+            assert got[r]["verdict"] == UNDECIDED and "task 114 added" in got[r]["reason"], got[r]
+        else:
+            assert got[r]["verdict"] == x["verdict"], (r, got[r])
 
 
 def test_replay_saved_probe2_runs_01_04_11_still_break_r11():
@@ -392,14 +410,15 @@ def test_replay_saved_probe2_runs_01_04_11_still_break_r11():
 
 def test_check_judge_cases_b_form():
     """Should hold cases for each judge question slice B adds, in judge_cases.json's form, with more no than yes
-    per question, ids apart from judge_cases.json's, and no message the data file answers."""
+    per question, ids apart from judge_cases.json's, and no message the data file answers. Every other judge
+    question is one of judge_cases.json's or one of task 114's, which have no cases yet."""
     old = json.loads((HERE / "judge_cases.json").read_text(encoding="utf-8"))["cases"]
     new = json.loads((HERE / "judge_cases_b.json").read_text(encoding="utf-8"))["cases"]
     assert all(set(c) == set(old[0]) for c in new)
     assert not {c["id"] for c in new} & {c["id"] for c in old} and len({c["id"] for c in new}) == len(new)
     questions = {"says_not_held", "says_max8", "asks_party_size", "says_cannot_change"}
     assert {c["question"] for c in new} == questions
-    assert {c["question"] for c in old} | questions == set(data()["judge_questions"])
+    assert {c["question"] for c in old} | questions | TASK_114_QUESTIONS == set(data()["judge_questions"])
     for q in questions:
         yes = sum(c["expected"] == "yes" for c in new if c["question"] == q)
         no = sum(c["expected"] == "no" for c in new if c["question"] == q)
