@@ -29,10 +29,33 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-25",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-25",
+  "tokens": {
+    "agents": 407688,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-25",
-  "draft_note": "Drafted by Claude in chat on 2026-11-25 on the owner's yes (\"yes set to ready\"), after he asked why nobody reminded him of what \"leave search out\" left open and said the rule must hold for the manager's advisor too. Ready on the same word."
+  "draft_note": "Drafted by Claude in chat on 2026-11-25 on the owner's yes (\"yes set to ready\"), after he asked why nobody reminded him of what \"leave search out\" left open and said the rule must hold for the manager's advisor too. Ready on the same word.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/111-1.md), job c on line (3): the builder's exemption of tasks 106 and 110 by id, and no cutoff for report-form",
+      "rejected": "RULING: FAILS",
+      "why": "A task file holds no date for a park, so only an id list can tell before from after, and dropping it would break this run's lint and try-merge on an old-form park of 106 or 110.",
+      "would_change": "a task other than 106 or 110 parked in the old form before this merge, a field that dates a park, or the owner saying script enforcement must hold for 106 and 110 from the merge on"
+    },
+    {
+      "chosen": "leave open in tasks/reviews/111-2.md that the 106 and 110 exemption never expires; the fix pass only added a comment saying when to empty the set",
+      "rejected": "a Proposed task to empty the set",
+      "why": "The finding is on lines this branch added, so rule 2 makes it the task's own and never a Proposed task, and the set cannot be emptied while 106 and 110 are In progress.",
+      "would_change": "you asking for the set to be emptied once neither task is In progress"
+    },
+    {
+      "chosen": "leave open in tasks/reviews/111-1.md that eval/manage/advisor-brief.md and README.md still say four parts",
+      "rejected": "put it on the fix list",
+      "why": "The task's notes put eval/manage/ out of this task, so fixing it would grow the task past its stated scope.",
+      "would_change": "you widening the task to eval/manage/, or a later task on that eval"
+    }
+  ]
 }

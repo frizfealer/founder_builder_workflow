@@ -1,0 +1,51 @@
+{
+  "id": 113,
+  "title": "skill-iterate: a trial whose owner stand-in writes a record passage the record does not hold is caught before grading",
+  "item": "/trial runs, on every trial before the set is graded, the validity commands the skill's eval folder names (for agent-spec: the frozen check_standin.py); a trial that fails one is a harness failure, reported and rerun once under the rule /trial already has for a trial that dies on infrastructure",
+  "motivation": "In task 106's set it6, trial it6-3 failed the gated metric quote_valid on three quotes the owner stand-in wrote as record passages (C-53, C-56, C-58); the skill copied them word for word. eval/agent-spec/new-format/grader/check_standin.py already exits 1 on such a trial (it6-3: 3 quotes not in the record; it6-1, it6-2 and base-1125-1..3: 0), but neither /trial nor grading.json runs it, so the fault surfaced only as a failed gate after about 800,000 agent tokens.",
+  "notes": "Drafted by the manager on 2026-11-25 from task 106's park (tasks/advice/106-2.md). What to decide before Ready: whether a trial that fails check_standin.py is rerun as an infrastructure failure under /trial step 3, or only reported beside the grade table. Either way it touches the measurement (commands/trial.md, and grading.json if the check becomes a metric), which is yours. This task changes eval/agent-spec/ only if the check is added there; if it is, task 106's it6 result goes stale (checks.py stale) unless 106 merges first. THE OWNER'S CHOICE, 2026-11-25, in chat (\"Item 2 yes\"): rerun, not only report, and no change to the grading file. WHAT CHANGES. (a) An eval folder may hold `validity.txt`: commands, one per line, each run from the repo's root with a trial's results folder as its last argument, exiting 0 when the trial's harness did its part. eval/agent-spec/validity.txt names `python3 eval/agent-spec/new-format/grader/check_standin.py`. The trial command stays free of any one skill's names. (b) .claude/skills/skill-iterate/commands/trial.md, in its validation step and before grading: run each validity command on each trial. A trial that fails one is a harness failure: its label, the command and the end of its output are reported, and it is rerun once under the same label by step 3's rule for a trial that dies on infrastructure, with the rerun noted in trial.json warnings and the failed folder kept beside it under `<label>-invalid`. A second failure of the same trial stops the set before grading and is reported; nothing is graded. (c) THE BOUND: only a validity command's exit code makes a trial invalid. A trial that fails a gated metric is never rerun for that, and the command says so. (d) The report of /trial names every rerun and its cause. Tests where the skill has them; otherwise the reviewer reads the steps against these notes. NOT IN THIS TASK: grading.json, grade.py, any metric, the stand-in's brief or the trial prompt (a per-reply check of the stand-in is a later task, only if a second trial is flagged).",
+  "summary": {
+    "what": [
+      "After each trial and before grading, the trial command runs an existing script that compares every quote the stand-in gave with your record.",
+      "A trial whose stand-in quoted something the record does not hold is reported as a harness failure and run again once.",
+      "A second failure of the same trial stops the set and is reported to you. A trial that fails a quality count is never rerun for that."
+    ],
+    "outcome": "A trial failed by its stand-in is seen as a harness fault at once, not read later as the skill's failure in the grade table.",
+    "scope": "Changes the trial command's steps and adds one small file to the agent-spec eval folder that names the script to run. Leaves alone the grading file, every metric, the stand-in's brief, the frozen inputs, the baselines and every skill.",
+    "risk": "Medium. A rule that allows a rerun could be used to rerun trials until one passes; here only the script's result can trigger it, once, and the failed trial's folder is kept. Reverting one merge undoes it.",
+    "cost": "One builder run and one review, about 200,000 agent tokens, like task 108's change to a command's steps (290,376)."
+  },
+  "done_means": "(1) .claude/skills/skill-iterate/commands/trial.md runs each command of eval/<skill>/validity.txt, when that file exists, on every trial before grading, and says what (b) and (c) of the notes say: one rerun under the same label, the failed folder kept as `<label>-invalid`, the rerun noted in trial.json warnings, a second failure stops the set ungraded, and no rerun for a failed gated metric. (2) eval/agent-spec/validity.txt names check_standin.py as in (a), and run by hand that command exits 1 on eval/agent-spec/results/it6-3 and 0 on base-1125-1; both outputs are in the builder's report. (3) /trial's report step names every rerun and its cause. (4) No change to grading.json, grade.py, a metric, the stand-in's brief or a trial prompt. (5) tasks.py lint passes and the commands of each skill's and eval folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/skill-iterate/",
+    "eval/agent-spec/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "skill-iterate",
+    "agent-eval"
+  ],
+  "depends_on": [
+    {
+      "id": 106,
+      "soft": false
+    }
+  ],
+  "status": "Ready",
+  "added": "2026-11-25",
+  "finished": "",
+  "tokens": null,
+  "outside_problems": [
+    {
+      "file": ".claude/commands/trial.md",
+      "problem": "Step 5 validates each trial.json but never runs eval/agent-spec/new-format/grader/check_standin.py, so a trial whose owner stand-in wrote a record passage the record does not hold (it6-3, task 106) reaches grading and fails quote_valid as if the skill were at fault."
+    }
+  ],
+  "source_chat": "task 106's park, 2026-11-25 (tasks/advice/106-2.md)",
+  "draft_note": "Drafted by the manager on 2026-11-25 in task 106's park commit, under rule 2: a problem that existed before task 106's branch and lies outside its change. done_means is left for you, since the choice in its notes (rerun or report) changes the measurement. may_edit, verified_by, runs_as, priority, tags and depends_on are drafts. On 2026-11-25 the owner chose rerun over report-only and said yes to Ready (\"Item 2 yes\"); Claude in chat wrote done_means, the notes' WHAT CHANGES, the summary and may_edit, and made the wait for task 106 a hard one, since this task adds a file under eval/agent-spec/ and would make 106's result stale."
+}

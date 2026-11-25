@@ -49,6 +49,44 @@ def test_lint_needs_you_requires_question():
     assert any("needs_you" in e for e in tasks.lint(as_files(task(1, status="Needs you")), TAGS))
 
 
+# --- task 111: what the recommended answer leaves open --------------------------------------------
+
+# A needs_you in the form before task 111: question, recommendation and if_vetoed, no leaves_open.
+PARKED_BEFORE_111 = {"question": "checks.py verify failed after the retry: the grader's tests fail. Set it Ready again?",
+                     "recommendation": "yes, once the new baseline is set",
+                     "if_vetoed": "It stays parked."}
+
+
+def parked(task_id, needs_you):
+    return task(task_id, status="Needs you") | {"needs_you": needs_you}
+
+
+@pytest.mark.parametrize("leaves_open", ["nothing", "Its branch stays; should the next run rebuild it from the "
+                                                    "working branch? Recommended: yes."])
+def test_lint_passes_needs_you_with_leaves_open(leaves_open):
+    """Should pass a parked task whose needs_you says what the recommended answer leaves open, the word nothing included, whatever its id."""
+    ny = PARKED_BEFORE_111 | {"leaves_open": leaves_open}
+    for task_id in (50, 106, 112):
+        assert tasks.lint(as_files(parked(task_id, ny)), TAGS) == []
+
+
+@pytest.mark.parametrize("task_id", [50, 111, 112])
+@pytest.mark.parametrize("leaves_open", [None, "", "  "])
+def test_lint_refuses_needs_you_without_leaves_open(task_id, leaves_open):
+    """Should refuse a needs_you written after task 111 that lacks leaves_open or leaves it empty, an old task parked again included, and name the part."""
+    ny = PARKED_BEFORE_111 | ({} if leaves_open is None else {"leaves_open": leaves_open})
+    errs = tasks.lint(as_files(parked(task_id, ny)), TAGS)
+    assert any("needs_you" in e and "leaves_open" in e for e in errs), errs
+
+
+@pytest.mark.parametrize("task_id", [106, 110])
+def test_lint_passes_a_task_parked_before_task_111(task_id):
+    """Should pass the needs_you of a task a run that started before task 111 merged could park, in the form before it, and still refuse an empty leaves_open on it."""
+    assert tasks.lint(as_files(parked(task_id, PARKED_BEFORE_111)), TAGS) == []
+    errs = tasks.lint(as_files(parked(task_id, PARKED_BEFORE_111 | {"leaves_open": ""})), TAGS)
+    assert any("leaves_open" in e for e in errs), errs
+
+
 def test_lint_missing_tags():
     """Should fail a task that has no tags field, and one whose tags list is empty."""
     no_field = {k: v for k, v in task(1).items() if k != "tags"}

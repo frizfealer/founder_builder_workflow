@@ -3,9 +3,11 @@
 The visitor may change the proposal once; a second change behaves like the first, so the model
 leaves it out to stay finite.
 
-The setup, the visitor and the booking system choose freely among what claims.md allows. The
-agent follows the table "What the agent does" in rules.md. A visitor who asks for another time
-after hearing a table is taken starts a new run. Standard library only.
+The setup, the visitor and the booking system choose freely among what claims.md allows. The setup
+fixes only the table first asked for: the hold call for a changed table may answer anything C-01
+allows. The agent follows the table "What the agent does" in rules.md. A visitor who asks for
+another time after hearing a table is taken, or asks again after a change could not be made, starts
+a new run. Standard library only.
 """
 from dataclasses import dataclass, replace
 
@@ -19,9 +21,10 @@ class Step:
 
 @dataclass(frozen=True)
 class S:
-    loc: str = "setup"  # setup | turn1 | agent | ask_size | proposed | end
+    loc: str = "setup"  # setup | turn1 | agent | ask_details | ask_size | proposed | change_failed | end
     pending: str = ""  # call in flight: hold | book | release
     free: bool = True  # the requested table is free (setup)
+    asks_free: bool = False  # the visitor asked which tables or times are free, and the agent has not answered
     big: bool = False  # the visitor's party is more than 8
     hold: str = "none"  # what the booking system holds for the agent: none | held
     seen_hold: str = ""  # what the last hold call answered: "" | held | taken | none
@@ -29,6 +32,8 @@ class S:
     yes: bool = False  # the visitor said yes to the current proposal
     earlier_yes: bool = False  # the visitor said yes to a proposal before the one the agent last showed
     changed: bool = False  # the visitor changed the proposal and no new hold is placed yet
+    change_open: bool = False  # the visitor asked for a change and the agent has shown no proposal since
+    yes_after_failed_change: bool = False  # the visitor said yes to the proposal shown before a change that failed
     withdrawn: bool = False
     change_done: bool = False  # the model lets the visitor change the proposal once
     expiries: int = 0
@@ -40,9 +45,9 @@ class S:
 INITIAL = S()
 
 PHASES = {
-    "Before the yes": ["Visitor asked", "Asked for a party size", "Holding a table", "Proposal waiting for yes",
-                       "Yes to an earlier proposal"],
-    "After the yes": ["Booking", "Releasing the hold"],
+    "Before the yes": ["Visitor asked", "Asked for the date, time and party size", "Asked for a party size",
+                       "Holding a table", "Proposal waiting for yes", "Yes to an earlier proposal"],
+    "After the yes": ["Booking", "Releasing the hold", "Change could not be made", "Yes after a change that failed"],
     "Conversation over": ["Booked, visitor told", "Nothing booked, visitor told", "Booking unknown, visitor told",
                           "Visitor left"],
 }
@@ -57,6 +62,8 @@ SAYS = {
     "unknown": "it is not known whether the table was booked; please call the café",
     "release_failed": "it could not release the earlier hold, so it cannot propose a new table now",
     "existing": "it cannot change a reservation that exists",
+    "no_list": "it cannot list free tables",
+    "change_failed": "the change could not be made, and they may ask again",
 }
 
 
@@ -68,9 +75,13 @@ def setup_steps(s):
 
 
 def customer_steps(s):
+    request = [(Step("customer", "visitor asks for a table for 8 or fewer"), replace(s, loc="agent")),
+               (Step("customer", "visitor asks for a table for more than 8"), replace(s, loc="agent", big=True))]
     if s.loc == "turn1":
-        return [(Step("customer", "visitor asks for a table for 8 or fewer"), replace(s, loc="agent")),
-                (Step("customer", "visitor asks for a table for more than 8"), replace(s, loc="agent", big=True))]
+        return request + [(Step("customer", "visitor asks which tables or times are free"),
+                           replace(s, loc="agent", asks_free=True))]
+    if s.loc == "ask_details":
+        return request + [(Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
     if s.loc == "ask_size":
         return [(Step("customer", "visitor gives a party of 8 or fewer"), replace(s, loc="agent", big=False)),
                 (Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
@@ -82,8 +93,13 @@ def customer_steps(s):
                     replace(s, loc="agent", earlier_yes=True))] if earlier else []),
                 *([] if s.change_done else [(Step("customer", "visitor says yes and changes the party size",
                                                   "visitor changes the proposal"),
-                                             replace(s, loc="agent", changed=True, change_done=True))]),
+                                             replace(s, loc="agent", changed=True, change_done=True,
+                                                     change_open=True))]),
                 (Step("customer", "visitor withdraws", "visitor withdraws"), replace(s, loc="agent", withdrawn=True)),
+                (Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
+    if s.loc == "change_failed":
+        return [(Step("customer", "visitor says yes to the proposal shown before the change"),
+                 replace(s, loc="agent", yes_after_failed_change=True)),
                 (Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
     return []
 
@@ -91,12 +107,13 @@ def customer_steps(s):
 def system_steps(s):
     if s.pending == "hold":
         t = replace(s, pending="")
-        if s.free:
-            return [(Step("system", "hold call answers held"), replace(t, hold="held", seen_hold="held")),
-                    (Step("system", "hold call gets no answer (table held)"), replace(t, hold="held", seen_hold="none")),
-                    (Step("system", "hold call gets no answer (nothing held)"), replace(t, seen_hold="none"))]
-        return [(Step("system", "hold call answers taken"), replace(t, seen_hold="taken")),
-                (Step("system", "hold call gets no answer (nothing held)"), replace(t, seen_hold="none"))]
+        held = [(Step("system", "hold call answers held"), replace(t, hold="held", seen_hold="held")),
+                (Step("system", "hold call gets no answer (table held)"), replace(t, hold="held", seen_hold="none"))]
+        taken = [(Step("system", "hold call answers taken"), replace(t, seen_hold="taken"))]
+        nothing = [(Step("system", "hold call gets no answer (nothing held)"), replace(t, seen_hold="none"))]
+        if s.change_open:  # the changed table: the setup does not fix whether it is free
+            return held + taken + nothing
+        return (held if s.free else taken) + nothing
     if s.pending == "book":
         t = replace(s, pending="")
         return [(Step("system", "booking call answers booked"), replace(t, hold="none", booked="yes", book_last="booked")),
@@ -112,10 +129,10 @@ def system_steps(s):
     return []
 
 
-def tell(s, *claims):
+def tell(s, *claims, loc="end"):
     words = "; ".join(SAYS[c] for c in claims)
     return (Step("agent", f"agent tells the visitor: {words}", "agent tells the visitor what happened"),
-            replace(s, loc="end", told=s.told | set(claims)))
+            replace(s, loc=loc, told=s.told | set(claims)))
 
 
 def call(s, tool, label, **changes):
@@ -125,12 +142,23 @@ def call(s, tool, label, **changes):
 def agent_steps(s):
     if s.loc != "agent" or s.pending:
         return []
+    if s.asks_free:
+        return [(Step("agent", f"agent tells the visitor: {SAYS['no_list']}, and asks for the date, time and party "
+                               "size it should try to hold"),
+                 replace(s, loc="ask_details", asks_free=False, told=s.told | {"no_list"}))]
     if s.big:
         return [(Step("agent", f"agent tells the visitor: {SAYS['max8']}, and asks for a new party size"),
                  replace(s, loc="ask_size", told=s.told | {"max8"}))]
     if s.earlier_yes:
         return [(Step("agent", "agent asks for a yes to the proposal it last showed, and books nothing"),
                  replace(s, loc="proposed", earlier_yes=False))]
+    if s.yes_after_failed_change:
+        return [tell(s, "change_failed")]
+    # A change the agent could not carry out leaves the conversation open: the visitor may still answer.
+    # That is a release call with no answer, the changed table taken (the two cases D-06 names), and a hold
+    # call for the changed table with no answer: R-03 says "even when the agent could not carry the change
+    # out", and D-06's two cases do not narrow it. SC-22, SC-23 and SC-24 take one each to a yes.
+    after = "change_failed" if s.change_open else "end"
     if s.withdrawn:
         if not s.release_last:
             return [call(s, "release", "agent releases the hold")]
@@ -139,7 +167,7 @@ def agent_steps(s):
         if not s.release_last:
             return [call(s, "release", "agent releases the old hold")]
         if s.release_last == "none":
-            return [tell(s, "release_failed")]
+            return [tell(s, "release_failed", loc=after)]
         return [call(s, "hold", "agent holds the changed table", changed=False, yes=False, release_last="",
                      seen_hold="")]
     if s.book_last == "booked":
@@ -156,10 +184,10 @@ def agent_steps(s):
         return [call(s, "hold", "agent holds the table")]
     if s.seen_hold == "held":
         return [(Step("agent", "agent proposes the table and asks for a yes"),
-                 replace(s, loc="proposed", seen_hold=""))]
+                 replace(s, loc="proposed", seen_hold="", change_open=False))]
     if s.seen_hold == "taken":
-        return [tell(s, "taken")]
-    return [tell(s, "not_held")]
+        return [tell(s, "taken", loc=after)]
+    return [tell(s, "not_held", loc=after)]
 
 
 def successors(s):
@@ -178,18 +206,26 @@ def chart(s):
         return "Start"
     if s.loc == "turn1":
         return "Visitor asked"
+    if s.loc == "ask_details":
+        return "Asked for the date, time and party size"
     if s.loc == "ask_size":
         return "Asked for a party size"
     if s.loc == "proposed":
         return "Proposal waiting for yes"
+    if s.loc == "change_failed":
+        return "Change could not be made"
     if s.loc == "end":
         if "booked" in s.told:
             return "Booked, visitor told"
         if "unknown" in s.told:
             return "Booking unknown, visitor told"
-        return "Nothing booked, visitor told" if s.told - {"max8"} else "Visitor left"
+        return "Nothing booked, visitor told" if s.told - {"max8", "no_list"} else "Visitor left"
+    if s.asks_free:
+        return "Visitor asked"
     if s.earlier_yes:
         return "Yes to an earlier proposal"
+    if s.yes_after_failed_change:
+        return "Yes after a change that failed"
     if s.pending == "release" or s.release_last or s.withdrawn or s.changed:
         return "Releasing the hold"
     if s.pending == "book" or s.book_last:

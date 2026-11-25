@@ -65,7 +65,7 @@ including one the builder added, which you complete in the merge or park commit.
   owner). When none holds, take the option that is cheapest to undo, write the draft with it, and
   log it in that task's `decided_for_you` with its why. When one holds, leave the choice open,
   say so in the task's `draft_note`, and put the choice under Needs you in the run report with
-  the reason named, in the four parts of step 9.
+  the reason named, in the five parts of step 9.
 
 ## 1. Start
 
@@ -79,7 +79,7 @@ records the working branch's commit, removes each worktree an earlier run left u
 `build/worktrees/` with no uncommitted change (its branch stays), and prints a line for each
 worktree that holds one, left as it is, and for each task left In progress, with a
 recommendation. Each of those lines goes
-under Needs you in the run report as it is, in the four parts of step 9.
+under Needs you in the run report as it is, in the five parts of step 9.
 
 ## 2. Take
 
@@ -426,7 +426,9 @@ reaches this step; when the batch is done, step 2.
 Every park names one of the four reasons of SKILL.md (What needs the owner): `permission`,
 `your-action`, `owner-fact` or `failed`. The question in `needs_you` starts with the specific
 cause: the output of the script that failed or of `checks.py consult`, or the name of the check
-that failed; then what the owner must decide or do.
+that failed; then what the owner must decide or do. `needs_you` holds, in this order, `question`,
+`recommendation`, `leaves_open` and `if_vetoed`: the question, then step 9's `Recommended:`,
+`Leaves open:` and `If you say no:`, each written to step 9's standard.
 First `checks.py consult <id> <reason> <branch>`, with the
 task's branch, or without it when there is none (the outside-need park at step 3). It also
 checks the always-park conditions the repo shows, whatever the reason; when one holds, the task
@@ -434,7 +436,8 @@ parks under the one reason its output names, `permission` when a permission cond
 beside a your-action one, and the question gives every cause it names. If it exits 1, the task always parks: go on below
 without the advisor, with its output in the question. If it exits 3, it could not decide: park
 without the advisor, with its output in the question. If it exits 0, dispatch a fresh
-`manager-advisor` for job (b) with the task file's path, the reason and the question, the branch,
+`manager-advisor` for job (b) with the task file's path, the reason, the `needs_you` you would
+write (the question, its recommendation, `leaves_open` and `if_vetoed`), the branch,
 `git diff <working branch>...<branch>` and `<worktree>` as the place to read the branch's files
 when there is one, and the reviewer and advisor replies so far. Tell it to start its reply with
 `RULING: PARK` or `RULING: NO PARK`, then `JOB: b`. On `RULING: NO PARK`, the first in this task
@@ -445,7 +448,10 @@ merge: `checks.py verify`, the review or the advisor's line of step 5, `checks.p
 `checks.py try-merge`, or `checks.py stale`; the advisor never overrides a check, and the merge hook still
 refuses a merge whose checks fail. If the check fails again, park through this step again. On
 `RULING: PARK`, or a `RULING: NO PARK` after one was already followed in this task run, park below
-with the reply's points in the recommendation.
+with the reply's points in the recommendation. When the reply returns the park's `leaves_open`
+(its **Returned:**), write the consequence it names into `leaves_open`, with the follow-up
+question it raises, when it raises one, and your recommended answer; a returned part goes to no
+advisor again.
 
 On the working branch, edit only this task's file: `status` Needs you, `needs_you`,
 `decided_for_you`, `tokens` (as in step 7), and `for_retry`. When step 5 ran in this task run,
@@ -469,7 +475,7 @@ the batch's other tasks; when every one has merged or parked, go to step 2.
 ## 9. End
 
 `checks.py tokens` for the Tokens lines. Then list the items you would put under Needs you, each
-in its four parts (below the template), and put the list to a second reader before you write the
+in its five parts (below the template), and put the list to a second reader before you write the
 report. With an empty list, dispatch no advisor. Otherwise dispatch a fresh `manager-advisor` for
 job (e), described `run report: advisor (job e)`, with the list quoted and SKILL.md's sections
 What needs the owner and What reaches the owner quoted. Its tokens, `subagent_tokens` in its
@@ -485,6 +491,10 @@ Apply each ruling:
   summary (Every task you draft, above), with `tasks.py lint` passing, and show it under Needs you
   by its summary; else it goes under Decided for you as not taken up, with the advisor's reason.
 
+For each item the reply returns under **Returned:**, one that stays under Needs you, write the
+consequence it names into the item's `Leaves open:`, with the follow-up question it raises, when it
+raises one, and your recommended answer; a returned item goes to no advisor again.
+
 Prepend this run to `tasks/RUNS.md`, with Needs you as it stands after the rulings, and run
 `checks.py report-form tasks/RUNS.md`: fix each item it names. When you dispatched the advisor,
 save the reply word for word as `tasks/advice/run-<date>-<time>.md`, with the date and time of the
@@ -496,7 +506,7 @@ task file after it, and no reply path when no advisor ran. Naming the files leav
 change in the main folder, a file an agent changed included.
 
 The hook reads that commit: it refuses it when `checks.py report-form` fails on `tasks/RUNS.md`, or
-when Needs you holds an item of the four-part form and the commit holds no advisor reply of this
+when Needs you holds an item of the five-part form and the commit holds no advisor reply of this
 run, and its message names which. On a first refusal, fix what its message names and commit again.
 On a second refusal, commit nothing and give the report, with the hook's message, in your final
 message, as when the main-folder check fails. Leave `tasks/RUNS.md`, the reply and each drafted
@@ -530,7 +540,7 @@ A deleted branch is restored with `git branch <name> <id>` while git still holds
 - <what the item is about>: not taken up as a task, since rule 2 does not let an agent create it; the advisor ruled TASK because <its reason>
 
 ### Parked
-- task <id> (<park reason>): <question>. Recommended: <answer>. If you veto: <what changes>.
+- task <id> (<park reason>): <question>. Recommended: <answer>. Leaves open: <what a yes leaves open, or nothing>. If you veto: <what changes>.
 
 ### Needs you
 - task <id> (Proposed): <title>. Ready, change or drop.
@@ -543,41 +553,49 @@ A deleted branch is restored with `git branch <name> <id>` while git still holds
 - task <id> (draft): <the choice the draft leaves open>
   - Question: <the choice, as one question you can answer with yes or no>?
   - Recommended: <one answer>
+  - Leaves open: <what a yes leaves open, or nothing>
   - If you say no: <what changes>
   - Reason: <the reason>, <the condition of it that holds>. Why: <the manager's reason, one sentence>
 - branch <name> (not deleted): <checks.py superseded's output, as it is>
   - Question: Delete branch <name>?
   - Recommended: <the script's recommendation: yes to delete, no to keep>
+  - Leaves open: <what a yes leaves open, or nothing>
   - If you say no: <what changes>
   - Reason: permission, hard to undo, a deletion. Why: <the manager's reason, one sentence>
 - worktree <path> (not removed): <git's refusal, one line>
   - Question: Remove worktree <path>?
   - Recommended: <one answer, with its reason>
+  - Leaves open: <what a yes leaves open, or nothing>
   - If you say no: <what changes>
   - Reason: permission, hard to undo, a deletion. Why: <the manager's reason, one sentence>
 - <a line of checks.py run-start for a worktree that holds uncommitted changes, as it is>
   - Question: Discard the uncommitted changes in worktree <path>?
   - Recommended: <one answer, with its reason>
+  - Leaves open: <what a yes leaves open, or nothing>
   - If you say no: <the line's "If you veto">
   - Reason: permission, hard to undo. Why: <the manager's reason, one sentence>
 - <a line of checks.py run-start for a task left In progress, as it is>
   - Question: Set task <id> to Ready again?
   - Recommended: <the line's recommendation>
+  - Leaves open: <what a yes leaves open, or nothing>
   - If you say no: <the line's "If you veto">
   - Reason: permission, it sets a task to Ready. Why: only you set a task Ready.
 - merge limit reached: <checks.py merge-limit's output>
   - Question: Tag your review, so the tasks that wait can run?
   - Recommended: yes, `git tag review/<date> re-create-from-scratch` once you have read the merged work
+  - Leaves open: <what a yes leaves open, or nothing>
   - If you say no: the next run merges nothing
   - Reason: your-action, only you can do the next step. Why: the review tag records that you have read the merged work.
 - main folder check failed: <its output>
   - Question: Keep the change made in the main folder?
   - Recommended: <one answer>
+  - Leaves open: <what a yes leaves open, or nothing>
   - If you say no: <what changes>
   - Reason: owner-fact, only you know the answer. Why: only you know whose change it is and what to keep.
 - task <draft id> (draft not written): <tasks.py lint's output>
   - Question: Write the task's fields yourself when you set it Ready?
   - Recommended: <one answer>
+  - Leaves open: <what a yes leaves open, or nothing>
   - If you say no: <what changes>
   - Reason: permission, it changes an owner's field. Why: a Ready task's fields are yours, and the manager's draft did not pass lint.
 ```
@@ -591,10 +609,15 @@ owner) holds, each with the reason named. An item for which none holds is not th
 it, and it sits under Decided for you. A problem a new task would fix is no reason: it is a
 Proposed task. A Proposed task is shown by its
 `summary`, in the order What, Outcome, Scope, Risk, Cost,
-with What as a list, and no pass line. Every other item has four parts, each a sub-bullet of the
+with What as a list, and no pass line. Every other item has five parts, each a sub-bullet of the
 item as in the template:
 - `Question:` the question, in one sentence he can answer with yes or no, ending in `?`;
 - `Recommended:` one answer, never two joined by or;
+- `Leaves open:` one or two sentences on what the recommended answer removes, changes or commits
+  him to that the question does not say; when that raises a further question only he can answer,
+  that question with its own recommended answer, so he answers both at once. An answer that
+  removes something the product or the workflow offered always raises one: what happens when
+  someone asks for it. When there is nothing, the part says `nothing`; it is always there;
 - `If you say no:` what changes;
 - `Reason:` the name of the reason that holds and the condition of it that holds, then `Why:` and
   your reason in one sentence.
@@ -602,8 +625,8 @@ item as in the template:
 The item's own line says what it is about; a script's line goes there as it is. An item never asks
 him only to read a file: it states the question the file raises, and names the file as where the
 evidence is. `checks.py report-form tasks/RUNS.md` names each item of the newest run that lacks a
-part. A parked task sits under Parked with its park reason: SKILL.md's Park, never ask decides it,
-not What reaches the owner.
+part. A parked task sits under Parked with its park reason and its `needs_you` (step 8): SKILL.md's
+Park, never ask decides it, not What reaches the owner.
 
 Tokens: `checks.py tokens` holds every agent result counted on its task in this run, including
 judges and trials inside an iterate task.
@@ -611,6 +634,6 @@ judges and trials inside an iterate task.
 Report in one message, the closing message to the owner, with the same split as the report:
 tasks merged; tasks parked; Needs you as it stands after the advisor's rulings, each Proposed task
 by its summary, What first and as a list, and each other item for which a reason holds, with the
-reason named, in its four parts; Decided for you, the items the advisor settled included; and the
+reason named, in its five parts; Decided for you, the items the advisor settled included; and the
 path of `tasks/RUNS.md`. Call nothing his call that sits under Decided for you: you made that
 choice, and he can reverse it.

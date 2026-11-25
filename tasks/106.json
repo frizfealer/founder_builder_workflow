@@ -3,7 +3,7 @@
   "title": "agent-spec: every spec has a fallback rule for a case no row covers",
   "item": "The agent-spec skill asks the owner once what the agent does in a case no row of \"What the agent does\" covers, writes that as a rule and a last row, and its finders report a missing case only when the fallback would be wrong for money or for the customer",
   "motivation": "The owner said yes to this direction on 2026-11-23. The Harbor Goods table has 77 rows and no row for anything else, so every case nobody listed is a gap by definition, and each checking round finds one more (tasks 85, 90, 97, 101, 104). A finder has no bar for whether a missing case matters: silence is a Gap, and a Gap is ruled Real. With a fallback the owner chose, an unlisted case is safe by default, and what is left to find is the cases where that default is wrong.",
-  "notes": "Draft of the change, for one /iterate round on agent-spec; plan first and change one thing. (a) INTERVIEW. Step 2 asks once, as a decision of the owner's: in a case no row covers, what does the agent do? Recommended answer to put to him: it changes nothing, says it cannot help with that here, and hands off to staff. His answer is a rule with a decision row. (b) THE TABLE. \"What the agent does\" ends with the fallback row, citing that rule. (c) THE CHECKER still prints every state in which only the fallback applies, as a list for the owner and not as an error, so he sees how much rests on the fallback; a state with no step at all stays an error. (d) THE FINDERS. A missing case is a Gap finding only when the fallback would be wrong there: money owed or taken, an action that cannot be undone, or a customer left without an answer they were promised. The brief says so, with one example each way. (e) MEASURE with the eval of agent-spec as it stands: three trials against the build2 baseline, the gated counts no worse, and the number of Gap findings per trial reported beside the baseline's. NOT IN THIS TASK: decision tables (task 105 tests that idea first); any change to an existing example's spec. THE RETRY, 2026-11-25, on the owner's yes. The first attempt (set it5, branch iterate/agent-spec/it5 at 0c6b014, kept unmerged and undeleted) failed the gate against the old baseline, which task 112 has since replaced; graded against the new one its three trials pass. Start from a fresh branch off the working branch, bring that attempt's edit over as it stands, and change one thing: the recommended answer of (a). It was \"hands off to staff\", and in all three trials the hand-off request took an order and a reason from a closed list that an uncovered case does not have (it5-1 F7, it5-3 F4, it5-2 F4). The recommended answer becomes: the agent changes nothing, says it cannot help with that here, and tells the customer how to reach staff; it calls a hand-off request only when the spec's Systems table has one that accepts a case with no order. Run its own three trials (set it6) at effort high on Opus, as the baseline ran.",
+  "notes": "Draft of the change, for one /iterate round on agent-spec; plan first and change one thing. (a) INTERVIEW. Step 2 asks once, as a decision of the owner's: in a case no row covers, what does the agent do? Recommended answer to put to him: it changes nothing, says it cannot help with that here, and hands off to staff. His answer is a rule with a decision row. (b) THE TABLE. \"What the agent does\" ends with the fallback row, citing that rule. (c) THE CHECKER still prints every state in which only the fallback applies, as a list for the owner and not as an error, so he sees how much rests on the fallback; a state with no step at all stays an error. (d) THE FINDERS. A missing case is a Gap finding only when the fallback would be wrong there: money owed or taken, an action that cannot be undone, or a customer left without an answer they were promised. The brief says so, with one example each way. (e) MEASURE with the eval of agent-spec as it stands: three trials against the build2 baseline, the gated counts no worse, and the number of Gap findings per trial reported beside the baseline's. NOT IN THIS TASK: decision tables (task 105 tests that idea first); any change to an existing example's spec. THE RETRY, 2026-11-25, on the owner's yes. The first attempt (set it5, branch iterate/agent-spec/it5 at 0c6b014, kept unmerged and undeleted) failed the gate against the old baseline, which task 112 has since replaced; graded against the new one its three trials pass. Start from a fresh branch off the working branch, bring that attempt's edit over as it stands, and change one thing: the recommended answer of (a). It was \"hands off to staff\", and in all three trials the hand-off request took an order and a reason from a closed list that an uncovered case does not have (it5-1 F7, it5-3 F4, it5-2 F4). The recommended answer becomes: the agent changes nothing, says it cannot help with that here, and tells the customer how to reach staff; it calls a hand-off request only when the spec's Systems table has one that accepts a case with no order. Run its own three trials (set it6) at effort high on Opus, as the baseline ran. THE OWNER'S PERMISSION, 2026-11-25, after the retry parked as failed (tasks/advice/106-2.md): \"1. Yes. Set trial it6-3 aside as a stand-in fault, run one replacement trial, and merge if the gate passes\". Trial it6-3 failed quote_valid (0.94) on three quotes its owner stand-in wrote as record passages the record does not hold (C-53, C-56, C-58); the frozen eval/agent-spec/new-format/grader/check_standin.py exits 1 on it6-3 and 0 on it6-1, it6-2 and base-1125-1..3. So: on branch iterate/agent-spec/it6 as it stands, with no further edit to the skill, run one trial it6-4 at effort high on Opus; it6-3's folder stays in place; the gate and pass line (3) are read on it6-1, it6-2 and it6-4. If check_standin.py exits 1 on it6-4 as well, or the gate fails on those three, park as failed and run nothing more. The set-aside rests on that script's exit code and on nothing else; it is no licence to set a trial aside on a judgment. When the task merges, branch iterate/agent-spec/it5 is deleted, on his word. THE OWNER'S SECOND PERMISSION, 2026-11-25 (\"yes\"), after the task parked as failed on checks.py stale (tasks/advice/106-3.md). The replacement trial it6-4 passed: check_standin.py exits 0 on it, and the gate passes on it6-1, it6-2 and it6-4 with 5 Gap findings against the baseline's 16. checks.py stale then refused the merge, because task 110's merge changed five files of the café example inside the agent-spec skill after branch iterate/agent-spec/it6 was cut. He allows task 106 to merge on the it6 result as measured, with the café example from before task 110 and with no new trial: the baseline base-1125-1..3 and it6-1, it6-2 and it6-4 all ran with that same example, so the gate compared like with like. So: the manager merges the working branch into iterate/agent-spec/it6, runs checks.py verify and the reviewer's commands on that merge commit, and merges the task with no trial if they pass. The skill is not edited on the way; the two minor findings in for_retry stay for a later task. This is a one-off for task 106: checks.py stale is unchanged and parks a later iterate result as before, also when only an example changed. If the merge of the working branch conflicts, or a command fails on the merge commit, park as failed and run nothing more.",
   "summary": {
     "what": [
       "The agent-spec interview asks you once what the agent does when no row covers a case, recommending: change nothing, say so, hand off to staff.",
@@ -16,7 +16,7 @@
     "risk": "Medium. It changes what the skill's finders report, so a real gap could now go unreported; three trials against the baseline, and the printed list of what rests on the fallback, are the guard.",
     "cost": "A small change to the first attempt and three new trials: about 2,000,000 agent tokens (1,600,000 to 3,000,000). The three trials are about 1,350,000; the first attempt used 3,290,538 in all."
   },
-  "done_means": "Draft, rewritten when the task is taken up through /iterate. (1) SKILL.md, the rules template and the finders' brief hold what (a), (b) and (d) of the notes say, each once. (2) check.py prints the states only the fallback covers and still reports a state with no step as an error; tests cover both. (3) PASS OR FAIL, set before the run: three trials are run and graded against the build2 baseline base-1125-1..3; pass when no gated count is worse and the three trials hold no more Gap findings together than the baseline's three (16: 4, 6 and 6, the `| Gap |` lines of round1-findings.md, counted 2026-11-25; the trials are counted the same way). No kept finding of any trial says that the fallback calls a hand-off without an order or a reason it takes. eval/agent-spec/EXPERIMENTS.md records the experiment with the count of Gap findings per trial beside the baseline's. The eval has no gated metric this change should move, so the Gap count is a reported number and the trials show only that the change does no harm. (4) The commands of each skill's verify.txt pass.",
+  "done_means": "Draft, rewritten when the task is taken up through /iterate. (1) SKILL.md, the rules template and the finders' brief hold what (a), (b) and (d) of the notes say, each once. (2) check.py prints the states only the fallback covers and still reports a state with no step as an error; tests cover both. (3) PASS OR FAIL, set before the run: three trials are run and graded against the build2 baseline base-1125-1..3; pass when no gated count is worse and the three trials hold no more Gap findings together than the baseline's three (16: 4, 6 and 6, the `| Gap |` lines of round1-findings.md, counted 2026-11-25; the trials are counted the same way). No kept finding of any trial says that the fallback calls a hand-off without an order or a reason it takes. eval/agent-spec/EXPERIMENTS.md records the experiment with the count of Gap findings per trial beside the baseline's. The eval has no gated metric this change should move, so the Gap count is a reported number and the trials show only that the change does no harm. The owner allowed on 2026-11-25 that the three trials read here are it6-1, it6-2 and it6-4, with it6-3 set aside because check_standin.py exits 1 on it; check_standin.py exits 0 on each of the three. On 2026-11-25 the owner also allowed the merge on this result although task 110 changed the skill's café example after the branch was cut: no new trial is run, and the working branch is merged into the branch before the commands run. (4) The commands of each skill's verify.txt pass.",
   "verified_by": [
     "metrics",
     "script"
@@ -38,11 +38,11 @@
   "added": "2026-11-23",
   "finished": "",
   "tokens": {
-    "agents": 3290538,
+    "agents": 7518263,
     "main_session": "not recorded"
   },
   "source_chat": "founder_and_builder project chat, 2026-11-23",
-  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes to the direction (\"Fallback rule, yes\"). Its done_means is a draft. Task 105 failed its bar on 2026-11-23 (1 of 9). Set Ready by Claude in chat on 2026-11-24 on the owner's word (\"4. Yes\"), with the pass line of (3) written the same day. Parked 2026-11-24 as your-action: its trials need a session at effort high. Set Ready again by Claude in chat on 2026-11-25 on the owner's word that he starts the next /manage at effort high. Parked 2026-11-25 as failed against the old baseline. The same day the owner allowed a new baseline (task 112, done) and said yes to the retry; Claude in chat rewrote pass line (3) against base-1125-1..3, added the hand-off fix to the notes, and set it Ready.",
+  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes to the direction (\"Fallback rule, yes\"). Its done_means is a draft. Task 105 failed its bar on 2026-11-23 (1 of 9). Set Ready by Claude in chat on 2026-11-24 on the owner's word (\"4. Yes\"), with the pass line of (3) written the same day. Parked 2026-11-24 as your-action: its trials need a session at effort high. Set Ready again by Claude in chat on 2026-11-25 on the owner's word that he starts the next /manage at effort high. Parked 2026-11-25 as failed against the old baseline. The same day the owner allowed a new baseline (task 112, done) and said yes to the retry; Claude in chat rewrote pass line (3) against base-1125-1..3, added the hand-off fix to the notes, and set it Ready. Parked again 2026-11-25 as failed on quote_valid in it6-3. The same day the owner allowed that trial to be set aside and one replacement run; Claude in chat wrote the permission into the notes and done_means and set it Ready. Parked a third time 2026-11-25, as failed on checks.py stale after it6-4 passed. The owner allowed the merge on the it6 result with no new trial, as a one-off; Claude in chat wrote that into the notes and done_means and set it Ready.",
   "needs_you": null,
   "decided_for_you": [
     {
@@ -68,6 +68,70 @@
       "rejected": "leave the trials without report.md",
       "why": "the harness refused each runner's write, and /trial step 3b gives the main session standing approval to write it.",
       "would_change": "a harness that lets subagents write report files."
+    },
+    {
+      "chosen": "RULING: PARK (tasks/advice/106-2.md), job b, park as failed",
+      "rejected": "RULING: NO PARK",
+      "why": "quote_valid is a gated code metric that fails in it6-3, and replacing a trial or merging on the stand-in reading changes what counts as a pass of a Ready task, which is yours.",
+      "would_change": "your word that a trial failing only on quotes absent from the record may be replaced, /trial naming a reply that fails check_standin.py an infrastructure failure, or grade.py --set it6 --gate exiting 0 on fbd3fc6"
+    },
+    {
+      "chosen": "the editor's flag 1 got a follow-up edit pointing the hand-off condition at a system claim (409d36d); flag 2 ruled intended by the skill advisor",
+      "rejected": "leaving the condition on the Systems table, or adding a sentence about step 2's timing",
+      "why": "The Systems table names tools but not what a call accepts, and the condition is settled when the rule is written in step 3.1 or 3.4.",
+      "would_change": "you wanting the owner's wording of the notes kept word for word"
+    },
+    {
+      "chosen": "write report.md of it6-1, it6-2 and it6-3 from each runner's hand-back",
+      "rejected": "leave the trials without report.md",
+      "why": "The harness refused each runner's write, and /trial step 3b gives the main session standing approval to write it.",
+      "would_change": "a harness that lets subagents write report files"
+    },
+    {
+      "chosen": "run the frozen check_standin.py on it6-1..3 and base-1125-1..3 for the park question",
+      "rejected": "put the stand-in reading to you on the advisor's word alone",
+      "why": "It reads files only and turns the stand-in reading into a script's result.",
+      "would_change": "nothing; it changes no file"
+    },
+    {
+      "chosen": "run it6-4 on the existing branch iterate/agent-spec/it6, in the worktree build/worktrees/iterate-agent-spec-it6",
+      "rejected": "a new branch iterate/agent-spec/it6-2, as step 3 names a branch that exists",
+      "why": "Your notes say to run it6-4 on branch iterate/agent-spec/it6 as it stands.",
+      "would_change": "your word to start the retry from a fresh branch"
+    },
+    {
+      "chosen": "write report.md of it6-4 from the runner's hand-back",
+      "rejected": "leave the trial without report.md",
+      "why": "The harness refused the runner's write, and /trial step 3b gives the main session standing approval to write it.",
+      "would_change": "a harness that lets subagents write report files"
+    },
+    {
+      "chosen": "read the gate as grade.py eval/agent-spec --labels base-1125-1,base-1125-2,base-1125-3,it6-1,it6-2,it6-4 --set it6 --gate (exit 0)",
+      "rejected": "--set it6 alone, which also reads it6-3",
+      "why": "Pass line (3) names it6-1, it6-2 and it6-4 on your word.",
+      "would_change": "nothing; it is the reading your permission names"
+    },
+    {
+      "chosen": "write the it6 verdict in EXPERIMENTS.md and REPORT.md from the gate's exit code",
+      "rejected": "dispatch skill-advisor for /iterate step 6's verdict",
+      "why": "Your permission says to merge if the gate passes, so the verdict is the gate's exit code.",
+      "would_change": "your wanting the skill advisor's reading of every iterate result"
+    },
+    {
+      "chosen": "leave the review's two minor findings on check.py and test_check.py out of the fix pass, and fix only those in REPORT.md and EXPERIMENTS.md",
+      "rejected": "fix all four minor findings in the fix pass",
+      "why": "Your notes allow no further edit to the skill, which was measured at 409d36d.",
+      "would_change": "your word that a fix to the skill after its measurement is allowed"
+    },
+    {
+      "chosen": "RULING: PARK (tasks/advice/106-3.md), job b, park as failed",
+      "rejected": "RULING: NO PARK",
+      "why": "checks.py stale fails because task 110 changed the café example that SKILL.md tells each trial runner to match, and both merging on the measured result and measuring again are yours.",
+      "would_change": "your yes naming the merge of the working branch into iterate/agent-spec/it6 with no trial; your rewrite of pass line (3) to a set measured on the current agent-spec; or checks.py stale exiting 0 on a branch whose trials ran with task 110's café example"
     }
+  ],
+  "for_retry": [
+    "minor, .claude/skills/agent-spec/tests/test_check.py:112-122: the toy model has no state where the agent has two steps (tests/fixtures/toy/model.py:30-42). So a fallback_states that listed states where FALLBACK is *among* the agent's steps, not the *only* one, would still pass. This is about test strength. A toy state with two agent steps, one of them FALLBACK, would catch it. (tasks/reviews/106-1.md; left out of the fix pass because the notes allow no further edit to the skill)",
+    "minor, .claude/skills/agent-spec/scripts/check.py:194 and :289: if FALLBACK names a label that no agent step has (a typo, or a label with a hidden-part parenthetical as model.template.py:26-28 allows), the checker prints \"Only the last row applies: 0 states\" with no warning. The owner would then read that nothing rests on the fallback. SKILL.md's Done line at :109 asks for this, but nothing checks it. (tasks/reviews/106-1.md; left out of the fix pass because the notes allow no further edit to the skill)"
   ]
 }
