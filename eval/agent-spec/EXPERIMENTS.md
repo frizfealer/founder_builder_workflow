@@ -362,3 +362,43 @@ Task 98 also moved the bracketed note b60ce2e put inside the sentence answer uni
 to just after it (no word changed), and the three stand-in tests of
 `new-format/grader/tests/test_check_standin.py` now expect the packet with Round 4: the
 nearest passage to the second-cancel question holds row 6, not round 3 Q4.
+
+## 2026-11-25 — build2 baseline rolled to base-1125-1..3 (task 112)
+
+Not a skill change; a measurement change, allowed by the owner on 2026-11-25 ("yes" to a new
+baseline as its own task, and "Yes to answer 1" once he had seen the grade table). The old
+baseline switch-base-10..12 (2026-11-15, skill 807d36e) ran before the stand-in read Round 4 of
+the review packet (see the 2026-11-23 entry). Specs built since are longer for that reason, so
+owner_lines failed for every later trial whatever the skill did: ans-1 (before any later
+change) 260, it5-1..3 (task 106) 254, 255, 259, against a ceiling of 243.
+
+The new baseline: three build2 trials of the skill at 68f3599, effort high, Opus, run by the
+owner with `/trial agent-spec base-1125 --n 3`, no rerun. The old result folders stay.
+
+| gated metric | base-1125-1 | base-1125-2 | base-1125-3 | new worst | old worst (switch-base-10..12) |
+|---|---|---|---|---|---|
+| lint_errors | 0 | 0 | 0 | 0 | 7 |
+| unlisted_breaks | 0 | 0 | 0 | 0 | 0 |
+| one_path_share | 1.0 | 1.0 | 0.77 | 0.77 | 1.0 |
+| quote_valid | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
+| answer_reach | 0.74 | 0.77 | 0.81 | 0.74 | 0.84 |
+| the four guards | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
+| owner_lines | 263 | 274 | 268 | 274 | 221 |
+| wall_clock_s | 2185 | 2322 | 2181 | 2322 | 1787 |
+
+Reported, not gated: key_recall 0.78, 0.67, 0.67 (old worst 0.44); tokens 524k, 546k, 488k;
+Gap findings 4, 6, 6 (the `| Gap |` lines of round1-findings.md; old baseline 2, 1, 4).
+
+What the roll loosens, accepted by the owner: with tolerance 0.1 the floor of answer_reach moves
+from about 0.76 to about 0.67 and that of one_path_share from 0.9 to about 0.69. The nine
+earlier trials switch-base-1..9 spread from 0.74 to 0.94 on answer_reach, so the old three were
+at the high end of the skill's own spread.
+
+One warning of base-1125-2: the stand-in answered a proposed rule change with record quotes and
+no yes or no, and the runner applied it as D-16 (the defect of task 25). The trial stays in the
+baseline, which shows the skill as it is.
+
+For the decision on task 106: it5-1..3 of branch iterate/agent-spec/it5 (0c6b014), graded
+against this baseline in a scratch copy on 2026-11-25, pass the gate in all three trials
+(owner_lines 254, 255, 259; answer_reach 0.84, 0.84, 0.81; one_path_share 1.0, 0.8, 0.95;
+wall_clock_s 1971, 1802, 1966) with 4, 4 and 3 Gap findings. The owner chose the retry.

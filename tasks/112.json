@@ -3,7 +3,7 @@
   "title": "agent-spec: a new build2 baseline, on the answers the stand-in reads today",
   "item": "The owner runs three build2 trials of the agent-spec skill as it stands on the working branch, they are graded, and on his word their labels replace switch-base-10..12 as the build2 baseline in eval/agent-spec/grading.json; the three trials of task 106 (it5-1..3) are then graded against the new baseline as a number to decide on, without rerunning",
   "motivation": "Task 106 failed its gate on 2026-11-25 against a baseline that no longer fits. The build2 baseline (switch-base-10..12) ran on 2026-11-15, before the owner's later Harbor Goods answers (rows 11 to 16) were in the review packet the stand-in reads. Every spec built since is longer: owner_lines was 254, 255 and 259 in task 106's trials and 260 in ans-1, which ran before that task's edit, against a baseline worst of 221 and a ceiling of 243. 6 of the 11 Gap findings of task 106's trials quote the later rows. So no change to agent-spec can pass the gate today, whatever it does (tasks/advice/106-1.md). The owner allowed the roll on 2026-11-25 (\"yes\"); making a trial a baseline is his (skill-iterate's trial command).",
-  "notes": "THE STEPS. (a) THE OWNER, in a Claude Code session opened in the main folder at effort high and model Opus, as the old baseline ran: `/trial agent-spec base-1125 --n 3`, then `/grade agent-spec --set base-1125`. A builder cannot do this: a trial's runner starts its own helpers, and under a builder that is one level deeper than the repo allows. (b) CLAUDE IN CHAT, on his word after he has seen the grade table: eval/agent-spec/grading.json `kinds.build2.baseline_labels` names the three new labels and the description gives the date and why; eval/agent-spec/EXPERIMENTS.md gets an entry with the grade table, the spread of each gated metric across the three, the commit of the skill, and the old baseline's worst values beside the new; the old result folders stay. Every test that reads eval/agent-spec/grading.json is run before the commit. (c) THE NUMBER TO DECIDE ON: grade it5-1..3 of branch iterate/agent-spec/it5 against the new baseline, in a scratch copy and not on the working branch, and put the table to the owner with a recommendation: retry task 106 with the hand-off defect fixed, or drop it. That branch stays unmerged and undeleted until he decides. (d) Task 106's pass line (3) is rewritten against the new baseline only if he chooses the retry. NOT IN THIS TASK: any change to the skill, the grader, a tolerance or a metric; the retry of task 106.",
+  "notes": "THE STEPS. (a) THE OWNER, in a Claude Code session opened in the main folder at effort high and model Opus, as the old baseline ran: `/trial agent-spec base-1125 --n 3`, then `/grade agent-spec --set base-1125`. A builder cannot do this: a trial's runner starts its own helpers, and under a builder that is one level deeper than the repo allows. (b) CLAUDE IN CHAT, on his word after he has seen the grade table: eval/agent-spec/grading.json `kinds.build2.baseline_labels` names the three new labels and the description gives the date and why; eval/agent-spec/EXPERIMENTS.md gets an entry with the grade table, the spread of each gated metric across the three, the commit of the skill, and the old baseline's worst values beside the new; the old result folders stay. Every test that reads eval/agent-spec/grading.json is run before the commit. (c) THE NUMBER TO DECIDE ON: grade it5-1..3 of branch iterate/agent-spec/it5 against the new baseline, in a scratch copy and not on the working branch, and put the table to the owner with a recommendation: retry task 106 with the hand-off defect fixed, or drop it. That branch stays unmerged and undeleted until he decides. (d) Task 106's pass line (3) is rewritten against the new baseline only if he chooses the retry. NOT IN THIS TASK: any change to the skill, the grader, a tolerance or a metric; the retry of task 106. DONE 2026-11-25. The owner ran the trials (commits 88f561c and 3276df6; 524k, 546k and 488k tokens by the grade table) and, having seen the table, said \"Yes to answer 1\": base-1125-1..3 are the build2 baseline. It5-1..3 graded against it pass the gate in all three trials, with 11 Gap findings against the new baseline's 16. His choice for task 106: retry (\"Yes to ... answer 2\"). Both are in eval/agent-spec/EXPERIMENTS.md.",
   "summary": {
     "what": [
       "You run three trials of the agent-spec skill as it stands today, and they are graded.",
@@ -28,10 +28,14 @@
     "skill-iterate"
   ],
   "depends_on": [],
-  "status": "Proposed",
+  "status": "Done",
   "added": "2026-11-25",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-25",
+  "tokens": {
+    "agents": 1558000,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-25",
-  "draft_note": "Drafted by Claude in chat on 2026-11-25 on the owner's yes to a new baseline as its own task, after task 106 parked as failed. Proposed. runs_as you: the manager does not take it; he runs the trials, and Claude in chat names the baseline on his word."
+  "draft_note": "Drafted by Claude in chat on 2026-11-25 on the owner's yes to a new baseline as its own task, after task 106 parked as failed. Proposed. runs_as you: the manager does not take it; he runs the trials, and Claude in chat names the baseline on his word.",
+  "owner_verified": "2026-11-25"
 }
