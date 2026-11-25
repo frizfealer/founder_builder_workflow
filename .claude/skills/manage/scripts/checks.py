@@ -77,7 +77,9 @@
   checks.py run-start | run-end            mark a manager run active / no longer active. run-start
                                            also removes each leftover worktree under build/worktrees/
                                            that holds no uncommitted change, reports the others, and
-                                           reports each task left In progress, with a recommendation
+                                           reports each task left In progress, with a recommendation.
+                                           It exits 1 and marks nothing while a worktree's .git file
+                                           and the repo's record of it do not name each other
   checks.py main-folder                    during a run: exit 1 unless the main folder is on the
                                            working branch with no change to a tracked file, and every
                                            commit the working branch gained since run-start is the
@@ -1035,6 +1037,34 @@ def leftover_worktrees(repo):
     return out
 
 
+def link(file):
+    """The path a worktree's .git file or a record's gitdir file names; git reads a relative one
+    from the file's own folder."""
+    return (file.parent / file.read_text().strip().removeprefix("gitdir: ")).resolve()
+
+
+def broken_links(repo):
+    """(folder, what is wrong) for each worktree whose .git file and the repo's record of it,
+    .git/worktrees/<name>/gitdir, do not name each other: each folder directly under the main
+    folder's WORKTREES whose .git is a file, and each folder whose .git file a record names and
+    which exists, wherever it is. A record whose .git file is gone is git worktree prune's to
+    remove. Reads folders as well as records because a record can name a path that does not exist
+    here (a worktree made where the repo sits at another path), and then leads to no folder."""
+    records = Path(git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()).resolve() / "worktrees"
+    named = {link(f): f.parent for f in records.glob("*/gitdir")}  # each .git file a record names
+    files = {f.resolve() for f in (Path(main_folder(repo)) / WORKTREES).glob("*/.git") if f.is_file()}
+    out = []
+    for f in sorted(files | {f for f in named if f.is_file()}):
+        target = link(f)
+        if target.parent == records and (target / "gitdir").is_file() and link(target / "gitdir") == f:
+            continue
+        rec = target if target.parent == records else named.get(f, records / target.name)
+        back = rec / "gitdir"
+        out.append((f.parent, f"worktree {f.parent}: its .git file names {target}, and {back} "
+                              + (f"names {link(back)}" if back.is_file() else "does not exist")))
+    return out
+
+
 def tasks_on(repo, base):
     """Every task file the working branch holds, keyed by id."""
     names = git(repo, "ls-tree", "--name-only", base, f"{TASKS_DIR}/").stdout.split()
@@ -1042,12 +1072,19 @@ def tasks_on(repo, base):
 
 
 def run_start(repo, base=WORKING_BRANCH):
-    """(ok, message). Marks the run active with the working branch's commit, then clears what an
-    earlier run left: removes each worktree under WORKTREES with no uncommitted change (its
-    branch stays), and reports each other one and each task left In progress."""
+    """(ok, message). Refuses, in one line, while a worktree's links are broken (broken_links).
+    Else marks the run active with the working branch's commit, then clears what an earlier run
+    left: removes each worktree under WORKTREES with no uncommitted change (its branch stays), and
+    reports each other one and each task left In progress."""
     m = marker_path(repo)
     if m.exists():
         return False, f"a manager run is already marked active since {m.read_text().splitlines()[0]} ({m})"
+    broken = broken_links(repo)
+    if broken:
+        return False, (f"run not started: {'; '.join(why for _, why in broken)}; the two must name "
+                       f"each other. Recommended: from the repo's folder on your computer, run git "
+                       f"worktree repair {' '.join(str(folder) for folder, _ in broken)}, then start "
+                       f"the run again. If you veto: no run starts while they do not")
     tip = git(repo, "rev-parse", base).stdout.strip()
     m.write_text(f"{datetime.now().isoformat(timespec='seconds')}\nstart {tip}\n")
     lines = [f"run marked active ({m})"]
