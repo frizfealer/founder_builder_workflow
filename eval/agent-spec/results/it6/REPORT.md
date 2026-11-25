@@ -31,3 +31,13 @@ it6-3's three owner's-words quotes not found in review-packet.md or owner-brief.
 ## Needs you
 - it6-3 fails quote_valid on three quotes the stand-in wrote as record passages, not on the fallback change. Will you call it6-3 a stand-in fault and allow one replacement trial, it6-4 (about 1 million tokens with its subagents), merging the branch if it passes the gate? Options: a replacement trial; merge on that call alone; keep the result unmerged as failed.
 - Merge / revert / next problem: branch iterate/agent-spec/it6 (56010d9 plus this report), kept unmerged.
+
+## Replacement trial it6-4 (2026-11-25, on the owner's permission)
+
+The owner allowed it6-3 to be set aside because `check_standin.py` exits 1 on it, and one replacement trial run with no edit to the skill. it6-4 ran at skill 409d36d (build2, opus, effort high), no rerun; `check_standin.py` exits 0 on it.
+
+Verdict: PASS. `grade.py eval/agent-spec --labels base-1125-1,base-1125-2,base-1125-3,it6-1,it6-2,it6-4 --set it6 --gate` exits 0. Worst per gated metric over it6-1, it6-2, it6-4: lint_errors 0; unlisted_breaks 0; one_path_share 0.98; quote_valid 1.0; answer_reach 0.77; guards 1.0; owner_lines 264; wall_clock_s 2301. it6-4: key_recall 0.67, tokens_total_k 539, Gap findings 1 (5 over the three trials, against 16). No kept finding of it6-4 says the fallback calls a hand-off without an order or a reason.
+
+Judge verdict in 32a05e5, trial results in 0c2ea31. report.md of it6-4 written by the main session from the runner's hand-back (/trial step 3b).
+
+Merge / revert / next problem: merge branch iterate/agent-spec/it6, through task 106.

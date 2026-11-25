@@ -423,3 +423,20 @@ wall_clock_s 1971, 1802, 1966) with 4, 4 and 3 Gap findings. The owner chose the
 **Reading (advisor).** The three failing quotes (C-53, C-56, C-58) are in no source file. They come from the stand-in's replies (turns 10 and 11), which the skill copied word for word; none is from the fallback question. C-53 accepts a recommendation and arguably should be sourced "proposed, accepted", the skill's part. answer_reach 0.71 in it6-3 is below the baseline worst 0.74 but inside tolerance; key_recall 0.56 in two trials is below every baseline trial and is reported, not gated.
 
 **Outcome.** Not kept; the branch stays unmerged for the owner's decision (results/it6/REPORT.md).
+
+## E10, replacement trial it6-4 (2026-11-25, task 106, on the owner's permission)
+
+**Why.** The owner allowed it6-3 to be set aside as a stand-in fault, on the exit code of the frozen `new-format/grader/check_standin.py` alone, and one replacement trial run with no further edit to the skill (task 106 notes and pass line 3). it6-3's folder stays in place.
+
+**Trial.** it6-4 (build2, native subagents, opus, effort high, skill 409d36d), no rerun. `check_standin.py results/it6-4` exits 0: 20 questions, 13 from the record, 7 stand-in defaults, 0 with a quote not in the record.
+
+| trial | lint_errors | one_path_share | quote_valid | answer_reach | owner_lines | wall_clock_s | key_recall | Gap findings | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| it6-1 | 0 | 1.0 | 1.0 | 0.81 | 264 | 2299 | 0.67 | 2 | PASS |
+| it6-2 | 0 | 1.0 | 1.0 | 0.77 | 249 | 2301 | 0.56 | 2 | PASS |
+| it6-4 | 0 | 0.98 | 1.0 | 0.77 | 249 | 2103 | 0.67 | 1 | PASS |
+| baseline worst (base-1125-1..3) | 0 | 0.77 | 1.0 | 0.74 | 274 | 2322 | 0.67 | 4, 6, 6 | |
+
+**Verdict.** PASS on it6-1, it6-2 and it6-4: `grade.py eval/agent-spec --labels base-1125-1,base-1125-2,base-1125-3,it6-1,it6-2,it6-4 --set it6 --gate` exits 0, and no gated metric is worse than the baseline worst. Gap findings 5 against the baseline's 16. Hypothesis held: no kept finding of it6-4 says the fallback calls a hand-off without an order or a reason (its one finding near the last row, F5, was dropped).
+
+**Outcome.** Kept: the branch merges through task 106.
