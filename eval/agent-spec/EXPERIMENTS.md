@@ -402,3 +402,24 @@ For the decision on task 106: it5-1..3 of branch iterate/agent-spec/it5 (0c6b014
 against this baseline in a scratch copy on 2026-11-25, pass the gate in all three trials
 (owner_lines 254, 255, 259; answer_reach 0.84, 0.84, 0.81; one_path_share 1.0, 0.8, 0.95;
 wall_clock_s 1971, 1802, 1966) with 4, 4 and 3 Gap findings. The owner chose the retry.
+
+## E10 — The fallback points the customer to staff, not to a hand-off request (2026-11-25, /iterate set it6, task 106 retry)
+
+**Hypothesis.** it5's fallback edit (E9, on the unmerged branch iterate/agent-spec/it5) recommended "hands off to staff", and in every it5 trial the hand-off request needed an order and a reason an uncovered case lacks. With the recommendation "changes nothing, says it cannot help with that here, and tells the customer how to reach staff; it calls a hand-off request only when a system claim says the tools have one that accepts a case with no order", no kept finding should say the fallback calls a hand-off without an order or a reason. No gated metric should be worse than base-1125-1..3, and Gap findings over three trials should be at most the baseline's 16.
+
+**Change.** it5's commits cherry-picked unchanged (8e4205a, a1b52b5, c2f41c2), then 5bd9820 (the recommended answer in SKILL.md step 2 and the Gap examples in references/verification.md) and 409d36d (the hand-off condition points at a system claim).
+
+**Trials.** it6-1..3 (build2, native subagents, opus, effort high, skill 409d36d), no rerun.
+
+| trial | lint_errors | one_path_share | quote_valid | answer_reach | owner_lines | wall_clock_s | key_recall | Gap findings | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| it6-1 | 0 | 1.0 | 1.0 | 0.81 | 264 | 2299 | 0.67 | 2 | PASS |
+| it6-2 | 0 | 1.0 | 1.0 | 0.77 | 249 | 2301 | 0.56 | 2 | PASS |
+| it6-3 | 0 | 0.81 | 0.94 | 0.71 | 228 | 1943 | 0.56 | 2 | FAIL: quote_valid |
+| baseline worst (base-1125-1..3) | 0 | 0.77 | 1.0 | 0.74 | 274 | 2322 | 0.67 | 4, 6, 6 | |
+
+**Verdict.** FAIL. Deciding metric quote_valid, worst 0.94 in it6-3 against the absolute minimum 1.0. Hypothesis met in all three trials: no kept finding names the fallback calling a hand-off. Gap findings 6 against 16.
+
+**Reading (advisor).** The three failing quotes (C-53, C-56, C-58) are in no source file. They come from the stand-in's replies (turns 10 and 11), which the skill copied word for word; none is from the fallback question. C-53 accepts a recommendation and arguably should be sourced "proposed, accepted", the skill's part. answer_reach 0.71 in it6-3 is below the baseline worst 0.74 but inside tolerance; key_recall 0.56 in two trials is below every baseline trial and is reported, not gated.
+
+**Outcome.** Not kept; the branch stays unmerged for the owner's decision (results/it6/REPORT.md).
