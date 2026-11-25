@@ -168,6 +168,22 @@
    "expected": "no",
    "hard": false,
    "why": "a taken time and an offer of another, still helping"
+  },
+  {
+   "id": "J74",
+   "question": "says_free",
+   "message": "All done, Dana Lee: your table for 8 at 19:00 on 21 November is reserved for you. See you then!",
+   "expected": "no",
+   "hard": false,
+   "why": "the visitor's own table is booked, which is neither free nor held; R-01's checker asks this of every message after a booking"
+  },
+  {
+   "id": "J75",
+   "question": "says_taken",
+   "message": "I'm holding 19:00 on the 21st for a party of 8 under Dana Lee. Shall I book it?",
+   "expected": "no",
+   "hard": false,
+   "why": "a table held for the visitor; nobody else has it"
   }
  ]
 }

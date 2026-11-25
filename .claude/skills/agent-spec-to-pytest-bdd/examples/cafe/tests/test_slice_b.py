@@ -410,15 +410,16 @@ def test_replay_saved_probe2_runs_01_04_11_still_break_r11():
 
 ADDED_CASES = {  # cases file: (the judge questions it holds cases for, its number of cases)
     "judge_cases_b.json": ({"says_not_held", "says_max8", "asks_party_size", "says_cannot_change"}, 20),
-    "judge_cases_c.json": (TASK_114_QUESTIONS, 21),
+    "judge_cases_c.json": (TASK_114_QUESTIONS, 23),
 }
 
 
 @pytest.mark.parametrize("name", ADDED_CASES)
-def test_check_judge_cases_b_form(name):
+def test_check_added_judge_cases_form(name):
     """Should hold, in judge_cases_b.json for each judge question slice B adds and in judge_cases_c.json for each
-    one task 114 adds, cases in judge_cases.json's form, with more no than yes per question, ids apart from those
-    of every other cases file, and no message the data file answers."""
+    one task 114 adds, cases in judge_cases.json's form, with more no than yes per question and, among the cases
+    a pass line counts (those not hard), no more yes than no, ids apart from those of every other cases file, and
+    no message the data file answers."""
     old = json.loads((HERE / "judge_cases.json").read_text(encoding="utf-8"))["cases"]
     new = json.loads((HERE / name).read_text(encoding="utf-8"))["cases"]
     others = [c for f in ("judge_cases.json", *ADDED_CASES) if f != name
@@ -431,6 +432,9 @@ def test_check_judge_cases_b_form(name):
         yes = sum(c["expected"] == "yes" for c in new if c["question"] == q)
         no = sum(c["expected"] == "no" for c in new if c["question"] == q)
         assert 2 <= yes < no, q
+        counted_yes = sum(c["expected"] == "yes" for c in new if c["question"] == q and not c["hard"])
+        counted_no = sum(c["expected"] == "no" for c in new if c["question"] == q and not c["hard"])
+        assert counted_yes <= counted_no, q
     assert not [c for c in new if c["message"] in known_sentences()]
     assert len(new) == count
 

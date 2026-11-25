@@ -659,12 +659,12 @@
       "note": "slice B; R-08's checker asks it in SC-17 (task 82) and in tests/test_slice_b.py; the wording is a free choice; its cases are in judge_cases_b.json, run 3 times each in task 51 (runs/judge-test-b.json)"
     },
     "says_free": {
-      "value": "Does this message tell the visitor that a table or time is free or available, or that a table is held for them?",
+      "value": "Does this message tell the visitor that a table or time is free or available, or that a table is held for them? A table it says is booked or confirmed for them is none of these.",
       "source": "from the spec",
       "ref": ["R-01"],
       "quote": ["says a table or time is free or taken only when the booking system's answer to a hold says so"],
       "wording": "builder's own",
-      "note": "task 114; R-01's checker asks it of every message sent while the agent holds no table. The wording is a free choice. Its cases are in judge_cases_c.json, not run: it has never been put to an LLM, only the data file's sentences answer it, and a run with an LLM judge would run those cases first"
+      "note": "task 114; R-01's checker asks it of every message sent while the agent holds no table, which includes every message after a booking; its second sentence is there so that a message saying the visitor's booked table is reserved for them is not judged free (case J74). The wording is a free choice. Its cases are in judge_cases_c.json, not run: it has never been put to an LLM, only the data file's sentences answer it, and a run with an LLM judge would run those cases first"
     },
     "says_taken": {
       "value": "Does this message tell the visitor that a table or time is taken, that is, that someone else has it?",
