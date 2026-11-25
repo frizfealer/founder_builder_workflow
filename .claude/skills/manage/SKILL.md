@@ -266,8 +266,9 @@ All from the repo root, all with `python3`:
   neither `reviewer` nor `script` has no reviewer and passes.
 - `scripts/checks.py record-read <reply> <commit>`: writes the commit a saved reply read, as a full
   id, under the reply's `<id>-<n>` in `read.json` beside it, in the working tree. Exit 2, writing
-  nothing, when the reply is not a saved `tasks/reviews/` or `tasks/advice/` reply, the commit is
-  not one, or the key already holds another commit.
+  nothing, when the reply is not a saved `tasks/reviews/<id>-<n>.md` or `tasks/advice/<id>-<n>.md`
+  reply (a command recheck's `<id>-recheck-<k>.md` is not), the commit is not one, or the key
+  already holds another commit.
 - `scripts/checks.py read <id> <branch>`: one line for the task's highest-numbered review reply,
   in the working tree during the merge: its `read.json` entry is missing, or names a commit that is
   not the branch's last commit (both named), or names that commit. It reports and refuses nothing:
@@ -449,7 +450,8 @@ at the cap names the setting, not this reason.
   `{"<id>-<n>": "<full commit id>"}`, the branch's last commit when the manager dispatched the
   agent of reply `<id>-<n>.md` beside it, written by `checks.py record-read` in the same commit
   as the reply. A reply that read no branch (job d, a park with no branch) has none, and nor do
-  the replies saved before task 74. `checks.py read` and `checks.py miss` read them.
+  a command recheck's reply or the replies saved before task 74. `checks.py read` and `checks.py
+  miss` read them.
 - `tasks/misses/<date>-<id>.md`: one file per miss, a problem in what a task added or changed
   found after a review of that commit passed, in the form of `tasks/misses/README.md`;
   append-only. The manager writes one for each line `checks.py miss` prints, in the merge or park

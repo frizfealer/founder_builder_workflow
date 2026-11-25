@@ -252,11 +252,11 @@ that show why, or `RECHECK: WORK`, and any other reply counts as `WORK`.
 - A command of a skill's or eval folder's `verify.txt` is not the reviewer's: `checks.py verify`
   runs it, it gets no recheck, and its failure is the work's, as step 4 says.
 - Step 7 or 8 saves the reply word for word to `tasks/reviews/<id>-recheck-<k>.md` (`k` counts
-  from 1 for the task), a name `checks.py review`, `read` and `miss` do not read, and logs the
-  recheck as one `decided_for_you` entry: `chosen` the ruling with that file, the reviewer's
-  command and its exit code, and on `COMMAND` the corrected command and its exit code; `rejected`
-  the other ruling; `why` the reply's reason in one sentence; `would_change` if the line means
-  what the other ruling takes it to mean.
+  on from the task's highest existing recheck number, from 1), a name `checks.py review`, `read`
+  and `miss` do not read, and logs the recheck as one `decided_for_you` entry: `chosen` the
+  ruling with that file, the reviewer's command and its exit code, and on `COMMAND` the corrected
+  command and its exit code; `rejected` the other ruling; `why` the reply's reason in one
+  sentence; `would_change` if the line means what the other ruling takes it to mean.
 
 On a fail: if a blocking problem can be fixed only in a protected path the task's `may_edit`
 does not name, park at once (reason `permission`) with that path in the recommendation. Otherwise,
