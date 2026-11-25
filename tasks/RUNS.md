@@ -1,5 +1,52 @@
 # Manager runs
 
+## Run 2026-11-24 21:11
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 108: Manager: a reviewer's command that fails by its own fault goes back to the reviewer, not to a builder; merge 6109ec9; tokens 290376 (task total 290376; main session: not recorded). The reviewer's step 5 now has it cite the file and line each command will match, and test the done_means line itself, with the task-104 `grep -A4` and the task-105 module list as examples. manage.md step 5 sends a failed reviewer's command to one command recheck by a fresh reviewer: `RECHECK: COMMAND` with a corrected command run once, or `RECHECK: WORK`, saved as `tasks/reviews/<id>-recheck-<k>.md`. SKILL.md rule 3 says it in one sentence. 705 manager tests pass. Review 108-1 passed with two minors; one fix pass, re-checked PASS (108-2). This run used the new recheck once, on task 102.
+- task 107: Café: the spec, the architecture notes and the café tests take the owner's answers to the first architecture pass; merge fee11be; tokens 847596 (task total 847596; main session: not recorded). The Systems table drops "search free tables" (D-03, your "leave search out"). R-03 gains one sentence: a yes counts only for the proposal the agent last showed (D-04). There is a row for a yes to an earlier proposal, a model step, and SC-18. The spec names no channel or button. AD-2 of the architecture notes keeps the yes button, loses the table list (now risk R5), and stays Accepted. In the café tests, SC-18 passes with the reference agent, and the new variant break-R-03-call is caught. The advisor ruled HOLDS on two of the builder's decisions: renumbered policy.md arrows are not ids (107-1 in tasks/advice), and its Proposed task 110 may sit outside line (7)'s list (107-2). Review 107-1 passed with four minors; one fix pass on two, re-checked PASS (107-2). The finder (59046) and the verifier (72831) ran as helpers.
+- task 102: Manager: a run does not start while a work folder's link to the repo points somewhere else; merge 3a7a76a; tokens 262146 this run (task total 302528; main session: not recorded). Before it marks a run, `run-start` exits 1 with one line in two cases: a folder under build/worktrees/ whose `.git` file does not name this repo's record of it, or a recorded worktree whose `.git` file and `gitdir` do not name each other. The line names the folder, both links and the `git worktree repair` command that mends them. A healthy worktree outside the repo passes, and a deleted folder is pruned as before. Seven tests in temporary repos, 712 manager tests pass. On today's repo the check passes. Review 102-1 passed with four minors; one fix pass on three, re-checked PASS (102-2).
+- branch task/108 deleted, last commit 37275e024d656d7b2f477e82215d030b07f95856
+- branch task/107 deleted, last commit cfca1c3aff12a506f6a50761aa153498aa6a505c
+- branch task/102-2 deleted, last commit eb709530f1ec86227a68cb420ce1ad1bfa20566b
+- branch task/102 deleted, last commit 3ad3df9a481ab55ccfa3306293a5a76939d69233
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 108: 290376
+- task 107: 847596, the finder (59046) and the verifier (72831) helpers included
+- task 102: 262146
+- total: 1400118
+
+### Decided for you
+- task 106: chose to park before any branch or proposal over running /iterate's propose and apply steps and parking at /trial, because its trials need effort high (the build2 baseline's), and this session's Opus 5.5 is set to medium, so the edit would wait unmeasured; would change with a session at effort high.
+- task 102: the reviewer's command for line (4) failed after the fix pass reworded the SKILL.md sentence; the command recheck ruled COMMAND (tasks/reviews/102-recheck-1.md), and its corrected command exited 0, so it stood in for the original, try-merge included; would change if line (4) meant the message must always name a folder.
+- task 102: chose a repair command that names only the folders no record of this repo names, else a bare `git worktree repair`, over naming every broken folder, because tested with git 2.50.1, naming a folder whose `.git` names another repo's record rewrites that repo's record; would change with a git that orders its repairs otherwise.
+- task 102: chose to refuse a recorded worktree whose folder exists but whose `.git` file is gone, over leaving it to `git worktree prune`, because line (1) covers a recorded worktree whose folder exists; would change if you want such a folder pruned.
+- task 107: chose to fix two minors in the fix pass, unchecked_sentences.json and test_slice_b.py, although `checks.py unmerged` called them earlier, because the review says both are wrong only because of the branch's change; would change on a reading that they were wrong before.
+- task 107: left open in tasks/reviews/107-1.md that probe/agent.py's docstrings still say four tools, and that its `tools()` now returns three, because done_means (5) keeps probe/ unchanged; would change if you allow a change to probe/ in a later task.
+- task 107: the builder's own check passed on any non-zero exit of the broken variant; the reviewer's stronger commands, which pin "1 failed" and "R-03 breaks", ran and passed, and stood in for it in try-merge.
+- task 108: chose `tasks/reviews/<id>-recheck-<k>.md` for a recheck reply over numbering it with the reviews, because a numbered `RECHECK:` reply would become the latest review and make `checks.py review` refuse the merge; would change if you want one numbering, with `checks.py review` taught to skip rechecks.
+- task 108: chose to fix the SKILL.md lines a minor named, though `checks.py unmerged` called them earlier, because the review says the change made them wrong; would change on the same reading as for task 107.
+
+### Parked
+- task 106 (your-action): checks.py consult 106 your-action: always park, without the advisor, as your-action: only the owner can do the next step. /trial step 0 needs the session's effort and model to equal the baseline's (switch-base-10..12: effort high, model opus), and this session runs Opus 5.5 with ~/.claude/settings.json setting its effortLevel to medium, so the three trials would not be comparable. Will you start the next /manage run at effort high, then set task 106 to Ready again? Recommended: yes, run `/effort high` (or set `modelSettings.claude-opus-5-5.effortLevel` to high) before the next /manage, and set 106 to Ready. If you veto: the task cannot be measured against the build2 baseline; running it at medium needs a new baseline at that effort, a measurement decision of yours.
+
+### Needs you
+- task 110 (Proposed): Café spec: what the agent does when a visitor asks which tables are free, and when a visitor says yes after a change went wrong. Ready, change or drop.
+  - What:
+    - You decide what the agent says when a visitor asks which tables are free, now that it does not search for them.
+    - You decide what happens when a visitor says yes to the old proposal after a change the agent could not carry out.
+    - The café spec gets a row, a model step and a scenario for each answer.
+    - The café's tests are generated again from the spec, with one test agent per new row that gets the case wrong and must be caught.
+  - Outcome: The café spec says what the agent does in both cases, so no build of it has to invent an answer, and its tests check that it does it.
+  - Scope: Changes the café spec (two rows, the model, two scenarios, and a rule's text only if your answer needs it) and the café's tests. Leaves alone every skill's own text and scripts, the architecture notes, the recorded real-agent runs, and Harbor Goods.
+  - Risk: Medium. It changes product rules of the café; the spec's checker and the café's existing tests guard against breaking what already holds, and reverting one merge removes it.
+  - Cost: One builder run with agent-spec's two helper checks and one review, after one turn with you. About 600,000 agent tokens: task 107, one row with its tests, is the nearest, and this is two.
+
 ## Run 2026-11-23 20:33
 
 Stopped because: no task to take (no task is Ready).
