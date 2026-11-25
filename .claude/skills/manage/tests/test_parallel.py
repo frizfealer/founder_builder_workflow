@@ -1,6 +1,9 @@
 """Task 61: up to N independent tasks at once, each builder in its own worktree, merges one at a time."""
 import hashlib
 import json
+import shutil
+import subprocess
+import sys
 import threading
 
 import pytest
@@ -240,6 +243,127 @@ def test_run_start_records_working_branch_commit(repo):
     """Should record the working branch's commit in the run's state, which main-folder starts from."""
     checks.run_start(repo.path, base=BASE)
     assert dict(checks.run_state(repo.path))["start"] == repo.git("rev-parse", BASE).strip()
+
+
+# --- task 102: a worktree's .git file and the repo's record of it name each other ----------------
+
+def run_start_cli(repo):
+    """checks.py run-start from the main folder, as step 1 runs it: (exit code, output)."""
+    r = subprocess.run([sys.executable, str(SKILL / "scripts/checks.py"), "run-start", "--base", BASE],
+                       cwd=repo.path, capture_output=True, text=True)
+    return r.returncode, r.stdout
+
+
+def record(repo, name):
+    """The repo's record of the worktree called name: .git/worktrees/<name>."""
+    return (repo.path / ".git/worktrees" / name).resolve()
+
+
+def repair_as_recommended(repo, out):
+    """Run, from the main folder, the git worktree repair command run-start's refusal recommends."""
+    folders = out.split("run git worktree repair", 1)[1].split(", then start", 1)[0].split()
+    repo.git("worktree", "repair", *folders)
+
+
+def test_run_start_starts_with_a_healthy_worktree_with_absolute_links(repo):
+    """Should start the run, as before, when a worktree under build/worktrees/ has absolute links both ways."""
+    repo.write(".gitignore", "build/\n")
+    repo.commit("ignore build/")
+    path = worktree(repo, "task/001")
+    assert (path / ".git").read_text().startswith("gitdir: /")
+    ok, msg = checks.run_start(repo.path, base=BASE)
+    assert ok, msg
+    assert f"removed leftover worktree {path}" in msg
+
+
+def test_run_start_starts_with_a_relative_git_file_that_resolves_to_the_record(repo):
+    """Should start the run when a worktree's .git file holds a relative path that resolves to the repo's record of it."""
+    repo.write(".gitignore", "build/\n")
+    repo.commit("ignore build/")
+    path = worktree(repo, "task/001")
+    (path / ".git").write_text("gitdir: ../../../.git/worktrees/task-001\n")
+    assert checks.git(path, "rev-parse", "--show-toplevel").stdout.strip() == str(path.resolve())
+    ok, msg = checks.run_start(repo.path, base=BASE)
+    assert ok, msg
+    assert f"removed leftover worktree {path}" in msg
+
+
+def test_run_start_starts_with_a_healthy_worktree_outside_the_repo_folder(repo):
+    """Should start the run, and leave the worktree alone, when a healthy worktree lies outside the repo's folder."""
+    owner = repo.path.parent / "owner-tree"
+    repo.git("worktree", "add", "-q", "-b", "owner", str(owner), BASE)
+    ok, msg = checks.run_start(repo.path, base=BASE)
+    assert ok, msg
+    assert owner.exists() and str(owner) not in msg
+
+
+def test_run_start_refuses_a_folder_whose_git_file_names_another_path(repo):
+    """Should exit non-zero before marking the run active, in one line naming the folder, both paths and git worktree repair, when a folder under build/worktrees/ has a .git file naming another path and the repo's record names a path that does not exist (the task-088 case)."""
+    repo.write(".gitignore", "build/\n")
+    repo.commit("ignore build/")
+    path = worktree(repo, "task/088").resolve()
+    (path / ".git").write_text("gitdir: /elsewhere/repo/.git/worktrees/task-088\n")
+    (record(repo, "task-088") / "gitdir").write_text("/elsewhere/repo/build/worktrees/task-088/.git\n")
+    code, out = run_start_cli(repo)
+    assert code == 1
+    assert len(out.splitlines()) == 1, out
+    assert f"worktree {path}: its .git file names /elsewhere/repo/.git/worktrees/task-088" in out
+    assert f"{record(repo, 'task-088')}/gitdir names /elsewhere/repo/build/worktrees/task-088/.git" in out
+    assert f"git worktree repair {path}" in out
+    assert not checks.marker_path(repo.path).exists()
+    assert record(repo, "task-088").exists()  # not pruned: git worktree repair needs it
+
+
+def test_run_start_refuses_a_recorded_worktree_whose_git_file_names_another_repos_record(repo, tmp_path):
+    """Should exit non-zero before marking the run active, naming the folder and both paths, when a worktree the repo records, outside its folder, has a .git file naming another repo's record."""
+    other = tmp_path / "other"
+    other.mkdir()
+    for args in (["init", "-q", "-b", BASE], ["commit", "-q", "--allow-empty", "-m", "other"],
+                 ["worktree", "add", "-q", "-b", "theirs", str(tmp_path / "theirs")]):
+        checks.git(other, *args)
+    mine = (tmp_path / "mine").resolve()
+    repo.git("worktree", "add", "-q", "-b", "mine", str(mine), BASE)
+    (mine / ".git").write_text((tmp_path / "theirs/.git").read_text())
+    code, out = run_start_cli(repo)
+    assert code == 1
+    assert len(out.splitlines()) == 1, out
+    assert f"worktree {mine}: its .git file names {(other / '.git/worktrees/theirs').resolve()}" in out
+    assert f"{record(repo, 'mine')}/gitdir names {mine}/.git" in out
+    assert "git worktree repair" in out
+    assert not checks.marker_path(repo.path).exists()
+    theirs_record = (other / ".git/worktrees/theirs/gitdir").read_text()
+    repair_as_recommended(repo, out)
+    assert (other / ".git/worktrees/theirs/gitdir").read_text() == theirs_record
+    ok, msg = checks.run_start(repo.path, base=BASE)
+    assert ok, msg
+
+
+def test_run_start_refuses_a_recorded_worktree_whose_git_file_was_deleted(repo):
+    """Should exit non-zero before marking the run active, naming the folder and git worktree repair, when a worktree the repo records still has its folder but no .git file, and start once the recommended repair ran."""
+    repo.write(".gitignore", "build/\n")
+    repo.commit("ignore build/")
+    path = worktree(repo, "task/001").resolve()
+    (path / ".git").unlink()
+    code, out = run_start_cli(repo)
+    assert code == 1
+    assert len(out.splitlines()) == 1, out
+    assert f"worktree {path}: it has no .git file, and {record(repo, 'task-001')}/gitdir names {path}/.git" in out
+    assert "git worktree repair" in out
+    assert not checks.marker_path(repo.path).exists()
+    repair_as_recommended(repo, out)
+    ok, msg = checks.run_start(repo.path, base=BASE)
+    assert ok, msg
+
+
+def test_run_start_prunes_a_recorded_worktree_whose_folder_was_deleted(repo):
+    """Should start the run and prune the repo's record, as before, when a recorded worktree's folder no longer exists."""
+    repo.write(".gitignore", "build/\n")
+    repo.commit("ignore build/")
+    path = worktree(repo, "task/001")
+    shutil.rmtree(path)
+    ok, msg = checks.run_start(repo.path, base=BASE)
+    assert ok, msg
+    assert not record(repo, "task-001").exists()
 
 
 # --- (5) tokens per task and the total ---------------------------------------------------------

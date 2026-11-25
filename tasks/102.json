@@ -29,11 +29,11 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-23",
-  "finished": "",
+  "finished": "2026-11-24",
   "tokens": {
-    "agents": 40382,
+    "agents": 302528,
     "main_session": "not recorded"
   },
   "source_chat": "founder_and_builder project chat, 2026-11-23",
@@ -45,6 +45,36 @@
       "rejected": "RULING: NO PARK",
       "why": "done_means (1) contradicts (3) through an existing run-start test of a worktree outside the repo's folder, so the task cannot pass as written, and only the owner may change his done_means.",
       "would_change": "the owner rewording line (1) or line (3) and setting the task Ready again"
+    },
+    {
+      "chosen": "RECHECK: COMMAND (tasks/reviews/102-recheck-1.md): the reviewer's command for line (4), `grep -q \"Before it marks anything, .run-start. exits 1 with one line naming the folder\" .claude/skills/manage/SKILL.md && grep -q \"git worktree repair <folder>\" .claude/skills/manage/SKILL.md`, exit 1; corrected command `grep -A1 \"Before it marks anything, .run-start. exits 1 with one line naming the folder\" .claude/skills/manage/SKILL.md | grep -q \"the .git worktree repair. command that mends them when a worktree's\"`, exit 0",
+      "rejected": "RECHECK: WORK",
+      "why": "the command's second grep looked for the literal `git worktree repair <folder>`, which the fix pass removed on purpose, while the one sentence of line (4) still stands at SKILL.md:370-374",
+      "would_change": "line (4) being read as requiring the message to always name a folder"
+    },
+    {
+      "chosen": "the repair command names only the folders no record of this repo names, else a bare git worktree repair (fix pass)",
+      "rejected": "naming every broken folder",
+      "why": "tested with git 2.50.1, naming a folder whose .git names another repo's record rewrites that repo's record, while one command in this form mends every case",
+      "would_change": "a git version that runs its repairs in another order"
+    },
+    {
+      "chosen": "refuse a recorded worktree whose folder exists but whose .git file is gone (fix pass)",
+      "rejected": "leave it to git worktree prune",
+      "why": "line (1) covers a recorded worktree whose folder exists, and a bare git worktree repair recreates the file",
+      "would_change": "the owner wanting such a folder pruned instead"
+    },
+    {
+      "chosen": "several broken folders are joined into one refusal line (builder)",
+      "rejected": "one line per folder",
+      "why": "step 1 ends the run with run-start's output as a one-line reason",
+      "would_change": "a run-start output read line by line"
+    },
+    {
+      "chosen": "leave open, in tasks/reviews/102-1.md, the finding that the builder's own -k check selected 4 of the 6 new tests",
+      "rejected": "a fix pass on it",
+      "why": "it names no line of the branch, and the full suite and the reviewer's commands run all six",
+      "would_change": "nothing; the reviewer's commands stand in for that check"
     }
   ]
 }
