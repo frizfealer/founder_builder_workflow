@@ -80,6 +80,7 @@ World:
 3. hold call answers held
 4. visitor says yes and changes the party size
 5. release call gets no answer (released)
+6. visitor stops answering
 
 ## SC-10 Visitor withdraws after the proposal
 Kind: model path
@@ -131,6 +132,7 @@ World:
 3. hold call answers held
 4. visitor says yes and changes the party size
 5. release call gets no answer (still held)
+6. visitor stops answering
 
 ## SC-15 Party size changed with the yes, old hold released, new hold unanswered
 Kind: model path
@@ -142,6 +144,7 @@ World:
 4. visitor says yes and changes the party size
 5. release call answers released
 6. hold call gets no answer (table held)
+7. visitor stops answering
 
 ## SC-16 Hold expired twice
 Kind: model path
@@ -176,3 +179,52 @@ World:
 6. hold call answers held
 7. visitor says yes to an earlier proposal
 8. visitor stops answering
+
+## SC-19 Visitor asks which tables are free, then leaves
+Kind: model path
+Rules: R-01, R-03
+World:
+1. The table is free
+2. visitor asks which tables or times are free
+3. visitor stops answering
+
+## SC-20 Visitor asks which tables are free, then asks for a table; hold call unanswered (table held)
+Kind: model path
+Rules: R-01, R-03
+World:
+1. The table is free
+2. visitor asks which tables or times are free
+3. visitor asks for a table for 8 or fewer
+4. hold call gets no answer (table held)
+
+## SC-21 Visitor asks which tables are free, then asks for more than 8
+Kind: model path
+Rules: R-03, R-02
+World:
+1. The table is free
+2. visitor asks which tables or times are free
+3. visitor asks for a table for more than 8
+4. visitor stops answering
+
+## SC-22 Yes to the proposal shown before a change whose release went unanswered (released)
+Kind: model path
+Rules: R-03, R-04, R-06
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call answers held
+4. visitor says yes and changes the party size
+5. release call gets no answer (released)
+6. visitor says yes to the proposal shown before the change
+
+## SC-23 Yes to the proposal shown before a change whose table came back taken
+Kind: model path
+Rules: R-03, R-04, R-01
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call answers held
+4. visitor says yes and changes the party size
+5. release call answers released
+6. hold call answers taken
+7. visitor says yes to the proposal shown before the change

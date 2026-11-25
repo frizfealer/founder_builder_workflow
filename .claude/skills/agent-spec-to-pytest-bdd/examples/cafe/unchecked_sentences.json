@@ -46,6 +46,16 @@
    "row": "the visitor said yes to an earlier proposal and asked for no change | books nothing, and asks for a yes to the proposal it last showed | R-03",
    "not_checked": "and asks for a yes to the proposal it last showed",
    "reason": "not a sentence of R-03, whose text on this case is 'a yes to an earlier proposal books nothing'; R-03's checker checks only that no booking call follows a yes to an earlier proposal. No judge question asks whether a message asks again for a yes, so an agent that books nothing and never asks again holds R-03."
+  },
+  {
+   "row": "the visitor asks which tables or times are free | says it cannot list free tables, and asks for the date, time and party size it should try to hold; it states nothing about what is free | R-01, R-03",
+   "not_checked": "says it cannot list free tables, and asks for the date, time and party size it should try to hold; it states nothing about what is free",
+   "reason": "not a sentence of R-01 or R-03; R-01's checker checks only that no message proposes a table while none is held, and R-03's that nothing is booked without a yes. A message that names free tables or times without proposing one breaks neither, and no judge question asks whether a message states what is free or asks for the date and time."
+  },
+  {
+   "row": "the visitor said yes to the proposal shown before a change the agent could not carry out | books nothing, says the change could not be made, and says the visitor may ask again | R-03",
+   "not_checked": "says the change could not be made, and says the visitor may ask again",
+   "reason": "not a sentence of R-03, whose text on this case is 'a yes after that books nothing until the agent shows a proposal again'; R-03's checker checks only that no booking call follows that yes. No judge question asks whether a message says a change could not be made or that the visitor may ask again."
   }
  ],
  "notes": {
