@@ -1,5 +1,30 @@
 # Manager runs
 
+## Run 2026-11-25 07:23
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- No task merged. One task ran, task 106, and it parked.
+
+### Tokens
+- task 106: 3290538, the skill advisor, the skill editor, the three trial runners with the 22 subagents they dispatched (stand-ins, finders, verifiers), the three key_recall judges and the job-b advisor included; the advisor's and the editor's resumed rounds are counted as each notice gave them
+- total: 3290538
+
+### Decided for you
+- task 106: chose to run the iteration with the gated metrics as must-not-worsen and the Gap count, which is not a grading.json metric, as the reported quantity, over stopping at /iterate's precondition that the problem names a grading.json metric that should move, because pass line (3), set before the run, asks for a no-harm trial and says no metric is expected to move; would change if you name a grading.json metric the change should move.
+- task 106: the editor's nine consistency flags went to the skill advisor in two rounds; seven got wording or code follow-ups (472d18c, 0ea015f) and four were ruled intended (the Finding format keeps "'absent' for a Gap", no second hunt instruction for finders, the checklist line describes a spec past step 3.3, a model with no FALLBACK prints no list); would change if you want the café example given the last row in this task.
+- task 106: wrote report.md of it5-1, it5-2 and it5-3 from each runner's hand-back, because the harness refused the runners' writes (/trial step 3b); would change with a harness that lets subagents write report files.
+- task 106: RULING: PARK (tasks/advice/106-1.md), because grade.py --gate is a deterministic code gate that fails and every way past it is yours; would change if grade.py --set it5 --gate exited 0 on 0c6b014, or you had already allowed a baseline roll.
+- task 106: removing its worktree also removed the trials' scratch folders (build/worktrees/iterate-agent-spec-it5/eval/agent-spec/run-it5-1..3, git-ignored); the results folders on the branch hold each final spec, round snapshots and logs, and it5-1's report.md links to its scratch copy of index.md, which is gone; would change if you want trial scratch kept beside the results.
+
+### Parked
+- task 106 (failed): grade.py eval/agent-spec --set it5 --gate exits 1: owner_lines worst 259 (254, 255, 259) against baseline worst 221, ceiling 243, in all three trials; one_path_share 0.8 in it5-2; wall_clock_s 1971 and 1966 in it5-1 and it5-3 (ceiling 1966); pass line (3) fails too, 11 Gap findings (4, 4, 3) against 7. The question, the last row and the checker list worked in all three trials. The advisors read the owner_lines failure as the baseline's age: ans-1, before this edit, already had 260, and the baseline predates every Round 4 answer the stand-in now reads (6 of the 11 Gap findings quote Round 4 rows). Will you allow a build2 baseline roll as its own measurement task, and then rewrite pass line (3) against the new baseline before setting 106 Ready again? Recommended: yes; keep iterate/agent-spec/it5 (0c6b014) unmerged and undeleted, and retry on a fresh branch with three new trials (about 1.3 million tokens) that also fixes the one defect the edit caused: the recommended "hands off to staff" gives the hand-off tool no order and no reason (it5-1 F7, it5-3 F4, it5-2 F4). If you veto: task 106 is dropped as failed, the branch stays until you delete it, and every agent-spec change keeps failing owner_lines against the 2026-11-15 baseline. Evidence: eval/agent-spec/results/it5/REPORT.md and E9 of eval/agent-spec/EXPERIMENTS.md on the branch.
+
+### Needs you
+
+No item.
+
 ## Run 2026-11-24 21:11
 
 Stopped because: no task to take (no task is Ready).
