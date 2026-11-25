@@ -34,10 +34,19 @@
       "soft": true
     }
   ],
-  "status": "Ready",
+  "status": "Needs you",
   "added": "2026-11-23",
   "finished": "",
   "tokens": null,
   "source_chat": "founder_and_builder project chat, 2026-11-23",
-  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes to the direction (\"Fallback rule, yes\"). Its done_means is a draft. Task 105 failed its bar on 2026-11-23 (1 of 9). Set Ready by Claude in chat on 2026-11-24 on the owner's word (\"4. Yes\"), with the pass line of (3) written the same day."
+  "draft_note": "Drafted by Claude in chat on 2026-11-23 on the owner's yes to the direction (\"Fallback rule, yes\"). Its done_means is a draft. Task 105 failed its bar on 2026-11-23 (1 of 9). Set Ready by Claude in chat on 2026-11-24 on the owner's word (\"4. Yes\"), with the pass line of (3) written the same day.",
+  "needs_you": "checks.py consult 106 your-action: always park, without the advisor, as your-action: only the owner can do the next step. Cause: /trial step 0 requires the session's effort and model to equal the baseline's (switch-base-10..12: effort high, model opus). This session runs Opus 5.5, and ~/.claude/settings.json sets modelSettings.claude-opus-5-5.effortLevel to medium, so its three trials would not be comparable and would be discarded. Question: will you start the next /manage run in a session at effort high (/effort high, or set that effortLevel to high), so task 106 can run? Recommended: yes; set Ready again is not needed, the task stays Ready once you clear this park by setting status Ready. If you veto: the task cannot run its trials against the build2 baseline; it would need a new baseline at medium effort, which is a measurement change of yours.",
+  "decided_for_you": [
+    {
+      "chosen": "park before the branch and the advisor's proposal, on 2026-11-24",
+      "rejected": "run steps 1 to 3 of /iterate (propose, apply) and park at /trial step 0",
+      "why": "the trials cannot run at this session's effort, so the edit would wait unmeasured and cost tokens for nothing",
+      "would_change": "a session at effort high, or the owner naming a medium-effort baseline"
+    }
+  ]
 }
