@@ -110,10 +110,12 @@ def test_cli_counts_selftest_failure(toy):
 
 
 def test_cli_lists_states_only_fallback_covers(toy):
-    """Should list each chart state whose only agent step is the model's FALLBACK step, and count no error for it."""
+    """Should list each chart state whose only agent step is the model's FALLBACK step, count no error for it, and print no list while FALLBACK is absent or empty."""
     run(toy, "--write")
     assert "Only the last row applies" not in run(toy).stdout
     m = toy / "model.py"
+    m.write_text(m.read_text() + '\nFALLBACK = ""\n')
+    assert "Only the last row applies" not in run(toy).stdout
     m.write_text(m.read_text() + '\nFALLBACK = "agent proposes the cancel"\n')
     r = run(toy)
     assert r.stdout.splitlines()[0] == "0 errors", r.stdout

@@ -286,7 +286,7 @@ def check(spec_dir, write=False):
         scen = run_scenarios(m, spec_dir)
         arrows = chart_arrows(m, edges)
         unc = uncovered(m, edges, scen)
-        fb = fallback_states(m, edges) if hasattr(m, "FALLBACK") else None
+        fb = fallback_states(m, edges) if getattr(m, "FALLBACK", "") else None
     except ModelError as e:
         res.update(error=str(e), selftest="FAIL")
         res["errors"] = lint.lint(lint.parse(spec_dir)) + [f"model.py: {e}"]
