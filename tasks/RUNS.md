@@ -1,5 +1,31 @@
 # Manager runs
 
+## Run 2026-11-25 16:39
+
+Stopped because: no task to take (tasks 113 and 114 wait on task 106, which parked).
+
+### Done
+None merged.
+
+### Tokens
+- task 106: 1244450: the it6-4 runner (297128) and the 9 subagents it dispatched (539119: 7 stand-in turns, the finder, the verifier), the key_recall judge (74059), the reviewer (124820), the fix-pass builder (51024), the re-check reviewer (40023) and the job-b advisor (118277)
+- total: 1244450
+
+### Decided for you
+- task 106: ran it6-4 on the existing branch iterate/agent-spec/it6 (worktree build/worktrees/iterate-agent-spec-it6), over a new branch with `-2`, because your notes say to run it on that branch as it stands; would change if you want a retry started from a fresh branch.
+- task 106: wrote report.md of it6-4 from the runner's hand-back, because the harness refused the runner's write (/trial step 3b); would change with a harness that lets subagents write report files.
+- task 106: read the gate as `grade.py eval/agent-spec --labels base-1125-1,base-1125-2,base-1125-3,it6-1,it6-2,it6-4 --set it6 --gate` (exit 0), over `--set it6` alone, which also reads it6-3, because pass line (3) names those three trials on your word.
+- task 106: wrote the it6 verdict into EXPERIMENTS.md and the it6 REPORT.md from the gate's exit code, over dispatching the skill advisor for /iterate step 6, because your permission says to merge if the gate passes; would change if you want the skill advisor's reading of every iterate result.
+- task 106: the fix pass fixed only the two minor findings in REPORT.md and EXPERIMENTS.md (REPORT.md now opens with the final PASS; EXPERIMENTS.md holds E9 copied word for word from 0c6b014, so E10 cites an entry in the file). It left out the two on check.py and test_check.py, because your notes allow no further edit to the skill, which was measured at 409d36d. Those two are in the task's `for_retry`. Would change on your word that a fix to the skill after its measurement is allowed.
+- task 106: RULING: PARK (tasks/advice/106-3.md), over NO PARK, because checks.py stale fails on task 110's changes to the café example, which SKILL.md tells each trial runner to match, and both merging on the measured result and measuring again are yours; would change on your yes naming the merge of the working branch into iterate/agent-spec/it6 with no trial, or a rewrite of pass line (3) to a set measured on the current agent-spec.
+- task 106: removing its worktree also removed the trial's scratch folder run-it6-4 (git-ignored); results/it6-4 on the branch holds the final spec, round snapshots and logs.
+
+### Parked
+- task 106 (failed): checks.py stale failed: re-create-from-scratch changed agent-spec since iterate/agent-spec/it6 left it, so its result was measured on an older version: .claude/skills/agent-spec/examples/cafe/spec/chart.mmd, model.py, policy.md, rules.md and scenarios.md (task 110's café changes). Everything else passed this run: check_standin.py exits 0 on it6-4, grade.py --gate on it6-1, it6-2 and it6-4 exits 0 (Gap findings 5 against the baseline's 16), the review (tasks/reviews/106-1.md) and the fix pass (106-2) passed, and the merge has no conflict. Will you allow task 106 to merge on the it6 result, measured with the café example from before task 110, by merging the working branch into iterate/agent-spec/it6 so the stale check passes, with no new trial? Recommended: yes. The baseline and it6-1, it6-2 and it6-4 all ran with the café example from before task 110, so the gate compared like with like; task 110 merged with no trial, so the working branch's agent-spec is unmeasured either way; and task 114 changes the same example again with no trial, so new trials now would be outdated one merge later. Write into the notes that the manager merges the working branch into iterate/agent-spec/it6 in its worktree, runs checks.py verify and the reviewer's script commands on that merge commit, and merges with no trial if they pass; then set the task Ready. The next run needs no session at effort high. Leaves open: a yes passes the stale check by a merge commit and no measurement, resting on the reading that the example does not move the trials, although SKILL.md tells each runner to match the example's shape. Is it a one-off, so the stale check still parks the next iterate result when only an example changed? Recommended: yes, a one-off. A yes also means the next iterate round on agent-spec is graded against base-1125-1..3 with task 110's and 114's café changes inside its own result. If you veto: task 106 stays parked and task 114 waits behind it. A new trial set needs you to rewrite pass line (3) for its labels (for example it7-1..3), say whether the check_standin.py set-aside carries over, and start the run at effort high on Opus; it costs about 1,600,000 agent tokens.
+
+### Needs you
+None.
+
 ## Run 2026-11-25 09:42
 
 Stopped because: no task to take (no task is Ready).
