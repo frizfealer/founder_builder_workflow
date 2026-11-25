@@ -9,7 +9,7 @@ The lint and the model checker have already run when a reviewer starts. They set
 Every finding belongs to exactly one of three classes.
 
 - **Lies.** The spec states something the owner's answers or the inputs contradict or do not support. A rule narrows or widens what the owner said ("promises nothing about when" written as "names no date"); a rule's wording for what the agent tells the customer departs from the owner's wording; a claim says more than its quote; a row of "What the agent does" departs from the rule it cites; a decision is logged as the owner's when the owner never made it.
-- **Gap.** Something the owner said, or a case the agent will meet, has no rule. A recorded answer that no rule and no claim carries; a case an agent will meet that no row of "What the agent does" covers, such as two requests in one message or a second order named mid-conversation; a repeated thing with no end; an amount passed on from a tool with nothing said about a mismatch.
+- **Gap.** Something the owner said has no rule, or the last row of "What the agent does" (the owner's answer for a case no row above covers) would be wrong in a case the agent will meet. A recorded answer that no rule and no claim carries; a repeated thing with no end; an amount passed on from a tool with nothing said about a mismatch; a case no row above the last covers, when the last row would be wrong there: money is owed or was taken, an action that cannot be undone has been taken, or the customer would be left without an answer they were promised. A case no row covers is a Gap only then. A Gap: no row covers a booking call that gets no answer after the visitor said yes, and the last row would hand off with a table that may be booked and a visitor never told. Not a Gap: no row covers a visitor asking about the menu, and the last row changes nothing, says the agent cannot help with that, and hands off.
 - **Unclear.** The owner could misread a line. A term the spec coins with no one-line definition where it first appears, or used outside its everyday sense; a rule id standing in for a sentence the owner would need to read.
 
 Preferences about phrasing ("I would word this rule differently", "one more scenario would be nice") are not findings. A term the owner would misread is.
@@ -61,7 +61,9 @@ Read every answer in the packet, then every rule, claim, row of "What the agent 
 > - A refutation must show the finding does not fit its class as defined in 'What a defective spec
 >   looks like': for a Lies finding that says no input supports a line, showing that no input
 >   contradicts the line is not a refutation; for a Gap finding, showing that some rule mentions the
->   case is not a refutation unless the rule says what the agent does in it.
+>   case is not a refutation unless the rule says what the agent does in it, and the last row of
+>   "What the agent does" does not refute a finding that says the last row would be wrong in the
+>   case.
 > - A line that only permits a kind of behavior does not refute a finding that one case contradicts
 >   the owner's answers. A claim that lets a system answer a call in some way lets the model use that
 >   answer, but the answer must still be possible at that point, given what the steps before it
