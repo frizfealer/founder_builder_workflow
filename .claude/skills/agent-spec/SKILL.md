@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 An Agent Spec is a behavior contract for an LLM agent. It says what the agent relies on about outside systems and the business, what the agent must and must not do, and the owner's decisions behind each rule. A small policy model states the rules as states and steps, and a checker tests every rule in every state the model can reach.
 
-Write one folder, `agent-spec/`, in the product directory the user named, or beside the inputs when none was named. It holds the files of the templates in [assets/](assets/), plus `policy.md` and `chart.mmd`, which the checker writes. The owner reads three pages, in this order, from `index.md`: `claims.md`, `rules.md`, `policy.md`. `model.py` and `scenarios.md` are for programs and later stages. [The café example](examples/cafe/) is a finished spec folder with its interview log; match its shape and detail. Nothing else changes: product code, tests, architecture notes and tickets are other skills' work.
+Write one folder, `agent-spec/`, in the product directory the user named, or beside the inputs when none was named. It holds the files of the templates in [assets/](assets/), plus `policy.md` and `chart.mmd`, which the checker writes. The owner reads three pages, in this order, from `index.md`: `claims.md`, `rules.md`, `policy.md`. `model.py` and `scenarios.md` are for programs and later stages. [The café example](examples/cafe/) is a finished spec folder with its interview log; match its shape and detail, except where step 2 says it differs. Nothing else changes: product code, tests, architecture notes and tickets are other skills' work.
 
 One folder holds one capability, because `model.py` is one model. A second capability gets its own folder.
 
