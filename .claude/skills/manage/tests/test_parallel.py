@@ -259,6 +259,12 @@ def record(repo, name):
     return (repo.path / ".git/worktrees" / name).resolve()
 
 
+def repair_as_recommended(repo, out):
+    """Run, from the main folder, the git worktree repair command run-start's refusal recommends."""
+    folders = out.split("run git worktree repair", 1)[1].split(", then start", 1)[0].split()
+    repo.git("worktree", "repair", *folders)
+
+
 def test_run_start_starts_with_a_healthy_worktree_with_absolute_links(repo):
     """Should start the run, as before, when a worktree under build/worktrees/ has absolute links both ways."""
     repo.write(".gitignore", "build/\n")
@@ -325,6 +331,28 @@ def test_run_start_refuses_a_recorded_worktree_whose_git_file_names_another_repo
     assert f"{record(repo, 'mine')}/gitdir names {mine}/.git" in out
     assert "git worktree repair" in out
     assert not checks.marker_path(repo.path).exists()
+    theirs_record = (other / ".git/worktrees/theirs/gitdir").read_text()
+    repair_as_recommended(repo, out)
+    assert (other / ".git/worktrees/theirs/gitdir").read_text() == theirs_record
+    ok, msg = checks.run_start(repo.path, base=BASE)
+    assert ok, msg
+
+
+def test_run_start_refuses_a_recorded_worktree_whose_git_file_was_deleted(repo):
+    """Should exit non-zero before marking the run active, naming the folder and git worktree repair, when a worktree the repo records still has its folder but no .git file, and start once the recommended repair ran."""
+    repo.write(".gitignore", "build/\n")
+    repo.commit("ignore build/")
+    path = worktree(repo, "task/001").resolve()
+    (path / ".git").unlink()
+    code, out = run_start_cli(repo)
+    assert code == 1
+    assert len(out.splitlines()) == 1, out
+    assert f"worktree {path}: it has no .git file, and {record(repo, 'task-001')}/gitdir names {path}/.git" in out
+    assert "git worktree repair" in out
+    assert not checks.marker_path(repo.path).exists()
+    repair_as_recommended(repo, out)
+    ok, msg = checks.run_start(repo.path, base=BASE)
+    assert ok, msg
 
 
 def test_run_start_prunes_a_recorded_worktree_whose_folder_was_deleted(repo):

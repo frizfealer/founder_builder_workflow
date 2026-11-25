@@ -368,10 +368,10 @@ All from the repo root, all with `python3`:
   state: the working branch's commit at the start, each failed `try-merge`, each agent's tokens,
   each task's verify record.
   Before it marks anything, `run-start` exits 1 with one line naming the folder, both links and
-  `git worktree repair <folder>` when a worktree's `.git` file and the repo's record of it
-  (`.git/worktrees/<name>/gitdir`) do not name each other, for each folder directly under
-  `build/worktrees/` and each folder the repo records that still exists; a record whose folder
-  is gone is pruned as before.
+  the `git worktree repair` command that mends them when a worktree's `.git` file and the repo's
+  record of it (`.git/worktrees/<name>/gitdir`) do not name each other, for each folder directly
+  under `build/worktrees/` and each folder the repo records that still exists; a record whose
+  folder is gone is pruned as before.
   `run-start` then removes each worktree under `build/worktrees/` that holds no uncommitted
   change (its branch stays), and prints a line for each one that does, left as it is, and for
   each task left In progress, with a recommendation.

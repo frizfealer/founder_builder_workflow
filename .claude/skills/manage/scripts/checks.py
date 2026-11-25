@@ -1044,25 +1044,33 @@ def link(file):
 
 
 def broken_links(repo):
-    """(folder, what is wrong) for each worktree whose .git file and the repo's record of it,
-    .git/worktrees/<name>/gitdir, do not name each other: each folder directly under the main
-    folder's WORKTREES whose .git is a file, and each folder whose .git file a record names and
-    which exists, wherever it is. A record whose .git file is gone is git worktree prune's to
-    remove. Reads folders as well as records because a record can name a path that does not exist
-    here (a worktree made where the repo sits at another path), and then leads to no folder."""
-    records = Path(git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir").stdout.strip()).resolve() / "worktrees"
+    """(what is wrong with each, the git worktree repair command that mends them all) for each
+    worktree whose .git file and the repo's record of it, .git/worktrees/<name>/gitdir, do not
+    name each other: each folder directly under the main folder's WORKTREES whose .git is a file,
+    and each folder a record names that exists, wherever it is. A record whose folder is gone is
+    git worktree prune's to remove. Reads folders as well as records because a record can name a
+    path that does not exist here (a worktree made where the repo sits at another path), and then
+    leads to no folder. The command names only the folders no record names: given a folder whose
+    .git file names another repo's record, git worktree repair rewrites that repo's record, while
+    without folders it rewrites each recorded folder's .git file from this repo's record (git 2.50)."""
+    records = marker_path(repo).parent.resolve() / "worktrees"
     named = {link(f): f.parent for f in records.glob("*/gitdir")}  # each .git file a record names
     files = {f.resolve() for f in (Path(main_folder(repo)) / WORKTREES).glob("*/.git") if f.is_file()}
-    out = []
-    for f in sorted(files | {f for f in named if f.is_file()}):
+    whys, unrecorded = [], []
+    for f in sorted(files | {f for f in named if f.parent.is_dir()}):
+        if not f.is_file():
+            whys.append(f"worktree {f.parent}: it has no .git file, and {named[f] / 'gitdir'} names {f}")
+            continue
         target = link(f)
         if target.parent == records and (target / "gitdir").is_file() and link(target / "gitdir") == f:
             continue
         rec = target if target.parent == records else named.get(f, records / target.name)
         back = rec / "gitdir"
-        out.append((f.parent, f"worktree {f.parent}: its .git file names {target}, and {back} "
-                              + (f"names {link(back)}" if back.is_file() else "does not exist")))
-    return out
+        whys.append(f"worktree {f.parent}: its .git file names {target}, and {back} "
+                    + (f"names {link(back)}" if back.is_file() else "does not exist"))
+        if f not in named:
+            unrecorded.append(str(f.parent))
+    return whys, " ".join(["git worktree repair", *unrecorded])
 
 
 def tasks_on(repo, base):
@@ -1079,12 +1087,11 @@ def run_start(repo, base=WORKING_BRANCH):
     m = marker_path(repo)
     if m.exists():
         return False, f"a manager run is already marked active since {m.read_text().splitlines()[0]} ({m})"
-    broken = broken_links(repo)
-    if broken:
-        return False, (f"run not started: {'; '.join(why for _, why in broken)}; the two must name "
-                       f"each other. Recommended: from the repo's folder on your computer, run git "
-                       f"worktree repair {' '.join(str(folder) for folder, _ in broken)}, then start "
-                       f"the run again. If you veto: no run starts while they do not")
+    whys, repair = broken_links(repo)
+    if whys:
+        return False, (f"run not started: {'; '.join(whys)}; the two must name each other. "
+                       f"Recommended: from the repo's folder on your computer, run {repair}, then "
+                       f"start the run again. If you veto: no run starts while they do not")
     tip = git(repo, "rev-parse", base).stdout.strip()
     m.write_text(f"{datetime.now().isoformat(timespec='seconds')}\nstart {tip}\n")
     lines = [f"run marked active ({m})"]
