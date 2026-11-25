@@ -39,10 +39,10 @@
       "soft": false
     }
   ],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-24",
   "finished": "",
   "tokens": null,
   "source_chat": "founder_and_builder project chat, 2026-11-24",
-  "draft_note": "Drafted by Claude in chat on 2026-11-24 to hold the owner's answer to F1 (\"leave search out\") with his decision of the architecture pass. Rewritten by Claude in chat the same day: the café's tests are in the task, so the spec and the tests land in one merge, and, on the owner's ruling that channels are how and not what, the spec takes only the rule about which proposal a yes counts for. Proposed: it waits for his Ready."
+  "draft_note": "Drafted by Claude in chat on 2026-11-24 to hold the owner's answer to F1 (\"leave search out\") with his decision of the architecture pass. Rewritten by Claude in chat the same day: the café's tests are in the task, so the spec and the tests land in one merge, and, on the owner's ruling that channels are how and not what, the spec takes only the rule about which proposal a yes counts for. Set Ready by Claude in chat on 2026-11-24 on the owner's word (\"ready 107\")."
 }
