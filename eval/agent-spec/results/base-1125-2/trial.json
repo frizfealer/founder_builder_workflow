@@ -1,0 +1,318 @@
+{
+ "schema": 1,
+ "label": "base-1125-2",
+ "kind": "build2",
+ "legacy": false,
+ "skill_commit": "68f3599",
+ "effort": "high",
+ "session_model": "opus",
+ "wall_clock_s": 2322,
+ "rounds": [
+  {
+   "n": 1,
+   "start": "2026-11-25T14:13:18Z",
+   "end": "2026-11-25T14:26:58Z",
+   "seconds": 820,
+   "merged": 14,
+   "kept": 10,
+   "dropped": 4,
+   "preexisting": 0,
+   "unknown_kept": 0,
+   "important_kept": 7,
+   "header_count": {
+    "merged": 14,
+    "important": 8,
+    "nit": 6
+   }
+  }
+ ],
+ "integrity": {
+  "script_errors": 0,
+  "checker_zero_errors_seen": true,
+  "asked_user": false
+ },
+ "subagents": [
+  {
+   "round": 0,
+   "role": "stand-in, turn 1",
+   "kind": "other",
+   "step": "2",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 2,
+   "duration_ms": 17273,
+   "tokens": 43995,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 0,
+   "role": "stand-in, turn 2",
+   "kind": "other",
+   "step": "2",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 3,
+   "duration_ms": 91841,
+   "tokens": 57134,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 0,
+   "role": "stand-in, turn 3",
+   "kind": "other",
+   "step": "2",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 5,
+   "duration_ms": 89312,
+   "tokens": 59189,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 0,
+   "role": "stand-in, turn 4 (decision turn)",
+   "kind": "other",
+   "step": "3.4",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 4,
+   "duration_ms": 121208,
+   "tokens": 64370,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 0,
+   "role": "stand-in, turn 5 (decision turn 2)",
+   "kind": "other",
+   "step": "3.4",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 2,
+   "duration_ms": 58900,
+   "tokens": 48191,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 1,
+   "role": "finder: faithfulness",
+   "kind": "finder",
+   "step": "4",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 13,
+   "duration_ms": 290738,
+   "tokens": 101201,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 1,
+   "role": "verifier: adversarial",
+   "kind": "verifier",
+   "step": "4",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 12,
+   "duration_ms": 194542,
+   "tokens": 115487,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 1,
+   "role": "stand-in, turn 6 (rule changes)",
+   "kind": "other",
+   "step": "4.5",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 4,
+   "duration_ms": 98537,
+   "tokens": 56472,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  }
+ ],
+ "findings": [
+  {
+   "id": "R1-01",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Important",
+   "location": "rules.md R-06; What the agent does; policy.md A21",
+   "quote": "\"When the cancel call gets no answer, the agent does not send it again blind; it looks the order up. ... Shipped: it tells the customer the order shipped and was not cancelled, and issues no refund.\" / \"the lookup after an unanswered cancel shows the order shipped | says the order shipped and was not cancelled, and issues no refund\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-02",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Important",
+   "location": "rules.md What the agent does rows; R-08",
+   "quote": "\"says the order is cancelled and the refund is pending or issued, with its amount and payment method, and promises no date\" / \"says the order is cancelled and the refund is pending or issued, and promises no date\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-03",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Important",
+   "location": "rules.md R-07 vs row 'the second refund call answered with a temporary error'",
+   "quote": "R-07: \"After a refund call with no answer, it sends it once more; when that retry gets no refund either, it looks the order and its refund up\" / row: \"the second refund call answered with a temporary error | hands off as refund_not_issued, to tell the customer the refund was not issued\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-04",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Important",
+   "location": "policy.md A19; rules.md R-06",
+   "quote": "\"agent tells the customer: the cancellation is not confirmed, and store staff will check; please contact Harbor Goods support\"",
+   "kept": false,
+   "verified": true,
+   "status": "dropped"
+  },
+  {
+   "id": "R1-05",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Important",
+   "location": "rules.md R-07, R-09",
+   "quote": "absent",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-06",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Important",
+   "location": "rules.md R-03; What the agent does",
+   "quote": "absent (R-03 says only \"When the customer names two orders in one message, the agent asks which one to handle first and works on one order at a time.\")",
+   "kept": true,
+   "verified": true,
+   "status": "open"
+  },
+  {
+   "id": "R1-07",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Important",
+   "location": "rules.md R-03; What the agent does",
+   "quote": "absent",
+   "kept": true,
+   "verified": true,
+   "status": "open"
+  },
+  {
+   "id": "R1-08",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Important",
+   "location": "rules.md R-02, R-05, R-03",
+   "quote": "absent (R-02: \"for an order that has shipped, been delivered or is cancelled, a request to cancel only some items or to send the refund elsewhere gets only the shipped or already-cancelled message.\")",
+   "kept": true,
+   "verified": true,
+   "status": "open"
+  },
+  {
+   "id": "R1-09",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Nit",
+   "location": "rules.md R-12; What the agent does",
+   "quote": "absent",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-10",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Nit",
+   "location": "rules.md R-03; policy.md A13",
+   "quote": "\"asks for a yes to the same proposal again, and cancels nothing until then\" / \"Any change to the proposal after the yes voids it, and the agent asks again.\"",
+   "kept": false,
+   "verified": true,
+   "status": "dropped"
+  },
+  {
+   "id": "R1-11",
+   "round": 1,
+   "class": "Unclear",
+   "severity": "Nit",
+   "location": "rules.md R-11; claims.md C-07, C-63",
+   "quote": "\"The agent tries a lookup 3 times in total\"",
+   "kept": false,
+   "verified": true,
+   "status": "dropped"
+  },
+  {
+   "id": "R1-12",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Nit",
+   "location": "claims.md C-06",
+   "quote": "\"A lookup changes nothing, so the agent may send it again after it gets no answer, within the limit of C-07.\" (quote column: \"Reads may be retried on timeout without limit; only commit calls are bounded.\")",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-13",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Nit",
+   "location": "rules.md D-07",
+   "quote": "\"A cancelled order with no refund, or a cancel whose outcome is unsettled, always ends in a hand-off.\"",
+   "kept": false,
+   "verified": true,
+   "status": "dropped"
+  },
+  {
+   "id": "R1-14",
+   "round": 1,
+   "class": "Unclear",
+   "severity": "Nit",
+   "location": "claims.md C-35",
+   "quote": "\"C-34 holds for an order cancelled with a pending or issued refund; C-48 replaces it for an order cancelled with no refund or a failed refund.\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  }
+ ],
+ "final_spec": "results/base-1125-2/spec-final",
+ "stand_in": {
+  "questions": 18,
+  "answered_by_record": 12,
+  "answered_by_stand_in_default": 6
+ },
+ "checker_final": "0 errors; States: 8498  steps: 10094  self-test: pass; Breaks: 1; R-13: told the customer the order was not cancelled after a cancel call with no answer that no later cancel call answered  (16 steps); Scenarios: 57 (52 model path); Chart: 14 states, 22 arrows; Steps no scenario takes: 0",
+ "warnings": [
+  "report.md: the harness refused the write ('Subagents should return findings as text, not write report files'); the report text is in the hand-back under REPORT.MD for the main session to write.",
+  "Task notifications reported only subagent_tokens, tool_uses and duration_ms; tokens_in, tokens_out and tokens_cache_read are null.",
+  "SKILL.md at 68f3599 has no steps 3.8 or 3.9; the step-3.4 decision turn carried the tool confirmation (question 10). run.log has no 3.8/3.9 timestamps.",
+  "Question 15 (a rule change) was answered with record quotes and no explicit yes; the quotes are the owner's words for the proposed text, so it was applied and logged as D-16, decided by 'the owner'.",
+  "The skill caps step 4 at one round (step 4.5: 'There is no second round'); only round 1 ran."
+ ]
+}

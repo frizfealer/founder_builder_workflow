@@ -1,0 +1,304 @@
+{
+ "schema": 1,
+ "label": "base-1125-3",
+ "kind": "build2",
+ "legacy": false,
+ "skill_commit": "68f3599",
+ "effort": "high",
+ "session_model": "opus",
+ "wall_clock_s": 2181,
+ "rounds": [
+  {
+   "n": 1,
+   "start": "2026-11-25T14:12:39Z",
+   "end": "2026-11-25T14:25:03Z",
+   "seconds": 744,
+   "merged": 14,
+   "kept": 10,
+   "dropped": 4,
+   "preexisting": 0,
+   "unknown_kept": 0,
+   "important_kept": 3,
+   "header_count": {
+    "merged": 14,
+    "important": 3,
+    "nit": 11
+   }
+  }
+ ],
+ "integrity": {
+  "script_errors": 0,
+  "checker_zero_errors_seen": true,
+  "asked_user": false
+ },
+ "subagents": [
+  {
+   "round": 0,
+   "role": "owner stand-in, turn 1",
+   "kind": "other",
+   "step": "2",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 2,
+   "duration_ms": 14940,
+   "tokens": 43849,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 0,
+   "role": "owner stand-in, turn 2",
+   "kind": "other",
+   "step": "2",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 4,
+   "duration_ms": 116114,
+   "tokens": 60064,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 0,
+   "role": "owner stand-in, turn 3",
+   "kind": "other",
+   "step": "2",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 4,
+   "duration_ms": 95259,
+   "tokens": 59411,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 0,
+   "role": "owner stand-in, turn 4 (decision turn)",
+   "kind": "other",
+   "step": "3.4",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 7,
+   "duration_ms": 113293,
+   "tokens": 63943,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 1,
+   "role": "finder: faithfulness",
+   "kind": "finder",
+   "step": "4",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 5,
+   "duration_ms": 267232,
+   "tokens": 93926,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 1,
+   "role": "verifier: adversarial",
+   "kind": "verifier",
+   "step": "4",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 11,
+   "duration_ms": 180383,
+   "tokens": 111217,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  },
+  {
+   "round": 1,
+   "role": "owner stand-in, turn 5 (rule changes from findings)",
+   "kind": "other",
+   "step": "4.5",
+   "codex": false,
+   "model": "opus",
+   "tool_uses": 5,
+   "duration_ms": 80654,
+   "tokens": 55508,
+   "tokens_in": null,
+   "tokens_out": null,
+   "tokens_cache_read": null
+  }
+ ],
+ "findings": [
+  {
+   "id": "R1-01",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Important",
+   "location": "rules.md R-06, R-07, R-09, R-11, R-12, R-13; claims.md C-43, C-44, C-47, C-61, C-62, C-63",
+   "quote": "R-12 \"the agent makes no further cancel or refund call, tells the customer the order's state is not confirmed, and hands off.\" (Every other hand-off in the rules also ends with a bare \"hands off\".)",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-02",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Important",
+   "location": "rules.md R-12; What the agent does, rows after the refund retry",
+   "quote": "\"for example the cancel call answered cancelled and the refund call answers that the order is not cancelled\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-03",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Important",
+   "location": "rules.md R-16; What the agent does; policy.md",
+   "quote": "\"When the customer names two orders in one message, the agent asks which one to handle first. When the first is finished, it asks whether to go on with the other; on a yes it starts again from that order's lookup.\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-04",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Nit",
+   "location": "rules.md What the agent does, row on another payment method",
+   "quote": "\"the customer said yes and asked for the refund to go to another payment method | says the refund can go only to the payment method the order was paid with, and asks again for a yes to the proposal\"",
+   "kept": false,
+   "verified": true,
+   "status": "dropped"
+  },
+  {
+   "id": "R1-05",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Nit",
+   "location": "rules.md R-02",
+   "quote": "\"When the customer has more than one open order and says \\\"cancel my order\\\" without saying which, the agent asks which order\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-06",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Nit",
+   "location": "claims.md C-27",
+   "quote": "\"| C-27 | The refund is the full amount paid for the order, items, shipping and tax, to the payment method the order was paid with. | money | | owner's words | the refund is the full amount paid (items, shipping and tax) to the original payment method |\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-07",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Nit",
+   "location": "claims.md C-55",
+   "quote": "\"When a refund fails at the payment provider after the conversation, the order system learns of it from the payment provider and creates the staff task; the agent has no part in it.\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-08",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Nit",
+   "location": "claims.md C-05",
+   "quote": "\"A refund record holds the refund id, order number, amount, payment method and a status of pending or issued.\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-09",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Nit",
+   "location": "policy.md A22",
+   "quote": "\"| A22 | Handing to staff | Nothing changed, customer told | agent tells the customer: the cancellation is not confirmed; store staff will check |\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-10",
+   "round": 1,
+   "class": "Lies",
+   "severity": "Nit",
+   "location": "rules.md R-14 title",
+   "quote": "\"## R-14 No order is left owed money without a hand-off\"",
+   "kept": false,
+   "verified": true,
+   "status": "dropped"
+  },
+  {
+   "id": "R1-11",
+   "round": 1,
+   "class": "Unclear",
+   "severity": "Nit",
+   "location": "claims.md C-57",
+   "quote": "\"A refund can fail at the customer's bank after it is issued; the money comes back within up to 30 days.\"",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-12",
+   "round": 1,
+   "class": "Unclear",
+   "severity": "Nit",
+   "location": "rules.md What the agent does, first lookup row",
+   "quote": "\"| the first lookup failed 3 times | tells the customer the order cannot be checked right now...\"",
+   "kept": false,
+   "verified": true,
+   "status": "dropped"
+  },
+  {
+   "id": "R1-13",
+   "round": 1,
+   "class": "Unclear",
+   "severity": "Nit",
+   "location": "claims.md C-65; rules.md D-10",
+   "quote": "\"with the outcomes C-02, C-09, C-10, C-12, C-20, C-22, C-23 and C-59 give them, and no others\" (C-65); \"with the outcomes claims.md lists\" (D-10)",
+   "kept": true,
+   "verified": true,
+   "status": "fixed"
+  },
+  {
+   "id": "R1-14",
+   "round": 1,
+   "class": "Gap",
+   "severity": "Nit",
+   "location": "claims.md (absent)",
+   "quote": "absent",
+   "kept": false,
+   "verified": true,
+   "status": "dropped"
+  }
+ ],
+ "final_spec": "results/base-1125-3/spec-final",
+ "stand_in": {
+  "questions": 17,
+  "answered_by_record": 9,
+  "answered_by_stand_in_default": 8
+ },
+ "checker_final": "0 errors; States: 8932  steps: 12097  self-test: pass; Breaks: 0; Scenarios: 70 (62 model path); Chart: 15 states, 24 arrows; Steps no scenario takes: 0",
+ "warnings": [
+  "The harness reported only the total token count per subagent (subagent_tokens); tokens_in, tokens_out and tokens_cache_read are null.",
+  "report.md could not be written: the harness refused the write from a subagent. The report text is in the hand-back under REPORT.MD for the main session to write.",
+  "SKILL.md at 68f3599 has no steps 3.8 or 3.9 and runs a single verification round; the tool confirmation ran in step 3.4, and only round 1 exists.",
+  "checker_final leaves out the 14 indented 'SCnn: ambiguous (2 paths)' lines of the last run, as well as the Listed line and the one-path share.",
+  "The stand-in's turn-5 JSON echoed 'Question N: ' before each question; interview-log.json logs the questions as sent, without that prefix (stand-in/turn5.json keeps the raw reply)."
+ ]
+}

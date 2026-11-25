@@ -1,0 +1,54 @@
+stateDiagram-v2
+    classDef p0 fill:#dbeafe
+    classDef p1 fill:#fde68a
+    classDef p2 fill:#bbf7d0
+    classDef p3 fill:#fbcfe8
+    state "Start" as s0
+    state "Finding the order" as g0 {
+        s1: Customer asked
+        s2: Looking up the order
+        s4: Asked which order
+    }
+    class s1,s2,s4 p0
+    state "Waiting for a yes" as g1 {
+        s3: Proposal waiting for a yes
+        s6: Refund proposal waiting for a yes
+    }
+    class s3,s6 p1
+    state "Acting" as g2 {
+        s9: Cancelling
+        s10: Refunding
+        s7: Handing off to staff
+    }
+    class s9,s10,s7 p2
+    state "Conversation over" as g3 {
+        s12: Cancelled and refunded, customer told
+        s5: Nothing cancelled, customer told
+        s11: Handed off, customer told
+        s13: Customer sent to support
+        s8: Customer left
+    }
+    class s12,s5,s11,s13,s8 p3
+    [*] --> s0
+    s0 --> s1: A1 - starting situation
+    s1 --> s2: A2 - customer asks to cancel
+    s10 --> s12: A3 - agent tells the customer
+    s10 --> s7: A4 - agent hands off - refund_status_unknown, the refund differs from the proposal (+2 more)
+    s2 --> s10: A5 - agent issues the refund
+    s2 --> s3: A6 - agent proposes to cancel the order and refund its total to its payment method (+1 more)
+    s2 --> s4: A7 - agent asks which order, naming each open order by its number
+    s2 --> s5: A8 - agent tells the customer
+    s2 --> s6: A9 - agent says the order is already cancelled and proposes the refund
+    s2 --> s7: A10 - agent hands off - refund_not_issued
+    s2 --> s9: A11 - agent cancels the order
+    s3 --> s2: A12 - customer says yes (+1 more)
+    s3 --> s2: A13 - customer asks for a change
+    s3 --> s8: A14 - customer leaves
+    s4 --> s2: A15 - customer names the order
+    s4 --> s8: A16 - customer leaves
+    s6 --> s2: A17 - customer says yes (+2 more)
+    s7 --> s11: A18 - agent tells the customer
+    s7 --> s13: A19 - agent tells the customer
+    s9 --> s10: A20 - agent issues the refund
+    s9 --> s5: A21 - agent tells the customer
+    s9 --> s7: A22 - agent hands off - cancellation_unknown
