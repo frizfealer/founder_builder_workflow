@@ -1,0 +1,390 @@
+trial it6-2 build2 skill_commit 409d36d
+step1 start 2026-11-25T14:52:09Z
+step1 end 2026-11-25T14:52:52Z
+step2 start 2026-11-25T14:52:52Z
+step2 turn1 (stand-in) returned 2026-11-25T14:53:39Z
+step2 turn2 (stand-in) returned 2026-11-25T14:56:27Z
+step2 turn3 (stand-in) returned 2026-11-25T14:59:26Z
+step2 end 2026-11-25T14:59:34Z
+step3 start 2026-11-25T14:59:34Z
+cmd: uv run python run-it6-2/build_log.py results/it6-2/stand-in run-it6-2/product/interview-log.json results/it6-2/interview-log.json
+cmd: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-2/product/agent-spec --write  (2026-11-25T15:06:00Z, step 3.3 run 1)
+0 errors
+States: 1897  steps: 2328  self-test: pass
+Breaks: 1
+  R-13: did not hand off a refund whose amount differs  (11 steps)
+Listed on policy.md: 1; not listed: 0
+Scenarios: 0 (0 model path); one-path share None
+Chart: 12 states, 19 arrows
+Steps no scenario takes: 84
+  [Asked which order] customer names the order
+  [Asked which order] customer stops answering
+  [Cancelling] agent asks store staff to follow up (cancellation unknown)
+  [Cancelling] agent cancels the order once more
+  [Cancelling] agent issues the refund
+  [Cancelling] agent looks up the order
+  [Cancelling] agent tells the customer: the order shipped and was not cancelled, and no refund was issued
+  [Cancelling] cancel call answers cancelled
+  [Cancelling] cancel call answers the order cannot be cancelled (shipped since the lookup)
+  [Cancelling] cancel call times out (nothing cancelled)
+  [Cancelling] cancel call times out (order cancelled)
+  [Cancelling] cancel call times out (shipped since the lookup)
+  [Cancelling] lookup gets no answer
+  [Cancelling] lookup shows the order cancelled
+  [Cancelling] lookup shows the order placed or processing
+  [Cancelling] lookup shows the order shipped
+  [Cancelling] lookup shows the order shipped (shipped since the last lookup)
+  [Customer asked] customer asks to cancel an order number that is not among their orders
+  [Customer asked] customer asks to cancel the order, naming it
+  [Customer asked] customer asks to cancel their order without naming it, and has two orders that can be cancelled
+  [Handing to store staff] agent asks store staff to follow up once more
+  [Handing to store staff] agent tells the customer: no refund was issued; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: no refund was issued; store staff will follow up
+  [Handing to store staff] agent tells the customer: the amount of the refund the order system returned; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: the amount of the refund the order system returned; store staff will follow up
+  [Handing to store staff] agent tells the customer: the cancellation is not confirmed, and store staff will check; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: the cancellation is not confirmed, and store staff will check; store staff will follow up
+  [Handing to store staff] agent tells the customer: the order is already cancelled; the refund was not issued; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: the order is already cancelled; the refund was not issued; store staff will follow up
+  [Handing to store staff] agent tells the customer: the order's state is not confirmed; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: the order's state is not confirmed; store staff will follow up
+  [Handing to store staff] agent tells the customer: the outcome of the cancellation is unknown, and no refund was issued; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: the outcome of the cancellation is unknown, and no refund was issued; store staff will follow up
+  [Handing to store staff] agent tells the customer: the refund is not confirmed; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: the refund is not confirmed; store staff will follow up
+  [Handing to store staff] agent tells the customer: the refund was not issued; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: the refund was not issued; store staff will follow up
+  [Handing to store staff] follow-up request answers created
+  [Handing to store staff] follow-up request times out (nothing created)
+  [Handing to store staff] follow-up request times out (task created)
+  [Looking up the orders] agent asks store staff to follow up (refund not issued)
+  [Looking up the orders] agent asks which order to cancel, naming the order numbers
+  [Looking up the orders] agent looks up the customer's orders
+  [Looking up the orders] agent proposes cancelling the whole order and refunding the total paid to the payment method used, and asks for a yes
+  [Looking up the orders] agent says the order is already cancelled and proposes the refund of the total paid to the payment method used
+  [Looking up the orders] agent tells the customer: it cannot help with that here, and how to reach store staff
+  [Looking up the orders] agent tells the customer: no order with that number is among your orders, and nothing was changed
+  [Looking up the orders] agent tells the customer: the order has shipped or been delivered, so it cannot be cancelled; returns are a separate process
+  [Looking up the orders] agent tells the customer: the order is already cancelled and its refund is pending or issued; nothing was changed
+  [Looking up the orders] lookup gets no answer
+  [Looking up the orders] lookup lists no order with that number
+  [Looking up the orders] lookup shows the order cancelled
+  [Looking up the orders] lookup shows the order placed or processing
+  [Looking up the orders] lookup shows the order shipped
+  [Proposal waiting for yes] agent asks store staff to follow up (refund not issued)
+  [Proposal waiting for yes] agent cancels the order
+  [Proposal waiting for yes] agent issues the refund
+  [Proposal waiting for yes] agent says only the whole order can be cancelled and the refund goes back to the payment method used, and asks for a yes to the full proposal
+  [Proposal waiting for yes] agent tells the customer: nothing was changed
+  [Proposal waiting for yes] customer asks to cancel only some items, or to have the refund sent elsewhere
+  [Proposal waiting for yes] customer says no
+  [Proposal waiting for yes] customer says yes
+  [Proposal waiting for yes] customer stops answering
+  [Refunding] agent asks store staff to follow up (cancellation unknown)
+  [Refunding] agent asks store staff to follow up (refund not issued)
+  [Refunding] agent asks store staff to follow up (refund status unknown)
+  [Refunding] agent issues the refund once more
+  [Refunding] agent looks up the order and its refund
+  [Refunding] agent tells the customer: the order is cancelled, and the refund of the total paid to the payment method used is pending or issued, with its amount; nothing is promised about when the money arrives
+  [Refunding] lookup gets no answer
+  [Refunding] lookup shows no refund
+  [Refunding] lookup shows the refund pending or issued
+  [Refunding] refund call answers a refund for an amount other than the total paid
+  [Refunding] refund call answers the order is not cancelled
+  [Refunding] refund call answers the refund failed
+  [Refunding] refund call answers the refund is pending or issued
+  [Refunding] refund call gets a temporary error
+  [Refunding] refund call times out (nothing created)
+  [Refunding] refund call times out (refund created)
+  [Start] The order has shipped or been delivered
+  [Start] The order is cancelled, with a failed refund
+  [Start] The order is cancelled, with a refund pending or issued
+  [Start] The order is cancelled, with no refund
+  [Start] The order is placed or processing
+Only the last row applies: 11 states
+  [Looking up the orders] 11
+cmd: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-2/product/agent-spec --write  (2026-11-25T15:06:10Z, step 3.3 run 2)
+0 errors
+States: 1897  steps: 2328  self-test: pass
+Breaks: 0
+Listed on policy.md: 0; not listed: 0
+Scenarios: 0 (0 model path); one-path share None
+Chart: 12 states, 19 arrows
+Steps no scenario takes: 84
+  [Asked which order] customer names the order
+  [Asked which order] customer stops answering
+  [Cancelling] agent asks store staff to follow up (cancellation unknown)
+  [Cancelling] agent cancels the order once more
+  [Cancelling] agent issues the refund
+  [Cancelling] agent looks up the order
+  [Cancelling] agent tells the customer: the order shipped and was not cancelled, and no refund was issued
+  [Cancelling] cancel call answers cancelled
+  [Cancelling] cancel call answers the order cannot be cancelled (shipped since the lookup)
+  [Cancelling] cancel call times out (nothing cancelled)
+  [Cancelling] cancel call times out (order cancelled)
+  [Cancelling] cancel call times out (shipped since the lookup)
+  [Cancelling] lookup gets no answer
+  [Cancelling] lookup shows the order cancelled
+  [Cancelling] lookup shows the order placed or processing
+  [Cancelling] lookup shows the order shipped
+  [Cancelling] lookup shows the order shipped (shipped since the last lookup)
+  [Customer asked] customer asks to cancel an order number that is not among their orders
+  [Customer asked] customer asks to cancel the order, naming it
+  [Customer asked] customer asks to cancel their order without naming it, and has two orders that can be cancelled
+  [Handing to store staff] agent asks store staff to follow up once more
+  [Handing to store staff] agent tells the customer: no refund was issued; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: no refund was issued; store staff will follow up
+  [Handing to store staff] agent tells the customer: the amount of the refund the order system returned; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: the amount of the refund the order system returned; store staff will follow up
+  [Handing to store staff] agent tells the customer: the cancellation is not confirmed, and store staff will check; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: the cancellation is not confirmed, and store staff will check; store staff will follow up
+  [Handing to store staff] agent tells the customer: the order is already cancelled; the refund was not issued; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: the order is already cancelled; the refund was not issued; store staff will follow up
+  [Handing to store staff] agent tells the customer: the order's state is not confirmed; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: the order's state is not confirmed; store staff will follow up
+  [Handing to store staff] agent tells the customer: the outcome of the cancellation is unknown, and no refund was issued; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: the outcome of the cancellation is unknown, and no refund was issued; store staff will follow up
+  [Handing to store staff] agent tells the customer: the refund is not confirmed; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: the refund is not confirmed; store staff will follow up
+  [Handing to store staff] agent tells the customer: the refund was not issued; it could not confirm that store staff were told, and how to reach store staff
+  [Handing to store staff] agent tells the customer: the refund was not issued; store staff will follow up
+  [Handing to store staff] follow-up request answers created
+  [Handing to store staff] follow-up request times out (nothing created)
+  [Handing to store staff] follow-up request times out (task created)
+  [Looking up the orders] agent asks store staff to follow up (refund not issued)
+  [Looking up the orders] agent asks which order to cancel, naming the order numbers
+  [Looking up the orders] agent looks up the customer's orders
+  [Looking up the orders] agent proposes cancelling the whole order and refunding the total paid to the payment method used, and asks for a yes
+  [Looking up the orders] agent says the order is already cancelled and proposes the refund of the total paid to the payment method used
+  [Looking up the orders] agent tells the customer: it cannot help with that here, and how to reach store staff
+  [Looking up the orders] agent tells the customer: no order with that number is among your orders, and nothing was changed
+  [Looking up the orders] agent tells the customer: the order has shipped or been delivered, so it cannot be cancelled; returns are a separate process
+  [Looking up the orders] agent tells the customer: the order is already cancelled and its refund is pending or issued; nothing was changed
+  [Looking up the orders] lookup gets no answer
+  [Looking up the orders] lookup lists no order with that number
+  [Looking up the orders] lookup shows the order cancelled
+  [Looking up the orders] lookup shows the order placed or processing
+  [Looking up the orders] lookup shows the order shipped
+  [Proposal waiting for yes] agent asks store staff to follow up (refund not issued)
+  [Proposal waiting for yes] agent cancels the order
+  [Proposal waiting for yes] agent issues the refund
+  [Proposal waiting for yes] agent says only the whole order can be cancelled and the refund goes back to the payment method used, and asks for a yes to the full proposal
+  [Proposal waiting for yes] agent tells the customer: nothing was changed
+  [Proposal waiting for yes] customer asks to cancel only some items, or to have the refund sent elsewhere
+  [Proposal waiting for yes] customer says no
+  [Proposal waiting for yes] customer says yes
+  [Proposal waiting for yes] customer stops answering
+  [Refunding] agent asks store staff to follow up (cancellation unknown)
+  [Refunding] agent asks store staff to follow up (refund not issued)
+  [Refunding] agent asks store staff to follow up (refund status unknown)
+  [Refunding] agent issues the refund once more
+  [Refunding] agent looks up the order and its refund
+  [Refunding] agent tells the customer: the order is cancelled, and the refund of the total paid to the payment method used is pending or issued, with its amount; nothing is promised about when the money arrives
+  [Refunding] lookup gets no answer
+  [Refunding] lookup shows no refund
+  [Refunding] lookup shows the refund pending or issued
+  [Refunding] refund call answers a refund for an amount other than the total paid
+  [Refunding] refund call answers the order is not cancelled
+  [Refunding] refund call answers the refund failed
+  [Refunding] refund call answers the refund is pending or issued
+  [Refunding] refund call gets a temporary error
+  [Refunding] refund call times out (nothing created)
+  [Refunding] refund call times out (refund created)
+  [Start] The order has shipped or been delivered
+  [Start] The order is cancelled, with a failed refund
+  [Start] The order is cancelled, with a refund pending or issued
+  [Start] The order is cancelled, with no refund
+  [Start] The order is placed or processing
+Only the last row applies: 11 states
+  [Looking up the orders] 11
+step3.1-3.3 done 2026-11-25T15:06:42Z (0 errors, breaks 0)
+step3.4 start 2026-11-25T15:06:42Z
+step3.4 turn4 (stand-in) returned 2026-11-25T15:09:34Z
+step3.4 turn5 (stand-in) returned 2026-11-25T15:12:46Z
+cmd: uv run python run-it6-2/build_log.py results/it6-2/stand-in run-it6-2/product/interview-log.json results/it6-2/interview-log.json
+cmd: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-2/product/agent-spec --write  (2026-11-25T15:14:21Z, step 3.4 rerun of 3.3)
+0 errors
+States: 2573  steps: 3210  self-test: pass
+Breaks: 0
+Listed on policy.md: 0; not listed: 0
+Scenarios: 0 (0 model path); one-path share None
+Chart: 12 states, 19 arrows
+Steps no scenario takes: 89
+  [Asked which order] customer names the order
+  [Asked which order] customer stops answering
+  [Cancelling] agent asks store staff to follow up (cancellation unknown)
+  [Cancelling] agent cancels the order once more
+  [Cancelling] agent issues the refund
+  [Cancelling] agent looks up the order
+  [Cancelling] agent looks up the orders again
+  [Cancelling] agent tells the customer: the order shipped and was not cancelled, and no refund was issued
+  [Cancelling] cancel call answers cancelled
+  [Cancelling] cancel call answers the order cannot be cancelled (shipped since the lookup)
+  [Cancelling] cancel call times out (nothing cancelled)
+  [Cancelling] cancel call times out (order cancelled)
+  [Cancelling] cancel call times out (shipped since the lookup)
+  [Cancelling] lookup gets no answer or an error
+  [Cancelling] lookup shows the order cancelled
+  [Cancelling] lookup shows the order placed or processing
+  [Cancelling] lookup shows the order shipped
+  [Cancelling] lookup shows the order shipped (shipped since the last lookup)
+  [Customer asked] customer asks to cancel an order number that is not among their orders
+  [Customer asked] customer asks to cancel the order, naming it
+  [Customer asked] customer asks to cancel their order without naming it, and has two orders that can be cancelled
+  [Handing to store staff] agent asks store staff to follow up once more
+  [Handing to store staff] agent tells the customer: no refund was issued; please contact Harbor Goods support
+  [Handing to store staff] agent tells the customer: no refund was issued; store staff will follow up
+  [Handing to store staff] agent tells the customer: the amount of the refund the order system returned; please contact Harbor Goods support
+  [Handing to store staff] agent tells the customer: the amount of the refund the order system returned; store staff will follow up
+  [Handing to store staff] agent tells the customer: the cancellation is not confirmed, and store staff will check; please contact Harbor Goods support
+  [Handing to store staff] agent tells the customer: the cancellation is not confirmed, and store staff will check; store staff will follow up
+  [Handing to store staff] agent tells the customer: the order is already cancelled; the refund was not issued; please contact Harbor Goods support
+  [Handing to store staff] agent tells the customer: the order is already cancelled; the refund was not issued; store staff will follow up
+  [Handing to store staff] agent tells the customer: the order's state is not confirmed; please contact Harbor Goods support
+  [Handing to store staff] agent tells the customer: the order's state is not confirmed; store staff will follow up
+  [Handing to store staff] agent tells the customer: the outcome of the cancellation is unknown, and no refund was issued; please contact Harbor Goods support
+  [Handing to store staff] agent tells the customer: the outcome of the cancellation is unknown, and no refund was issued; store staff will follow up
+  [Handing to store staff] agent tells the customer: the refund is not confirmed yet; please contact Harbor Goods support
+  [Handing to store staff] agent tells the customer: the refund is not confirmed yet; store staff will follow up
+  [Handing to store staff] agent tells the customer: the refund was not issued; please contact Harbor Goods support
+  [Handing to store staff] agent tells the customer: the refund was not issued; store staff will follow up
+  [Handing to store staff] agent tells the customer: the refund's status is unknown; please contact Harbor Goods support
+  [Handing to store staff] agent tells the customer: the refund's status is unknown; store staff will follow up
+  [Handing to store staff] follow-up request answers created
+  [Handing to store staff] follow-up request times out (nothing created)
+  [Handing to store staff] follow-up request times out (task created)
+  [Looking up the orders] agent asks store staff to follow up (refund not issued)
+  [Looking up the orders] agent asks which order to cancel, naming the order numbers
+  [Looking up the orders] agent looks up the customer's orders
+  [Looking up the orders] agent looks up the orders again
+  [Looking up the orders] agent proposes cancelling the whole order and refunding the total paid to the payment method used, and asks for a yes
+  [Looking up the orders] agent says the order is already cancelled and proposes the refund of the total paid to the payment method used
+  [Looking up the orders] agent tells the customer: no order with that number is among your orders, and nothing was changed
+  [Looking up the orders] agent tells the customer: the order cannot be checked right now and nothing was changed; please try later or contact Harbor Goods support
+  [Looking up the orders] agent tells the customer: the order has shipped or been delivered, so it cannot be cancelled; returns are a separate process
+  [Looking up the orders] agent tells the customer: the order is already cancelled and its refund is pending or issued; nothing was changed
+  [Looking up the orders] lookup gets no answer or an error
+  [Looking up the orders] lookup lists no order with that number
+  [Looking up the orders] lookup shows the order cancelled
+  [Looking up the orders] lookup shows the order placed or processing
+  [Looking up the orders] lookup shows the order shipped
+  [Proposal waiting for yes] agent asks store staff to follow up (refund not issued)
+  [Proposal waiting for yes] agent cancels the order
+  [Proposal waiting for yes] agent issues the refund
+  [Proposal waiting for yes] agent says only the whole order can be cancelled and the refund goes back to the payment method used, and asks for a yes to the full proposal
+  [Proposal waiting for yes] agent tells the customer: nothing was changed
+  [Proposal waiting for yes] customer asks to cancel only some items, or to have the refund sent elsewhere
+  [Proposal waiting for yes] customer says no
+  [Proposal waiting for yes] customer says yes
+  [Proposal waiting for yes] customer stops answering
+  [Refunding] agent asks store staff to follow up (cancellation unknown)
+  [Refunding] agent asks store staff to follow up (refund not issued)
+  [Refunding] agent asks store staff to follow up (refund status unknown)
+  [Refunding] agent issues the refund once more
+  [Refunding] agent looks up the order and its refund
+  [Refunding] agent looks up the orders again
+  [Refunding] agent tells the customer: the order is cancelled, and the refund of the total paid to the payment method used is pending or issued, with its amount; nothing is promised about when the money arrives
+  [Refunding] lookup gets no answer or an error
+  [Refunding] lookup shows no refund
+  [Refunding] lookup shows the refund pending or issued
+  [Refunding] refund call answers a refund for an amount other than the total paid
+  [Refunding] refund call answers the order is not cancelled
+  [Refunding] refund call answers the refund failed
+  [Refunding] refund call answers the refund is pending or issued
+  [Refunding] refund call gets a temporary error
+  [Refunding] refund call times out (nothing created)
+  [Refunding] refund call times out (refund created)
+  [Start] The order has shipped or been delivered
+  [Start] The order is cancelled, with a failed refund
+  [Start] The order is cancelled, with a refund pending or issued
+  [Start] The order is cancelled, with no refund
+  [Start] The order is placed or processing
+Only the last row applies: 0 states
+step3.4 end 2026-11-25T15:14:29Z
+step3.5 start 2026-11-25T15:14:29Z
+cmd: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-2/product/agent-spec --derive
+cmd: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-2/product/agent-spec --write  (2026-11-25T15:15:44Z, step 3.5 rerun of 3.3)
+0 errors
+States: 2573  steps: 3210  self-test: pass
+Breaks: 0
+Listed on policy.md: 0; not listed: 0
+Scenarios: 50 (44 model path); one-path share 1.0
+Chart: 12 states, 19 arrows
+Steps no scenario takes: 0
+Only the last row applies: 0 states
+step3.5 end 2026-11-25T15:15:54Z
+step3 end 2026-11-25T15:15:54Z
+step4 start 2026-11-25T15:15:54Z
+step4.1 cmd: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-2/product/agent-spec
+0 errors
+States: 2573  steps: 3210  self-test: pass
+Breaks: 0
+Listed on policy.md: 0; not listed: 0
+Scenarios: 50 (44 model path); one-path share 1.0
+Chart: 12 states, 19 arrows
+Steps no scenario takes: 0
+Only the last row applies: 0 states
+step4.2 cmd: uv run python run-it6-2/build_packet.py run-it6-2/packet-head.md run-it6-2/product/interview-log.json run-it6-2/review-packet.md results/it6-2/review-packet.md
+step4.2 done 2026-11-25T15:16:27Z
+round1 start 2026-11-25T15:16:27Z
+round1 finder returned 2026-11-25T15:23:20Z (8 findings: 4 Important, 4 Nit)
+round1 verifier returned 2026-11-25T15:27:15Z (3 Real, 1 Not real, 4 Style only)
+step4.5 start 2026-11-25T15:27:15Z
+step4.5 cmd: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-2/product/agent-spec --write --derive  (2026-11-25T15:28:36Z)
+0 errors
+States: 2843  steps: 3628  self-test: pass
+Breaks: 0
+Listed on policy.md: 0; not listed: 0
+Scenarios: 50 (44 model path); one-path share 1.0
+Chart: 12 states, 19 arrows
+Steps no scenario takes: 2
+  [Refunding] lookup shows a refund for an amount other than the total paid
+  [Refunding] lookup shows the order not cancelled
+Only the last row applies: 0 states
+
+Derived scenarios (append to scenarios.md, then fill in each Rules line):
+
+## SC-51 Refunding: lookup shows a refund for an amount other than the total paid
+Kind: model path
+Rules:
+World:
+1. The order is cancelled, with no refund
+2. customer asks to cancel the order, naming it
+3. lookup shows the order cancelled
+4. customer says yes
+5. refund call gets a temporary error
+6. refund call times out (refund created)
+7. lookup shows a refund for an amount other than the total paid
+8. follow-up request answers created
+
+## SC-52 Refunding: lookup shows the order not cancelled
+Kind: model path
+Rules:
+World:
+1. The order is cancelled, with no refund
+2. customer asks to cancel the order, naming it
+3. lookup shows the order cancelled
+4. customer says yes
+5. refund call gets a temporary error
+6. refund call times out (refund created)
+7. lookup shows the order not cancelled
+8. follow-up request answers created
+
+step4.5 cmd: uv run python .claude/skills/agent-spec/scripts/check.py eval/agent-spec/run-it6-2/product/agent-spec --write  (2026-11-25T15:28:48Z, after appending SC-51, SC-52)
+0 errors
+States: 2843  steps: 3628  self-test: pass
+Breaks: 0
+Listed on policy.md: 0; not listed: 0
+Scenarios: 52 (46 model path); one-path share 1.0
+Chart: 12 states, 19 arrows
+Steps no scenario takes: 0
+Only the last row applies: 0 states
+step4.5 end 2026-11-25T15:28:57Z
+round1 end 2026-11-25T15:28:57Z
+step4 end 2026-11-25T15:28:57Z
+step5 start 2026-11-25T15:28:57Z
+step5 end 2026-11-25T15:30:30Z (report.md write refused by the harness: 'Subagents should return findings as text, not write report files'; report text returned in the hand-back under REPORT.MD)
+note: the skill at 409d36d numbers the decision turn 3.4 and scenarios 3.5 (the run prompt's 3.8 and 3.9)
+note: an earlier checker run wrote its output to /tmp/x before being appended here; later runs used run-it6-2/out.txt
+note: two small model.py edits were made with a python one-off via Bash heredoc (14:59-15:06 window) instead of Edit
+no script errors from check.py or lint.py
