@@ -1,0 +1,38 @@
+{
+  "id": 108,
+  "title": "Manager: a reviewer's command that fails by its own fault goes back to the reviewer, not to a builder",
+  "item": "The reviewer checks each command it names against the lines it will read before naming it, and when a command of the reviewer's fails, the manager asks a reviewer whether the command or the work is at fault before it spends the task's retry",
+  "motivation": "In the run of 2026-11-23 two of the reviewer's commands failed while the work held. Task 104: the command read four lines after SC-79's heading (`grep -A4`) and the line it looked for was the fifth. Task 105: a fix pass added `import re`, which the reviewer's list of allowed modules, standing in for \"makes no model call\", did not hold. The manager's rule for a failed command is the task's one fresh retry, which would have thrown away correct work. The manager instead ran corrected commands itself and logged both under decided_for_you. The owner's ruling, 2026-11-24: the reviewer should correct its command, not the manager, which wants the task to merge and should not spend its own tokens on such details.",
+  "notes": "WHAT CHANGES. (a) PREVENTION, in agents/reviewer.md step 5. The reviewer cannot run commands (its tools are Read, Grep and Glob), so it checks by reading: for each command it names, it cites the file and line the command will match on the branch as it stands, and it writes a command so that it tests the line of done_means itself and not a stand-in narrower than the line (a list of allowed modules for \"makes no model call\" is such a stand-in). The task-104 case is caught here. (b) THE RECHECK, in commands/manage.md step 5. When a command the reviewer named exits non-zero, the manager does not correct it and does not yet spend the retry: it dispatches one manager-reviewer with the command, its output, the line of done_means it stands for and the diff, asking one question: is the command at fault, or the work? The reviewer answers COMMAND with a corrected command and the file and line that show why, or WORK. On COMMAND the manager runs the corrected command once: exit 0 counts as the command passing, and anything else is a failed step 5 as today. On WORK it is a failed step 5 as today. One recheck per command; a corrected command is never rechecked. The task-105 case, where the code changed after the review, is handled here. (c) THE LOG. Each recheck is one decided_for_you entry with both commands, the reviewer's reason and the file it is saved in under tasks/reviews/. The manager never edits a reviewer's command itself. (d) SKILL.md says this in one sentence where it says who runs the reviewer's commands. The commands of a skill's verify.txt are not the reviewer's and are not rechecked: a failure there is the work's. NOT IN THIS TASK: any change to checks.py verify or to the merge hook; giving the reviewer a tool that runs commands.",
+  "summary": {
+    "what": [
+      "Before the reviewer names a check command, it points at the exact line the command will read, so a command that cannot find its line is caught while it is written.",
+      "When one of the reviewer's commands fails, the manager asks a reviewer whether the command or the work is wrong, instead of fixing the command itself or starting a builder again.",
+      "If the command was wrong, the reviewer gives the corrected one, the manager runs it once, and both commands are logged."
+    ],
+    "outcome": "Correct work is no longer thrown away because the reviewer's own check was wrong, and the manager no longer decides by itself when to break its retry rule.",
+    "scope": "Changes the reviewer's instructions, one step of the manager's run instructions and one sentence of the manager's skill text. Leaves alone the scripts, the merge hook and the commands each skill lists for itself.",
+    "risk": "Low. A reviewer could excuse a real failure as a wrong command; the recheck is logged with both commands and its reason, so it can be audited, and reverting one merge removes it. No eval measures the reviewer yet, so the change is checked by review only.",
+    "cost": "One builder run and one review. Task 99, a text change to the manager of this size, used 193,310 agent tokens. Each later recheck costs one short reviewer call."
+  },
+  "done_means": "(1) agents/reviewer.md step 5 says that each command the reviewer names comes with the file and line it will match on the branch, and that a command tests the line of done_means itself, with the two cases of 2026-11-23 as its examples or their like. (2) commands/manage.md step 5 says what a failed reviewer's command leads to: one manager-reviewer recheck with the command, its output, the line and the diff; COMMAND with a corrected command run once, or WORK; one recheck per command; the manager never edits a reviewer's command. A failed command of a skill's verify.txt is handled as before. (3) Each recheck is a decided_for_you entry with both commands and the reason, and the reviewer's reply is saved under tasks/reviews/. (4) SKILL.md says it in one sentence, and holds no count that the change makes wrong. (5) The manager tests pass, all of them; tasks.py lint passes; checks.py glossary passes; the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "manager"
+  ],
+  "depends_on": [],
+  "status": "Ready",
+  "added": "2026-11-24",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-24",
+  "draft_note": "Drafted by Claude in chat on 2026-11-24 on the owner's yes, after the two corrected commands of the 2026-11-23 run report; the owner moved the correction from the manager to the reviewer. Set Ready the same day on his word (\"this task can be ready as well\"). It names the manager's folder, as task 102 does, so the manager runs it after 102."
+}
