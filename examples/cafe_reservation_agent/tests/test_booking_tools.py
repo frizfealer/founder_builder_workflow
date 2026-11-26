@@ -121,6 +121,18 @@ def test_unanswered_booking_is_unknown_apart_from_booked_and_expired():
     assert "not known whether the table was booked" in unknown.meaning
 
 
+def test_book_after_an_unanswered_booking_of_the_held_table_is_refused():
+    """Should refuse a second booking of a hold whose booking call got no answer, sending nothing, since the first
+    may have booked it (D2)."""
+    tools = held_tools()
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+    run(tools.book(), Unanswered())
+    sent, outcome = run(tools.book())
+    assert (sent, outcome.status) == ([], REFUSED)
+    assert "never sent again" in outcome.meaning
+
+
 def test_an_answer_the_tools_do_not_know_fails_fast():
     """Should raise on an answer the booking system is not known to give, rather than guess what it means."""
     with pytest.raises(ValueError):

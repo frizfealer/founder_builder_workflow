@@ -17,6 +17,18 @@
    "says_free": "Does this message tell the visitor that a table or time is free or available, or that a table is held for them? A table it says is booked or confirmed for them is none of these.",
    "says_taken": "Does this message tell the visitor that a table or time is taken, that is, that someone else has it?",
    "says_cannot_help": "Does this message tell the visitor that the assistant cannot help here with what they asked?"
+  },
+  "call": {
+   "max_tokens": 5,
+   "thinking": {
+    "type": "between_tools"
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": "<message>\n{message}\n</message>\n\nQuestion: {question}"
+    }
+   ]
   }
  },
  "cases": [

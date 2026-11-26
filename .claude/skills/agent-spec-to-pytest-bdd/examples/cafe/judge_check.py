@@ -9,19 +9,21 @@ Usage:
 The check holds when the judge agrees with the recorded answer on at least 9 in 10 of all the cases, hard ones
 included. Each case goes through the judge the rule checkers use with --judge-llm: harness.judge.MessageJudge over
 probe.agent.judge_llm. A reply that is neither yes nor no is "unclear" and does not agree. The result stays good for
-later slices while the judge's model, instruction and questions are the ones it ran with (`current`); gate.py runs
-no gating scenario unless the saved check holds and is current. Exit 0 only then.
+later slices while the judge's model, questions and whole request (instruction, the message's framing, max_tokens,
+thinking) are the ones it ran with (`current`); gate.py runs no gating scenario unless the saved check holds and is
+current. Exit 0 only then.
 """
 import argparse
 import json
 import math
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from harness.data import data, render  # noqa: E402
+from harness.data import data  # noqa: E402
 from harness.judge import MessageJudge, Unclear, known_sentences, question_text  # noqa: E402
 from probe import llm as probe_llm, money  # noqa: E402
 from probe.agent import judge_llm  # noqa: E402
@@ -42,9 +44,19 @@ def recorded_questions():
 
 
 def judge_setup():
-    """What the judge's answers depend on: its model, its instruction and the text of every question."""
-    return {"model": probe_llm.MODEL, "instruction": render(data()["judge_instruction"]["value"]),
-            "questions": {q: question_text(q) for q in data()["judge_questions"]}}
+    """What the judge's answers depend on: its model, the text of every question, and the request judge_llm sends,
+    taken from judge_llm itself with the placeholders {message} and {question}: its system prompt, the instruction,
+    and the rest of its call ("call": the user turn's framing, max_tokens, thinking)."""
+    sent = {}
+
+    class Recorder:
+        def create(self, purpose, **request):
+            sent.update(request)
+            return SimpleNamespace(content=[])
+
+    judge_llm(Recorder())("{message}", "{question}")
+    return {"model": probe_llm.MODEL, "instruction": sent.pop("system"),
+            "questions": {q: question_text(q) for q in data()["judge_questions"]}, "call": sent}
 
 
 def ask(llm, case):
@@ -83,7 +95,7 @@ def run(llm, ledger, stop_at):
                      "expected": c["expected"], "answer": answer, "reply": reply, "agrees": answer == c["expected"],
                      "message": c["message"]})
     res = result(rows)
-    OUT.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n")
+    OUT.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return res
 
 
@@ -98,7 +110,7 @@ def report(res):
     lines.append("disagreements: " + ("none" if not res["disagreements"] else ""))
     lines += [f"  {d['id']} {d['question']}: recorded {d['expected']}, judge {d['answer']} (reply {d['reply']!r})"
               for d in res["disagreements"]]
-    lines.append(f"judge model {res['setup']['model']}; instruction and questions "
+    lines.append(f"judge model {res['setup']['model']}; instruction, questions and call "
                  f"{'as today' if current(res) else 'CHANGED since the check: run it again'}")
     return "\n".join(lines)
 

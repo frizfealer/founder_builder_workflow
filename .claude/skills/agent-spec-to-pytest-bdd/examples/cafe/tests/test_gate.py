@@ -1,5 +1,8 @@
 """judge_check.py and gate.py on made-up results: the counts and the runs that count, no API call."""
 import json
+from types import SimpleNamespace
+
+import pytest
 
 import gate
 import judge_check
@@ -30,10 +33,28 @@ def test_judge_check_is_not_current_once_a_question_changes():
     assert not judge_check.current(res)
 
 
-def verdict(folder, k, sc, status, questions):
+@pytest.mark.parametrize("change", [{"max_tokens": 6}, {"thinking": {"type": "enabled", "budget_tokens": 1024}},
+                                    {"messages": [{"role": "user", "content": "Question: {question}\n\n{message}"}]}])
+def test_judge_check_is_not_current_once_the_judges_call_changes(monkeypatch, change):
+    """Should take a saved check as not current once the rest of the judge's call changes: the framing of its user
+    turn, its max_tokens or its thinking."""
+    res = judge_check.result([row("J01", "proposes", "yes", "yes")])
+    assert judge_check.current(res)
+    real = judge_check.judge_llm
+
+    def changed_judge_llm(llm):
+        changed_llm = SimpleNamespace(create=lambda purpose, **request: llm.create(purpose, **request | change))
+        return real(changed_llm)
+
+    monkeypatch.setattr(judge_check, "judge_llm", changed_judge_llm)
+    assert not judge_check.current(res)
+
+
+def verdict(folder, k, sc, status, questions, agent="cafe"):
     (folder / f"run-{k}" / "verdicts").mkdir(parents=True, exist_ok=True)
     judge = [{"question": q, "source": "llm"} for q in questions] + [{"question": "invented", "source": "data file"}]
-    (folder / f"run-{k}" / "verdicts" / f"run-{k}-{sc}.json").write_text(json.dumps({"status": status, "judge": judge}))
+    (folder / f"run-{k}" / "verdicts" / f"run-{k}-{sc}.json").write_text(json.dumps(
+        {"status": status, "judge": judge, "agent": agent, "llm_calls": len(questions)}))
 
 
 def test_gate_counts_no_run_that_asked_a_question_with_no_recorded_case(tmp_path):
@@ -55,3 +76,27 @@ def test_gate_holds_only_when_every_scenario_passes_in_every_run(tmp_path):
     assert gate.collect(tmp_path, ["SC-07"], 2, tmp_path / "usage.jsonl")["holds"]
     res = gate.collect(tmp_path, ["SC-07", "SC-05"], 2, tmp_path / "usage.jsonl")
     assert res["status"] == {"SC-07": ["pass", "pass"], "SC-05": ["pass", "no verdict"]} and not res["holds"]
+
+
+def test_gate_counts_no_run_without_the_cafe_agent_or_an_llm_judge(tmp_path):
+    """Should not count a run made with another agent, nor one whose judge made no LLM call, though all passed."""
+    verdict(tmp_path, 1, "SC-08", "pass", ["says_booked"])
+    verdict(tmp_path, 2, "SC-08", "pass", ["says_booked"], agent="reference")
+    verdict(tmp_path, 3, "SC-08", "pass", [])
+    res = gate.collect(tmp_path, ["SC-08"], 3, tmp_path / "usage.jsonl")
+    assert [n["run"] for n in res["not_gating_runs"]] == [2, 3]
+    assert "agent reference" in res["not_gating_runs"][0]["problem"]
+    assert res["runs_that_count"] == [1] and not res["holds"]
+
+
+def test_gate_does_not_overwrite_saved_runs(tmp_path, monkeypatch):
+    """Should refuse to start a gating run while the task's run folder exists, so a failed run stays on record.
+    No API call: run_once and the ledger are stubbed, in case the refusal did not stop it."""
+    (tmp_path / "runs" / "task-999" / "run-1").mkdir(parents=True)
+    monkeypatch.setattr(gate, "HERE", tmp_path)
+    monkeypatch.setattr(gate.money, "use_ledger", lambda *a: None)
+    monkeypatch.setattr(gate, "run_once", lambda *a: pytest.fail("a gating run started over saved runs"))
+    with pytest.raises(SystemExit) as stop:
+        gate.main(["--task", "999", "SC-08"])
+    assert "never overwrites" in str(stop.value)
+    assert (tmp_path / "runs" / "task-999" / "run-1").is_dir()

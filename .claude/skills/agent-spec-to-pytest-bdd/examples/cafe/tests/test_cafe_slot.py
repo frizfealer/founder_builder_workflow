@@ -1,6 +1,12 @@
 """The café agent in the agent slot (harness/cafe.py) with a scripted stand-in for its model, and the two pytest
 options of task 119. No API call: the scripted model says only data.json's sentences, so the judge needs no LLM."""
+import os
+import subprocess
+import sys
+from pathlib import Path
 from types import SimpleNamespace
+
+import pytest
 
 from harness.cafe import CafeAgentInSlot  # first: it puts the café agent on the import path
 from cafe_agent import booking_tools  # noqa: E402, I001
@@ -12,6 +18,7 @@ from harness.judge import MessageJudge
 from harness.slot import Driver, world_line
 
 TERMS = {k: values()[k] for k in ("date", "time", "party_size", "name")}
+HERE = Path(__file__).resolve().parent.parent
 
 
 class ScriptedModel:
@@ -84,4 +91,24 @@ def test_cafe_agent_calls_only_the_fakes_tools():
 def test_judge_makes_no_llm_call_without_the_option(judge):
     """Should give the judge fixture no LLM when pytest runs without --judge-llm."""
     assert judge.ask_llm is None
+
+
+def test_conftest_imports_no_cafe_agent():
+    """Should load conftest.py without harness/cafe.py or the café agent, so a copy of the suite runs without the
+    product folder."""
+    probe = "import sys; sys.path[:0] = ['.', 'tests']; import conftest; " \
+            "assert not {'harness.cafe', 'cafe_agent'} & set(sys.modules), sorted(sys.modules)"
+    proc = subprocess.run([sys.executable, "-c", probe], cwd=HERE, capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr[-2000:]
+
+
+@pytest.mark.parametrize("option", [["--agent", "cafe"], ["--judge-llm"]])
+def test_paid_option_without_a_task_ledger_refuses_to_start(option):
+    """Should stop pytest before any test when --agent cafe or --judge-llm runs with CAFE_USAGE_LEDGER unset, so no
+    spend goes to a temporary ledger. --collect-only: even if the stop failed, no test would run and nothing be spent."""
+    env = {k: v for k, v in os.environ.items() if k != "CAFE_USAGE_LEDGER"}
+    proc = subprocess.run([sys.executable, "-m", "pytest", "tests/test_scenarios.py", "--collect-only", "-q",
+                           "-p", "no:cacheprovider", *option], cwd=HERE, env=env, capture_output=True, text=True)
+    assert proc.returncode == 4, proc.stdout[-2000:]
+    assert "set CAFE_USAGE_LEDGER" in proc.stdout + proc.stderr
 
