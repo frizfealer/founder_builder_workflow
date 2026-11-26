@@ -45,9 +45,12 @@ One per managed skill at `eval/<skill>/grading.json`. Changing it is a human dec
   spread, so a change could not be told from luck. Choosing the number is the human's
   measurement decision; a new number needs a new baseline of that many trials.
 - **baseline_labels** — results folders of the skill *before* the change under test, as many as
-  the kind's `trials`. `grade.py --gate --set` refuses a set whose trials of a kind (baseline
-  labels aside) are not as many as that kind's baseline labels, since the worst of n trials is
-  comparable only with the worst of n.
+  the kind's `trials`; a RETIRED kind keeps the labels it had, of any number. `grade.py --set`
+  refuses a set whose trials of a kind (baseline labels aside) are not as many as that kind's
+  baseline labels, since the worst of n trials is comparable only with the worst of n: the set
+  summary gets a `refused` line, its verdict is FAIL and `--gate` exits 1. A set that holds an
+  extra trial, such as a rerun, is refused too; grade the trials meant for comparison with
+  `--labels`. A RETIRED kind is exempt, so its sets grade on their metrics.
 - **key** — the known Important defects a trial should find; recall is matched by a judge with
   the rule "same block, same defect".
 - **gate** — a gated metric fails a trial when it misses `min`/`max` or is worse than the worst

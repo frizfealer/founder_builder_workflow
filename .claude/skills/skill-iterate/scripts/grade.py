@@ -17,7 +17,7 @@ the grading file does not define are skipped.
 A gated metric fails when it misses its absolute bound (min/max) or is worse than the worst
 baseline value by more than `tolerance`. Baseline labels per kind come from grading.json.
 With --set, the gate also refuses the set when its trials of a kind, baseline labels aside, are
-not as many as that kind's baseline labels.
+not as many as that kind's baseline labels; a RETIRED kind is exempt, its sets grade on their metrics.
 
 A kind's `trials` (the number of trials in a set, 3 when absent) must be an integer of at least
 2; any other value exits 2 before anything is graded.
@@ -489,10 +489,12 @@ def set_members(trials, prefix):
 def set_size_refusals(trials, prefix, g):
     """One message per kind whose trials in the set are not as many as its baseline labels: the worst
     of n trials is comparable only with the worst of n. Baseline labels in the set are not compared
-    with the baseline, so they are not counted."""
+    with the baseline, so they are not counted. A RETIRED kind is never run again, and its baselines
+    predate `trials` (7 labels, 1 label), so its sets are not refused."""
     counts = {}
     for lab, t in set_members(trials, prefix).items():
-        if lab not in g["kinds"][t["kind"]]["baseline_labels"]:
+        spec = g["kinds"][t["kind"]]
+        if lab not in spec["baseline_labels"] and not spec.get("description", "").startswith("RETIRED"):
             counts[t["kind"]] = counts.get(t["kind"], 0) + 1
     out = []
     for kind, n in sorted(counts.items()):

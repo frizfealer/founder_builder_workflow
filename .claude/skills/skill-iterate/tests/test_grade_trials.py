@@ -38,7 +38,8 @@ def gate(eval_dir, set_name="s"):
 
 
 def test_gate_passes_kind_without_trials_field(tmp_path):
-    """Should read a kind with no `trials` as 3 and pass a set of 3 against a baseline of 3."""
+    """Should accept a kind with no `trials` and pass a set of 3 against a baseline of 3 (the default
+    of 3 itself is checked in the refusal message, below)."""
     r = gate(make_eval(tmp_path, baseline=3, set_size=3))
     assert r.returncode == 0, r.stdout + r.stderr
     assert "set verdict: PASS" in r.stdout
@@ -63,12 +64,27 @@ def test_grade_refuses_trials_below_two_or_not_integer(tmp_path, value):
 
 @pytest.mark.parametrize("trials", [None, 2])
 def test_gate_refuses_set_of_two_against_baseline_of_three(tmp_path, trials):
-    """Should fail the gate on a set of 2 against a baseline of 3, with a message naming both numbers,
-    whether the kind runs 3 (no field) or has been set to 2 while its baseline still holds 3."""
+    """Should fail the gate on a set of 2 against a baseline of 3, with a message naming both numbers
+    and the kind's trials, 3 when the field is absent, whether the kind runs 3 (no field) or has been
+    set to 2 while its baseline still holds 3."""
     r = gate(make_eval(tmp_path, baseline=3, set_size=2, trials=trials))
     assert r.returncode == 1, r.stdout + r.stderr
     assert "set s has 2 trials of kind run, its baseline 3" in r.stdout, r.stdout
+    assert f"(the kind's trials: {trials or 3})" in r.stdout, r.stdout
     assert "set verdict: FAIL" in r.stdout
+
+
+def test_gate_passes_retired_kind_of_another_size(tmp_path):
+    """Should grade a set of a RETIRED kind on its metrics, not refuse it, when its baseline holds
+    another number of trials than the set."""
+    eval_dir = make_eval(tmp_path, baseline=7, set_size=3)
+    grading = json.loads((eval_dir / "grading.json").read_text())
+    grading["kinds"]["run"]["description"] = "RETIRED 2026-11-15: replaced"
+    (eval_dir / "grading.json").write_text(json.dumps(grading))
+    r = gate(eval_dir)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "refused" not in r.stdout
+    assert "set verdict: PASS" in r.stdout
 
 
 def test_gate_passes_set_of_baseline_labels(tmp_path):
