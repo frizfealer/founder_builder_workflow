@@ -1,5 +1,5 @@
 ---
-description: Run n trials of a skill on its frozen inputs, in parallel and isolated, each writing results/<set>-k/trial.json; then grade the set
+description: Run n trials of a skill on its frozen inputs, isolated, in parallel or one after another as the eval says, each writing results/<set>-k/trial.json; then grade the set
 argument-hint: <skill> <set> [--n <n>]
 ---
 
@@ -16,14 +16,25 @@ Run trials of skill `$ARGUMENTS` (default n: the `trials` of the kind step 1 pic
    variable `CLAUDE_CODE_EFFORT_LEVEL` is unset: it overrides every agent's `effort:` field silently.
 1. Read `eval/<skill>/grading.json`. The trial kind is its `default_kind` (its only kind when
    it names none); a kind whose description starts `RETIRED` is never run. Read the kind's run
-   prompt, `eval/<skill>/<kinds.<kind>.prompt>` (`PROMPT.md` when the kind names none). Record
-   the skill's current commit (`git rev-parse --short HEAD`) and confirm the working tree of the
-   skill's files is clean; a dirty skill is not a trial of any commit, so stop and say so.
-2. For k in 1..n, dispatch one background subagent with the run prompt, label `<set>-k`, the
-   kind, and a scratch dir of its own (`eval/<skill>/run-<set>-k/`). Parallel trials never
-   share a scratch dir or a results folder. Each writes `eval/<skill>/results/<set>-k/`
-   including `trial.json` with `skill_commit` set.
-3. Wait for every trial's completion notification. A trial that dies on infrastructure (a
+   prompt, `eval/<skill>/<kinds.<kind>.prompt>` (`PROMPT.md` when the kind names none), and its
+   runner, `kinds.<kind>.runner` (`background` when the kind names none; see **runner** in
+   `references/grading-schema.md`). Record the skill's current commit
+   (`git rev-parse --short HEAD`) and confirm the working tree of the skill's files is clean; a
+   dirty skill is not a trial of any commit, so stop and say so.
+2. Each trial k in 1..n has label `<set>-k`, the kind, and a scratch dir of its own
+   (`eval/<skill>/run-<set>-k/`); trials never share a scratch dir or a results folder. Each
+   writes `eval/<skill>/results/<set>-k/` including `trial.json` with `skill_commit` set. The
+   runner of step 1 decides who runs them:
+   - `session`, an eval whose trial starts agents of its own: you, the session running `/trial`,
+     are the runner. For k in 1..n, follow the run prompt yourself with the trial's label, kind
+     and scratch dir, one trial after another: trial k ends at its run prompt's last step, and
+     only then does trial k+1 start. Within a trial, dispatch the agents the run prompt names as
+     it says, side by side when it says so.
+   - `background`, every other eval: for k in 1..n, dispatch one background subagent as the
+     trial's runner, with the run prompt, the label, the kind and the scratch dir. The trials run
+     side by side.
+3. With background runners, wait for every trial's completion notification. With the session as
+   runner, each trial is complete when step 2 ends it. A trial that dies on infrastructure (a
    stalled subagent, a harness timeout, a collision) is rerun under the same label after its
    folder is cleared, and the rerun is noted in `trial.json.warnings`; it is not counted as a
    result. Three attempts, then report the failure under *Needs you*.
@@ -60,7 +71,7 @@ Run trials of skill `$ARGUMENTS` (default n: the `trials` of the kind step 1 pic
    dies on infrastructure, with these differences. Its folder is kept, not cleared: move
    `results/<set>-k/` to `results/<set>-k-invalid/` and rename the `trial.json` in it to
    `trial.invalid.json`, since grade.py grades every results folder that holds a `trial.json`.
-   Clear the scratch dir `run-<set>-k/`, dispatch the trial as step 2 does, take the rerun
+   Clear the scratch dir `run-<set>-k/`, run the trial again as step 2 does, take the rerun
    through steps 3 to 5b, and add to its `trial.json.warnings` the line `rerun: the first attempt
    failed <command>; kept as results/<set>-k-invalid/`. When the rerun fails a validity command
    too, set it aside the same way, as `results/<set>-k-invalid-2/` with its `trial.json` renamed

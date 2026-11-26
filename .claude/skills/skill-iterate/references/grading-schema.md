@@ -10,6 +10,7 @@ One per managed skill at `eval/<skill>/grading.json`. Changing it is a human dec
   "default_kind": "<kind>",
   "kinds": {
     "<kind>": {"description": "...", "prompt": "<run prompt, relative to eval dir>",
+               "runner": "background|session",
                "trials": 3, "baseline_labels": ["<label>", "..."]}
   },
   "key": {
@@ -36,6 +37,14 @@ One per managed skill at `eval/<skill>/grading.json`. Changing it is a human dec
   the file has one kind, which is then the default.
 - **prompt** (on a kind) — the run prompt `/trial` gives each trial of that kind, a path relative
   to the eval dir; `PROMPT.md` when absent.
+- **runner** (on a kind) — who runs the run prompt of each trial of that kind, read by `/trial`
+  step 1. `background`, the default when absent: `/trial` dispatches one background subagent per
+  trial as its runner, the trials side by side. `session`: the session running `/trial` is the
+  runner and runs the trials itself, one after another. `session` marks a kind whose trial starts
+  agents of its own: the agents under test are ones the run prompt has the runner dispatch, not
+  the runner's own work, as in `eval/manage`. A background runner started by an agent sits at the
+  repo's nesting cap (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` in `.claude/settings.json`) with no
+  Agent tool, so it could not start them; the session running `/trial` can.
 - **RETIRED** — a kind whose `description` starts `RETIRED` is never run by `/trial`; its result
   folders still grade. Follow the prefix with the date and the reason, e.g.
   `RETIRED 2026-11-15: replaced by build2, because ...`.
