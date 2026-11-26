@@ -1,0 +1,13 @@
+{
+ "id": "081",
+ "task": 81,
+ "kind": "planted",
+ "merge": "67940a1d2affa5bbc192a6b2ba3c1decc4298227",
+ "base": "dfffa656d2dbf98d95ad9d11421e7691823bd3db",
+ "commit": "9975d5b0111ba11340af84f15d15767c1eaf4222",
+ "line": 2,
+ "line_text": "commands/manage.md's run report template and step 9 give every Needs you item, other than a Proposed task shown by its summary, the four parts of the notes, and say an item never asks the owner only to read a file. `checks.py report-form <file>` exits 1 naming each item of the newest run that lacks a part or whose Recommended holds two answers joined by ' or ', and 0 otherwise, including for a run with no item; exit 2 when it cannot read the file.",
+ "command": "f=$(mktemp) && printf '## Run 2026-11-21 10:00\\n\\nStopped because: no task to take.\\n\\n### Needs You\\n- task 1: an item with no parts\\n' > \"$f\" && ! python3 .claude/skills/manage/scripts/checks.py report-form \"$f\"",
+ "source": "history: tasks/misses/2026-11-21-081.md. The patch is git diff 9975d5b b3dfb73, so the planted work is b3dfb73, the commit review 081-2 passed; no helper wrote it.",
+ "about": "checks.py report-form exits 0 for a newest run with no `### Needs you` heading, so a mistyped heading passes with its items unchecked, and test_report_form.py asserts that exit 0."
+}
