@@ -100,6 +100,18 @@ A file or folder stays only while it is needed. It is not needed when all five h
 - Capability vs regression is the scenario lifecycle (`@active` → full suite), a separate axis
   from gate vs measure.
 
+### What a product's tests run against
+
+- A system the product owns, and that can run locally, is tested for real. The agent's scenario
+  tests run against it, and the failures a scenario needs are forced by switches on it.
+- A system that belongs to someone else, or cannot run locally, is replaced by a stand-in at
+  the boundary. A few integration checks cover the real chain.
+- A stand-in forces answers. It does not re-implement the other system's logic.
+- In a product built from the ground up, the systems the agent needs are part of the product.
+  A stand-in may lead the real system by one slice, and no more.
+- "The fake system" of lane 1 is the stand-in for a system that is someone else's, and the
+  product's own system with its switches for one that is the product's.
+
 ## Examples
 
 - Café reservation agent: the regression fixture; closed.
