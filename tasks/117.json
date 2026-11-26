@@ -1,0 +1,40 @@
+{
+  "id": 117,
+  "title": "skill-iterate: an eval names how many trials a set has, where three is fixed today",
+  "item": "grading.json may give, per kind, the number of trials in a set (default 3, least 2); /setup-eval, /trial, /iterate and grade.py read it wherever three is written today, and a set is only compared with a baseline of the same number",
+  "motivation": "Every change in skill-iterate is three trials against three baseline trials, and /iterate refuses an eval with fewer than three baseline labels. That number is the repo's own: the three Anthropic articles in the project say that results vary between runs and must be repeated, and use three only as a worked example. For an eval whose single trial is dear, three is a cost nobody chose: the reviewer's eval (task 109) is 9 cases at about 115,000 tokens a review, about 3,100,000 for a set, and two trials would save about 1,000,000 each time it is used. The owner said on 2026-11-26 that iterate should allow different numbers of runs.",
+  "notes": "Draft, for the owner's Ready. WHAT CHANGES. (a) grading.json, per kind: `trials`, an integer of at least 2, default 3 when absent, so every eval that exists reads as today. One trial is not allowed: with one there is no spread, and a change cannot be told from luck. (b) /setup-eval runs that many baseline trials; /trial's default --n is that number; /iterate's precondition asks for that many baseline labels and runs that many trials; SKILL.md's sentences that say three say the eval's number. (c) grade.py: the gate compares a set with the baseline's worst value as today, and refuses, with a plain message, a set whose number of trials differs from the baseline's. references/grading-schema.md describes the field. (d) NO EVAL IS CHANGED BY THIS TASK: no grading.json gains the field, so no result goes stale; an eval takes a smaller number later, as its own measurement decision of the owner's, with a new baseline. Before and after, the grade table of one existing set of each eval (agent-spec it6 with its baseline, manage's baseline) prints the same, and both tables are in the builder's report. NOT IN THIS TASK: the tolerance, any metric, any baseline, any trial.",
+  "summary": {
+    "what": [
+      "An eval can say how many times a set of trials runs: three as today unless it says otherwise, and never fewer than two.",
+      "The commands that set up an eval, run trials and judge a change read that number wherever three is fixed today.",
+      "The grader refuses to compare a set with a baseline that ran a different number of times."
+    ],
+    "outcome": "An eval whose trials are expensive can be run twice per set and still use /iterate, and that becomes a choice you make per eval.",
+    "scope": "Changes skill-iterate's commands, its grader and its grading description. Changes no eval's settings, no baseline, no metric and no result.",
+    "risk": "Medium. It changes the grader, a protected measuring script every eval uses; the guard is that existing grade tables print the same before and after. Fewer trials per set also means a weaker read on run-to-run spread for an eval that later chooses two.",
+    "cost": "One builder run and one review, with no trial. About 300,000 to 450,000 agent tokens: task 115, a script change with tests in the manager, used 431,196."
+  },
+  "done_means": "(1) references/grading-schema.md and grade.py know `trials` per kind: an integer of at least 2, 3 when absent; a value below 2 is an error. (2) /setup-eval, /trial and /iterate use the kind's number where they say three today, and SKILL.md says the eval's number. (3) grade.py --gate refuses a set whose number of trials differs from its baseline's, with a message naming both numbers; tests cover a kind with no field, one with 2, one with 1 (an error), and a set of 2 against a baseline of 3. (4) No grading.json of any eval changes. The grade table of agent-spec's set it6 and of eval/manage's baseline is the same before and after, and both pairs are in the builder's report. (5) tasks.py lint passes and the commands of each skill's and eval folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/skill-iterate/",
+    ".claude/skills/skill-iterate/scripts/grade.py",
+    ".claude/skills/skill-iterate/references/grading-schema.md"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "skill-iterate"
+  ],
+  "depends_on": [],
+  "status": "Proposed",
+  "added": "2026-11-26",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-26",
+  "draft_note": "Drafted by Claude in chat on 2026-11-26 on the owner's word (\"I think iterate should change to allow for different numbers of runs\"). Proposed: it waits for his Ready."
+}
