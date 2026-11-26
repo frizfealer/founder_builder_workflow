@@ -111,6 +111,15 @@ def test_commands_read_code_after_a_colon_of_a_prose_item():
                                  "(2) the format: `FORMAT.md:136`."])
 
 
+def test_commands_read_code_after_a_bold_label():
+    """Should take the inline code after a bold label that ends in a colon, a file named inside
+    the label left alone (baseline-3, case 104)."""
+    text = ("VERDICT: PASS\n\n**Commands:**\n"
+            "1. **(5) lint:** `uv run python lint.py spec`\n   - It exits 1 on any error.\n"
+            "2. **(7) no file outside `examples/` changes:** `test -z \"$(git diff --name-only)\"`\n")
+    assert R.commands(text) == (["uv run python lint.py spec", 'test -z "$(git diff --name-only)"'], [])
+
+
 def test_commands_report_items_with_no_command():
     """Should list a command list item that holds no inline code as unread."""
     text = "VERDICT: PASS\n\n**Commands:**\n- `true`\n- the commands of each verify.txt\n"
