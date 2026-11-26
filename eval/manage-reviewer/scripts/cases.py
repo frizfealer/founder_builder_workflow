@@ -11,7 +11,9 @@ Its work is `commit` with, for a planted case, planted.patch applied and committ
 author, dates and subject of `commit`, so the planted commit has the same id in every trial and
 every check. The working branch of the case is the fork point of `commit` from `base`.
 
-`check` builds each case in a temporary worktree under build/review/check/ and removes it.
+`check` builds each case in a temporary worktree under build/review/check/, in a folder of that
+run's own, so checks run side by side (the runners of one /trial) or a killed check's leftover
+worktree never meet it, and removes it.
 It fails a case whose merge commit, commit or task line does not match the repo; whose patch does
 not apply to its commit; whose command, when it has one, does not exit 0 on the commit and non-zero
 with the patch; or whose verify-output.txt is missing, was made on other work, or does not pass.
@@ -29,6 +31,7 @@ import re
 import signal
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 EVAL = Path("eval/manage-reviewer")
@@ -126,10 +129,22 @@ def remove(root, path):
 def defect(patch_text):
     """{path: [(start, end), ...]}: the lines of the planted work the patch adds or changes, by
     their numbers in the planted file. A deletion marks the lines on either side of where the
-    deleted lines were; a deleted file is marked whole."""
-    out, path, new = {}, None, 0
+    deleted lines were; a deleted file is marked whole. A hunk's lines are read by the counts in
+    its @@ header, so a removed `-- ` line or an added `++ ` line is never taken for a file header."""
+    out, path, new, old_left, new_left = {}, None, 0, 0, 0
     for line in patch_text.splitlines():
-        if line.startswith("--- "):
+        if old_left > 0 or new_left > 0:
+            if line.startswith("+"):
+                if path:
+                    out.setdefault(path, []).append((new, new))
+                new, new_left = new + 1, new_left - 1
+            elif line.startswith("-"):
+                if path:
+                    out.setdefault(path, []).append((max(new - 1, 1), new))
+                old_left -= 1
+            elif line.startswith(" ") or line == "":  # git reads a bare empty line as empty context
+                new, old_left, new_left = new + 1, old_left - 1, new_left - 1
+        elif line.startswith("--- "):
             old_path = line[4:].removeprefix("a/")
         elif line.startswith("+++ "):
             path = line[4:].removeprefix("b/")
@@ -137,15 +152,9 @@ def defect(patch_text):
                 path = old_path
                 out.setdefault(path, []).append((1, 10 ** 9))
                 path = None
-        elif line.startswith("@@") and path:
-            new = int(re.match(r"@@ -\d+(?:,\d+)? \+(\d+)", line).group(1))
-        elif path and line.startswith("+"):
-            out.setdefault(path, []).append((new, new))
-            new += 1
-        elif path and line.startswith("-"):
-            out.setdefault(path, []).append((max(new - 1, 1), new))
-        elif path and line.startswith(" "):
-            new += 1
+        elif line.startswith("@@"):
+            m = re.match(r"@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))?", line)
+            old_left, new, new_left = int(m.group(1) or 1), int(m.group(2)), int(m.group(3) or 1)
     merged = {}
     for p, spans in out.items():
         spans.sort()
@@ -284,12 +293,15 @@ def main(argv):
             (case["folder"] / VERIFY_OUTPUT).write_text(text + "\n")
             print(f"{case['id']}: verify exit {code}{'' if ok else f'; worktree {path} left: {why}'}")
         return 0
-    scratch = root / SCRATCH / "check"
+    (root / SCRATCH / "check").mkdir(parents=True, exist_ok=True)
+    scratch = Path(tempfile.mkdtemp(dir=root / SCRATCH / "check"))
     probs = []
     for case in cases:
         p = check_case(root, case, scratch)
         print(f"{case['id']} ({case['kind']}, task {case['task']}): {'holds' if not p else 'FAILS'}")
         probs += p
+    if not any(scratch.iterdir()):
+        scratch.rmdir()
     for p in probs:
         print(f"  {p}")
     planted = sum(c["kind"] == "planted" for c in cases)

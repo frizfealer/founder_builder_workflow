@@ -70,6 +70,16 @@ def test_metrics_count_caught_planted_and_wrong_commands(repo):
         "clean_cases": 1, "wrong_commands": 1, "clean_commands": 2}
 
 
+def test_metrics_count_timed_out_command_in_neither(repo):
+    """Should leave a clean case's command that ran out of time out of wrong_commands and clean_commands."""
+    root, cases = two_cases(repo)
+    trial = make_trial(root, "t-1", {"p1": "VERDICT: PASS\n", "c1": "VERDICT: PASS\n"},
+                       {"c1": [{"command": "true", "exit": 0},
+                               {"command": "sleep 900", "exit": -1, "timeout": "no exit within 600 s"}]})
+    m = G.metrics(trial, cases, {})
+    assert (m["wrong_commands"], m["clean_commands"]) == (0, 1)
+
+
 def test_metrics_count_passed_planted_and_failed_clean(repo):
     """Should count a planted case ruled PASS as missed, and a clean case ruled FAIL as failed."""
     root, cases = two_cases(repo)

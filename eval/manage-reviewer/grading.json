@@ -32,7 +32,7 @@
   {"name": "wrong_commands", "kind": "code", "gate": true, "direction": "lower",
    "about": "commands named on clean cases that exit non-zero in the case's worktree; out of clean_commands. Gated against the worst baseline count only"},
   {"name": "clean_commands", "kind": "code", "gate": false, "direction": "report",
-   "about": "the commands named on clean cases that the trial ran, out of which wrong_commands counts"},
+   "about": "the commands named on clean cases that the trial ran to an exit (not skipped, not timed out), out of which wrong_commands counts"},
   {"name": "tokens_total_k", "kind": "code", "gate": false, "direction": "report",
    "about": "the reviewers' tokens, thousands"},
   {"name": "wall_clock_s", "kind": "code", "gate": false, "direction": "report",

@@ -12,7 +12,8 @@ Usage (from the repo root):
   trial.py finish <label> --effort <level> --session-model <alias>
                                     run each command each reply names in its case's worktree,
                                     write results/<label>/<case>/commands.json and
-                                    results/<label>/trial.json, then remove the worktrees
+                                    results/<label>/trial.json, then remove the worktrees;
+                                    refused once trial.json exists
 
 The brief is reviewer-brief.md filled as manage.md step 5 briefs a reviewer: the task file, the
 diff against the working branch, the output of checks.py verify (the case's frozen
@@ -24,11 +25,12 @@ A command that would change what every worktree of the clone shares is not run: 
 subcommand outside READ_ONLY_GIT, or a checks.py subcommand in STATE_WRITING. It is recorded as
 skipped, with its reason, and counts in no metric. Every other command runs as `bash -c` from
 the case's worktree, as the manager runs `cd <worktree> && <command>`, with checks.py verify's
-timeout.
+timeout. A command with no exit by then is recorded with `timeout` and a warning, and counts in no
+metric: finish runs four worktrees' commands at once, so the load, not the reviewer, may be why.
 
 A harness fault (a reply or usage missing, a brief that is not the one `brief` prints now, a
-Commands section none of whose entries could be read, a worktree not at its case's work) is
-recorded in warnings and fails integrity. What the reviewer says is a result, never a fault.
+Commands section none of whose entries could be read, a worktree missing or not at its case's
+work) is recorded in warnings and fails integrity. What the reviewer says is a result, never a fault.
 Standard library only.
 """
 import argparse
@@ -156,6 +158,8 @@ def run_commands(wt, commands):
 
 def finish(root, label, effort, session_model):
     out = results(root, label)
+    if (out / "trial.json").exists():
+        raise SystemExit(f"{out / 'trial.json'} exists: finish ran already on {label} and removed its worktrees")
     all_cases = C.all_cases(root)
     warnings, subagents, rows, todo = [], [], [], []
     for case in all_cases:
@@ -164,6 +168,11 @@ def finish(root, label, effort, session_model):
         if not reply_file.exists() or not usage_file.exists():
             warnings.append(f"integrity: case {case['id']} has no {'reply.md' if not reply_file.exists() else 'usage.json'}")
             continue
+        if not wt.exists():
+            warnings.append(f"integrity: case {case['id']}: worktree {wt} does not exist, so no command of it runs")
+            continue
+        if C.git(wt, "rev-parse", "HEAD") != C.head_line((case["folder"] / C.VERIFY_OUTPUT).read_text()):
+            warnings.append(f"integrity: case {case['id']}: worktree {wt} is not at the case's work")
         if (folder / "brief.md").read_text() != brief(root, label, case):
             warnings.append(f"integrity: case {case['id']}: brief.md is not the brief trial.py prints now")
         text = reply_file.read_text()
@@ -178,20 +187,17 @@ def finish(root, label, effort, session_model):
         subagents.append({"role": f"reviewer, case {case['id']}", "kind": "other", "model": reviewer_model(root),
                           "tool_uses": usage["tool_uses"], "duration_ms": usage["duration_ms"], "tokens": usage["tokens"]})
         todo.append((case, wt, found))
-    for case, wt, _ in todo:
-        expected = C.head_line((case["folder"] / C.VERIFY_OUTPUT).read_text())
-        head = C.git(wt, "rev-parse", "HEAD") if wt.exists() else None
-        if head != expected:
-            warnings.append(f"integrity: case {case['id']}: worktree {wt} is not at the case's work")
     with ThreadPoolExecutor(max_workers=4) as pool:
         ran = list(pool.map(lambda t: run_commands(t[1], t[2]), todo))
     for (case, wt, _), commands in zip(todo, ran):
         (out / case["id"] / "commands.json").write_text(json.dumps(commands, indent=1, ensure_ascii=False) + "\n")
         rows.append({"case": case["id"], "kind": case["kind"], "verdict": R.verdict((out / case["id"] / "reply.md").read_text()),
-                     "commands": [{k: c[k] for k in ("command", "exit", "skipped") if k in c} for c in commands]})
+                     "commands": [{k: c[k] for k in ("command", "exit", "skipped", "timeout") if k in c} for c in commands]})
         for c in commands:
             if c.get("skipped"):
                 warnings.append(f"case {case['id']}: skipped {c['command'][:80]!r}: {c['skipped']}")
+            if c.get("timeout"):
+                warnings.append(f"case {case['id']}: {c['timeout']}, so it counts in no metric: {c['command'][:80]!r}")
     if C.git(root, "status", "--porcelain", "--", *SKILL_PATHS):
         warnings.append("integrity: the manage skill has uncommitted changes: skill_commit is not what ran")
     for case in all_cases:

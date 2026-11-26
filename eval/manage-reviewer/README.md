@@ -77,7 +77,8 @@ Code only, by `scripts/grade_reviews.py`, each with its denominator as a reporte
 - `wrong_commands`, gated, lower: commands named on clean cases that exit non-zero; out of
   `clean_commands`. A command that would change what every worktree of the clone shares (a git
   subcommand that writes, `checks.py run-start`, `verify` and the like) is skipped and counts in
-  neither.
+  neither. So does a command with no exit within 600 s, checks.py verify's timeout: `finish` runs
+  four worktrees' commands at once, so a timeout may be the load's, not the reviewer's.
 - `undecided_planted`, reported: planted cases code cannot decide and `labels.json` does not label.
 
 A blocking problem names the planted line when a file and lines it cites overlap the lines the

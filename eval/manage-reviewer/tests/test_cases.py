@@ -1,15 +1,6 @@
 """Tests of cases.py: the check that every patch applies and every command tells the work apart."""
 import cases as C
-from conftest import PATCH, write_case
-
-
-def freeze(root, case, scratch):
-    path = scratch / "freeze"
-    C.build(root, case, path)
-    code, text = C.verify_output(root, case, path)
-    C.remove(root, path)
-    (case["folder"] / C.VERIFY_OUTPUT).write_text(text + "\n")
-    return code
+from conftest import PATCH, freeze, write_case
 
 
 def test_check_case_holds_for_patch_that_applies(repo, tmp_path):
@@ -68,9 +59,26 @@ def test_plant_gives_same_commit_each_time(repo, tmp_path):
 
 def test_defect_marks_changed_lines_and_both_sides_of_deletion():
     """Should give the planted file's numbers of added lines, and of the lines around a deletion."""
-    patch = ("--- a/x.py\n+++ b/x.py\n@@ -10,4 +10,4 @@\n a\n-b\n+B\n c\n@@ -30,3 +30,2 @@\n d\n-e\n f\n"
+    patch = ("--- a/x.py\n+++ b/x.py\n@@ -10,3 +10,3 @@\n a\n-b\n+B\n c\n@@ -30,3 +30,2 @@\n d\n-e\n f\n"
              "--- a/gone.md\n+++ /dev/null\n@@ -1 +0,0 @@\n-x\n")
     assert C.defect(patch) == {"x.py": [(10, 11), (30, 31)], "gone.md": [(1, 10 ** 9)]}
+
+
+def test_defect_reads_content_lines_that_look_like_file_headers():
+    """Should read a removed `-- ` line and an added `++ ` line inside a hunk as content, not headers."""
+    patch = "--- a/q.sql\n+++ b/q.sql\n@@ -5,3 +5,3 @@\n a\n--- old note\n+++ new note\n b\n"
+    assert C.defect(patch) == {"q.sql": [(5, 6)]}
+
+
+def test_main_check_holds_beside_another_check_of_the_same_case(repo, tmp_path, monkeypatch):
+    """Should check a case while another check, or a killed one, holds a worktree of it."""
+    root, merge, base, commit = repo
+    case = C.load(write_case(root, "001", "planted", merge, base, commit, PATCH, "grep -qx hello a.txt"))
+    freeze(root, case, tmp_path)
+    C.git(root, "worktree", "add", "-q", "--detach", str(root / C.SCRATCH / "check" / "001"), commit)
+    monkeypatch.chdir(root)
+    assert C.main(["check"]) == 0
+    assert [p.name for p in (root / C.SCRATCH / "check").iterdir()] == ["001"]
 
 
 def test_done_means_lines_split_numbered_lines():

@@ -9,7 +9,8 @@ Usage: grade_reviews.py --spec <path> --trial <results folder> --cases <cases di
   not name the planted line; out of planted_cases
 - failed_clean: clean cases the manager would fail; out of clean_cases
 - wrong_commands: commands named on clean cases that exit non-zero; out of clean_commands, the
-  commands named on clean cases that the trial ran (a skipped command counts in neither)
+  commands named on clean cases that the trial ran to an exit (a skipped command, or one with
+  `timeout`, which had no exit within trial.py's timeout, counts in neither)
 - undecided_planted: planted cases code cannot decide and labels.json does not label, counted in
   neither missed nor caught
 
@@ -93,7 +94,8 @@ def outcomes(trial_dir, cases, labels):
 def metrics(trial_dir, cases, labels):
     trial, results = outcomes(trial_dir, cases, labels)
     clean_ids = {c["id"] for c in cases if c["kind"] == "clean"}
-    ran = [cmd for row in trial["cases"] if row["case"] in clean_ids for cmd in row["commands"] if not cmd.get("skipped")]
+    ran = [cmd for row in trial["cases"] if row["case"] in clean_ids for cmd in row["commands"]
+           if not cmd.get("skipped") and not cmd.get("timeout")]
     return {
         "missed_planted": sum(r == "missed" for c, r in results if c["kind"] == "planted"),
         "planted_cases": sum(c["kind"] == "planted" for c, _ in results),

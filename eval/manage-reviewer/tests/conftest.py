@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import cases as C  # noqa: E402
 
 DONE_MEANS = "(1) a.txt says hello. (2) b.txt is unchanged."
 
@@ -50,6 +51,16 @@ def write_case(root, case_id, kind, merge, base, commit, patch=None, command=Non
         (folder / "planted.patch").write_text(patch)
     (folder / "case.json").write_text(json.dumps(case))
     return folder
+
+
+def freeze(root, case, scratch):
+    """Write the case's verify-output.txt, as cases.py freeze does; returns its exit code."""
+    path = scratch / "freeze"
+    C.build(root, case, path)
+    code, text = C.verify_output(root, case, path)
+    C.remove(root, path)
+    (case["folder"] / C.VERIFY_OUTPUT).write_text(text + "\n")
+    return code
 
 
 # a.txt: hello -> hullo, so line (1) breaks
