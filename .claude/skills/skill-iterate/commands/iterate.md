@@ -1,6 +1,6 @@
 ---
 description: One graded iteration on a skill — advisor proposes, editor applies on a branch, trials run, grade, REPORT.md; asks the human once, at the end
-argument-hint: <skill> "<problem statement>" [--set <set>] [--n 3]
+argument-hint: <skill> "<problem statement>" [--set <set>] [--n <n>]
 ---
 
 Run one iteration of `skill-iterate` on skill `$ARGUMENTS`. Read
@@ -9,9 +9,9 @@ not watching; everything they must read goes in `REPORT.md`, and the run stops m
 for escalation cases 3 and 4.
 
 Preconditions, checked before anything else; any failure ends the run with a one-line reason:
-- `eval/<skill>/grading.json` names at least three baseline labels for the kind this
-  iteration will run (its `default_kind`, the kind `/trial` runs), each with a `trial.json`
-  and complete judge verdicts.
+- `eval/<skill>/grading.json` names exactly as many baseline labels as the `trials` of the
+  kind this iteration will run (its `default_kind`, the kind `/trial` runs; `trials` per
+  `references/grading-schema.md`), each with a `trial.json` and complete judge verdicts.
 - The skill's working tree is clean and `eval/<skill>/EXPERIMENTS.md` has no entry whose
   trials are ungraded (rule 1: one change at a time).
 - The problem statement names a metric in `grading.json` that should move.
@@ -22,7 +22,7 @@ say so in the first line of your reply, do steps 1–3, push the branch, and end
 `/trial` and `/grade` commands to run locally; do not substitute other machinery.
 
 Set defaults: `--set` = `it<N>` where N is one more than the highest `it*` set in
-`results/`; `--n` = 3. The branch is `iterate/<skill>/<set>`.
+`results/`; `--n` = that kind's `trials`. The branch is `iterate/<skill>/<set>`.
 
 ## 1. Propose
 

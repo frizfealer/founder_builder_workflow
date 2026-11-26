@@ -16,6 +16,11 @@ the grading file does not define are skipped.
 --gate exits 1 when any gated metric fails in any trial of the set (or of all labels given).
 A gated metric fails when it misses its absolute bound (min/max) or is worse than the worst
 baseline value by more than `tolerance`. Baseline labels per kind come from grading.json.
+With --set, the gate also refuses the set when its trials of a kind, baseline labels aside, are
+not as many as that kind's baseline labels; a RETIRED kind is exempt, its sets grade on their metrics.
+
+A kind's `trials` (the number of trials in a set, 3 when absent) must be an integer of at least
+2; any other value exits 2 before anything is graded.
 """
 import difflib
 import json
@@ -332,6 +337,16 @@ def judge_metrics(eval_dir, t, g, folder):
     return out
 
 
+def trials_per_set(kind, spec):
+    """The number of trials in a set of this kind: grading.json `trials`, 3 when absent. One trial
+    shows no run-to-run spread, so a value below 2 is an error in the grading file: exit 2."""
+    n = spec.get("trials", 3)
+    if type(n) is not int or n < 2:
+        print(f"grading file: kind {kind}: trials must be an integer of at least 2, got {json.dumps(n)}", file=sys.stderr)
+        sys.exit(2)
+    return n
+
+
 def worse(direction, value, ref, tol):
     if direction == "lower":
         return value > ref * (1 + tol)
@@ -467,8 +482,31 @@ def table(trials, g, refs):
     return "\n".join(rows)
 
 
-def set_summary(trials, prefix, g):
-    members = {k: v for k, v in trials.items() if re.fullmatch(re.escape(prefix) + r"-\d+", k)}
+def set_members(trials, prefix):
+    return {k: v for k, v in trials.items() if re.fullmatch(re.escape(prefix) + r"-\d+", k)}
+
+
+def set_size_refusals(trials, prefix, g):
+    """One message per kind whose trials in the set are not as many as its baseline labels: the worst
+    of n trials is comparable only with the worst of n. Baseline labels in the set are not compared
+    with the baseline, so they are not counted. A RETIRED kind is never run again, and its baselines
+    predate `trials` (7 labels, 1 label), so its sets are not refused."""
+    counts = {}
+    for lab, t in set_members(trials, prefix).items():
+        spec = g["kinds"][t["kind"]]
+        if lab not in spec["baseline_labels"] and not spec.get("description", "").startswith("RETIRED"):
+            counts[t["kind"]] = counts.get(t["kind"], 0) + 1
+    out = []
+    for kind, n in sorted(counts.items()):
+        spec = g["kinds"][kind]
+        if n != len(spec["baseline_labels"]):
+            out.append(f"set {prefix} has {n} trials of kind {kind}, its baseline {len(spec['baseline_labels'])}; "
+                       f"a set is compared only with a baseline of as many trials (the kind's trials: {trials_per_set(kind, spec)})")
+    return out
+
+
+def set_summary(trials, prefix, g, refusals):
+    members = set_members(trials, prefix)
     if not members:
         return ""
     lines = [f"\n**Set {prefix}** ({len(members)} trials): worst value per gated metric"]
@@ -483,7 +521,8 @@ def set_summary(trials, prefix, g):
             lines.append(f"- {m['name']}: pending in {len(vals) - len(nums)} trial(s)")
         elif nums:
             lines.append(f"- {m['name']}: {max(nums) if m['direction'] == 'lower' else min(nums)}  (all: {vals})")
-    allpass = all(not t["fails"] for t in members.values())
+    lines += [f"- refused: {r}" for r in refusals]
+    allpass = all(not t["fails"] for t in members.values()) and not refusals
     lines.append(f"- set verdict: {'PASS' if allpass else 'FAIL'}")
     return "\n".join(lines)
 
@@ -495,6 +534,8 @@ def main():
         sys.exit(2)
     eval_dir = Path(args[0]).resolve()
     g = load(eval_dir / (args[args.index("--grading") + 1] if "--grading" in args else "grading.json"))
+    for kind, spec in g["kinds"].items():
+        trials_per_set(kind, spec)
     labels = None
     prefix = None
     gate = "--gate" in args
@@ -518,8 +559,9 @@ def main():
         print(f"- {'*' if m.get('gate') else ''}{m['name']}{bound}: {m.get('about', m['direction'])}")
     if g.get("notes"):
         print("- note: " + g["notes"])
+    refusals = set_size_refusals(trials, prefix, g) if prefix else []
     if prefix:
-        print(set_summary(trials, prefix, g))
+        print(set_summary(trials, prefix, g, refusals))
     derived = {"fp_important", "fp_nit"}  # computed from the false_positives verdict; no task of their own
     pend = [f"{lab}/judge/{m}.task.md" for lab, tr in trials.items() for m, v in tr["metrics"].items() if v == "pending" and m not in derived]
     if pend:
@@ -535,8 +577,8 @@ def main():
     if out_json:
         Path(out_json).write_text(json.dumps({"trials": trials, "baseline_refs": refs}, indent=1))
     if gate:
-        target = {k: v for k, v in trials.items() if (prefix is None or re.fullmatch(re.escape(prefix) + r"-\d+", k))}
-        sys.exit(1 if any(t["fails"] for t in target.values()) else 0)
+        target = trials if prefix is None else set_members(trials, prefix)
+        sys.exit(1 if refusals or any(t["fails"] for t in target.values()) else 0)
 
 
 if __name__ == "__main__":

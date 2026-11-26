@@ -31,10 +31,39 @@
     "skill-iterate"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-26",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-26",
+  "tokens": {
+    "agents": 385946,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-26",
-  "draft_note": "Drafted by Claude in chat on 2026-11-26 on the owner's word (\"I think iterate should change to allow for different numbers of runs\"). Set Ready by Claude in chat the same day on his word (\"yes\")."
+  "draft_note": "Drafted by Claude in chat on 2026-11-26 on the owner's word (\"I think iterate should change to allow for different numbers of runs\"). Set Ready by Claude in chat the same day on his word (\"yes\").",
+  "decided_for_you": [
+    {
+      "chosen": "the baseline's number is the count of the kind's baseline_labels, and baseline labels inside a set are not counted (builder's decision)",
+      "rejected": "comparing the set with the kind's trials field, and counting baseline labels inside a set",
+      "why": "a set of 2 would otherwise pass against a stale 3-label baseline once an eval chose 2, and --set baseline would be refused.",
+      "would_change": "if the owner wants a set refused whenever it differs from the trials field itself."
+    },
+    {
+      "chosen": "kinds whose description starts RETIRED are exempt from the set-size refusal (fix-pass builder's decision)",
+      "rejected": "trimming the retired kinds' baseline labels, or loosening the check for live kinds",
+      "why": "without it every existing set of agent-spec's retired kinds full (7 labels) and round2 (1 label) would fail for good, against the task's note that no result goes stale.",
+      "would_change": "if sets of retired kinds must be refused too, or a RETIRED kind could be run again."
+    },
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/117-1.md (job c, line 3)",
+      "rejected": "RULING: FAILS",
+      "why": "both decisions keep the refusal on every kind that can still be run, which is what line 3 guards, and leave existing results as they are.",
+      "would_change": "the owner saying retired sets must be refused too; a way to run a RETIRED kind; grade.py comparing with trials instead of the baseline's label count; or the 2-against-3 test no longer asserting exit 1 and both numbers."
+    },
+    {
+      "chosen": "job (c) asked once, after the fix pass, on both builders' decisions together",
+      "rejected": "a separate job (c) after the first builder",
+      "why": "the first builder's reading of 'its baseline's' is the line's literal reading and the fix pass's exemption is the one that narrows line 3, so one ruling on both covered the line at the commit that merges.",
+      "would_change": "if the first builder's decision had changed a threshold or input of a line on its own."
+    }
+  ]
 }

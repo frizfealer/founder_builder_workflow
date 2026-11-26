@@ -1,5 +1,5 @@
 ---
-description: Scaffold eval/<skill>/ for a skill — frozen inputs, run prompt, grading.json, then three baseline trials and a first grade
+description: Scaffold eval/<skill>/ for a skill — frozen inputs, run prompt, grading.json, then the baseline trials and a first grade
 argument-hint: <skill>
 ---
 
@@ -26,15 +26,17 @@ Set up the eval harness for skill `$ARGUMENTS`. Read `.claude/skills/skill-itera
 4. **grading.json.** Draft it per `references/grading-schema.md`. Code metrics: integrity,
    wall clock, the skill's cost drivers. Judge metrics: whatever the skill's output quality is,
    with a key of known-good or known-defect items when one exists. Mark gates and directions.
+   Give each kind its `trials`, weighing one trial's cost against the run-to-run spread.
    Show the human the draft and stop for approval — the measurement is theirs (escalation case 1).
 
-5. **Baseline.** Run `/trial <skill> baseline --n 3` on the skill as it stands, unchanged. Then
-   `/grade <skill> --set baseline`. Write the three labels into `grading.json`
+5. **Baseline.** Run `/trial <skill> baseline --n <trials>` on the skill as it stands,
+   unchanged, where `<trials>` is the kind's `trials` in the approved `grading.json`. Then
+   `/grade <skill> --set baseline`. Write the labels into `grading.json`
    `kinds.<kind>.baseline_labels`.
 
 6. **Record.** First entry in `EXPERIMENTS.md`: "E0 — baseline", the grade table, the date and
    the skill's commit. Commit `eval/<skill>/` (results included; scratch excluded).
 
 Report: what exists now, the baseline table, and the run-to-run spread of each gated metric
-across the three baseline trials, because that spread is what every later change is judged
+across the baseline trials, because that spread is what every later change is judged
 against.

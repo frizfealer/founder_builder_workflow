@@ -1,9 +1,10 @@
 ---
 description: Run n trials of a skill on its frozen inputs, in parallel and isolated, each writing results/<set>-k/trial.json; then grade the set
-argument-hint: <skill> <set> [--n 3]
+argument-hint: <skill> <set> [--n <n>]
 ---
 
-Run trials of skill `$ARGUMENTS` (default n = 3).
+Run trials of skill `$ARGUMENTS` (default n: the `trials` of the kind step 1 picks, per
+`references/grading-schema.md`).
 
 0. Trials run on the same machinery as the baseline. If this session cannot dispatch native
    subagents (no Agent tool), stop and say so: a trial whose finders run as separate `claude -p`
