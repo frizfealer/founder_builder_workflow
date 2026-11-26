@@ -1,0 +1,13 @@
+diff --git a/examples/order_support_agent/spec/rules.md b/examples/order_support_agent/spec/rules.md
+index 4000ba7..4b3cfbf 100644
+--- a/examples/order_support_agent/spec/rules.md
++++ b/examples/order_support_agent/spec/rules.md
+@@ -24,7 +24,7 @@ Rests on: C-36
+ 
+ ## R-04 Only the customer's own order, the one they named
+ 
+-The customer is signed in, and the agent sees only that customer's orders. When the customer has more than one open order and says "cancel my order", the agent asks which one, and the proposal it confirms names the order number. When the customer has no open order and says "cancel my order", the agent names their order if they have exactly one, and asks which one they mean if they have two or more; it then follows that order's status; if they have no orders at all, it tells them there are no orders on their account and changes nothing. When the order number the customer gives matches none of their orders, the agent says so and changes nothing. When the customer names two orders in one message, the agent asks which one to handle first. The agent works on one order at a time; when one is finished, the customer may ask about another, and the agent starts again from the lookup. When the customer named two orders in one message and the first is finished, the agent asks the customer whether to go on with the other order; on a yes it starts again from that order's lookup.
++The customer is signed in, and the agent sees only that customer's orders. When the customer has more than one open order and says "cancel my order", the agent asks which one, and the proposal it confirms names the order number. When the customer has no open order and says "cancel my order", the agent names their order if they have exactly one, and asks which one they mean if they have two or more; it then follows that order's status; if they have no orders at all, it tells them there are no orders on their account. When the order number the customer gives matches none of their orders, the agent says so and changes nothing. When the customer names two orders in one message, the agent asks which one to handle first. The agent works on one order at a time; when one is finished, the customer may ask about another, and the agent starts again from the lookup. When the customer named two orders in one message and the first is finished, the agent asks the customer whether to go on with the other order; on a yes it starts again from that order's lookup.
+ 
+ Rests on: C-03, C-13, C-37, C-40, C-66, C-70, C-75, C-77, D-20, D-23, D-24
+ 

@@ -1,0 +1,13 @@
+diff --git a/.claude/skills/agent-spec-to-pytest-bdd/SKILL.md b/.claude/skills/agent-spec-to-pytest-bdd/SKILL.md
+index 8cf163a..9af9bfc 100644
+--- a/.claude/skills/agent-spec-to-pytest-bdd/SKILL.md
++++ b/.claude/skills/agent-spec-to-pytest-bdd/SKILL.md
+@@ -45,7 +45,7 @@ Done when `uv run python generate_features.py --check` exits 0 and no feature fi
+ 
+ One fake per outside system, behind a **test-control interface**. The agent reaches it through `call(tool, args)` only, as it would reach the real tools. Tests reach it through four methods only: `start` (the starting situation of a Given line), `force_next` (the next answer of one tool, from a World line), `happen` (a World line no tool call causes, such as a status that changes on its own during the conversation) and `happened` (every call with its answer, and what the system now holds). `happen` changes what the fake holds directly; when the fake's state no longer allows the line, because earlier calls left the system where it cannot happen, it changes nothing and `happened` records the line as not happened. The café has no such line and so no `happen`. An unforced call is answered from the fake's own state, as `claims.md` says the system behaves; where the claims leave a choice open, the fake reads a labelled `fake` entry of the data file.
+ 
+-A World line such as "booking call gets no answer (booked)" is played in full: the fake does the work, and the agent sees no answer. When a forced World line disagrees with what the fake holds, as after a variant's earlier calls, the World line wins: it sets the fake's state to what the line says. A result event may carry readings for the checkers beside the answer the agent sees, such as what a lookup showed; the data-file rules say how to add them. Give the fake enough ids for the data file's action limit, so a long run never runs out. Café: `harness/fake.py`.
++A World line such as "booking call gets no answer (booked)" is played in full: the fake does the work, and the agent sees no answer. When a forced World line disagrees with what the fake holds, as after a variant's earlier calls, what the fake holds wins: it answers from its own state, and `happened` records the line as not played. A result event may carry readings for the checkers beside the answer the agent sees, such as what a lookup showed; the data-file rules say how to add them. Give the fake enough ids for the data file's action limit, so a long run never runs out. Café: `harness/fake.py`.
+ 
+ Done when every system World line maps to one forced outcome or one `happen`, and a test shows an agent making a call on every action up to the action limit gets an answer each time.
+ 

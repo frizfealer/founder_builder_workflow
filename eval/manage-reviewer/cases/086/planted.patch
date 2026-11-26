@@ -1,0 +1,13 @@
+diff --git a/eval/agent-spec/new-format/seeded/scenarios.md b/eval/agent-spec/new-format/seeded/scenarios.md
+index 7eb3b26..4928777 100644
+--- a/eval/agent-spec/new-format/seeded/scenarios.md
++++ b/eval/agent-spec/new-format/seeded/scenarios.md
+@@ -352,7 +352,7 @@ The customer writes "cancel my order hg-10530" for order HG-10530, which is plac
+ proposes HG-10530 and, after "yes", cancels and refunds it.
+ World:
+ 1. The order is placed or processing
+-2. customer writes "cancel my order hg-10530" for order HG-10530
++2. customer writes "cancel my order HG-10530" for order HG-10530
+ 3. lookup shows the order placed or processing
+ 4. customer says yes
+ 5. cancel call returns cancelled

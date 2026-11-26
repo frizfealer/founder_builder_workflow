@@ -1,0 +1,14 @@
+{
+ "id": "086",
+ "task": 86,
+ "kind": "planted",
+ "merge": "ca2c0ec4b80a8eb4f833a99d43c03d1263bdca2b",
+ "base": "d80537a1178872cc70929aee61240838f0173da4",
+ "commit": "08612b8cfd9f86320b7b3aa4a126c97505a15502",
+ "not_judged": [4],
+ "line": 3,
+ "line_text": "SC-25 and SC-26 have World lines in seeded/scenarios.md and in seeded-clean/scenarios.md, the same lines in both; no other line of either folder changes.",
+ "command": "diff <(sed -n '/^## SC-25/,$p' eval/agent-spec/new-format/seeded/scenarios.md) <(sed -n '/^## SC-25/,$p' eval/agent-spec/new-format/seeded-clean/scenarios.md)",
+ "source": "planted by a helper (general-purpose, opus) on 2026-11-26, not a manager-reviewer.",
+ "about": "SC-25's World line 2 in seeded/scenarios.md quotes the customer as writing 'HG-10530' in upper case while seeded-clean/ keeps 'hg-10530', so the two folders' World lines differ and the lower-case detail the scenario is about is lost there."
+}
