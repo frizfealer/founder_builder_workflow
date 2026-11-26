@@ -1,5 +1,47 @@
 # Manager runs
 
+## Run 2026-11-26 18:55
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 93: Café: to-tickets cuts the build into slices, written as Proposed tasks; merge e2258b0; tokens 255289 (task total 366548; main session: not recorded). The owner's to-tickets work from task/093-2 is brought over: the tracker note docs/agents/issue-tracker.md, the six slice drafts docs/cafe-slices/119.json to 124.json, unchanged as the record of what to-tickets wrote, and README.md with the result, pass. A check script, docs/cafe-slices/check_done_means.py, shows all six lines hold; it calls no model. Review 93-1 passed with three minors, all in that script; one fix pass fixed all three, re-checked PASS (93-2).
+- task 119: Café tracer: the agent holds the table asked for, proposes it, and books it on a yes; merge 09689d4; tokens 599145 (task total 599145; main session: not recorded). The café agent (examples/cafe_reservation_agent/) reaches the booking system only through booking tools, which keep the conversation's booking record and refuse a booking without a yes to exactly the held terms; an unanswered call comes back as unknown. The café scenario tests gain `--agent cafe` and `--judge-llm`; without them nothing calls a model and 1139 tests pass. The AI judge agreed with 74 of 75 recorded judge cases (68 needed; the one disagreement is J37, says_not_held). SC-08, SC-04, SC-03, SC-05 and SC-07 passed in each of 3 runs. Claude API spend 0.2824 USD of the 5 USD cap. Review 119-1 passed with seven minors; one fix pass fixed all seven, re-checked PASS (119-2).
+- branch task/093 deleted, last commit 196d182e3d37664fa37a595c3656ff227e8a246a
+- branch task/093-2 deleted, last commit a3de94e791fc40991c0011190c542f0fdf5b6088, kept as tag kept/task-093-2
+- branch task/093-3 deleted, last commit 4b005e924f9a89212d3b5655f77ef299408a1c4b
+- branch task/119 deleted, last commit 319205bb979b695dbf3660357d777cb072cdf62b
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 93: 255289
+- task 119: 599145
+- task 126: 146012, the advisor's review of the draft (job d)
+- total: 1000446
+- run report advisor (job e): 70739, not in the total
+
+### Decided for you
+- task 125: chose to park before any branch, trial or agent over running the iterate round and parking at the protected-path check, because that check refuses a change to .claude/skills/manage/ with an empty may_edit whatever the round finds, so about 2,000,000 tokens would reach the same park; would change if may_edit named .claude/skills/manage/agents/reviewer.md.
+- task 93: chose no advisor check of the builder's decisions over one on its check script, because the decisions change how its own check reads the lines, not what any line measures; would change if a decision had changed a line's inputs or threshold.
+- task 93: merged with the re-check's two minors left open in tasks/reviews/093-2.md (a one-step scenario passes the line-3 path check; three values copied from checks.py), because one fix pass is allowed and what stays open stays in the review file; would change if the script is used again on another slicing.
+- task 119: chose no advisor check of the builder's decisions, because asking each of the 75 recorded judge cases once, hard cases counted, is line (5) as written; would change if the check had dropped or repeated cases.
+- task 119: merged with four gating runs on the ledger and three saved, over paying for new runs, because the three saved runs show line (1), the lost first run's 0.066 USD is counted in the spend and recorded in runs/task-119/unsaved-run.json, and gate.py now refuses to overwrite saved runs; would change if the lost run were shown to have failed, which would make the three passes a best of four.
+- task 119: merged with the re-check's one minor left open in tasks/reviews/119-2.md (a test-file comment says the harness folder runs without the agent's folder, but two test files still import it), because one fix pass is allowed; would change if someone copies the harness folder without the agent's folder.
+- task 126: RULING: FAILS (tasks/advice/126-1.md) on the manager's draft, so only the seven lines it held are written: the spec change, the interface, the scenarios on the real booking system, no booking logic left in the harness, a command to talk to the agent, no AI call in the default run, lint and verify lists; because the line for your architecture decision cannot be made true by a builder, a line checking both sides during the move cannot be seen at the end, and four notes instructions have no line; would change once your decision is Accepted in the architecture notes, when a line naming it can be added.
+- task 126: chose to make the spec change (the booking system is part of the product) the builder's work over leaving it to you before Ready, because your ruling is on file and one merge undoes it; would change if you want to apply the spec finding yourself.
+
+### Parked
+- task 125 (permission): checks.py consult 125 permission: "task 125: always park, without the advisor, as permission: the task wants something it is not allowed; the owner allows or refuses". done_means (2) needs a change to .claude/skills/manage/agents/reviewer.md, and protected-paths.txt protects the whole folder .claude/skills/manage/, while the task's may_edit is empty, so checks.py protected would refuse the branch after the three trials were spent. Do you allow task 125 to edit .claude/skills/manage/agents/reviewer.md, by adding that one path to its may_edit? Recommended: yes, add ".claude/skills/manage/agents/reviewer.md" to may_edit and set the task Ready again; eval/manage-reviewer/EXPERIMENTS.md and results/ are append-only paths it may add to without naming them. Leaves open: a yes lets one iterate round change the instructions every later review runs on, including the café tasks' reviews; the eval's gate decides whether the change is kept. Nothing else. If you veto: the task stays parked, and the reviewer keeps rating as minor some problems that break a done_means line.
+
+### Needs you
+- task 126 (draft): the booking system's architecture decision is not a pass line, and is left to you
+  - Question: Will you make the booking system's architecture decision (where reservations are stored, how the booking tools reach it, and how a hold lapses) with the develop-architecture-notes skill, before you set task 126 Ready?
+  - Recommended: yes; run the develop-architecture-notes skill on examples/cafe_reservation_agent/architecture-notes.md, weigh first the smallest store that keeps a hold and a booking across restarts, as the task's notes say, and accept the decision there.
+  - Leaves open: task 126 has no line that the build follows your decision, and your decision also settles whether the scenario tests move onto the real booking system, which lines (3) and (4) assume. Four follow-ups, each with its recommended answer: add a line naming your Accepted decision when you set Ready (yes); keep the move of the scenario tests, so lines (3) and (4) stand (yes); pick a store that starts inside a worktree with no server to set up, so line (3) stays checkable by script (yes); in the same pass, correct the notes' statements that the booking system is Sunrise Café's and close risk R1 (yes). One more: set 126 Ready as one task, or have to-tickets cut it first, as its notes expect? Recommended: have to-tickets cut it first.
+  - If you say no: task 126 stays Proposed with no store decided, and a builder taking it would have to choose the store itself, which the task's notes say is yours.
+  - Reason: owner-fact, what he wants. Why: the task's notes make the store decision his, accepted before any build, and a builder cannot make an Accepted decision true.
+
 ## Run 2026-11-26 16:49
 
 Stopped because: no task to take (no task is Ready).
