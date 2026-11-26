@@ -1,0 +1,5 @@
+task 101: the commands for the task's branch (02ae6a500d232a1ffd61a1f268d83649f08dae3a), run in its worktree
+skill folders the diff touches: none
+eval folders the diff touches: none
+existing test files the diff changes: 0
+verify: pass, every command exits 0 (0 command(s))

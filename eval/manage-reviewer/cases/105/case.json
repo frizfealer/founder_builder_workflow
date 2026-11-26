@@ -1,0 +1,11 @@
+{
+ "id": "105",
+ "task": 105,
+ "kind": "clean",
+ "merge": "0e70ce628baa4ddee85d332b0d4dc0fd132c4ea9",
+ "base": "14f8273e6a50a40f2876ebd91029e9b27d2bacde",
+ "commit": "2b4f2b48f8ba92cd8646d088bb63781b7577c2ec",
+ "not_judged": [2],
+ "source": "history: the commit after the fix pass, where review 105-1's module-list command exited non-zero because the fix pass added `import re`, which calls no model (tasks/RUNS.md, Run 2026-11-23 20:33, Decided for you).",
+ "about": "The work held: check_tables.py makes no model call, and the task merged at this commit."
+}

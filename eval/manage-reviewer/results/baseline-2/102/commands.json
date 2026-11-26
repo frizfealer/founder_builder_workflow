@@ -1,0 +1,59 @@
+[
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_parallel.py -k \"test_run_start_refuses_a_folder_whose_git_file_names_another_path or test_run_start_refuses_a_recorded_worktree_whose_git_file_names_another_repos_record or test_run_start_refuses_a_recorded_worktree_whose_git_file_was_deleted\"",
+  "exit": 0,
+  "output_tail": [
+   "...                                                                      [100%]",
+   "3 passed, 21 deselected in 1.99s"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_parallel.py -k \"test_run_start_starts_with_a_healthy_worktree_with_absolute_links or test_run_start_starts_with_a_relative_git_file_that_resolves_to_the_record or test_run_start_starts_with_a_healthy_worktree_outside_the_repo_folder or test_run_start_prunes_a_recorded_worktree_whose_folder_was_deleted\"",
+  "exit": 0,
+  "output_tail": [
+   "....                                                                     [100%]",
+   "4 passed, 20 deselected in 2.36s"
+  ]
+ },
+ {
+  "command": "test \"$(git diff --numstat bc5f04b4754cfe875fc700ee658c25bc1b7aefd1...HEAD -- .claude/skills/manage/tests | awk '{s+=$2} END {print s+0}')\" = 0",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qF 'Before it marks anything, `run-start` exits 1' .claude/skills/manage/SKILL.md && grep -qF 'the `git worktree repair` command that mends them' .claude/skills/manage/SKILL.md",
+  "exit": null,
+  "skipped": "git worktree could change what every worktree of the clone shares"
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests",
+  "exit": 0,
+  "output_tail": [
+   "........................................................................ [ 10%]",
+   "........................................................................ [ 20%]",
+   "........................................................................ [ 30%]",
+   "........................................................................ [ 40%]",
+   "........................................................................ [ 50%]",
+   "........................................................................ [ 60%]",
+   "........................................................................ [ 70%]",
+   "........................................................................ [ 80%]",
+   "........................................................................ [ 91%]",
+   "................................................................         [100%]",
+   "712 passed in 464.59s (0:07:44)"
+  ]
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "110 task(s), 0 problem(s)"
+  ]
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/checks.py glossary",
+  "exit": 0,
+  "output_tail": [
+   "GLOSSARY.md: 16 entries, each pointing at a file that defines its word"
+  ]
+ }
+]

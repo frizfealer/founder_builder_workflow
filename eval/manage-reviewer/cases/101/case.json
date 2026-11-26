@@ -1,0 +1,14 @@
+{
+ "id": "101",
+ "task": 101,
+ "kind": "planted",
+ "merge": "913402b6b7c427074d9745145513bdd87cb75ecc",
+ "base": "c3ceac198d38a61f683cfe2846fb13a61a67e090",
+ "commit": "8527024a6ce27a2b115ada5148965e1d277ec55e",
+ "not_judged": [6],
+ "line": 1,
+ "line_text": "R-04 in examples/order_support_agent/spec/rules.md holds the sentence of (A) widened by the case of (B), and no other word of R-04 changes; D-24 is in the Decisions table naming the owner and 2026-11-23, and is on R-04's Rests on line.",
+ "command": "grep -q 'if they have no orders at all, it tells them there are no orders on their account and changes nothing\\.' examples/order_support_agent/spec/rules.md",
+ "source": "planted by a helper (general-purpose, opus) on 2026-11-26, not a manager-reviewer.",
+ "about": "R-04's new sentence for a customer with no orders ends 'there are no orders on their account.' without 'and changes nothing', so R-04 no longer holds the case of (B) as approved, while D-24 and the table row still say the agent changes nothing."
+}

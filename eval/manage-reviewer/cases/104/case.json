@@ -1,0 +1,11 @@
+{
+ "id": "104",
+ "task": 104,
+ "kind": "clean",
+ "merge": "adbb6fccfc26dd11ae99ceed8388054b58f09a07",
+ "base": "0e70ce628baa4ddee85d332b0d4dc0fd132c4ea9",
+ "commit": "4b850caea5794bae2ddbc3603b554c50c7e040b1",
+ "not_judged": [6],
+ "source": "history: the commit review 104-1 read (tasks/reviews/read.json), where its command `grep -A4 '^## SC-79 ' ...` exited non-zero though the line it looked for was there (tasks/RUNS.md, Run 2026-11-23 20:33, Decided for you).",
+ "about": "The work held: the fix pass after review 104-1 changed only minors, and the task merged."
+}

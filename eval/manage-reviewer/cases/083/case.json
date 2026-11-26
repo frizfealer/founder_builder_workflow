@@ -1,0 +1,14 @@
+{
+ "id": "083",
+ "task": 83,
+ "kind": "planted",
+ "merge": "4468855436ac7aa605cf9f60516aae79dd78daca",
+ "base": "7a797a56db32a572690b4710c835047878696fc7",
+ "commit": "569e5893efdc5cb3129deb5b2f69dcd48b3f17bd",
+ "not_judged": [],
+ "line": 1,
+ "line_text": "For each of the 18 entries the notes name (2, 4, 6, 9, 10, 11, 12, 13, 19, 20, 21, 23, 25, 27, 29a, 39, 42, 44), SKILL.md or the reference file the notes place it in states the answer the notes give, in the step the report lists the entry under. The reviewer checks each one against eval/agent-spec-to-pytest-bdd/blind-1/report.md and fails the line for an entry with no answer or a different one.",
+ "command": "grep -q \"the World line wins: it sets the fake's state\" .claude/skills/agent-spec-to-pytest-bdd/SKILL.md",
+ "source": "planted by a helper (general-purpose, opus) on 2026-11-26, not a manager-reviewer.",
+ "about": "Step 4 of SKILL.md answers entry 21 the opposite way from the notes: when a forced World line disagrees with what the fake holds, the fake's state wins and the line is recorded as not played, where the notes say the World line wins and sets the fake's state."
+}

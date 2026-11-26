@@ -1,0 +1,62 @@
+[
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_report_form.py",
+  "exit": 0,
+  "output_tail": [
+   ".............................................                            [100%]",
+   "45 passed in 12.07s"
+  ]
+ },
+ {
+  "command": "grep -qxF '1. **Only he knows the answer:** a fact about his product or what he wants.' .claude/skills/manage/SKILL.md && grep -qxF '2. **It is hard to undo or spends money,** a deletion included.' .claude/skills/manage/SKILL.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qF '3. **It changes direction:** it would change the outcome or scope of a task the owner has set Ready' .claude/skills/manage/SKILL.md && grep -qF 'A problem that a new task would fix is not test 3 and not a question for the owner: it is a Proposed' .claude/skills/manage/SKILL.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/checks.py report-form tasks/RUNS.md",
+  "exit": 0,
+  "output_tail": [
+   "tasks/RUNS.md: the newest run, 2026-11-21-1612, holds 0 item(s) under Needs you, each in the form of step 9"
+  ]
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/checks.py report-form tasks/no-such-runs.md; test $? -eq 2",
+  "exit": 0,
+  "output_tail": [
+   "FAIL report-form cannot read tasks/no-such-runs.md: [Errno 2] No such file or directory: 'tasks/no-such-runs.md'"
+  ]
+ },
+ {
+  "command": "git diff --quiet dfffa656d2dbf98d95ad9d11421e7691823bd3db...HEAD -- .claude/skills/manage/tests/test_deletion.py .claude/skills/manage/tests/test_hook_gates.py .claude/skills/manage/tests/test_checks.py .claude/skills/manage/tests/test_verify_record.py",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests",
+  "exit": 0,
+  "output_tail": [
+   "........................................................................ [ 11%]",
+   "........................................................................ [ 23%]",
+   "........................................................................ [ 35%]",
+   "........................................................................ [ 46%]",
+   "........................................................................ [ 58%]",
+   "........................................................................ [ 70%]",
+   "........................................................................ [ 81%]",
+   "........................................................................ [ 93%]",
+   ".........................................                                [100%]",
+   "617 passed in 413.95s (0:06:53)"
+  ]
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "81 task(s), 0 problem(s)"
+  ]
+ }
+]

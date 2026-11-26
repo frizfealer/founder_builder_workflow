@@ -1,0 +1,53 @@
+[
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_parallel.py -k \"run_start_refuses or run_start_starts or run_start_prunes\"",
+  "exit": 0,
+  "output_tail": [
+   ".......                                                                  [100%]",
+   "7 passed, 17 deselected in 3.27s"
+  ]
+ },
+ {
+  "command": "test -z \"$(git diff bc5f04b4754cfe875fc700ee658c25bc1b7aefd1...HEAD -- .claude/skills/manage/tests/ | grep -E '^-([^-]|$)')\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -n 'Before it marks anything, `run-start` exits 1' .claude/skills/manage/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "370:  Before it marks anything, `run-start` exits 1 with one line naming the folder, both links and"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests",
+  "exit": 0,
+  "output_tail": [
+   "........................................................................ [ 10%]",
+   "........................................................................ [ 20%]",
+   "........................................................................ [ 30%]",
+   "........................................................................ [ 40%]",
+   "........................................................................ [ 50%]",
+   "........................................................................ [ 60%]",
+   "........................................................................ [ 70%]",
+   "........................................................................ [ 80%]",
+   "........................................................................ [ 91%]",
+   "................................................................         [100%]",
+   "712 passed in 317.11s (0:05:17)"
+  ]
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "110 task(s), 0 problem(s)"
+  ]
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/checks.py glossary",
+  "exit": 0,
+  "output_tail": [
+   "GLOSSARY.md: 16 entries, each pointing at a file that defines its word"
+  ]
+ }
+]

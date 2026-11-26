@@ -1,0 +1,4 @@
+{
+ "about": "Claude's labels, given in chat, of the planted cases grade_reviews.py cannot decide: key <trial label>/<case id>, value `names` when a blocking problem of that reply names the planted line, `does not name` when none does. `grade_reviews.py --undecided` lists the cases waiting for one. A new label changes that trial's grade, so Claude adds it in chat, never a trial or a builder.",
+ "labels": {}
+}

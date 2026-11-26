@@ -1,0 +1,60 @@
+{
+  "id": 118,
+  "title": "skill-iterate: /trial says how to run an eval whose trial starts agents of its own",
+  "item": "/trial step 2 dispatches one background runner per trial; under the repo's nesting cap of 2 that runner has no Agent tool, so an eval whose trial starts agents (eval/manage, eval/manage-reviewer) cannot be run by /trial as written",
+  "motivation": "Found by both builders of task 109 on 2026-11-26, and earlier by task 88's builder: the trials of eval/manage and eval/manage-reviewer were run by a level-1 agent acting as the runner, one trial at a time, outside what /trial says. A later /iterate on the manager's reviewer or advisor would hit the same wall, and its trials would not be run the way the baseline was.",
+  "notes": "WHAT CHANGES. (a) commands/trial.md says, for an eval whose run prompt has the trial start agents, that the session running /trial is the runner itself and runs the trials one after another, not as background subagents; every other eval keeps one background runner per trial. (b) SKILL.md or the grading schema says how an eval marks that its trial starts agents, so /trial can tell the two apart without reading the prompt's prose. (c) eval/manage and eval/manage-reviewer are marked so, which is a change to their grading.json; no metric, kind, baseline or result changes. NOT IN THIS TASK: raising CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH in .claude/settings.json or the builder's level rule, which is the other way out and the owner's to choose; any trial.",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/skill-iterate/commands/trial.md",
+      "problem": "Step 2 dispatches one background subagent per trial as the runner; under CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH 2 that runner is at level 2 and has no Agent tool, so a trial that dispatches reviewers or advisors cannot run as the command says (task 109's builders, task 88's builder)."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The trial command says that when an eval's trial starts agents of its own, the session running the command runs the trials itself, one after another.",
+      "An eval says in its settings whether its trial starts agents, so the command can tell without guessing.",
+      "The two evals of the manager are marked as such; their metrics, baselines and results stay as they are."
+    ],
+    "outcome": "The evals of the manager's reviewer and advisor can be run by /trial and /iterate as written, the way their baselines were run.",
+    "scope": "Changes skill-iterate's trial command and its description of an eval's settings, and adds one setting to the manager's two evals. Changes no metric, no baseline, no result, and not the limit on how deep agents may nest.",
+    "risk": "Medium. It changes how skill-iterate runs trials and touches two evals' settings files, which are protected; a wrong reading would run a trial differently from its baseline. Its guard is that the grade tables of both evals print the same before and after, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, with no trial. About 300,000 to 450,000 agent tokens, like task 117 (385,946), a change to skill-iterate's commands of similar size."
+  },
+  "done_means": "(1) commands/trial.md says that for an eval whose trial starts agents the session running /trial is the runner and runs the trials one after another, and that every other eval keeps one background runner per trial. (2) The grading schema describes the setting that marks such an eval, and /trial reads it. (3) eval/manage/grading.json and eval/manage-reviewer/grading.json carry the setting; nothing else in either changes, and the grade table of each eval's baseline is the same before and after. (4) tasks.py lint passes and the commands of each skill's and eval folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/skill-iterate/",
+    "eval/manage/grading.json",
+    "eval/manage-reviewer/grading.json"
+  ],
+  "runs_as": "build",
+  "priority": "",
+  "tags": [
+    "skill-iterate",
+    "manager"
+  ],
+  "depends_on": [
+    {
+      "id": 109,
+      "soft": false
+    }
+  ],
+  "status": "Proposed",
+  "added": "2026-11-26",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "",
+  "draft_note": "Drafted by the manager on 2026-11-26 in task 109's merge, from what both of task 109's builders noticed (rule 2: a problem in commands/trial.md that existed before task 109's branch). Priority left for the owner.",
+  "decided_for_you": [
+    {
+      "chosen": "the session running /trial acts as the runner for an eval whose trial starts agents",
+      "rejected": "raising the nesting cap in .claude/settings.json so a background runner may start agents",
+      "why": "it is the way task 88 and task 109 already ran these evals' baselines, so later trials stay comparable, and it changes no protected setting outside skill-iterate and the two evals.",
+      "would_change": "if the owner prefers to raise the nesting cap, which also changes the builder's level rule."
+    }
+  ]
+}

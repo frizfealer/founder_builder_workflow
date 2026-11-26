@@ -1,0 +1,6 @@
+task 105: the commands for the task's branch (2b4f2b48f8ba92cd8646d088bb63781b7577c2ec), run in its worktree
+skill folders the diff touches: none
+eval folders the diff touches: agent-spec
+eval/agent-spec/: no verify.txt on the working branch, so no command of its own runs
+existing test files the diff changes: 0
+verify: pass, every command exits 0 (0 command(s))

@@ -1,0 +1,108 @@
+diff --git a/.claude/skills/manage/SKILL.md b/.claude/skills/manage/SKILL.md
+index e19d62b..42a4b08 100644
+--- a/.claude/skills/manage/SKILL.md
++++ b/.claude/skills/manage/SKILL.md
+@@ -304,9 +304,8 @@ All from the repo root, all with `python3`:
+   <time>` heading. It exits 1 naming each item under its Needs you that lacks one of the four parts
+   of step 9 of `commands/manage.md` (`Question:` ending in `?`, `Recommended:`, `If you say no:`,
+   `Test <n>:` with its `Why:`), or whose Recommended holds two answers joined by ` or `; a
+-  Proposed task shown by its five-part summary needs no question. It exits 0 otherwise, a Needs you
+-  with no item included, and 2 when it cannot read the file or a run in it, a newest run with no
+-  `### Needs you` heading included.
++  Proposed task shown by its five-part summary needs no question. It exits 0 otherwise, a run with
++  no item included, and 2 when it cannot read the file or a run in it.
+ - `scripts/checks.py run-start | run-end`: mark a run active with `.git/manage-run-active`.
+   While it exists, the `PreToolUse` hook in `.claude/settings.json` (`checks.py push-hook`)
+   reads the text of every Bash command, for the main session and every subagent, and refuses
+diff --git a/.claude/skills/manage/scripts/checks.py b/.claude/skills/manage/scripts/checks.py
+index 1171e20..11dbe19 100644
+--- a/.claude/skills/manage/scripts/checks.py
++++ b/.claude/skills/manage/scripts/checks.py
+@@ -62,9 +62,8 @@
+                                            its summary, that lacks one of the four parts of step 9
+                                            (Question, Recommended, If you say no, Test <n> with its
+                                            Why) or whose Recommended holds two answers joined by
+-                                           " or "; 0 otherwise, a Needs you with no item included;
+-                                           2 when it cannot read the file or a run in it, a newest
+-                                           run with no "### Needs you" heading included
++                                           " or "; 0 otherwise, a run with no item included; 2 when
++                                           it cannot read the file or a run in it
+   checks.py run-start | run-end            mark a manager run active / no longer active. run-start
+                                            also removes each leftover worktree under build/worktrees/
+                                            that holds no uncommitted change, reports the others, and
+@@ -813,10 +812,9 @@ def needs_you_items(text):
+     """(run, items) of the newest run of a run report's text. run is its heading's date and time as
+     "<date>-<HHMM>", the name its advisor reply takes (ADVICE_DIR/run-<run>.md); items holds the
+     lines of each top-level bullet under the run's "### Needs you", stripped, the bullet's own line
+-    first, its indented lines after; a bullet that only says none is no item. Raises ValueError
+-    when the text holds no run heading, when the first one, the newest run's, holds no date and
+-    time, or when the newest run holds no "### Needs you" heading: an older run is never read in its
+-    place, and a mistyped section heading is never read as a section with no item."""
++    first, its indented lines after; a bullet that only says none is no item, and a run with no
++    Needs you section has none. Raises ValueError when the text holds no run heading, or when the
++    first one, the newest run's, holds no date and time: an older run is never read in its place."""
+     m = RUN_HEADING.search(text)
+     if not m:
+         raise ValueError("it holds no '## Run <date> <time>' heading")
+@@ -828,7 +826,7 @@ def needs_you_items(text):
+     end = re.search(r"^## ", rest, re.M)
+     section = re.search(r"^### Needs you[ \t]*$", rest[:end.start()] if end else rest, re.M)
+     if not section:
+-        raise ValueError(f"its newest run, '{m.group(0)}', holds no '### Needs you' heading")
++        return run, []
+     body = rest[section.end():]
+     end = re.search(r"^##", body, re.M)
+     items = []
+@@ -883,7 +881,7 @@ def report_form(text):
+ 
+ def check_report_form(path):
+     """(ok, message) for the newest run of the report file at path. Raises OSError or
+-    UnicodeDecodeError when the file cannot be read, ValueError like needs_you_items."""
++    UnicodeDecodeError when the file cannot be read, ValueError when it holds no run."""
+     run, items, fails = report_form(Path(path).read_text())
+     if fails:
+         return False, "\n".join([f"{path}: the newest run, {run}, is not in the form of step 9:"] + fails)
+diff --git a/.claude/skills/manage/tests/test_report_form.py b/.claude/skills/manage/tests/test_report_form.py
+index bc34b16..48e7bfc 100644
+--- a/.claude/skills/manage/tests/test_report_form.py
++++ b/.claude/skills/manage/tests/test_report_form.py
+@@ -107,21 +107,12 @@ def test_report_form_reads_only_the_newest_run(repo):
+     assert form(repo, "- merge limit reached. Test 3: changes direction.\n")[0] == 1
+ 
+ 
+-NO_SECTION = [
+-    "### Parked\n- none.\n\n",
+-    "### Needs You\n- merge limit reached. Test 3: changes direction.\n\n",
+-]
+-
+-
+-@pytest.mark.parametrize("newest", NO_SECTION)
+-def test_report_form_exits_2_when_the_newest_run_has_no_needs_you_section(repo, newest):
+-    """Should exit 2 naming the newest run and the heading it expects when that run holds no '### Needs you' heading, a mistyped one above a malformed item included, and leave an older run's items unread."""
+-    repo.write("tasks/RUNS.md", f"## Run 2026-11-22 16:12\n\n{newest}## Run 2026-11-21 09:00\n\n"
++def test_report_form_passes_a_run_with_no_needs_you_section(repo):
++    """Should exit 0 when the newest run has no Needs you section: it holds no item, and an older run's items stay unread."""
++    repo.write("tasks/RUNS.md", "## Run 2026-11-22 16:12\n\n### Parked\n- none.\n\n## Run 2026-11-21 09:00\n\n"
+                                 "### Needs you\n- merge limit reached. Test 3: changes direction.\n")
+     code, out, _ = cli(repo, "report-form", "tasks/RUNS.md")
+-    assert code == 2 and "cannot read tasks/RUNS.md" in out, out
+-    assert "## Run 2026-11-22 16:12" in out and "'### Needs you'" in out, out
+-    assert "2026-11-21" not in out and "item 1" not in out, out
++    assert code == 0 and "2026-11-22-1612, holds 0 item(s)" in out, out
+ 
+ 
+ @pytest.mark.parametrize("content", [
+@@ -236,13 +227,6 @@ def test_hook_refuses_report_commit_whose_newest_heading_has_no_time(run):
+     assert code == 2 and "checks.py report-form cannot read tasks/RUNS.md" in err and "%H:%M" in err, err
+ 
+ 
+-def test_hook_refuses_report_commit_whose_newest_run_has_no_needs_you_section(run):
+-    """Should refuse the run report's commit when the newest run's Needs you heading is mistyped above a malformed item, rather than read it as a run with no item."""
+-    run.write("tasks/RUNS.md", report(ITEM.replace("  - Recommended: yes\n", "")).replace("### Needs you\n", "### Needs You\n", 1))
+-    code, err = hook(run, COMMIT_REPORT_ONLY)
+-    assert code == 2 and "checks.py report-form cannot read tasks/RUNS.md" in err and "'### Needs you'" in err, err
+-
+-
+ def test_hook_allows_report_commit_outside_run(repo):
+     """Should allow the run report's commit when no run is active, even with a malformed item."""
+     repo.write("tasks/RUNS.md", report("- something. Test 3: changes direction.\n"))

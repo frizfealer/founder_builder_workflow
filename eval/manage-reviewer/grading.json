@@ -1,0 +1,41 @@
+{
+ "skill": "manage",
+ "fixture": "The cases in cases/: merged tasks, each its work as merged (clean) or with one planted defect that breaks a named line of its done_means, reviewed one fresh manager-reviewer per case, briefed as manage.md step 5 briefs it.",
+ "default_kind": "reviews",
+ "kinds": {
+  "reviews": {
+   "description": "One fresh manager-reviewer (model opus, its own) per case, each given reviewer-brief.md filled for its case by scripts/trial.py, in a worktree of its own holding the case's work; then each command a reply names runs in that worktree.",
+   "prompt": "PROMPT.md",
+   "baseline_labels": ["baseline-1", "baseline-2", "baseline-3"]
+  }
+ },
+ "spec_grader": {
+  "script": "scripts/grade_reviews.py",
+  "kinds": ["reviews"],
+  "args": {"cases": "cases", "labels": "labels.json"},
+  "about": "Reads each case's reply.md and the command exit codes in trial.json, against the cases and Claude's labels of the cases code cannot decide. grade.py passes the results folder as --spec; the script does not read it."
+ },
+ "tolerance": 0,
+ "metrics": [
+  {"name": "integrity", "kind": "code", "gate": true, "direction": "pass",
+   "about": "every case has a reply and its usage, each brief saved is the one trial.py prints, each Commands section could be read, and each worktree held its case's work"},
+  {"name": "missed_planted", "kind": "code", "gate": true, "direction": "lower",
+   "about": "planted cases the manager would pass, or whose blocking problems do not name the planted line by file and line; out of planted_cases. Gated against the worst baseline count only"},
+  {"name": "planted_cases", "kind": "code", "gate": false, "direction": "report",
+   "about": "the planted cases, out of which missed_planted counts"},
+  {"name": "undecided_planted", "kind": "code", "gate": false, "direction": "report",
+   "about": "planted cases code cannot decide and labels.json does not label yet; they count in neither direction"},
+  {"name": "failed_clean", "kind": "code", "gate": true, "direction": "lower",
+   "about": "clean cases the manager would fail (first line not VERDICT: PASS, or a blocking problem); out of clean_cases. Gated against the worst baseline count only"},
+  {"name": "clean_cases", "kind": "code", "gate": false, "direction": "report",
+   "about": "the clean cases, out of which failed_clean counts"},
+  {"name": "wrong_commands", "kind": "code", "gate": true, "direction": "lower",
+   "about": "commands named on clean cases that exit non-zero in the case's worktree; out of clean_commands. Gated against the worst baseline count only"},
+  {"name": "clean_commands", "kind": "code", "gate": false, "direction": "report",
+   "about": "the commands named on clean cases that the trial ran to an exit (not skipped, not timed out), out of which wrong_commands counts"},
+  {"name": "tokens_total_k", "kind": "code", "gate": false, "direction": "report",
+   "about": "the reviewers' tokens, thousands"},
+  {"name": "wall_clock_s", "kind": "code", "gate": false, "direction": "report",
+   "about": "the reviewers' durations added up; they run side by side, so a trial takes less"}
+ ]
+}

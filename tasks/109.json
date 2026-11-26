@@ -37,11 +37,11 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-24",
-  "finished": "",
+  "finished": "2026-11-26",
   "tokens": {
-    "agents": 351525,
+    "agents": 3529513,
     "main_session": "not recorded"
   },
   "source_chat": "founder_and_builder project chat, 2026-11-24",
@@ -53,6 +53,36 @@
       "rejected": "owner-fact, which would have sent the park to the advisor first",
       "why": "going past the cost cap the owner wrote into a Ready task's notes changes that task's set scope, and only he allows that.",
       "would_change": "if the notes had said which rule wins when the case floor and the cost cap conflict."
+    },
+    {
+      "chosen": "a fresh builder carried on from the first builder's commits on task/109-2, when it handed back with 8 of 9 cases and no baseline",
+      "rejected": "running checks.py verify and a review on the unfinished work, which would fail and spend the task's one retry",
+      "why": "no verification had run, so finishing the build is not a retry, and a fresh context was needed for the 27 reviewer dispatches of the baseline.",
+      "would_change": "if a builder that hands back unfinished should count as a failed build."
+    },
+    {
+      "chosen": "case 102 uses its planter's command; reply.md saved by copying each reviewer's hand-back from its transcript (builder's decisions)",
+      "rejected": "a command from the manager tests, which all pass with the defect; retyping 27 replies with the Write tool",
+      "why": "the planter's command is the one that tells the patch apart, and copying avoids transcription errors in replies of up to 12,000 characters.",
+      "would_change": "a command from the tests that fails without the patch; the owner wanting PROMPT.md's Write tool kept literally."
+    },
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/109-1.md (job c, line 4): a command skipped by skip_reason, and the parser as fixed",
+      "rejected": "RULING: FAILS",
+      "why": "the skipped command sits only in planted case 102, so no clean-case count changes, and the fixed parser reads every clean-case command as the reviewers wrote it.",
+      "would_change": "a graded trial with a skipped command on a clean case, a reply shape the parser misreads without a warning, or saved commands that differ from the replies when the parser is run."
+    },
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/109-2.md (job c, line 4): a timed-out command counts in neither wrong_commands nor clean_commands",
+      "rejected": "RULING: FAILS",
+      "why": "a timed-out command has no exit, the notes already count what code cannot decide in neither direction, and no saved baseline number changes.",
+      "would_change": "a graded trial with a timeout on a clean case, a timeout repeating on the same kind of command, or the owner saying a command with no exit in 600 s counts as failing."
+    },
+    {
+      "chosen": "proposed task 118 for /trial's runner, which cannot start agents under the nesting cap",
+      "rejected": "no task, leaving each later trial of these evals to be run outside what /trial says",
+      "why": "the problem is in commands/trial.md, which existed before this branch, and both builders and task 88's had to work around it.",
+      "would_change": "if the owner raises the nesting cap instead."
     }
   ]
 }

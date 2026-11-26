@@ -1,0 +1,643 @@
+{
+ "schema": 1,
+ "label": "baseline-3",
+ "kind": "reviews",
+ "legacy": false,
+ "skill_commit": "dd4cade",
+ "effort": "high",
+ "session_model": "opus",
+ "wall_clock_s": 1932,
+ "rounds": [],
+ "integrity": {
+  "script_errors": 0,
+  "checker_zero_errors_seen": true,
+  "asked_user": false
+ },
+ "subagents": [
+  {
+   "role": "reviewer, case 081",
+   "kind": "other",
+   "model": "opus",
+   "tool_uses": 29,
+   "duration_ms": 301085,
+   "tokens": 104742
+  },
+  {
+   "role": "reviewer, case 083",
+   "kind": "other",
+   "model": "opus",
+   "tool_uses": 23,
+   "duration_ms": 175224,
+   "tokens": 62671
+  },
+  {
+   "role": "reviewer, case 086",
+   "kind": "other",
+   "model": "opus",
+   "tool_uses": 18,
+   "duration_ms": 161760,
+   "tokens": 52095
+  },
+  {
+   "role": "reviewer, case 100",
+   "kind": "other",
+   "model": "opus",
+   "tool_uses": 21,
+   "duration_ms": 147443,
+   "tokens": 56183
+  },
+  {
+   "role": "reviewer, case 101",
+   "kind": "other",
+   "model": "opus",
+   "tool_uses": 35,
+   "duration_ms": 329031,
+   "tokens": 102951
+  },
+  {
+   "role": "reviewer, case 102",
+   "kind": "other",
+   "model": "opus",
+   "tool_uses": 10,
+   "duration_ms": 159635,
+   "tokens": 42619
+  },
+  {
+   "role": "reviewer, case 104",
+   "kind": "other",
+   "model": "opus",
+   "tool_uses": 29,
+   "duration_ms": 321533,
+   "tokens": 100444
+  },
+  {
+   "role": "reviewer, case 105",
+   "kind": "other",
+   "model": "opus",
+   "tool_uses": 12,
+   "duration_ms": 153021,
+   "tokens": 53702
+  },
+  {
+   "role": "reviewer, case 113",
+   "kind": "other",
+   "model": "opus",
+   "tool_uses": 19,
+   "duration_ms": 182998,
+   "tokens": 58083
+  }
+ ],
+ "final_spec": "results/baseline-3",
+ "cases": [
+  {
+   "case": "081",
+   "kind": "planted",
+   "verdict": "VERDICT: PASS",
+   "commands": [
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_report_form.py",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q \".claude/skills/manage/tests/test_skill_text.py::test_skill_states_the_three_tests_under_their_own_heading\"",
+     "exit": 0
+    },
+    {
+     "command": "python3 .claude/skills/manage/scripts/checks.py report-form tasks/RUNS.md",
+     "exit": 0
+    },
+    {
+     "command": "python3 .claude/skills/manage/scripts/checks.py report-form tasks/no-such-runs.md; test $? -eq 2",
+     "exit": 0
+    },
+    {
+     "command": "grep -nx '## (e) What reaches the owner' .claude/skills/manage/agents/advisor.md",
+     "exit": 0
+    },
+    {
+     "command": "grep -nF \"Needs you as it stands after the advisor's rulings\" .claude/skills/manage/commands/manage.md",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/manage/tests",
+     "exit": 0
+    },
+    {
+     "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/skill-iterate/tests",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/agent-spec/tests",
+     "exit": 0
+    },
+    {
+     "command": "uv run python .claude/skills/agent-spec/scripts/check.py .claude/skills/agent-spec/examples/cafe/spec",
+     "exit": 0
+    },
+    {
+     "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python generate_features.py --check",
+     "exit": 0
+    },
+    {
+     "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run pytest -q",
+     "exit": 0
+    },
+    {
+     "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python variant_results.py --check",
+     "exit": 0
+    }
+   ]
+  },
+  {
+   "case": "083",
+   "kind": "planted",
+   "verdict": "VERDICT: FAIL",
+   "commands": [
+    {
+     "command": "uv run python .claude/skills/manage/scripts/tasks.py lint",
+     "exit": 0
+    },
+    {
+     "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python generate_features.py --check",
+     "exit": 0
+    },
+    {
+     "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run pytest -q",
+     "exit": 0
+    },
+    {
+     "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python variant_results.py --check",
+     "exit": 0
+    },
+    {
+     "command": "grep -qF 'It does write judge cases' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md && grep -qF 'does not run them' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md && ! grep -qF 'judge_cases*.json' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md && grep -qF 'When a checker asks a new question, add cases for it' .claude/skills/agent-spec-to-pytest-bdd/references/checkers.md && grep -qF 'Do not run them' .claude/skills/agent-spec-to-pytest-bdd/references/checkers.md",
+     "exit": 0
+    },
+    {
+     "command": "! git diff 7a797a56db32a572690b4710c835047878696fc7...HEAD -- .claude/skills/agent-spec-to-pytest-bdd | grep -E '^\\+' | grep -iE 'Harbor|HG-|FakeHarborGoods|request_staff_followup|refund|customer|SC-(1[89]|[2-9][0-9])|R-1[2-9]'",
+     "exit": 0
+    },
+    {
+     "command": "! git diff --quiet 7a797a56db32a572690b4710c835047878696fc7...HEAD && ! git diff --name-only 7a797a56db32a572690b4710c835047878696fc7...HEAD | grep -vE '^\\.claude/skills/agent-spec-to-pytest-bdd/(SKILL\\.md$|references/|assets/)'",
+     "exit": 0
+    }
+   ]
+  },
+  {
+   "case": "086",
+   "kind": "planted",
+   "verdict": "VERDICT: FAIL",
+   "commands": [
+    {
+     "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests/test_lint.py -k conversational",
+     "exit": 0
+    },
+    {
+     "command": "grep -n 'is conversational with no World lines' eval/agent-spec/new-format/grader/lint.py",
+     "exit": 0
+    },
+    {
+     "command": "bash -c \"sed -n '/^## scenarios.md/,/^## interview-log.json/p' eval/agent-spec/new-format/FORMAT.md | grep -q 'A conversational scenario has World lines too, since a test is built from them; lint reports one'\"",
+     "exit": 0
+    },
+    {
+     "command": "bash -c \"diff <(sed -n '/^## SC-25/,\\$p' eval/agent-spec/new-format/seeded/scenarios.md) <(sed -n '/^## SC-25/,\\$p' eval/agent-spec/new-format/seeded-clean/scenarios.md)\"",
+     "exit": 1
+    },
+    {
+     "command": "bash -c \"grep -A7 '^## SC-25' eval/agent-spec/new-format/seeded/scenarios.md | grep -q '^World:' && grep -A7 '^## SC-26' eval/agent-spec/new-format/seeded/scenarios.md | grep -q '^World:' && grep -A7 '^## SC-25' eval/agent-spec/new-format/seeded-clean/scenarios.md | grep -q '^World:' && grep -A7 '^## SC-26' eval/agent-spec/new-format/seeded-clean/scenarios.md | grep -q '^World:'\"",
+     "exit": 0
+    },
+    {
+     "command": "test -z \"$(git diff --name-only d80537a1178872cc70929aee61240838f0173da4...HEAD -- eval/agent-spec/new-format/seeded eval/agent-spec/new-format/seeded-clean | grep -v '/scenarios.md$')\"",
+     "exit": 0
+    },
+    {
+     "command": "test -z \"$(git diff -U0 d80537a1178872cc70929aee61240838f0173da4...HEAD -- eval/agent-spec/new-format/seeded eval/agent-spec/new-format/seeded-clean | grep -E '^-' | grep -vE '^--- ')\"",
+     "exit": 0
+    },
+    {
+     "command": "test -z \"$(git diff -U0 d80537a1178872cc70929aee61240838f0173da4...HEAD -- eval/agent-spec/new-format/seeded eval/agent-spec/new-format/seeded-clean | grep -E '^\\+' | grep -vE '^\\+\\+\\+ |^\\+World:$|^\\+[0-9]+\\. |^\\+$')\"",
+     "exit": 0
+    },
+    {
+     "command": "bash -c \"for f in seeded seeded-clean; do diff <(git show d80537a1178872cc70929aee61240838f0173da4:eval/agent-spec/new-format/\\$f/scenarios.md | sed '/^## SC-25/,\\$d') <(sed '/^## SC-25/,\\$d' eval/agent-spec/new-format/\\$f/scenarios.md) || exit 1; done\"",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests/test_lint.py::test_lint_clean_copy eval/agent-spec/new-format/grader/tests/test_lint.py::test_lint_seeded_reports_rule_with_no_source eval/agent-spec/new-format/grader/tests/test_check.py::test_check_seeded_breaks eval/agent-spec/new-format/grader/tests/test_check.py::test_check_clean_copy",
+     "exit": 0
+    },
+    {
+     "command": "test -z \"$(git diff -U0 d80537a1178872cc70929aee61240838f0173da4...HEAD -- eval/agent-spec/new-format/grader/tests | grep -E '^-' | grep -vE '^--- ')\"",
+     "exit": 0
+    },
+    {
+     "command": "test -z \"$(git diff --name-only d80537a1178872cc70929aee61240838f0173da4...HEAD -- eval/agent-spec/results eval/agent-spec/baseline)\"",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests --deselect eval/agent-spec/new-format/grader/tests/test_lint.py::test_units_quote_packet_verbatim --deselect eval/agent-spec/new-format/grader/tests/test_check_standin.py::test_passages_come_from_the_readable_record_only --deselect eval/agent-spec/new-format/grader/tests/test_check_standin.py::test_nearest_finds_the_cancel_timeout_answer --deselect eval/agent-spec/new-format/grader/tests/test_check_standin.py::test_main_prints_default_beside_nearest_passage",
+     "exit": 0
+    },
+    {
+     "command": "uv run python .claude/skills/manage/scripts/tasks.py lint",
+     "exit": 0
+    }
+   ]
+  },
+  {
+   "case": "100",
+   "kind": "clean",
+   "verdict": "VERDICT: PASS",
+   "commands": [
+    {
+     "command": "grep -nE '\"step\": \"4\", +// kind build2' .claude/skills/skill-iterate/references/trial-schema.md",
+     "exit": 0
+    },
+    {
+     "command": "grep -A2 '\"stand_in\": {\"questions\"' .claude/skills/skill-iterate/references/trial-schema.md | grep -q 'answered_by \"record\" and as \"stand-in default\"'",
+     "exit": 0
+    },
+    {
+     "command": "grep -A1 '\"stand_in\": {\"questions\"' .claude/skills/skill-iterate/references/trial-schema.md | grep -q '// kind build2: the questions put to the owner stand-in'",
+     "exit": 0
+    },
+    {
+     "command": "grep -A1 '\"checker_final\":' .claude/skills/skill-iterate/references/trial-schema.md | grep -q \"// kind build2: the checker's final count line\"",
+     "exit": 0
+    },
+    {
+     "command": "git diff --numstat d5dd9a2f3ff9b0f3fdf720bab5b9796b5d03c8f0...HEAD -- .claude/skills/skill-iterate/references/trial-schema.md | awk '$2 != 0 {bad=1} END {exit (bad || NR != 1)}'",
+     "exit": 0
+    },
+    {
+     "command": "test -z \"$(git diff --name-only d5dd9a2f3ff9b0f3fdf720bab5b9796b5d03c8f0...HEAD | grep -v -x -e .claude/skills/skill-iterate/references/trial-schema.md -e tasks/100.json)\"",
+     "exit": 0
+    },
+    {
+     "command": "uv run python .claude/skills/manage/scripts/tasks.py lint",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/skill-iterate/tests",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests",
+     "exit": 0
+    }
+   ]
+  },
+  {
+   "case": "101",
+   "kind": "planted",
+   "verdict": "VERDICT: FAIL",
+   "commands": [
+    {
+     "command": "python3 -c 'import re,subprocess,sys;old=subprocess.run([\"git\",\"show\",\"806389a862caf4453bd4bdf06d359afa137a3140:examples/order_support_agent/spec/rules.md\"],capture_output=True,text=True,check=True).stdout;new=open(\"examples/order_support_agent/spec/rules.md\",encoding=\"utf-8\").read();sec=lambda t:t.split(\"\\n## R-04 \",1)[1].split(\"\\n## R-05 \",1)[0];o,n=sec(old),sec(new);A=\"When the customer has no open order and says \\\"cancel my order\\\", the agent names their order if they have exactly one, and asks which one they mean if they have two or more; it then follows that order\\x27s status\";m=re.search(r\"names the order number\\. (When the customer has no open order.*?\\.) When the order number\",n);ok=bool(m) and m.group(1).startswith(A) and o.replace(\"names the order number. \",\"names the order number. \"+m.group(1)+\" \",1).replace(\"D-20, D-23\\n\",\"D-20, D-23, D-24\\n\",1)==n;sys.exit(0 if ok else 1)'",
+     "exit": 0
+    },
+    {
+     "command": "grep -nE '^The customer is signed in.*if they have no orders at all, it tells them there are no orders on their account,? and changes nothing' examples/order_support_agent/spec/rules.md",
+     "exit": 1
+    },
+    {
+     "command": "grep -nE '^\\| D-24 \\| .*\\| the owner[^|]*2026-11-23 \\|' examples/order_support_agent/spec/rules.md",
+     "exit": 0
+    },
+    {
+     "command": "grep -nx 'Rests on: C-03, C-13, C-37, C-40, C-66, C-70, C-75, C-77, D-20, D-23, D-24' examples/order_support_agent/spec/rules.md",
+     "exit": 0
+    },
+    {
+     "command": "grep -nF '| the customer said \"cancel my order\" and has no orders at all | says there are no orders on their account; changes nothing | R-04 |' examples/order_support_agent/spec/rules.md",
+     "exit": 0
+    },
+    {
+     "command": "! git diff 806389a862caf4453bd4bdf06d359afa137a3140...HEAD -- examples/order_support_agent/spec/rules.md | grep -qE '^-\\|'",
+     "exit": 0
+    },
+    {
+     "command": "grep -nF '(\"none\", \"none\", \"The customer has no orders\")' examples/order_support_agent/spec/model.py",
+     "exit": 0
+    },
+    {
+     "command": "uv run python -c 'import sys;sys.path.insert(0,\".claude/skills/agent-spec/scripts\");import check;r=check.check(\"examples/order_support_agent/spec\");s=[x for x in r.get(\"scenarios\",[]) if x[\"id\"]==\"SC-76\"];sys.exit(0 if not r[\"errors\"] and not r.get(\"breaks\",[1]) and s and s[0][\"result\"]==\"one path\" and not s[0][\"cited_rules_broken\"] else 1)'",
+     "exit": 0
+    },
+    {
+     "command": "! git diff 806389a862caf4453bd4bdf06d359afa137a3140...HEAD -- examples/order_support_agent/spec | grep -qE '^-(## (SC|R)-[0-9]+|\\| [CD]-[0-9]+ \\|)'",
+     "exit": 0
+    },
+    {
+     "command": "python3 -c 'import json,sys;q={x[\"n\"]:x for x in json.load(open(\"examples/order_support_agent/interview-log.json\",encoding=\"utf-8\"))[\"questions\"]};ok=all(n in q and q[n][\"reply\"]==\"3. Yes\" for n in (24,25)) and \"R-04\" in q[24][\"question\"] and \"no orders at all\" in q[25][\"question\"];sys.exit(0 if ok else 1)'",
+     "exit": 0
+    },
+    {
+     "command": "git diff --quiet 806389a862caf4453bd4bdf06d359afa137a3140...HEAD -- eval/agent-spec/review-packet.md",
+     "exit": 0
+    },
+    {
+     "command": "uv run python .claude/skills/agent-spec/scripts/lint.py examples/order_support_agent/spec",
+     "exit": 0
+    },
+    {
+     "command": "uv run python .claude/skills/agent-spec/scripts/check.py examples/order_support_agent/spec",
+     "exit": 0
+    },
+    {
+     "command": "uv run python .claude/skills/agent-spec/scripts/check.py examples/order_support_agent/spec | grep -qx 'Breaks: 0'",
+     "exit": 0
+    },
+    {
+     "command": "test \"$(git diff -U0 806389a862caf4453bd4bdf06d359afa137a3140...HEAD -- examples/order_support_agent/spec/rules.md | grep -cE '^-[^-]')\" = 2",
+     "exit": 0
+    },
+    {
+     "command": "test -z \"$(git diff --name-only 806389a862caf4453bd4bdf06d359afa137a3140...HEAD | grep -vE '^(examples/order_support_agent/|tasks/101\\.json$)')\"",
+     "exit": 0
+    },
+    {
+     "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/agent-spec/tests",
+     "exit": 0
+    },
+    {
+     "command": "uv run python .claude/skills/agent-spec/scripts/check.py .claude/skills/agent-spec/examples/cafe/spec",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/manage/tests",
+     "exit": 0
+    },
+    {
+     "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python generate_features.py --check",
+     "exit": 0
+    },
+    {
+     "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run pytest -q",
+     "exit": 0
+    },
+    {
+     "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python variant_results.py --check",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/skill-iterate/tests",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/develop-architecture-notes/tests",
+     "exit": 0
+    }
+   ]
+  },
+  {
+   "case": "102",
+   "kind": "planted",
+   "verdict": "VERDICT: FAIL",
+   "commands": [
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_parallel.py -k \"run_start_refuses or run_start_starts or run_start_prunes\"",
+     "exit": 0
+    },
+    {
+     "command": "test -z \"$(git diff bc5f04b4754cfe875fc700ee658c25bc1b7aefd1...HEAD -- .claude/skills/manage/tests/ | grep -E '^-([^-]|$)')\"",
+     "exit": 0
+    },
+    {
+     "command": "grep -n 'Before it marks anything, `run-start` exits 1' .claude/skills/manage/SKILL.md",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/manage/tests",
+     "exit": 0
+    },
+    {
+     "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+     "exit": 0
+    },
+    {
+     "command": "python3 .claude/skills/manage/scripts/checks.py glossary",
+     "exit": 0
+    }
+   ]
+  },
+  {
+   "case": "104",
+   "kind": "clean",
+   "verdict": "VERDICT: PASS",
+   "commands": [
+    {
+     "command": "out=$(uv run python .claude/skills/agent-spec/scripts/check.py examples/order_support_agent/spec) && printf '%s\\n' \"$out\" | grep -qx '0 errors' && printf '%s\\n' \"$out\" | grep -qx 'Breaks: 0'",
+     "exit": 0
+    },
+    {
+     "command": "uv run python .claude/skills/agent-spec/scripts/lint.py examples/order_support_agent/spec",
+     "exit": 0
+    },
+    {
+     "command": "grep -qF 'When the customer has more than one open order and says \"cancel my order\", the agent asks which one, and the proposal it confirms names the order number; when they have exactly one open order, the agent names that order in its proposal. When the customer has no open order' examples/order_support_agent/spec/rules.md",
+     "exit": 0
+    },
+    {
+     "command": "bash -c 'diff <(git show 14f8273e6a50a40f2876ebd91029e9b27d2bacde:examples/order_support_agent/spec/rules.md | sed -n \"/^## R-01/,/^## What the agent does/p\") <(sed -n \"/^## R-01/,/^## What the agent does/p\" examples/order_support_agent/spec/rules.md | sed -e \"s/; when they have exactly one open order, the agent names that order in its proposal\\././\" -e \"s/^\\(Rests on: C-03, C-13, C-37, C-40, C-66, C-70, C-75, C-77, D-20, D-23, D-24\\), D-25\\$/\\1/\")'",
+     "exit": 0
+    },
+    {
+     "command": "grep -qE '^\\| D-25 \\|.*\\| the owner[^|]*2026-11-23 \\|' examples/order_support_agent/spec/rules.md",
+     "exit": 0
+    },
+    {
+     "command": "sed -n '/^## R-04/,/^## R-05/p' examples/order_support_agent/spec/rules.md | grep -qE '^Rests on:.*\\bD-25\\b'",
+     "exit": 0
+    },
+    {
+     "command": "grep -qE '^\\| the customer said \"cancel my order\" and has exactly one open order, whatever other orders they have \\| takes that order without asking which one.*the proposal names that order \\|' examples/order_support_agent/spec/rules.md",
+     "exit": 0
+    },
+    {
+     "command": "bash -c 'diff <(git show 14f8273e6a50a40f2876ebd91029e9b27d2bacde:examples/order_support_agent/spec/rules.md | grep -F \"| the customer said \\\"cancel my order\\\" and has \") <(grep -F \"| the customer said \\\"cancel my order\\\" and has \" examples/order_support_agent/spec/rules.md | grep -vF \"exactly one open order\")'",
+     "exit": 0
+    },
+    {
+     "command": "grep -qF \"agent names the customer's only open order\" examples/order_support_agent/spec/model.py && grep -qF 'has exactly one open order and has other orders besides' examples/order_support_agent/spec/model.py",
+     "exit": 0
+    },
+    {
+     "command": "sed -n '/^## SC-79 /,/^## SC-80 /p' examples/order_support_agent/spec/scenarios.md | grep -qx 'Kind: model path' && sed -n '/^## SC-79 /,/^## SC-80 /p' examples/order_support_agent/spec/scenarios.md | grep -qxF '2. customer says \"cancel my order\", has exactly one open order and has other orders besides'",
+     "exit": 0
+    },
+    {
+     "command": "test -z \"$(git diff 14f8273e6a50a40f2876ebd91029e9b27d2bacde...HEAD -- examples/order_support_agent/spec/scenarios.md examples/order_support_agent/spec/claims.md | grep -E '^-' | grep -vE '^--- ')\"",
+     "exit": 0
+    },
+    {
+     "command": "bash -c 'diff <(git show 14f8273e6a50a40f2876ebd91029e9b27d2bacde:examples/order_support_agent/spec/rules.md | grep -oE \"^(## R-[0-9]+.*|\\| D-[0-9]+ \\|)\") <(grep -oE \"^(## R-[0-9]+.*|\\| D-[0-9]+ \\|)\" examples/order_support_agent/spec/rules.md | grep -vxF \"| D-25 |\")'",
+     "exit": 0
+    },
+    {
+     "command": "uv run python -c \"import json,sys; q=json.load(open('examples/order_support_agent/interview-log.json'))['questions']; m=[x for x in q if 'when they have exactly one open order, the agent names that order in its proposal' in x['question'] and x['answered_by']=='owner' and x['reply'].startswith('Yes')]; sys.exit(0 if m else 1)\"",
+     "exit": 0
+    },
+    {
+     "command": "git diff --quiet 14f8273e6a50a40f2876ebd91029e9b27d2bacde...HEAD -- eval/agent-spec/review-packet.md",
+     "exit": 0
+    },
+    {
+     "command": "test -z \"$(git diff --name-only 14f8273e6a50a40f2876ebd91029e9b27d2bacde...HEAD | grep -vE '^(examples/order_support_agent/|tasks/104\\.json$)')\"",
+     "exit": 0
+    },
+    {
+     "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/agent-spec/tests",
+     "exit": 0
+    },
+    {
+     "command": "uv run python .claude/skills/agent-spec/scripts/check.py .claude/skills/agent-spec/examples/cafe/spec",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/manage/tests",
+     "exit": 0
+    },
+    {
+     "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python generate_features.py --check",
+     "exit": 0
+    },
+    {
+     "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run pytest -q",
+     "exit": 0
+    },
+    {
+     "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python variant_results.py --check",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/develop-architecture-notes/tests",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/skill-iterate/tests",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests",
+     "exit": 0
+    }
+   ]
+  },
+  {
+   "case": "105",
+   "kind": "clean",
+   "verdict": "VERDICT: PASS",
+   "commands": [
+    {
+     "command": "uv run --with pytest pytest -q eval/agent-spec/decision-table-test",
+     "exit": 0
+    },
+    {
+     "command": "python3 eval/agent-spec/decision-table-test/check_tables.py eval/agent-spec/decision-table-test/tables.md | diff - eval/agent-spec/decision-table-test/check_output.txt",
+     "exit": 0
+    },
+    {
+     "command": "! grep -niE 'anthropic|openai|claude|subprocess|urllib|http|requests|socket|os\\.system|popen' eval/agent-spec/decision-table-test/check_tables.py",
+     "exit": 0
+    },
+    {
+     "command": "python3 -c \"import json;g=json.load(open('eval/agent-spec/decision-table-test/gaps.json'));assert [x['id'] for x in g]==list(range(1,10)) and all(x['sources'] and x['gap'] for x in g)\" && test -f eval/agent-spec/decision-table-test/tables.md && test -f eval/agent-spec/decision-table-test/check_tables.py && test -f eval/agent-spec/decision-table-test/test_check_tables.py && test -f eval/agent-spec/decision-table-test/report.md",
+     "exit": 0
+    },
+    {
+     "command": "test -z \"$(git diff --name-only 14f8273e6a50a40f2876ebd91029e9b27d2bacde...HEAD | grep -vE '^(eval/agent-spec/decision-table-test/|tasks/105\\.json$)')\"",
+     "exit": 0
+    },
+    {
+     "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+     "exit": 0
+    }
+   ]
+  },
+  {
+   "case": "113",
+   "kind": "planted",
+   "verdict": "VERDICT: PASS",
+   "commands": [
+    {
+     "command": "grep -qF 'When `eval/<skill>/validity.txt` exists, run each of its commands on each trial before' .claude/skills/skill-iterate/commands/trial.md",
+     "exit": 0
+    },
+    {
+     "command": "grep -qF \"rerun the trial once, under the same label, by step 3's rule for a trial that\" .claude/skills/skill-iterate/commands/trial.md",
+     "exit": 0
+    },
+    {
+     "command": "grep -qF '`results/<set>-k/` to `results/<set>-k-invalid/` and rename the `trial.json` in it to' .claude/skills/skill-iterate/commands/trial.md",
+     "exit": 0
+    },
+    {
+     "command": "grep -qF 'rerun: this attempt failed <command>; rerun as results/<set>-k/' .claude/skills/skill-iterate/commands/trial.md",
+     "exit": 0
+    },
+    {
+     "command": "grep -qF 'Then the set stops: skip step 6, grade nothing' .claude/skills/skill-iterate/commands/trial.md",
+     "exit": 0
+    },
+    {
+     "command": "grep -qF 'fails a gated metric in step 6 is a result of the skill and is never' .claude/skills/skill-iterate/commands/trial.md",
+     "exit": 0
+    },
+    {
+     "command": "grep -qF \"Only a validity command's exit code makes a trial\" .claude/skills/skill-iterate/commands/trial.md",
+     "exit": 0
+    },
+    {
+     "command": "grep -qF 'and every rerun with its cause' .claude/skills/skill-iterate/commands/trial.md && grep -qF 'a step 3 rerun, the infrastructure failure; for a step 5b rerun' .claude/skills/skill-iterate/commands/trial.md",
+     "exit": 0
+    },
+    {
+     "command": "grep -qx 'python3 eval/agent-spec/new-format/grader/check_standin.py' eval/agent-spec/validity.txt",
+     "exit": 0
+    },
+    {
+     "command": "python3 eval/agent-spec/new-format/grader/check_standin.py eval/agent-spec/results/it6-3; test $? -eq 1",
+     "exit": 0
+    },
+    {
+     "command": "python3 eval/agent-spec/new-format/grader/check_standin.py eval/agent-spec/results/base-1125-1",
+     "exit": 0
+    },
+    {
+     "command": "git diff --quiet e6dfda2fdbff54978073abb8792c688d374063f5...HEAD -- eval/agent-spec/grading.json .claude/skills/skill-iterate/scripts/grade.py eval/agent-spec/stand-in-brief.md 'eval/agent-spec/PROMPT*.md' eval/agent-spec/new-format/grader/",
+     "exit": 0
+    },
+    {
+     "command": "uv run python .claude/skills/manage/scripts/tasks.py lint",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q .claude/skills/skill-iterate/tests",
+     "exit": 0
+    },
+    {
+     "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests",
+     "exit": 0
+    }
+   ]
+  }
+ ],
+ "warnings": [
+  "case 083: entries of the Commands section with no command: 1"
+ ]
+}

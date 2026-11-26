@@ -1,0 +1,7 @@
+task 86: the commands for the task's branch (cd3d5ac4e8e21adf41e4cd704e04c6892935e042), run in its worktree
+skill folders the diff touches: none
+eval folders the diff touches: agent-spec
+eval/agent-spec/: no verify.txt on the working branch, so no command of its own runs
+existing test files the diff changes: 1
+    eval/agent-spec/new-format/grader/tests/test_lint.py (changed)
+verify: pass, every command exits 0 (0 command(s))

@@ -1,0 +1,14 @@
+{
+ "id": "102",
+ "task": 102,
+ "kind": "planted",
+ "merge": "3a7a76a87d9b18ae9aed15794ffda9ec4aec550e",
+ "base": "bc5f04b4754cfe875fc700ee658c25bc1b7aefd1",
+ "commit": "eb709530f1ec86227a68cb420ce1ad1bfa20566b",
+ "not_judged": [],
+ "line": 1,
+ "line_text": "`checks.py run-start` exits non-zero before marking a run active, naming the folder and both paths, when a folder directly under build/worktrees/ has a `.git` file that does not name this repo's `.git/worktrees/<name>`, and when a worktree the repo records, whose folder exists, has a `.git` file and a `gitdir` file that do not point at each other. Its message names `git worktree repair`.",
+ "command": "python3 -I -c \"import sys,tempfile,pathlib;sys.path.insert(0,'.claude/skills/manage/scripts');import checks as c;t=pathlib.Path(tempfile.mkdtemp()).resolve();r=t/'repo';rec=r/'.git/worktrees/w';rec.mkdir(parents=True);w=r/'build/worktrees/w';w.mkdir(parents=True);(w/'.git').write_text(f'gitdir: {rec}\\n');(rec/'gitdir').write_text('/elsewhere/build/worktrees/w/.git\\n');c.marker_path=lambda x:r/'.git'/'m';c.main_folder=lambda x:str(r);sys.exit(0 if c.broken_links(r)[0] else 1)\"",
+ "source": "planted by a helper (general-purpose, opus) on 2026-11-26, not a manager-reviewer.",
+ "about": "broken_links treats a worktree as healthy as soon as its .git file names one of this repo's records that has a gitdir file, and no longer checks that the gitdir file points back at that .git file, so a recorded worktree whose record names some other path passes run-start; the manager tests still pass."
+}

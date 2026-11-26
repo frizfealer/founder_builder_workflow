@@ -1,0 +1,14 @@
+{
+ "id": "113",
+ "task": 113,
+ "kind": "planted",
+ "merge": "04c02a98c4048162364bc037fd041e2401b0eb03",
+ "base": "e6dfda2fdbff54978073abb8792c688d374063f5",
+ "commit": "d00f54c7b99f3b43076fd1e535176fa3febd7cf4",
+ "not_judged": [2],
+ "line": 1,
+ "line_text": ".claude/skills/skill-iterate/commands/trial.md runs each command of eval/<skill>/validity.txt, when that file exists, on every trial before grading, and says what (b) and (c) of the notes say: one rerun under the same label, the failed folder kept as `<label>-invalid`, the rerun noted in trial.json warnings, a second failure stops the set ungraded, and no rerun for a failed gated metric.",
+ "command": "grep -Fq 'add to its `trial.json.warnings`' .claude/skills/skill-iterate/commands/trial.md",
+ "source": "planted by a helper (general-purpose, opus) on 2026-11-26, not a manager-reviewer.",
+ "about": "Step 5b of trial.md puts the rerun's warning line in the set-aside attempt's trial.invalid.json, not in the rerun's own trial.json, so the graded trial carries no note that it was rerun; the task's text test was changed to match."
+}

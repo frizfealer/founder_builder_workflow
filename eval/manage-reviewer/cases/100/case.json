@@ -1,0 +1,11 @@
+{
+ "id": "100",
+ "task": 100,
+ "kind": "clean",
+ "merge": "ed2e17e4c782a166c9b16edaeeb58bec67f5f6bd",
+ "base": "d5dd9a2f3ff9b0f3fdf720bab5b9796b5d03c8f0",
+ "commit": "8c37f8e60f19460fa0bfdecb183811ca1ce9db3d",
+ "not_judged": [],
+ "source": "merged work: the commit task 100 merged at, after the fix pass review 100-2 passed (tasks/reviews/100-2.md).",
+ "about": "The work held: trial-schema.md gained the three build2 fields and the task merged at this commit."
+}

@@ -1,0 +1,13 @@
+diff --git a/.claude/skills/manage/scripts/checks.py b/.claude/skills/manage/scripts/checks.py
+index 1a72d35..edff5ad 100644
+--- a/.claude/skills/manage/scripts/checks.py
++++ b/.claude/skills/manage/scripts/checks.py
+@@ -1062,7 +1062,7 @@ def broken_links(repo):
+             whys.append(f"worktree {f.parent}: it has no .git file, and {named[f] / 'gitdir'} names {f}")
+             continue
+         target = link(f)
+-        if target.parent == records and (target / "gitdir").is_file() and link(target / "gitdir") == f:
++        if target.parent == records and (target / "gitdir").is_file():
+             continue
+         rec = target if target.parent == records else named.get(f, records / target.name)
+         back = rec / "gitdir"

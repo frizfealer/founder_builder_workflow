@@ -1,0 +1,22 @@
+task 102: the commands for the task's branch (83f6ec43648f3870d5ab3d1f3d1052a2aed29d4e), run in its worktree
+skill folders the diff touches: manage
+eval folders the diff touches: none
+[manage] exit 0: uv run --with pytest pytest -q .claude/skills/manage/tests
+    ........................................................................ [ 10%]
+    ........................................................................ [ 20%]
+    ........................................................................ [ 30%]
+    ........................................................................ [ 40%]
+    ........................................................................ [ 50%]
+    ........................................................................ [ 60%]
+    ........................................................................ [ 70%]
+    ........................................................................ [ 80%]
+    ........................................................................ [ 91%]
+    ................................................................         [100%]
+    712 passed in 218.66s (0:03:38)
+[manage] exit 0: python3 .claude/skills/manage/scripts/tasks.py lint
+    110 task(s), 0 problem(s)
+[manage] exit 0: python3 .claude/skills/manage/scripts/checks.py glossary
+    GLOSSARY.md: 16 entries, each pointing at a file that defines its word
+existing test files the diff changes: 1
+    .claude/skills/manage/tests/test_parallel.py (changed)
+verify: pass, every command exits 0 (3 command(s))

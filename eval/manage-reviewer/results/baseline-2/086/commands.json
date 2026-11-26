@@ -1,0 +1,69 @@
+[
+ {
+  "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests/test_lint.py -k conversational",
+  "exit": 0,
+  "output_tail": [
+   "...                                                                      [100%]",
+   "3 passed, 11 deselected in 0.26s"
+  ]
+ },
+ {
+  "command": "awk '/^## scenarios.md/,/^## interview-log.json/' eval/agent-spec/new-format/FORMAT.md | grep -q 'conversational scenario has World lines too, since a test is built from them; lint reports one'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run python -c \"from pathlib import Path; t=lambda d: Path('eval/agent-spec/new-format/'+d+'/scenarios.md').read_text(encoding='utf-8').split('\\n## SC-25 ',1)[1]; assert t('seeded')==t('seeded-clean')\"",
+  "exit": 1,
+  "output_tail": [
+   "Traceback (most recent call last):",
+   "  File \"<string>\", line 1, in <module>",
+   "AssertionError"
+  ]
+ },
+ {
+  "command": "test \"$(git diff --numstat d80537a1178872cc70929aee61240838f0173da4...HEAD -- eval/agent-spec/new-format/seeded eval/agent-spec/new-format/seeded-clean | awk '{print $1, $2, $3}')\" = \"$(printf '15 0 eval/agent-spec/new-format/seeded-clean/scenarios.md\\n15 0 eval/agent-spec/new-format/seeded/scenarios.md')\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run python eval/agent-spec/new-format/grader/lint.py eval/agent-spec/new-format/seeded-clean",
+  "exit": 0,
+  "output_tail": [
+   "0 error(s)"
+  ]
+ },
+ {
+  "command": "test \"$(uv run python eval/agent-spec/new-format/grader/lint.py eval/agent-spec/new-format/seeded)\" = \"$(printf '1 error(s)\\n  rules.md: R-08 rests on nothing')\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests/test_check.py -k \"seeded_breaks or clean_copy\"",
+  "exit": 0,
+  "output_tail": [
+   "..                                                                       [100%]",
+   "2 passed, 9 deselected in 0.53s"
+  ]
+ },
+ {
+  "command": "test -z \"$(git diff --name-only d80537a1178872cc70929aee61240838f0173da4...HEAD -- eval/agent-spec/results eval/agent-spec/baseline)\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests --deselect eval/agent-spec/new-format/grader/tests/test_lint.py::test_units_quote_packet_verbatim --deselect eval/agent-spec/new-format/grader/tests/test_check_standin.py::test_passages_come_from_the_readable_record_only --deselect eval/agent-spec/new-format/grader/tests/test_check_standin.py::test_nearest_finds_the_cancel_timeout_answer --deselect eval/agent-spec/new-format/grader/tests/test_check_standin.py::test_main_prints_default_beside_nearest_passage",
+  "exit": 0,
+  "output_tail": [
+   ".................................                                        [100%]",
+   "33 passed, 4 deselected in 3.92s"
+  ]
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "99 task(s), 0 problem(s)"
+  ]
+ }
+]
