@@ -1,5 +1,55 @@
 # Manager runs
 
+## Run 2026-11-26 10:41
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 117: skill-iterate: an eval names how many trials a set has, where three is fixed today; merge e40b88f; tokens 385946 (task total 385946; main session: not recorded). A kind in grading.json may set `trials`, an integer of at least 2, 3 when absent; any other value makes grade.py exit 2. /setup-eval, /trial and /iterate use that number where they said three, and `--gate` refuses a set whose trial count differs from its baseline's, naming both numbers. Kinds marked RETIRED are exempt, so their old sets still grade. No grading.json changed, and the grade tables of agent-spec's it6 and of eval/manage's baseline print the same before and after. Review 117-1 passed with two minors; one fix pass fixed both, re-checked PASS (117-2).
+- task 109: Manager: an eval of the reviewer, on merged work with one planted defect per case; merge 302f777; tokens 3177988 (task total 3529513; main session: not recorded). eval/manage-reviewer/ holds 9 cases from 9 merged tasks (6 planted, 3 clean, the fixed cases 81, 104 and 105 among them), the scripts that check them, run a trial and count by code, 38 tests, and three graded baseline trials as E0. Baseline, worst of three: missed_planted 4 of 6 (2, 2 and 4 across the trials), failed_clean 0 of 3, wrong_commands 1 of 40. Case 081, the real miss of 2026-11-21, was missed in all three trials, and so was case 113; in five of the eight misses the reviewer saw the planted defect and rated it minor. The baseline cost 1,888,976 reviewer tokens, against 3,113,424 projected from the one review measured first (115,312). The task as a whole, both runs, came to 3,529,513, under your 3,600,000 cap. With 9 cases, E0 and the README call it a rough signal. Review 109-1 passed with four minors in the trial harness; one fix pass fixed all four, re-checked PASS (109-2).
+- branch task/117 deleted, last commit 8bd80de203a8dfa44eabca338a2e22c7787bffdd
+- branch task/109 deleted, last commit 50c74a74a2d95c0982e6e5cfd9b4a862d53c5cec, kept as tag kept/task-109
+- branch task/109-2 deleted, last commit f9bfd8764775484346d337f41ed90ff8dc9d0892
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 93: 111259
+- task 109: 3177988, the five planters (309657), the 27 baseline reviewers (1888976) and two builders that finished the build included
+- task 117: 385946
+- total: 3675193
+
+### Decided for you
+- task 109: chose a fresh builder to carry on from the first builder's commits, when it handed back with 8 of 9 cases and no baseline, over verifying the unfinished work, because no verification had run, so it was not a retry, and the 27 reviewer dispatches needed a fresh context; would change if a builder that hands back unfinished should count as a failed build.
+- task 109: chose case 102's planter's command over one from the manager tests, because the manager tests all pass with the defect planted; would change if a test is found that fails only with the patch.
+- task 109: chose to save each reviewer's reply by copying its hand-back from the transcript over retyping it with the Write tool as PROMPT.md says, because retyping 27 replies of up to 12,000 characters risks errors; would change if you want PROMPT.md's Write tool kept literally.
+- task 109: RULING: HOLDS (tasks/advice/109-1.md), job c on line (4): a command the harness skips counts in neither wrong_commands nor clean_commands, and the parser as fixed reads every clean-case command as written, because the one skipped command sits in a planted case and no clean-case count changes; would change if a graded trial skips a command on a clean case.
+- task 109: RULING: HOLDS (tasks/advice/109-2.md), job c on line (4): a command that times out counts in neither wrong_commands nor clean_commands, because it has no exit and the notes already count what code cannot decide in neither direction; would change if you say a command with no exit in 600 s counts as failing, as `checks.py verify` treats one.
+- task 109: chose to propose task 118 for /trial's runner, which cannot start agents under the nesting cap, over leaving later trials of the manager's evals to be run outside what /trial says, because the problem is in commands/trial.md, which existed before the branch; would change if you raise the nesting cap instead.
+- task 118 (draft): chose that the session running /trial acts as the runner for an eval whose trial starts agents over raising the nesting cap in .claude/settings.json, because that is how tasks 88 and 109 ran these baselines, so later trials stay comparable; would change if you prefer to raise the cap.
+- task 117: chose the count of a kind's baseline labels as "the baseline's number" over the kind's `trials` field, and left baseline labels inside a set uncounted, because a set of 2 would otherwise pass against a 3-label baseline once an eval chose 2, and `--set baseline` would be refused; would change if you want a set refused whenever it differs from the field itself.
+- task 117: RULING: HOLDS (tasks/advice/117-1.md), job c on line (3): RETIRED kinds are exempt from the set-size refusal, because otherwise every old set of agent-spec's retired kinds full (7 labels) and round2 (1 label) would fail for good, against the task's note that no result goes stale; would change if you say retired sets must be refused too, or a RETIRED kind could be run again.
+- task 93: chose the tracker note's place, docs/agents/issue-tracker.md, over the local .scratch/ template, because the setup skill of to-tickets records the tracker there; would change if to-tickets reads the tracker from another place.
+
+### Parked
+- task 93 (your-action): checks.py consult: "task 93: always park, without the advisor, as your-action: only the owner can do the next step". The builder could not run to-tickets: the skill has `disable-model-invocation` set, and the Skill tool refused it with "Ask the user to run /mattpocock-skills:to-tickets themselves ... Do not replicate this skill's workflow by other means". The tracker note is written on branch task/093-2 at docs/agents/issue-tracker.md (commit ab9fa84); the slices, the lint on a copy and docs/cafe-slices/README.md are not. Will you run to-tickets yourself on branch task/093-2, so a builder can finish the rest? Recommended: yes. In a worktree of your own outside build/worktrees/ (`git worktree add ../task-093-slices task/093-2`), type `/mattpocock-skills:to-tickets .claude/skills/agent-spec/examples/cafe/spec/ examples/cafe_reservation_agent/architecture-notes.md`, tell it the tracker is docs/agents/issue-tracker.md and the tickets go to docs/cafe-slices/<id>.json with ids from 119 (the park said 118, which task 118 has since taken), commit the drafts on task/093-2 and set the task Ready; the next run's builder brings that work over and writes the lint on a copy, README.md and the pass-or-fail line. Leaves open: you answer to-tickets' quiz on the breakdown live, and the repo has no CLAUDE.md or AGENTS.md block pointing at the tracker note, so every later to-tickets run must be told its path; should a later task add that pointer block? Recommended: no, until to-tickets is run a second time. If you veto: the task stays Needs you with the tracker note only; the other way is to allow model invocation for to-tickets in your Claude Code config, which an agent may not change, and then a builder runs the whole of it.
+
+### Needs you
+- task 118 (Proposed): skill-iterate: /trial says how to run an eval whose trial starts agents of its own. Ready, change or drop.
+  - What:
+    - The trial command says that when an eval's trial starts agents of its own, the session running the command runs the trials itself, one after another.
+    - An eval says in its settings whether its trial starts agents, so the command can tell without guessing.
+    - The two evals of the manager are marked as such; their metrics, baselines and results stay as they are.
+  - Outcome: The evals of the manager's reviewer and advisor can be run by /trial and /iterate as written, the way their baselines were run.
+  - Scope: Changes skill-iterate's trial command and its description of an eval's settings, and adds one setting to the manager's two evals. Changes no metric, no baseline, no result, and not the limit on how deep agents may nest.
+  - Risk: Medium. It changes how skill-iterate runs trials and touches two evals' settings files, which are protected; a wrong reading would run a trial differently from its baseline. Its guard is that the grade tables of both evals print the same before and after, and reverting one merge undoes it.
+  - Cost: One builder run and one review, with no trial. About 300,000 to 450,000 agent tokens, like task 117 (385,946), a change to skill-iterate's commands of similar size.
+
+### Side-discoveries
+- Task 117's builder broke two rules of its agent file: it edited grade.py with a Python script in a Bash heredoc, not with Edit, and passed a commit message holding a single quote by shell escaping, not `git commit -F`. The content was reviewed as committed; the hook did not refuse either.
+- Task 93's builder notes that building the café slices will likely need model calls (the BDD scenarios and the message judge), so the slice tasks will probably need `outside_needs: ["claude-api"]` and cost lines that say so.
+- Task 109's re-check left one minor open, in tasks/reviews/109-2.md: a reviewer command that truly never exits now counts in no metric of the reviewer eval, while a real manager run treats it as failing.
+
 ## Run 2026-11-25 20:50
 
 Stopped because: no task to take (no task is Ready).
