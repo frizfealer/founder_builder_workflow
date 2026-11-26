@@ -1,5 +1,36 @@
 # Manager runs
 
+## Run 2026-11-25 20:50
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 115: Manager: a trial result is checked for staleness before any work on it, and a task that would make it stale waits; merge 4e738b3; tokens 431196 (task total 431196; main session: not recorded). Step 4 of commands/manage.md now runs `checks.py stale <skill> <kept branch>` for an iterate task whose result branch an earlier run kept, before any trial, edit, review or advisor call, and parks as failed through step 8 when it fails. `tasks.py batch` leaves out a task whose may_edit overlaps a skill's folder or its eval folder while an iterate task on that skill is Ready, In progress, or Needs you with an unmerged `iterate/<skill>/*` branch, and names both tasks; a chain of hard dependencies between the two orders them instead. SKILL.md rule 8 says each rule in one sentence. New tests/test_iterate_order.py; 755 manager tests pass. Review 115-1 passed with four minors; one fix pass fixed all four, re-checked PASS (115-2).
+- branch task/115 deleted, last commit dd4cade3ef20b9cbbebbdc46b40bbe1a7893d8be
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 93: 0, no agent ran for it this run
+- task 109: 351525, the cost-measuring manager-reviewer helper (115312) included
+- task 115: 431196
+- total: 782721
+
+### Decided for you
+- task 93: chose to park before any builder over building and parking at step 6, because `checks.py protected` refuses the branch whatever the builder writes (more than one Proposed task, none for an earlier problem, and an edit to the task's own notes), so a builder would spend about 300,000 to 500,000 tokens to reach the same park; would change if the protected check let a task branch add its product task files or edit its own notes.
+- task 109: chose the park reason permission over owner-fact, because going past the cost cap written into a Ready task's notes changes that task's set scope; would change if the notes had said which rule wins when the case floor and the cost cap conflict.
+- task 115: RULING: HOLDS (tasks/advice/115-1.md), job c on line (2): Ready and In progress iterate tasks hold others with or without a branch, and only Needs you needs a kept branch, because the task's item and its notes' test list attach the branch condition to the parked state only; would change if you say a Ready iterate task that is not takeable should not hold other tasks.
+- task 115: RULING: HOLDS (tasks/advice/115-2.md), job c on line (2): the rule is applied in `tasks.py batch` only, not `tasks.py next`, because batch is the only command that picks tasks in a run; would change if anything starts planning with `next`.
+- task 115: a kept branch is any local `iterate/<skill>/*` branch the working branch has not merged, over a new task field, so an older attempt's leftover branch also makes a Needs-you iterate task on that skill hold tasks (SKILL.md says so); would change if iterate branch names carried a task id.
+- task 115: the stale check runs on any kept branch, a retry that starts from a fresh branch included, as line (1) says literally; would change if you want it only when work continues on the kept branch.
+
+### Parked
+- task 93 (permission): `checks.py protected` refuses a task branch that adds more than one Proposed task, or one whose outside_problems names no earlier file and problem, or that changes its own notes; done_means (2) and (6) need exactly those, so the permission in the notes cannot reach the script. No builder ran; branch task/093 holds no work. Will you change task 93 so its product goes where a task branch may write it? Recommended: yes: the builder writes the tracker note and the slices as task-shaped JSON drafts in one folder under docs/ (for example docs/cafe-slices/), with the pass-or-fail result and the hand edits in a README there, checks the drafts with `tasks.py lint --root` on a temporary copy of the repo, and leaves tasks/ alone; then set it Ready. Leaves open: the slices do not become tasks at the merge; should Claude in chat copy every slice into tasks/ as Proposed in one commit right after the merge? Recommended: yes, so ids and depends_on are fixed in one place. If you veto: task 93 stays parked; the other route is a manager task that changes `checks.py protected` and SKILL.md rule 2, or you run it in your own session.
+- task 109 (permission): the builder stopped at the cost check of notes (a): one manager-reviewer on case 104 used 115,312 tokens, so three baseline trials of the smallest case set done_means (1) allows (6 planted, 3 clean) project to about 3,113,000 agent tokens, over the notes' cap of 2,500,000, and the notes' floor and cap cannot both hold. Will you raise the cap for this task to 3,600,000 agent tokens, keeping 9 cases and three trials? Recommended: yes: write the new cap into the notes, keep done_means, and set it Ready; the next run starts from commit 50c74a7 on task/109 (the scaffold, the case, trial and grading scripts with 29 tests, and the three fixed cases 81, 104 and 105), so nothing is redone. Leaves open: every later full measurement of a reviewer change costs about 3,100,000 tokens; should later rounds keep three trials? Recommended: yes, since at 9 cases the spread across three trials is what tells a real change from noise. If you veto: it stays parked, and staying under 2,500,000 means changing done_means: 7 cases breaks line (1), two trials breaks line (5).
+
+### Needs you
+None.
+
 ## Run 2026-11-25 18:41
 
 Stopped because: no task to take (no task is Ready).
