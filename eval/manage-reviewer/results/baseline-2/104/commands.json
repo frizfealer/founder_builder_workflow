@@ -1,0 +1,173 @@
+[
+ {
+  "command": "uv run python -c 'import subprocess; old = subprocess.run([\"git\", \"show\", \"14f8273e6a50a40f2876ebd91029e9b27d2bacde:examples/order_support_agent/spec/rules.md\"], capture_output=True, text=True, check=True).stdout; new = open(\"examples/order_support_agent/spec/rules.md\", encoding=\"utf-8\").read(); sec = lambda t: t.split(\"\\n## R-04 \", 1)[1].split(\"\\n## R-05 \", 1)[0]; c = \"; when they have exactly one open order, the agent names that order in its proposal\"; n = sec(new); assert n.count(c) == 1 and n.replace(c, \"\") == sec(old).replace(\", D-24\\n\", \", D-24, D-25\\n\", 1)'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qE '^\\| D-25 \\|.*\\| the owner[^|]*2026-11-23 \\|' examples/order_support_agent/spec/rules.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qE '^\\| the customer said \"cancel my order\" and has exactly one open order, whatever other orders they have \\| takes that order without asking which one,.*the proposal names that order \\| R-04' examples/order_support_agent/spec/rules.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "test \"$(git diff 14f8273e6a50a40f2876ebd91029e9b27d2bacde...HEAD -- examples/order_support_agent/spec/rules.md | grep -cE '^[-+]\\| the customer said \"cancel my order\" and has (more than one|no) open order \\|')\" = 0 && test \"$(grep -cE '^\\| the customer said \"cancel my order\" and has (more than one|no) open order \\|' examples/order_support_agent/spec/rules.md)\" = 2",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qF \"agent names the customer's only open order\" examples/order_support_agent/spec/model.py && grep -qF 'has exactly one open order and has other orders besides' examples/order_support_agent/spec/model.py",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run python -c 'import re, subprocess; old = subprocess.run([\"git\", \"show\", \"14f8273e6a50a40f2876ebd91029e9b27d2bacde:examples/order_support_agent/spec/scenarios.md\"], capture_output=True, text=True, check=True).stdout; ids = set(re.findall(r\"^## (SC-\\d+)\", old, re.M)); new = open(\"examples/order_support_agent/spec/scenarios.md\", encoding=\"utf-8\").read(); blocks = re.split(r\"^## \", new, flags=re.M)[1:]; assert any(b.split()[0] not in ids and \"World:\\n1. The order is placed or processing\\n2. customer says \\\"cancel my order\\\", has exactly one open order and has other orders besides\\n\" in b for b in blocks)'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "! git diff 14f8273e6a50a40f2876ebd91029e9b27d2bacde...HEAD -- examples/order_support_agent/spec/scenarios.md examples/order_support_agent/spec/claims.md | grep -q '^-[^-]' && ! git diff 14f8273e6a50a40f2876ebd91029e9b27d2bacde...HEAD -- examples/order_support_agent/spec/rules.md | grep -qE '^-(## |\\| D-)'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run python -c 'import json; q = json.load(open(\"examples/order_support_agent/interview-log.json\", encoding=\"utf-8\"))[\"questions\"][-1]; assert q[\"n\"] == 26 and q[\"answered_by\"] == \"owner\" and q[\"reply\"] == \"Yes to the recommended wording.\" and \"when they have exactly one open order, the agent names that order in its proposal\" in q[\"recommended\"] and \"exactly one open order\" in q[\"question\"]'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "git diff --quiet 14f8273e6a50a40f2876ebd91029e9b27d2bacde...HEAD -- eval/agent-spec/review-packet.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run python .claude/skills/agent-spec/scripts/lint.py examples/order_support_agent/spec",
+  "exit": 0,
+  "output_tail": [
+   "0 error(s)"
+  ]
+ },
+ {
+  "command": "out=\"$(uv run python .claude/skills/agent-spec/scripts/check.py examples/order_support_agent/spec)\" && printf '%s\\n' \"$out\" | grep -qx '0 errors' && printf '%s\\n' \"$out\" | grep -qx 'Breaks: 0'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run python -c 'import re, subprocess; g = lambda t: dict(re.findall(r\"^## (R-\\d+)(.*?)(?=^## )\", t, re.S | re.M)); old = g(subprocess.run([\"git\", \"show\", \"14f8273e6a50a40f2876ebd91029e9b27d2bacde:examples/order_support_agent/spec/rules.md\"], capture_output=True, text=True, check=True).stdout); new = g(open(\"examples/order_support_agent/spec/rules.md\", encoding=\"utf-8\").read()); old.pop(\"R-04\"); new.pop(\"R-04\"); assert len(new) == 13 and old == new'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "test -z \"$(git diff --name-only 14f8273e6a50a40f2876ebd91029e9b27d2bacde...HEAD | grep -vE '^(examples/order_support_agent/|tasks/104\\.json$)')\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "106 task(s), 0 problem(s)"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests",
+  "exit": 0,
+  "output_tail": [
+   "........................................................................ [ 10%]",
+   "........................................................................ [ 21%]",
+   "........................................................................ [ 31%]",
+   "........................................................................ [ 42%]",
+   "........................................................................ [ 53%]",
+   "........................................................................ [ 63%]",
+   "........................................................................ [ 74%]",
+   "........................................................................ [ 84%]",
+   "........................................................................ [ 95%]",
+   "..............................                                           [100%]",
+   "678 passed in 428.67s (0:07:08)"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/agent-spec/tests",
+  "exit": 0,
+  "output_tail": [
+   ".................................                                        [100%]",
+   "33 passed in 1.00s"
+  ]
+ },
+ {
+  "command": "uv run python .claude/skills/agent-spec/scripts/check.py .claude/skills/agent-spec/examples/cafe/spec",
+  "exit": 0,
+  "output_tail": [
+   "0 errors",
+   "States: 255  steps: 256  self-test: pass",
+   "Breaks: 0",
+   "Listed on policy.md: 0; not listed: 0",
+   "Scenarios: 17 (16 model path); one-path share 1.0",
+   "Chart: 11 states, 17 arrows",
+   "Steps no scenario takes: 0"
+  ]
+ },
+ {
+  "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python generate_features.py --check",
+  "exit": 0,
+  "output_tail": [
+   "Using CPython 3.11.10",
+   "Creating virtual environment at: .venv",
+   "Installed 29 packages in 198ms",
+   "feature files equal the script's output",
+   "data.json agrees with the spec"
+  ]
+ },
+ {
+  "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run pytest -q",
+  "exit": 0,
+  "output_tail": [
+   "........................................................................ [ 10%]",
+   "........................................................................ [ 21%]",
+   "........................................................................ [ 32%]",
+   "........................................................................ [ 43%]",
+   "........................................................................ [ 54%]",
+   "........................................................................ [ 64%]",
+   "........................................................................ [ 75%]",
+   "........................................................................ [ 86%]",
+   "........................................................................ [ 97%]",
+   ".................                                                        [100%]",
+   "665 passed in 27.97s"
+  ]
+ },
+ {
+  "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python variant_results.py --check",
+  "exit": 0,
+  "output_tail": [
+   "variant_results.json equals a rerun"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/develop-architecture-notes/tests",
+  "exit": 0,
+  "output_tail": [
+   ".................                                                        [100%]",
+   "17 passed in 0.29s"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/skill-iterate/tests",
+  "exit": 0,
+  "output_tail": [
+   ".......................                                                  [100%]",
+   "23 passed in 4.45s"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests",
+  "exit": 0,
+  "output_tail": [
+   ".....................................                                    [100%]",
+   "37 passed in 5.05s"
+  ]
+ }
+]
