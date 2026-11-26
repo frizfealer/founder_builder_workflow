@@ -126,7 +126,12 @@ branch name exists from an earlier run, add `-2`, `-3`, to the worktree's name t
   stops because `done_means` needs a protected path `may_edit` does not name, park (reason
   `permission`) with that path in the question; it proposes no task for it. When it stops because
   finishing needs money the task's `outside_needs` does not name, park (reason `permission`).
-- **iterate:** follow `.claude/commands/iterate.md` for the skill the task names, with the
+- **iterate:** when an earlier run of the task kept its result branch (a retry, or the task set
+  Ready again after a park), first run `checks.py stale <skill> <kept branch>`, before any trial,
+  edit, review or advisor call. When it fails, park (reason `failed`) at once with its output as the
+  cause: it names each file the working branch changed in the skill's folder or its eval folder
+  since that branch was cut. Nothing else is spent on the task. When it passes, go on. Then
+  follow `.claude/commands/iterate.md` for the skill the task names, with the
   task's problem, all of it in the task's worktree: every brief names `<worktree>` as for a
   builder, and its trials and grades run there. Its preconditions and stop list apply. The
   standing merge / revert question in its *Needs you* is answered here: keep the result only

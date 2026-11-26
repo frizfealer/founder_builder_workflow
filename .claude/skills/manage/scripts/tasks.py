@@ -8,8 +8,11 @@ Usage, from the repo root:
   tasks.py batch [<n>]   up to n takeable tasks that can run at the same time, one per line, in
                    the order next would take them; n defaults to tasks_at_once in limits.json;
                    never more than the task merges left under the task limit since the latest
-                   review tag; exit 1 when there is none, 2 when tasks_at_once is missing or not
-                   1 or more, or git cannot count the task merges
+                   review tag; never a task that may edit the skill folder or eval folder of an
+                   iterate task that is Ready, In progress, or Needs you with an unmerged
+                   iterate/<skill>/<set> branch; exit 1 when there is none, 2 when tasks_at_once
+                   is missing or not 1 or more, or git cannot count the task merges or list the
+                   iterate branches
   tasks.py board [--open]   write build/task-board.html and print the number of tasks per status;
                             --open opens it in the browser
   tasks.py board --serve [--open]   serve the board at http://127.0.0.1:8765/ until Ctrl-C; it
@@ -382,15 +385,50 @@ def conflict(a, b, skills):
     return None
 
 
-def pick_batch(tasks, n, skills, room):
-    """(tasks to take now, why). Goes down ranked(): a task joins when it conflicts with none
-    already taken, up to n and up to room, the task merges left under the task limit, so no task
-    is built that cannot merge. Assumes the tasks lint clean."""
+def waits_on_iterate(t, tasks, skills, kept):
+    """Why t waits for an open iterate task, or None: t may edit a path in the iterate task's skill
+    folder or eval folder, so its merge would make that task's result stale (task 115). An
+    iterate task is open when it is Ready or In progress, or Needs you while kept (from
+    kept_branches) holds a result branch of its skill. An iterate task never waits for this, and
+    two tasks a hard dependency orders are left to it."""
+    if t["runs_as"] == "iterate":
+        return None
+    for o in sorted(tasks.values(), key=lambda o: o["id"]):
+        if o["runs_as"] != "iterate" or o["status"] not in {"Ready", "In progress", "Needs you"}:
+            continue
+        if any(d["id"] == y["id"] and not d["soft"] for x, y in ((t, o), (o, t)) for d in x["depends_on"]):
+            continue
+        skill = iterate_skill(o, skills)
+        names = [skill] if skill else skills
+        state = o["status"]
+        if state == "Needs you":
+            names = [s for s in names if kept.get(s)]
+            if not names:
+                continue
+            state += f" with its result branch {', '.join(b for s in names for b in kept[s])} kept"
+        paths = sorted({p for p in t["may_edit"] for s in names
+                        for folder in (f"{SKILLS_DIR}/{s}/", f"eval/{s}/") if overlaps(p, folder)})
+        if paths:
+            which = skill or "every skill, as far as the script can tell"
+            return (f"waits on iterate task {o['id']} on {which}, which is {state}, since task {t['id']} "
+                    f"may edit {', '.join(paths)} and its merge would make that result stale")
+    return None
+
+
+def pick_batch(tasks, n, skills, room, kept):
+    """(tasks to take now, why). Goes down ranked(): a task joins when it waits on no open iterate
+    task (waits_on_iterate, with kept from kept_branches) and conflicts with none already taken, up
+    to n and up to room, the task merges left under the task limit, so no task is built that cannot
+    merge. Assumes the tasks lint clean."""
     takeable, why = ranked(tasks)
     if not takeable:
         return [], why
     taken, left = [], []
     for t in takeable:
+        wait = waits_on_iterate(t, tasks, skills, kept)
+        if wait:
+            left.append(f"task {t['id']}: {wait}")
+            continue
         if len(taken) == n:
             left.append(f"task {t['id']}: {n} task(s) at once is the limit")
             continue
@@ -421,6 +459,19 @@ def merges_left(root, base=None):
         raise ValueError(f"task_merges_per_review in {LIMITS} must be an integer; it is "
                          f"{'missing' if limit is None else repr(limit)}")
     return limit - checks.task_merges_since_review(root, base or checks.WORKING_BRANCH)[0]
+
+
+def kept_branches(root, base=None):
+    """{skill: [branch, ...]} for each iterate/<skill>/<set> branch, the name /iterate gives a result
+    branch, that base (the working branch when None) has not merged. Raises RuntimeError when git
+    cannot list them."""
+    import checks  # checks imports this module, so it cannot be imported at the top
+    out = checks.git(root, "branch", "--list", "--no-merged", base or checks.WORKING_BRANCH,
+                     "--format=%(refname:short)", "iterate/*/*").stdout
+    kept = {}
+    for b in sorted(out.split()):
+        kept.setdefault(b.split("/")[1], []).append(b)
+    return kept
 
 
 def skill_names(root):
@@ -586,10 +637,11 @@ def main(argv):
         try:
             n = n or tasks_at_once(root)
             room = merges_left(root, base)
+            kept = kept_branches(root, base)
         except (ValueError, RuntimeError) as e:
             print(f"FAIL {e}")
             return 2
-        taken, why = pick_batch(tasks, n, skill_names(root), room)
+        taken, why = pick_batch(tasks, n, skill_names(root), room, kept)
         for t in taken:
             print(f"task {t['id']}: {t['title']}")
         print(f"why: {why}" if taken else f"no task to take: {why}")

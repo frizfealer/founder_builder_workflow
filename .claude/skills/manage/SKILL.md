@@ -117,8 +117,11 @@ alone.
 8. Tasks run side by side only when `tasks.py batch` finds them independent: no hard dependency
    between them in either direction, no protected path named in both `may_edit`, and at most
    one iterate task per skill (another task may run beside an iterate task). Tags are not part
-   of the test. Each task's builder and verifiers work only in its worktree, on its branch.
-   Only the manager commits in the main folder, and only on the working branch;
+   of the test. A task whose `may_edit` names a path in a skill's folder or its eval folder waits
+   while an iterate task on that skill is Ready, In progress, or Needs you with its result branch
+   kept, since its merge would make that result stale; a hard dependency between the two orders
+   them instead, and the iterate task itself never waits for this. Each task's builder and
+   verifiers work only in its worktree, on its branch. Only the manager commits in the main folder, and only on the working branch;
    `checks.py main-folder` checks that after every agent that can write returns. Merges stay
    one at a time.
    Before each merge after the first of a run, `checks.py try-merge` runs the task's checks on
@@ -126,8 +129,9 @@ alone.
    task back to its builder once, on a branch cut from the updated working branch, and a second
    failure parks it. An iterate result parks when a task that merged meanwhile changed its
    skill's folder or its eval folder (`checks.py stale`), since it was measured on an older
-   version. Claude Code's Agent `cwd` parameter and `isolation: "worktree"` do not keep a
-   subagent's Bash in a folder. On 2026-11-17 (`tasks/advice/061-1.md`), with `cwd` the
+   version. An iterate task with a result branch an earlier run kept runs `checks.py stale` on
+   that branch before any other work on it, and parks at once when it fails. Claude Code's Agent
+   `cwd` parameter and `isolation: "worktree"` do not keep a subagent's Bash in a folder. On 2026-11-17 (`tasks/advice/061-1.md`), with `cwd` the
    builders' Bash ran in the main folder; with `isolation: worktree` the builders worked in their
    own worktree, and their Bash still wrote to the main folder when told to. So the manager makes
    each worktree itself, and the brief and `checks.py main-folder` keep the builder in it.
@@ -230,7 +234,9 @@ All from the repo root, all with `python3`:
 - `scripts/tasks.py batch [<n>]`: the batch, in `next`'s order: a task joins when it is
   independent (rule 8) of every task already taken, up to `n`, which defaults to `tasks_at_once`
   in `limits.json`. An iterate task's skill is the one folder of `.claude/skills/` its title or
-  item names as a whole name; one that names none, or two, counts as iterating every skill. It
+  item names as a whole name; one that names none, or two, counts as iterating every skill. Its
+  result branch is kept when a branch `iterate/<skill>/<set>` of that skill exists that the
+  working branch has not merged. It
   also takes no more tasks than the task merges left under the task limit: `task_merges_per_review`
   in `limits.json` minus the task merges since the latest review tag, so nothing is built that
   cannot merge. Its `why:` line names each takeable task left out and the reason.
