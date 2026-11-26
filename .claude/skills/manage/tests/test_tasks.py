@@ -483,7 +483,7 @@ def iterate(task_id, skill):
 
 
 def batch_ids(*ts, n=2, room=10):
-    return [t["id"] for t in tasks.pick_batch(as_files(*ts), n, SKILLS, room)[0]]
+    return [t["id"] for t in tasks.pick_batch(as_files(*ts), n, SKILLS, room, {})[0]]
 
 
 def test_batch_independent_tasks_taken_together():
@@ -531,8 +531,8 @@ def test_batch_two_iterate_tasks_on_one_skill():
 
 
 def test_batch_iterate_task_beside_other_task():
-    """Should take a build task beside an iterate task, even one that may edit that skill."""
-    assert batch_ids(iterate(1, "agent-spec"), task(2, may_edit=[".claude/skills/agent-spec/"])) == [1, 2]
+    """Should take a build task beside an iterate task when it may edit no path of that skill (task 115 holds back one that may: test_iterate_order.py)."""
+    assert batch_ids(iterate(1, "agent-spec"), task(2, may_edit=[".claude/skills/manage/"])) == [1, 2]
 
 
 def test_batch_iterate_task_naming_no_skill():
@@ -548,7 +548,7 @@ def test_batch_n_caps_the_batch():
     ts = [task(1), task(2, priority="high"), task(3), task(4)]
     assert batch_ids(*ts, n=3) == [2, 1, 3]
     assert batch_ids(*ts, n=1) == [tasks.pick_next(as_files(*ts))[0]["id"]] == [2]
-    _, why = tasks.pick_batch(as_files(*ts), 3, SKILLS, 10)
+    _, why = tasks.pick_batch(as_files(*ts), 3, SKILLS, 10, {})
     assert "task 4: 3 task(s) at once is the limit" in why
 
 
@@ -560,7 +560,7 @@ def test_batch_skips_conflict_and_fills_from_later_tasks():
 
 def test_batch_none_takeable():
     """Should say why when no task can be taken, as next does."""
-    assert tasks.pick_batch(as_files(task(1, status="Backlog")), 2, SKILLS, 10) == ([], "no task is Ready")
+    assert tasks.pick_batch(as_files(task(1, status="Backlog")), 2, SKILLS, 10, {}) == ([], "no task is Ready")
 
 
 def test_batch_cli_reads_n_from_limits(repo, capsys):

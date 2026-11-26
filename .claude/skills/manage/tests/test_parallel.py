@@ -67,7 +67,8 @@ def snapshot(repo):
 def test_two_tasks_built_at_once_in_worktrees_then_merged_in_turn(run):
     """Should build two independent Ready tasks at the same time in two worktrees, leave the main folder on the working branch with its files unchanged, and merge both one after the other."""
     taken, _ = tasks.pick_batch(tasks.load_all(run.path), tasks.tasks_at_once(run.path),
-                                tasks.skill_names(run.path), tasks.merges_left(run.path, BASE))
+                                tasks.skill_names(run.path), tasks.merges_left(run.path, BASE),
+                                tasks.kept_branches(run.path, BASE))
     assert [t["id"] for t in taken] == [1, 2]
     for t in taken:
         set_status(run, t["id"], "In progress", f"task {t['id']}: in progress")

@@ -28,10 +28,27 @@
     "manager"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-25",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-25",
+  "tokens": {
+    "agents": 431196,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-25",
-  "draft_note": "Drafted by Claude in chat on 2026-11-25 on the owner's word, after task 106 parked on the stale check (\"Manager task I think this is high priority\"). Ready on that word."
+  "draft_note": "Drafted by Claude in chat on 2026-11-25 on the owner's word, after task 106 parked on the stale check (\"Manager task I think this is high priority\"). Ready on that word.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/115-1.md (job c, line 2): the builder's reading that Ready and In progress hold with or without a branch and only Needs you needs a kept branch",
+      "rejected": "RULING: FAILS",
+      "why": "The task's item and its notes' test list attach the branch condition to the parked state only, and the Ready case without a branch is the one tasks 106 and 110 hit.",
+      "would_change": "if you say a Ready iterate task that is not takeable should not hold other tasks, or if an iterate result is ever kept on a branch not named iterate/<skill>/<set>."
+    },
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/115-2.md (job c, line 2): the planner rule is applied in tasks.py batch only, not in tasks.py next",
+      "rejected": "RULING: FAILS",
+      "why": "batch is the only command that picks tasks in a run, after a merge included, and nothing plans with next.",
+      "would_change": "if any step, agent, hook or script starts taking tasks from tasks.py next, or you count next run by hand as part of the planner."
+    }
+  ]
 }
