@@ -37,10 +37,10 @@
       "soft": false
     }
   ],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-24",
   "finished": "",
   "tokens": null,
   "source_chat": "founder_and_builder project chat, 2026-11-24",
-  "draft_note": "Drafted by Claude in chat on 2026-11-24 on the owner's yes (\"Yes, you can draft that\"), after he said the reviewer needs /setup-eval. It waits for task 108, so the baseline measures the reviewer as 108 leaves it. Proposed: it waits for his Ready. Priority raised to high by Claude in chat on 2026-11-25, on the owner's word that a task improving the manager is high priority."
+  "draft_note": "Drafted by Claude in chat on 2026-11-24 on the owner's yes (\"Yes, you can draft that\"), after he said the reviewer needs /setup-eval. It waits for task 108, so the baseline measures the reviewer as 108 leaves it. Priority raised to high by Claude in chat on 2026-11-25, on the owner's word that a task improving the manager is high priority. Set Ready by Claude in chat on 2026-11-25 on the owner's word (\"Yes to all\")."
 }
