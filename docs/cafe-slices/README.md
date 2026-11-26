@@ -61,3 +61,12 @@ Run on a temporary copy of the repo at HEAD, with the six drafts copied into its
 $ python3 .claude/skills/manage/scripts/tasks.py lint --root <copy>
 123 task(s), 0 problem(s)
 ```
+
+Run again by task 93's builder on 2026-11-26, after the branch was brought up to the working
+branch, whose `tasks/` by then held 119 to 126 (the drafts replace 119 to 124 in the copy).
+`python3 docs/cafe-slices/check_done_means.py` makes the copy and runs it:
+
+```
+$ python3 .claude/skills/manage/scripts/tasks.py lint --root build/cafe-slices-copy
+126 task(s), 0 problem(s)
+```
