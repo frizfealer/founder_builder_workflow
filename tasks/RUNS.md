@@ -1,5 +1,29 @@
 # Manager runs
 
+## Run 2026-11-26 16:49
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 118: skill-iterate: /trial says how to run an eval whose trial starts agents of its own; merge b690389; tokens 243359 (task total 243359; main session: not recorded). A kind in grading.json may set `runner`, `session` or `background`, background when absent. With `session` the session running /trial runs the trials itself, one after another; every other eval keeps one background runner per trial, side by side. grading-schema.md describes the setting and SKILL.md's /trial line names both runners. eval/manage and eval/manage-reviewer carry `"runner": "session"` and nothing else changed in either; both baseline grade tables print the same before and after. Review 118-1 passed with two minors, both left open (see Decided for you).
+- branch task/118 deleted, last commit 4b774f187578cfe0e8e3b8959137c6453cd52ebe
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 118: 243359
+- total: 243359
+
+### Decided for you
+- task 118: chose `runner` on a kind, `session` or `background`, with `session` meaning the agents under test are ones the run prompt has the runner dispatch, over a top-level key or a boolean `starts_agents`, because a boolean would have to mark eval/agent-spec, whose runner does the measured work itself and must stay blind to other trials; would change if you want agent-spec marked too, which needs a new baseline.
+- task 118: RULING: HOLDS (tasks/advice/118-1.md), job c on line (1): with agent-spec left `background`, line (1) still proves what it was written to prove, because /trial decides by the field and the two evals the task names are marked; would change if trial.md chose by the prompt's prose instead of the field.
+- task 118: chose no fix pass, leaving review 118-1's two minors open, over editing eval/manage/PROMPT.md and eval/manage-reviewer/PROMPT.md, whose line 4 still says /trial step 2 dispatches the runner and whose line 26 (eval/manage) says trials may run in parallel, because those are the evals' frozen run prompts, outside may_edit, which skill-iterate changes only with you; would change if you want the wording brought in line.
+- task 118: kept eval/manage marked `session`, as done_means (3) requires, though the reviewer found its baselines E0 to E2 ran side by side from a top-level session, because only the set's elapsed time changes and its gated rulings do not depend on the order; would change if you want eval/manage left `background`, a one-line revert in its grading.json.
+
+### Parked
+
+### Needs you
+
 ## Run 2026-11-26 10:41
 
 Stopped because: no task to take (no task is Ready).
