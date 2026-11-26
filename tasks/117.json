@@ -3,7 +3,7 @@
   "title": "skill-iterate: an eval names how many trials a set has, where three is fixed today",
   "item": "grading.json may give, per kind, the number of trials in a set (default 3, least 2); /setup-eval, /trial, /iterate and grade.py read it wherever three is written today, and a set is only compared with a baseline of the same number",
   "motivation": "Every change in skill-iterate is three trials against three baseline trials, and /iterate refuses an eval with fewer than three baseline labels. That number is the repo's own: the three Anthropic articles in the project say that results vary between runs and must be repeated, and use three only as a worked example. For an eval whose single trial is dear, three is a cost nobody chose: the reviewer's eval (task 109) is 9 cases at about 115,000 tokens a review, about 3,100,000 for a set, and two trials would save about 1,000,000 each time it is used. The owner said on 2026-11-26 that iterate should allow different numbers of runs.",
-  "notes": "Draft, for the owner's Ready. WHAT CHANGES. (a) grading.json, per kind: `trials`, an integer of at least 2, default 3 when absent, so every eval that exists reads as today. One trial is not allowed: with one there is no spread, and a change cannot be told from luck. (b) /setup-eval runs that many baseline trials; /trial's default --n is that number; /iterate's precondition asks for that many baseline labels and runs that many trials; SKILL.md's sentences that say three say the eval's number. (c) grade.py: the gate compares a set with the baseline's worst value as today, and refuses, with a plain message, a set whose number of trials differs from the baseline's. references/grading-schema.md describes the field. (d) NO EVAL IS CHANGED BY THIS TASK: no grading.json gains the field, so no result goes stale; an eval takes a smaller number later, as its own measurement decision of the owner's, with a new baseline. Before and after, the grade table of one existing set of each eval (agent-spec it6 with its baseline, manage's baseline) prints the same, and both tables are in the builder's report. NOT IN THIS TASK: the tolerance, any metric, any baseline, any trial.",
+  "notes": "WHAT CHANGES. (a) grading.json, per kind: `trials`, an integer of at least 2, default 3 when absent, so every eval that exists reads as today. One trial is not allowed: with one there is no spread, and a change cannot be told from luck. (b) /setup-eval runs that many baseline trials; /trial's default --n is that number; /iterate's precondition asks for that many baseline labels and runs that many trials; SKILL.md's sentences that say three say the eval's number. (c) grade.py: the gate compares a set with the baseline's worst value as today, and refuses, with a plain message, a set whose number of trials differs from the baseline's. references/grading-schema.md describes the field. (d) NO EVAL IS CHANGED BY THIS TASK: no grading.json gains the field, so no result goes stale; an eval takes a smaller number later, as its own measurement decision of the owner's, with a new baseline. Before and after, the grade table of one existing set of each eval (agent-spec it6 with its baseline, manage's baseline) prints the same, and both tables are in the builder's report. NOT IN THIS TASK: the tolerance, any metric, any baseline, any trial.",
   "summary": {
     "what": [
       "An eval can say how many times a set of trials runs: three as today unless it says otherwise, and never fewer than two.",
@@ -31,10 +31,10 @@
     "skill-iterate"
   ],
   "depends_on": [],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-26",
   "finished": "",
   "tokens": null,
   "source_chat": "founder_and_builder project chat, 2026-11-26",
-  "draft_note": "Drafted by Claude in chat on 2026-11-26 on the owner's word (\"I think iterate should change to allow for different numbers of runs\"). Proposed: it waits for his Ready."
+  "draft_note": "Drafted by Claude in chat on 2026-11-26 on the owner's word (\"I think iterate should change to allow for different numbers of runs\"). Set Ready by Claude in chat the same day on his word (\"yes\")."
 }
