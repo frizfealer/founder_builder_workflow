@@ -37,10 +37,27 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Needs you",
   "added": "2026-11-24",
   "finished": "",
-  "tokens": null,
+  "tokens": {
+    "agents": 351525,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-24",
-  "draft_note": "Drafted by Claude in chat on 2026-11-24 on the owner's yes (\"Yes, you can draft that\"), after he said the reviewer needs /setup-eval. It waits for task 108, so the baseline measures the reviewer as 108 leaves it. Priority raised to high by Claude in chat on 2026-11-25, on the owner's word that a task improving the manager is high priority. Set Ready by Claude in chat on 2026-11-25 on the owner's word (\"Yes to all\")."
+  "draft_note": "Drafted by Claude in chat on 2026-11-24 on the owner's yes (\"Yes, you can draft that\"), after he said the reviewer needs /setup-eval. It waits for task 108, so the baseline measures the reviewer as 108 leaves it. Priority raised to high by Claude in chat on 2026-11-25, on the owner's word that a task improving the manager is high priority. Set Ready by Claude in chat on 2026-11-25 on the owner's word (\"Yes to all\").",
+  "needs_you": {
+    "question": "checks.py consult: task 109: always park, without the advisor, as permission: the task wants something it is not allowed; the owner allows or refuses. The builder stopped at the cost check of notes (a): one manager-reviewer on case 104, briefed as a trial would brief it, used 115,312 tokens, so three baseline trials of the smallest case set done_means (1) allows (6 planted and 3 clean) project to about 3,113,000 agent tokens, over the notes' cap of 2,500,000. The notes say to cut cases until the cost is under the cap and to keep at least 6 planted and 3 clean; both cannot hold. Will you raise the cap for this task to 3,600,000 agent tokens, keeping 9 cases and three trials?",
+    "recommendation": "Yes. Write the new cap into the notes, keep done_means as it is, and set the task Ready. 3,600,000 covers 27 reviews at about 115,000 each, about 400,000 for the six planting helpers, and the review of the work. The next run starts from commit 50c74a7 on task/109, which holds the scaffold, the case, trial and grading scripts with 29 tests, and the three fixed cases (81, 104, 105), so none of this run's work is redone.",
+    "leaves_open": "A yes also sets the price of every later measurement of a reviewer change: a full set of three trials over 9 cases is about 3,100,000 tokens each time. Should later rounds keep three trials? Recommended: yes, since at 9 cases the spread across three trials is what tells a real change from noise.",
+    "if_vetoed": "Task 109 stays parked. Staying under 2,500,000 means changing done_means: 7 cases (about 2,420,000) breaks line (1)'s floor of 6 planted and 3 clean, and two trials of 9 cases (about 2,100,000) breaks line (5)'s three trials. You choose which line to change."
+  },
+  "decided_for_you": [
+    {
+      "chosen": "parked as permission, on 2026-11-25",
+      "rejected": "owner-fact, which would have sent the park to the advisor first",
+      "why": "going past the cost cap the owner wrote into a Ready task's notes changes that task's set scope, and only he allows that.",
+      "would_change": "if the notes had said which rule wins when the case floor and the cost cap conflict."
+    }
+  ]
 }
