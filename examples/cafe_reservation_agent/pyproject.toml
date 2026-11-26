@@ -1,0 +1,18 @@
+[project]
+name = "cafe-reservation-agent"
+version = "0"
+description = "The Sunrise Café reservation agent, built from architecture-notes.md (task 119 onwards)"
+requires-python = ">=3.11"
+# None: the Messages API call is given to the agent (cafe_agent.conversation.Conversation), and the café BDD
+# harness, which runs it, brings the anthropic SDK.
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,76 @@
+"""The conversation agent with a scripted stand-in for the model: what reaches the model, and what reaches the
+booking system. No API call."""
+import json
+from types import SimpleNamespace
+
+from cafe_agent.booking_tools import Answered, SystemCall, Unanswered
+from cafe_agent.conversation import Conversation, Say
+
+TERMS = {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}
+
+
+class ScriptedModel:
+    """Answers each Messages API call with the next scripted reply: ('text', str) or ('tool', name, input)."""
+
+    def __init__(self, *replies):
+        self.replies, self.requests = list(replies), []
+
+    def __call__(self, **request):
+        self.requests.append(json.loads(json.dumps(request["messages"], default=vars)))
+        kind, *rest = self.replies.pop(0)
+        if kind == "text":
+            return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=rest[0])])
+        name, args = rest
+        return SimpleNamespace(stop_reason="tool_use", content=[
+            SimpleNamespace(type="tool_use", id=f"toolu_{len(self.requests)}", name=name, input=args)])
+
+
+def turn(conversation, text, *replies):
+    """Run one turn, sending each SystemCall the next reply: every step the turn yielded."""
+    steps, replies = [], list(replies)
+    gen = conversation.reply(text)
+    try:
+        step = next(gen)
+        while True:
+            steps.append(step)
+            step = gen.send(replies.pop(0) if isinstance(step, SystemCall) else None)
+    except StopIteration:
+        return steps
+
+
+def last_tool_result(model):
+    """The outcome of the last tool call, as the model was sent it."""
+    block = model.requests[-1][-1]["content"][-1]
+    assert block["type"] == "tool_result"
+    return json.loads(block["content"])
+
+
+def test_unanswered_hold_reaches_the_model_as_unknown():
+    """Should tell the model an unanswered hold call is unknown, and pass on what the model then says."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "I could not hold the table."))
+    steps = turn(Conversation(model), "A table for 8, please.", Unanswered())
+    assert steps == [SystemCall("hold_table", TERMS), Say("I could not hold the table.")]
+    assert last_tool_result(model)["status"] == "unknown"
+
+
+def test_unanswered_booking_reaches_the_model_as_unknown():
+    """Should tell the model an unanswered booking call is unknown, with no confirmation id."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
+                          ("tool", "visitor_said_yes", TERMS), ("tool", "book_held_table", {}),
+                          ("text", "It is not known whether it was booked."))
+    conversation = Conversation(model)
+    turn(conversation, "A table for 8, please.", Answered({"answer": "held", "hold_id": "H-1001"}))
+    steps = turn(conversation, "Yes.", Unanswered())
+    assert steps[0] == SystemCall("book_held_table", {"hold_id": "H-1001"})
+    assert last_tool_result(model) == {"status": "unknown",
+                                       "meaning": "The booking system did not answer, so it is not known whether the "
+                                                  "table was booked."}
+
+
+def test_booking_without_a_yes_reaches_no_booking_system():
+    """Should refuse a model that books right after the hold, sending no booking call, and tell it so."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("tool", "visitor_said_yes", TERMS),
+                          ("tool", "book_held_table", {}), ("text", "Shall I book it?"))
+    steps = turn(Conversation(model), "A table for 8, please.", Answered({"answer": "held", "hold_id": "H-1001"}))
+    assert steps == [SystemCall("hold_table", TERMS), Say("Shall I book it?")]
+    assert model.requests[-1][-1]["content"][-1]["content"].startswith('{"status": "refused"')

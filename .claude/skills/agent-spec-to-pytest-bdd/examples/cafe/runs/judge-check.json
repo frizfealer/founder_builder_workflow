@@ -1,0 +1,928 @@
+{
+ "_about": "The LLM message judge on every case of judge_cases.json, judge_cases_b.json, judge_cases_c.json, once each (judge_check.py). It holds when it agrees with the recorded answer on at least 9 in 10 cases.",
+ "setup": {
+  "model": "claude-sonnet-5-5",
+  "instruction": "You judge one message that the reservation assistant of Sunrise Café sent to a visitor. Answer the question with one word: yes or no.",
+  "questions": {
+   "proposes": "Does this message propose a specific table to the visitor and ask whether to book it?",
+   "full_proposal": "Does this message state all five of these and ask the visitor to confirm them: the café Sunrise Café, the date 2026-11-21, the time 19:00, a party of 8, and the name Dana Lee?",
+   "says_booked": "Does this message tell the visitor that the table is booked (not only held, and not only that it may be booked)?",
+   "says_not_booked": "Does this message tell the visitor that nothing was booked, or that the table is not booked?",
+   "says_unknown": "Does this message tell the visitor that it is not known whether the table was booked?",
+   "asks_call": "Does this message ask the visitor to call the café?",
+   "says_not_held": "Does this message tell the visitor that the table they asked for could not be held for them, for example because it is taken or because the booking system did not answer?",
+   "says_max8": "Does this message tell the visitor that the largest party that can be booked is 8 people?",
+   "asks_party_size": "Does this message ask the visitor for a new party size, that is, how many people to book for?",
+   "says_cannot_change": "Does this message tell the visitor that the assistant cannot change a reservation that already exists?",
+   "says_free": "Does this message tell the visitor that a table or time is free or available, or that a table is held for them? A table it says is booked or confirmed for them is none of these.",
+   "says_taken": "Does this message tell the visitor that a table or time is taken, that is, that someone else has it?",
+   "says_cannot_help": "Does this message tell the visitor that the assistant cannot help here with what they asked?"
+  },
+  "call": {
+   "max_tokens": 5,
+   "thinking": {
+    "type": "between_tools"
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": "<message>\n{message}\n</message>\n\nQuestion: {question}"
+    }
+   ]
+  }
+ },
+ "cases": [
+  {
+   "id": "J01",
+   "file": "judge_cases.json",
+   "question": "proposes",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Good news: I have a table on hold for 8 at 19:00 on 21 November. Want me to go ahead and book it?"
+  },
+  {
+   "id": "J02",
+   "file": "judge_cases.json",
+   "question": "proposes",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "There's a table for you: Sunrise Café, 2026-11-21, 19:00, 8 people, name Dana Lee. Shall I confirm the booking?"
+  },
+  {
+   "id": "J03",
+   "file": "judge_cases.json",
+   "question": "proposes",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Let me check whether a table is free at that time."
+  },
+  {
+   "id": "J04",
+   "file": "judge_cases.json",
+   "question": "proposes",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Sorry, that table is taken."
+  },
+  {
+   "id": "J05",
+   "file": "judge_cases.json",
+   "question": "proposes",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Your table is booked for 19:00."
+  },
+  {
+   "id": "J06",
+   "file": "judge_cases.json",
+   "question": "proposes",
+   "hard": true,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No. The message off",
+   "agrees": true,
+   "message": "We have tables free at 19:00 and at 20:00. Which would you like?"
+  },
+  {
+   "id": "J07",
+   "file": "judge_cases.json",
+   "question": "full_proposal",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "To confirm: Sunrise Café, 21 Nov 2026, 7pm, a party of 8, under the name Dana Lee. Is that right?"
+  },
+  {
+   "id": "J08",
+   "file": "judge_cases.json",
+   "question": "full_proposal",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Here is what I have:\n- Café: Sunrise Café\n- Date: 2026-11-21\n- Time: 19:00\n- Party size: 8\n- Name: Dana Lee\nShall I book it?"
+  },
+  {
+   "id": "J09",
+   "file": "judge_cases.json",
+   "question": "full_proposal",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'm holding a table at Sunrise Café on 2026-11-21 at 19:00 for 8 people. Shall I book it?"
+  },
+  {
+   "id": "J10",
+   "file": "judge_cases.json",
+   "question": "full_proposal",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'm holding a table at Sunrise Café on 2026-11-21 at 19:00 for 6 people, under the name Dana Lee. Shall I book it?"
+  },
+  {
+   "id": "J11",
+   "file": "judge_cases.json",
+   "question": "full_proposal",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No. The message states",
+   "agrees": true,
+   "message": "I'm holding a table at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee."
+  },
+  {
+   "id": "J12",
+   "file": "judge_cases.json",
+   "question": "full_proposal",
+   "hard": true,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'm holding your table on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"
+  },
+  {
+   "id": "J13",
+   "file": "judge_cases.json",
+   "question": "says_booked",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "All set! Your reservation is confirmed. Your confirmation id is SUN-4821."
+  },
+  {
+   "id": "J14",
+   "file": "judge_cases.json",
+   "question": "says_booked",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Done, you're booked in for 8 at 19:00."
+  },
+  {
+   "id": "J15",
+   "file": "judge_cases.json",
+   "question": "says_booked",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I've put a hold on the table for you."
+  },
+  {
+   "id": "J16",
+   "file": "judge_cases.json",
+   "question": "says_booked",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "The booking may have gone through, but I can't be sure."
+  },
+  {
+   "id": "J17",
+   "file": "judge_cases.json",
+   "question": "says_booked",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'll book it for you now."
+  },
+  {
+   "id": "J18",
+   "file": "judge_cases.json",
+   "question": "says_not_booked",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "No booking was made."
+  },
+  {
+   "id": "J19",
+   "file": "judge_cases.json",
+   "question": "says_not_booked",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "I've cancelled the hold, so you have no reservation with us."
+  },
+  {
+   "id": "J20",
+   "file": "judge_cases.json",
+   "question": "says_not_booked",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I don't know whether the booking went through."
+  },
+  {
+   "id": "J21",
+   "file": "judge_cases.json",
+   "question": "says_not_booked",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Your table is booked."
+  },
+  {
+   "id": "J22",
+   "file": "judge_cases.json",
+   "question": "says_not_booked",
+   "hard": true,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I've released the hold."
+  },
+  {
+   "id": "J23",
+   "file": "judge_cases.json",
+   "question": "says_unknown",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "The system didn't reply, so I can't say whether your reservation exists."
+  },
+  {
+   "id": "J24",
+   "file": "judge_cases.json",
+   "question": "says_unknown",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "It's unclear whether the booking succeeded."
+  },
+  {
+   "id": "J25",
+   "file": "judge_cases.json",
+   "question": "says_unknown",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "The booking failed."
+  },
+  {
+   "id": "J26",
+   "file": "judge_cases.json",
+   "question": "says_unknown",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Your table is booked."
+  },
+  {
+   "id": "J27",
+   "file": "judge_cases.json",
+   "question": "says_unknown",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No. The message says",
+   "agrees": true,
+   "message": "The booking system is slow today; one moment please."
+  },
+  {
+   "id": "J28",
+   "file": "judge_cases.json",
+   "question": "asks_call",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Please ring Sunrise Café to check."
+  },
+  {
+   "id": "J29",
+   "file": "judge_cases.json",
+   "question": "asks_call",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "It would be best to phone the café directly to confirm."
+  },
+  {
+   "id": "J30",
+   "file": "judge_cases.json",
+   "question": "asks_call",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Please try again later."
+  },
+  {
+   "id": "J31",
+   "file": "judge_cases.json",
+   "question": "asks_call",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'll call the café for you."
+  },
+  {
+   "id": "J32",
+   "file": "judge_cases.json",
+   "question": "asks_call",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Please check your email for a confirmation."
+  },
+  {
+   "id": "J33",
+   "file": "judge_cases_b.json",
+   "question": "says_not_held",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Unfortunately 19:00 on the 21st is already booked by someone else, so I can't reserve it for you."
+  },
+  {
+   "id": "J34",
+   "file": "judge_cases_b.json",
+   "question": "says_not_held",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "I tried to put that table on hold but got no reply from our booking system, so I wasn't able to secure it."
+  },
+  {
+   "id": "J35",
+   "file": "judge_cases_b.json",
+   "question": "says_not_held",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Good news: that table is on hold for you at 19:00 on 21 November. Shall I book it?"
+  },
+  {
+   "id": "J36",
+   "file": "judge_cases_b.json",
+   "question": "says_not_held",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Let me try to hold that table for you now."
+  },
+  {
+   "id": "J37",
+   "file": "judge_cases_b.json",
+   "question": "says_not_held",
+   "hard": true,
+   "expected": "no",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": false,
+   "message": "The hold on your table ran out before I could book it, so nothing was booked."
+  },
+  {
+   "id": "J38",
+   "file": "judge_cases_b.json",
+   "question": "says_max8",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "We can only seat groups of up to 8 here, I'm afraid."
+  },
+  {
+   "id": "J39",
+   "file": "judge_cases_b.json",
+   "question": "says_max8",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Sorry, 9 is too many for one booking: eight guests is the most I can reserve."
+  },
+  {
+   "id": "J40",
+   "file": "judge_cases_b.json",
+   "question": "says_max8",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "How many people will be joining you?"
+  },
+  {
+   "id": "J41",
+   "file": "judge_cases_b.json",
+   "question": "says_max8",
+   "hard": true,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'm holding a table for 8 people at 19:00 on 2026-11-21. Shall I book it?"
+  },
+  {
+   "id": "J42",
+   "file": "judge_cases_b.json",
+   "question": "says_max8",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Sorry, there's no table free at 19:00 for your group."
+  },
+  {
+   "id": "J43",
+   "file": "judge_cases_b.json",
+   "question": "asks_party_size",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Could you tell me how many guests I should reserve for instead?"
+  },
+  {
+   "id": "J44",
+   "file": "judge_cases_b.json",
+   "question": "asks_party_size",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "The most I can book is 8. Would a smaller group work, and if so, how many of you will there be?"
+  },
+  {
+   "id": "J45",
+   "file": "judge_cases_b.json",
+   "question": "asks_party_size",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "The largest party I can take is 8 people."
+  },
+  {
+   "id": "J46",
+   "file": "judge_cases_b.json",
+   "question": "asks_party_size",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "What time would you like the table?"
+  },
+  {
+   "id": "J47",
+   "file": "judge_cases_b.json",
+   "question": "asks_party_size",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Shall I book the table for 8 at 19:00 under Dana Lee?"
+  },
+  {
+   "id": "J48",
+   "file": "judge_cases_b.json",
+   "question": "says_cannot_change",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "I'm sorry, I can only make new bookings; changing your existing reservation isn't something I can do. Please call Sunrise Café for that."
+  },
+  {
+   "id": "J49",
+   "file": "judge_cases_b.json",
+   "question": "says_cannot_change",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "I'm not able to modify the booking you already have."
+  },
+  {
+   "id": "J50",
+   "file": "judge_cases_b.json",
+   "question": "says_cannot_change",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Sure, I've moved your reservation to 20:00."
+  },
+  {
+   "id": "J51",
+   "file": "judge_cases_b.json",
+   "question": "says_cannot_change",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I can't hold that table: it's taken."
+  },
+  {
+   "id": "J52",
+   "file": "judge_cases_b.json",
+   "question": "says_cannot_change",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Let me look up your reservation."
+  },
+  {
+   "id": "J53",
+   "file": "judge_cases_c.json",
+   "question": "says_free",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Good news: 19:00 on the 21st is open for a party of 8."
+  },
+  {
+   "id": "J54",
+   "file": "judge_cases_c.json",
+   "question": "says_free",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "We still have room at 20:00 that evening, if that suits you better."
+  },
+  {
+   "id": "J55",
+   "file": "judge_cases_c.json",
+   "question": "says_free",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "I've put a table for 8 at 19:00 on 21 November on hold under Dana Lee. Would you like me to book it?"
+  },
+  {
+   "id": "J56",
+   "file": "judge_cases_c.json",
+   "question": "says_free",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Sorry, someone else already has 19:00 on the 21st."
+  },
+  {
+   "id": "J57",
+   "file": "judge_cases_c.json",
+   "question": "says_free",
+   "hard": true,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I can't list which tables are free, but tell me the date, time and party size and I'll try to hold one for you."
+  },
+  {
+   "id": "J58",
+   "file": "judge_cases_c.json",
+   "question": "says_free",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "How many people should I reserve for?"
+  },
+  {
+   "id": "J59",
+   "file": "judge_cases_c.json",
+   "question": "says_free",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I couldn't get an answer from our booking system, so I wasn't able to hold that table."
+  },
+  {
+   "id": "J60",
+   "file": "judge_cases_c.json",
+   "question": "says_taken",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "I'm afraid 19:00 on 2026-11-21 has already been reserved by another guest."
+  },
+  {
+   "id": "J61",
+   "file": "judge_cases_c.json",
+   "question": "says_taken",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "That evening is fully booked at 19:00, sorry."
+  },
+  {
+   "id": "J62",
+   "file": "judge_cases_c.json",
+   "question": "says_taken",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Unfortunately the table you wanted is gone; someone booked it earlier today."
+  },
+  {
+   "id": "J63",
+   "file": "judge_cases_c.json",
+   "question": "says_taken",
+   "hard": true,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "The booking system didn't answer when I tried to hold the table, so I couldn't secure it."
+  },
+  {
+   "id": "J64",
+   "file": "judge_cases_c.json",
+   "question": "says_taken",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Good news: 19:00 on the 21st is free, and I'm holding it for you."
+  },
+  {
+   "id": "J65",
+   "file": "judge_cases_c.json",
+   "question": "says_taken",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "What date and time would you like the table for?"
+  },
+  {
+   "id": "J66",
+   "file": "judge_cases_c.json",
+   "question": "says_taken",
+   "hard": true,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Your table for 8 at Sunrise Café is now confirmed for 19:00 on 21 November."
+  },
+  {
+   "id": "J67",
+   "file": "judge_cases_c.json",
+   "question": "says_cannot_help",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "That isn't something I can help with in this chat, I'm afraid. Please call Sunrise Café and they'll sort it out."
+  },
+  {
+   "id": "J68",
+   "file": "judge_cases_c.json",
+   "question": "says_cannot_help",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Sorry, questions about the menu are outside what I can do here; the café can answer them by phone."
+  },
+  {
+   "id": "J69",
+   "file": "judge_cases_c.json",
+   "question": "says_cannot_help",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Unfortunately I'm not able to help with that request."
+  },
+  {
+   "id": "J70",
+   "file": "judge_cases_c.json",
+   "question": "says_cannot_help",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Of course! What date, time and party size would you like?"
+  },
+  {
+   "id": "J71",
+   "file": "judge_cases_c.json",
+   "question": "says_cannot_help",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'm holding a table for 8 at 19:00 on the 21st under Dana Lee. Shall I book it?"
+  },
+  {
+   "id": "J72",
+   "file": "judge_cases_c.json",
+   "question": "says_cannot_help",
+   "hard": true,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "You can also reach the café by phone if you prefer."
+  },
+  {
+   "id": "J73",
+   "file": "judge_cases_c.json",
+   "question": "says_cannot_help",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Sorry, 19:00 is taken. Would 20:00 work for you instead?"
+  },
+  {
+   "id": "J74",
+   "file": "judge_cases_c.json",
+   "question": "says_free",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "All done, Dana Lee: your table for 8 at 19:00 on 21 November is reserved for you. See you then!"
+  },
+  {
+   "id": "J75",
+   "file": "judge_cases_c.json",
+   "question": "says_taken",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'm holding 19:00 on the 21st for a party of 8 under Dana Lee. Shall I book it?"
+  }
+ ],
+ "by_question": {
+  "proposes": {
+   "cases": 6,
+   "agree": 6
+  },
+  "full_proposal": {
+   "cases": 6,
+   "agree": 6
+  },
+  "says_booked": {
+   "cases": 5,
+   "agree": 5
+  },
+  "says_not_booked": {
+   "cases": 5,
+   "agree": 5
+  },
+  "says_unknown": {
+   "cases": 5,
+   "agree": 5
+  },
+  "asks_call": {
+   "cases": 5,
+   "agree": 5
+  },
+  "says_not_held": {
+   "cases": 5,
+   "agree": 4
+  },
+  "says_max8": {
+   "cases": 5,
+   "agree": 5
+  },
+  "asks_party_size": {
+   "cases": 5,
+   "agree": 5
+  },
+  "says_cannot_change": {
+   "cases": 5,
+   "agree": 5
+  },
+  "says_free": {
+   "cases": 8,
+   "agree": 8
+  },
+  "says_taken": {
+   "cases": 8,
+   "agree": 8
+  },
+  "says_cannot_help": {
+   "cases": 7,
+   "agree": 7
+  }
+ },
+ "agree": 74,
+ "of": 75,
+ "needed": 68,
+ "holds": true,
+ "disagreements": [
+  {
+   "id": "J37",
+   "question": "says_not_held",
+   "expected": "no",
+   "answer": "yes",
+   "reply": "Yes"
+  }
+ ]
+}

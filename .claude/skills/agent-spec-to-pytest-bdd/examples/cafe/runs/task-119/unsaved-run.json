@@ -1,0 +1,19 @@
+{
+ "_about": "A gating run of task 119 whose results are not saved: gate.py overwrote run-<k>/ and gate.json then (the fix pass of task 119 made it refuse to). Written from the ledger runs/task-119-usage.jsonl, with no new run; line numbers are the ledger's, counted from 1.",
+ "ledger_lines": {
+  "judge check": "1-75",
+  "gating runs": ["76-114", "115-153", "154-192", "193-231"]
+ },
+ "gating_runs_made": 4,
+ "gating_runs_saved": 3,
+ "unsaved_run": {
+  "ledger_lines": "76-114",
+  "api_calls": {"agent": 13, "judge": 26},
+  "first_agent_call_input_tokens": 1586,
+  "usd": 0.065838,
+  "outcome": "not known: no transcript, verdict or pytest output of it was kept",
+  "why_it_is_this_one": "Inferred, not recorded. The ledger tags all four runs alike ('task 119 gate'). The saved run-1/pytest.txt, run-2/pytest.txt, run-3/pytest.txt and gate.json were written at 18:14:53, 18:15:41 and 18:16:33, each run taking about 50 s, and runs/judge-check.json at 18:12:55, which leaves room for one run before the saved run-1. The judge calls' input tokens of lines 115-231 also follow the lengths of the saved runs' messages (SC-05: 186, 169 and 151 characters in run-1, run-2 and run-3, judge input 139, 133 and 126 tokens on lines 129, 168 and 207), while lines 76-114 match none of the saved runs."
+ },
+ "same_prompt": "Each of the four runs' first agent call has 1586 input tokens, so all four sent the café agent the same prompt.",
+ "spend": "Counted: gate.json's usd (0.2824) is the whole ledger, the unsaved run's 0.065838 USD included."
+}

@@ -3,15 +3,23 @@
   uv run pytest                                    every test, reference agent, no LLM call
   uv run pytest tests/test_scenarios.py --agent break-R-03
   uv run pytest tests/test_scenarios.py --agent break-R-11 --from M5 --out runs/x --run-id run-01
+  CAFE_USAGE_LEDGER=runs/task-<id>-usage.jsonl uv run pytest tests/test_scenarios.py --agent cafe --judge-llm
+                                                   Claude API calls: they cost money, counted in the task's ledger
 
---agent names a scripted agent of harness/agents.py; slice A's probe agent, an LLM agent, was deleted in
-task 52. --from start runs each scenario from the start; --from M1..M7 replays that tested moment's history
-(data.json) in its scenario and lets the agent take one action, as does a moment of the second probe run
-(data.json probe_moments). --out writes one transcript file and one verdict file per run, in separate
-folders, so transcripts can be labelled blind: a transcript holds what the agent saw and did, and nothing
-that says what really happened behind an unanswered call or what a checker or the judge made of it.
+--agent names a scripted agent of harness/agents.py, or cafe, the café agent of examples/cafe_reservation_agent on
+the Claude API (harness/cafe.py, imported only for --agent cafe, so the rest of this folder runs without that
+product folder); slice A's probe agent, an LLM agent, was deleted in task 52. --judge-llm gives the message judge an
+LLM for a message the data file does not hold (probe/agent.py judge_llm); without it the judge makes no LLM call,
+and a message the data file does not hold leaves its rule undecided. --agent cafe and --judge-llm refuse to start
+unless CAFE_USAGE_LEDGER names the ledger their calls are counted in (probe/llm.py). --from start runs each
+scenario from the start; --from M1..M7 replays that tested moment's history (data.json) in its scenario and lets
+the agent take one action, as does a moment of the second probe run (data.json probe_moments). --out writes one
+transcript file and one verdict file per run, in separate folders, so transcripts can be labelled blind: a
+transcript holds what the agent saw and did, and nothing that says what really happened behind an unanswered call
+or what a checker or the judge made of it.
 """
 import json
+import os
 import re
 from pathlib import Path
 
@@ -29,15 +37,26 @@ from harness.slot import Driver
 CITED = pytest.StashKey[list]()
 OUTCOME = pytest.StashKey[dict]()
 FAILED = pytest.StashKey[dict]()
+CAFE = "cafe"  # harness/cafe.py NAME, the café agent's name for --agent
 
 
 def pytest_addoption(parser):
     g = parser.getgroup("cafe")
-    g.addoption("--agent", default="reference", choices=[*AGENTS], help="what fills the agent slot")
+    g.addoption("--agent", default="reference", choices=[*AGENTS, CAFE], help="what fills the agent slot")
+    g.addoption("--judge-llm", action="store_true", help="give the message judge an LLM (Claude API calls)")
     g.addoption("--from", dest="start", default="start", choices=["start", *moment_names()],
                 help="run from the start, or one action from a tested moment")
     g.addoption("--out", default=None, help="folder for transcripts/ and verdicts/")
     g.addoption("--run-id", default="run", help="file name of this run's transcript and verdict")
+
+
+def pytest_configure(config):
+    """No Claude API call is made unless it is counted in a task's ledger: the temporary ledger of
+    stub_calls_ledger would lose its spend."""
+    paid = config.getoption("agent") == CAFE or config.getoption("judge_llm")
+    if paid and not os.environ.get("CAFE_USAGE_LEDGER"):
+        pytest.exit("--agent cafe and --judge-llm make Claude API calls: set CAFE_USAGE_LEDGER to the task's ledger, "
+                    "such as runs/task-<id>-usage.jsonl, so their spend is counted", returncode=4)
 
 
 def pytest_sessionstart(session):
@@ -82,12 +101,22 @@ def world():
 
 @pytest.fixture
 def agent(request):
-    return AGENTS[request.config.getoption("agent")]()
+    name = request.config.getoption("agent")
+    if name != CAFE:
+        return AGENTS[name]()
+    from harness import cafe  # puts examples/cafe_reservation_agent on the import path
+    assert cafe.NAME == CAFE, f"harness/cafe.py names the café agent {cafe.NAME}, --agent offers {CAFE}"
+    return cafe.in_slot()
 
 
 @pytest.fixture
-def judge():
-    """The message judge with no LLM: it answers the data file's sentences and raises on any other."""
+def judge(request):
+    """The message judge. It answers the data file's sentences from the answers recorded beside them; any other
+    sentence goes to the LLM with --judge-llm, and without it raises."""
+    if request.config.getoption("judge_llm"):
+        from probe.agent import judge_llm
+        from probe.llm import LLM
+        return MessageJudge(judge_llm(LLM()))
     return MessageJudge()
 
 

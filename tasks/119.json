@@ -3,9 +3,9 @@
   "title": "Café tracer: the agent holds the table asked for, proposes it, and books it on a yes",
   "item": "A visitor asks for a table for 8 or fewer, the agent holds it through the booking tools, proposes it only once held, and on a yes books it and gives the confirmation id; a taken or unanswered hold proposes nothing",
   "motivation": "This is the thinnest path through every part of the architecture: the conversation agent (an AI model), the booking tools with the conversation's booking record, and the booking system (the harness's fake). It proves AD-1's shape before any other rule is added. Today the scenario tests take only the harness's scripted agents, and their message judge has no AI model, so it stops at the first sentence the data file does not hold; the tracer changes only what its own gating scenarios need for an AI agent to run and be judged.",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-26",
-  "finished": "",
+  "finished": "2026-11-26",
   "notes": "WHAT CHANGES. (a) The booking tools: hold a table and book the held table, the only part that calls the booking system. They keep the booking record (the held table and its terms, the yes and the proposal it answers, how each call ended) and refuse a booking unless a yes on record covers exactly the held proposal's terms (D1). An unanswered call comes back as unknown, separate from success and failure (D2). (b) The conversation agent: asks for what is missing, calls the tools, and says booked only from a booked answer, with its confirmation id (R-05, R-09). (c) THE HARNESS, only as far as the gating scenarios need: an option that puts the café agent in the agent slot by name, and an option that gives the message judge an LLM for a sentence the data file does not hold. Without the second option the judge behaves as today and makes no call. No other harness change, no change to a checker, a rule, a feature file or the data file. (d) THE JUDGE CHECK, before the AI judge's verdicts gate anything: it is run on every recorded judge case in the harness's three case files, 75 cases over all 13 judge questions today. It must agree with the recorded answer on at least 9 in 10 of them overall (68 of the 75 today); if it does not, no gating run counts and the builder stops. The builder's report gives the agreement count per question and lists each case where it disagreed. If a gating run asks the judge a question that has no recorded case, the builder says so in the report, and that run does not count. Later slices rely on this check and do not run it again, unless the judge's prompt or model changes; a slice that changes either runs the check again. (e) Tool tests check the record and the refusal with no model. GATING SCENARIOS: SC-08, SC-04, SC-03, SC-05, SC-07. SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/. The builder follows those notes, AD-1 above all (the booking tools keep the conversation's booking record and refuse what the rules forbid, so the rule holds even when the model errs), and the coding-principles skill. Gating scenarios are the café BDD features in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/features/, run against the harness's fake booking system. CHANNEL: the scenarios type every visitor line, so these slices build the text-only channel of AD-2, where a typed reply that only says yes to the proposal just shown is the yes; the button channel waits on R3 (which channels the café uses), on the owner's word of 2026-11-26. NOT IN ANY SLICE: the real booking system (R1), storage that survives a restart (R2), a list of free tables (R5), changing or cancelling a reservation that exists (R-08).",
   "depends_on": [],
   "source_chat": "to-tickets run for task 93, Claude Code session, 2026-11-26",
@@ -21,7 +21,10 @@
     "examples",
     "bdd"
   ],
-  "tokens": null,
+  "tokens": {
+    "agents": 599145,
+    "main_session": "not recorded"
+  },
   "outside_needs": [
     "claude-api"
   ],
@@ -39,5 +42,25 @@
     "risk": "High. It spends money on Claude API calls, capped at 5 US dollars; an agent that books without a matching yes would break the café's main rule, and a judge that answers wrongly could pass it. The guards are the booking tools' refusal, tested without a model, the judge check against the recorded cases before any gating run counts, and the default test run, which makes no AI call.",
     "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls for the scenario runs. About 400,000 to 600,000 agent tokens, above task 104 (491,852), since the tracer also adds the two test options."
   },
-  "draft_note": "Drafted by to-tickets for task 93 on 2026-11-26 from the café spec and its architecture notes, and cut again on the owner's answers to the quiz the same day. Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready. Set Ready by Claude in chat on 2026-11-26 on the owner's word (\"yes to all three\")."
+  "draft_note": "Drafted by to-tickets for task 93 on 2026-11-26 from the café spec and its architecture notes, and cut again on the owner's answers to the quiz the same day. Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready. Set Ready by Claude in chat on 2026-11-26 on the owner's word (\"yes to all three\").",
+  "decided_for_you": [
+    {
+      "chosen": "no advisor job (c) on the builder's decisions",
+      "rejected": "an advisor ruling on the judge check asking each recorded case once, hard cases counted",
+      "why": "line (5) says every recorded judge case, 9 in 10 overall, and asking each case once with hard cases counted is that line as written, so no decision changed what a line measures or its threshold.",
+      "would_change": "if the check had dropped cases, repeated them, or counted agreement on a subset."
+    },
+    {
+      "chosen": "merged with four gating runs on the ledger and three saved; the first was overwritten, is recorded in runs/task-119/unsaved-run.json with its spend, and its outcome is unknown",
+      "rejected": "new paid gating runs to replace the lost one",
+      "why": "line (1) needs three passing runs with the café agent and the LLM judge, the three saved runs show that, the lost run's spend is counted in the 0.2824 USD, and gate.py now refuses to overwrite saved runs.",
+      "would_change": "if the lost run were shown to have failed, which would make the three passes a best of four."
+    },
+    {
+      "chosen": "merged with the re-check's one minor finding left open in tasks/reviews/119-2.md (conftest.py:10-11 says the folder runs without the product folder, but gate.py and test_cafe_slot.py still import it)",
+      "rejected": "a second fix pass, or a Proposed task for it",
+      "why": "SKILL.md rule 3 allows one fix pass, and what stays open after it stays in the review file and creates no task.",
+      "would_change": "if someone copies the café harness folder without examples/cafe_reservation_agent and relies on that docstring."
+    }
+  ]
 }
