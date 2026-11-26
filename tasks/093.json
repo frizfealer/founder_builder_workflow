@@ -34,22 +34,45 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Needs you",
   "added": "2026-11-22",
   "finished": "",
   "tokens": {
-    "agents": 0,
+    "agents": 111259,
     "main_session": "not recorded"
   },
   "source_chat": "founder_and_builder project chat, 2026-11-22",
   "draft_note": "Drafted by Claude in chat on 2026-11-22 on the owner's word (\"We should have to-ticket (or slice) as units to generate tasks\"; the choice of Matt Pocock's skill over a skill of the repo's own is Claude's recommendation, which he did not object to). Proposed. runs_as you: the manager does not take it. On 2026-11-25 the owner asked why the manager could not run this and said yes to it; Claude in chat changed runs_as to build, wrote the permission for the slice tasks into the notes, and set it Ready. Parked 2026-11-25 as permission: the protected check refuses more than one new task file and any edit to the task's notes. On 2026-11-26 the owner said yes to drafts in a docs folder; Claude in chat reworded the notes, done_means, summary and may_edit and set it Ready.",
-  "needs_you": null,
+  "needs_you": {
+    "question": "checks.py consult: \"task 93: always park, without the advisor, as your-action: only the owner can do the next step\". The builder could not run to-tickets: the skill has disable-model-invocation set, and the Skill tool refused it with \"Ask the user to run /mattpocock-skills:to-tickets themselves ... Do not replicate this skill's workflow by other means\". The tracker note is written on task/093-2 at docs/agents/issue-tracker.md (commit ab9fa84); the slices, the lint on a copy and docs/cafe-slices/README.md are not. Will you run to-tickets yourself on branch task/093-2, so a builder can finish the rest?",
+    "recommendation": "Yes. In a worktree of your own outside build/worktrees/ (git worktree add ../task-093-slices task/093-2), type /mattpocock-skills:to-tickets .claude/skills/agent-spec/examples/cafe/spec/ examples/cafe_reservation_agent/architecture-notes.md and tell it the tracker is docs/agents/issue-tracker.md and the tickets go to docs/cafe-slices/<id>.json with ids from 118; commit the drafts on task/093-2 and set the task Ready. The next run's builder brings that work over and writes the lint on a copy, README.md and the pass-or-fail line.",
+    "leaves_open": "Running it yourself means you answer to-tickets' quiz on the breakdown live, which the builder had planned to skip and list in README.md instead. It also leaves the repo with no CLAUDE.md or AGENTS.md block pointing at the tracker note, so every later to-tickets run must be told the note's path. Should a later task add that pointer block? Recommended: no, until to-tickets is run a second time.",
+    "if_vetoed": "The task stays Needs you with the tracker note only. The other way is to allow model invocation for to-tickets in your Claude Code config, which an agent may not change; then the task can be set Ready and a builder runs the whole of it."
+  },
   "decided_for_you": [
     {
       "chosen": "parked before any builder, as permission, on 2026-11-25",
       "rejected": "build first and park at step 6 when checks.py protected fails",
       "why": "checks.py protected refuses the branch whatever the builder writes, so a builder would spend about 300,000 to 500,000 tokens to reach the same park.",
       "would_change": "if checks.py protected let a task branch add more than one Proposed task, or change its own notes."
+    },
+    {
+      "chosen": "tracker note at docs/agents/issue-tracker.md, written as the setup skill's \"Other\" tracker, with the triage-label mapping in the same note",
+      "rejected": "the local .scratch/ template, and a second file docs/agents/triage-labels.md",
+      "why": "setup-matt-pocock-skills records the tracker at docs/agents/issue-tracker.md, which is where to-tickets is told to look, and done_means (1) names one note.",
+      "would_change": "if to-tickets turns out to read the tracker from another place."
+    },
+    {
+      "chosen": "no ## Agent skills pointer block in a CLAUDE.md or AGENTS.md (builder's decision)",
+      "rejected": "creating CLAUDE.md or AGENTS.md with the pointer block",
+      "why": "both files are outside may_edit (docs/), and the setup skill says to ask the user which one to create.",
+      "would_change": "if the owner wants a pointer file; it would be a task of its own."
+    },
+    {
+      "chosen": "parked as your-action, without the advisor (checks.py consult exited 1)",
+      "rejected": "a fresh builder following to-tickets' SKILL.md by hand",
+      "why": "the refusal says the skill is reserved for the user and its workflow is not to be replicated by other means, so only the owner can do the next step.",
+      "would_change": "if model invocation is allowed for to-tickets."
     }
   ]
 }
