@@ -1,0 +1,145 @@
+"""The booking tools: the only part of the café agent that calls the booking system (architecture notes, AD-1).
+
+They keep one conversation's booking record, the held table and its terms, the visitor's yes and the proposal it
+answers, and how each call ended, and they refuse what the rules forbid, so a rule holds even when the conversation
+agent's model errs:
+- a booking is refused unless a yes on record covers exactly the held proposal's terms, and was given in a visitor
+  message after the table was held, that is, after the proposal could have been shown (D1, R-03);
+- a call the booking system does not answer comes back as UNKNOWN, apart from success and failure, since it may have
+  done its work (D2).
+
+The tools do no I/O. `hold` and `book` are generators: each yields the one SystemCall it sends, is sent back the
+booking system's reply (Answered or Unanswered), and returns the Outcome for the conversation agent. Whoever runs
+them carries the call to the booking system: the test harness's agent slot does, and so would a client of the real
+system. The booking system's calls and answers below are the stand-in's (the harness's data.json); the real
+system's are not known yet (architecture notes, R1), and this module is the one place that maps them.
+"""
+from dataclasses import dataclass, field
+
+# The booking system's calls and the answers this slice reads.
+HOLD, BOOK = "hold_table", "book_held_table"
+HELD, TAKEN, BOOKED, HOLD_EXPIRED = "held", "taken", "booked", "hold expired"
+
+# How a booking tool's call ended, as the conversation agent is told it.
+SUCCEEDED, FAILED, UNKNOWN, REFUSED = "succeeded", "failed", "unknown", "refused"
+
+
+@dataclass(frozen=True)
+class Terms:
+    """The terms of a proposal, less the café, which is always the one the booking system serves."""
+    date: str  # YYYY-MM-DD
+    time: str  # HH:MM, 24-hour
+    party_size: int
+    name: str
+
+
+@dataclass(frozen=True)
+class SystemCall:
+    """One call to the booking system."""
+    tool: str
+    args: dict
+
+
+@dataclass(frozen=True)
+class Answered:
+    """The booking system's answer to a call, such as {"answer": "held", "hold_id": "H-1001"}."""
+    payload: dict
+
+
+@dataclass(frozen=True)
+class Unanswered:
+    """The booking system did not answer a call. The call may or may not have done its work."""
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """What a booking tool tells the conversation agent: how the call ended and what that means."""
+    status: str  # SUCCEEDED, FAILED, UNKNOWN or REFUSED (nothing was sent to the booking system)
+    meaning: str
+    confirmation_id: str | None = None
+
+
+@dataclass(frozen=True)
+class Held:
+    hold_id: str
+    terms: Terms
+    after_visitor_messages: int  # the visitor messages there had been when the table was held
+
+
+@dataclass(frozen=True)
+class Yes:
+    terms: Terms
+    after_visitor_messages: int  # the visitor messages there had been when the yes was given, its own included
+
+
+@dataclass(frozen=True)
+class CallEnded:
+    call: SystemCall
+    answer: str | None  # the booking system's answer; None when the call got no answer
+
+
+@dataclass
+class BookingTools:
+    """The booking tools of one conversation, with its booking record."""
+    held: Held | None = None
+    yes: Yes | None = None
+    calls: list[CallEnded] = field(default_factory=list)
+    visitor_messages: int = 0
+
+    def visitor_message(self):
+        """The visitor sent a message. Call it for each one, before the agent acts on it: a yes counts only when
+        it comes in a message after the table was held."""
+        self.visitor_messages += 1
+
+    def record_yes(self, terms):
+        """The visitor's latest message only says yes to the proposal with these terms. On a text-only channel the
+        conversation agent reads that from the message (AD-2); a later yes replaces an earlier one."""
+        self.yes = Yes(terms, self.visitor_messages)
+        return Outcome(SUCCEEDED, "The visitor's yes is on record.")
+
+    def hold(self, terms):
+        """Hold the table of these terms for the visitor."""
+        answer = yield from self._send(SystemCall(HOLD, {"date": terms.date, "time": terms.time,
+                                                         "party_size": terms.party_size, "name": terms.name}))
+        if answer is None:
+            return Outcome(UNKNOWN, "The booking system did not answer, so it is not known whether the table is held. "
+                                    "Nothing can be proposed for it.")
+        if answer["answer"] == HELD:
+            self.held = Held(answer["hold_id"], terms, self.visitor_messages)
+            return Outcome(SUCCEEDED, "The table is held for the visitor. Propose it and ask for a yes.")
+        if answer["answer"] == TAKEN:
+            return Outcome(FAILED, "The table is taken: someone else has it. Nothing is held.")
+        raise ValueError(f"the booking system answered a hold with {answer!r}")
+
+    def book(self):
+        """Book the held table, if the visitor's yes on record covers exactly its terms."""
+        refusal = self._booking_refusal()
+        if refusal:
+            return Outcome(REFUSED, f"{refusal} Nothing was sent to the booking system and nothing was booked.")
+        answer = yield from self._send(SystemCall(BOOK, {"hold_id": self.held.hold_id}))
+        if answer is None:
+            return Outcome(UNKNOWN, "The booking system did not answer, so it is not known whether the table was booked.")
+        if answer["answer"] == BOOKED:
+            self.held = None
+            return Outcome(SUCCEEDED, "The table is booked.", answer["confirmation_id"])
+        if answer["answer"] == HOLD_EXPIRED:
+            self.held = None
+            return Outcome(FAILED, "The hold expired before the booking: nothing was booked and nothing is held.")
+        raise ValueError(f"the booking system answered a booking with {answer!r}")
+
+    def _booking_refusal(self):
+        if self.held is None:
+            return "No table is held, so there is nothing to book."
+        if self.yes is None or self.yes.after_visitor_messages <= self.held.after_visitor_messages:
+            return "No yes from the visitor to the held proposal is on record."
+        if self.yes.terms != self.held.terms:
+            return "The yes on record is for other terms than the held proposal's."
+        return None
+
+    def _send(self, call):
+        """Send one call and record how it ended; returns the answer, or None when the call got no answer."""
+        reply = yield call
+        answer = reply.payload if isinstance(reply, Answered) else None
+        assert answer is not None or isinstance(reply, Unanswered), f"not a reply: {reply!r}"
+        self.calls.append(CallEnded(call, answer["answer"] if answer else None))
+        return answer

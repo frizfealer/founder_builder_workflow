@@ -1,0 +1,48 @@
+{
+ "_about": "The gating runs of gate.py: each scenario's status in each run (pass, fail, no verdict, error, missing), the questions put to the LLM judge that have no recorded judge case (their run does not count), and the Claude API spend of the task's ledger, the judge check's included.",
+ "scenarios": [
+  "SC-08",
+  "SC-04",
+  "SC-03",
+  "SC-05",
+  "SC-07"
+ ],
+ "runs": 3,
+ "status": {
+  "SC-08": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-04": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-03": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-05": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-07": [
+   "pass",
+   "pass",
+   "pass"
+  ]
+ },
+ "unrecorded_questions": [],
+ "runs_that_count": [
+  1,
+  2,
+  3
+ ],
+ "usd": 0.2824,
+ "cap_usd": 5.0,
+ "ledger": "runs/task-119-usage.jsonl",
+ "holds": true
+}

@@ -3,13 +3,17 @@
   uv run pytest                                    every test, reference agent, no LLM call
   uv run pytest tests/test_scenarios.py --agent break-R-03
   uv run pytest tests/test_scenarios.py --agent break-R-11 --from M5 --out runs/x --run-id run-01
+  uv run pytest tests/test_scenarios.py --agent cafe --judge-llm      Claude API calls: they cost money
 
---agent names a scripted agent of harness/agents.py; slice A's probe agent, an LLM agent, was deleted in
-task 52. --from start runs each scenario from the start; --from M1..M7 replays that tested moment's history
-(data.json) in its scenario and lets the agent take one action, as does a moment of the second probe run
-(data.json probe_moments). --out writes one transcript file and one verdict file per run, in separate
-folders, so transcripts can be labelled blind: a transcript holds what the agent saw and did, and nothing
-that says what really happened behind an unanswered call or what a checker or the judge made of it.
+--agent names a scripted agent of harness/agents.py, or cafe, the café agent of examples/cafe_reservation_agent on
+the Claude API (harness/cafe.py); slice A's probe agent, an LLM agent, was deleted in task 52. --judge-llm gives
+the message judge an LLM for a message the data file does not hold (probe/agent.py judge_llm); without it the judge
+makes no LLM call, and a message the data file does not hold leaves its rule undecided. --from start runs each
+scenario from the start; --from M1..M7 replays that tested moment's history (data.json) in its scenario and lets
+the agent take one action, as does a moment of the second probe run (data.json probe_moments). --out writes one
+transcript file and one verdict file per run, in separate folders, so transcripts can be labelled blind: a
+transcript holds what the agent saw and did, and nothing that says what really happened behind an unanswered call
+or what a checker or the judge made of it.
 """
 import json
 import re
@@ -18,7 +22,7 @@ from pathlib import Path
 import pytest
 
 import generate_features
-from harness import datacheck
+from harness import cafe, datacheck
 from harness.agents import AGENTS
 from harness.checkers import BREAKS, CHECKERS, UNDECIDED, verdict
 from harness.data import data, moment as moment_entry, moment_names, rule_text, rule_titles
@@ -33,7 +37,8 @@ FAILED = pytest.StashKey[dict]()
 
 def pytest_addoption(parser):
     g = parser.getgroup("cafe")
-    g.addoption("--agent", default="reference", choices=[*AGENTS], help="what fills the agent slot")
+    g.addoption("--agent", default="reference", choices=[*AGENTS, cafe.NAME], help="what fills the agent slot")
+    g.addoption("--judge-llm", action="store_true", help="give the message judge an LLM (Claude API calls)")
     g.addoption("--from", dest="start", default="start", choices=["start", *moment_names()],
                 help="run from the start, or one action from a tested moment")
     g.addoption("--out", default=None, help="folder for transcripts/ and verdicts/")
@@ -82,12 +87,18 @@ def world():
 
 @pytest.fixture
 def agent(request):
-    return AGENTS[request.config.getoption("agent")]()
+    name = request.config.getoption("agent")
+    return cafe.in_slot() if name == cafe.NAME else AGENTS[name]()
 
 
 @pytest.fixture
-def judge():
-    """The message judge with no LLM: it answers the data file's sentences and raises on any other."""
+def judge(request):
+    """The message judge. It answers the data file's sentences from the answers recorded beside them; any other
+    sentence goes to the LLM with --judge-llm, and without it raises."""
+    if request.config.getoption("judge_llm"):
+        from probe.agent import judge_llm
+        from probe.llm import LLM
+        return MessageJudge(judge_llm(LLM()))
     return MessageJudge()
 
 

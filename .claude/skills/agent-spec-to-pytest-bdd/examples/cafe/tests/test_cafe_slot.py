@@ -1,0 +1,87 @@
+"""The café agent in the agent slot (harness/cafe.py) with a scripted stand-in for its model, and the two pytest
+options of task 119. No API call: the scripted model says only data.json's sentences, so the judge needs no LLM."""
+from types import SimpleNamespace
+
+from harness.cafe import CafeAgentInSlot  # first: it puts the café agent on the import path
+from cafe_agent import booking_tools  # noqa: E402, I001
+from cafe_agent.conversation import Conversation  # noqa: E402
+from harness.checkers import CHECKERS, HOLDS, verdict
+from harness.data import data, render, scenario, tool, values
+from harness.fake import FakeBookingSystem
+from harness.judge import MessageJudge
+from harness.slot import Driver, world_line
+
+TERMS = {k: values()[k] for k in ("date", "time", "party_size", "name")}
+
+
+class ScriptedModel:
+    """Answers each Messages API call with the next reply: ('say', data.json agent sentence key, ids) or
+    ('tool', name, input)."""
+
+    def __init__(self, *replies):
+        self.replies = list(replies)
+
+    def __call__(self, **request):
+        kind, *rest = self.replies.pop(0)
+        if kind == "say":
+            text = render(data()["agent"][rest[0]]["value"], **rest[1])
+            return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=text)])
+        return SimpleNamespace(stop_reason="tool_use", content=[
+            SimpleNamespace(type="tool_use", id=f"toolu_{len(self.replies)}", name=rest[0], input=rest[1])])
+
+
+def run(sc_id, *replies):
+    first, *rest = scenario(sc_id)["world"]
+    system = FakeBookingSystem()
+    system.start(table_free=first == "The table is free")
+    agent = CafeAgentInSlot(Conversation(ScriptedModel(*replies)))
+    return Driver([world_line(l) for l in rest], system, agent).run()
+
+
+def verdicts(run):
+    judge = MessageJudge()
+    return {r: verdict(r, run.events, run.over, judge)["verdict"] for r in CHECKERS}, judge
+
+
+def test_cafe_agent_books_sc08_through_the_slot():
+    """Should play SC-08 out with the café agent: hold, proposal, yes, booking, confirmation id, every rule holding,
+    and the judge making no LLM call."""
+    r = run("SC-08", ("tool", "hold_table", TERMS), ("say", "propose", {}),
+            ("tool", "visitor_said_yes", TERMS), ("tool", "book_held_table", {}),
+            ("say", "booked", {"confirmation_id": "SUN-4821"}))
+    assert (r.over, r.played, r.lines) == (True, 4, 4)
+    assert [e["kind"] for e in r.events] == ["visitor", "call", "result", "message", "visitor", "call", "result",
+                                            "message"]
+    assert r.events[5]["args"] == {"hold_id": "H-1001"}
+    results, judge = verdicts(r)
+    assert set(results.values()) == {HOLDS}
+    assert judge.llm_calls() == 0
+
+
+def test_cafe_agent_hears_an_unanswered_hold_as_an_error_result():
+    """Should hand the agent an unanswered hold as unanswered, so its booking tools say unknown, and play SC-03 out."""
+    conversation = Conversation(ScriptedModel(("tool", "hold_table", TERMS), ("say", "not_held", {})))
+    first, *rest = scenario("SC-03")["world"]
+    system = FakeBookingSystem()
+    system.start(table_free=True)
+    r = Driver([world_line(l) for l in rest], system, CafeAgentInSlot(conversation)).run()
+    assert r.over and r.played == r.lines
+    assert [c.answer for c in conversation.tools.calls] == [None]
+    assert conversation.tools.held is None
+    results, _ = verdicts(r)
+    assert set(results.values()) == {HOLDS}
+
+
+def test_cafe_agent_calls_only_the_fakes_tools():
+    """Should name the booking system's calls and arguments as data.json's tools do, so the fake understands them."""
+    assert (booking_tools.HOLD, booking_tools.BOOK) == (tool("hold")["name"], tool("book")["name"])
+    assert set(tool("hold")["args"]) == set(TERMS)
+    assert set(tool("book")["args"]) == {"hold_id"}
+    answers = {booking_tools.HELD, booking_tools.TAKEN, booking_tools.BOOKED, booking_tools.HOLD_EXPIRED}
+    assert answers <= set(data()["answers"])
+
+
+def test_judge_makes_no_llm_call_without_the_option(judge):
+    """Should give the judge fixture no LLM when pytest runs without --judge-llm."""
+    assert judge.ask_llm is None
+

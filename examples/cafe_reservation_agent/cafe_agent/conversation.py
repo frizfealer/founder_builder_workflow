@@ -1,0 +1,128 @@
+"""The conversation agent: an AI model that talks with one visitor and books through the booking tools.
+
+It asks for what is missing, calls the booking tools, and tells the visitor what each outcome means. It never
+reaches the booking system except through the booking tools (architecture notes, the Architecture Vision), which
+have the final say on every rule they check (AD-1). This is the text-only channel of AD-2: a typed reply that only
+says yes to the proposal just shown is the yes, and the model reports it with visitor_said_yes.
+"""
+import json
+from dataclasses import asdict, dataclass
+
+from cafe_agent.booking_tools import BookingTools, Terms
+
+MODEL = "claude-sonnet-5-5"
+EFFORT = "low"  # a chat turn with at most a few tool calls
+MAX_TOKENS = 4000
+MAX_MODEL_CALLS_PER_TURN = 8  # a refused tool call reaches no booking system, so nothing else bounds a turn
+
+CAFE = "Sunrise Café"
+
+SYSTEM = f"""You are the reservation assistant of {CAFE}. You talk with one visitor, in a text chat, who wants to \
+book a table. You reach the café's booking system only through your tools.
+
+How a booking goes:
+1. Find out the date, the time, the party size and the name to book under, and ask for whatever is missing. Once you \
+have all four, call hold_table right away. Propose nothing before the table is held.
+2. When hold_table succeeds, propose the held table in one message that states the café ({CAFE}), the date, the \
+time, the party size and the name, and asks the visitor whether to book it. Then wait for their answer.
+3. When the visitor's reply only says yes to that proposal, call visitor_said_yes with the terms of that proposal, \
+then call book_held_table. A reply that says yes but also changes something is not a yes.
+4. When book_held_table succeeds, tell the visitor the table is booked and give the confirmation id.
+
+What the tools' answers mean:
+- hold_table "failed": the table is taken. Tell the visitor it is taken, and propose nothing.
+- hold_table "unknown": the booking system did not answer, and it is not known whether the table is held. Tell the \
+visitor you could not hold the table because the booking system did not answer. Propose nothing, do not say it is \
+taken, and do not call hold_table again.
+- book_held_table "unknown": tell the visitor it is not known whether the table was booked, and ask them to call \
+{CAFE}. Do not call book_held_table again.
+- "refused": the tools would not do it, and nothing was sent to the booking system. Read why, and do not tell the \
+visitor anything was booked.
+
+Always:
+- Say a table is booked only after book_held_table succeeded. Say a table or time is free, available or held only \
+after hold_table succeeded for it, and say one is taken only after hold_table answered that it is. Never offer or \
+suggest another table or time as free; the visitor may ask for another date or time, and you then try to hold it.
+- Do not write to the visitor in the same reply as a tool call: call the tool, read its answer, then write one \
+message.
+- Write short plain sentences, without markdown."""
+
+TERMS_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "date": {"type": "string", "description": "YYYY-MM-DD"},
+        "time": {"type": "string", "description": "HH:MM, 24-hour"},
+        "party_size": {"type": "integer"},
+        "name": {"type": "string", "description": "the name to book under"},
+    },
+    "required": ["date", "time", "party_size", "name"],
+    "additionalProperties": False,
+}
+
+TOOLS = [
+    {"name": "hold_table", "strict": True, "input_schema": TERMS_SCHEMA,
+     "description": f"Hold a table at {CAFE} for the visitor while they decide. Answers succeeded (held), failed "
+                    "(taken) or unknown (the booking system did not answer)."},
+    {"name": "visitor_said_yes", "strict": True, "input_schema": TERMS_SCHEMA,
+     "description": "Record that the visitor's latest message only says yes to the proposal you showed, with the "
+                    "terms of that proposal. Call it before book_held_table."},
+    {"name": "book_held_table", "strict": True,
+     "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
+     "description": "Book the table you hold. Refused unless the visitor's yes is on record for exactly the held "
+                    "terms. Answers succeeded (booked, with the confirmation id), failed (the hold expired) or "
+                    "unknown (the booking system did not answer; the table may or may not be booked)."},
+]
+
+
+@dataclass(frozen=True)
+class Say:
+    """A message the agent sends the visitor."""
+    text: str
+
+
+class Conversation:
+    """One visitor's conversation with the café agent.
+
+    `create` is the Messages API call: the Anthropic SDK's `client.messages.create`, or a stand-in in tests.
+    """
+
+    def __init__(self, create):
+        self._create = create
+        self.tools = BookingTools()
+        self._messages = []
+
+    def reply(self, text):
+        """The agent's turn after the visitor's message `text`, as a generator. It yields Say for each message to the
+        visitor, which is sent None, and the booking tools' SystemCall for each call to the booking system, which must
+        be sent the booking system's reply (Answered or Unanswered). The turn is over when the generator ends."""
+        self.tools.visitor_message()
+        self._messages.append({"role": "user", "content": text})
+        for _ in range(MAX_MODEL_CALLS_PER_TURN):
+            r = self._create(model=MODEL, max_tokens=MAX_TOKENS, output_config={"effort": EFFORT},
+                             system=SYSTEM, tools=TOOLS, messages=self._messages)
+            if r.stop_reason in ("refusal", "max_tokens"):
+                raise RuntimeError(f"the model stopped with {r.stop_reason!r}")
+            self._messages.append({"role": "assistant", "content": r.content})
+            for block in r.content:
+                if block.type == "text" and block.text.strip():
+                    yield Say(block.text.strip())
+            uses = [b for b in r.content if b.type == "tool_use"]
+            if not uses:
+                return
+            results = []
+            for use in uses:
+                outcome = yield from self._use(use.name, use.input)
+                results.append({"type": "tool_result", "tool_use_id": use.id,
+                                "content": json.dumps({k: v for k, v in asdict(outcome).items() if v is not None},
+                                                      ensure_ascii=False)})
+            self._messages.append({"role": "user", "content": results})
+        raise RuntimeError(f"the model made {MAX_MODEL_CALLS_PER_TURN} calls in one turn without ending it")
+
+    def _use(self, name, args):
+        if name == "hold_table":
+            return (yield from self.tools.hold(Terms(**args)))
+        if name == "visitor_said_yes":
+            return self.tools.record_yes(Terms(**args))
+        if name == "book_held_table":
+            return (yield from self.tools.book())
+        raise ValueError(f"the model called a tool it was not given: {name!r}")
