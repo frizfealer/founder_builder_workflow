@@ -4,10 +4,12 @@ the commands it names. The one place that knows the reply's form (.claude/skills
 reviewer.md, Return); trial.py and grade_reviews.py both read replies through it.
 
 Reviewers write the Commands section in several shapes (tasks/reviews/ holds them): bare lines, a
-fenced block, or a list whose items start with the command as inline code. All three are read.
+fenced block, or a list whose items start with the command as inline code, or start with prose
+and hold the command as inline code on a line below. All are read.
 Standard library only.
 """
 import re
+import shlex
 
 SECTION = re.compile(r"^\*\*(?P<name>[A-Z][A-Za-z -]*?):?\*\*:?(?P<rest>.*)$")
 ITEM = re.compile(r"^(?:[-*]|\d+[.)])\s+(?P<text>.*)$")
@@ -103,21 +105,41 @@ def failed(text):
     return verdict(text) != "VERDICT: PASS" or any(p["label"] == "blocking" for p in problems(text))
 
 
-def _code_span(item):
-    """The command an item starts with as inline code, or None. A command may hold backticks of its
-    own, so the span ends at the first backtick followed by the end of the line, a dash, a colon,
-    a comma or an opening parenthesis; else at the line's last backtick."""
-    first = item.splitlines()[0]
-    if first.startswith("``"):
-        end = first.find("``", 2)
-        return first[2:end].strip() if end > 2 else None
-    if not first.startswith("`"):
+def _quotes_close(command):
+    """True when the shell would read command with every quote closed."""
+    try:
+        shlex.split(command)
+        return True
+    except ValueError:
+        return False
+
+
+def _code_span(line):
+    """The command a line starts with as inline code, or None. A command may hold backticks of its
+    own, so the span ends at the first backtick that is not backslash-escaped, closes the
+    command's quotes, and is followed by the end of the line, a space or a punctuation mark; else
+    at the line's last backtick."""
+    if line.startswith("``"):
+        end = line.find("``", 2)
+        return line[2:end].strip() if end > 2 else None
+    if not line.startswith("`"):
         return None
-    ticks = [i for i, c in enumerate(first) if c == "`" and i > 0]
+    ticks = [i for i, c in enumerate(line) if c == "`" and i > 0 and line[i - 1] != "\\"]
     for i in ticks:
-        if re.match(r"(\s*$|\s+[—–-]{1,2}\s|:\s|,\s|\s+\()", first[i + 1:]):
-            return first[1:i]
-    return first[1:ticks[-1]] if ticks else None
+        if re.match(r"($|\s|[.,;:)])", line[i + 1:]) and _quotes_close(line[1:i]):
+            return line[1:i]
+    return line[1:ticks[-1]] if ticks else None
+
+
+def _item_commands(item):
+    """The commands of one list item: the inline code it starts with; else, when it starts with
+    prose, each line under it that is inline code, bare or as a sub-item."""
+    lines = item.splitlines()
+    c = _code_span(lines[0])
+    if c:
+        return [c]
+    found = (_code_span(ITEM.sub(r"\g<text>", line)) for line in lines[1:])
+    return [c for c in found if c]
 
 
 def _prose(line):
@@ -157,8 +179,8 @@ def commands(text):
             kept.append(line)
         out, unread = [], []
         for item in items("\n".join(kept)):
-            c = _code_span(item)
-            (out.append(c) if c else unread.append(item.splitlines()[0]))
+            found = _item_commands(item)
+            (out.extend(found) if found else unread.append(item.splitlines()[0]))
         return out, unread
     out = []
     for line in lines:

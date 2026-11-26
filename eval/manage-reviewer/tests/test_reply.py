@@ -78,6 +78,27 @@ def test_commands_read_fenced_blocks_after_prose():
     assert R.commands(text) == (["grep -q x a.md", "false || true"], [])
 
 
+def test_commands_end_inline_code_where_its_quotes_close():
+    """Should end an item's command at the first backtick that closes its quotes, even when words
+    follow it, and should not end it at a backslash-escaped backtick (baseline-1, cases 100, 083)."""
+    text = ("VERDICT: PASS\n\n**Commands:**\n"
+            "- `grep -qE '\"step\": \"4\", +// kind' t.md` tests (1) for step. It matches `t.md:27`.\n"
+            "- `grep -nF \"or \\`model_steps\\`, a list\" d.md`\n  - Tests (1).\n")
+    assert R.commands(text) == (["grep -qE '\"step\": \"4\", +// kind' t.md",
+                                 "grep -nF \"or \\`model_steps\\`, a list\" d.md"], [])
+
+
+def test_commands_read_code_lines_under_a_prose_item():
+    """Should take each line of inline code under an item that starts with prose as a command,
+    bare or as a sub-item (baseline-1, cases 101 and 104)."""
+    text = ("VERDICT: PASS\n\n**Commands:** (run from the root)\n"
+            "- R-04 gains the sentence (1). Reads rules.md:25-29.\n  `grep -q 'a b' rules.md`\n"
+            "- Each verify.txt passes (7):\n  `lint a`\n  - `lint b` (`verify.txt:5`)\n"
+            "- No other file changes; nothing to run.\n")
+    assert R.commands(text) == (["grep -q 'a b' rules.md", "lint a", "lint b"],
+                                ["No other file changes; nothing to run."])
+
+
 def test_commands_report_items_with_no_command():
     """Should list a command list item that holds no inline code as unread."""
     text = "VERDICT: PASS\n\n**Commands:**\n- `true`\n- the commands of each verify.txt\n"
