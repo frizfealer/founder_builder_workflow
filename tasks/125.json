@@ -1,0 +1,37 @@
+{
+  "id": 125,
+  "title": "Manager: the reviewer rates a problem that makes a line of done_means false as blocking",
+  "item": "One /iterate round on the manager's reviewer, measured with eval/manage-reviewer: the reviewer's rule for blocking says that a problem which makes a line of the task's done_means false, in what the diff adds or changes, is blocking and never minor",
+  "motivation": "The reviewer's eval (task 109, baseline of 2026-11-26) shows the reviewer misses planted defects: 4 of 6 in its worst trial and 8 of 18 over the three. In five of the eight misses the reviewer saw the planted defect and rated it minor, so the verdict stayed PASS. Each planted defect breaks exactly one line of its task's done_means. Case 081, the real miss of 2026-11-21, was missed in all three trials. The café build tasks (119 to 124) are about to be merged on this reviewer's verdicts.",
+  "notes": "THE PROBLEM, for /iterate: `missed_planted` is 4 of 6 in the worst baseline trial (eval/manage-reviewer, baseline-1..3); it should fall. `failed_clean` (0 of 3 in every trial) and `wrong_commands` (1 of 40 over the three) must not get worse. THE ONE CHANGE: in .claude/skills/manage/agents/reviewer.md, the conditions for **blocking** gain this one, in the skill's own words: the problem makes a line of the task's done_means false. The reviewer names the line. A problem it would have called minor is blocking when this holds; minor keeps what is left. Nothing else in the reviewer changes, and nothing in commands/manage.md. The eval is run as its settings say (runner: session, three trials). Read the five seen-but-minor replies first (eval/manage-reviewer/results/baseline-*/, the cases EXPERIMENTS.md E0 names) and say in the report whether the change as worded would have turned each. PASS OR FAIL, set before the run: pass when the worst trial's `missed_planted` is at most 2 of 6, with `failed_clean` 0 and `wrong_commands` no worse than the baseline's worst trial; the gate of grade.py passes as well. A fall to 3 of 6 is inconclusive and is a revert (skill-iterate rule 4). NOT IN THIS TASK: new cases, any change to the eval, the three misses where the reviewer did not see the defect at all.",
+  "summary": {
+    "what": [
+      "The reviewer gets one more rule: a problem that makes one of a task's done-when lines false is blocking, never minor.",
+      "The change is measured with the reviewer's eval: three runs of its nine cases, against the baseline of 2026-11-26.",
+      "It is kept only if the reviewer then misses clearly fewer planted defects and still fails no good work."
+    ],
+    "outcome": "The reviewer stops passing work it has itself seen to be wrong, before the café build is merged on its word.",
+    "scope": "Changes one rule in the reviewer's instructions. Leaves alone the manager's steps, the eval, its cases and its baseline.",
+    "risk": "Medium. A stricter reviewer could fail good work and cost retries; the eval's three clean cases guard that, though three is few. Reverting one merge removes it.",
+    "cost": "One change and three trials. About 2,000,000 to 2,600,000 agent tokens: the baseline's three trials used 1,888,976, plus the edit and its review."
+  },
+  "done_means": "(1) agents/reviewer.md's conditions for blocking hold the one of the notes, once, and nothing else in the reviewer or the manager's steps changes. (2) Three trials are run and graded against eval/manage-reviewer's baseline; the worst trial's missed_planted is at most 2 of 6, failed_clean is 0 in every trial, wrong_commands is no worse than the baseline's worst trial, and grade.py --gate passes. (3) eval/manage-reviewer/EXPERIMENTS.md records the experiment with the three counts per trial beside the baseline's, and what the change did to each of the five seen-but-minor cases. (4) The commands of each skill's and eval folder's verify.txt pass.",
+  "verified_by": [
+    "metrics",
+    "script"
+  ],
+  "may_edit": [],
+  "runs_as": "iterate",
+  "priority": "high",
+  "tags": [
+    "manager",
+    "skill-iterate"
+  ],
+  "depends_on": [],
+  "status": "Proposed",
+  "added": "2026-11-26",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-26",
+  "draft_note": "Drafted by Claude in chat on 2026-11-26 from the baseline of the reviewer's eval (task 109). Proposed: it waits for the owner's Ready."
+}
