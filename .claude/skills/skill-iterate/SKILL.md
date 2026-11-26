@@ -7,12 +7,13 @@ description: Improve a Claude Code skill against a graded baseline. Use when cha
 
 A process for changing a skill without guessing whether the change helped. It applies to any
 skill in this repo. Each managed skill has an `eval/<skill>/` folder with frozen inputs, a run
-prompt, a grading config and a baseline; every change is three trials, graded, against three
-baseline trials.
+prompt, a grading config and a baseline; every change is a set of trials, graded, against a
+baseline of as many trials. The eval names that number: its kind's `trials` in `grading.json`
+(`references/grading-schema.md`).
 
 ## Rules
 
-1. One change per iteration. No second change until the first has three graded trials.
+1. One change per iteration. No second change until the first has its set of graded trials.
 2. Evidence is the grade table from `scripts/grade.py`, worst value across the trials of a set,
    against the worst baseline value. Count lines, wall clock alone and "fewer findings" are not
    evidence.
@@ -33,9 +34,9 @@ baseline trials.
 ## Commands
 
 - `/setup-eval <skill>` — scaffold `eval/<skill>/`, collect the frozen inputs and run prompt,
-  write `grading.json`, run the current skill three times for the baseline, grade.
-- `/trial <skill> <set> [--n 3]` — run n trials in parallel in isolated scratch dirs, each
-  writing `results/<set>-k/trial.json`, then grade the set.
+  write `grading.json`, run the current skill the eval's number of times for the baseline, grade.
+- `/trial <skill> <set> [--n <n>]` — run n trials (default: the eval's number) in parallel in
+  isolated scratch dirs, each writing `results/<set>-k/trial.json`, then grade the set.
 - `/grade <skill> [--set <set>]` — run `grade.py`; dispatch a judge for every pending judge
   metric; rerun `grade.py`; print the table.
 - `/iterate <skill> "<problem>"` — advisor proposes an edit → editor applies it on a branch →
