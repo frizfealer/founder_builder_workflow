@@ -32,7 +32,7 @@
     "eval/manage-reviewer/grading.json"
   ],
   "runs_as": "build",
-  "priority": "",
+  "priority": "high",
   "tags": [
     "skill-iterate",
     "manager"
@@ -43,12 +43,12 @@
       "soft": false
     }
   ],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-26",
   "finished": "",
   "tokens": null,
   "source_chat": "",
-  "draft_note": "Drafted by the manager on 2026-11-26 in task 109's merge, from what both of task 109's builders noticed (rule 2: a problem in commands/trial.md that existed before task 109's branch). Priority left for the owner.",
+  "draft_note": "Drafted by the manager on 2026-11-26 in task 109's merge, from what both of task 109's builders noticed (rule 2: a problem in commands/trial.md that existed before task 109's branch). Priority left for the owner. Set Ready by Claude in chat on 2026-11-26 on the owner's word (\"1. Yes, ready\").",
   "decided_for_you": [
     {
       "chosen": "the session running /trial acts as the runner for an eval whose trial starts agents",
