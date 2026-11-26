@@ -1,0 +1,37 @@
+{
+  "id": 115,
+  "title": "Manager: a trial result is checked for staleness before any work on it, and a task that would make it stale waits",
+  "item": "Before any work on a task that has a kept result branch, the manager runs checks.py stale and parks at once when it fails; and the planner does not take a task that edits a skill's folder or its eval folder while an iterate task on that skill is Ready, in progress, or parked with a kept result branch",
+  "motivation": "Twice on 2026-11-25 a result of task 106 (trials on agent-spec) could not merge although its trials passed. Task 110, which changes the café example inside the agent-spec skill's folder, merged while 106 was parked, and the planner had listed the two as takeable together. The next run then spent 1,244,450 agent tokens on a replacement trial, a review and a fix pass before step 7's `checks.py stale` refused the merge. The check that decides runs last, and nothing orders the tasks that trip it. The owner asked on 2026-11-25 that this not happen again and holds that a task improving the manager is high priority, because the manager is the leverage that speeds up the rest.",
+  "notes": "WHAT CHANGES. (a) CHECK FIRST. In commands/manage.md step 4, for an iterate task whose earlier branch is kept (a retry, or a task set Ready again after a park): run `checks.py stale <skill> <branch>` before any trial, edit, review or advisor call. When it fails, park (reason `failed`) with the script's output as the cause and the files that changed since the branch was cut; nothing else is spent. Step 7's stale check stays as it is. (b) ORDER. The planner (`tasks.py batch`, and whatever picks the next task after a merge) leaves out a task whose `may_edit` names a path under a skill's folder or under eval/<skill>/ while an iterate task on that skill is Ready, In progress, or Needs you with a kept result branch. It prints the reason in the form its other left-for-later lines have, naming both tasks. An iterate task itself is never held back by this rule, and a hard depends_on between the two already orders them. How the script learns an iterate task's skill and its kept branch is the builder's choice, from fields and branches that exist; no new task field unless nothing else can say it, and then the report says why. (c) SKILL.md says both in one sentence each, where it describes the planner and the iterate step. Tests: a kept branch that is stale parks before work; a fresh one goes on; the planner leaves out a build task under the skill's folder while an iterate task on it is Ready, and while it is Needs you with a branch; takes it when the iterate task is Done or has no branch; and still takes a task on another skill. NOT IN THIS TASK: any change to what checks.py stale counts as stale; skill-iterate; the merge hook.",
+  "summary": {
+    "what": [
+      "Before the manager spends anything on a task that already has trial results, it checks whether those results can still be merged, and parks at once if not.",
+      "The manager does not start a task that changes a skill's files while a trial task on that skill is still open, and says which task is waiting on which."
+    ],
+    "outcome": "A trial result is no longer made unusable by another task merging first, and a result that is already unusable costs nothing more before you hear of it.",
+    "scope": "Changes the manager's planner script, one step of its run instructions, two sentences of its skill text, and their tests. Leaves alone what counts as stale, the merge check, skill-iterate and every other skill.",
+    "risk": "Low. The new order makes tasks on a skill queue behind an open trial task, so a parked trial task holds them until you decide; the planner names the reason. Reverting one merge removes it.",
+    "cost": "One builder run and one review. Task 99, a manager change of this size, used 193,310 agent tokens; this has a script change with about six test cases, so up to about 300,000."
+  },
+  "done_means": "(1) commands/manage.md runs `checks.py stale` for an iterate task with a kept branch before any other work on it and parks as failed when it fails, naming the changed files; step 7's check is unchanged. (2) The planner leaves out a task whose may_edit names a path under a skill's folder or its eval folder while an iterate task on that skill is Ready, In progress, or Needs you with a kept result branch, and prints both task ids with the reason; it takes the task when the iterate task is Done or has no kept branch. (3) Tests cover the six cases of the notes. (4) SKILL.md says each rule in one sentence. (5) The manager tests pass, all of them; tasks.py lint passes; checks.py glossary passes; the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "manager"
+  ],
+  "depends_on": [],
+  "status": "Ready",
+  "added": "2026-11-25",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-25",
+  "draft_note": "Drafted by Claude in chat on 2026-11-25 on the owner's word, after task 106 parked on the stale check (\"Manager task I think this is high priority\"). Ready on that word."
+}
