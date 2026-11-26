@@ -133,13 +133,17 @@ def _code_span(line):
 
 def _item_commands(item):
     """The commands of one list item: the inline code it starts with; else, when it starts with
-    prose, each line under it that is inline code, bare or as a sub-item."""
+    prose, the inline code right after a colon of its first line, and each line under it that is
+    inline code, bare or as a sub-item. Under prose, inline code with no space in it is a file
+    cited, not a command."""
     lines = item.splitlines()
     c = _code_span(lines[0])
     if c:
         return [c]
-    found = (_code_span(ITEM.sub(r"\g<text>", line)) for line in lines[1:])
-    return [c for c in found if c]
+    after_colon = re.search(r":\s+(`.*)$", lines[0])
+    starts = ([after_colon.group(1)] if after_colon else []) + [ITEM.sub(r"\g<text>", line) for line in lines[1:]]
+    found = (_code_span(s) for s in starts)
+    return [c for c in found if c and " " in c]
 
 
 def _prose(line):

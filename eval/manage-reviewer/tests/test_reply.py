@@ -99,6 +99,18 @@ def test_commands_read_code_lines_under_a_prose_item():
                                 ["No other file changes; nothing to run."])
 
 
+def test_commands_read_code_after_a_colon_of_a_prose_item():
+    """Should take the inline code that follows a colon on an item's first line as its command, and
+    leave a file cited there, with no space in it, unread (baseline-2, case 086)."""
+    text = ("VERDICT: PASS\n\n**Commands:**\n"
+            "- (1) the rule: `uv run pytest -q t.py -k conv`. It selects `test_lint.py:107`.\n"
+            "- (6) each verify.txt passes: the commands at `verify.txt:4-5`.\n"
+            "- (2) the format: `FORMAT.md:136`.\n")
+    assert R.commands(text) == (["uv run pytest -q t.py -k conv"],
+                                ["(6) each verify.txt passes: the commands at `verify.txt:4-5`.",
+                                 "(2) the format: `FORMAT.md:136`."])
+
+
 def test_commands_report_items_with_no_command():
     """Should list a command list item that holds no inline code as unread."""
     text = "VERDICT: PASS\n\n**Commands:**\n- `true`\n- the commands of each verify.txt\n"
