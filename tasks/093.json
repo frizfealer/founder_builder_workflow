@@ -34,11 +34,11 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-22",
-  "finished": "",
+  "finished": "2026-11-26",
   "tokens": {
-    "agents": 111259,
+    "agents": 366548,
     "main_session": "not recorded"
   },
   "source_chat": "founder_and_builder project chat, 2026-11-22",
@@ -68,6 +68,18 @@
       "rejected": "a fresh builder following to-tickets' SKILL.md by hand",
       "why": "the refusal says the skill is reserved for the user and its workflow is not to be replicated by other means, so only the owner can do the next step.",
       "would_change": "if model invocation is allowed for to-tickets."
+    },
+    {
+      "chosen": "no advisor job (c) on the builder's decisions",
+      "rejected": "an advisor ruling on whether the builder's check script changes what line (2) proves",
+      "why": "the decisions (where the check lives, how it matches the README's lint output, what line 5 runs) change how the builder's own check reads the lines, not what any done_means line measures or counts as a pass.",
+      "would_change": "if a decision had changed a line's inputs or threshold, such as accepting a lint output with problems."
+    },
+    {
+      "chosen": "merged with the re-check's two minor findings left open in tasks/reviews/093-2.md (one-step scenarios pass the line-3 path check; three values copied from checks.py)",
+      "rejected": "a second fix pass, or a Proposed task for them",
+      "why": "SKILL.md rule 3 allows one fix pass, and what stays open after it stays in the review file and creates no task.",
+      "would_change": "if the check script were used again on another slicing, where a one-step gating scenario could occur."
     }
   ]
 }
