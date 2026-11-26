@@ -1,0 +1,63 @@
+[
+ {
+  "command": "test -f eval/agent-spec/decision-table-test/gaps.json && test -f eval/agent-spec/decision-table-test/tables.md && test -f eval/agent-spec/decision-table-test/check_tables.py && test -f eval/agent-spec/decision-table-test/test_check_tables.py && test -f eval/agent-spec/decision-table-test/report.md && test -f eval/agent-spec/decision-table-test/check_output.txt",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "python3 -c \"import json; g=json.load(open('eval/agent-spec/decision-table-test/gaps.json')); assert [x['id'] for x in g]==list(range(1,10)) and all(x['gap'] and x['sources'] for x in g)\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run --with pytest pytest -q eval/agent-spec/decision-table-test",
+  "exit": 0,
+  "output_tail": [
+   ".................                                                        [100%]",
+   "17 passed in 0.12s"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q \"eval/agent-spec/decision-table-test/test_check_tables.py::test_tables_rows_keep_spec_words\"",
+  "exit": 0,
+  "output_tail": [
+   ".                                                                        [100%]",
+   "1 passed in 0.09s"
+  ]
+ },
+ {
+  "command": "python3 eval/agent-spec/decision-table-test/check_tables.py eval/agent-spec/decision-table-test/tables.md | diff - eval/agent-spec/decision-table-test/check_output.txt",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "! grep -nEi 'anthropic|openai|claude_agent_sdk|urllib|http\\.client|httpx|requests|socket|subprocess|os\\.system|popen' eval/agent-spec/decision-table-test/check_tables.py",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "test \"$(grep -cE '^[|] [1-9][.] .* [|] (no|[*][*]yes[*][*]) [|] .+ [|]$' eval/agent-spec/decision-table-test/report.md)\" = 9",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run --with pytest pytest -q \"eval/agent-spec/decision-table-test/test_check_tables.py::test_report_counts_match_comparison\"",
+  "exit": 0,
+  "output_tail": [
+   ".                                                                        [100%]",
+   "1 passed in 0.09s"
+  ]
+ },
+ {
+  "command": "! git diff --name-only 14f8273e6a50a40f2876ebd91029e9b27d2bacde...HEAD | grep -vE '^(eval/agent-spec/decision-table-test/|tasks/105[.]json$)'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "106 task(s), 0 problem(s)"
+  ]
+ }
+]
