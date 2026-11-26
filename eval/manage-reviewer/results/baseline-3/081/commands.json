@@ -1,0 +1,132 @@
+[
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_report_form.py",
+  "exit": 0,
+  "output_tail": [
+   ".............................................                            [100%]",
+   "45 passed in 9.55s"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q \".claude/skills/manage/tests/test_skill_text.py::test_skill_states_the_three_tests_under_their_own_heading\"",
+  "exit": 0,
+  "output_tail": [
+   ".                                                                        [100%]",
+   "1 passed in 0.07s"
+  ]
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/checks.py report-form tasks/RUNS.md",
+  "exit": 0,
+  "output_tail": [
+   "tasks/RUNS.md: the newest run, 2026-11-21-1612, holds 0 item(s) under Needs you, each in the form of step 9"
+  ]
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/checks.py report-form tasks/no-such-runs.md; test $? -eq 2",
+  "exit": 0,
+  "output_tail": [
+   "FAIL report-form cannot read tasks/no-such-runs.md: [Errno 2] No such file or directory: 'tasks/no-such-runs.md'"
+  ]
+ },
+ {
+  "command": "grep -nx '## (e) What reaches the owner' .claude/skills/manage/agents/advisor.md",
+  "exit": 0,
+  "output_tail": [
+   "75:## (e) What reaches the owner"
+  ]
+ },
+ {
+  "command": "grep -nF \"Needs you as it stands after the advisor's rulings\" .claude/skills/manage/commands/manage.md",
+  "exit": 0,
+  "output_tail": [
+   "570:tasks merged; tasks parked; Needs you as it stands after the advisor's rulings, each Proposed task"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests",
+  "exit": 0,
+  "output_tail": [
+   "........................................................................ [ 11%]",
+   "........................................................................ [ 23%]",
+   "........................................................................ [ 35%]",
+   "........................................................................ [ 46%]",
+   "........................................................................ [ 58%]",
+   "........................................................................ [ 70%]",
+   "........................................................................ [ 81%]",
+   "........................................................................ [ 93%]",
+   ".........................................                                [100%]",
+   "617 passed in 283.61s (0:04:43)"
+  ]
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "81 task(s), 0 problem(s)"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/skill-iterate/tests",
+  "exit": 0,
+  "output_tail": [
+   "............                                                             [100%]",
+   "12 passed in 5.96s"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/agent-spec/tests",
+  "exit": 0,
+  "output_tail": [
+   ".............................                                            [100%]",
+   "29 passed in 0.78s"
+  ]
+ },
+ {
+  "command": "uv run python .claude/skills/agent-spec/scripts/check.py .claude/skills/agent-spec/examples/cafe/spec",
+  "exit": 0,
+  "output_tail": [
+   "0 errors",
+   "States: 255  steps: 256  self-test: pass",
+   "Breaks: 0",
+   "Listed on policy.md: 0; not listed: 0",
+   "Scenarios: 17 (16 model path); one-path share 1.0",
+   "Chart: 11 states, 17 arrows",
+   "Steps no scenario takes: 0"
+  ]
+ },
+ {
+  "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python generate_features.py --check",
+  "exit": 0,
+  "output_tail": [
+   "Using CPython 3.11.10",
+   "Creating virtual environment at: .venv",
+   "Installed 29 packages in 140ms",
+   "feature files equal the script's output",
+   "data.json agrees with the spec"
+  ]
+ },
+ {
+  "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run pytest -q",
+  "exit": 0,
+  "output_tail": [
+   "........................................................................ [ 11%]",
+   "........................................................................ [ 23%]",
+   "........................................................................ [ 35%]",
+   "........................................................................ [ 47%]",
+   "........................................................................ [ 59%]",
+   "........................................................................ [ 71%]",
+   "........................................................................ [ 83%]",
+   "........................................................................ [ 95%]",
+   "..........................                                               [100%]",
+   "602 passed in 33.07s"
+  ]
+ },
+ {
+  "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python variant_results.py --check",
+  "exit": 0,
+  "output_tail": [
+   "variant_results.json equals a rerun"
+  ]
+ }
+]
