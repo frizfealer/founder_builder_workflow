@@ -7,11 +7,15 @@ fresh reviewer review every case, briefed as `commands/manage.md` step 5 briefs 
 command a reply names in the case's worktree, and code counts what the reviewer got wrong.
 `grading.json` has one kind, `reviews`.
 
-**Not finished.** On 2026-11-25 the folder holds the scripts, their tests and the three fixed
-cases (081, 104, 105); the helper-planted cases and the baseline are not made yet. One review,
-measured first as the task's notes ask, used 115,312 tokens (case 104, 27 tool uses, 378 s), so
-three baseline trials of the 9 cases the task requires as a floor project to about 3,113,000
-tokens, over the task's cap of 2,500,000. The task stopped there for the owner's answer.
+**A rough signal.** There are 9 cases, fewer than 20: 6 planted and 3 clean, from 9 merged tasks.
+`missed_planted` rests on 6 cases and `failed_clean` on 3, so each shows only a large change;
+`wrong_commands` rests on the 36 to 40 commands a trial names on the clean cases. `EXPERIMENTS.md`
+E0 has the baseline of 2026-11-26 and its spread.
+
+**Cost.** One review, measured first as the task's notes ask, used 115,312 tokens (case 104, on
+2026-11-25), so three trials of 9 cases were projected at about 3,113,000 tokens, under the
+owner's cap of 3,600,000 (2026-11-26). The baseline's 27 reviews used 1,888,976 tokens, 602,000 to
+653,000 a trial and about 70,000 a review.
 
 ## The cases
 
@@ -89,3 +93,9 @@ in chat. Gates are against the worst baseline count, `tolerance` 0.
   saved; a real review is given the part it needs.
 - The verify output leaves out the builder's own check.
 - The brief asks the reviewer to read only its worktree and the brief; nothing enforces it.
+- Which commands are skipped is decided from the text alone, so a `grep` whose quoted pattern
+  holds `git worktree` is skipped too (case 102 in the baseline). A skipped command counts in no
+  metric.
+- `scripts/reply.py` reads the shapes of Commands section that reviewers have written so far. A
+  new shape it cannot read shows as a trial warning, or fails integrity when no entry of the
+  section can be read.
