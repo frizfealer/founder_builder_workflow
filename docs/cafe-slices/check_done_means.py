@@ -1,27 +1,34 @@
 #!/usr/bin/env python3
 """Task 93's check: whether each line of its done_means holds on the branch checked out here.
 
-Run from the repo root: python3 docs/cafe-slices/check_done_means.py
+Run from anywhere: python3 docs/cafe-slices/check_done_means.py
 Prints one PASS or FAIL line per done_means line, with the evidence under it; exits 1 when any
 line fails. It calls no model. Line 5 runs the commands of every skill's verify.txt, which takes
 a few minutes. The temporary copy for line 2 goes to build/cafe-slices-copy/ (git-ignored),
 made from HEAD, so commit before running it.
+
+It imports nothing from the manager's scripts, so a change there cannot break this record's
+check; it runs tasks.py and the verify.txt commands as commands, as a person would.
 """
 import json
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, ".claude/skills/manage/scripts")
-from checks import VERIFY_LIST, VERIFY_TIMEOUT, WORKING_BRANCH, verify_commands  # noqa: E402
-
-SLICES = Path("docs/cafe-slices")
+ROOT = Path(__file__).resolve().parents[2]  # the repo or worktree this file is in; every path below is under it
+SLICES = ROOT / "docs/cafe-slices"
 README = SLICES / "README.md"
-TRACKER_NOTE = Path("docs/agents/issue-tracker.md")  # where setup-matt-pocock-skills records the tracker
-FEATURES = Path(".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/features")
-COPY = Path("build/cafe-slices-copy")
+TRACKER_NOTE = ROOT / "docs/agents/issue-tracker.md"  # where setup-matt-pocock-skills records the tracker
+FEATURES = ROOT / ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/features"
+COPY = ROOT / "build/cafe-slices-copy"
 TASKS_LINT = ".claude/skills/manage/scripts/tasks.py"
+WORKING_BRANCH = "re-create-from-scratch"  # the branch task branches leave from, as the manager's checks.py names it
+TIMEOUT = 600  # seconds per command, as the manager allows a verify.txt command
+# What tasks.py lint prints when it passes. The count of tasks grows as the working branch adds
+# tasks, so the README's copy of the output is matched by this form, not by its exact count.
+LINT_PASSED = re.compile(r"^\d+ task\(s\), 0 problem\(s\)$", re.MULTILINE)
 
 # What task 93's notes, step (b), say the tracker note must say, each as text the note holds.
 TRACKER_NOTE_SAYS = {
@@ -40,7 +47,7 @@ TRACKER_NOTE_SAYS = {
 
 
 def run(command):
-    p = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=VERIFY_TIMEOUT)
+    p = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=TIMEOUT, cwd=ROOT)
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
@@ -80,16 +87,30 @@ def line_2(slices):
                         + ("" if fine else "  <- not a Proposed draft blocked only by other drafts"))
     shutil.rmtree(COPY, ignore_errors=True)
     COPY.mkdir(parents=True)
-    subprocess.run(f"git archive HEAD | tar -x -C {COPY}", shell=True, check=True)
+    subprocess.run(f"git archive HEAD | tar -x -C {COPY}", shell=True, check=True, cwd=ROOT)
     for p in SLICES.glob("*.json"):
         shutil.copy(p, COPY / "tasks" / p.name)
     code, out = run(f"python3 {TASKS_LINT} lint --root {COPY}")
     readme = README.read_text()
+    in_readme = LINT_PASSED.findall(readme)
     evidence += [f"tasks.py lint --root {COPY}: exit {code}: {out}",
-                 f"that output is in {README}: {out in readme}",
+                 f"a passing lint output is in {README}: {in_readme or 'none'}",
                  f"{README} has a Hand edits section: {'## Hand edits' in readme}"]
-    ok &= code == 0 and out in readme and "## Hand edits" in readme
+    ok &= code == 0 and bool(LINT_PASSED.fullmatch(out)) and bool(in_readme) and "## Hand edits" in readme
     return report(2, ok, evidence)
+
+
+def when_steps(feature):
+    """The scenario's steps from its When to its Then: what the visitor and the booking calls do."""
+    steps, acting = [], False
+    for line in feature.read_text().splitlines():
+        word, _, rest = line.strip().partition(" ")
+        if word == "Then":
+            break
+        acting |= word == "When"
+        if acting and word in ("When", "And"):
+            steps.append(rest)
+    return steps
 
 
 def line_3(slices):
@@ -104,7 +125,21 @@ def line_3(slices):
                 f"its path (item): {t['item']}",
                 f"its gating scenarios: {ids or 'none named'}",
                 f"each has a feature file in {FEATURES}: {not absent}" + (f" (absent: {absent})" if absent else "")]
-    return report(3, bool(t["item"]) and bool(ids) and not absent, evidence)
+    if not t["item"] or not ids or absent:
+        return report(3, False, evidence)
+    # One end-to-end path: the longest scenario runs from the visitor's ask to a booking, and every
+    # other one follows its steps and leaves it only at its own last step (a branch off the path,
+    # such as a taken table), so no scenario starts a path of its own.
+    steps = {s: when_steps(FEATURES / f"{s}.feature") for s in ids}
+    main = max(ids, key=lambda s: len(steps[s]))
+    end_to_end = steps[main][-1] == "booking call answers booked"
+    off_path = [s for s in ids if steps[main][:len(steps[s]) - 1] != steps[s][:-1]]
+    evidence.append(f"the path, {main}: {' -> '.join(steps[main])}"
+                    + ("" if end_to_end else "  <- does not end in a booking"))
+    evidence += [f"{s} follows it for {len(steps[s]) - 1} step(s), then: {steps[s][-1]}"
+                 + ("  <- leaves the path before its last step" if s in off_path else "")
+                 for s in ids if s != main]
+    return report(3, end_to_end and not off_path, evidence)
 
 
 def line_4(slices):
@@ -123,8 +158,10 @@ def line_4(slices):
 
 def line_5():
     commands = [f"python3 {TASKS_LINT} lint"]
-    for verify in sorted(Path(".claude/skills").glob(f"*/{VERIFY_LIST}")):
-        commands += verify_commands(verify.read_text())
+    for verify in sorted((ROOT / ".claude/skills").glob("*/verify.txt")):
+        # a verify.txt holds one command per line; a blank line or a # comment is not one
+        commands += [line.strip() for line in verify.read_text().splitlines()
+                     if line.strip() and not line.strip().startswith("#")]
     evidence, ok = [], True
     for command in commands:
         code, out = run(command)
