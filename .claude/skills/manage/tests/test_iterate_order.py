@@ -96,6 +96,16 @@ def test_batch_never_holds_back_an_iterate_task_and_leaves_a_hard_dependency_to_
     assert ids == [2]
 
 
+def test_batch_leaves_a_chain_of_hard_dependencies_to_order_them():
+    """Should take a task on the skill that the iterate task waits on through a chain of hard dependencies, so the chain does not leave every task blocked."""
+    deepest = task(1, may_edit=[".claude/skills/agent-spec/"])
+    middle = task(2, may_edit=["docs/"], depends_on=[{"id": 1, "soft": False}])
+    later = iterate(3, "agent-spec") | {"depends_on": [{"id": 2, "soft": False}]}
+    ids, why = batch(deepest, middle, later)
+    assert ids == [1], why
+    assert "waits on iterate task" not in why
+
+
 def test_batch_counts_an_iterate_task_naming_no_skill_as_on_every_skill():
     """Should hold a task on any skill's folder while an iterate task that names no skill is Ready, as the side-by-side rule counts it."""
     unnamed = task(2) | {"runs_as": "iterate", "title": "One change", "item": ""}
@@ -171,8 +181,8 @@ def test_step_4_runs_the_stale_check_first_on_a_kept_iterate_branch():
 
 PLANNER_RULE = ("A task whose `may_edit` names a path in a skill's folder or its eval folder waits while an "
                 "iterate task on that skill is Ready, In progress, or Needs you with its result branch kept, "
-                "since its merge would make that result stale; a hard dependency between the two orders them "
-                "instead, and the iterate task itself never waits for this.")
+                "since its merge would make that result stale; a chain of hard dependencies between the two "
+                "orders them instead, and the iterate task itself never waits for this.")
 CHECK_FIRST_RULE = ("An iterate task with a result branch an earlier run kept runs `checks.py stale` on that "
                     "branch before any other work on it, and parks at once when it fails.")
 

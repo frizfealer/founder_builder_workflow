@@ -385,18 +385,33 @@ def conflict(a, b, skills):
     return None
 
 
+def hard_dependencies(by_id, t):
+    """The ids of the tasks t hard-depends on, directly or through a chain of hard dependencies.
+    by_id maps each id to its task. Stops at a cycle, which lint does not refuse beyond one task
+    depending on itself."""
+    found, todo = set(), [t]
+    while todo:
+        for d in todo.pop()["depends_on"]:
+            if not d["soft"] and d["id"] not in found:
+                found.add(d["id"])
+                todo.append(by_id[d["id"]])
+    return found
+
+
 def waits_on_iterate(t, tasks, skills, kept):
     """Why t waits for an open iterate task, or None: t may edit a path in the iterate task's skill
     folder or eval folder, so its merge would make that task's result stale (task 115). An
     iterate task is open when it is Ready or In progress, or Needs you while kept (from
     kept_branches) holds a result branch of its skill. An iterate task never waits for this, and
-    two tasks a hard dependency orders are left to it."""
+    two tasks a chain of hard dependencies orders, either way, are left to it: holding t there
+    would leave every task of the chain blocked."""
     if t["runs_as"] == "iterate":
         return None
-    for o in sorted(tasks.values(), key=lambda o: o["id"]):
+    by_id = {x["id"]: x for x in tasks.values()}
+    for o in sorted(by_id.values(), key=lambda o: o["id"]):
         if o["runs_as"] != "iterate" or o["status"] not in {"Ready", "In progress", "Needs you"}:
             continue
-        if any(d["id"] == y["id"] and not d["soft"] for x, y in ((t, o), (o, t)) for d in x["depends_on"]):
+        if o["id"] in hard_dependencies(by_id, t) or t["id"] in hard_dependencies(by_id, o):
             continue
         skill = iterate_skill(o, skills)
         names = [skill] if skill else skills

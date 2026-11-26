@@ -130,7 +130,8 @@ branch name exists from an earlier run, add `-2`, `-3`, to the worktree's name t
   Ready again after a park), first run `checks.py stale <skill> <kept branch>`, before any trial,
   edit, review or advisor call. When it fails, park (reason `failed`) at once with its output as the
   cause: it names each file the working branch changed in the skill's folder or its eval folder
-  since that branch was cut. Nothing else is spent on the task. When it passes, go on. Then
+  since that branch was cut. The park goes through step 8, its advisor job (b) included; nothing
+  else is spent on the task. When it passes, go on. Then
   follow `.claude/commands/iterate.md` for the skill the task names, with the
   task's problem, all of it in the task's worktree: every brief names `<worktree>` as for a
   builder, and its trials and grades run there. Its preconditions and stop list apply. The
