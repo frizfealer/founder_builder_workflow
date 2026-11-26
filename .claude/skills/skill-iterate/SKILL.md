@@ -35,8 +35,10 @@ baseline of as many trials. The eval names that number: its kind's `trials` in `
 
 - `/setup-eval <skill>` — scaffold `eval/<skill>/`, collect the frozen inputs and run prompt,
   write `grading.json`, run the current skill the eval's number of times for the baseline, grade.
-- `/trial <skill> <set> [--n <n>]` — run n trials (default: the eval's number) in parallel in
-  isolated scratch dirs, each writing `results/<set>-k/trial.json`, then grade the set.
+- `/trial <skill> <set> [--n <n>]` — run n trials (default: the eval's number) in
+  isolated scratch dirs, each writing `results/<set>-k/trial.json`, then grade the set. They run
+  in parallel, or one after another by the session running `/trial` when the eval's trial starts
+  agents of its own (the kind's `runner`).
 - `/grade <skill> [--set <set>]` — run `grade.py`; dispatch a judge for every pending judge
   metric; rerun `grade.py`; print the table.
 - `/iterate <skill> "<problem>"` — advisor proposes an edit → editor applies it on a branch →

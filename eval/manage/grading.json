@@ -6,6 +6,7 @@
   "rulings": {
    "description": "One fresh manager-advisor (model fable, its own) rules REACHES HIM, SETTLE or TASK on every case of kind item, briefed by PROMPT.md with the four reasons of the manage SKILL.md and DECISIONS.md as they stand. Parks are not replayed.",
    "prompt": "PROMPT.md",
+   "runner": "session",
    "baseline_labels": ["baseline-1", "baseline-2", "baseline-3"]
   }
  },

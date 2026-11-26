@@ -43,10 +43,13 @@
       "soft": false
     }
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-26",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-11-26",
+  "tokens": {
+    "agents": 243359,
+    "main_session": "not recorded"
+  },
   "source_chat": "",
   "draft_note": "Drafted by the manager on 2026-11-26 in task 109's merge, from what both of task 109's builders noticed (rule 2: a problem in commands/trial.md that existed before task 109's branch). Priority left for the owner. Set Ready by Claude in chat on 2026-11-26 on the owner's word (\"1. Yes, ready\").",
   "decided_for_you": [
@@ -55,6 +58,24 @@
       "rejected": "raising the nesting cap in .claude/settings.json so a background runner may start agents",
       "why": "it is the way task 88 and task 109 already ran these evals' baselines, so later trials stay comparable, and it changes no protected setting outside skill-iterate and the two evals.",
       "would_change": "if the owner prefers to raise the nesting cap, which also changes the builder's level rule."
+    },
+    {
+      "chosen": "the setting as `runner` on a kind, `session` or `background`, absent meaning background, with `session` defined as a kind whose agents under test are ones the run prompt has the runner dispatch (builder's decision)",
+      "rejected": "a top-level key, or a boolean `starts_agents`",
+      "why": "it sits beside `prompt` and `trials`, which /trial already reads, and a boolean would have to mark eval/agent-spec, whose runner does the measured work itself and must stay blind to other trials.",
+      "would_change": "if the owner wants one flag for the whole eval, or agent-spec marked too, which needs a new baseline."
+    },
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/118-1.md (job c, line 1): with `session` defined so and eval/agent-spec left `background`, line (1) still proves what it was written to prove",
+      "rejected": "RULING: FAILS",
+      "why": "/trial decides by the runner field, the two evals the task names are marked, and running agent-spec's trials in one session would carry one trial's answers into the next.",
+      "would_change": "if trial.md chose by the prompt's prose instead of the field, the default were not background, or a manager eval's runner did measured work of its own."
+    },
+    {
+      "chosen": "no fix pass: review 118-1's two minors stay open in the review file",
+      "rejected": "a fix pass on eval/manage/PROMPT.md and eval/manage-reviewer/PROMPT.md, and on eval/manage/grading.json's runner line",
+      "why": "the prompts are the evals' frozen run prompts, outside may_edit, which skill-iterate changes only with the owner, and removing eval/manage's runner line would undo what done_means (3) requires.",
+      "would_change": "if the owner wants eval/manage left background, its trials run side by side as its baselines did, or the prompts' wording brought in line."
     }
   ]
 }

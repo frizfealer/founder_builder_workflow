@@ -6,6 +6,7 @@
   "reviews": {
    "description": "One fresh manager-reviewer (model opus, its own) per case, each given reviewer-brief.md filled for its case by scripts/trial.py, in a worktree of its own holding the case's work; then each command a reply names runs in that worktree.",
    "prompt": "PROMPT.md",
+   "runner": "session",
    "baseline_labels": ["baseline-1", "baseline-2", "baseline-3"]
   }
  },
