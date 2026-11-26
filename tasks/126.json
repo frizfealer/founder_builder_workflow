@@ -1,0 +1,58 @@
+{
+  "id": 126,
+  "title": "Café: the booking system, built as part of the product",
+  "item": "The café's booking system is built as part of the product: a small service with a store that holds, books and releases tables as the spec's claims about the booking system say, checked by the same tests the stand-in passes, with the agent's booking tools pointed at it and a way to talk to the agent outside the tests",
+  "motivation": "The café spec lists the booking system as an outside system owned by Sunrise Café, and slices 119 to 124 build the agent against the stand-in that lives in the test harness. The owner ruled on 2026-11-26 that this is not right for this case: the café product is built from the ground up, so the booking system is a needed part of the system and is ours to build; on a project with systems already in place it would be a peripheral system that need not be built. He agreed that a real booking system does not test the riskiest assumption (whether the workflow can produce an agent that follows its rules), so it comes after the six slices. He also holds it should not be called a demo slice. One more reason: the stand-in was written from the spec by the same hands, so if the spec is wrong about how a booking system behaves, the tests and the agent agree with each other and are both wrong.",
+  "status": "Proposed",
+  "added": "2026-11-26",
+  "finished": "",
+  "notes": "Draft, for the owner's Ready after the six slices. BEFORE READY, two things that are his. (a) THE SPEC, through the loop from a later stage back to the spec: the Systems table of claims.md names the booking system's owner as Sunrise Café, an outside system. His ruling makes it part of the product. The claims about what it answers (held, taken, booked, hold expired, no answer, a hold that lapses) stay, and become what the product's own booking system must do; a finding in examples/cafe_reservation_agent/spec_findings.json carries the change, applied by agent-spec's update. (b) THE ARCHITECTURE NOTES get a new significant decision for the booking system, put to him by the architecture-notes skill and accepted by him before any build: where reservations are stored (his stack is Python and Postgres; the smallest store that keeps a hold and a booking across restarts is the default to weigh), how the booking tools reach it, and how a hold lapses. WHAT IS BUILT, once those stand. (1) The booking system behind the interface the booking tools already call, so the agent and the tools do not change. (2) CONTRACT TESTS: one set of tests of that interface, run against the harness's stand-in and against the real booking system; where the two differ, the report says which one the spec's claims support, and the other is corrected. (3) A way to talk to the agent outside the tests, on the text channel, against the real booking system; the yes button and the choice of channel stay with risk R3 of the notes. (4) The scenario tests still pass as before; whether the gating scenarios also run against the real booking system is decided in the architecture decision. NOT IN THIS TASK: any real café's system, a hosted deployment, and channels other than text. This task is likely cut into two or three slices by to-tickets once the decision stands; it is one task until then.",
+  "depends_on": [
+    {
+      "id": 119,
+      "soft": false
+    },
+    {
+      "id": 120,
+      "soft": false
+    },
+    {
+      "id": 121,
+      "soft": false
+    },
+    {
+      "id": 122,
+      "soft": false
+    },
+    {
+      "id": 123,
+      "soft": false
+    },
+    {
+      "id": 124,
+      "soft": false
+    }
+  ],
+  "source_chat": "founder_and_builder project chat, 2026-11-26",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "examples"
+  ],
+  "tokens": null,
+  "summary": {
+    "what": [
+      "The café's booking system is built as part of the product, as you ruled: a small service that holds, books and releases tables and keeps them in a store.",
+      "One set of tests of the booking interface runs against both the test stand-in and the real booking system, so a difference between them shows.",
+      "The agent's booking tools are pointed at the real booking system, and there is a way to talk to the agent outside the tests."
+    ],
+    "outcome": "The café product is whole: an agent you can talk to that books into a booking system that keeps the bookings, with nothing standing in.",
+    "scope": "Adds the booking system, its tests and a text way to talk to the agent, after one spec change and one architecture decision that are yours. Leaves the agent's rules, its tools' interface and the scenario tests as the six slices leave them.",
+    "risk": "Medium. It is the first part with stored data, and a wrong store design is costly to change later, which is why the architecture decision comes to you first. No money is moved and no real café is touched.",
+    "cost": "No measured figure. One architecture pass of yours, then likely two or three builder tasks; the slices give 400,000 to 600,000 agent tokens each as their own estimate."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-26 on the owner's yes to a task that depends on the six slices, and on his ruling that the booking system is part of the product in this from-the-ground-up case. Proposed: it waits for the six slices, his spec ruling applied, his architecture decision and his Ready; done_means is written then."
+}
