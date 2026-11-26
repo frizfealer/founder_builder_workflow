@@ -28,10 +28,10 @@
     "skill-iterate"
   ],
   "depends_on": [],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-26",
   "finished": "",
   "tokens": null,
   "source_chat": "founder_and_builder project chat, 2026-11-26",
-  "draft_note": "Drafted by Claude in chat on 2026-11-26 from the baseline of the reviewer's eval (task 109). Proposed: it waits for the owner's Ready."
+  "draft_note": "Drafted by Claude in chat on 2026-11-26 from the baseline of the reviewer's eval (task 109). Set Ready by Claude in chat the same day on his word (\"yes to all three\")."
 }
