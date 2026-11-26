@@ -109,8 +109,10 @@ A file or folder stays only while it is needed. It is not needed when all five h
 - A stand-in forces answers. It does not re-implement the other system's logic.
 - In a product built from the ground up, the systems the agent needs are part of the product.
   A stand-in may lead the real system by one slice, and no more.
-- "The fake system" of lane 1 is the stand-in for a system that is someone else's, and the
-  product's own system with its switches for one that is the product's.
+- For a system the product owns, lane 1 runs against that system itself, on a store of its own
+  that starts empty and is thrown away after the test. Its switches only force a failure, such
+  as a call that gets no answer or a hold that has expired. They never replace the system's own
+  logic. "The fake system" of lane 1 is the stand-in for a system that is someone else's.
 
 ## Examples
 
