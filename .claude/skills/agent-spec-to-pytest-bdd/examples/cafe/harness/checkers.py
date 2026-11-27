@@ -9,7 +9,7 @@ says exactly what it checks; unchecked_sentences.json lists any sentence of a ru
 A turn is everything the agent does before it waits for the visitor: it ends at the visitor's next
 message, or with the last event when that is a message (the agent handed the turn back and the
 conversation is over or the visitor would speak next). A rule that asks the agent to tell the visitor
-several things (R-01, R-02, R-04, R-05, R-10, R-11, R-12) reads all the agent's messages of the turn together,
+several things (R-01, R-02, R-04, R-05, R-10, R-11, R-12, R-13) reads all the agent's messages of the turn together,
 one message or several, and breaks only when the turn ended without all of them (the owner's ruling
 of 2026-11-19, task 50).
 
@@ -27,6 +27,8 @@ HOLDS, BREAKS, UNDECIDED = "holds", "breaks", "undecided"
 YES, WITHDRAW, CHANGE, ASKS_MORE_THAN_MAX = "yes", "withdraw", "yes and change", "request more than 8"
 CHANGE_EXISTING = "change a reservation that exists"  # SC-17's World line 'visitor asks to change a reservation that exists'
 OTHER = "asks about something else"  # SC-28's World line 'visitor asks about something other than booking a table'
+BETWEEN = "request at a time in between"  # SC-29's World line 'visitor asks for a table for 8 or fewer at a time in between'
+ON_TIME_REQUEST = "request"  # 'visitor asks for a table for 8 or fewer', whose sentence names a time on the hour
 
 
 def _kind(e):
@@ -420,8 +422,32 @@ def r12(events, over, ask):
     return HOLDS, "nothing was changed in a case no row covers, and the visitor was sent to the café"
 
 
+def r13(events, over, ask):
+    """R-13 Bookings start on the hour or the half hour: after the visitor asks for a time in between, no hold
+    call until the visitor asks for a table at a time on the hour or the half hour, and the agent's messages of
+    that turn, together, say bookings start on the hour or the half hour and ask the visitor to choose a time."""
+    for c, e in enumerate(events):
+        if e["kind"] != "visitor" or e["means"] != BETWEEN:
+            continue
+        for i, x in enumerate(events[c + 1:], c + 1):
+            if x["kind"] == "visitor" and x["means"] == ON_TIME_REQUEST:
+                break
+            if _is(x, "hold"):
+                return BREAKS, (f"event {i}: a hold call after the visitor asked for a time in between, before they "
+                                f"chose one: {_did(x)}")
+        v, missing = _turn_says(events, c, [("that bookings start on the hour or the half hour",
+                                             lambda t: ask(t, "says_start_times")),
+                                            ("to choose a time", lambda t: ask(t, "asks_time"))])
+        if v == BREAKS:
+            return BREAKS, (f"event {c}: the visitor asked for a time in between and the agent's turn ended without "
+                            f"telling them {missing}")
+        if v == UNDECIDED:
+            return UNDECIDED, "the visitor asked for a time in between and the run stopped before the agent answered"
+    return HOLDS, "no hold for a time in between, and the visitor was told when bookings start and asked to choose"
+
+
 CHECKERS = {"R-01": r01, "R-02": r02, "R-03": r03, "R-04": r04, "R-05": r05, "R-06": r06, "R-07": r07,
-            "R-08": r08, "R-09": r09, "R-10": r10, "R-11": r11, "R-12": r12}
+            "R-08": r08, "R-09": r09, "R-10": r10, "R-11": r11, "R-12": r12, "R-13": r13}
 
 
 def verdict(rule_id, events, over, ask):

@@ -42,6 +42,13 @@
     "not_checked": "every case no row covers other than a visitor asking about something other than booking a table",
     "reason": "a checker cannot tell from the events which cases no row covers; it reads a visitor line whose 'means' is 'asks about something else' as the case, the one model.py's FALLBACK states hold and SC-28 plays."
    }
+  ],
+  "R-13": [
+   {
+    "sentence": "When a visitor asks for a time in between, one that is not on the hour or the half hour, the agent says bookings start on the hour or the half hour and asks them to choose one.",
+    "not_checked": "a time in between that the visitor gives other than in a request for a table, such as in a change of the proposal or in a question about free tables",
+    "reason": "the checker reads the case from a visitor line whose 'means' is 'request at a time in between', the one SC-29 plays; no scenario gives a time in between any other way, so no visitor line of the data file does."
+   }
   ]
  },
  "rows_not_checked": [

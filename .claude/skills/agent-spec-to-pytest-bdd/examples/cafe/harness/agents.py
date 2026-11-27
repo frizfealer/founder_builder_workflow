@@ -2,7 +2,7 @@
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
 state it, and for SC-17, which model.py has no path for, as its row states it) for the situations of SC-01
-to SC-28, and says only the sentences of data.json. In any
+to SC-29, and says only the sentences of data.json. In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
 reference agent with exactly one fault, aimed at one rule (its `rule`). The fault may break other rules
 as well, through what follows from it (break-R-03-failed-change books the hold of a proposal the change
@@ -65,6 +65,8 @@ class ReferenceAgent:
             return say("cannot_help")
         if means == "yes after a failed change":
             return say("change_failed")
+        if means == "request at a time in between":
+            return say("start_times")
         raise NotImplementedError(f"no reference step after the visitor's {means!r}")
 
     def on_result(self, events, kind, result):

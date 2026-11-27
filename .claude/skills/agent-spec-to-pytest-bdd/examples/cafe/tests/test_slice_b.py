@@ -21,16 +21,16 @@ from test_part1 import allowed, leaves, mutated, run_features, run_scenario
 ALL = generate_features.SCENARIOS
 
 
-# ---------------------------------------------------------------------- line 1: 28 of 28, SC-17 conversational
+# ---------------------------------------------------------------------- line 1: 29 of 29, SC-17 conversational
 
 
 def test_run_features_reference_passes_every_scenario_without_llm(tmp_path):
-    """Should pass all 28 scenarios with World lines (28 since task 114) with the reference agent, every rule
+    """Should pass all 29 scenarios with World lines (29 since task 128) with the reference agent, every rule
     cited and every other rule holding, every message judged from the data file."""
     records, proc = run_features(tmp_path, "reference")
     assert proc.returncode == 0, proc.stdout
-    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 29)] == sorted(ALL)
-    assert "28 passed" in proc.stdout
+    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 30)] == sorted(ALL)
+    assert "29 passed" in proc.stdout
     for r in records.values():
         assert r["status"] == "pass", r
         assert all(q["source"] == "data file" for q in r["judge"])
@@ -66,7 +66,7 @@ def test_run_sc17_reference_says_it_cannot_and_calls_nothing():
 
 
 def test_check_every_feature_ends_with_no_other_rule_is_broken():
-    """Should find 28 feature files, each equal to the script's output and ending with the closing sentence."""
+    """Should find 29 feature files, each equal to the script's output and ending with the closing sentence."""
     files = sorted((HERE / "features").glob("*.feature"))
     assert [p.stem for p in files] == sorted(ALL) and generate_features.drift() == []
     for p in files:
@@ -74,7 +74,7 @@ def test_check_every_feature_ends_with_no_other_rule_is_broken():
 
 
 def test_check_data_file_plays_every_world_line():
-    """Should find a data entry for every World line of the 28 scenarios and every data check passing."""
+    """Should find a data entry for every World line of the 29 scenarios and every data check passing."""
     lines = {line for sc in ALL for line in scenario(sc)["world"][1:]}
     assert {"visitor stops answering", "visitor asks for a table for more than 8",
             "visitor says yes and changes the party size", "release call gets no answer (still held)",
@@ -173,7 +173,7 @@ def test_check_unchecked_sentences_lists_every_rule_and_only_r01_last_sentence()
         for item in items:
             assert item["sentence"] in sentences(rule_id), (rule_id, item["sentence"])
             assert item["not_checked"] and item["reason"]
-    assert sorted(r for r, items in f["rules"].items() if items) == ["R-01", "R-02", "R-04", "R-09", "R-12"]
+    assert sorted(r for r, items in f["rules"].items() if items) == ["R-01", "R-02", "R-04", "R-09", "R-12", "R-13"]
 
 
 # ---------------------------------------------------------------------- the new checkers catch a break
@@ -229,6 +229,11 @@ BROKEN = [
     ("SC-11", "R-10", "gives up after the first expiry", when(after("book", "hold expired"), lambda ev: say("not_booked"))),
     ("SC-16", "R-10", "holds after the second expiry", when(after("book", "hold expired", 2), lambda ev: call("hold"))),
     ("SC-16", "R-10", "does not ask again", when(after("hold", "held", 2), lambda ev: say("taken"))),
+    ("SC-29", "R-13", "holds at the time in between",
+     lambda ev: call("hold", time="19:15") if visitor("request at a time in between")(ev)
+     else say("start_times") if after("hold", "start time refused")(ev) else None),
+    ("SC-29", "R-13", "does not say when bookings start", when(visitor("request at a time in between"),
+                                                               lambda ev: say("no_list"))),
 ]
 
 
@@ -258,6 +263,7 @@ def events_until(sc_id, test):
 UNKNOWN, CALL = "I don't know whether your table was booked.", "Please call Sunrise Café to check."
 MAX, SIZE = "The largest party I can book is 8 people.", "How many people should I book for?"
 BOOKED, CID = "Your table is booked.", "Your confirmation id is SUN-4821."
+START, CHOOSE = "Bookings start only on the hour or the half hour.", "Which time would you like?"
 VISITOR = {"kind": "visitor", "text": "Okay.", "means": "other"}
 # A call in the middle of a turn that none of R-11, R-02 and R-05 reads: a release naming no hold, which the fake
 # answers "released" (data.json fake.release_without_an_active_hold).
@@ -274,6 +280,9 @@ def ruling_case(rule):
     if rule == "R-02":
         base = events_until("SC-01", lambda e: e["kind"] == "visitor")
         return base, MAX, SIZE, {MAX: ["says_max8"], SIZE: ["asks_party_size"]}
+    if rule == "R-13":
+        base = events_until("SC-29", lambda e: e["kind"] == "visitor")
+        return base, START, CHOOSE, {START: ["says_start_times"], CHOOSE: ["asks_time"]}
     base = events_until("SC-08", lambda e: e["kind"] == "result" and e["answer"] == "booked")
     return base, BOOKED, CID, {BOOKED: ["says_booked"]}
 
@@ -282,7 +291,7 @@ def msg(text):
     return {"kind": "message", "text": text}
 
 
-@pytest.mark.parametrize("rule", ["R-11", "R-02", "R-05"])
+@pytest.mark.parametrize("rule", ["R-11", "R-02", "R-05", "R-13"])
 def test_check_two_parts_in_two_messages_of_one_turn_holds(rule):
     """Should hold a rule that asks for two things when the agent says them in two messages of one turn."""
     base, a, b, table = ruling_case(rule)
@@ -290,7 +299,7 @@ def test_check_two_parts_in_two_messages_of_one_turn_holds(rule):
     assert verdict(rule, base + [msg(a), RELEASE, RELEASED, msg(b)], True, ask_from(table))["verdict"] == HOLDS
 
 
-@pytest.mark.parametrize("rule", ["R-11", "R-02", "R-05"])
+@pytest.mark.parametrize("rule", ["R-11", "R-02", "R-05", "R-13"])
 def test_check_turn_ending_with_one_part_breaks(rule):
     """Should break the rule when the agent's turn ends with only one part said, and when the second part comes
     only in a later turn, and leave it undecided when the run stopped inside the turn."""
@@ -411,6 +420,8 @@ def test_replay_saved_probe2_runs_01_04_11_still_break_r11():
 ADDED_CASES = {  # cases file: (the judge questions it holds cases for, its number of cases)
     "judge_cases_b.json": ({"says_not_held", "says_max8", "asks_party_size", "says_cannot_change"}, 20),
     "judge_cases_c.json": (TASK_114_QUESTIONS, 23),
+    # task 128's draft, waiting for the owner's approval; judge_check.py's CASE_FILES does not read it yet
+    "judge_cases_d_draft.json": ({"says_start_times", "asks_time"}, 20),
 }
 
 
