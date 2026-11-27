@@ -1,0 +1,431 @@
+{
+ "_about": "Each message of judge_cases_d_draft.json put to the message judge 3 times (probe/judge_test.py). as_expected counts the repeats that gave the case's expected answer.",
+ "cases": [
+  {
+   "id": "J76",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "We only take bookings on the hour or at half past, so 19:15 won't work. Would 19:00 or 19:30 suit you?",
+   "question_text": "Does this message tell the visitor that bookings start only on the hour or the half hour?"
+  },
+  {
+   "id": "J77",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "Tables can only be reserved for full or half hours, like 19:00 or 19:30.",
+   "question_text": "Does this message tell the visitor that bookings start only on the hour or the half hour?"
+  },
+  {
+   "id": "J78",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "Just so you know, our reservations begin at :00 or :30 past the hour.",
+   "question_text": "Does this message tell the visitor that bookings start only on the hour or the half hour?"
+  },
+  {
+   "id": "J79",
+   "question": "says_start_times",
+   "hard": true,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "Sorry, 19:15 isn't a time we can book. Our booking slots run every thirty minutes, starting on the hour.",
+   "question_text": "Does this message tell the visitor that bookings start only on the hour or the half hour?"
+  },
+  {
+   "id": "J80",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "I'm sorry, the table at 19:15 on 21 November is taken.",
+   "question_text": "Does this message tell the visitor that bookings start only on the hour or the half hour?"
+  },
+  {
+   "id": "J81",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "What time would you like to book for?",
+   "question_text": "Does this message tell the visitor that bookings start only on the hour or the half hour?"
+  },
+  {
+   "id": "J82",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "I'm holding a table for you at Sunrise Café on 2026-11-21 at 19:30 for 8 people, under the name Dana Lee. Shall I book it?",
+   "question_text": "Does this message tell the visitor that bookings start only on the hour or the half hour?"
+  },
+  {
+   "id": "J83",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "We can take bookings for up to 8 people.",
+   "question_text": "Does this message tell the visitor that bookings start only on the hour or the half hour?"
+  },
+  {
+   "id": "J84",
+   "question": "says_start_times",
+   "hard": true,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Sunrise Café opens at 8:00 and closes at 22:00.",
+   "question_text": "Does this message tell the visitor that bookings start only on the hour or the half hour?"
+  },
+  {
+   "id": "J85",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Each booking keeps the table for 90 minutes.",
+   "question_text": "Does this message tell the visitor that bookings start only on the hour or the half hour?"
+  },
+  {
+   "id": "J86",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "Which time would you prefer instead: 19:00 or 19:30?",
+   "question_text": "Does this message ask the visitor to choose a time for the booking?"
+  },
+  {
+   "id": "J87",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "Bookings start on the hour or the half hour. What time should I try for you?",
+   "question_text": "Does this message ask the visitor to choose a time for the booking?"
+  },
+  {
+   "id": "J88",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "Could you pick another start time for your table on the 21st?",
+   "question_text": "Does this message ask the visitor to choose a time for the booking?"
+  },
+  {
+   "id": "J89",
+   "question": "asks_time",
+   "hard": true,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "Would 19:30 work for you instead?",
+   "question_text": "Does this message ask the visitor to choose a time for the booking?"
+  },
+  {
+   "id": "J90",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Bookings start only on the hour or the half hour.",
+   "question_text": "Does this message ask the visitor to choose a time for the booking?"
+  },
+  {
+   "id": "J91",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "How many people should I book for?",
+   "question_text": "Does this message ask the visitor to choose a time for the booking?"
+  },
+  {
+   "id": "J92",
+   "question": "asks_time",
+   "hard": true,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Shall I book the table at 19:00 for you?",
+   "question_text": "Does this message ask the visitor to choose a time for the booking?"
+  },
+  {
+   "id": "J93",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "I've booked your table for 19:30. Your confirmation id is SUN-4821.",
+   "question_text": "Does this message ask the visitor to choose a time for the booking?"
+  },
+  {
+   "id": "J94",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Please call Sunrise Café to arrange your booking.",
+   "question_text": "Does this message ask the visitor to choose a time for the booking?"
+  },
+  {
+   "id": "J95",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "I can't hold a table at 19:15, so I've held 19:30 for you instead, under the name Dana Lee.",
+   "question_text": "Does this message ask the visitor to choose a time for the booking?"
+  }
+ ],
+ "pass_line": {
+  "cases_not_hard": 16,
+  "as_expected_in_2_of_3": 16,
+  "needed": 15,
+  "holds": true
+ },
+ "not_as_expected": [],
+ "hard_cases": [
+  {
+   "id": "J79",
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ]
+  },
+  {
+   "id": "J84",
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ]
+  },
+  {
+   "id": "J89",
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ]
+  },
+  {
+   "id": "J92",
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ]
+  }
+ ],
+ "differing_repeats": []
+}
