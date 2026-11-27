@@ -131,8 +131,7 @@ class BookingTools:
     def _booking_refusal(self):
         if any(c.call.tool == BOOK and c.answer is None for c in self.calls):
             return ("A booking call in this conversation got no answer and may have booked the table, so a booking "
-                    "call is never sent again. It is not known whether the table was booked: tell the visitor so, and "
-                    "ask them to call the café.")
+                    "call is never sent again. It is not known whether the table was booked.")
         if self.held is None:
             return "No table is held, so there is nothing to book."
         if self.yes is None or self.yes.after_visitor_messages <= self.held.after_visitor_messages:
