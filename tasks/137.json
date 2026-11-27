@@ -1,0 +1,41 @@
+{
+  "id": 137,
+  "title": "Café: a saved gate run records the code it ran on, and a report refuses runs that no longer match",
+  "item": "gate.py records with each paid run the commit and the agent's instructions it ran on, and its report fails when the saved runs are for other code or lack a scenario the task names",
+  "motivation": "Two reviews flagged it as there before their branch (tasks/reviews/122-3.md, tasks/reviews/124-1.md): gate.json records no commit or prompt, so a saved run cannot be tied to the code it ran on, and --report takes its scenario list from the saved file, so a dropped scenario would still report as holding. It is why task 123 parked on 2026-11-27: its saved runs passed, its prompt was then merged by hand with task 124's text, and nothing in the script could tell the saved pass was for old text; the manager caught it by reasoning. The run report of 2026-11-27 made no task of it; the owner reversed that in chat the same day.",
+  "status": "Proposed",
+  "added": "2026-11-27",
+  "finished": "",
+  "notes": "WHAT CHANGES, in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/gate.py and its tests. (a) Each run saves the commit it ran on and a hash of what decides the agent's behaviour: the café agent's instructions and its booking tools. (b) --report compares that with the code as it stands and fails, naming what differs, when they do not match. (c) --report is given the task's scenarios and fails when the saved result lacks one. (d) Saved runs from before this task (119 to 124) record nothing: the report says so for them and does not fail, and no old run is rewritten. No paid call: the tests use saved or made-up run folders. After task 123, whose rerun uses the script as it is. The builder follows the coding-principles skill.",
+  "depends_on": [
+    {
+      "id": 123,
+      "soft": false
+    }
+  ],
+  "source_chat": "founder_and_builder project chat, 2026-11-27",
+  "done_means": "(1) gate.json of a new run records the commit and a hash of the café agent's instructions and booking tools the run used; a test shows it. (2) A test shows --report exits non-zero and names the difference when the instructions or the booking tools have changed since the saved runs, and exits zero when they have not. (3) A test shows --report, given the task's scenarios, exits non-zero when the saved result lacks one of them. (4) --report on the saved runs of tasks 119 to 124 says they record no code and does not fail for that; no file under their run folders changes. (5) The default test run calls no AI model. (6) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "bdd"
+  ],
+  "tokens": null,
+  "summary": {
+    "what": [
+      "Each paid test run of a café slice saves which version of the agent it tested.",
+      "The report on saved runs fails when the agent has changed since, or when a scenario the task names is missing from them."
+    ],
+    "outcome": "A paid pass that is for old code can no longer be taken for a pass of the code being merged.",
+    "scope": "Changes the script that runs a café slice's paid tests, and its tests. Leaves the agent, the scenarios, the judge and every saved run alone.",
+    "risk": "Low. The worst case is a report that refuses a good run, which the builder sees at once; it makes no paid call and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 150,000 to 250,000 agent tokens, near task 124 (214,929); chat's guesses have run low."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's yes, from the two reviews' findings."
+}

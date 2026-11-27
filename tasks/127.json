@@ -3,7 +3,7 @@
   "title": "Café: a refused booking call no longer says nothing was booked when an earlier call may have booked the table",
   "item": "The booking tools' refusal of a booking call stops ending with \"nothing was booked\" when it refuses because an earlier booking call got no answer",
   "motivation": "Found by task 121's fix-pass builder and its re-check: book() adds \"Nothing was sent to the booking system and nothing was booked.\" to every refusal. After the refusal that says an earlier booking call may have booked the table and it is not known, \"nothing was booked\" reads as a contradiction, and the model could pass it on to the visitor.",
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-27",
   "finished": "",
   "notes": "The suffix is in BookingTools.book (examples/cafe_reservation_agent/cafe_agent/booking_tools.py), there before task 121's branch. Only the R-11 refusal (a booking call already went unanswered) is affected; every other refusal keeps its text. NOT IN THIS TASK: the system prompt, the harness, the scenarios, and any paid run.",
@@ -41,5 +41,5 @@
     "risk": "Low. The worst outcome is a refusal worded no better than today; it makes no paid call and one merge reverts it.",
     "cost": "One builder run and one review, no Claude API spend. About 100,000 to 150,000 agent tokens: task 121's fix pass and its re-check used 56,447."
   },
-  "draft_note": "Drafted by the manager on 2026-11-27 from a point task 121's fix-pass builder and its re-check reviewer both noticed, on lines task 121's branch did not change (checks.py unmerged exit 1). Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by the manager on 2026-11-27 from a point task 121's fix-pass builder and its re-check reviewer both noticed, on lines task 121's branch did not change (checks.py unmerged exit 1). Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word, 2026-11-27 (chat)."
 }

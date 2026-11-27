@@ -1,60 +1,60 @@
 {
- "id": 128,
- "title": "Café spec: the booking system is part of the product, with its tables, sittings and start times",
- "item": "The café spec names the booking system as part of the product and carries the owner's answers on tables, sittings and start times, including what the agent says to a time in between, and the café's scenario tests follow the new spec",
- "motivation": "Task 126 builds the café's booking system as part of the product. The spec still names it an outside system owned by Sunrise Café, and says nothing of the tables, the sitting length or the start times its \"taken\" depends on. Findings F1 and F2 of examples/cafe_reservation_agent/spec_findings.json carry the owner's ruling and answers; the build slices 129 to 134 need the spec to say them first.",
- "status": "Proposed",
- "added": "2026-11-27",
- "finished": "",
- "notes": "WHAT CHANGES. (a) THE SPEC, by agent-spec's update with the findings file examples/cafe_reservation_agent/spec_findings.json, findings F1 and F2: the Systems table names the booking system as part of the product; the claims of what it answers (C-01 to C-05) keep their text; new claims carry the owner's answers to F2: a list of tables, each with its seats, which the café can change (first version: two for 2, two for 4, one for 8); a hold or booking is for one table and one sitting, its start plus a sitting length of 90 minutes; start times only on the hour or the half hour, on any day; a hold gets the smallest free table that seats the party, and \"taken\" when none is free for the whole sitting; no two live holds or bookings on one table overlap in time. A rule, a row of \"What the agent does\" and a scenario cover a visitor who asks for a time in between: the agent says bookings start on the hour or the half hour and asks them to choose one, and holds nothing until they do; the booking tools refuse such a hold before calling the booking system (AD-1). (b) THE CAFÉ TESTS, only as far as the new spec needs: the feature files regenerated from the scenarios, the data file's values and sentences for the new rule, and the stand-in booking system and the reference agent following the new claims, so the full run with the reference agent passes; the stand-in may lead the real booking system by one slice (DECISIONS.md, \"What a product's tests run against\"). No change to the café agent or its booking tools, which slice 132 changes. (c) JUDGE CASES: for each judge question the new scenario asks that has no recorded judge case, the builder drafts recorded cases and runs the LLM message judge on them, so slice 132's gating runs can count. The task then stops for the owner's approval before the cases join the measuring set (the harness's case files): it does not merge until he has approved them. AI CALLS: only the judge check of (c); the update's helper checks run on the session's model under agent-spec's own steps, and the scenario runs use the reference agent and no LLM. The owner's answers to the quiz of to-tickets, 2026-11-27, are in docs/booking-slices/README.md. SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/, as a slice of task 126. The builder follows those notes, AD-3 (the booking system is a module of the product on Postgres, reached by a direct call through the interface the booking tools call now) and AD-4 (the tests run against it on a throwaway Postgres, failures forced by switches that only force a failure) above all, and the coding-principles skill. CHANNEL: text only, as in slices 119 to 124; the button channel and the time list wait on R3. NOT IN ANY SLICE: a separate network service for the booking system, keeping the conversation's booking record across a restart (R2), a list of free tables (R5), opening hours and combining tables (R6).",
- "depends_on": [
-  {
-   "id": 122,
-   "soft": false
-  },
-  {
-   "id": 123,
-   "soft": false
-  },
-  {
-   "id": 124,
-   "soft": false
-  }
- ],
- "source_chat": "to-tickets run for task 126, Claude Code session, 2026-11-27",
- "done_means": "(1) agent-spec's update applies findings F1 and F2 of examples/cafe_reservation_agent/spec_findings.json to the café spec, and its report marks each as applied, or not applied with its reason; agent-spec's check passes on the spec. (2) The spec's Systems table names the booking system as part of the product, claims C-01 to C-05 keep their text, and claims carry each of the owner's answers to F2: the table list with its seats, the 90-minute sitting, start times on the hour or the half hour, the smallest free table that seats the party, and no two overlapping holds or bookings on one table. (3) A rule, a row of \"What the agent does\" and a scenario say that when a visitor asks for a time in between, the agent says bookings start on the hour or the half hour, asks them to choose one, and holds nothing until they do. (4) The café feature files match the spec's scenarios (the drift check passes), the data file's check passes, and the full scenario run with the reference agent and no LLM passes, the new scenario included. (5) The café agent's own tests pass unchanged. The default test run calls no AI model. (6) For each judge question the new scenario asks that has no recorded judge case, the builder drafts recorded cases and runs the LLM message judge on them; the report gives, for each drafted case, the recorded answer and the judge's answer. (7) The owner approves the drafted judge cases before they join the harness's case files, and the task does not merge until he has. (8) The builder's report gives the Claude API spend, at most 5 US dollars. (9) tasks.py lint passes and the commands of each skill's verify.txt pass.",
- "verified_by": [
-  "script",
-  "reviewer",
-  "you"
- ],
- "may_edit": [],
- "runs_as": "build",
- "priority": "high",
- "tags": [
-  "agent-spec",
-  "bdd",
-  "examples"
- ],
- "tokens": null,
- "summary": {
-  "what": [
-   "The café spec stops calling the booking system an outside system of Sunrise Café, and names it part of the product.",
-   "It keeps every claim of what the booking system answers, and adds the café's tables, the 90-minute sitting and the start times on the hour or the half hour.",
-   "It adds a rule and a scenario for a visitor who asks for a time in between: the agent says when bookings start and holds nothing until they pick one.",
-   "The café's scenario tests are regenerated from the new spec and pass with the reference agent.",
-   "It drafts recorded cases for the AI judge's questions on the new scenario, checks the judge on them, and waits for the owner's approval before they join the judge's measuring set."
+  "id": 128,
+  "title": "Café spec: the booking system is part of the product, with its tables, sittings and start times",
+  "item": "The café spec names the booking system as part of the product and carries the owner's answers on tables, sittings and start times, including what the agent says to a time in between, and the café's scenario tests follow the new spec",
+  "motivation": "Task 126 builds the café's booking system as part of the product. The spec still names it an outside system owned by Sunrise Café, and says nothing of the tables, the sitting length or the start times its \"taken\" depends on. Findings F1 and F2 of examples/cafe_reservation_agent/spec_findings.json carry the owner's ruling and answers; the build slices 129 to 134 need the spec to say them first.",
+  "status": "Ready",
+  "added": "2026-11-27",
+  "finished": "",
+  "notes": "WHAT CHANGES. (a) THE SPEC, by agent-spec's update with the findings file examples/cafe_reservation_agent/spec_findings.json, findings F1 and F2: the Systems table names the booking system as part of the product; the claims of what it answers (C-01 to C-05) keep their text; new claims carry the owner's answers to F2: a list of tables, each with its seats, which the café can change (first version: two for 2, two for 4, one for 8); a hold or booking is for one table and one sitting, its start plus a sitting length of 90 minutes; start times only on the hour or the half hour, on any day; a hold gets the smallest free table that seats the party, and \"taken\" when none is free for the whole sitting; no two live holds or bookings on one table overlap in time. A rule, a row of \"What the agent does\" and a scenario cover a visitor who asks for a time in between: the agent says bookings start on the hour or the half hour and asks them to choose one, and holds nothing until they do; the booking tools refuse such a hold before calling the booking system (AD-1). (b) THE CAFÉ TESTS, only as far as the new spec needs: the feature files regenerated from the scenarios, the data file's values and sentences for the new rule, and the stand-in booking system and the reference agent following the new claims, so the full run with the reference agent passes; the stand-in may lead the real booking system by one slice (DECISIONS.md, \"What a product's tests run against\"). No change to the café agent or its booking tools, which slice 132 changes. (c) JUDGE CASES: for each judge question the new scenario asks that has no recorded judge case, the builder drafts recorded cases and runs the LLM message judge on them, so slice 132's gating runs can count. The task then stops for the owner's approval before the cases join the measuring set (the harness's case files): it does not merge until he has approved them. AI CALLS: only the judge check of (c); the update's helper checks run on the session's model under agent-spec's own steps, and the scenario runs use the reference agent and no LLM. The owner's answers to the quiz of to-tickets, 2026-11-27, are in docs/booking-slices/README.md. SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/, as a slice of task 126. The builder follows those notes, AD-3 (the booking system is a module of the product on Postgres, reached by a direct call through the interface the booking tools call now) and AD-4 (the tests run against it on a throwaway Postgres, failures forced by switches that only force a failure) above all, and the coding-principles skill. CHANNEL: text only, as in slices 119 to 124; the button channel and the time list wait on R3. NOT IN ANY SLICE: a separate network service for the booking system, keeping the conversation's booking record across a restart (R2), a list of free tables (R5), opening hours and combining tables (R6).",
+  "depends_on": [
+    {
+      "id": 122,
+      "soft": false
+    },
+    {
+      "id": 123,
+      "soft": false
+    },
+    {
+      "id": 124,
+      "soft": false
+    }
   ],
-  "outcome": "The café spec says what the product's own booking system must do, and the scenario tests check it, before any of it is built.",
-  "scope": "Changes the café spec and the café's scenario tests. Leaves the café agent, its booking tools and every other scenario's meaning alone.",
-  "risk": "Medium. It changes product rules, so a claim written wrong would be built into every later slice, and it adds cases to the AI judge's measuring set. The guards are the owner's approval of the drafted judge cases before they join, agent-spec's own check and fresh review of its update, the drift check between spec and tests, and the full scenario run.",
-  "cost": "One builder run with agent-spec's helper checks and one review, plus at most 5 US dollars of Claude API calls for the judge check. About 550,000 to 850,000 agent tokens, like task 107 (847,596), a similar update of the café spec."
- },
- "draft_note": "Drafted by to-tickets on 2026-11-27 from task 126, the café spec and its architecture notes (commit 0401dfb). Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready.",
- "verifier_of_line": {
-  "7": "you"
- },
- "outside_needs": [
-  "claude-api"
- ]
+  "source_chat": "to-tickets run for task 126, Claude Code session, 2026-11-27",
+  "done_means": "(1) agent-spec's update applies findings F1 and F2 of examples/cafe_reservation_agent/spec_findings.json to the café spec, and its report marks each as applied, or not applied with its reason; agent-spec's check passes on the spec. (2) The spec's Systems table names the booking system as part of the product, claims C-01 to C-05 keep their text, and claims carry each of the owner's answers to F2: the table list with its seats, the 90-minute sitting, start times on the hour or the half hour, the smallest free table that seats the party, and no two overlapping holds or bookings on one table. (3) A rule, a row of \"What the agent does\" and a scenario say that when a visitor asks for a time in between, the agent says bookings start on the hour or the half hour, asks them to choose one, and holds nothing until they do. (4) The café feature files match the spec's scenarios (the drift check passes), the data file's check passes, and the full scenario run with the reference agent and no LLM passes, the new scenario included. (5) The café agent's own tests pass unchanged. The default test run calls no AI model. (6) For each judge question the new scenario asks that has no recorded judge case, the builder drafts recorded cases and runs the LLM message judge on them; the report gives, for each drafted case, the recorded answer and the judge's answer. (7) The owner approves the drafted judge cases before they join the harness's case files, and the task does not merge until he has. (8) The builder's report gives the Claude API spend, at most 5 US dollars. (9) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer",
+    "you"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "agent-spec",
+    "bdd",
+    "examples"
+  ],
+  "tokens": null,
+  "summary": {
+    "what": [
+      "The café spec stops calling the booking system an outside system of Sunrise Café, and names it part of the product.",
+      "It keeps every claim of what the booking system answers, and adds the café's tables, the 90-minute sitting and the start times on the hour or the half hour.",
+      "It adds a rule and a scenario for a visitor who asks for a time in between: the agent says when bookings start and holds nothing until they pick one.",
+      "The café's scenario tests are regenerated from the new spec and pass with the reference agent.",
+      "It drafts recorded cases for the AI judge's questions on the new scenario, checks the judge on them, and waits for the owner's approval before they join the judge's measuring set."
+    ],
+    "outcome": "The café spec says what the product's own booking system must do, and the scenario tests check it, before any of it is built.",
+    "scope": "Changes the café spec and the café's scenario tests. Leaves the café agent, its booking tools and every other scenario's meaning alone.",
+    "risk": "Medium. It changes product rules, so a claim written wrong would be built into every later slice, and it adds cases to the AI judge's measuring set. The guards are the owner's approval of the drafted judge cases before they join, agent-spec's own check and fresh review of its update, the drift check between spec and tests, and the full scenario run.",
+    "cost": "One builder run with agent-spec's helper checks and one review, plus at most 5 US dollars of Claude API calls for the judge check. About 550,000 to 850,000 agent tokens, like task 107 (847,596), a similar update of the café spec."
+  },
+  "draft_note": "Drafted by to-tickets on 2026-11-27 from task 126, the café spec and its architecture notes (commit 0401dfb). Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready. Set Ready on the owner's word, 2026-11-27 (chat).",
+  "verifier_of_line": {
+    "7": "you"
+  },
+  "outside_needs": [
+    "claude-api"
+  ]
 }
