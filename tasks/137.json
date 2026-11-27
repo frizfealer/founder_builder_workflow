@@ -3,9 +3,9 @@
   "title": "Café: a saved gate run records the code it ran on, and a report refuses runs that no longer match",
   "item": "gate.py records with each paid run the commit and the agent's instructions it ran on, and its report fails when the saved runs are for other code or lack a scenario the task names",
   "motivation": "Two reviews flagged it as there before their branch (tasks/reviews/122-3.md, tasks/reviews/124-1.md): gate.json records no commit or prompt, so a saved run cannot be tied to the code it ran on, and --report takes its scenario list from the saved file, so a dropped scenario would still report as holding. It is why task 123 parked on 2026-11-27: its saved runs passed, its prompt was then merged by hand with task 124's text, and nothing in the script could tell the saved pass was for old text; the manager caught it by reasoning. The run report of 2026-11-27 made no task of it; the owner reversed that in chat the same day.",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-27",
-  "finished": "",
+  "finished": "2026-11-27",
   "notes": "WHAT CHANGES, in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/gate.py and its tests. (a) Each run saves the commit it ran on and a hash of what decides the agent's behaviour: the café agent's instructions and its booking tools. (b) --report compares that with the code as it stands and fails, naming what differs, when they do not match. (c) --report is given the task's scenarios and fails when the saved result lacks one. (d) Saved runs from before this task (119 to 124) record nothing: the report says so for them and does not fail, and no old run is rewritten. No paid call: the tests use saved or made-up run folders. After task 123, whose rerun uses the script as it is. The builder follows the coding-principles skill.",
   "depends_on": [
     {
@@ -27,7 +27,10 @@
     "bdd",
     "implementation"
   ],
-  "tokens": null,
+  "tokens": {
+    "agents": 261818,
+    "main_session": "not recorded"
+  },
   "summary": {
     "what": [
       "Each paid test run of a café slice saves which version of the agent it tested.",
@@ -38,5 +41,26 @@
     "risk": "Low. The worst case is a report that refuses a good run, which the builder sees at once; it makes no paid call and reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 150,000 to 250,000 agent tokens, near task 124 (214,929); chat's guesses have run low."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's yes, from the two reviews' findings. Set Ready by Claude in chat on 2026-11-27, on the owner's ask for more Ready tasks."
+  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's yes, from the two reviews' findings. Set Ready by Claude in chat on 2026-11-27, on the owner's ask for more Ready tasks.",
+  "needs_you": null,
+  "decided_for_you": [
+    {
+      "chosen": "the builder's fingerprint: a sha256 of each file of the café agent package, compared file by file; the commit is recorded and shown but not compared",
+      "rejected": "comparing commits, or hashing only the SYSTEM and TOOLS values",
+      "why": "the commit changes with every merge even when the agent did not, and a per-file hash names the file that differs",
+      "would_change": "if the owner wants a commit mismatch alone to fail"
+    },
+    {
+      "chosen": "in the fix pass, --report with no scenarios exits 2 when gate.json records code, and the fingerprint covers every file of cafe_agent/ (subfolders and non-Python files) and the adapter harness/cafe.py",
+      "rejected": "leaving the scenario-less report holding, or refusing it for the old runs too",
+      "why": "it closes the dropped-scenario case for new runs while done_means (4) keeps the runs of tasks 119 to 124 reportable as they are",
+      "would_change": "if the owner wants the old runs reported with their scenarios"
+    },
+    {
+      "chosen": "tasks/reviews/137-1.md VERDICT: PASS, its two minor findings fixed in one fix pass, re-check tasks/reviews/137-2.md VERDICT: PASS; the re-check's one minor finding (a stray file such as .DS_Store in the package fails a good run) stays open in that file",
+      "rejected": "a second fix pass",
+      "why": "rule 3 allows one fix pass, and the open point errs toward refusing a run, naming the file",
+      "would_change": "if a stray file ever fails a real report"
+    }
+  ]
 }

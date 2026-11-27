@@ -1,5 +1,10 @@
-"""judge_check.py and gate.py on made-up results: the counts and the runs that count, no API call."""
+"""judge_check.py and gate.py on made-up results: the counts, the runs that count and the code they ran on, no API
+call; and gate.py --report on the saved runs of tasks 119 to 124."""
+import hashlib
 import json
+import shutil
+import subprocess
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -61,7 +66,7 @@ def test_gate_counts_no_run_that_asked_a_question_with_no_recorded_case(tmp_path
     """Should name a question put to the LLM judge with no recorded case, with its run, and not count that run."""
     verdict(tmp_path, 1, "SC-08", "pass", ["proposes", "says_booked"])
     verdict(tmp_path, 2, "SC-08", "pass", ["proposes", "invented_question"])
-    res = gate.collect(tmp_path, ["SC-08"], 2, tmp_path / "usage.jsonl")
+    res = gate.collect(tmp_path, ["SC-08"], 2, tmp_path / "usage.jsonl", None)
     assert res["unrecorded_questions"] == [{"run": 2, "scenario": "SC-08", "question": "invented_question"}]
     assert res["runs_that_count"] == [1]
     assert not res["holds"]
@@ -73,8 +78,8 @@ def test_gate_holds_only_when_every_scenario_passes_in_every_run(tmp_path):
         verdict(tmp_path, k, "SC-07", "pass", ["says_not_held"])
     verdict(tmp_path, 1, "SC-05", "pass", [])
     verdict(tmp_path, 2, "SC-05", "no verdict", [])
-    assert gate.collect(tmp_path, ["SC-07"], 2, tmp_path / "usage.jsonl")["holds"]
-    res = gate.collect(tmp_path, ["SC-07", "SC-05"], 2, tmp_path / "usage.jsonl")
+    assert gate.collect(tmp_path, ["SC-07"], 2, tmp_path / "usage.jsonl", None)["holds"]
+    res = gate.collect(tmp_path, ["SC-07", "SC-05"], 2, tmp_path / "usage.jsonl", None)
     assert res["status"] == {"SC-07": ["pass", "pass"], "SC-05": ["pass", "no verdict"]} and not res["holds"]
 
 
@@ -83,7 +88,7 @@ def test_gate_counts_no_run_without_the_cafe_agent_or_an_llm_judge(tmp_path):
     verdict(tmp_path, 1, "SC-08", "pass", ["says_booked"])
     verdict(tmp_path, 2, "SC-08", "pass", ["says_booked"], agent="reference")
     verdict(tmp_path, 3, "SC-08", "pass", [])
-    res = gate.collect(tmp_path, ["SC-08"], 3, tmp_path / "usage.jsonl")
+    res = gate.collect(tmp_path, ["SC-08"], 3, tmp_path / "usage.jsonl", None)
     assert [n["run"] for n in res["not_gating_runs"]] == [2, 3]
     assert "agent reference" in res["not_gating_runs"][0]["problem"]
     assert res["runs_that_count"] == [1] and not res["holds"]
@@ -100,3 +105,128 @@ def test_gate_does_not_overwrite_saved_runs(tmp_path, monkeypatch):
         gate.main(["--task", "999", "SC-08"])
     assert "never overwrites" in str(stop.value)
     assert (tmp_path / "runs" / "task-999" / "run-1").is_dir()
+
+
+def exit_code(args):
+    with pytest.raises(SystemExit) as stop:
+        gate.main(args)
+    return stop.value.code
+
+
+def sha256(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_gate_run_records_the_commit_and_the_cafe_agents_code(tmp_path, monkeypatch):
+    """Should save in gate.json of a new run the commit checked out and a hash of each file of the café agent, its
+    instructions and its booking tools among them. No API call: the judge check, the ledger and run_once are
+    stubbed."""
+    monkeypatch.setattr(gate, "HERE", tmp_path)
+    monkeypatch.setattr(gate.judge_check, "OUT", tmp_path / "judge-check.json")
+    (tmp_path / "judge-check.json").write_text(json.dumps({"holds": True}))
+    monkeypatch.setattr(gate.judge_check, "current", lambda check: True)
+    monkeypatch.setattr(gate.money, "use_ledger", lambda *a: None)
+    monkeypatch.setattr(gate, "run_once", lambda out, k, scenarios: verdict(out, k, "SC-08", "pass", ["says_booked"]))
+    assert exit_code(["--task", "999", "--runs", "2", "SC-08"]) == 0
+    code = json.loads((tmp_path / "runs" / "task-999" / "gate.json").read_text())["code"]
+    agent = gate.cafe.CAFE_AGENT
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=agent, capture_output=True, text=True, check=True)
+    assert code["commit"] == commit.stdout.strip()
+    assert code["files"]["cafe_agent/conversation.py"] == sha256(agent / "cafe_agent" / "conversation.py")
+    assert code["files"]["cafe_agent/booking_tools.py"] == sha256(agent / "cafe_agent" / "booking_tools.py")
+    assert code["files"]["harness/cafe.py"] == sha256(Path(__file__).resolve().parents[1] / "harness" / "cafe.py")
+
+
+def saved_runs(folder, scenarios, code):
+    """Two saved runs of the task 999 in folder/runs/, each scenario passing, and their gate.json."""
+    out = folder / "runs" / "task-999"
+    for k in (1, 2):
+        for sc in scenarios:
+            verdict(out, k, sc, "pass", ["says_booked"])
+    res = gate.collect(out, scenarios, 2, folder / "runs" / "task-999-usage.jsonl", code)
+    (out / "gate.json").write_text(json.dumps(res))
+
+
+@pytest.fixture
+def agent_copy(tmp_path, monkeypatch):
+    """A copy of the café agent that a test may change, in place of the real one: its package at
+    agent/cafe_agent/ and its adapter at agent/harness/cafe.py, so each file is at agent/ and the name the report
+    gives it."""
+    root = tmp_path / "agent"
+    shutil.copytree(gate.AGENT_CODE, root / "cafe_agent", ignore=shutil.ignore_patterns("__pycache__"))
+    (root / "harness").mkdir()
+    shutil.copy(gate.ADAPTER, root / "harness" / "cafe.py")
+    monkeypatch.setattr(gate, "AGENT_CODE", root / "cafe_agent")
+    monkeypatch.setattr(gate, "ADAPTER", root / "harness" / "cafe.py")
+    monkeypatch.setattr(gate, "HERE", tmp_path)
+    return root
+
+
+@pytest.mark.parametrize("changed", ["cafe_agent/conversation.py", "cafe_agent/booking_tools.py", "harness/cafe.py"])
+def test_gate_report_fails_naming_the_cafe_agents_file_that_changed_since_the_runs(agent_copy, capsys, changed):
+    """Should exit zero while the café agent's instructions, booking tools and adapter are those the saved runs
+    recorded, and non-zero, naming the file and no other, once one of them has changed."""
+    saved_runs(agent_copy.parent, ["SC-08"], {"commit": "made-up", "files": gate.agent_files()})
+    assert exit_code(["--task", "999", "--report", "SC-08"]) == 0
+    assert "unchanged since" in capsys.readouterr().out
+    with (agent_copy / changed).open("a") as f:
+        f.write("# changed\n")
+    assert exit_code(["--task", "999", "--report", "SC-08"]) == 1
+    assert f"changed since: {changed}\n" in capsys.readouterr().out
+
+
+def test_gate_report_fails_naming_a_file_added_to_the_cafe_agents_package_in_a_subfolder(agent_copy, capsys):
+    """Should exit non-zero, naming the file, once a file that is not Python is added in a subfolder of the café
+    agent's package, as an instruction file would be."""
+    saved_runs(agent_copy.parent, ["SC-08"], {"commit": "made-up", "files": gate.agent_files()})
+    (agent_copy / "cafe_agent" / "prompts").mkdir()
+    (agent_copy / "cafe_agent" / "prompts" / "system.md").write_text("Book only what the visitor confirms.\n")
+    assert exit_code(["--task", "999", "--report", "SC-08"]) == 1
+    assert "changed since: cafe_agent/prompts/system.md" in capsys.readouterr().out
+
+
+def test_gate_report_refuses_to_report_without_scenarios_on_runs_that_record_their_code(tmp_path, monkeypatch,
+                                                                                         capsys):
+    """Should refuse a --report given no scenarios when the saved runs record their code, so a scenario they dropped
+    cannot report as holding."""
+    monkeypatch.setattr(gate, "HERE", tmp_path)
+    saved_runs(tmp_path, ["SC-07"], {"commit": "made-up", "files": gate.agent_files()})
+    assert exit_code(["--task", "999", "--report"]) == 2
+    err = capsys.readouterr()
+    assert "name the task's gating scenarios" in err.err and "GATE" not in err.out
+
+
+def test_gate_report_fails_when_the_saved_result_lacks_a_scenario_it_is_given(tmp_path, monkeypatch, capsys):
+    """Should exit non-zero when a scenario named on the --report line is not in the saved runs, and zero when every
+    named one is."""
+    monkeypatch.setattr(gate, "HERE", tmp_path)
+    saved_runs(tmp_path, ["SC-07"], {"commit": "made-up", "files": gate.agent_files()})
+    assert exit_code(["--task", "999", "--report", "SC-07"]) == 0
+    assert exit_code(["--task", "999", "--report", "SC-07", "SC-05"]) == 1
+    assert "SC-05: run 1 missing  run 2 missing" in capsys.readouterr().out
+
+
+def test_gate_report_says_runs_that_record_no_code_record_none_and_does_not_fail_for_it(tmp_path, monkeypatch,
+                                                                                         capsys):
+    """Should say the saved runs record no code, and hold, when their gate.json was written before gate.py recorded
+    it."""
+    monkeypatch.setattr(gate, "HERE", tmp_path)
+    saved_runs(tmp_path, ["SC-08"], None)
+    saved = json.loads((tmp_path / "runs" / "task-999" / "gate.json").read_text())
+    del saved["code"], saved["code_changed"]
+    (tmp_path / "runs" / "task-999" / "gate.json").write_text(json.dumps(saved))
+    assert exit_code(["--task", "999", "--report"]) == 0
+    assert "none recorded" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("task", [119, 120, 121, 122, 123, 124])
+def test_gate_report_on_the_saved_runs_before_task_137_holds_and_changes_no_file(task, capsys):
+    """Should report the saved runs of tasks 119 to 124 as recording no code, still hold, and leave every file of
+    their run folder and ledger as it was."""
+    runs = gate.HERE / "runs"
+    files = [p for p in sorted((runs / f"task-{task}").rglob("*")) if p.is_file()] + [runs / f"task-{task}-usage.jsonl"]
+    before = {p: sha256(p) for p in files}
+    assert exit_code(["--task", str(task), "--report"]) == 0
+    assert "none recorded" in capsys.readouterr().out
+    after = [p for p in sorted((runs / f"task-{task}").rglob("*")) if p.is_file()] + [runs / f"task-{task}-usage.jsonl"]
+    assert {p: sha256(p) for p in after} == before
