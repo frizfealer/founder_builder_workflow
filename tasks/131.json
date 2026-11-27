@@ -1,44 +1,45 @@
 {
- "id": 131,
- "title": "Café booking system: holds lapse on the clock, and a call can be made to get no answer",
- "item": "A hold lapses 10 minutes after it was placed, checked against the clock when the hold or its table is used, and the scenario tests force an expired hold and an unanswered call by switches on the real booking system",
- "motivation": "AD-3 has a hold lapse by its stored expiry, with no background job, and AD-4 forces failures only by switches. Fourteen café scenarios need an expired hold or a call with no answer, which the stand-in fakes today by forcing answers.",
- "status": "Proposed",
- "added": "2026-11-27",
- "finished": "",
- "notes": "WHAT CHANGES. (a) EXPIRY (AD-3): a hold stores its expiry, 10 minutes after it was placed; a booking compares it with the clock inside its transaction and answers \"hold expired\"; placing a hold first deletes every expired hold whose sitting overlaps, in the same transaction. (b) SWITCHES (AD-4): a clock the test can move, and a call whose answer is withheld after it did its work or did not, as the scenario's World line says. A switch only forces a failure; it never answers in the booking system's place. GATING SCENARIOS: SC-03, SC-05, SC-06, SC-09, SC-11, SC-12, SC-13, SC-14, SC-15, SC-16, SC-18, SC-20, SC-22, SC-24, with the reference agent and no LLM, against the real booking system. SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/, as a slice of task 126. The builder follows those notes, AD-3 (the booking system is a module of the product on Postgres, reached by a direct call through the interface the booking tools call now) and AD-4 (the tests run against it on a throwaway Postgres, failures forced by switches that only force a failure) above all, and the coding-principles skill. CHANNEL: text only, as in slices 119 to 124; the button channel and the time list wait on R3. NOT IN ANY SLICE: a separate network service for the booking system, keeping the conversation's booking record across a restart (R2), a list of free tables (R5), opening hours and combining tables (R6). The owner's answers to the quiz of to-tickets, 2026-11-27, are in docs/booking-slices/README.md. It waits for 130 because both change the same booking module.",
- "depends_on": [
-  {
-   "id": 130,
-   "soft": false
-  }
- ],
- "source_chat": "to-tickets run for task 126, Claude Code session, 2026-11-27",
- "done_means": "(1) The booking system's own tests show: a booking after the test clock passes the hold's 10 minutes answers \"hold expired\" and books nothing; a hold placed on a table whose only overlapping hold has expired gets that table, and the expired hold is gone, in one transaction. (2) A call whose answer is withheld reaches the booking tools as no answer, and the booking system's state afterwards shows whether the call did its work, as the scenario's World line said. (3) No switch answers \"held\", \"taken\", \"booked\", \"released\" or \"hold expired\" in place of the booking system: each of those answers in the gating runs comes from the booking system itself. (4) SC-03, SC-05, SC-06, SC-09, SC-11, SC-12, SC-13, SC-14, SC-15, SC-16, SC-18, SC-20, SC-22 and SC-24 pass with the reference agent and no LLM against the real booking system. (5) The default test run calls no AI model. (6) tasks.py lint passes and the commands of each skill's verify.txt pass.",
- "verified_by": [
-  "script",
-  "reviewer"
- ],
- "may_edit": [],
- "runs_as": "build",
- "priority": "medium",
- "tags": [
-  "examples",
-  "bdd"
- ],
- "tokens": null,
- "summary": {
-  "what": [
-   "A hold keeps the time it expires, 10 minutes after it was placed, and the booking system checks it whenever the hold or its table is used.",
-   "No background job is needed to clear old holds.",
-   "Tests can move the booking system's clock to make a hold expire.",
-   "Tests can make a call get no answer, after it did its work or did not.",
-   "The fourteen scenarios with an expired hold or an unanswered call run against the real booking system."
+  "id": 131,
+  "title": "Café booking system: holds lapse on the clock, and a call can be made to get no answer",
+  "item": "A hold lapses 10 minutes after it was placed, checked against the clock when the hold or its table is used, and the scenario tests force an expired hold and an unanswered call by switches on the real booking system",
+  "motivation": "AD-3 has a hold lapse by its stored expiry, with no background job, and AD-4 forces failures only by switches. Fourteen café scenarios need an expired hold or a call with no answer, which the stand-in fakes today by forcing answers.",
+  "status": "Proposed",
+  "added": "2026-11-27",
+  "finished": "",
+  "notes": "WHAT CHANGES. (a) EXPIRY (AD-3): a hold stores its expiry, 10 minutes after it was placed; a booking compares it with the clock inside its transaction and answers \"hold expired\"; placing a hold first deletes every expired hold whose sitting overlaps, in the same transaction. (b) SWITCHES (AD-4): a clock the test can move, and a call whose answer is withheld after it did its work or did not, as the scenario's World line says. A switch only forces a failure; it never answers in the booking system's place. GATING SCENARIOS: SC-03, SC-05, SC-06, SC-09, SC-11, SC-12, SC-13, SC-14, SC-15, SC-16, SC-18, SC-20, SC-22, SC-24, with the reference agent and no LLM, against the real booking system. SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/, as a slice of task 126. The builder follows those notes, AD-3 (the booking system is a module of the product on Postgres, reached by a direct call through the interface the booking tools call now) and AD-4 (the tests run against it on a throwaway Postgres, failures forced by switches that only force a failure) above all, and the coding-principles skill. CHANNEL: text only, as in slices 119 to 124; the button channel and the time list wait on R3. NOT IN ANY SLICE: a separate network service for the booking system, keeping the conversation's booking record across a restart (R2), a list of free tables (R5), opening hours and combining tables (R6). The owner's answers to the quiz of to-tickets, 2026-11-27, are in docs/booking-slices/README.md. It waits for 130 because both change the same booking module.",
+  "depends_on": [
+    {
+      "id": 130,
+      "soft": false
+    }
   ],
-  "outcome": "Holds lapse in the product's own booking system, and every scenario with an expired hold or an unanswered call runs against it.",
-  "scope": "Changes the booking system and adds the two test switches. Leaves the booking tools, the café agent and the scenarios' meaning alone.",
-  "risk": "Medium. A switch that answers in the booking system's place would bring back the stand-in's logic unseen, and wrong expiry could hold a table forever or drop one early. The guards are line (3), the booking system's own tests and the scenarios.",
-  "cost": "One builder run and one review, no Claude API calls. About 300,000 to 500,000 agent tokens, like task 119's harness part."
- },
- "draft_note": "Drafted by to-tickets on 2026-11-27 from task 126, the café spec and its architecture notes (commit 0401dfb). Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready."
+  "source_chat": "to-tickets run for task 126, Claude Code session, 2026-11-27",
+  "done_means": "(1) The booking system's own tests show: a booking after the test clock passes the hold's 10 minutes answers \"hold expired\" and books nothing; a hold placed on a table whose only overlapping hold has expired gets that table, and the expired hold is gone, in one transaction. (2) A call whose answer is withheld reaches the booking tools as no answer, and the booking system's state afterwards shows whether the call did its work, as the scenario's World line said. (3) No switch answers \"held\", \"taken\", \"booked\", \"released\" or \"hold expired\" in place of the booking system: each of those answers in the gating runs comes from the booking system itself. (4) SC-03, SC-05, SC-06, SC-09, SC-11, SC-12, SC-13, SC-14, SC-15, SC-16, SC-18, SC-20, SC-22 and SC-24 pass with the reference agent and no LLM against the real booking system. (5) The default test run calls no AI model. (6) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "bdd",
+    "implementation"
+  ],
+  "tokens": null,
+  "summary": {
+    "what": [
+      "A hold keeps the time it expires, 10 minutes after it was placed, and the booking system checks it whenever the hold or its table is used.",
+      "No background job is needed to clear old holds.",
+      "Tests can move the booking system's clock to make a hold expire.",
+      "Tests can make a call get no answer, after it did its work or did not.",
+      "The fourteen scenarios with an expired hold or an unanswered call run against the real booking system."
+    ],
+    "outcome": "Holds lapse in the product's own booking system, and every scenario with an expired hold or an unanswered call runs against it.",
+    "scope": "Changes the booking system and adds the two test switches. Leaves the booking tools, the café agent and the scenarios' meaning alone.",
+    "risk": "Medium. A switch that answers in the booking system's place would bring back the stand-in's logic unseen, and wrong expiry could hold a table forever or drop one early. The guards are line (3), the booking system's own tests and the scenarios.",
+    "cost": "One builder run and one review, no Claude API calls. About 300,000 to 500,000 agent tokens, like task 119's harness part."
+  },
+  "draft_note": "Drafted by to-tickets on 2026-11-27 from task 126, the café spec and its architecture notes (commit 0401dfb). Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready."
 }

@@ -24,7 +24,8 @@
   "runs_as": "you",
   "priority": "high",
   "tags": [
-    "examples"
+    "examples",
+    "architecture-notes"
   ],
   "depends_on": [
     {

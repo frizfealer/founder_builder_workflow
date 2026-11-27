@@ -18,7 +18,8 @@
   "priority": "low",
   "tags": [
     "examples",
-    "bdd"
+    "bdd",
+    "architecture-notes"
   ],
   "tokens": null,
   "draft_note": ""

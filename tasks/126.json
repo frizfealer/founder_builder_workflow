@@ -23,7 +23,9 @@
   "runs_as": "build",
   "priority": "high",
   "tags": [
-    "examples"
+    "examples",
+    "architecture-notes",
+    "implementation"
   ],
   "tokens": null,
   "summary": {

@@ -28,7 +28,8 @@
   "runs_as": "build",
   "priority": "high",
   "tags": [
-    "repo"
+    "repo",
+    "architecture-notes"
   ],
   "depends_on": [],
   "status": "Done",
