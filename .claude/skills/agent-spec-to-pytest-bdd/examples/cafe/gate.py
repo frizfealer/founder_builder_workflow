@@ -2,7 +2,8 @@
 
 Usage:
   uv run python gate.py --task 119 SC-08 SC-04 SC-03 SC-05 SC-07   Claude API calls: 3 runs of the scenarios
-  uv run python gate.py --task 119 --report                        the report from the saved runs, no API call
+  uv run python gate.py --task 119 --report SC-08 SC-04 SC-03 SC-05 SC-07
+                                                                   the report from the saved runs, no API call
 
 No run starts unless runs/judge-check.json holds and is current (judge_check.py). Each run is one pytest over the
 scenarios' feature files with --agent cafe --judge-llm, written to runs/task-<id>/run-<k>/ (transcripts/, verdicts/
@@ -11,10 +12,18 @@ a run that failed cannot be replaced by running the gate again. Every Claude API
 runs/task-<id>-usage.jsonl, and no run starts once the spend there reaches --stop-at. A run counts only when its
 verdicts show the café agent and an LLM judge (`collect`), and every question it put to the LLM judge has a
 recorded judge case. runs/task-<id>/gate.json holds the result: each scenario's status in each run, the questions
-asked with no recorded case, the runs that do not count, and the spend. Exit 0 only when every scenario passed in
-every run and every run counts.
+asked with no recorded case, the runs that do not count, the spend, and the code the runs used: the commit checked
+out and a hash of each file of the café agent (`code_now`). Exit 0 only when every scenario passed in every run,
+every run counts, and the café agent's files are still those the runs used.
+
+--report makes the result again from the saved runs, for the scenarios gate.json names and those given on its line,
+so a scenario the task names that the saved runs lack shows as missing in every run and the report fails. It
+compares the café agent's files as they stand with those the runs recorded and fails, naming each file that
+differs. Runs saved before gate.py recorded their code (tasks 119 to 124) record none, and the report says so and
+does not fail for it.
 """
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -28,6 +37,29 @@ from harness import cafe  # noqa: E402
 from probe import money  # noqa: E402
 
 CAP = 5.0  # USD a slice may spend on the Claude API, the agent's and the judge's together
+# What decides the café agent's behaviour: its package, which holds its instructions and tool definitions
+# (conversation.py) and its booking tools (booking_tools.py).
+AGENT_CODE = cafe.CAFE_AGENT / "cafe_agent"
+
+
+def agent_files():
+    """A sha256 of each file of the café agent's package as it stands, by its path from the agent's folder, such as
+    cafe_agent/conversation.py."""
+    return {p.relative_to(AGENT_CODE.parent).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(AGENT_CODE.glob("*.py"))}
+
+
+def code_now():
+    """The code a gating run starts on: the commit checked out, and agent_files(). The report compares the files, not
+    the commit, so a run made on changes not yet committed is still tied to the text it ran."""
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=AGENT_CODE, capture_output=True, text=True, check=True)
+    return {"commit": commit.stdout.strip(), "files": agent_files()}
+
+
+def changed_since(code):
+    """The files of the café agent that differ from those of code, one of code_now(): changed, added or removed."""
+    now = agent_files()
+    return sorted(f for f in code["files"].keys() | now.keys() if code["files"].get(f) != now.get(f))
 
 
 def test_name(sc_id):
@@ -45,11 +77,12 @@ def run_once(out, k, scenarios):
     (folder / "pytest.txt").write_text(proc.stdout + proc.stderr, encoding="utf-8")
 
 
-def collect(out, scenarios, runs, ledger):
+def collect(out, scenarios, runs, ledger, code):
     """The result of the saved runs, from their verdict files. A run counts only when it was made as run_once makes
     it, with the café agent and an LLM judge, and asked the judge no question without a recorded case. A judge with
     no LLM makes no LLM call, so a run whose judge made one had --judge-llm; one whose judge made none is not shown
-    to have had it, and does not count."""
+    to have had it, and does not count. code is the code the runs used, one of code_now(), or None for runs that
+    recorded none; the result holds only while the café agent's files are still those of code."""
     recorded = judge_check.recorded_questions()
     ks = range(1, runs + 1)
     table, unrecorded = {}, []
@@ -71,14 +104,18 @@ def collect(out, scenarios, runs, ledger):
                   for k in ks if not llm_calls[k]]
     spent = money.spent(ledger)
     counted = sorted(set(ks) - {u["run"] for u in unrecorded + not_gating})
+    changed = changed_since(code) if code else []
     return {"_about": "The gating runs of gate.py: each scenario's status in each run (pass, fail, no verdict, error, "
                       "missing), the questions put to the LLM judge that have no recorded judge case and the runs not "
-                      "made with the café agent and an LLM judge (neither counts), and the Claude API spend of the "
-                      "task's ledger, the judge check's included.",
+                      "made with the café agent and an LLM judge (neither counts), the Claude API spend of the "
+                      "task's ledger, the judge check's included, and the code the runs used: the commit checked out "
+                      "and a sha256 of each file of the café agent, with the files that differed from it when this "
+                      "result was made.",
             "scenarios": scenarios, "runs": runs, "status": table, "unrecorded_questions": unrecorded,
             "not_gating_runs": not_gating, "runs_that_count": counted, "usd": round(spent, 4), "cap_usd": CAP,
-            "ledger": f"runs/{ledger.name}",
-            "holds": all(s == "pass" for row in table.values() for s in row) and len(counted) == runs and spent <= CAP}
+            "ledger": f"runs/{ledger.name}", "code": code, "code_changed": changed,
+            "holds": all(s == "pass" for row in table.values() for s in row) and len(counted) == runs and spent <= CAP
+            and not changed}
 
 
 def report(res):
@@ -89,6 +126,11 @@ def report(res):
         f"run {n['run']} ({n['problem']})" for n in res["not_gating_runs"]) or "none"))
     lines.append(f"runs that count: {res['runs_that_count']} of {res['runs']}")
     lines.append(f"Claude API spend: {res['usd']:.4f} USD of the {res['cap_usd']} USD cap ({res['ledger']})")
+    if res["code"] is None:
+        lines.append("code the runs used: none recorded (saved before gate.py recorded it), so not compared")
+    else:
+        lines.append(f"code the runs used: commit {res['code']['commit'][:12]}, café agent " + (
+            f"changed since: {', '.join(res['code_changed'])}" if res["code_changed"] else "unchanged since"))
     lines.append(f"GATE: {'HOLDS' if res['holds'] else 'DOES NOT HOLD'}")
     return "\n".join(lines)
 
@@ -96,7 +138,8 @@ def report(res):
 def main(args):
     p = argparse.ArgumentParser(description="a café slice's gating scenarios, with the café agent and the LLM judge")
     p.add_argument("--task", type=int, required=True)
-    p.add_argument("scenarios", nargs="*", help="the slice's gating scenarios, such as SC-08")
+    p.add_argument("scenarios", nargs="*", help="the slice's gating scenarios, such as SC-08; with --report, the "
+                                                "task's, each of which the saved runs must hold")
     p.add_argument("--runs", type=int, default=3)
     p.add_argument("--stop-at", type=float, default=4.5, help="USD in the ledger at which no run starts")
     p.add_argument("--report", action="store_true", help="report from the saved runs, no API call")
@@ -104,7 +147,10 @@ def main(args):
     out, ledger = HERE / "runs" / f"task-{a.task:03d}", HERE / "runs" / f"task-{a.task:03d}-usage.jsonl"
     if a.report:
         saved = json.loads((out / "gate.json").read_text(encoding="utf-8"))
-        res = collect(out, saved["scenarios"], saved["runs"], ledger)
+        scenarios = saved["scenarios"] + [sc for sc in a.scenarios if sc not in saved["scenarios"]]
+        res = collect(out, scenarios, saved["runs"], ledger, saved.get("code"))
+        if not a.scenarios:
+            print("no scenarios named: the saved runs are checked against the scenarios their gate.json names")
     else:
         if not a.scenarios:
             p.error("name the slice's gating scenarios")
@@ -117,11 +163,12 @@ def main(args):
             sys.exit("no gating run: runs/judge-check.json is missing, does not hold, or is not current; "
                      "run judge_check.py first")
         money.use_ledger(f"task {a.task} gate", ledger)
+        code = code_now()
         for k in range(1, a.runs + 1):
             if money.spent(ledger) >= a.stop_at:
                 sys.exit(f"stopped before run {k}: {money.spent(ledger):.2f} USD spent, the stop is at {a.stop_at} USD")
             run_once(out, k, a.scenarios)
-        res = collect(out, a.scenarios, a.runs, ledger)
+        res = collect(out, a.scenarios, a.runs, ledger, code)
         (out / "gate.json").write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(report(res))
     sys.exit(0 if res["holds"] else 1)
