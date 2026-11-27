@@ -690,7 +690,8 @@ RISK_MEANINGS = [
     "- `Medium.` It changes how a skill or the manager decides, or a product rule; a wrong result could "
     "pass review unnoticed, and reverting one merge still undoes it.",
     "- `High.` It changes a protected measuring file, a baseline or the owner's recorded answers, spends "
-    "money, or cannot be undone by reverting one merge.",
+    "money with no cap or above a cap the owner set, or cannot be undone by reverting one merge. Spending "
+    "under a cap the owner set is stated in cost, not here (owner, 2026-11-27).",
 ]
 
 

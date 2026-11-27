@@ -64,7 +64,8 @@ risk, cost. What is a list; the other four are each one or two sentences (owner,
   - `Medium.` It changes how a skill or the manager decides, or a product rule; a wrong result
     could pass review unnoticed, and reverting one merge still undoes it.
   - `High.` It changes a protected measuring file, a baseline or the owner's recorded answers,
-    spends money, or cannot be undone by reverting one merge.
+    spends money with no cap or above a cap the owner set, or cannot be undone by reverting one
+    merge. Spending under a cap the owner set is stated in cost, not here (owner, 2026-11-27).
 
   When more than one meaning holds, the level is the highest of them. That rule is the
   manager's (task 99), and the owner may change it.
