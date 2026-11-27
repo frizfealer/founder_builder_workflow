@@ -7,6 +7,7 @@ from cafe_agent.booking_tools import Answered, SystemCall, Unanswered
 from cafe_agent.conversation import Conversation, Say
 
 TERMS = {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}
+YES_TO_THE_FIRST = {"proposal": 1, **TERMS}
 
 
 class ScriptedModel:
@@ -84,3 +85,23 @@ def test_booking_without_a_yes_reaches_no_booking_system():
     steps = turn(Conversation(model), "A table for 8, please.", Answered({"answer": "held", "hold_id": "H-1001"}))
     assert steps == [SystemCall("hold_table", TERMS), Say("Shall I book it?")]
     assert model.requests[-1][-1]["content"][-1]["content"].startswith('{"status": "refused"')
+
+
+def test_yes_to_the_proposal_before_an_expiry_reaches_no_booking_system():
+    """Should give the table held again after an expiry the next proposal number, and refuse a model that books on
+    the visitor's yes to the first proposal, sending no booking call (SC-18)."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
+                          ("tool", "visitor_said_yes", TERMS), ("tool", "book_held_table", {}),
+                          ("tool", "hold_table", TERMS), ("text", "The hold expired. Shall I book it now?"),
+                          ("tool", "visitor_said_yes", YES_TO_THE_FIRST), ("tool", "book_held_table", {}),
+                          ("text", "Please say yes to the table I offered last."))
+    conversation = Conversation(model)
+    turn(conversation, "A table for 8, please.", Answered({"answer": "held", "hold_id": "H-1001"}))
+    steps = turn(conversation, "Yes.", Answered({"answer": "hold expired"}),
+                 Answered({"answer": "held", "hold_id": "H-1002"}))
+    assert steps[:2] == [SystemCall("book_held_table", {"hold_id": "H-1001"}), SystemCall("hold_table", TERMS)]
+    assert last_tool_result(model)["proposal"] == 2
+    steps = turn(conversation, "Yes, the table you offered me the first time.")
+    assert steps == [Say("Please say yes to the table I offered last.")]
+    assert last_tool_result(model)["status"] == "refused"
+    assert "proposal 1" in last_tool_result(model)["meaning"]

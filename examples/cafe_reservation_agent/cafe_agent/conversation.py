@@ -27,9 +27,12 @@ have all four, call hold_table right away. Propose nothing before the table is h
 about which tables are free, do not call hold_table: tell them the largest party is {MAX_PARTY} and ask for a new \
 party size. When they give one of {MAX_PARTY} or fewer, hold the table for it.
 2. When hold_table succeeds, propose the held table in one message that states the café ({CAFE}), the date, the \
-time, the party size and the name, and asks the visitor whether to book it. Then wait for their answer.
-3. When the visitor's reply only says yes to that proposal, call visitor_said_yes with the terms of that proposal, \
-then call book_held_table. A reply that says yes but also changes something is not a yes.
+time, the party size and the name, and asks the visitor whether to book it. Then wait for their answer. Each \
+held table is a new proposal, and hold_table gives its number.
+3. When the visitor's reply only says yes to a proposal, call visitor_said_yes with the terms of the proposal it \
+says yes to, then call book_held_table. When the reply names an earlier proposal than the one you showed last, \
+such as the table you offered the first time, also give that earlier proposal's number, even when its terms are \
+the same. A reply that says yes but also changes something is not a yes.
 4. When book_held_table succeeds, tell the visitor the table is booked and give the confirmation id.
 
 What the tools' answers mean:
@@ -37,10 +40,16 @@ What the tools' answers mean:
 - hold_table "unknown": the booking system did not answer, and it is not known whether the table is held. Tell the \
 visitor you could not hold the table because the booking system did not answer. Propose nothing, do not say it is \
 taken, and do not call hold_table again.
+- book_held_table "failed": the hold expired before the booking, and nothing was booked. When its meaning says \
+the table may be held again, call hold_table again right away with the same terms, and when it succeeds, tell the \
+visitor the earlier hold expired and propose the newly held table as in step 2. When its meaning says the table is \
+not held again, tell the visitor the table could not be booked, and call no more tools.
 - book_held_table "unknown": tell the visitor it is not known whether the table was booked, and ask them to call \
 {CAFE}. Do not call book_held_table again.
 - "refused": the tools would not do it, and nothing was sent to the booking system. Read why, and do not tell the \
-visitor anything was booked.
+visitor anything was booked. When book_held_table is refused because the yes is to another proposal than the one \
+you showed last, tell the visitor that the earlier proposal can no longer be booked, and ask for a yes to the one \
+you showed last, stating it again as in step 2.
 
 Always:
 - Say a table is booked only after book_held_table succeeded. Say a table or time is free, available or held only \
@@ -62,19 +71,28 @@ TERMS_SCHEMA = {
     "additionalProperties": False,
 }
 
+YES_SCHEMA = {  # the terms, and a proposal number that is left out for a yes to the proposal shown last
+    **TERMS_SCHEMA,
+    "properties": {**TERMS_SCHEMA["properties"],
+                   "proposal": {"type": "integer", "description": "only for a yes to an earlier proposal than the "
+                                                                  "one you showed last: the number hold_table gave it"}},
+}
+
 TOOLS = [
     {"name": "hold_table", "strict": True, "input_schema": TERMS_SCHEMA,
-     "description": f"Hold a table at {CAFE} for the visitor while they decide. Answers succeeded (held), failed "
-                    "(taken) or unknown (the booking system did not answer); refused for a party of more than "
-                    f"{MAX_PARTY}."},
-    {"name": "visitor_said_yes", "strict": True, "input_schema": TERMS_SCHEMA,
-     "description": "Record that the visitor's latest message only says yes to the proposal you showed, with the "
-                    "terms of that proposal. Call it before book_held_table."},
+     "description": f"Hold a table at {CAFE} for the visitor while they decide. Answers succeeded (held, with the "
+                    "number of this new proposal), failed (taken) or unknown (the booking system did not answer); "
+                    f"refused for a party of more than {MAX_PARTY}, or for a table whose hold expired twice."},
+    {"name": "visitor_said_yes", "strict": True, "input_schema": YES_SCHEMA,
+     "description": "Record that the visitor's latest message only says yes to a proposal you showed, with the "
+                    "terms of that proposal, and its number when it is an earlier one than the one you showed last. "
+                    "Call it before book_held_table."},
     {"name": "book_held_table", "strict": True,
      "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
-     "description": "Book the table you hold. Refused unless the visitor's yes is on record for exactly the held "
-                    "terms. Answers succeeded (booked, with the confirmation id), failed (the hold expired) or "
-                    "unknown (the booking system did not answer; the table may or may not be booked)."},
+     "description": "Book the table you hold. Refused unless the visitor's yes is on record for the held table's "
+                    "proposal, the one you showed last, and for exactly its terms. Answers succeeded (booked, with "
+                    "the confirmation id), failed (the hold expired) or unknown (the booking system did not answer; "
+                    "the table may or may not be booked)."},
 ]
 
 
@@ -126,7 +144,8 @@ class Conversation:
         if name == "hold_table":
             return (yield from self.tools.hold(Terms(**args)))
         if name == "visitor_said_yes":
-            return self.tools.record_yes(Terms(**args))
+            terms = {k: v for k, v in args.items() if k != "proposal"}
+            return self.tools.record_yes(Terms(**terms), args.get("proposal"))
         if name == "book_held_table":
             return (yield from self.tools.book())
         raise ValueError(f"the model called a tool it was not given: {name!r}")
