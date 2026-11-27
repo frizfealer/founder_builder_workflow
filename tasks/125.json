@@ -20,7 +20,9 @@
     "metrics",
     "script"
   ],
-  "may_edit": [],
+  "may_edit": [
+    ".claude/skills/manage/agents/reviewer.md"
+  ],
   "runs_as": "iterate",
   "priority": "high",
   "tags": [
@@ -28,18 +30,13 @@
     "skill-iterate"
   ],
   "depends_on": [],
-  "status": "Needs you",
+  "status": "Ready",
   "added": "2026-11-26",
   "finished": "",
   "tokens": null,
   "source_chat": "founder_and_builder project chat, 2026-11-26",
-  "draft_note": "Drafted by Claude in chat on 2026-11-26 from the baseline of the reviewer's eval (task 109). Set Ready by Claude in chat the same day on his word (\"yes to all three\").",
-  "needs_you": {
-    "question": "checks.py consult 125 permission: \"task 125: always park, without the advisor, as permission: the task wants something it is not allowed; the owner allows or refuses\". The cause: done_means (2) needs a change to .claude/skills/manage/agents/reviewer.md, and protected-paths.txt protects the whole folder .claude/skills/manage/ (named), while the task's may_edit is empty, so checks.py protected would refuse the branch at step 6 after the three trials were spent. Do you allow task 125 to edit .claude/skills/manage/agents/reviewer.md, by adding that one path to its may_edit?",
-    "recommendation": "Yes: add \".claude/skills/manage/agents/reviewer.md\" to may_edit and set the task Ready again. The notes already limit the change to that one file, and eval/manage-reviewer/EXPERIMENTS.md and results/ are append-only paths the task may add to without naming them.",
-    "leaves_open": "A yes lets one iterate round change the instructions every later review in this repo runs on, including the reviews of the café build tasks; the eval's gate decides whether the change is kept, and the merge is still the branch's to pass. Nothing else.",
-    "if_vetoed": "The task stays parked; the reviewer keeps rating as minor some problems that break a done_means line, and the café tasks merge on its present verdicts."
-  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-26 from the baseline of the reviewer's eval (task 109). Set Ready by Claude in chat the same day on his word (\"yes to all three\"). Parked 2026-11-26 as permission: the manager's folder is protected and may_edit was empty. On 2026-11-27 the owner said yes to naming agents/reviewer.md in may_edit and to Ready again.",
+  "needs_you": null,
   "decided_for_you": [
     {
       "chosen": "parked before any branch, trial or agent, as permission, on 2026-11-26 (checks.py consult exited 1)",
