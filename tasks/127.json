@@ -3,9 +3,9 @@
   "title": "Café: a refused booking call no longer says nothing was booked when an earlier call may have booked the table",
   "item": "The booking tools' refusal of a booking call stops ending with \"nothing was booked\" when it refuses because an earlier booking call got no answer",
   "motivation": "Found by task 121's fix-pass builder and its re-check: book() adds \"Nothing was sent to the booking system and nothing was booked.\" to every refusal. After the refusal that says an earlier booking call may have booked the table and it is not known, \"nothing was booked\" reads as a contradiction, and the model could pass it on to the visitor.",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-27",
-  "finished": "",
+  "finished": "2026-11-27",
   "notes": "The suffix is in BookingTools.book (examples/cafe_reservation_agent/cafe_agent/booking_tools.py), there before task 121's branch. Only the R-11 refusal (a booking call already went unanswered) is affected; every other refusal keeps its text. NOT IN THIS TASK: the system prompt, the harness, the scenarios, and any paid run.",
   "depends_on": [
     {
@@ -30,7 +30,10 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
+  "tokens": {
+    "agents": 129012,
+    "main_session": "not recorded"
+  },
   "outside_problems": [
     {
       "file": "examples/cafe_reservation_agent/cafe_agent/booking_tools.py",
@@ -46,5 +49,20 @@
     "risk": "Low. The worst outcome is a refusal worded no better than today; it makes no paid call and one merge reverts it.",
     "cost": "One builder run and one review, no Claude API spend. About 100,000 to 150,000 agent tokens: task 121's fix pass and its re-check used 56,447."
   },
-  "draft_note": "Drafted by the manager on 2026-11-27 from a point task 121's fix-pass builder and its re-check reviewer both noticed, on lines task 121's branch did not change (checks.py unmerged exit 1). Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word, 2026-11-27 (chat)."
+  "draft_note": "Drafted by the manager on 2026-11-27 from a point task 121's fix-pass builder and its re-check reviewer both noticed, on lines task 121's branch did not change (checks.py unmerged exit 1). Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word, 2026-11-27 (chat).",
+  "needs_you": null,
+  "decided_for_you": [
+    {
+      "chosen": "the builder's wording \"This call sent nothing to the booking system.\" for the refusal after an unanswered booking call, as its own refusal in book()",
+      "rejected": "\"Nothing was sent to the booking system.\", which could be read as covering the earlier unanswered call too",
+      "why": "the earlier call may have booked the table, so the ending must speak only of this call",
+      "would_change": "a wording rule for the tools' refusals from the owner"
+    },
+    {
+      "chosen": "tasks/reviews/127-1.md VERDICT: PASS, with no minor problem, so no fix pass; its one pre-existing point (book()'s docstring does not name this refusal) taken up as no task",
+      "rejected": "a Proposed task for the docstring",
+      "why": "the module docstring already covers the refusal, so the point changes nothing a reader or the model sees",
+      "would_change": "if book()'s docstring is ever used as model-read text"
+    }
+  ]
 }

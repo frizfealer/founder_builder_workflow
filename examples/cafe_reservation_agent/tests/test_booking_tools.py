@@ -149,6 +149,14 @@ def test_book_after_an_unanswered_booking_of_the_held_table_is_refused():
     sent, outcome = run(tools.book())
     assert (sent, outcome.status) == ([], REFUSED)
     assert "never sent again" in outcome.meaning
+    assert_refusal_after_unanswered_booking_does_not_say_nothing_was_booked(outcome)
+
+
+def assert_refusal_after_unanswered_booking_does_not_say_nothing_was_booked(outcome):
+    """The earlier booking call may have booked the table, so the refusal says only that this call sent nothing."""
+    assert "This call sent nothing to the booking system." in outcome.meaning
+    assert "nothing was booked" not in outcome.meaning.lower()
+    assert "not known whether the table was booked" in outcome.meaning
 
 
 def test_book_of_another_hold_after_an_unanswered_booking_is_refused():
@@ -169,6 +177,56 @@ def test_book_of_another_hold_after_an_unanswered_booking_is_refused():
     sent, outcome = run(tools.book())
     assert (sent, outcome.status) == ([], REFUSED)
     assert "never sent again" in outcome.meaning
+    assert_refusal_after_unanswered_booking_does_not_say_nothing_was_booked(outcome)
+
+
+def nothing_held(tools):
+    tools.visitor_message()
+    run(tools.release(), RELEASED)
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+
+
+def proposal_withdrawn(tools):
+    tools.visitor_message()
+    run(tools.change(replace(TERMS, party_size=9)))
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+
+
+def no_yes(tools):
+    tools.visitor_message()
+
+
+def yes_to_an_earlier_proposal(tools):
+    expire(tools)
+    run(tools.hold(TERMS), HELD_AGAIN)
+    tools.visitor_message()
+    tools.record_yes(TERMS, proposal=1)
+
+
+def yes_to_other_terms(tools):
+    tools.visitor_message()
+    tools.record_yes(CHANGED)
+
+
+@pytest.mark.parametrize("arrange, meaning", [
+    (nothing_held, "No table is held, so there is nothing to book."),
+    (proposal_withdrawn, "The proposal shown was withdrawn when the visitor asked to change it, so it books nothing "
+                         "until a changed table is held and proposed."),
+    (no_yes, "No yes from the visitor to the held proposal is on record."),
+    (yes_to_an_earlier_proposal, "The yes on record is to proposal 1, not to proposal 2, the held table's and the "
+                                 "last one made, so it books nothing."),
+    (yes_to_other_terms, "The yes on record is for other terms than the held proposal's."),
+], ids=lambda value: getattr(value, "__name__", None))
+def test_every_other_booking_refusal_says_nothing_was_sent_and_nothing_was_booked(arrange, meaning):
+    """Should keep the text of every booking refusal but the one after an unanswered booking call, each ending in
+    that nothing was sent to the booking system and nothing was booked, since no booking call went unanswered."""
+    tools = held_tools()
+    arrange(tools)
+    sent, outcome = run(tools.book())
+    assert (sent, outcome.status) == ([], REFUSED)
+    assert outcome.meaning == f"{meaning} Nothing was sent to the booking system and nothing was booked."
 
 
 EXPIRED = Answered({"answer": "hold expired"})

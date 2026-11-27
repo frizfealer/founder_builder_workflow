@@ -175,6 +175,11 @@ class BookingTools:
     def book(self):
         """Book the held table, if its proposal is not withdrawn and the visitor's yes on record, given after the
         table was held, is to the held table's proposal and covers exactly its terms."""
+        if any(c.call.tool == BOOK and c.answer is None for c in self.calls):
+            # That call may have booked the table, so this refusal must not say that nothing was booked (R-11).
+            return Outcome(REFUSED, "A booking call in this conversation got no answer and may have booked the table, "
+                                    "so a booking call is never sent again. It is not known whether the table was "
+                                    "booked. This call sent nothing to the booking system.")
         refusal = self._booking_refusal()
         if refusal:
             return Outcome(REFUSED, f"{refusal} Nothing was sent to the booking system and nothing was booked.")
@@ -242,9 +247,6 @@ class BookingTools:
         return None
 
     def _booking_refusal(self):
-        if any(c.call.tool == BOOK and c.answer is None for c in self.calls):
-            return ("A booking call in this conversation got no answer and may have booked the table, so a booking "
-                    "call is never sent again. It is not known whether the table was booked.")
         if self.held is None:
             return "No table is held, so there is nothing to book."
         if self.held.withdrawn:
