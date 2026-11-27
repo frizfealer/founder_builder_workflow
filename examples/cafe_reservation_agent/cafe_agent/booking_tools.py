@@ -1,30 +1,39 @@
 """The booking tools: the only part of the café agent that calls the booking system (architecture notes, AD-1).
 
 They keep one conversation's booking record, the held table and its terms, the visitor's yes and the proposal it
-answers, how many times each table's hold expired, and how each call ended, and they refuse what the rules forbid, so
-a rule holds even when the conversation agent's model errs:
-- a hold is refused for a party of more than MAX_PARTY, the largest table (D5, R-02);
+answers, whether that proposal was withdrawn, how many times each table's hold expired, and how each call ended, and
+they refuse what the rules forbid, so a rule holds even when the conversation agent's model errs:
+- a hold is refused for a party of more than MAX_PARTY, the largest table (D5, R-02), and so is a change to one,
+  before the held table is released;
+- a hold is refused while a table is held, or may be: after a hold call or a release call that got no answer, no
+  hold is sent again in the conversation (D3, D2, R-06). A change of the proposal releases the old hold before it
+  holds the changed table (`change`, R-04);
 - a hold of a table is refused once its hold expired MAX_EXPIRIES times: after an expiry it is held again once, and
   the count lasts the whole conversation, across turns (D4, R-10);
+- the proposal shown is withdrawn as soon as the visitor withdraws or asks for a change, before the release is sent,
+  so a yes to it books nothing even when the change is refused, or the release or the changed hold fails (R-03,
+  D-06). A refused change sends nothing, so its table stays held, withdrawn, until a change or a withdrawal
+  releases it;
 - each held table is a new proposal, numbered 1, 2, ... in the conversation, which replaces the earlier one; a booking
-  is refused unless a yes on record is to the held table's proposal, covers exactly its terms, and was given in a
-  visitor message after the table was held, that is, after the proposal could have been shown, so a yes to an
-  earlier proposal books nothing even when its terms are the same (D1, R-03, D-04);
+  is refused unless a table is held, its proposal is not withdrawn, and a yes on record is to that proposal, covers
+  exactly its terms, and was given in a visitor message after the table was held, that is, after the proposal could
+  have been shown, so a yes to an earlier proposal books nothing even when its terms are the same (D1, R-03, D-04).
+  A change holds a new table, so it voids the yes given before it (R-04);
 - a call the booking system does not answer comes back as UNKNOWN, apart from success and failure, since it may have
   done its work (D2); so once a booking call got no answer, no booking call is sent again in the conversation, of
   that table or any other (R-11).
 
-The tools do no I/O. `hold` and `book` are generators: each yields the one SystemCall it sends, is sent back the
-booking system's reply (Answered or Unanswered), and returns the Outcome for the conversation agent. Whoever runs
-them carries the call to the booking system: the test harness's agent slot does, and so would a client of the real
-system. The booking system's calls and answers below are the stand-in's (the harness's data.json); the real
-system's are not known yet (architecture notes, R1), and this module is the one place that maps them.
+The tools do no I/O. `hold`, `book`, `release` and `change` are generators: each yields each SystemCall it sends,
+is sent back the booking system's reply (Answered or Unanswered), and returns the Outcome for the conversation agent.
+Whoever runs them carries the call to the booking system: the test harness's agent slot does, and so would a client
+of the real system. The booking system's calls and answers below are the stand-in's (the harness's data.json); the
+real system's are not known yet (architecture notes, R1), and this module is the one place that maps them.
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 # The booking system's calls and the answers this slice reads.
-HOLD, BOOK = "hold_table", "book_held_table"
-HELD, TAKEN, BOOKED, HOLD_EXPIRED = "held", "taken", "booked", "hold expired"
+HOLD, BOOK, RELEASE = "hold_table", "book_held_table", "release_hold"
+HELD, TAKEN, BOOKED, HOLD_EXPIRED, RELEASED = "held", "taken", "booked", "hold expired", "released"
 
 MAX_PARTY = 8  # the largest party the café seats, and so the largest the tools hold a table for (claims.md C-07)
 MAX_EXPIRIES = 2  # the expiries of a table's hold after which it is not held again: hold again once (claims.md C-10)
@@ -81,6 +90,7 @@ class Held:
     proposal: int
     terms: Terms
     after_visitor_messages: int  # the visitor messages there had been when the table was held
+    withdrawn: bool = False  # a change was asked for and refused: the table is still held, its proposal books nothing
 
 
 @dataclass(frozen=True)
@@ -122,12 +132,17 @@ class BookingTools:
         return Outcome(SUCCEEDED, "The visitor's yes is on record.")
 
     def hold(self, terms):
-        """Hold the table of these terms for the visitor, if the party is not larger than MAX_PARTY and the table's
-        hold has not expired MAX_EXPIRIES times. A held table is a new proposal, whose number the Outcome gives."""
+        """Hold the table of these terms for the visitor, if the party is not larger than MAX_PARTY, no table is held
+        or may be, and the table's hold has not expired MAX_EXPIRIES times. A held table is a new proposal, whose
+        number the Outcome gives."""
         if terms.party_size > MAX_PARTY:
             return Outcome(REFUSED, f"The largest party is {MAX_PARTY}. Nothing was sent to the booking system and "
                                     f"nothing is held. Tell the visitor the largest party is {MAX_PARTY} and ask "
                                     "for a new party size.")
+        refusal = self._hold_refusal()
+        if refusal:
+            return Outcome(REFUSED, f"{refusal} Nothing was sent to the booking system.")
+        # Only reached with nothing held, so the meaning's "nothing is held" is true.
         if self.expiries.get(terms.table, 0) >= MAX_EXPIRIES:
             return Outcome(REFUSED, f"This table's hold expired {MAX_EXPIRIES} times before it could be booked, so it "
                                     "is not held again. Nothing was sent to the booking system and nothing is held.")
@@ -146,8 +161,8 @@ class BookingTools:
         raise ValueError(f"the booking system answered a hold with {answer!r}")
 
     def book(self):
-        """Book the held table, if the visitor's yes on record, given after the table was held, is to the held
-        table's proposal and covers exactly its terms."""
+        """Book the held table, if its proposal is not withdrawn and the visitor's yes on record, given after the
+        table was held, is to the held table's proposal and covers exactly its terms."""
         refusal = self._booking_refusal()
         if refusal:
             return Outcome(REFUSED, f"{refusal} Nothing was sent to the booking system and nothing was booked.")
@@ -168,12 +183,62 @@ class BookingTools:
             return Outcome(FAILED, f"{expired} The table is not held again.")
         raise ValueError(f"the booking system answered a booking with {answer!r}")
 
+    def release(self):
+        """Withdraw the proposal of the held table and release its hold: the visitor withdrew, or asked for a change.
+        The proposal is withdrawn whatever the booking system answers, so no yes to it books anything (R-03, R-07)."""
+        if self.held is None:
+            return Outcome(REFUSED, "No table is held, so there is nothing to release. Nothing was sent to the booking "
+                                    "system.")
+        hold_id, self.held = self.held.hold_id, None
+        answer = yield from self._send(SystemCall(RELEASE, {"hold_id": hold_id}))
+        if answer is None:
+            return Outcome(UNKNOWN, "The booking system did not answer, so it is not known whether the hold was "
+                                    "released. Nothing was booked, and no table can be held in this conversation.")
+        if answer["answer"] == RELEASED:
+            return Outcome(SUCCEEDED, "The hold is released. Nothing was booked and nothing is held.")
+        raise ValueError(f"the booking system answered a release with {answer!r}")
+
+    def change(self, terms):
+        """The visitor asked to change the proposal shown to these terms: withdraw it and release its hold, then,
+        only once the release is answered "released", hold the changed table (R-04, R-06). With no table held, it
+        holds the changed table, as `hold` does. A change to a party of more than MAX_PARTY is refused before
+        anything is released, so the table stays held; its proposal is withdrawn all the same (R-03)."""
+        if self.held is None:
+            return (yield from self.hold(terms))
+        if terms.party_size > MAX_PARTY:
+            self.held = replace(self.held, withdrawn=True)
+            return Outcome(REFUSED, f"The largest party is {MAX_PARTY}. Nothing was sent to the booking system, and "
+                                    "the table held before is still held, but the proposal shown is withdrawn, so a "
+                                    f"yes to it books nothing. Tell the visitor the largest party is {MAX_PARTY} and "
+                                    "ask for a new party size.")
+        released = yield from self.release()
+        if released.status != SUCCEEDED:
+            return Outcome(released.status, f"{released.meaning} The change could not be made: the changed table "
+                                            "was not held.")
+        held = yield from self.hold(terms)
+        failed = "" if held.status == SUCCEEDED else " The change could not be made."
+        return Outcome(held.status, f"The earlier hold is released. {held.meaning}{failed}")
+
+    def _hold_refusal(self):
+        if any(c.call.tool == RELEASE and c.answer is None for c in self.calls):
+            return ("A release call in this conversation got no answer, so the earlier table may still be held, and no "
+                    "other table can be held.")
+        if self.held is not None:
+            return "A table is already held for the visitor, and only one can be held at a time."
+        if any(c.call.tool == HOLD and c.answer is None for c in self.calls):
+            return ("A hold call in this conversation got no answer and may have held a table, so no other table can "
+                    "be held.")
+        return None
+
     def _booking_refusal(self):
         if any(c.call.tool == BOOK and c.answer is None for c in self.calls):
             return ("A booking call in this conversation got no answer and may have booked the table, so a booking "
                     "call is never sent again. It is not known whether the table was booked.")
         if self.held is None:
             return "No table is held, so there is nothing to book."
+        if self.held.withdrawn:
+            return ("The proposal shown was withdrawn when the visitor asked to change it, so it books nothing until "
+                    "a changed table is held and proposed.")
         if self.yes is None or self.yes.after_visitor_messages <= self.held.after_visitor_messages:
             return "No yes from the visitor to the held proposal is on record."
         if self.yes.proposal != self.held.proposal:

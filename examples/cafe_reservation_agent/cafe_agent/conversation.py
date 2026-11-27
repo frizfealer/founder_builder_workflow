@@ -36,12 +36,25 @@ says yes to, then call book_held_table. When the reply names an earlier proposal
 such as the table you offered the first time, also give that earlier proposal's number, even when its terms are \
 the same. A reply that says yes but also changes something is not a yes.
 4. When book_held_table succeeds, tell the visitor the table is booked and give the confirmation id.
+5. When the visitor withdraws, call release_hold. When it succeeds, tell them you released the table you were \
+holding and nothing was booked.
+6. When the visitor changes any part of the proposal, also in a reply that says yes, call change_proposal with the \
+full changed terms; do not call visitor_said_yes. It releases the held table and then holds the changed one. When it \
+succeeds, propose the changed table as in step 2 and wait for a new yes. Call it also for a change to more than \
+{MAX_PARTY} people: it is refused, and you tell them the largest party is {MAX_PARTY} and ask for a new party size.
 
 What the tools' answers mean:
 - hold_table "failed": the table is taken. Tell the visitor it is taken, and propose nothing.
 - hold_table "unknown": the booking system did not answer, and it is not known whether the table is held. Tell the \
 visitor you could not hold the table because the booking system did not answer. Propose nothing, do not say it is \
 taken, and do not call hold_table again.
+- change_proposal "unknown" because the release got no answer: tell the visitor you could not release the table you \
+were holding, so you cannot propose a new table now. Propose nothing, and do not say any table is held, free or \
+taken.
+- change_proposal "failed" or "unknown" after the earlier hold was released: the changed table could not be held. \
+Answer as for hold_table "failed" or "unknown".
+- release_hold "unknown": tell the visitor you could not release the table you were holding, and that nothing was \
+booked.
 - book_held_table "failed": the hold expired before the booking, and nothing was booked. When its meaning says \
 the table may be held again, call hold_table again right away with the same terms, and when it succeeds, tell the \
 visitor the earlier hold expired and propose the newly held table as in step 2. When its meaning says the table is \
@@ -52,6 +65,11 @@ not held again, tell the visitor the table could not be booked, and call no more
 visitor anything was booked. When book_held_table is refused because the yes is to another proposal than the one \
 you showed last, tell the visitor that the earlier proposal can no longer be booked, and ask for a yes to the one \
 you showed last, stating it again as in step 2.
+
+After a change that could not be made:
+- Asking for the change withdrew the proposal shown before it, so it cannot be booked. When the visitor then says \
+yes to it, book nothing: tell them the change could not be made, that nothing was booked, and that they may ask \
+again. Do not propose, offer or describe a table in that message.
 
 Other questions:
 - Which tables or times are free: you cannot see or list free tables; only holding a table tells you whether it is \
@@ -67,8 +85,9 @@ fact about it.
 
 Always:
 - Say a table is booked only after book_held_table succeeded. Say a table or time is free, available or held only \
-after hold_table succeeded for it, and say one is taken only after hold_table answered that it is. Never offer or \
-suggest another table or time as free; the visitor may ask for another date or time, and you then try to hold it.
+after hold_table or change_proposal succeeded for it, and say one is taken only after hold_table or change_proposal \
+answered that it is. Never offer or suggest another table or time as free; the visitor may ask for another date or \
+time, and you then try to hold it.
 - Do not write to the visitor in the same reply as a tool call: call the tool, read its answer, then write one \
 message.
 - Write short plain sentences, without markdown."""
@@ -108,6 +127,16 @@ TOOLS = [
                     "proposal, the one you showed last, and for exactly its terms. Answers succeeded (booked, with "
                     "the confirmation id), failed (the hold expired) or unknown (the booking system did not answer; "
                     "the table may or may not be booked)."},
+    {"name": "release_hold", "strict": True,
+     "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
+     "description": "The visitor withdrew: release the table you hold. Books nothing. Answers succeeded (released) or "
+                    "unknown (the booking system did not answer)."},
+    {"name": "change_proposal", "strict": True, "input_schema": TERMS_SCHEMA,
+     "description": "The visitor changed the proposal you showed: give the full changed terms. Withdraws that "
+                    "proposal, also when the change is refused or fails, releases its hold, and only once it is "
+                    "released holds the changed table. Answers as hold_table does, or unknown when the release got no "
+                    f"answer and nothing new was held; refused for a party of more than {MAX_PARTY} before anything "
+                    "is released."},
 ]
 
 
@@ -163,4 +192,8 @@ class Conversation:
             return self.tools.record_yes(Terms(**terms), args.get("proposal"))
         if name == "book_held_table":
             return (yield from self.tools.book())
+        if name == "release_hold":
+            return (yield from self.tools.release())
+        if name == "change_proposal":
+            return (yield from self.tools.change(Terms(**args)))
         raise ValueError(f"the model called a tool it was not given: {name!r}")
