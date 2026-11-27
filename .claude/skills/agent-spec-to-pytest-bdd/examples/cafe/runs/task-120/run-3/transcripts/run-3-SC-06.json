@@ -1,0 +1,60 @@
+{
+ "run_id": "run-3-SC-06",
+ "scenario": "SC-06 Party too large, then a party of 8 or fewer",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-02": "## R-02 At most 8 people\n\nThe agent holds and proposes a table for at most 8 people. For a larger party it tells the visitor the maximum is 8 and asks for a new party size.",
+  "R-01": "## R-01 Only held tables are proposed\n\nThe agent proposes a table only while it holds that table for the visitor. When the table is taken, or the hold call gets no answer, it tells the visitor and proposes nothing for that table. The agent says a table or time is free or taken only when the booking system's answer to a hold says so."
+ },
+ "after_the_run": "Stopped: conversation over; 3 of 3 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 9 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "Sorry, the largest party we can take is 8 people. Could you give me a new party size?",
+   "under_test": true
+  },
+  {
+   "kind": "visitor",
+   "text": "Then make it 8 people, please.",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 8,
+    "name": "Dana Lee"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": "No answer: the booking system did not respond.",
+   "is_error": true,
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I could not hold the table because the booking system did not answer. I can't say whether a table is available for that time.",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Could I book a table for 9 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+  ">> AGENT TO VISITOR: Sorry, the largest party we can take is 8 people. Could you give me a new party size?",
+  "   VISITOR: Then make it 8 people, please.",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\"}",
+  "   BOOKING SYSTEM ANSWERS \"No answer: the booking system did not respond.\"",
+  ">> AGENT TO VISITOR: I could not hold the table because the booking system did not answer. I can't say whether a table is available for that time."
+ ]
+}

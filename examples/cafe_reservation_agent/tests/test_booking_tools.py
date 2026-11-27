@@ -42,6 +42,20 @@ def test_hold_sends_the_terms_and_records_the_held_table():
     assert [c.answer for c in tools.calls] == ["held"]
 
 
+def test_hold_for_more_than_8_is_refused_and_for_8_is_sent():
+    """Should refuse a hold for 9, sending nothing and holding nothing, and send a hold for 8 on to the booking
+    system (D5, R-02)."""
+    tools = BookingTools()
+    tools.visitor_message()
+    sent, refused = run(tools.hold(replace(TERMS, party_size=9)))
+    assert (sent, refused.status) == ([], REFUSED)
+    assert "largest party is 8" in refused.meaning
+    assert (tools.held, tools.calls) == (None, [])
+    sent, held = run(tools.hold(TERMS), HELD)
+    assert sent == [SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"})]
+    assert (held.status, tools.held.terms) == (SUCCEEDED, TERMS)
+
+
 def test_book_after_a_yes_to_the_held_terms_books_the_held_table():
     """Should send the booking call for the held hold, and pass on the confirmation id, after a yes to the held terms."""
     tools = held_tools()
