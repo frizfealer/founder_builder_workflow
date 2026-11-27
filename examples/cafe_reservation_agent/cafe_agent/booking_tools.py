@@ -41,6 +41,12 @@ class Terms:
     party_size: int
     name: str
 
+    @property
+    def table(self):
+        """The table these terms are for: their date, time and party size. The name is only whom it is booked
+        under, so terms with a corrected name are for the same table."""
+        return self.date, self.time, self.party_size
+
 
 @dataclass(frozen=True)
 class SystemCall:
@@ -98,7 +104,7 @@ class BookingTools:
     calls: list[CallEnded] = field(default_factory=list)
     visitor_messages: int = 0
     proposals: int = 0  # the tables held in the conversation, each a proposal; the held table's is the last
-    expiries: dict[Terms, int] = field(default_factory=dict)  # per table, by its terms: its holds that expired
+    expiries: dict[tuple, int] = field(default_factory=dict)  # per table, by Terms.table: its holds that expired
 
     def visitor_message(self):
         """The visitor sent a message. Call it for each one, before the agent acts on it: a yes counts only when
@@ -109,7 +115,9 @@ class BookingTools:
         """The visitor's latest message only says yes to a proposal with these terms: the proposal of this number,
         or, with none, the last one made, the one just shown (0 when none was made). On a text-only channel the
         conversation agent reads that from the message (AD-2), and names the proposal only for a yes to an earlier
-        one; a later yes replaces an earlier one."""
+        one; a later yes replaces an earlier one. So a yes to an earlier proposal that the agent misreads and gives
+        no number counts for the last proposal, and books only when it covers that proposal's terms (AD-2 accepts
+        that a typed yes depends on the model's reading)."""
         self.yes = Yes(self.proposals if proposal is None else proposal, terms, self.visitor_messages)
         return Outcome(SUCCEEDED, "The visitor's yes is on record.")
 
@@ -120,9 +128,9 @@ class BookingTools:
             return Outcome(REFUSED, f"The largest party is {MAX_PARTY}. Nothing was sent to the booking system and "
                                     f"nothing is held. Tell the visitor the largest party is {MAX_PARTY} and ask "
                                     "for a new party size.")
-        if self.expiries.get(terms, 0) >= MAX_EXPIRIES:
-            return Outcome(REFUSED, "This table's hold expired twice before it could be booked, so it is not held "
-                                    "again. Nothing was sent to the booking system and nothing is held.")
+        if self.expiries.get(terms.table, 0) >= MAX_EXPIRIES:
+            return Outcome(REFUSED, f"This table's hold expired {MAX_EXPIRIES} times before it could be booked, so it "
+                                    "is not held again. Nothing was sent to the booking system and nothing is held.")
         answer = yield from self._send(SystemCall(HOLD, {"date": terms.date, "time": terms.time,
                                                          "party_size": terms.party_size, "name": terms.name}))
         if answer is None:
@@ -138,7 +146,8 @@ class BookingTools:
         raise ValueError(f"the booking system answered a hold with {answer!r}")
 
     def book(self):
-        """Book the held table, if the visitor's yes on record covers exactly its terms."""
+        """Book the held table, if the visitor's yes on record, given after the table was held, is to the held
+        table's proposal and covers exactly its terms."""
         refusal = self._booking_refusal()
         if refusal:
             return Outcome(REFUSED, f"{refusal} Nothing was sent to the booking system and nothing was booked.")
@@ -149,13 +158,13 @@ class BookingTools:
             self.held = None
             return Outcome(SUCCEEDED, "The table is booked.", answer["confirmation_id"])
         if answer["answer"] == HOLD_EXPIRED:
-            terms, self.held = self.held.terms, None
-            self.expiries[terms] = self.expiries.get(terms, 0) + 1
-            if self.expiries[terms] < MAX_EXPIRIES:
-                return Outcome(FAILED, "The hold expired before the booking: nothing was booked and nothing is held. "
-                                       "The table may be held again once.")
-            return Outcome(FAILED, "The hold expired before the booking a second time: nothing was booked and "
-                                   "nothing is held, and the table is not held again.")
+            table, self.held = self.held.terms.table, None
+            self.expiries[table] = self.expiries.get(table, 0) + 1
+            expired = (f"The hold expired before the booking, expiry {self.expiries[table]} of the {MAX_EXPIRIES} "
+                       "after which the table is not held again: nothing was booked and nothing is held.")
+            if self.expiries[table] < MAX_EXPIRIES:
+                return Outcome(FAILED, f"{expired} The table may be held again.")
+            return Outcome(FAILED, f"{expired} The table is not held again.")
         raise ValueError(f"the booking system answered a booking with {answer!r}")
 
     def _booking_refusal(self):

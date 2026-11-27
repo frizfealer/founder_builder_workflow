@@ -8,7 +8,7 @@ says yes to the proposal just shown is the yes, and the model reports it with vi
 import json
 from dataclasses import asdict, dataclass
 
-from cafe_agent.booking_tools import MAX_PARTY, BookingTools, Terms
+from cafe_agent.booking_tools import MAX_EXPIRIES, MAX_PARTY, BookingTools, Terms
 
 MODEL = "claude-sonnet-5-5"
 EFFORT = "low"  # a chat turn with at most a few tool calls
@@ -82,7 +82,8 @@ TOOLS = [
     {"name": "hold_table", "strict": True, "input_schema": TERMS_SCHEMA,
      "description": f"Hold a table at {CAFE} for the visitor while they decide. Answers succeeded (held, with the "
                     "number of this new proposal), failed (taken) or unknown (the booking system did not answer); "
-                    f"refused for a party of more than {MAX_PARTY}, or for a table whose hold expired twice."},
+                    f"refused for a party of more than {MAX_PARTY}, or for a table whose hold expired {MAX_EXPIRIES} "
+                    "times."},
     {"name": "visitor_said_yes", "strict": True, "input_schema": YES_SCHEMA,
      "description": "Record that the visitor's latest message only says yes to a proposal you showed, with the "
                     "terms of that proposal, and its number when it is an earlier one than the one you showed last. "
