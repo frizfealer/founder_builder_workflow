@@ -6,6 +6,6 @@ and release a hold it placed. It changes no other reservation.
 
 Read in this order:
 
-1. [Claims](claims.md): what the spec relies on about the café's booking system and about the café.
+1. [Claims](claims.md): what the spec relies on about the booking system, which is part of this product, and about the café.
 2. [Rules](rules.md): the rules, what the agent does in each situation, and the decisions behind them.
 3. [Policy](policy.md): the chart, and each rule break as its shortest path.

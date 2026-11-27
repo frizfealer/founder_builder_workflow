@@ -11,7 +11,8 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 | A2 | Visitor asked | Holding a table | visitor asks for a table for 8 or fewer |
 |  |  |  | visitor asks which tables or times are free, giving a date, time and party of 8 or fewer |
 | A3 | Visitor asked | Asked for a party size | agent tells the visitor: the largest party is 8 people, and asks for a new party size |
-| A4 | Visitor asked | Asked for the date, time and party size | agent tells the visitor: it cannot list free tables, and asks for the date, time and party size it should try to hold |
+| A4 | Visitor asked | Asked for the date, time and party size | agent tells the visitor: bookings start on the hour or the half hour, and asks them to choose one |
+|  |  |  | agent tells the visitor: it cannot list free tables, and asks for the date, time and party size it should try to hold |
 |  |  |  | agent tells the visitor: it cannot list free tables, and asks only for what is missing of the date, time and party size |
 | A5 | Visitor asked | Nothing booked, visitor told | agent tells the visitor: it cannot help with that here; please call the café |
 | A6 | Change could not be made | Yes after a change that failed | visitor says yes to the proposal shown before the change |

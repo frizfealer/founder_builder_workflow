@@ -74,6 +74,12 @@ In a case no row of "What the agent does" covers, the agent changes nothing, say
 
 Rests on: D-10
 
+## R-13 Bookings start on the hour or the half hour
+
+When a visitor asks for a time in between, one that is not on the hour or the half hour, the agent says bookings start on the hour or the half hour and asks them to choose one. It holds nothing until they do.
+
+Rests on: C-16, D-11
+
 ## What the agent does
 
 | situation | the agent | rules |
@@ -82,7 +88,8 @@ Rests on: D-10
 | the visitor asks which tables or times are free and gives only part of the date, time and party size, and no party of more than 8 | says it cannot list free tables, and asks only for what is missing; it states nothing about what is free | R-01, R-03 |
 | the visitor asks which tables or times are free and gives the date, time and party size | takes the question as a request for that table: for 8 or fewer it holds the table and proposes it only once it is held, and for more than 8 it says the maximum is 8 and asks for a new party size; the question is not a yes | R-01, R-02, R-03 |
 | the visitor asks for more than 8 people | says the maximum is 8 and asks for a new party size | R-02 |
-| the visitor asks for 8 or fewer and nothing is held | holds the table | R-01, R-02, R-06 |
+| the visitor asks for 8 or fewer at a time in between, one not on the hour or the half hour | says bookings start on the hour or the half hour, asks them to choose one, and holds nothing until they do | R-13 |
+| the visitor asks for 8 or fewer, at a time on the hour or the half hour, and nothing is held | holds the table | R-01, R-02, R-06 |
 | the visitor asks to change a reservation that exists | says it cannot change a reservation that exists, and books nothing | R-08 |
 | the hold call answered "held" | proposes the table and asks for a yes | R-01 |
 | the hold call answered "taken" | says the table is taken and proposes nothing | R-01 |
@@ -113,3 +120,4 @@ Rests on: D-10
 | D-08 | When a question about free tables gives only part of the date, time and party size, the agent says it cannot list free tables and asks only for what is missing. | the owner, 2026-11-25, accepting the recommendation | The agent can try to hold a table only once it has all three, and the visitor need not repeat what they already gave. |
 | D-09 | The agent says a table or time is free or taken only when the booking system's answer to a hold says so. This holds for every message, so it also covers an agent that tells the visitor a free time unasked. | the owner, 2026-11-25, accepting the recommendation | The agent does not search the booking system (D-03), so only the answer to a hold call tells it whether a table is free. |
 | D-10 | In a case no row of "What the agent does" covers, the agent changes nothing, says it cannot help with that here, and asks the visitor to call the café, the words the spec already uses after a booking call that got no answer. | the owner, 2026-11-25, accepting the recommendation | The booking system's tools only hold, book and release a table, so the agent has no way to hand a case to staff; the café's phone is where the spec already sends a visitor it cannot help. |
+| D-11 | When a visitor asks for a time in between, the agent says bookings start on the hour or the half hour and asks them to choose one; it holds nothing until they do. | the owner, after slice 119, in his answers to finding F2 of the architecture notes (2026-11-27) | Bookings start only on the hour or the half hour (C-16), so the agent leaves the choice of time to the visitor and never asks the booking system for a start time it does not take. |

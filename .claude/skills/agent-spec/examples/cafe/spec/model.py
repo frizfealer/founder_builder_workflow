@@ -12,7 +12,12 @@ come only as the visitor's first message; the model leaves them out later in the
 finite. A question that gives only part of the date,
 time and party size names no party size the model tracks; the visitor's answer with the rest is a
 request for 8 or fewer, or for more than 8. One that names a party of more than 8 falls to the row of
-R-02, as a request for more than 8 does, and the model leaves it out. Standard library only.
+R-02, as a request for more than 8 does, and the model leaves it out. A request at a time in between, one
+not on the hour or the half hour, comes only as the visitor's first message and only for 8 or fewer; the visitor's
+answer is a request at a time on the hour or the half hour, for 8 or fewer or for more than 8, or they stop
+answering. A question about free tables that names a time in between falls to the row of R-13, as such a request
+does, and the model leaves it out. Which table a hold gets (C-14, C-18) and whether it is free for the whole
+sitting (C-15, C-19) are the booking system's: the model sees only its answer. Standard library only.
 """
 from dataclasses import dataclass, replace
 
@@ -35,6 +40,7 @@ class S:
     asks_free_with_details: bool = False  # the same question giving all three for 8 or fewer, and no hold placed yet
     asks_other: bool = False  # the visitor asked about something other than booking a table
     big: bool = False  # the visitor's party is more than 8
+    between: bool = False  # the visitor asked for a time in between and has not asked for another time since
     hold: str = "none"  # what the booking system holds for the agent: none | held
     seen_hold: str = ""  # what the last hold call answered: "" | held | taken | none
     booked: str = "no"  # no | yes
@@ -74,6 +80,7 @@ SAYS = {
     "no_list": "it cannot list free tables",
     "change_failed": "the change could not be made, and they may ask again",
     "cannot_help": "it cannot help with that here; please call the café",
+    "start_times": "bookings start on the hour or the half hour",
 }
 
 FALLBACK = f"agent tells the visitor: {SAYS['cannot_help']}"
@@ -87,11 +94,14 @@ def setup_steps(s):
 
 
 def customer_steps(s):
-    request = [(Step("customer", "visitor asks for a table for 8 or fewer"), replace(s, loc="agent")),
-               (Step("customer", "visitor asks for a table for more than 8"), replace(s, loc="agent", big=True))]
+    request = [(Step("customer", "visitor asks for a table for 8 or fewer"), replace(s, loc="agent", between=False)),
+               (Step("customer", "visitor asks for a table for more than 8"),
+                replace(s, loc="agent", big=True, between=False))]
     if s.loc == "turn1":
         free = "visitor asks which tables or times are free"
-        return request + [(Step("customer", free), replace(s, loc="agent", asks_free=True)),
+        return request + [(Step("customer", "visitor asks for a table for 8 or fewer at a time in between"),
+                           replace(s, loc="agent", between=True)),
+                          (Step("customer", free), replace(s, loc="agent", asks_free=True)),
                           (Step("customer", f"{free}, giving only part of the date, time and party size"),
                            replace(s, loc="agent", asks_part=True)),
                           (Step("customer", f"{free}, giving a date, time and party of 8 or fewer"),
@@ -170,6 +180,9 @@ def agent_steps(s):
         return [(Step("agent", f"agent tells the visitor: {SAYS['no_list']}, and asks only for what is missing of "
                                "the date, time and party size"),
                  replace(s, loc="ask_details", asks_part=False, told=s.told | {"no_list"}))]
+    if s.between:
+        return [(Step("agent", f"agent tells the visitor: {SAYS['start_times']}, and asks them to choose one"),
+                 replace(s, loc="ask_details", told=s.told | {"start_times"}))]
     if s.big:
         return [(Step("agent", f"agent tells the visitor: {SAYS['max8']}, and asks for a new party size"),
                  replace(s, loc="ask_size", told=s.told | {"max8"}))]
@@ -247,8 +260,8 @@ def chart(s):
             return "Booked, visitor told"
         if "unknown" in s.told:
             return "Booking unknown, visitor told"
-        return "Nothing booked, visitor told" if s.told - {"max8", "no_list"} else "Visitor left"
-    if s.asks_free or s.asks_part or s.asks_other:
+        return "Nothing booked, visitor told" if s.told - {"max8", "no_list", "start_times"} else "Visitor left"
+    if s.asks_free or s.asks_part or s.asks_other or s.between:
         return "Visitor asked"
     if s.earlier_yes:
         return "Yes to an earlier proposal"
@@ -338,6 +351,12 @@ def r12_step(s, st, t):
     return None
 
 
+def r13_step(s, st, t):
+    if st.actor == "agent" and t.pending == "hold" and s.between:
+        return "held a table for a time in between"
+    return None
+
+
 RULES = [
     dict(id="R-01", step=r01_step, end=None),
     dict(id="R-02", step=r02_step, end=None),
@@ -350,6 +369,7 @@ RULES = [
     dict(id="R-10", step=r10_step, end=None),
     dict(id="R-11", step=r11_step, end=None),
     dict(id="R-12", step=r12_step, end=None),
+    dict(id="R-13", step=r13_step, end=None),
 ]
 
 
