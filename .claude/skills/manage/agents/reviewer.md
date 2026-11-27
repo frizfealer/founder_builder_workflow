@@ -59,9 +59,9 @@ fixes cause as below. Its first line is `VERDICT: PASS` unless a problem is bloc
      and default settings. If the fix needs a protected path the task's `may_edit` does not
      name, name that path.
    - **minor**: in the change but not blocking. Before you write minor, set the problem against
-     each part of `done_means` that is yours, clause by clause. When you can quote words that
-     the branch does not meet, from a part or from a passage of the task file's `notes` that
-     the part names (a part that reads "says what (b) of the notes says" names (b)), that part
+     each part of `done_means` that is yours, clause by clause. A part that refers to a passage
+     of the task file's `notes`, by whatever mark the notes give it, takes the passage's words
+     as its own. When you can quote words of a part that the branch does not meet, that part
      does not hold: the problem is blocking, whatever kind of problem it is and however little
      harm it does today, and the part's verdict under **Parts** is "does not hold", never
      "holds" with a pointer to a minor problem. Wording is blocking when a part asks a file to
