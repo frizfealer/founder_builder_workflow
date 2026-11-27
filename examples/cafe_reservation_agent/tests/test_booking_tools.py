@@ -386,6 +386,25 @@ def test_change_to_more_than_8_is_refused_keeps_the_held_table_and_withdraws_its
     assert (changed.status, tools.held.hold_id, tools.held.terms) == (SUCCEEDED, "H-1002", CHANGED)
 
 
+def test_hold_after_a_refused_change_makes_the_change():
+    """Should take a hold of a new party size after a change to more than 8 was refused as that change asked again:
+    refuse one for 10 keeping the table held, and for 6 release the withdrawn table's hold before holding the new one,
+    since the prompt's step 1 asks the model to hold the table once the party is 8 or fewer (R-04, R-06)."""
+    tools = held_tools()
+    tools.visitor_message()  # "Make it 9 people."
+    run(tools.change(replace(TERMS, party_size=9)))
+    tools.visitor_message()  # "10, then."
+    sent, refused = run(tools.hold(replace(TERMS, party_size=10)))
+    assert (sent, refused.status) == ([], REFUSED)
+    assert "still held" in refused.meaning and "withdrawn" in refused.meaning
+    assert (tools.held.hold_id, tools.held.withdrawn) == ("H-1001", True)
+    tools.visitor_message()  # "Fine, 6."
+    sent, held = run(tools.hold(CHANGED), RELEASED, HELD_AGAIN)
+    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1001"}),
+                    SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 6, "name": "Dana Lee"})]
+    assert (held.status, tools.held.hold_id, tools.held.terms) == (SUCCEEDED, "H-1002", CHANGED)
+
+
 def test_change_with_nothing_held_holds_the_changed_table():
     """Should send only the hold of the changed terms when no table is held, as after a change whose table was taken."""
     tools = BookingTools()

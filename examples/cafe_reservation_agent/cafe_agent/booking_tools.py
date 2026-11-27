@@ -13,7 +13,7 @@ they refuse what the rules forbid, so a rule holds even when the conversation ag
 - the proposal shown is withdrawn as soon as the visitor withdraws or asks for a change, before the release is sent,
   so a yes to it books nothing even when the change is refused, or the release or the changed hold fails (R-03,
   D-06). A refused change sends nothing, so its table stays held, withdrawn, until a change or a withdrawal
-  releases it;
+  releases it; a hold while it is held is taken as that change asked again;
 - each held table is a new proposal, numbered 1, 2, ... in the conversation, which replaces the earlier one; a booking
   is refused unless a table is held, its proposal is not withdrawn, and a yes on record is to that proposal, covers
   exactly its terms, and was given in a visitor message after the table was held, that is, after the proposal could
@@ -84,6 +84,15 @@ class Outcome:
     proposal: int | None = None  # a held table's proposal number, which the visitor's yes to it names
 
 
+def _party_refusal(terms, what_was_done):
+    """The refusal of a table for a party larger than MAX_PARTY, the largest table (D5, R-02), or None when the party
+    fits. `what_was_done` is the sentence that says what was sent and what is held, which depends on the caller."""
+    if terms.party_size <= MAX_PARTY:
+        return None
+    return Outcome(REFUSED, f"The largest party is {MAX_PARTY}. {what_was_done} Tell the visitor the largest party is "
+                            f"{MAX_PARTY} and ask for a new party size.")
+
+
 @dataclass(frozen=True)
 class Held:
     hold_id: str
@@ -134,11 +143,14 @@ class BookingTools:
     def hold(self, terms):
         """Hold the table of these terms for the visitor, if the party is not larger than MAX_PARTY, no table is held
         or may be, and the table's hold has not expired MAX_EXPIRIES times. A held table is a new proposal, whose
-        number the Outcome gives."""
-        if terms.party_size > MAX_PARTY:
-            return Outcome(REFUSED, f"The largest party is {MAX_PARTY}. Nothing was sent to the booking system and "
-                                    f"nothing is held. Tell the visitor the largest party is {MAX_PARTY} and ask "
-                                    "for a new party size.")
+        number the Outcome gives. While the held table's proposal is withdrawn, after a refused change, a hold is that
+        change asked again with a new party size, and is made as `change` makes it: the withdrawn hold is released
+        before the new table is held (R-04, R-06)."""
+        if self.held is not None and self.held.withdrawn:
+            return (yield from self.change(terms))
+        too_large = _party_refusal(terms, "Nothing was sent to the booking system and nothing is held.")
+        if too_large:
+            return too_large
         refusal = self._hold_refusal()
         if refusal:
             return Outcome(REFUSED, f"{refusal} Nothing was sent to the booking system.")
@@ -205,12 +217,11 @@ class BookingTools:
         anything is released, so the table stays held; its proposal is withdrawn all the same (R-03)."""
         if self.held is None:
             return (yield from self.hold(terms))
-        if terms.party_size > MAX_PARTY:
+        too_large = _party_refusal(terms, "Nothing was sent to the booking system, and the table held before is still "
+                                          "held, but the proposal shown is withdrawn, so a yes to it books nothing.")
+        if too_large:
             self.held = replace(self.held, withdrawn=True)
-            return Outcome(REFUSED, f"The largest party is {MAX_PARTY}. Nothing was sent to the booking system, and "
-                                    "the table held before is still held, but the proposal shown is withdrawn, so a "
-                                    f"yes to it books nothing. Tell the visitor the largest party is {MAX_PARTY} and "
-                                    "ask for a new party size.")
+            return too_large
         released = yield from self.release()
         if released.status != SUCCEEDED:
             return Outcome(released.status, f"{released.meaning} The change could not be made: the changed table "
