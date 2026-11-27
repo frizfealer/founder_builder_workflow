@@ -30,19 +30,45 @@
     "skill-iterate"
   ],
   "depends_on": [],
-  "status": "In progress",
+  "status": "Needs you",
   "added": "2026-11-26",
   "finished": "",
-  "tokens": null,
+  "tokens": {
+    "agents": 186624,
+    "main_session": "not recorded"
+  },
   "source_chat": "founder_and_builder project chat, 2026-11-26",
   "draft_note": "Drafted by Claude in chat on 2026-11-26 from the baseline of the reviewer's eval (task 109). Set Ready by Claude in chat the same day on his word (\"yes to all three\"). Parked 2026-11-26 as permission: the manager's folder is protected and may_edit was empty. On 2026-11-27 the owner said yes to naming agents/reviewer.md in may_edit and to Ready again.",
-  "needs_you": null,
+  "needs_you": {
+    "question": "checks.py consult 125 your-action: \"task 125: always park, without the advisor, as your-action: only the owner can do the next step: check his line, fix a login or credit, or run the task himself\". The cause: a trial of the reviewer dispatches subagent_type manager-reviewer, and Claude Code loads that agent from the session's own folder, .claude/agents/manager-reviewer.md in the main folder, which links to the working branch's unchanged reviewer.md. So trials run from the manager's session would measure the old reviewer, not the branch's edit. The round's edit is made and committed on iterate/manage-reviewer/it1 (aae1e72, 4defbb4, e6d2827; the advisor's per-case reading and two rounds of flags are done, steps 1 to 3 of /iterate); steps 4 to 7 (trials, grade, verdict, REPORT.md and EXPERIMENTS.md) are not run. Will you run steps 4 to 7 of /iterate yourself, from a new Claude Code session opened in a worktree of iterate/manage-reviewer/it1?",
+    "recommendation": "Yes: run `git worktree add ../reviewer-it1 iterate/manage-reviewer/it1`, open a new Claude Code session in ../reviewer-it1 (so manager-reviewer loads the branch's reviewer.md), and there run `/trial manage-reviewer it1 --n 3`, `/grade manage-reviewer --set it1`, then /iterate's steps 6 and 7 (verdict, REPORT.md, the EXPERIMENTS.md entry), committing on the branch. The session must be on opus with CLAUDE_CODE_EFFORT_LEVEL unset, as the baseline was.",
+    "leaves_open": "About 1,900,000 agent tokens for the three trials, spent in your session, not the manager's. While iterate/manage-reviewer/it1 is unmerged, tasks whose may_edit names the manage skill's folder wait (rule 8). Follow-up: once your session has graded it1, set task 125 Ready again so the next run checks the result branch with checks.py stale and takes it to the merge on its verdict? Recommended: yes.",
+    "if_vetoed": "The branch keeps the edit untried; the reviewer stays as it is, and the café tasks keep merging on its present verdicts. Saying so lets you drop the task, or set a different way to run the trials, such as a change to the eval's runner (out of this task's scope)."
+  },
   "decided_for_you": [
     {
       "chosen": "parked before any branch, trial or agent, as permission, on 2026-11-26 (checks.py consult exited 1)",
       "rejected": "run the iterate round and park at step 6 when checks.py protected fails",
       "why": "checks.py protected refuses a change to .claude/skills/manage/ with an empty may_edit whatever the round finds, so the three trials, about 2,000,000 tokens, would reach the same park.",
       "would_change": "if may_edit named .claude/skills/manage/agents/reviewer.md."
+    },
+    {
+      "chosen": "ran /iterate steps 1 to 3 (skill-advisor proposal, skill-editor edit, two rounds of flags) on iterate/manage-reviewer/it1, then parked before any trial, as your-action",
+      "rejected": "running the three trials from the manager's session; or parking before any agent",
+      "why": "the manager's session dispatches manager-reviewer from the main folder's .claude/agents link, which points at the working branch's unchanged reviewer.md, so its trials would measure the old reviewer, while the edit is still worth having ready on the branch",
+      "would_change": "if Claude Code loaded subagent definitions from a worktree, or the eval's runner briefed the reviewer from the branch's reviewer.md"
+    },
+    {
+      "chosen": "left as intended, on the skill-advisor's rulings in rounds 1 and 2: reviewer.md's fix-pass re-check paragraph (\"list each finding not fixed as minor\"), commands/manage.md step 5a and SKILL.md rule 3, GLOSSARY.md's one-line meaning of minor, the Return's \"holds or not\", and step 1's \"done_means is the standard\" beside the notes passage a part refers to",
+      "rejected": "follow-up edits to those places",
+      "why": "the advisor ruled each a wording or consistency point that does not change what the reviewer does, and every other place is outside may_edit or would make the change two places, against done_means (2)",
+      "would_change": "if the trials show reviewers failing a fix-pass re-check or a clean case on the notes clause"
+    },
+    {
+      "chosen": "counted a resumed agent's tokens as the rise in its subagent_tokens since its last notice (skill-advisor 127,262 then +11,890 and +5,675; skill-editor 28,789 then +6,736 and +6,272)",
+      "rejected": "adding each notice's subagent_tokens in full",
+      "why": "each later notice of the same agent showed a larger running total, so adding them in full would count its first work twice",
+      "would_change": "if subagent_tokens were per resume and not a running total"
     }
   ]
 }
