@@ -11,6 +11,10 @@
     {
       "id": 121,
       "soft": false
+    },
+    {
+      "id": 123,
+      "soft": false
     }
   ],
   "source_chat": "manager run 2026-11-27, task 121's fix pass",
