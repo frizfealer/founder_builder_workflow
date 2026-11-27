@@ -3,7 +3,7 @@
   "title": "Café: withdrawing or changing the proposal releases the hold first, and a failed change books nothing",
   "item": "When the visitor withdraws, the agent releases the hold and says nothing was booked; when the visitor changes the proposal, it releases the old hold before holding the changed table, an unanswered release blocks any new hold, and a yes to the proposal shown before a change that failed books nothing",
   "motivation": "R-03, R-04, R-06, R-07, D3, D2 and D-06: one hold at a time, a change voids the earlier yes, an unanswered release may have left the table held, and asking for a change withdraws the proposal shown even when the change fails, since the agent may already have released that hold.",
-  "status": "In progress",
+  "status": "Needs you",
   "added": "2026-11-26",
   "finished": "",
   "notes": "WHAT CHANGES. (a) The booking tools gain release a hold. They refuse a hold while another table is held, refuse any hold after a release went unanswered, and void the yes on record when the terms change. (b) The booking record marks the proposal withdrawn as soon as a change is asked for, and the tools refuse a booking on it. (c) The agent releases on a withdrawal and says nothing was booked; on a change it releases, then holds the changed table and asks again; when the release gets no answer it says it could not release the earlier hold and proposes nothing new; on a yes to the proposal a failed change withdrew it says the change could not be made and the visitor may ask again. GATING SCENARIOS: SC-10, SC-09, SC-14, SC-15, SC-22, SC-23, SC-24. SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/. The builder follows those notes, AD-1 above all (the booking tools keep the conversation's booking record and refuse what the rules forbid, so the rule holds even when the model errs), and the coding-principles skill. Gating scenarios are the café BDD features in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/features/, run against the harness's fake booking system. CHANNEL: the scenarios type every visitor line, so these slices build the text-only channel of AD-2, where a typed reply that only says yes to the proposal just shown is the yes; the button channel waits on R3 (which channels the café uses), on the owner's word of 2026-11-26. NOT IN ANY SLICE: the real booking system (R1), storage that survives a restart (R2), a list of free tables (R5), changing or cancelling a reservation that exists (R-08).",
@@ -26,7 +26,10 @@
     "examples",
     "bdd"
   ],
-  "tokens": null,
+  "tokens": {
+    "agents": 424125,
+    "main_session": "not recorded"
+  },
   "outside_needs": [
     "claude-api"
   ],
@@ -43,5 +46,29 @@
     "risk": "High. It spends money on Claude API calls, capped at 5 US dollars; a wrong result is two tables held, or a booking on terms the visitor changed or on a released hold, and the guard is the tools' refusals, tested without a model.",
     "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls for the scenario runs. About 300,000 to 500,000 agent tokens: task 104, a single-builder task, used 491,852."
   },
-  "draft_note": "Drafted by to-tickets for task 93 on 2026-11-26 from the café spec and its architecture notes, and cut again on the owner's answers to the quiz the same day. Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready. Set Ready by Claude in chat on 2026-11-27 on the owner's word (\"2. yes\"), slice 119 having merged."
+  "draft_note": "Drafted by to-tickets for task 93 on 2026-11-26 from the café spec and its architecture notes, and cut again on the owner's answers to the quiz the same day. Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready. Set Ready by Claude in chat on 2026-11-27 on the owner's word (\"2. yes\"), slice 119 having merged.",
+  "needs_you": {
+    "question": "checks.py consult 123 your-action: \"task 123: always park, without the advisor, as your-action: only the owner can do the next step: check his line, fix a login or credit, or run the task himself\". The cause: task 123's branch did not merge cleanly once task 124 had merged (checks.py try-merge: \"merging re-create-from-scratch conflicts in examples/cafe_reservation_agent/cafe_agent/conversation.py\"). Its one rebuild, task/123-2 (af815ab), keeps both tasks' prompt text, and every no-model check passes: 34 agent tests, gate.py --task 123 --report, and the 1139 reference-agent scenarios. But the saved gating runs were made on task 123's prompt from before task 124's text was added, so done_means (1) is not shown on the prompt as it now stands. The builder's one fresh gate run on the merged prompt was refused by Claude Code's auto-mode permission check (\"Destructive or Unwanted Actions\"), and no call was made. Will you let that gate run go ahead, about 1.3 to 1.5 USD inside the task's 5 USD cap (0.89 USD spent)?",
+    "recommendation": "Yes: in a worktree of task/123-2, run `git revert --no-edit af815ab` (it moves the old runs aside to runs/task-123-before-merge/), then from .claude/skills/agent-spec-to-pytest-bdd/examples/cafe run `uv run python gate.py --task 123 SC-10 SC-09 SC-14 SC-15 SC-22 SC-23 SC-24 SC-08 SC-04 SC-03 SC-05 SC-07 SC-19 SC-25 SC-20 SC-26 SC-17 SC-28` once, and commit the new runs; or allow that command for the manager's builders. Then set task 123 Ready again, so the next run reviews task/123-2 and merges it.",
+    "leaves_open": "About 1.5 USD of Claude API spend, and task 124's six scenarios are run on the merged prompt too. Follow-up: should a paid gate run that a builder needs inside its task's approved cap be allowed for the manager's builders from now on, so a later run does not park on the same refusal? Recommended: yes, as an allow rule for `uv run python gate.py --task` in that folder.",
+    "if_vetoed": "Task 123 stays parked with its branch; withdrawing or changing a proposal does not release the hold, and slice 123's rules (R-03, R-06, D-06) are not in the café agent."
+  },
+  "for_retry": [
+    "**minor**, `examples/cafe_reservation_agent/cafe_agent/booking_tools.py:171-174`, caused by the fix for finding 2. A refused change to a party of more than 8 now leaves the proposal shown still bookable. It contradicts R-03 (`.claude/skills/agent-spec/examples/cafe/spec/rules.md:19`), the module docstring (`booking_tools.py:11-12`), and the prompt and change_proposal description (`conversation.py:57-60`, `:100-102`). Either the docstring and the prompt should name this exception, or the refusal should also withdraw the proposal. (tasks/reviews/123-2.md)",
+    "**minor**, `examples/cafe_reservation_agent/cafe_agent/conversation.py:64`. \"say one is taken only after hold_table answered that it is\" is still stale: change_proposal \"failed\" is treated as hold_table \"failed\" (`conversation.py:48-49`), the SC-23 path. The same edit as the \"held\" half would fix it: \"after hold_table or change_proposal answered that it is\". (tasks/reviews/123-2.md)"
+  ],
+  "decided_for_you": [
+    {
+      "chosen": "asked the rebuild builder for one fresh gate run on the merged prompt, over task 123's, slice 119's and task 124's scenarios",
+      "rejected": "reviewing and merging task/123-2 on runs made before the merge",
+      "why": "the gate's saved runs record no prompt, and task 122's re-check ruled that a change to the text the model reads after the runs leaves its done_means (1) unshown, so the same holds for a merged prompt",
+      "would_change": "if the owner rules that saved runs of each slice's own prompt are enough after a text-only merge"
+    },
+    {
+      "chosen": "left the two minor problems the fix-pass re-check found open, in for_retry",
+      "rejected": "a second fix pass",
+      "why": "rule 3 allows one fix pass, and both findings are on lines the branch changed",
+      "would_change": "nothing; the retry builder takes them from for_retry"
+    }
+  ]
 }
