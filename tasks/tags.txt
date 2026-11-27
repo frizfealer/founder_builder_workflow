@@ -5,3 +5,5 @@ skill-iterate
 manager
 examples
 repo
+architecture-notes
+implementation
