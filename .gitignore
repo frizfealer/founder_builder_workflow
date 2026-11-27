@@ -8,3 +8,6 @@ eval/*/run/
 eval/*/run-*/
 cockburn-checklist.html
 build/
+
+# rendered pages for human reading; regenerate, do not edit
+examples/**/*.html
