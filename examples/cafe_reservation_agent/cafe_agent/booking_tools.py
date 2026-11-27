@@ -160,8 +160,9 @@ class BookingTools:
         if answer["answer"] == HOLD_EXPIRED:
             table, self.held = self.held.terms.table, None
             self.expiries[table] = self.expiries.get(table, 0) + 1
-            expired = (f"The hold expired before the booking, expiry {self.expiries[table]} of the {MAX_EXPIRIES} "
-                       "after which the table is not held again: nothing was booked and nothing is held.")
+            # Only the last expiry's meaning may say "not held again": the prompt branches on that phrase.
+            expired = (f"The hold expired before the booking (expiry {self.expiries[table]} of {MAX_EXPIRIES} "
+                       "allowed): nothing was booked and nothing is held.")
             if self.expiries[table] < MAX_EXPIRIES:
                 return Outcome(FAILED, f"{expired} The table may be held again.")
             return Outcome(FAILED, f"{expired} The table is not held again.")

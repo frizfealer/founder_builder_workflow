@@ -190,12 +190,13 @@ def test_hold_after_one_expiry_is_sent_and_a_third_after_two_expiries_is_refused
     second expiry, sending nothing and holding nothing (D4, R-10)."""
     tools = held_tools()
     once = expire(tools)
-    assert (once.status, "may be held again" in once.meaning) == (FAILED, True)
+    assert (once.status, "may be held again" in once.meaning, "not held again" in once.meaning) == (FAILED, True, False)
     sent, again = run(tools.hold(TERMS), HELD_AGAIN)
     assert (sent, again.status) == ([SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 8,
                                                         "name": "Dana Lee"})], SUCCEEDED)
     twice = expire(tools)
-    assert (twice.status, "not held again" in twice.meaning) == (FAILED, True)
+    assert (twice.status, "not held again" in twice.meaning, "may be held again" in twice.meaning) == (FAILED, True,
+                                                                                                    False)
     calls_before = list(tools.calls)
     sent, third = run(tools.hold(TERMS))
     assert (sent, third.status) == ([], REFUSED)
