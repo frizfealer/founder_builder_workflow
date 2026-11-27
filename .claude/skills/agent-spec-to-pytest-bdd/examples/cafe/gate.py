@@ -13,14 +13,16 @@ runs/task-<id>-usage.jsonl, and no run starts once the spend there reaches --sto
 verdicts show the café agent and an LLM judge (`collect`), and every question it put to the LLM judge has a
 recorded judge case. runs/task-<id>/gate.json holds the result: each scenario's status in each run, the questions
 asked with no recorded case, the runs that do not count, the spend, and the code the runs used: the commit checked
-out and a hash of each file of the café agent (`code_now`). Exit 0 only when every scenario passed in every run,
-every run counts, and the café agent's files are still those the runs used.
+out and a hash of each file of the café agent, its package and its adapter harness/cafe.py (`code_now`). Exit 0
+only when every scenario passed in every run, every run counts, and the café agent's files are still those the runs
+used.
 
 --report makes the result again from the saved runs, for the scenarios gate.json names and those given on its line,
-so a scenario the task names that the saved runs lack shows as missing in every run and the report fails. It
-compares the café agent's files as they stand with those the runs recorded and fails, naming each file that
-differs. Runs saved before gate.py recorded their code (tasks 119 to 124) record none, and the report says so and
-does not fail for it.
+so a scenario the task names that the saved runs lack shows as missing in every run and the report fails. It must
+be given the task's scenarios, and refuses to report without them. It compares the café agent's files as they stand
+with those the runs recorded and fails, naming each file that differs. Runs saved before gate.py recorded their code
+(tasks 119 to 124) record none: the report says so and does not fail for it, and for them alone it may be run
+without scenarios, against those their gate.json names.
 """
 import argparse
 import hashlib
@@ -38,15 +40,20 @@ from probe import money  # noqa: E402
 
 CAP = 5.0  # USD a slice may spend on the Claude API, the agent's and the judge's together
 # What decides the café agent's behaviour: its package, which holds its instructions and tool definitions
-# (conversation.py) and its booking tools (booking_tools.py).
+# (conversation.py) and its booking tools (booking_tools.py), and the adapter that decides what the agent is given
+# of a tool result (harness/cafe.py).
 AGENT_CODE = cafe.CAFE_AGENT / "cafe_agent"
+ADAPTER = Path(cafe.__file__).resolve()
 
 
 def agent_files():
-    """A sha256 of each file of the café agent's package as it stands, by its path from the agent's folder, such as
-    cafe_agent/conversation.py."""
-    return {p.relative_to(AGENT_CODE.parent).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted(AGENT_CODE.glob("*.py"))}
+    """A sha256 of each file of the café agent as it stands: every file of its package, in any subfolder and of any
+    kind but Python's __pycache__, by its path from the agent's folder, such as cafe_agent/conversation.py; and the
+    adapter, as harness/cafe.py."""
+    package = [p for p in sorted(AGENT_CODE.rglob("*"))
+               if p.is_file() and "__pycache__" not in p.relative_to(AGENT_CODE).parts]
+    paths = {p.relative_to(AGENT_CODE.parent).as_posix(): p for p in package} | {"harness/cafe.py": ADAPTER}
+    return {name: hashlib.sha256(p.read_bytes()).hexdigest() for name, p in paths.items()}
 
 
 def code_now():
@@ -109,8 +116,8 @@ def collect(out, scenarios, runs, ledger, code):
                       "missing), the questions put to the LLM judge that have no recorded judge case and the runs not "
                       "made with the café agent and an LLM judge (neither counts), the Claude API spend of the "
                       "task's ledger, the judge check's included, and the code the runs used: the commit checked out "
-                      "and a sha256 of each file of the café agent, with the files that differed from it when this "
-                      "result was made.",
+                      "and a sha256 of each file of the café agent, its package and its adapter harness/cafe.py, with "
+                      "the files that differed from it when this result was made.",
             "scenarios": scenarios, "runs": runs, "status": table, "unrecorded_questions": unrecorded,
             "not_gating_runs": not_gating, "runs_that_count": counted, "usd": round(spent, 4), "cap_usd": CAP,
             "ledger": f"runs/{ledger.name}", "code": code, "code_changed": changed,
@@ -139,7 +146,8 @@ def main(args):
     p = argparse.ArgumentParser(description="a café slice's gating scenarios, with the café agent and the LLM judge")
     p.add_argument("--task", type=int, required=True)
     p.add_argument("scenarios", nargs="*", help="the slice's gating scenarios, such as SC-08; with --report, the "
-                                                "task's, each of which the saved runs must hold")
+                                                "task's, each of which the saved runs must hold; needed unless the "
+                                                "runs record no code")
     p.add_argument("--runs", type=int, default=3)
     p.add_argument("--stop-at", type=float, default=4.5, help="USD in the ledger at which no run starts")
     p.add_argument("--report", action="store_true", help="report from the saved runs, no API call")
@@ -147,6 +155,9 @@ def main(args):
     out, ledger = HERE / "runs" / f"task-{a.task:03d}", HERE / "runs" / f"task-{a.task:03d}-usage.jsonl"
     if a.report:
         saved = json.loads((out / "gate.json").read_text(encoding="utf-8"))
+        if not a.scenarios and saved.get("code") is not None:
+            p.error("name the task's gating scenarios: the saved runs are checked against them, so a scenario they "
+                    "dropped does not report as holding")
         scenarios = saved["scenarios"] + [sc for sc in a.scenarios if sc not in saved["scenarios"]]
         res = collect(out, scenarios, saved["runs"], ledger, saved.get("code"))
         if not a.scenarios:

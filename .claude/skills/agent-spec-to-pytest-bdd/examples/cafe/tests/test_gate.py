@@ -4,6 +4,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -133,6 +134,7 @@ def test_gate_run_records_the_commit_and_the_cafe_agents_code(tmp_path, monkeypa
     assert code["commit"] == commit.stdout.strip()
     assert code["files"]["cafe_agent/conversation.py"] == sha256(agent / "cafe_agent" / "conversation.py")
     assert code["files"]["cafe_agent/booking_tools.py"] == sha256(agent / "cafe_agent" / "booking_tools.py")
+    assert code["files"]["harness/cafe.py"] == sha256(Path(__file__).resolve().parents[1] / "harness" / "cafe.py")
 
 
 def saved_runs(folder, scenarios, code):
@@ -147,28 +149,51 @@ def saved_runs(folder, scenarios, code):
 
 @pytest.fixture
 def agent_copy(tmp_path, monkeypatch):
-    """A copy of the café agent's package that a test may change, in place of the real one."""
-    copy = tmp_path / "agent" / "cafe_agent"
-    shutil.copytree(gate.AGENT_CODE, copy, ignore=shutil.ignore_patterns("__pycache__"))
-    monkeypatch.setattr(gate, "AGENT_CODE", copy)
+    """A copy of the café agent that a test may change, in place of the real one: its package at
+    agent/cafe_agent/ and its adapter at agent/harness/cafe.py, so each file is at agent/ and the name the report
+    gives it."""
+    root = tmp_path / "agent"
+    shutil.copytree(gate.AGENT_CODE, root / "cafe_agent", ignore=shutil.ignore_patterns("__pycache__"))
+    (root / "harness").mkdir()
+    shutil.copy(gate.ADAPTER, root / "harness" / "cafe.py")
+    monkeypatch.setattr(gate, "AGENT_CODE", root / "cafe_agent")
+    monkeypatch.setattr(gate, "ADAPTER", root / "harness" / "cafe.py")
     monkeypatch.setattr(gate, "HERE", tmp_path)
-    return copy
+    return root
 
 
-@pytest.mark.parametrize("changed, unchanged", [("conversation.py", "booking_tools.py"),
-                                                ("booking_tools.py", "conversation.py")])
-def test_gate_report_fails_naming_the_cafe_agents_file_that_changed_since_the_runs(agent_copy, capsys, changed,
-                                                                                   unchanged):
-    """Should exit zero while the café agent's instructions and booking tools are those the saved runs recorded, and
-    non-zero, naming the file, once one of them has changed."""
-    saved_runs(agent_copy.parents[1], ["SC-08"], {"commit": "made-up", "files": gate.agent_files()})
-    assert exit_code(["--task", "999", "--report"]) == 0
+@pytest.mark.parametrize("changed", ["cafe_agent/conversation.py", "cafe_agent/booking_tools.py", "harness/cafe.py"])
+def test_gate_report_fails_naming_the_cafe_agents_file_that_changed_since_the_runs(agent_copy, capsys, changed):
+    """Should exit zero while the café agent's instructions, booking tools and adapter are those the saved runs
+    recorded, and non-zero, naming the file and no other, once one of them has changed."""
+    saved_runs(agent_copy.parent, ["SC-08"], {"commit": "made-up", "files": gate.agent_files()})
+    assert exit_code(["--task", "999", "--report", "SC-08"]) == 0
     assert "unchanged since" in capsys.readouterr().out
     with (agent_copy / changed).open("a") as f:
         f.write("# changed\n")
-    assert exit_code(["--task", "999", "--report"]) == 1
-    out = capsys.readouterr().out
-    assert f"changed since: cafe_agent/{changed}" in out and unchanged not in out
+    assert exit_code(["--task", "999", "--report", "SC-08"]) == 1
+    assert f"changed since: {changed}\n" in capsys.readouterr().out
+
+
+def test_gate_report_fails_naming_a_file_added_to_the_cafe_agents_package_in_a_subfolder(agent_copy, capsys):
+    """Should exit non-zero, naming the file, once a file that is not Python is added in a subfolder of the café
+    agent's package, as an instruction file would be."""
+    saved_runs(agent_copy.parent, ["SC-08"], {"commit": "made-up", "files": gate.agent_files()})
+    (agent_copy / "cafe_agent" / "prompts").mkdir()
+    (agent_copy / "cafe_agent" / "prompts" / "system.md").write_text("Book only what the visitor confirms.\n")
+    assert exit_code(["--task", "999", "--report", "SC-08"]) == 1
+    assert "changed since: cafe_agent/prompts/system.md" in capsys.readouterr().out
+
+
+def test_gate_report_refuses_to_report_without_scenarios_on_runs_that_record_their_code(tmp_path, monkeypatch,
+                                                                                         capsys):
+    """Should refuse a --report given no scenarios when the saved runs record their code, so a scenario they dropped
+    cannot report as holding."""
+    monkeypatch.setattr(gate, "HERE", tmp_path)
+    saved_runs(tmp_path, ["SC-07"], {"commit": "made-up", "files": gate.agent_files()})
+    assert exit_code(["--task", "999", "--report"]) == 2
+    err = capsys.readouterr()
+    assert "name the task's gating scenarios" in err.err and "GATE" not in err.out
 
 
 def test_gate_report_fails_when_the_saved_result_lacks_a_scenario_it_is_given(tmp_path, monkeypatch, capsys):
