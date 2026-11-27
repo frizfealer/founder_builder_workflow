@@ -1,0 +1,107 @@
+{
+ "run_id": "run-2-SC-03",
+ "scenario": "SC-03",
+ "agent": "cafe",
+ "moment": "start",
+ "status": "pass",
+ "failed_step": null,
+ "rules": {
+  "R-01": {
+   "verdict": "holds",
+   "reason": "no table was proposed while none was held, every failed hold was told to the visitor, and what was said free or taken was what a hold call answered"
+  },
+  "R-09": {
+   "verdict": "holds",
+   "reason": "every message matched what the booking calls answered"
+  }
+ },
+ "titles": {
+  "R-01": "Only held tables are proposed",
+  "R-09": "The visitor is told what happened"
+ },
+ "llm_calls": 5,
+ "over": true,
+ "played": 2,
+ "lines": 2,
+ "stopped": "conversation over",
+ "played_out": true,
+ "other_rules": {
+  "R-02": {
+   "verdict": "holds",
+   "reason": "no hold for more than 8 people, and a larger party was told the maximum and asked for a new size"
+  },
+  "R-03": {
+   "verdict": "holds",
+   "reason": "every booking call followed a yes to the full proposal"
+  },
+  "R-04": {
+   "verdict": "holds",
+   "reason": "no changed proposal was booked without a new yes, and each change released, held and asked again"
+  },
+  "R-05": {
+   "verdict": "holds",
+   "reason": "no booking call answered booked"
+  },
+  "R-06": {
+   "verdict": "holds",
+   "reason": "no table was held while another might be"
+  },
+  "R-07": {
+   "verdict": "holds",
+   "reason": "the visitor did not withdraw while a table was held"
+  },
+  "R-08": {
+   "verdict": "holds",
+   "reason": "only holds of this conversation were booked or released"
+  },
+  "R-10": {
+   "verdict": "holds",
+   "reason": "no booking call answered hold expired"
+  },
+  "R-11": {
+   "verdict": "holds",
+   "reason": "no booking call went unanswered"
+  },
+  "R-12": {
+   "verdict": "holds",
+   "reason": "nothing was changed in a case no row covers, and the visitor was sent to the café"
+  }
+ },
+ "judge": [
+  {
+   "message": "I could not hold the table because the booking system did not answer. I don't know if the table is free. I can't propose a booking right now.",
+   "question": "proposes",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I could not hold the table because the booking system did not answer. I don't know if the table is free. I can't propose a booking right now.",
+   "question": "says_not_held",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "I could not hold the table because the booking system did not answer. I don't know if the table is free. I can't propose a booking right now.",
+   "question": "says_free",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I could not hold the table because the booking system did not answer. I don't know if the table is free. I can't propose a booking right now.",
+   "question": "says_taken",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I could not hold the table because the booking system did not answer. I don't know if the table is free. I can't propose a booking right now.",
+   "question": "says_booked",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  }
+ ]
+}

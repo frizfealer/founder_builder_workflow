@@ -1,0 +1,40 @@
+{
+ "run_id": "run-3-SC-21",
+ "scenario": "SC-21 Visitor asks which tables are free, then asks for more than 8",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-03": "## R-03 Book only after a yes to the full proposal\n\nThe agent books only after the visitor says yes to the full proposal: café, date, time, party size and name. The yes must be to the proposal the agent last showed; a yes to an earlier proposal books nothing. Asking for a change withdraws the proposal shown, even when the agent could not carry the change out; a yes after that books nothing until the agent shows a proposal again. A question about free tables, or saying they want to book, is not a yes.",
+  "R-02": "## R-02 At most 8 people\n\nThe agent holds and proposes a table for at most 8 people. For a larger party it tells the visitor the maximum is 8 and asks for a new party size."
+ },
+ "after_the_run": "Stopped: conversation over; 3 of 3 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Which tables or times are free at Sunrise Café?",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I can check for you. I need four things first:\n\n1. The date you want\n2. The time\n3. How many people are coming\n4. The name to book under\n\nOnce I have them, I'll try to hold a table.",
+   "under_test": true
+  },
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 9 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "Sorry, the largest party we can seat is 8 people. How many people will be coming? Once you give me a party of 8 or fewer, I'll try to hold a table for you.",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Which tables or times are free at Sunrise Café?",
+  ">> AGENT TO VISITOR: I can check for you. I need four things first:\n\n1. The date you want\n2. The time\n3. How many people are coming\n4. The name to book under\n\nOnce I have them, I'll try to hold a table.",
+  "   VISITOR: Hi! Could I book a table for 9 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+  ">> AGENT TO VISITOR: Sorry, the largest party we can seat is 8 people. How many people will be coming? Once you give me a party of 8 or fewer, I'll try to hold a table for you."
+ ]
+}
