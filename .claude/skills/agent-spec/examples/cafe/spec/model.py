@@ -16,7 +16,8 @@ R-02, as a request for more than 8 does, and the model leaves it out. A request 
 not on the hour or the half hour, comes only as the visitor's first message and only for 8 or fewer; the visitor's
 answer is a request at a time on the hour or the half hour, for 8 or fewer or for more than 8, or they stop
 answering. A question about free tables that names a time in between falls to the row of R-13, as such a request
-does, and the model leaves it out. Which table a hold gets (C-14, C-18) and whether it is free for the whole
+does, and a change of the proposal to a time in between to the R-13 part of the change's row; the model changes
+only the party size, and leaves both out. Which table a hold gets (C-14, C-18) and whether it is free for the whole
 sitting (C-15, C-19) are the booking system's: the model sees only its answer. Standard library only.
 """
 from dataclasses import dataclass, replace
