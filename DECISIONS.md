@@ -116,6 +116,7 @@ A file or folder stays only while it is needed. It is not needed when all five h
 
 ## Examples
 
-- Café reservation agent: the regression fixture; closed.
+- Café reservation agent: the active build; its agent slices and its booking system are being
+  built.
 - Harbor Goods order-support agent: the from-scratch example; its pre-verification spec is the
   frozen input for agent-spec trials.
