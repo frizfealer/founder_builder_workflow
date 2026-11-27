@@ -3,7 +3,7 @@
   "title": "Café spec: the booking system is part of the product, with its tables, sittings and start times",
   "item": "The café spec names the booking system as part of the product and carries the owner's answers on tables, sittings and start times, including what the agent says to a time in between, and the café's scenario tests follow the new spec",
   "motivation": "Task 126 builds the café's booking system as part of the product. The spec still names it an outside system owned by Sunrise Café, and says nothing of the tables, the sitting length or the start times its \"taken\" depends on. Findings F1 and F2 of examples/cafe_reservation_agent/spec_findings.json carry the owner's ruling and answers; the build slices 129 to 134 need the spec to say them first.",
-  "status": "In progress",
+  "status": "Needs you",
   "added": "2026-11-27",
   "finished": "",
   "notes": "WHAT CHANGES. (a) THE SPEC, by agent-spec's update with the findings file examples/cafe_reservation_agent/spec_findings.json, findings F1 and F2: the Systems table names the booking system as part of the product; the claims of what it answers (C-01 to C-05) keep their text; new claims carry the owner's answers to F2: a list of tables, each with its seats, which the café can change (first version: two for 2, two for 4, one for 8); a hold or booking is for one table and one sitting, its start plus a sitting length of 90 minutes; start times only on the hour or the half hour, on any day; a hold gets the smallest free table that seats the party, and \"taken\" when none is free for the whole sitting; no two live holds or bookings on one table overlap in time. A rule, a row of \"What the agent does\" and a scenario cover a visitor who asks for a time in between: the agent says bookings start on the hour or the half hour and asks them to choose one, and holds nothing until they do; the booking tools refuse such a hold before calling the booking system (AD-1). (b) THE CAFÉ TESTS, only as far as the new spec needs: the feature files regenerated from the scenarios, the data file's values and sentences for the new rule, and the stand-in booking system and the reference agent following the new claims, so the full run with the reference agent passes; the stand-in may lead the real booking system by one slice (DECISIONS.md, \"What a product's tests run against\"). No change to the café agent or its booking tools, which slice 132 changes. (c) JUDGE CASES: for each judge question the new scenario asks that has no recorded judge case, the builder drafts recorded cases and runs the LLM message judge on them, so slice 132's gating runs can count. The task then stops for the owner's approval before the cases join the measuring set (the harness's case files): it does not merge until he has approved them. AI CALLS: only the judge check of (c); the update's helper checks run on the session's model under agent-spec's own steps, and the scenario runs use the reference agent and no LLM. The owner's answers to the quiz of to-tickets, 2026-11-27, are in docs/booking-slices/README.md. SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/, as a slice of task 126. The builder follows those notes, AD-3 (the booking system is a module of the product on Postgres, reached by a direct call through the interface the booking tools call now) and AD-4 (the tests run against it on a throwaway Postgres, failures forced by switches that only force a failure) above all, and the coding-principles skill. CHANNEL: text only, as in slices 119 to 124; the button channel and the time list wait on R3. NOT IN ANY SLICE: a separate network service for the booking system, keeping the conversation's booking record across a restart (R2), a list of free tables (R5), opening hours and combining tables (R6).",
@@ -36,7 +36,10 @@
     "bdd",
     "examples"
   ],
-  "tokens": null,
+  "tokens": {
+    "agents": 1109424,
+    "main_session": "not recorded"
+  },
   "summary": {
     "what": [
       "The café spec stops calling the booking system an outside system of Sunrise Café, and names it part of the product.",
@@ -56,5 +59,43 @@
   },
   "outside_needs": [
     "claude-api"
+  ],
+  "needs_you": {
+    "question": "checks.py consult 128 your-action: \"task 128: always park, without the advisor, as your-action: a line whose verifier is you waits for the owner's check (task 128 waits for the owner's check of line(s) (1), (2), (3), (4), (5), (6), (7), (8), (9) of done_means; owner_verified is empty)\". Every other check passed on task/128 at 9bec2b8: the review tasks/reviews/128-1.md and the fix-pass re-check 128-2.md both say VERDICT: PASS, every script command and each skill's verify.txt exit 0, and the paid judge run cost 0.0155 USD of the 5 USD cap. Line (7) is your approval of the 20 drafted judge cases J76 to J95 for the two new judge questions (says_start_times, asks_time), in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/judge_cases_d_draft.json on the branch; the judge gave the recorded answer in 3 of 3 tries for each (runs/task-128/judge-test-d-draft.json). Do you approve the drafted judge cases and the task's other lines, so task 128 can merge?",
+    "recommendation": "Yes: read the 20 cases on task/128, set owner_verified to today in tasks/128.json and set the task Ready; the next run merges task/128 with no further check of yours.",
+    "leaves_open": "A yes still leaves the cases outside the measuring set: until the draft is renamed judge_cases_d.json, added to CASE_FILES in judge_check.py and judge_check.py is run again (a paid run of about 0.02 USD), gate.py refuses every gating run of the café, slice 129's included. Follow-up: should the next café slice that gates do those three steps first? Recommended: yes, written into that slice's notes when you set it Ready. A second follow-up, claim C-20 on the branch: when a visitor asks for a time in between while a table is held (a change of the proposal, or a free-table question), does the agent let go of the held table, or only place no new hold? Recommended: let go of it, as the change row already reads, which keeps R-06's one table at a time.",
+    "if_vetoed": "Task 128 stays parked with its branch; the café spec does not carry the booking system's tables, sittings and start times, and slice 129, which hard-depends on 128, cannot start."
+  },
+  "decided_for_you": [
+    {
+      "chosen": "the builder's claims C-14 to C-19 sourced docs, quoting the architecture notes (AD-3, D8, R6)",
+      "rejected": "sourcing them as the owner's words",
+      "why": "the inputs hold only paraphrases of the owner's answers, while the architecture notes quote them",
+      "would_change": "verbatim owner replies logged in the interview log"
+    },
+    {
+      "chosen": "the builder's stand-in refuses only a start time in between and leaves the table list, smallest table, sitting and overlaps to slice 130",
+      "rejected": "modelling all of C-14 to C-19 in the stand-in now",
+      "why": "the notes ask for the stand-in only as far as the new spec's full run needs, and that run needs only the start-time refusal",
+      "would_change": "if a scenario of this slice needed the table list"
+    },
+    {
+      "chosen": "one fix pass on the review's five minor findings, told to run nothing paid, keep the drafted cases out of CASE_FILES, and only make explicit the owner's policy choice (it became claim C-20, kind missing)",
+      "rejected": "changing the change row's release-first reading, or joining the cases to the measuring set",
+      "why": "both are the owner's: line (7) is his, and C-20 asks what his answer (6) means",
+      "would_change": "the owner's answer to C-20 and his approval of the cases"
+    },
+    {
+      "chosen": "the re-check's one minor finding (a section heading of test_slice_b.py the fix deleted) and the fix builder's note on the free-table question row (rules.md:89 has no condition for a table already held) left open in tasks/reviews/128-2.md and in this park's second follow-up",
+      "rejected": "a second fix pass, or a for_retry or Proposed task for them",
+      "why": "rule 3 allows one fix pass, and what is still open after it stays in the review file; the row's question is the same one as C-20",
+      "would_change": "the owner's answer to C-20, which settles the row"
+    },
+    {
+      "chosen": "parked as your-action without the advisor, on checks.py consult 128 your-action exit 1",
+      "rejected": "consulting the advisor",
+      "why": "your-action always parks, and line (7) is the owner's approval",
+      "would_change": "the owner setting owner_verified"
+    }
   ]
 }
