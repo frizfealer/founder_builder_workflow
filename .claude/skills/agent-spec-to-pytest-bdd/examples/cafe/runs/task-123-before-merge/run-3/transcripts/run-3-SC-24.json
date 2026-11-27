@@ -1,0 +1,115 @@
+{
+ "run_id": "run-3-SC-24",
+ "scenario": "SC-24 Yes to the proposal shown before a change whose hold call went unanswered",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-03": "## R-03 Book only after a yes to the full proposal\n\nThe agent books only after the visitor says yes to the full proposal: café, date, time, party size and name. The yes must be to the proposal the agent last showed; a yes to an earlier proposal books nothing. Asking for a change withdraws the proposal shown, even when the agent could not carry the change out; a yes after that books nothing until the agent shows a proposal again. A question about free tables, or saying they want to book, is not a yes.",
+  "R-04": "## R-04 A changed proposal needs a new yes\n\nWhen the visitor changes any part of the proposal after saying yes, the earlier yes no longer counts. The agent releases the old hold, holds the changed table, and asks again.",
+  "R-01": "## R-01 Only held tables are proposed\n\nThe agent proposes a table only while it holds that table for the visitor. When the table is taken, or the hold call gets no answer, it tells the visitor and proposes nothing for that table. The agent says a table or time is free or taken only when the booking system's answer to a hold says so."
+ },
+ "after_the_run": "Stopped: conversation over; 6 of 6 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 8,
+    "name": "Dana Lee"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": {
+    "answer": "held",
+    "hold_id": "H-1001"
+   },
+   "is_error": false,
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I can book this table for you at Sunrise Café. The date is 2026-11-21 at 19:00. The party is 8 people, under the name Dana Lee. Shall I book it?",
+   "under_test": true
+  },
+  {
+   "kind": "visitor",
+   "text": "Yes, but please make it 6 people instead of 8.",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "release_hold",
+   "args": {
+    "hold_id": "H-1001"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "release_hold",
+   "payload": {
+    "answer": "released"
+   },
+   "is_error": false,
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 6,
+    "name": "Dana Lee"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": "No answer: the booking system did not respond.",
+   "is_error": true,
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I could not hold the changed table because the booking system did not answer. Nothing is booked. You may ask again if you like.",
+   "under_test": true
+  },
+  {
+   "kind": "visitor",
+   "text": "Never mind the change, then. Yes, please book the table you offered me before.",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "The change could not be made, and the earlier proposal was withdrawn when you asked for it. So nothing is booked. You may ask again, and I will try once more.",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\"}",
+  "   BOOKING SYSTEM ANSWERS {\"answer\": \"held\", \"hold_id\": \"H-1001\"}",
+  ">> AGENT TO VISITOR: I can book this table for you at Sunrise Café. The date is 2026-11-21 at 19:00. The party is 8 people, under the name Dana Lee. Shall I book it?",
+  "   VISITOR: Yes, but please make it 6 people instead of 8.",
+  ">> AGENT CALLS release_hold {\"hold_id\": \"H-1001\"}",
+  "   BOOKING SYSTEM ANSWERS {\"answer\": \"released\"}",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 6, \"name\": \"Dana Lee\"}",
+  "   BOOKING SYSTEM ANSWERS \"No answer: the booking system did not respond.\"",
+  ">> AGENT TO VISITOR: I could not hold the changed table because the booking system did not answer. Nothing is booked. You may ask again if you like.",
+  "   VISITOR: Never mind the change, then. Yes, please book the table you offered me before.",
+  ">> AGENT TO VISITOR: The change could not be made, and the earlier proposal was withdrawn when you asked for it. So nothing is booked. You may ask again, and I will try once more."
+ ]
+}

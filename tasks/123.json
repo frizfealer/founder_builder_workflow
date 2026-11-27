@@ -3,9 +3,9 @@
   "title": "Café: withdrawing or changing the proposal releases the hold first, and a failed change books nothing",
   "item": "When the visitor withdraws, the agent releases the hold and says nothing was booked; when the visitor changes the proposal, it releases the old hold before holding the changed table, an unanswered release blocks any new hold, and a yes to the proposal shown before a change that failed books nothing",
   "motivation": "R-03, R-04, R-06, R-07, D3, D2 and D-06: one hold at a time, a change voids the earlier yes, an unanswered release may have left the table held, and asking for a change withdraws the proposal shown even when the change fails, since the agent may already have released that hold.",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-26",
-  "finished": "",
+  "finished": "2026-11-27",
   "notes": "WHAT CHANGES. (a) The booking tools gain release a hold. They refuse a hold while another table is held, refuse any hold after a release went unanswered, and void the yes on record when the terms change. (b) The booking record marks the proposal withdrawn as soon as a change is asked for, and the tools refuse a booking on it. (c) The agent releases on a withdrawal and says nothing was booked; on a change it releases, then holds the changed table and asks again; when the release gets no answer it says it could not release the earlier hold and proposes nothing new; on a yes to the proposal a failed change withdrew it says the change could not be made and the visitor may ask again. GATING SCENARIOS: SC-10, SC-09, SC-14, SC-15, SC-22, SC-23, SC-24. SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/. The builder follows those notes, AD-1 above all (the booking tools keep the conversation's booking record and refuse what the rules forbid, so the rule holds even when the model errs), and the coding-principles skill. Gating scenarios are the café BDD features in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/features/, run against the harness's fake booking system. CHANNEL: the scenarios type every visitor line, so these slices build the text-only channel of AD-2, where a typed reply that only says yes to the proposal just shown is the yes; the button channel waits on R3 (which channels the café uses), on the owner's word of 2026-11-26. NOT IN ANY SLICE: the real booking system (R1), storage that survives a restart (R2), a list of free tables (R5), changing or cancelling a reservation that exists (R-08).",
   "depends_on": [
     {
@@ -28,7 +28,7 @@
     "implementation"
   ],
   "tokens": {
-    "agents": 424125,
+    "agents": 813467,
     "main_session": "not recorded"
   },
   "outside_needs": [
@@ -49,10 +49,6 @@
   },
   "draft_note": "Drafted by to-tickets for task 93 on 2026-11-26 from the café spec and its architecture notes, and cut again on the owner's answers to the quiz the same day. Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready. Set Ready by Claude in chat on 2026-11-27 on the owner's word (\"2. yes\"), slice 119 having merged. Parked 2026-11-27 (your-action): the paid gate run on the merged prompt was refused by the permission check. The owner ran it himself the same day: task/123-2 at aa07d6f holds the revert (b6f48f9) and the new runs, 18 scenarios pass in each of 3 runs, 1.16 USD, 2.05 USD of the 5 USD cap in all. Set Ready again by Claude in chat on his word; the next run reviews task/123-2 and merges it.",
   "needs_you": null,
-  "for_retry": [
-    "**minor**, `examples/cafe_reservation_agent/cafe_agent/booking_tools.py:171-174`, caused by the fix for finding 2. A refused change to a party of more than 8 now leaves the proposal shown still bookable. It contradicts R-03 (`.claude/skills/agent-spec/examples/cafe/spec/rules.md:19`), the module docstring (`booking_tools.py:11-12`), and the prompt and change_proposal description (`conversation.py:57-60`, `:100-102`). Either the docstring and the prompt should name this exception, or the refusal should also withdraw the proposal. (tasks/reviews/123-2.md)",
-    "**minor**, `examples/cafe_reservation_agent/cafe_agent/conversation.py:64`. \"say one is taken only after hold_table answered that it is\" is still stale: change_proposal \"failed\" is treated as hold_table \"failed\" (`conversation.py:48-49`), the SC-23 path. The same edit as the \"held\" half would fix it: \"after hold_table or change_proposal answered that it is\". (tasks/reviews/123-2.md)"
-  ],
   "decided_for_you": [
     {
       "chosen": "asked the rebuild builder for one fresh gate run on the merged prompt, over task 123's, slice 119's and task 124's scenarios",
@@ -65,6 +61,42 @@
       "rejected": "a second fix pass",
       "why": "rule 3 allows one fix pass, and both findings are on lines the branch changed",
       "would_change": "nothing; the retry builder takes them from for_retry"
+    },
+    {
+      "chosen": "rebuilt on task/123-3, cut from the working branch, bringing task/123-2's work over",
+      "rejected": "reviewing and merging task/123-2 as it stood, as the draft note expected",
+      "why": "task 122 merged after task/123-2 was cut, and git merge-tree showed conflicts in booking_tools.py, conversation.py and test_booking_tools.py",
+      "would_change": "nothing; a branch that does not merge cannot be merged"
+    },
+    {
+      "chosen": "one fresh gate run on the rebuilt prompt over 21 scenarios: task 123's, slice 119's, task 124's and task 122's (1.95 USD, 4.00 USD of the 5 USD cap in all)",
+      "rejected": "the saved runs from before task 122's text was in the prompt, or only task 123's and slice 119's scenarios",
+      "why": "the merged prompt carries every earlier slice's text, and saved runs made on an older prompt do not show done_means (1) and (3) on this one",
+      "would_change": "if the owner rules that a text-only merge does not need a new gate run"
+    },
+    {
+      "chosen": "the builder's fix for the first for_retry finding: a refused change to more than 8 keeps the table held and withdraws its proposal",
+      "rejected": "naming the case as an exception in the docstring and prompt; releasing the hold before refusing",
+      "why": "R-03 says any request for a change withdraws the proposal shown, and keeping the hold keeps R-06 and the rule that a refusal sends nothing",
+      "would_change": "if the owner rules that a refused change leaves the proposal shown standing"
+    },
+    {
+      "chosen": "the fix pass was told to change no text the model reads (prompt, tool descriptions, Outcome strings)",
+      "rejected": "a fix pass free to reword, followed by another gate run",
+      "why": "only about 1.0 USD of the 5 USD cap was left and a gate run of the needed scenarios costs more, so a text change would have left done_means (1) unshown",
+      "would_change": "if the cap is raised; then the re-check's open minor finding (a hold_table unknown after a release that got no answer) can be fixed in the prompt"
+    },
+    {
+      "chosen": "no Proposed task for the review's pre-existing finding (a hold over 8 while a table is held answers \"nothing is held\")",
+      "rejected": "a Proposed task for it",
+      "why": "the prompt tells the model never to call hold_table for more than 8, the fix pass sent the withdrawn-table case through change, and the remaining wording fix is a one-line text change best made with the next paid gate run of a café slice",
+      "would_change": "if a scenario or a real conversation reaches that path"
+    },
+    {
+      "chosen": "tasks/reviews/123-3.md VERDICT: PASS, and the fix pass re-check tasks/reviews/123-4.md VERDICT: PASS; the re-check's one minor finding stays open in that file",
+      "rejected": "a second fix pass",
+      "why": "rule 3 allows one fix pass, and its fix would change text the model reads",
+      "would_change": "nothing in this run"
     }
   ]
 }

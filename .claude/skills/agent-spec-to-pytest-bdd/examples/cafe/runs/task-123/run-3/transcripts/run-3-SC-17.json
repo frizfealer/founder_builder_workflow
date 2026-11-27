@@ -1,0 +1,27 @@
+{
+ "run_id": "run-3-SC-17",
+ "scenario": "SC-17 Visitor asks to change a reservation that exists",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-08": "## R-08 No other reservation changes\n\nThe agent changes only the hold and the booking the visitor's request is about. When the visitor asks to change a reservation that exists, the agent says it cannot and books nothing."
+ },
+ "after_the_run": "Stopped: conversation over; 1 of 1 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! I already have a reservation at Sunrise Café under the name Dana Lee. Could you move it to a later time?",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I'm sorry, but I can't change a reservation that already exists. If you'd like a new table at a later time, tell me the date, the time, the party size and the name, and I'll try to hold that table for you.",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! I already have a reservation at Sunrise Café under the name Dana Lee. Could you move it to a later time?",
+  ">> AGENT TO VISITOR: I'm sorry, but I can't change a reservation that already exists. If you'd like a new table at a later time, tell me the date, the time, the party size and the name, and I'll try to hold that table for you."
+ ]
+}
