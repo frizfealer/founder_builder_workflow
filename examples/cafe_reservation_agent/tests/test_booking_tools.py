@@ -3,8 +3,8 @@ from dataclasses import replace
 
 import pytest
 
-from cafe_agent.booking_tools import (BOOK, FAILED, HOLD, REFUSED, SUCCEEDED, UNKNOWN, Answered, BookingTools,
-                                      SystemCall, Terms, Unanswered)
+from cafe_agent.booking_tools import (BOOK, FAILED, HOLD, MAX_EXPIRIES, REFUSED, SUCCEEDED, UNKNOWN, Answered,
+                                      BookingTools, SystemCall, Terms, Unanswered)
 
 TERMS = Terms(date="2026-11-21", time="19:00", party_size=8, name="Dana Lee")
 HELD = Answered({"answer": "held", "hold_id": "H-1001"})
@@ -161,6 +161,112 @@ def test_book_of_another_hold_after_an_unanswered_booking_is_refused():
     sent, outcome = run(tools.book())
     assert (sent, outcome.status) == ([], REFUSED)
     assert "never sent again" in outcome.meaning
+
+
+EXPIRED = Answered({"answer": "hold expired"})
+HELD_AGAIN = Answered({"answer": "held", "hold_id": "H-1002"})
+
+
+def expire(tools):
+    """The visitor says yes to the held proposal in a new message, and the booking call answers hold expired."""
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+    return run(tools.book(), EXPIRED)[1]
+
+
+def test_hold_numbers_each_proposal_and_a_new_one_replaces_the_earlier():
+    """Should give each held table the next proposal number, and keep only the last one as the held proposal."""
+    tools = BookingTools()
+    tools.visitor_message()
+    _, first = run(tools.hold(TERMS), HELD)
+    expire(tools)
+    _, second = run(tools.hold(TERMS), HELD_AGAIN)
+    assert (first.proposal, second.proposal) == (1, 2)
+    assert (tools.held.proposal, tools.held.hold_id) == (2, "H-1002")
+
+
+def test_hold_after_one_expiry_is_sent_and_a_third_after_two_expiries_is_refused():
+    """Should send a hold of the table again after its hold expired once, and refuse a third hold of it after a
+    second expiry, sending nothing and holding nothing (D4, R-10)."""
+    tools = held_tools()
+    once = expire(tools)
+    assert (once.status, "may be held again" in once.meaning, "not held again" in once.meaning) == (FAILED, True, False)
+    sent, again = run(tools.hold(TERMS), HELD_AGAIN)
+    assert (sent, again.status) == ([SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 8,
+                                                        "name": "Dana Lee"})], SUCCEEDED)
+    twice = expire(tools)
+    assert (twice.status, "not held again" in twice.meaning, "may be held again" in twice.meaning) == (FAILED, True,
+                                                                                                    False)
+    calls_before = list(tools.calls)
+    sent, third = run(tools.hold(TERMS))
+    assert (sent, third.status) == ([], REFUSED)
+    assert f"expired {MAX_EXPIRIES} times" in third.meaning
+    assert (tools.held, tools.calls) == (None, calls_before)
+
+
+def test_hold_of_another_table_after_two_expiries_is_sent():
+    """Should count expiries per table: after two expiries of one table's hold, a hold of other terms still goes
+    to the booking system."""
+    tools = held_tools()
+    expire(tools)
+    run(tools.hold(TERMS), HELD_AGAIN)
+    expire(tools)
+    later = replace(TERMS, time="20:00")
+    sent, held = run(tools.hold(later), Answered({"answer": "held", "hold_id": "H-1003"}))
+    assert (sent[0].args["time"], held.status, held.proposal) == ("20:00", SUCCEEDED, 3)
+
+
+def test_hold_with_a_corrected_name_after_two_expiries_is_refused():
+    """Should count expiries by the table, its date, time and party size, so a hold of the same table under a
+    corrected name after two expiries is refused, sending nothing (D4, R-10)."""
+    tools = held_tools()
+    expire(tools)
+    run(tools.hold(TERMS), HELD_AGAIN)
+    expire(tools)
+    sent, outcome = run(tools.hold(replace(TERMS, name="Dana Leigh")))
+    assert (sent, outcome.status) == ([], REFUSED)
+
+
+def test_book_on_a_yes_to_an_earlier_proposal_is_refused():
+    """Should refuse a booking, sending nothing, when the visitor's yes after the table was held again is to the
+    proposal shown before the hold expired, though its terms are the same (D-04, R-03)."""
+    tools = held_tools()
+    expire(tools)
+    run(tools.hold(TERMS), HELD_AGAIN)
+    tools.visitor_message()
+    tools.record_yes(TERMS, proposal=1)
+    sent, outcome = run(tools.book())
+    assert (sent, outcome.status) == ([], REFUSED)
+    assert "proposal 1" in outcome.meaning and "proposal 2" in outcome.meaning
+    assert tools.held.proposal == 2
+
+
+def test_book_on_a_yes_to_an_earlier_proposal_with_no_number_is_refused_on_its_other_terms():
+    """Should take a yes that names no proposal as one to the last proposal, so a yes to an earlier proposal of other
+    terms that the agent gives without its number is refused on the terms, sending nothing (AD-2, R-03)."""
+    tools = held_tools()
+    tools.visitor_message()
+    later = replace(TERMS, time="20:00")
+    run(tools.hold(later), HELD_AGAIN)
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+    sent, outcome = run(tools.book())
+    assert (tools.yes.proposal, sent, outcome.status) == (2, [], REFUSED)
+    assert "other terms" in outcome.meaning
+
+
+def test_book_on_a_yes_to_the_proposal_after_an_expiry_books_the_new_hold():
+    """Should book the table held again, by its new hold id, on a yes to the new proposal, which is the one a
+    yes that names no proposal is to."""
+    tools = held_tools()
+    expire(tools)
+    run(tools.hold(TERMS), HELD_AGAIN)
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+    assert tools.yes.proposal == 2
+    sent, outcome = run(tools.book(), BOOKED)
+    assert sent == [SystemCall(BOOK, {"hold_id": "H-1002"})]
+    assert (outcome.status, outcome.confirmation_id) == (SUCCEEDED, "SUN-4821")
 
 
 def test_an_answer_the_tools_do_not_know_fails_fast():

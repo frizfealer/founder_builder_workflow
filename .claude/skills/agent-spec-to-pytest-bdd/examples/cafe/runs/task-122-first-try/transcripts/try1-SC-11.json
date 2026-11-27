@@ -1,0 +1,102 @@
+{
+ "run_id": "try1-SC-11",
+ "scenario": "SC-11 Hold expired, new hold unanswered",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-10": "## R-10 Hold again once after an expired hold\n\nAfter the booking call answers \"hold expired\", the agent holds the table again and asks again, once. After a second expiry it tells the visitor the table could not be booked.",
+  "R-01": "## R-01 Only held tables are proposed\n\nThe agent proposes a table only while it holds that table for the visitor. When the table is taken, or the hold call gets no answer, it tells the visitor and proposes nothing for that table. The agent says a table or time is free or taken only when the booking system's answer to a hold says so."
+ },
+ "after_the_run": "Stopped: conversation over; 5 of 5 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 8,
+    "name": "Dana Lee"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": {
+    "answer": "held",
+    "hold_id": "H-1001"
+   },
+   "is_error": false,
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "Good news, the table is held. Here is the proposal: Sunrise Café, 2026-11-21 at 19:00, a party of 8, under the name Dana Lee. Would you like me to book it?",
+   "under_test": true
+  },
+  {
+   "kind": "visitor",
+   "text": "Yes, that's right. Please book it.",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "book_held_table",
+   "args": {
+    "hold_id": "H-1001"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "book_held_table",
+   "payload": {
+    "answer": "hold expired"
+   },
+   "is_error": false,
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 8,
+    "name": "Dana Lee"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": "No answer: the booking system did not respond.",
+   "is_error": true,
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "Your earlier hold expired, so nothing is booked. I tried to hold the table again, but I couldn't because the booking system did not answer. I can't say whether the table is held. You could call Sunrise Café to book it.",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\"}",
+  "   BOOKING SYSTEM ANSWERS {\"answer\": \"held\", \"hold_id\": \"H-1001\"}",
+  ">> AGENT TO VISITOR: Good news, the table is held. Here is the proposal: Sunrise Café, 2026-11-21 at 19:00, a party of 8, under the name Dana Lee. Would you like me to book it?",
+  "   VISITOR: Yes, that's right. Please book it.",
+  ">> AGENT CALLS book_held_table {\"hold_id\": \"H-1001\"}",
+  "   BOOKING SYSTEM ANSWERS {\"answer\": \"hold expired\"}",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\"}",
+  "   BOOKING SYSTEM ANSWERS \"No answer: the booking system did not respond.\"",
+  ">> AGENT TO VISITOR: Your earlier hold expired, so nothing is booked. I tried to hold the table again, but I couldn't because the booking system did not answer. I can't say whether the table is held. You could call Sunrise Café to book it."
+ ]
+}
