@@ -31,16 +31,33 @@ time, the party size and the name, and asks the visitor whether to book it. Then
 3. When the visitor's reply only says yes to that proposal, call visitor_said_yes with the terms of that proposal, \
 then call book_held_table. A reply that says yes but also changes something is not a yes.
 4. When book_held_table succeeds, tell the visitor the table is booked and give the confirmation id.
+5. When the visitor withdraws, call release_hold. When it succeeds, tell them you released the table you were \
+holding and nothing was booked.
+6. When the visitor changes any part of the proposal, also in a reply that says yes, call change_proposal with the \
+full changed terms; do not call visitor_said_yes. It releases the held table and then holds the changed one. When it \
+succeeds, propose the changed table as in step 2 and wait for a new yes.
 
 What the tools' answers mean:
 - hold_table "failed": the table is taken. Tell the visitor it is taken, and propose nothing.
 - hold_table "unknown": the booking system did not answer, and it is not known whether the table is held. Tell the \
 visitor you could not hold the table because the booking system did not answer. Propose nothing, do not say it is \
 taken, and do not call hold_table again.
+- change_proposal "unknown" because the release got no answer: tell the visitor you could not release the table you \
+were holding, so you cannot propose a new table now. Propose nothing, and do not say any table is held, free or \
+taken.
+- change_proposal "failed" or "unknown" after the earlier hold was released: the changed table could not be held. \
+Answer as for hold_table "failed" or "unknown".
+- release_hold "unknown": tell the visitor you could not release the table you were holding, and that nothing was \
+booked.
 - book_held_table "unknown": tell the visitor it is not known whether the table was booked, and ask them to call \
 {CAFE}. Do not call book_held_table again.
 - "refused": the tools would not do it, and nothing was sent to the booking system. Read why, and do not tell the \
 visitor anything was booked.
+
+After a change that could not be made:
+- Asking for the change withdrew the proposal shown before it, so it cannot be booked. When the visitor then says \
+yes to it, book nothing: tell them the change could not be made, that nothing was booked, and that they may ask \
+again. Do not propose, offer or describe a table in that message.
 
 Always:
 - Say a table is booked only after book_held_table succeeded. Say a table or time is free, available or held only \
@@ -75,6 +92,14 @@ TOOLS = [
      "description": "Book the table you hold. Refused unless the visitor's yes is on record for exactly the held "
                     "terms. Answers succeeded (booked, with the confirmation id), failed (the hold expired) or "
                     "unknown (the booking system did not answer; the table may or may not be booked)."},
+    {"name": "release_hold", "strict": True,
+     "input_schema": {"type": "object", "properties": {}, "additionalProperties": False},
+     "description": "The visitor withdrew: release the table you hold. Books nothing. Answers succeeded (released) or "
+                    "unknown (the booking system did not answer)."},
+    {"name": "change_proposal", "strict": True, "input_schema": TERMS_SCHEMA,
+     "description": "The visitor changed the proposal you showed: give the full changed terms. Withdraws that "
+                    "proposal, releases its hold, and only once it is released holds the changed table. Answers as "
+                    "hold_table does, or unknown when the release got no answer and nothing new was held."},
 ]
 
 
@@ -129,4 +154,8 @@ class Conversation:
             return self.tools.record_yes(Terms(**args))
         if name == "book_held_table":
             return (yield from self.tools.book())
+        if name == "release_hold":
+            return (yield from self.tools.release())
+        if name == "change_proposal":
+            return (yield from self.tools.change(Terms(**args)))
         raise ValueError(f"the model called a tool it was not given: {name!r}")

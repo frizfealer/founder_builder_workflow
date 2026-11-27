@@ -77,6 +77,34 @@ def test_hold_for_more_than_8_reaches_no_booking_system():
     assert "largest party is 8" in last_tool_result(model)["meaning"]
 
 
+HELD = Answered({"answer": "held", "hold_id": "H-1001"})
+
+
+def test_withdrawal_releases_the_held_table():
+    """Should send the release of the held hold when the model calls release_hold, and tell the model it succeeded."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
+                          ("tool", "release_hold", {}), ("text", "Nothing was booked."))
+    conversation = Conversation(model)
+    turn(conversation, "A table for 8, please.", HELD)
+    steps = turn(conversation, "Please don't book it.", Answered({"answer": "released"}))
+    assert steps == [SystemCall("release_hold", {"hold_id": "H-1001"}), Say("Nothing was booked.")]
+    assert last_tool_result(model)["status"] == "succeeded"
+
+
+def test_change_releases_then_holds_the_changed_table_in_one_tool_call():
+    """Should send the release of the old hold and then the hold of the changed terms for one change_proposal call."""
+    changed = TERMS | {"party_size": 6}
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
+                          ("tool", "change_proposal", changed), ("text", "Shall I book it for 6?"))
+    conversation = Conversation(model)
+    turn(conversation, "A table for 8, please.", HELD)
+    steps = turn(conversation, "Yes, but make it 6.", Answered({"answer": "released"}),
+                 Answered({"answer": "held", "hold_id": "H-1002"}))
+    assert steps == [SystemCall("release_hold", {"hold_id": "H-1001"}), SystemCall("hold_table", changed),
+                     Say("Shall I book it for 6?")]
+    assert last_tool_result(model)["status"] == "succeeded"
+
+
 def test_booking_without_a_yes_reaches_no_booking_system():
     """Should refuse a model that books right after the hold, sending no booking call, and tell it so."""
     model = ScriptedModel(("tool", "hold_table", TERMS), ("tool", "visitor_said_yes", TERMS),
