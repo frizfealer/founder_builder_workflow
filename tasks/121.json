@@ -3,9 +3,9 @@
   "title": "Café: an unanswered booking call is reported as unknown and never sent again",
   "item": "When the booking call gets no answer, the agent tells the visitor it is not known whether the table was booked and asks them to call the café, and the booking tools refuse a second booking call",
   "motivation": "R-11, C-06 and D2: an unanswered booking call may have booked the table, and a second call could book it twice.",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-26",
-  "finished": "",
+  "finished": "2026-11-27",
   "notes": "WHAT CHANGES. (a) The booking tools record an unanswered booking call and refuse any booking call after it in the conversation. (b) The agent says it is not known whether the table was booked and asks the visitor to call the café. GATING SCENARIOS: SC-12, SC-13. SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/. The builder follows those notes, AD-1 above all (the booking tools keep the conversation's booking record and refuse what the rules forbid, so the rule holds even when the model errs), and the coding-principles skill. Gating scenarios are the café BDD features in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/features/, run against the harness's fake booking system. CHANNEL: the scenarios type every visitor line, so these slices build the text-only channel of AD-2, where a typed reply that only says yes to the proposal just shown is the yes; the button channel waits on R3 (which channels the café uses), on the owner's word of 2026-11-26. NOT IN ANY SLICE: the real booking system (R1), storage that survives a restart (R2), a list of free tables (R5), changing or cancelling a reservation that exists (R-08).",
   "depends_on": [
     {
@@ -26,7 +26,10 @@
     "examples",
     "bdd"
   ],
-  "tokens": null,
+  "tokens": {
+    "agents": 252808,
+    "main_session": "not recorded"
+  },
   "outside_needs": [
     "claude-api"
   ],

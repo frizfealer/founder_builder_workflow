@@ -133,6 +133,22 @@ def test_book_after_an_unanswered_booking_of_the_held_table_is_refused():
     assert "never sent again" in outcome.meaning
 
 
+def test_book_of_another_hold_after_an_unanswered_booking_is_refused():
+    """Should refuse any booking call later in the conversation once one got no answer, even of a table held after
+    it with a yes to its terms, sending nothing, since the first call may have booked the visitor a table (R-11)."""
+    tools = held_tools()
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+    run(tools.book(), Unanswered())
+    later = replace(TERMS, time="20:00")
+    run(tools.hold(later), Answered({"answer": "held", "hold_id": "H-1002"}))
+    tools.visitor_message()
+    tools.record_yes(later)
+    sent, outcome = run(tools.book())
+    assert (sent, outcome.status) == ([], REFUSED)
+    assert "never sent again" in outcome.meaning
+
+
 def test_an_answer_the_tools_do_not_know_fails_fast():
     """Should raise on an answer the booking system is not known to give, rather than guess what it means."""
     with pytest.raises(ValueError):
