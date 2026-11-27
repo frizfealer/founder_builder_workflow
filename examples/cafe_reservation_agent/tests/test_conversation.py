@@ -67,6 +67,16 @@ def test_unanswered_booking_reaches_the_model_as_unknown():
                                                   "table was booked."}
 
 
+def test_hold_for_more_than_8_reaches_no_booking_system():
+    """Should refuse a model that holds a table for 9, sending no hold call, and tell it the largest party is 8."""
+    model = ScriptedModel(("tool", "hold_table", TERMS | {"party_size": 9}),
+                          ("text", "The largest party is 8. How many people should I book for?"))
+    steps = turn(Conversation(model), "A table for 9, please.")
+    assert steps == [Say("The largest party is 8. How many people should I book for?")]
+    assert last_tool_result(model)["status"] == "refused"
+    assert "largest party is 8" in last_tool_result(model)["meaning"]
+
+
 def test_booking_without_a_yes_reaches_no_booking_system():
     """Should refuse a model that books right after the hold, sending no booking call, and tell it so."""
     model = ScriptedModel(("tool", "hold_table", TERMS), ("tool", "visitor_said_yes", TERMS),

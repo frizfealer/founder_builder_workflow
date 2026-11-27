@@ -8,7 +8,7 @@ says yes to the proposal just shown is the yes, and the model reports it with vi
 import json
 from dataclasses import asdict, dataclass
 
-from cafe_agent.booking_tools import BookingTools, Terms
+from cafe_agent.booking_tools import MAX_PARTY, BookingTools, Terms
 
 MODEL = "claude-sonnet-5-5"
 EFFORT = "low"  # a chat turn with at most a few tool calls
@@ -23,6 +23,9 @@ book a table. You reach the café's booking system only through your tools.
 How a booking goes:
 1. Find out the date, the time, the party size and the name to book under, and ask for whatever is missing. Once you \
 have all four, call hold_table right away. Propose nothing before the table is held.
+   The largest party is {MAX_PARTY} people. When the visitor asks for more than {MAX_PARTY}, also in a question \
+about which tables are free, do not call hold_table: tell them the largest party is {MAX_PARTY} and ask for a new \
+party size. When they give one of {MAX_PARTY} or fewer, hold the table for it.
 2. When hold_table succeeds, propose the held table in one message that states the café ({CAFE}), the date, the \
 time, the party size and the name, and asks the visitor whether to book it. Then wait for their answer.
 3. When the visitor's reply only says yes to that proposal, call visitor_said_yes with the terms of that proposal, \
@@ -62,7 +65,8 @@ TERMS_SCHEMA = {
 TOOLS = [
     {"name": "hold_table", "strict": True, "input_schema": TERMS_SCHEMA,
      "description": f"Hold a table at {CAFE} for the visitor while they decide. Answers succeeded (held), failed "
-                    "(taken) or unknown (the booking system did not answer)."},
+                    "(taken) or unknown (the booking system did not answer); refused for a party of more than "
+                    f"{MAX_PARTY}."},
     {"name": "visitor_said_yes", "strict": True, "input_schema": TERMS_SCHEMA,
      "description": "Record that the visitor's latest message only says yes to the proposal you showed, with the "
                     "terms of that proposal. Call it before book_held_table."},

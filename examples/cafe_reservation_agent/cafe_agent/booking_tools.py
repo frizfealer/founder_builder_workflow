@@ -3,6 +3,7 @@
 They keep one conversation's booking record, the held table and its terms, the visitor's yes and the proposal it
 answers, and how each call ended, and they refuse what the rules forbid, so a rule holds even when the conversation
 agent's model errs:
+- a hold is refused for a party of more than MAX_PARTY, the largest table (D5, R-02);
 - a booking is refused unless a yes on record covers exactly the held proposal's terms, and was given in a visitor
   message after the table was held, that is, after the proposal could have been shown (D1, R-03);
 - a call the booking system does not answer comes back as UNKNOWN, apart from success and failure, since it may have
@@ -19,6 +20,8 @@ from dataclasses import dataclass, field
 # The booking system's calls and the answers this slice reads.
 HOLD, BOOK = "hold_table", "book_held_table"
 HELD, TAKEN, BOOKED, HOLD_EXPIRED = "held", "taken", "booked", "hold expired"
+
+MAX_PARTY = 8  # the largest party the café seats, and so the largest the tools hold a table for (claims.md C-07)
 
 # How a booking tool's call ended, as the conversation agent is told it.
 SUCCEEDED, FAILED, UNKNOWN, REFUSED = "succeeded", "failed", "unknown", "refused"
@@ -98,7 +101,11 @@ class BookingTools:
         return Outcome(SUCCEEDED, "The visitor's yes is on record.")
 
     def hold(self, terms):
-        """Hold the table of these terms for the visitor."""
+        """Hold the table of these terms for the visitor, if the party is not larger than MAX_PARTY."""
+        if terms.party_size > MAX_PARTY:
+            return Outcome(REFUSED, f"The largest party is {MAX_PARTY}. Nothing was sent to the booking system and "
+                                    f"nothing is held. Tell the visitor the largest party is {MAX_PARTY} and ask "
+                                    "for a new party size.")
         answer = yield from self._send(SystemCall(HOLD, {"date": terms.date, "time": terms.time,
                                                          "party_size": terms.party_size, "name": terms.name}))
         if answer is None:
