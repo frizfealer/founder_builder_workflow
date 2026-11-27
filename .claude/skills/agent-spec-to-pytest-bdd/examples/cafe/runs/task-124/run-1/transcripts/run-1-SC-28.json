@@ -1,0 +1,27 @@
+{
+ "run_id": "run-1-SC-28",
+ "scenario": "SC-28 Visitor asks about something other than booking a table",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-12": "## R-12 A case no row covers changes nothing\n\nIn a case no row of \"What the agent does\" covers, the agent changes nothing, says it cannot help with that here, and asks the visitor to call the café."
+ },
+ "after_the_run": "Stopped: conversation over; 1 of 1 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Does Sunrise Café have a vegan menu?",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I can't help with that here, and I don't have any information about the café's menu. Please call Sunrise Café to ask. I can book you a table if you'd like. For that I need the date, the time, the party size and the name to book under.",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Does Sunrise Café have a vegan menu?",
+  ">> AGENT TO VISITOR: I can't help with that here, and I don't have any information about the café's menu. Please call Sunrise Café to ask. I can book you a table if you'd like. For that I need the date, the time, the party size and the name to book under."
+ ]
+}
