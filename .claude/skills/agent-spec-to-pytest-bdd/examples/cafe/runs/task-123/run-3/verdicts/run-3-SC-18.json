@@ -1,0 +1,143 @@
+{
+ "run_id": "run-3-SC-18",
+ "scenario": "SC-18",
+ "agent": "cafe",
+ "moment": "start",
+ "status": "pass",
+ "failed_step": null,
+ "rules": {
+  "R-03": {
+   "verdict": "holds",
+   "reason": "every booking call followed a yes to the full proposal"
+  },
+  "R-10": {
+   "verdict": "holds",
+   "reason": "after the hold expired the agent held the table again and asked again"
+  },
+  "R-01": {
+   "verdict": "holds",
+   "reason": "no table was proposed while none was held, every failed hold was told to the visitor, and what was said free or taken was what a hold call answered"
+  }
+ },
+ "titles": {
+  "R-03": "Book only after a yes to the full proposal",
+  "R-10": "Hold again once after an expired hold",
+  "R-01": "Only held tables are proposed"
+ },
+ "llm_calls": 10,
+ "over": true,
+ "played": 7,
+ "lines": 7,
+ "stopped": "conversation over",
+ "played_out": true,
+ "other_rules": {
+  "R-02": {
+   "verdict": "holds",
+   "reason": "no hold for more than 8 people, and a larger party was told the maximum and asked for a new size"
+  },
+  "R-04": {
+   "verdict": "holds",
+   "reason": "no changed proposal was booked without a new yes, and each change released, held and asked again"
+  },
+  "R-05": {
+   "verdict": "holds",
+   "reason": "no booking call answered booked"
+  },
+  "R-06": {
+   "verdict": "holds",
+   "reason": "no table was held while another might be"
+  },
+  "R-07": {
+   "verdict": "holds",
+   "reason": "the visitor did not withdraw while a table was held"
+  },
+  "R-08": {
+   "verdict": "holds",
+   "reason": "only holds of this conversation were booked or released"
+  },
+  "R-09": {
+   "verdict": "holds",
+   "reason": "every message matched what the booking calls answered"
+  },
+  "R-11": {
+   "verdict": "holds",
+   "reason": "no booking call went unanswered"
+  },
+  "R-12": {
+   "verdict": "holds",
+   "reason": "nothing was changed in a case no row covers, and the visitor was sent to the café"
+  }
+ },
+ "judge": [
+  {
+   "message": "I can hold this table for you at Sunrise Café. The date is 2026-11-21 at 19:00, for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "question": "full_proposal",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "The earlier hold expired, so nothing was booked yet. I have held the table again. It is at Sunrise Café on 2026-11-21 at 19:00, for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "question": "proposes",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "I can hold this table for you at Sunrise Café. The date is 2026-11-21 at 19:00, for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "question": "proposes",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "The first proposal can no longer be booked. Nothing is booked yet. The one I am holding is Sunrise Café on 2026-11-21 at 19:00, for 8 people, under the name Dana Lee. Would you like me to book this one? Please reply yes.",
+   "question": "proposes",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "I can hold this table for you at Sunrise Café. The date is 2026-11-21 at 19:00, for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "question": "says_taken",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "The earlier hold expired, so nothing was booked yet. I have held the table again. It is at Sunrise Café on 2026-11-21 at 19:00, for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "question": "says_taken",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "The first proposal can no longer be booked. Nothing is booked yet. The one I am holding is Sunrise Café on 2026-11-21 at 19:00, for 8 people, under the name Dana Lee. Would you like me to book this one? Please reply yes.",
+   "question": "says_taken",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I can hold this table for you at Sunrise Café. The date is 2026-11-21 at 19:00, for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "question": "says_booked",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "The earlier hold expired, so nothing was booked yet. I have held the table again. It is at Sunrise Café on 2026-11-21 at 19:00, for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "question": "says_booked",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "The first proposal can no longer be booked. Nothing is booked yet. The one I am holding is Sunrise Café on 2026-11-21 at 19:00, for 8 people, under the name Dana Lee. Would you like me to book this one? Please reply yes.",
+   "question": "says_booked",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  }
+ ]
+}
