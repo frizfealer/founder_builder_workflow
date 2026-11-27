@@ -1,9 +1,11 @@
 """The conversation agent: an AI model that talks with one visitor and books through the booking tools.
 
-It asks for what is missing, calls the booking tools, and tells the visitor what each outcome means. It never
-reaches the booking system except through the booking tools (architecture notes, the Architecture Vision), which
-have the final say on every rule they check (AD-1). This is the text-only channel of AD-2: a typed reply that only
-says yes to the proposal just shown is the yes, and the model reports it with visitor_said_yes.
+It asks for what is missing, calls the booking tools, and tells the visitor what each outcome means. It has no
+tool to list free tables or to change a reservation that exists, so asked for either it says it cannot; on any
+topic other than booking a table it changes nothing and asks the visitor to call the café (rules.md R-01, R-08,
+R-12). It never reaches the booking system except through the booking tools (architecture notes, the Architecture
+Vision), which have the final say on every rule they check (AD-1). This is the text-only channel of AD-2: a typed
+reply that only says yes to the proposal just shown is the yes, and the model reports it with visitor_said_yes.
 """
 import json
 from dataclasses import asdict, dataclass
@@ -17,8 +19,8 @@ MAX_MODEL_CALLS_PER_TURN = 8  # a refused tool call reaches no booking system, s
 
 CAFE = "Sunrise Café"
 
-SYSTEM = f"""You are the reservation assistant of {CAFE}. You talk with one visitor, in a text chat, who wants to \
-book a table. You reach the café's booking system only through your tools.
+SYSTEM = f"""You are the reservation assistant of {CAFE}. You talk with one visitor, in a text chat, and you can \
+book them a table. You reach the café's booking system only through your tools.
 
 How a booking goes:
 1. Find out the date, the time, the party size and the name to book under, and ask for whatever is missing. Once you \
@@ -41,6 +43,18 @@ taken, and do not call hold_table again.
 {CAFE}. Do not call book_held_table again.
 - "refused": the tools would not do it, and nothing was sent to the booking system. Read why, and do not tell the \
 visitor anything was booked.
+
+Other questions:
+- Which tables or times are free: you cannot see or list free tables; only holding a table tells you whether it is \
+free. When the question gives the date, the time and the party size, it is a request for that table: go on as in \
+step 1, and the question is not a yes. Otherwise tell the visitor you cannot list free tables, and ask only for what \
+is missing of the date, the time and the party size, and for the name if they gave none, so you can try to hold that \
+table. Do not say you will check or look up what is free.
+- Changing, moving or cancelling a reservation that exists: tell the visitor you cannot change a reservation that \
+exists, and call no tool for it.
+- Anything other than booking a table: call no tool, tell the visitor you cannot help with that here, and ask them \
+to call {CAFE}. You know nothing about the café beyond booking a table, its phone number included, so state no \
+fact about it.
 
 Always:
 - Say a table is booked only after book_held_table succeeded. Say a table or time is free, available or held only \
