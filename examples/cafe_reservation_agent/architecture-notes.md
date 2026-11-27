@@ -6,10 +6,14 @@ Written against the Agent Spec folder `.claude/skills/agent-spec/examples/cafe/s
 
 **Capabilities covered by the vision:** Book a table at Sunrise Café in conversation: hold a table while the visitor decides, book it once the visitor says yes, and release a hold the agent placed (index.md). The spec names no roadmap capability.
 
-**Next thin tracer:** not selected yet.
+**Next thin tracer:** task 126, the booking system built as part of the product (AD-3), with the agent's scenario tests and the booking tools' tests run against it (AD-4), and one command that starts a conversation with the agent on the text channel against it.
 
 **Non-goals for this tracer:**
-- none yet; to-tickets chooses the tracer and its non-goals.
+- a separate network service for the booking system (AD-3);
+- any change to how the booking tools call the booking system;
+- opening hours and combining tables (R6);
+- keeping the conversation's booking record across a restart (R2);
+- real visitors or a real channel (R3).
 
 ## Drivers
 
@@ -20,13 +24,13 @@ Written against the Agent Spec folder `.claude/skills/agent-spec/examples/cafe/s
 - **D5 — No hold is placed for a party of more than 8.** Source: `rules.md R-02; claims.md C-07`
 - **D6 — The agent cannot change or cancel a reservation that exists.** It is given no means to. Source: `rules.md R-08; claims.md C-11`
 - **D7 — The visitor talks to the agent instead of filling a reservation form.** This limits how many questions become a fixed set of choices. Source: `index.md` ("without knowing the café's booking rules"), `product-idea.md` ("should not need to ... fill out a traditional reservation form")
+- **D8 — No two live holds or bookings are for the same table with overlapping time ranges.** A hold or booking covers its start time plus the sitting length (AD-3). The store itself enforces it, so it holds when two programs share the store. The conversation that loses the race gets another table that seats the party, or "taken" when none is free. Source: `implicit, confirmed by the user after slice 119; claims.md C-01`
 
 Judged to need no special structure:
-- Many visitors at once compete for the same tables. The booking system decides that ("taken", C-01), and each conversation's record is its own (AD-1), so nothing more is needed.
-- A visitor who leaves without withdrawing leaves a hold in place. It expires by itself after 10 minutes (C-03), so the agent needs no clean-up job.
-- The visitor's name is personal data passed to the café's own system. Ordinary care in logging covers it.
+- A visitor who leaves without withdrawing leaves a hold in place. It lapses 10 minutes after it was placed (C-03), because the booking system compares its stored expiry with the clock whenever the hold or its table is used (AD-3), so no clean-up job is needed.
+- The visitor's name is personal data kept in the product's booking store. Ordinary care in storage and logging covers it.
 
-Constraint: the booking system, owned by Sunrise Café, keeps every hold and reservation (claims.md, Systems table). The agent keeps no reservation book of its own.
+Constraint: the booking system is part of this product, built from the ground up, not an outside system owned by Sunrise Café (the user's ruling after slice 119). It is the system of record for every hold and reservation. The booking tools keep no reservation book of their own. The claims about what the booking system answers (C-01 to C-05) stay, and are what the product's booking system must do. claims.md's Systems table still names Sunrise Café as the owner until agent-spec applies finding F1 of `spec_findings.json`.
 
 ## Architecture Vision
 
@@ -41,18 +45,22 @@ Conversation agent (AI model)         |
   |  or release                       |
   v                                   v
 Booking tools with the conversation's booking record
+  |  direct call, one interface: hold, book, release
+  v
+booking system (a module of the same program)
   |
-booking system (Sunrise Café)
+Postgres: holds and reservations
 ```
 
 - **Channel** shows the agent's messages and the yes button, and passes typed messages to the conversation agent. A button press goes straight to the booking record as a yes that names the proposal it was shown for, without the AI model reading it.
 - **Conversation agent** asks for the details, reads typed changes and withdrawals, chooses which tool to call, and tells the visitor what each outcome means. It never reaches the booking system except through the booking tools.
 - **Booking tools** are the only part that calls the booking system. They keep the conversation's booking record: the held table and its terms, the yes and the proposal it answers, the number of re-holds, and how each call ended (answered or unanswered). They refuse any call the rules forbid (AD-1).
+- **Booking system** is a module of the product, in the same program. It holds, books and releases tables as C-01 to C-05 say, and it is the only part that reads or writes the Postgres store. It knows nothing of conversations, yeses or re-hold counts (AD-3).
 - Every unanswered call comes back to the conversation agent as "unknown", separate from success and failure, and the tools never resend it.
 
 ## External systems
 
-- **booking system** — reached only by the booking tools, which use hold a table, book the held table, and release a hold.
+- **booking system** — part of this product, not an outside system (AD-3); reached only by the booking tools, by a direct call through one interface, which use hold a table, book the held table, and release a hold.
 
 ## Significant Decisions
 
@@ -60,6 +68,7 @@ booking system (Sunrise Café)
 
 **Decision:** We will give the conversation agent booking tools that check the rules themselves, not plain tools that pass every request on. The tools keep the conversation's booking record and refuse:
 - a hold while another table is held, or for a party over 8 (R-02, R-06);
+- a hold whose start time is not on the hour or the half hour (finding F2 of `spec_findings.json`);
 - a hold after a release went unanswered (rules.md, the last row of "What the agent does");
 - a booking unless a yes on record covers exactly the held proposal's terms (R-03, R-04);
 - a second booking call after one went unanswered (R-11);
@@ -71,27 +80,54 @@ No tool changes or cancels a reservation that exists (R-08).
 
 **Status:** Accepted. The user chose the checking tool in the first pass.
 
-**Revisit when:** a second capability, such as changing a reservation, needs checks that do not fit one conversation's booking record, or the booking system turns out to enforce one of these rules itself (R1).
+**Revisit when:** a second capability, such as changing a reservation, needs checks that do not fit one conversation's booking record, or the booking system is made to enforce one of these rules itself.
 
 ### AD-2 — The yes is a button; the other answers stay typed
 
 **Decision:** We will make one of the agent's questions a closed choice and leave the rest as free text.
 - **The yes to the proposal** is a button tied to the exact proposal shown. On a channel that shows buttons, only the button press counts as the yes. A typed "yes" books nothing, and the agent points the visitor to the button. On a channel that shows no buttons, a typed reply that only says yes to the proposal just shown counts as the yes. A yes that also changes something counts as a change, which needs a new proposal and a new yes (R-04). Each new proposal, including the one after an expired hold (R-10), gets a new button. A press of an older proposal's button is refused, as R-03 has it: a yes to an earlier proposal books nothing.
-- **Typed:** date, time, party size (also when asked again after a party over 8), name, a change to the proposal, and withdrawing.
+- **The time** is picked from a list on a channel that shows buttons, as the yes is a button. The list shows the start times on the hour and the half hour, not which tables are free (R5). On a channel without buttons, the time is typed. Like the yes button, the list waits on the choice of channels (R3).
+- **Typed:** date, the time on a channel without buttons, party size (also when asked again after a party over 8), name, a change to the proposal, and withdrawing.
 
 **Why / Trade-off:** On a channel with buttons, the yes reaches the booking record as an event that names its proposal, so D1 does not depend on the AI model reading a message right, and a yes can never carry a hidden change. Keeping everything else typed serves D7. Without this decision, a Propose ticket could show a button while a Book ticket reads the yes from the model's interpretation of text. We accept two ways of giving the yes, so the agent must know which kind of channel it is on, and each kind needs its own tests. On a channel without buttons the yes still depends on the model's reading, so a tracer on a button channel is no evidence for a text-only one. The spec says what the yes counts for (R-03: only the proposal the agent last showed); how the visitor gives it on each kind of channel stays here, on the user's ruling of 2026-11-24 that channels are how visitors interact.
 
-**Status:** Accepted. The user chose the yes button, and decided that only the button counts where a button is shown and a typed yes counts elsewhere. On 2026-11-24 the user took the list of free tables out of this decision and out of the first version ("leave search out"); it is now R5.
+**Status:** Accepted. The user chose the yes button, and decided that only the button counts where a button is shown and a typed yes counts elsewhere. On 2026-11-24 the user took the list of free tables out of this decision and out of the first version ("leave search out"); it is now R5. After slice 119 the user added the time list on a channel with buttons.
 
 **Revisit when:** conversation tests show visitors on a button channel stalling because their typed yes did not book, or the café chooses a channel that cannot show buttons (R3).
 
-## Risks / Unknowns
+### AD-3 — The booking system is a module of the product, on Postgres
 
-- **R1 — The booking system's real calls and answers are unknown.** The Systems table lists no docs. C-01 and C-05 rest on the spec only.
-  - **Why safe to defer:** only the booking tools call the booking system (AD-1), so every ticket maps its answers in the same place, and no ticket can map them differently from another.
-  - **Resolve before:** the first tracer that calls the real booking system instead of a stand-in.
-  - **Learn by:** ask the user
-  - **Next evidence:** the café's documentation for the booking system, or recorded answers to a hold, a booking and a release, including one call that times out.
+**Decision:** We will build the booking system as a module of the same program as the agent, and make it the system of record for every hold and reservation, stored in Postgres.
+- **Reach:** the booking tools call it directly through one interface: hold a table, book the held table, release a hold. It is the interface they call now (a call in, an answer or no answer back), so the booking tools do not change. There is no separate network service yet.
+- **Owner of each part:** the module owns tables, holds and reservations. The conversation's booking record (the held proposal, the yes, the re-hold count, how each call ended) stays in the booking tools (AD-1).
+- **Tables:** the café's tables are a list in the store, each with its number of seats, which the café can change without a code change. The first version has two tables for 2, two for 4 and one for 8.
+- **What a hold covers:** a hold or a booking is for one table and a time range, from its start to its start plus the sitting length. The sitting length is one setting, 90 minutes in the first version. A start time must be on the hour or the half hour. The booking tools refuse any other start time before calling (AD-1). The module also rejects one as an input error, as a safety net, not as an answer of the booking system; the agent is not expected to see it, and C-01 keeps its three answers.
+- **Which table:** a hold gets the smallest free table that seats the party. If no table that seats the party is free for the whole range, the answer is "taken".
+- **How a hold lapses:** each hold stores its expiry time, 10 minutes after it was placed (C-03). The module reads the time from a clock it is given. A booking compares the hold's expiry with the clock inside its transaction, and answers "hold expired" when it has passed. No background job removes holds.
+- **No double hold (D8):** a Postgres exclusion constraint refuses any two live holds or bookings for the same table whose ranges overlap. A constraint cannot read the clock, so placing a hold first deletes every expired hold whose range overlaps the requested one, then picks the table and inserts the hold, in the same transaction. If the constraint refuses the insert because another conversation took that table meanwhile, the hold tries the next smallest table that seats the party; it answers "taken" only when none is left.
+
+**Why / Trade-off:** D8 then holds even when two programs share the store, and holds and reservations survive a restart. One interface keeps the booking tools and their tests unchanged (D2), and lets the module move behind a network service later without touching them. Checking expiry when a hold is used leaves no job to deploy or watch. We accept a Postgres server for every test run (AD-4) and every deployment. SQLite would need no server and would satisfy D8 for one program; Postgres is the user's stack and keeps D8 when a second program shares the store. Overlapping ranges need an exclusion constraint over a range column (Postgres's btree_gist extension), which SQLite does not have. Giving the smallest table that fits keeps larger tables for larger parties, and costs a retry on the next table when two conversations race for the same one. An expired hold stays in the store as a row until a hold overlapping its range is placed or the hold is booked, so anything that reads holds straight from the store must compare expiry with the clock itself. Since the call is in-process, a call gets no answer only when a switch withholds it (AD-4) or the program crashes, so this tracer is no evidence about network timeouts.
+
+**Status:** Accepted. The user's starting position after slice 119, with the user's two corrections: the constraint is per table, and placing a hold clears expired holds in the same transaction. The table list, the time range, the sitting length, the start times and the smallest-table choice are the user's answers to finding F2 of `spec_findings.json`.
+
+**Revisit when:** a second program or a separate service must reach the booking system (it then becomes a network service, and no answer becomes a real timeout), a report or staff screen needs live holds without going through the module, or the café needs opening hours or combined tables (R6).
+
+### AD-4 — The café's tests run against the real booking system, on a throwaway Postgres
+
+**Decision:** We will run the café's scenario tests and the booking tools' tests against the booking module itself.
+- At the start of a test run, the tests create a Postgres server in a temporary folder from the installed binaries (initdb, pg_ctl), on a free port, put the schema in a template database, and delete the server at the end of the run. If the binaries are not on PATH, the run fails and names them.
+- Each test gets its own database copied from the template, so its store starts with the café's table list and no holds or reservations, and drops it when the test ends.
+- Failures are forced by switches on the booking system, which only force a failure: a clock the test can move, for a hold that has expired, and a call whose answer is withheld after it did its work or did not, as the scenario's World line says.
+- A test can set its own table list, so a scenario that needs "taken" can use a café with one table.
+- Whether a table is free and when a hold lapses move from the harness's stand-in into the module. What is left of the stand-in keeps no booking logic (DECISIONS.md, "What a product's tests run against").
+
+**Why / Trade-off:** the tests then check the booking rules against the code that ships, and no second implementation in the harness can drift from it. A server of the tests' own shares nothing with the Postgres the user already runs on port 5432, and needs no daemon. We accept about 1 to 2 seconds to start each test run and a database copy per test, and every machine that runs the tests needs Postgres binaries on PATH. Tests on the local Postgres 14.18 prove nothing about another version a deployment might use. A withheld answer is a switch, so the tests prove how the tools treat no answer, not that the module ever fails to answer. Each scenario is one conversation, so the scenarios cannot show D8. It needs its own test of the module, with two connections placing the same hold.
+
+**Status:** Accepted. The user set the test shape in the starting position after slice 119, and chose the throwaway server over the running Homebrew server and a Docker container.
+
+**Revisit when:** a deployment picks a Postgres version other than the local binaries', or the tests must run on a machine without Postgres binaries, such as a CI runner.
+
+## Risks / Unknowns
 
 - **R2 — The booking record may be lost if the program restarts during a conversation.** A lost record of an unanswered booking call could let the agent book the same table again.
   - **Why safe to defer:** AD-1 makes the booking tools the one owner of the record. How it is stored stays inside them, so tickets cannot choose different owners.
@@ -115,4 +151,10 @@ No tool changes or cancels a reservation that exists (R-08).
   - **Why safe to defer:** no ticket of the first version can show a list, since the booking tools offer no search (External systems), so no two tickets can show it in conflicting ways.
   - **Resolve before:** the user asks for a version that shows the visitor free tables to pick from.
   - **Learn by:** later human decision
-  - **Next evidence:** the user's choice to show free tables, and the booking system's answer to a search of free tables (R1).
+  - **Next evidence:** the user's choice to show free tables, and what a search of free tables answers, which the product's booking system must then provide.
+
+- **R6 — Opening hours and combining tables are not in the first version.** The booking system takes a hold at any start time on the hour or half hour, on any day, and gives each hold one table. A party too big for any one free table gets "taken", even when two free tables side by side would seat it.
+  - **Why safe to defer:** the user left both out of the first version, so the tracer builds neither. Adding opening hours later only refuses more start times. Combining tables changes which tables a hold covers, which stays inside the booking system (AD-3), so the booking tools do not change.
+  - **Resolve before:** the agent serves real visitors.
+  - **Learn by:** ask the user
+  - **Next evidence:** the café's opening hours, and which tables it combines for which party sizes.

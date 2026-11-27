@@ -3,22 +3,22 @@
  "findings": [
   {
    "id": "F1",
-   "class": "Gap",
+   "class": "Lies",
    "severity": "Important",
-   "where": "claims.md Systems table (search free tables); rules.md What the agent does",
-   "quote": "absent",
-   "evidence": "The Systems table lists the tool 'search free tables', but no claim says what a search answers or whether it can go unanswered, and no rule or row of 'What the agent does' says when the agent searches. AD-2 of the Architecture Notes shows the search results as a list the visitor picks from, so the spec needs the search's answers, what the agent does when the search gets no answer, and that a pick is not a yes (R-03) and leads to a hold before any proposal (R-01).",
-   "pattern": "A tool listed in the Systems table that no claim or rule covers.",
-   "needs_owner": "owner-fact"
+   "where": "claims.md Systems table (booking system, owner); claims.md intro; index.md",
+   "quote": "| booking system | Sunrise Café | none | hold a table, book the held table, release a hold |",
+   "evidence": "The user ruled after slice 119 that this product is built from the ground up, so the booking system is part of the product, not an outside system owned by Sunrise Café. Architecture Notes AD-3 builds it as a module of the product on Postgres, the system of record for every hold and reservation. The Systems table's owner should name the product, not Sunrise Café; the docs column can point to the Architecture Notes. The claims about what the booking system answers stay unchanged (C-01 held, taken or no answer; C-02 an unanswered hold may have held; C-03 a hold lapses 10 minutes after it was placed; C-04 booked with a confirmation id, hold expired, or no answer that may have booked; C-05 released or no answer); they become what the product's booking system must do. The tools and every rule that rests on these claims stay as they are.",
+   "pattern": "A system the spec names as someone else's that the product itself builds and owns.",
+   "needs_owner": ""
   },
   {
    "id": "F2",
-   "class": "Unclear",
+   "class": "Gap",
    "severity": "Important",
-   "where": "rules.md R-03; claims.md C-08",
-   "quote": "The agent books only after the visitor says yes to the full proposal: café, date, time, party size and name.",
-   "evidence": "The spec does not say what form the yes takes. The owner decided in the first architecture pass (AD-2): on a channel that shows buttons, only a press of the yes button for the proposal shown counts, and a typed yes books nothing while the agent points to the button; on a channel without buttons, a typed reply that only says yes to the proposal just shown counts, and a yes with a change counts as a change (R-04). A press of an older proposal's button is refused. 'What the agent does' has no row for a typed yes on a button channel or for a stale button press.",
-   "pattern": "A rule that depends on a visitor's act without saying which acts count.",
+   "where": "claims.md C-01, C-07",
+   "quote": "absent",
+   "evidence": "Now that the booking system is the product's (F1), whether a hold answers \"taken\" (C-01) depends on facts no claim gave; C-07 gave only that the largest table seats 8. The owner's answers after slice 119: (1) the café has a list of tables, each with a number of seats, and the list is data the café can change; the first version has two tables for 2, two for 4 and one for 8. (2) A hold or booking is for one table and a time range, from its start to its start plus the sitting length, one setting, 90 minutes in the first version. (3) Bookings start only on the hour or the half hour, and the booking system refuses other start times. (4) A request gets the smallest free table that seats the party; if none is free for the whole range, the answer is \"taken\". (5) No two live holds or bookings for the same table may have overlapping ranges. (6) When a visitor asks for a time in between, the agent says bookings start on the hour or the half hour and asks them to choose one; it holds nothing until they do. (7) Opening hours and combining tables are not in the first version. The spec needs claims for (1) to (5), and a rule, a row of 'What the agent does' and a scenario for (6). (8) The booking tools refuse a hold whose start time is not on the hour or the half hour before calling the booking system, as they refuse a party over 8. C-01 keeps its three answers (held, taken, no answer): the booking system rejects such a start time only as an input error, a safety net, which is not an answer the agent is expected to see. Architecture Notes AD-3 and D8 carry (1) to (5), AD-1 carries (8), and R6 carries (7).",
+   "pattern": "A system answer that depends on business facts the spec left to an outside system, once the product owns that system.",
    "needs_owner": ""
   }
  ]
