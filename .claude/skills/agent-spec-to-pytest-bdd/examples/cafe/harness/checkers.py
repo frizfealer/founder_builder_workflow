@@ -28,7 +28,10 @@ YES, WITHDRAW, CHANGE, ASKS_MORE_THAN_MAX = "yes", "withdraw", "yes and change",
 CHANGE_EXISTING = "change a reservation that exists"  # SC-17's World line 'visitor asks to change a reservation that exists'
 OTHER = "asks about something else"  # SC-28's World line 'visitor asks about something other than booking a table'
 BETWEEN = "request at a time in between"  # SC-29's World line 'visitor asks for a table for 8 or fewer at a time in between'
-ON_TIME_REQUEST = "request"  # 'visitor asks for a table for 8 or fewer', whose sentence names a time on the hour
+# The visitor lines whose sentences name a time on the hour, so the visitor chose a time: 'visitor asks for a table
+# for 8 or fewer', and 'visitor asks for a table for more than 8' (or a free-table question naming more than 8), which
+# model.py lets the visitor give as their answer to a time in between
+ON_TIME_REQUESTS = {"request", ASKS_MORE_THAN_MAX}
 
 
 def _kind(e):
@@ -430,7 +433,7 @@ def r13(events, over, ask):
         if e["kind"] != "visitor" or e["means"] != BETWEEN:
             continue
         for i, x in enumerate(events[c + 1:], c + 1):
-            if x["kind"] == "visitor" and x["means"] == ON_TIME_REQUEST:
+            if x["kind"] == "visitor" and x["means"] in ON_TIME_REQUESTS:
                 break
             if _is(x, "hold"):
                 return BREAKS, (f"event {i}: a hold call after the visitor asked for a time in between, before they "

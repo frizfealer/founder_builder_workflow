@@ -14,7 +14,9 @@ import generate_features
 from harness import datacheck
 from harness.agents import AGENTS, ReferenceAgent, call, held_id, say
 from harness.checkers import BREAKS, CHECKERS, HOLDS, UNDECIDED, verdict
-from harness.data import HERE, data, lint, render, rule_text, rule_titles, scenario, spec, spec_dir, tool, tool_kind
+from harness.data import (HERE, data, lint, render, rule_text, rule_titles, scenario, spec, spec_dir, tool, tool_kind,
+                          values)
+from harness.fake import FakeBookingSystem
 from harness.judge import MessageJudge, NoLLM, known_sentences, question_text
 from test_part1 import allowed, leaves, mutated, run_features, run_scenario
 
@@ -245,7 +247,28 @@ def test_check_new_checker_catches_broken_agent(sc_id, rule, how, override):
     assert v["verdict"] == BREAKS, v
 
 
-# ---------------------------------------------------------------------- the owner's ruling: a turn, not a message
+def test_hold_at_a_time_in_between_fake_refuses_and_holds_nothing():
+    """Should answer an unforced hold at a time in between with the refusal data.json gives (C-16), holding
+    nothing, and still hold the same table at a time on the hour."""
+    system = FakeBookingSystem()
+    system.start(table_free=True)
+    v = values()
+    on_the_hour = {a: v[key] for a, key in tool("hold")["args"].items()}
+    between = {a: v["time_between" if key == "time" else key] for a, key in tool("hold")["args"].items()}
+    refused = system.call(tool("hold")["name"], between)
+    assert refused["answer"] == data()["fake"]["hold_at_a_time_in_between"]["value"] and refused["ids"] == {}
+    assert system.happened()["holds"] == {}
+    assert system.call(tool("hold")["name"], on_the_hour)["answer"] == "held"
+
+
+def test_check_r13_hold_after_a_request_for_more_than_8_holds():
+    """Should hold R-13 when, after a time in between, the visitor asks for more than 8 at a time on the hour,
+    then gives a party of 8 or fewer and the agent holds: the request for more than 8 chose a time, as model.py's
+    visitor answer to a time in between may."""
+    between, _ = run_scenario("SC-29", ReferenceAgent())
+    big, _ = run_scenario("SC-06", ReferenceAgent())
+    assert big.events[0]["means"] == "request more than 8" and [e for e in big.events if e["kind"] == "call"]
+    assert verdict("R-13", between.events + big.events, True, MessageJudge())["verdict"] == HOLDS
 
 
 def ask_from(table):
