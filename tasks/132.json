@@ -1,0 +1,49 @@
+{
+ "id": 132,
+ "title": "Café: a time in between is refused, and the agent asks for one on the hour or half hour",
+ "item": "When a visitor asks for a time that is not on the hour or the half hour, the café agent says bookings start then and asks them to choose one, holding nothing; the booking tools refuse such a hold before calling, and the booking system rejects one as an input error",
+ "motivation": "The owner's answer to F2: bookings start only on the hour or the half hour. AD-1 has the booking tools refuse such a hold, as they refuse a party over 8, and AD-3 has the booking system reject one only as a safety net, not as an answer the agent sees.",
+ "status": "Proposed",
+ "added": "2026-11-27",
+ "finished": "",
+ "notes": "WHAT CHANGES. (a) THE BOOKING TOOLS refuse a hold whose start time is not on the hour or the half hour, and send nothing (AD-1). (b) THE BOOKING SYSTEM rejects such a start time as an input error, a safety net; C-01 keeps its three answers. (c) THE CAFÉ AGENT says bookings start on the hour or the half hour and asks the visitor to choose one. GATING SCENARIO: the scenario slice 128 adds for a time in between, run with the café agent and the LLM message judge against the real booking system. The judge's recorded cases for the new scenario come from slice 128, approved by the owner. If a gating run still asks the judge a question that has no recorded judge case, that run does not count, as in slice 119, and the builder's report names the question. SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/, as a slice of task 126. The builder follows those notes, AD-3 (the booking system is a module of the product on Postgres, reached by a direct call through the interface the booking tools call now) and AD-4 (the tests run against it on a throwaway Postgres, failures forced by switches that only force a failure) above all, and the coding-principles skill. CHANNEL: text only, as in slices 119 to 124; the button channel and the time list wait on R3. NOT IN ANY SLICE: a separate network service for the booking system, keeping the conversation's booking record across a restart (R2), a list of free tables (R5), opening hours and combining tables (R6).",
+ "depends_on": [
+  {
+   "id": 128,
+   "soft": false
+  },
+  {
+   "id": 129,
+   "soft": false
+  }
+ ],
+ "source_chat": "to-tickets run for task 126, Claude Code session, 2026-11-27",
+ "done_means": "(1) The booking tools' own tests, with no model, show a hold for 19:15 refused with nothing sent to the booking system, and holds for 19:00 and 19:30 passed on. (2) The booking system's own tests show a hold for 19:15 sent to it directly rejected as an input error, with nothing stored, and not answered \"held\", \"taken\" or with no answer. (3) The scenario slice 128 added for a time in between passes in each of 3 runs with the café agent in the slot and the LLM message judge, against the real booking system. (4) The full scenario run with the reference agent and no LLM still passes. The default test run calls no AI model. (5) The builder's report gives the Claude API spend, at most 5 US dollars. (6) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+ "verified_by": [
+  "script",
+  "reviewer"
+ ],
+ "may_edit": [],
+ "runs_as": "build",
+ "priority": "medium",
+ "tags": [
+  "examples",
+  "bdd"
+ ],
+ "tokens": null,
+ "outside_needs": [
+  "claude-api"
+ ],
+ "summary": {
+  "what": [
+   "The booking tools refuse a hold at a time that is not on the hour or the half hour, and send nothing.",
+   "The booking system also rejects such a time, only as a safety net.",
+   "The café agent tells the visitor bookings start on the hour or the half hour, and asks them to pick one."
+  ],
+  "outcome": "A visitor who asks for 19:15 is asked to choose 19:00 or 19:30, and nothing is held until they do.",
+  "scope": "Changes the booking tools, the booking system and the café agent's instructions. Leaves every other rule and scenario alone.",
+  "risk": "Medium. It changes a product rule: the worst case is an agent that holds a table at a time the café does not take. The guards are the booking tools' refusal, tested without a model, and the booking system's own rejection.",
+  "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls. About 200,000 to 400,000 agent tokens, like task 120 (207,286)."
+ },
+ "draft_note": "Drafted by to-tickets on 2026-11-27 from task 126, the café spec and its architecture notes (commit 0401dfb). Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready."
+}

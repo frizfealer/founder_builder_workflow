@@ -1,0 +1,54 @@
+{
+ "id": 133,
+ "title": "Café: every scenario runs against the real booking system, and the stand-in keeps no booking logic",
+ "item": "The café's scenario tests run against the product's own booking system by default, and what is left of the stand-in only forces a failure",
+ "motivation": "DECISIONS.md, \"What a product's tests run against\": a system the product owns is tested for real, and a stand-in does not re-implement its logic. Once slices 130 to 132 run every kind of scenario against the real booking system, the stand-in's own booking logic can go.",
+ "status": "Proposed",
+ "added": "2026-11-27",
+ "finished": "",
+ "notes": "WHAT CHANGES. (a) The scenario tests run against the real booking system by default, the option of slice 129 gone or reversed. (b) The stand-in's own booking logic goes: the harness no longer decides whether a table is free, when a hold lapses or what ids are issued. What is left only forces a failure. (c) A scenario that passed on the stand-in but fails against the real booking system is not forced to pass: the builder's report names it, says which side the spec's claims support, and that side is corrected. GATING: the full scenario run with the reference agent and no LLM; slice 119's scenarios SC-08, SC-04, SC-03, SC-05 and SC-07 with the café agent and the LLM message judge. SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/, as a slice of task 126. The builder follows those notes, AD-3 (the booking system is a module of the product on Postgres, reached by a direct call through the interface the booking tools call now) and AD-4 (the tests run against it on a throwaway Postgres, failures forced by switches that only force a failure) above all, and the coding-principles skill. CHANNEL: text only, as in slices 119 to 124; the button channel and the time list wait on R3. NOT IN ANY SLICE: a separate network service for the booking system, keeping the conversation's booking record across a restart (R2), a list of free tables (R5), opening hours and combining tables (R6).",
+ "depends_on": [
+  {
+   "id": 130,
+   "soft": false
+  },
+  {
+   "id": 131,
+   "soft": false
+  },
+  {
+   "id": 132,
+   "soft": false
+  }
+ ],
+ "source_chat": "to-tickets run for task 126, Claude Code session, 2026-11-27",
+ "done_means": "(1) The full scenario run with the reference agent and no LLM runs against the real booking system by default and passes every scenario. (2) The harness holds no booking logic of its own: no code in it decides whether a table is free, when a hold lapses or which id a booking gets; what is left of the stand-in only forces a failure. (3) Every scenario that passed on the stand-in with the reference agent passes against the real booking system, or the builder's report names the scenario, says which side the spec's claims support, and that side is corrected. (4) SC-08, SC-04, SC-03, SC-05 and SC-07 each pass in each of 3 runs with the café agent in the slot and the LLM message judge, against the real booking system. (5) The default test run calls no AI model. (6) The builder's report gives the Claude API spend, at most 5 US dollars. (7) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+ "verified_by": [
+  "script",
+  "reviewer"
+ ],
+ "may_edit": [],
+ "runs_as": "build",
+ "priority": "medium",
+ "tags": [
+  "examples",
+  "bdd"
+ ],
+ "tokens": null,
+ "outside_needs": [
+  "claude-api"
+ ],
+ "summary": {
+  "what": [
+   "The café's scenario tests run against the product's own booking system by default.",
+   "The stand-in's copy of the booking rules is removed; what is left only makes a call fail.",
+   "Any scenario that behaves differently against the real system is reported, and the side the spec does not support is corrected.",
+   "The first slice's five scenarios run with the café agent against the real booking system."
+  ],
+  "outcome": "The café's tests check the booking system that ships, and no second copy of its rules is left in the tests.",
+  "scope": "Changes the café's scenario tests and the stand-in. Leaves the spec's rules, the booking tools and the café agent alone, unless a scenario shows one of them wrong.",
+  "risk": "Medium. Removing the stand-in's logic could hide a scenario that no longer tests what it did. The guards are line (3), which reports every difference, and the full scenario run.",
+  "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls. About 300,000 to 500,000 agent tokens, like task 119's harness part."
+ },
+ "draft_note": "Drafted by to-tickets on 2026-11-27 from task 126, the café spec and its architecture notes (commit 0401dfb). Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready."
+}

@@ -1,0 +1,45 @@
+{
+ "id": 134,
+ "title": "Café: one command to talk with the agent against the real booking system",
+ "item": "One command starts a text conversation in the terminal with the café agent, against the product's own booking system",
+ "motivation": "Task 126's line (5): a way to talk to the agent outside the tests, so the owner can try a booking by hand.",
+ "status": "Proposed",
+ "added": "2026-11-27",
+ "finished": "",
+ "notes": "WHAT CHANGES. (a) A command that starts a text conversation with the café agent in the terminal, its booking tools calling the real booking system. (b) The command starts its own Postgres server from the installed binaries, as the tests do (AD-4), with the café's tables, and removes it when the conversation ends, so nothing it books outlasts the conversation. A store that lasts is a later architecture decision, not part of this slice. The owner's answers to the quiz of to-tickets, 2026-11-27, are in docs/booking-slices/README.md. (c) Like the paid test options, it refuses to start unless a usage ledger is named, so its Claude API spend is counted. SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/, as a slice of task 126. The builder follows those notes, AD-3 (the booking system is a module of the product on Postgres, reached by a direct call through the interface the booking tools call now) and AD-4 (the tests run against it on a throwaway Postgres, failures forced by switches that only force a failure) above all, and the coding-principles skill. CHANNEL: text only, as in slices 119 to 124; the button channel and the time list wait on R3. NOT IN ANY SLICE: a separate network service for the booking system, keeping the conversation's booking record across a restart (R2), a list of free tables (R5), opening hours and combining tables (R6).",
+ "depends_on": [
+  {
+   "id": 129,
+   "soft": false
+  }
+ ],
+ "source_chat": "to-tickets run for task 126, Claude Code session, 2026-11-27",
+ "done_means": "(1) One command starts a text conversation with the café agent in the terminal, against the real booking system on a Postgres server of its own, which it removes when the conversation ends. (2) The command refuses to start unless a usage ledger is named, as the paid test options do. (3) The builder's report holds the transcript of one conversation through the command that books a table and gives its confirmation id, and the booking system's state before the server is removed holds that booking. (4) The default test run calls no AI model. (5) The builder's report gives the Claude API spend, at most 5 US dollars. (6) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+ "verified_by": [
+  "script",
+  "reviewer"
+ ],
+ "may_edit": [],
+ "runs_as": "build",
+ "priority": "medium",
+ "tags": [
+  "examples",
+  "bdd"
+ ],
+ "tokens": null,
+ "outside_needs": [
+  "claude-api"
+ ],
+ "summary": {
+  "what": [
+   "One command lets you talk to the café agent in the terminal.",
+   "The agent books through the product's own booking system, on a Postgres that the command starts and removes.",
+   "The command counts its Claude API spend in a ledger, like the paid test options."
+  ],
+  "outcome": "The owner can book a table at Sunrise Café by talking to the agent, outside the tests.",
+  "scope": "Adds one command to the café agent. Leaves the tests, the booking tools and the booking system alone.",
+  "risk": "Low. The worst case is Claude API spend the ledger does not count; the guard is the ledger the command requires, and reverting one merge removes the command. It changes no product rule.",
+  "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls. About 150,000 to 300,000 agent tokens, like task 120 (207,286)."
+ },
+ "draft_note": "Drafted by to-tickets on 2026-11-27 from task 126, the café spec and its architecture notes (commit 0401dfb). Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready."
+}
