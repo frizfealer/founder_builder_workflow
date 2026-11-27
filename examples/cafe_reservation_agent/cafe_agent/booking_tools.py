@@ -3,7 +3,8 @@
 They keep one conversation's booking record, the held table and its terms, the visitor's yes and the proposal it
 answers, and how each call ended, and they refuse what the rules forbid, so a rule holds even when the conversation
 agent's model errs:
-- a hold is refused for a party of more than MAX_PARTY, the largest table (D5, R-02);
+- a hold is refused for a party of more than MAX_PARTY, the largest table (D5, R-02), and so is a change to one,
+  before the held table is released;
 - a hold is refused while a table is held, or may be: after a hold call or a release call that got no answer, no
   hold is sent again in the conversation (D3, D2, R-06). A change of the proposal releases the old hold before it
   holds the changed table (`change`, R-04);
@@ -163,9 +164,14 @@ class BookingTools:
     def change(self, terms):
         """The visitor asked to change the proposal shown to these terms: withdraw it and release its hold, then,
         only once the release is answered "released", hold the changed table (R-04, R-06). With no table held, it
-        holds the changed table, as `hold` does."""
+        holds the changed table, as `hold` does. A change to a party of more than MAX_PARTY is refused before
+        anything is released, so the held table and its proposal stay."""
         if self.held is None:
             return (yield from self.hold(terms))
+        if terms.party_size > MAX_PARTY:
+            return Outcome(REFUSED, f"The largest party is {MAX_PARTY}. Nothing was sent to the booking system, and "
+                                    f"the table held before is still held. Tell the visitor the largest party is "
+                                    f"{MAX_PARTY} and ask for a new party size.")
         released = yield from self.release()
         if released.status != SUCCEEDED:
             return Outcome(released.status, f"{released.meaning} The change could not be made: the changed table "

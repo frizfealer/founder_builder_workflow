@@ -151,18 +151,19 @@ def test_book_after_an_unanswered_booking_of_the_held_table_is_refused():
     assert "never sent again" in outcome.meaning
 
 
-def test_hold_and_book_of_another_table_after_an_unanswered_booking_are_refused():
-    """Should refuse a hold of another table after a booking call got no answer, since the first table may still be
-    held (R-06), and any booking call later in the conversation, even on a yes to the other table's terms, sending
-    nothing, since the first call may have booked the visitor a table (R-11)."""
+def test_book_of_another_hold_after_an_unanswered_booking_is_refused():
+    """Should refuse any booking call later in the conversation once one got no answer, even of a table held after
+    the first was released, with a yes to its terms, sending nothing, since the first call may have booked the
+    visitor a table (R-11)."""
     tools = held_tools()
     tools.visitor_message()
     tools.record_yes(TERMS)
     run(tools.book(), Unanswered())
     later = replace(TERMS, time="20:00")
     tools.visitor_message()
-    sent, held = run(tools.hold(later))
-    assert (sent, held.status) == ([], REFUSED)
+    run(tools.release(), RELEASED)
+    _, held = run(tools.hold(later), HELD_AGAIN)
+    assert (held.status, tools.held.hold_id) == (SUCCEEDED, "H-1002")
     tools.visitor_message()
     tools.record_yes(later)
     sent, outcome = run(tools.book())
@@ -255,6 +256,18 @@ def test_change_whose_release_is_unanswered_holds_nothing_new():
     assert sent == [SystemCall(RELEASE, {"hold_id": "H-1001"})]
     assert outcome.status == UNKNOWN
     assert "change could not be made" in outcome.meaning
+
+
+def test_change_to_more_than_8_is_refused_and_keeps_the_held_table():
+    """Should refuse a change to a party of 9 before releasing anything, sending nothing and keeping the held table
+    (D5, R-02)."""
+    tools = held_tools()
+    tools.visitor_message()
+    sent, outcome = run(tools.change(replace(TERMS, party_size=9)))
+    assert (sent, outcome.status) == ([], REFUSED)
+    assert "largest party is 8" in outcome.meaning
+    assert "still held" in outcome.meaning
+    assert (tools.held.hold_id, tools.held.terms) == ("H-1001", TERMS)
 
 
 def test_change_with_nothing_held_holds_the_changed_table():
