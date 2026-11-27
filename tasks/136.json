@@ -1,0 +1,34 @@
+{
+  "id": 136,
+  "title": "Manager: a task's risk level decides how much checking it gets",
+  "item": "Each risk level names the checking a task must pass before it merges, so a higher level gets more than a lower one",
+  "motivation": "Today the level only informs the owner: every task needs his Ready whatever its level, and verified_by is set task by task. In Anthropic's account of the Claude Code team's code review (project file), the level sets the human approvals: none for low once automated checks are green, one person for medium, two for high. On 2026-11-27 the owner asked for the same idea here: important, not urgent.",
+  "notes": "Open design, to settle when the task is taken up: what each level requires (for example Low: script and reviewer; Medium: the advisor as well; High: the owner checks a line himself), whether a Low task may ever be set Ready without the owner, which is his decision alone, and how the level maps to verified_by so tasks.py lint can check it. The reviewer's measured weakness (eval/manage-reviewer baseline: it missed 4 of 6 planted problems in its worst trial) bears on how far a Low task can rest on the reviewer; see task 125. The ids 128 to 134 were held for the booking slices drafted on 2026-11-27.",
+  "summary": {
+    "what": [
+      "The manager's written standard says, for each risk level, which checks a task must pass before it merges.",
+      "The check on task files rejects a new task whose checks are fewer than its level requires."
+    ],
+    "outcome": "A task's level changes what happens to it: riskier tasks get more checking, and the owner's attention goes where the risk is.",
+    "scope": "Changes the manager's written standard and its check on task files. Leaves the level meanings, the reviewer and every existing task alone.",
+    "risk": "Medium. It changes how the manager decides what a task must pass; a rule set too light would let a risky task merge on weak checks, and reverting one merge undoes it.",
+    "cost": "One builder run and one review; no measured figure yet."
+  },
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "manager"
+  ],
+  "depends_on": [],
+  "status": "Backlog",
+  "added": "2026-11-27",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-27",
+  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's word. Backlog: important, not urgent."
+}

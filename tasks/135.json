@@ -1,0 +1,34 @@
+{
+  "id": 135,
+  "title": "Manager: a task's risk also says how likely the worst case is",
+  "item": "The risk part of a task's summary states how likely its worst outcome is, by a written standard, beside the level it has today",
+  "motivation": "The three risk levels (task-fields.md, owner, 2026-11-22) score only how bad the worst case is and whether one revert undoes it. Fundamentals of Software Architecture, chapter 20, scores risk as impact times likelihood, each 1 to 3. On 2026-11-27 the owner compared the two and asked for a way to measure likelihood: important, not urgent.",
+  "notes": "Open design, to settle when the task is taken up: what evidence sets likelihood (for example how often tasks of the same kind or on the same files parked or were reverted, from tasks/ and the run reports), whether level and likelihood combine into one word or stay two, and whether tasks.py lint checks it. The owner's three level meanings stay his; a change to them is brought to him. The ids 128 to 134 were held for the booking slices drafted on 2026-11-27, which is why this id is 135.",
+  "summary": {
+    "what": [
+      "The manager's standard for a task's risk gains a second part: how likely the worst case is, and what that is judged from.",
+      "New tasks state it; the check on task files accepts old tasks without it."
+    ],
+    "outcome": "A risk line tells the owner both how bad the worst case is and how likely, so he can tell a rare bad case from a common one.",
+    "scope": "Changes the manager's written standard for a task's summary and its check on task files. Leaves the three level meanings and every existing task alone.",
+    "risk": "Medium. It changes what the manager and builder write in every new task; a vague standard would add words without information, and reverting one merge undoes it.",
+    "cost": "One builder run and one review; no measured figure yet."
+  },
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "manager"
+  ],
+  "depends_on": [],
+  "status": "Backlog",
+  "added": "2026-11-27",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-27",
+  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's word. Backlog: important, not urgent."
+}
