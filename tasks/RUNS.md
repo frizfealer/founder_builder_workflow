@@ -1,5 +1,55 @@
 # Manager runs
 
+## Run 2026-11-27 08:50
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 121: Café: an unanswered booking call is reported as unknown and never sent again; merge 1501b50; tokens 252808 (task total 252808; main session: not recorded). The booking tools refuse every booking call once any booking call in the conversation got no answer, of the held table or any other. SC-12 and SC-13, and slice 119's five scenarios, passed in each of 3 runs; Claude API spend 0.3535 USD of the 5 USD cap. Review 121-1 passed with one minor (the refusal repeated the system prompt's words to the visitor); the fix pass fixed it, re-checked PASS (121-2).
+- task 120: Café: a party of more than 8 is never held, and the agent asks for a new size; merge c2208e6; tokens 207286 (task total 207286; main session: not recorded). The tools refuse a hold for more than 8 before anything is sent, and the agent says the largest party is 8 and asks for a new size. All ten scenarios (this slice's five and slice 119's) passed in each of 3 runs; 0.3319 USD. Review 120-1 passed with no problem; the merge onto task 121 passed try-merge.
+- task 124: Café: questions about free tables, existing reservations and other topics; merge bfd1ead; tokens 214929 (task total 214929; main session: not recorded). A prompt-only change: the agent says it cannot list free tables and asks only for what is missing, cannot change a reservation that exists, and sends other topics to the café without stating facts about it. Its six scenarios and slice 119's passed in each of 3 runs; 0.4826 USD, two development runs included. Review 124-1 passed with two pre-existing points about gate.py.
+- task 122: Café: after an expired hold the agent holds again once, and gives up after a second expiry; merge 0548b3d; tokens 612752 (task total 612752; main session: not recorded). The tools count expiries per table (date, time, party size), refuse a third hold after two, number each proposal and refuse a booking on a yes to an earlier one. Review 122-1 passed with four minors; the fix pass's re-check (122-2) failed on a blocking problem the fix brought in (the first-expiry message carried both phrases the prompt branches on, and the saved runs predated the new wording). The one retry fixed the wording and made one fresh gate run: SC-11, SC-16, SC-18 and slice 119's five passed in each of 3 runs; ledger total 1.5534 USD. The review after the retry passed (122-3).
+- branch task/121 deleted, last commit 4c3b6247d0df4f3c09a346dbb92cd67a7ff338b1
+- branch task/120 deleted, last commit 62802ab95291189869024678e490e473578b1325
+- branch task/124 deleted, last commit 82c928d55676304f5a53d220aacd688d201e87c0
+- branch task/122 deleted, last commit b88e31acc7119c29fa35f22226a207d726b81405
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 125: 186624
+- task 121: 252808
+- task 120: 207286
+- task 123: 424125
+- task 124: 214929
+- task 122: 612752
+- total: 1898524
+
+### Decided for you
+- task 125: chose to run /iterate's steps 1 to 3 (skill-advisor proposal, skill-editor edit, two rounds of flags) on iterate/manage-reviewer/it1 and park before any trial, over running the trials from the manager's session, because that session loads manager-reviewer from the main folder's unchanged reviewer.md, so its trials would have measured the old reviewer; would change if Claude Code loaded subagent definitions from a worktree.
+- task 125: left as intended, on the skill-advisor's rulings, the flags the edit raised outside its one bullet (the fix-pass re-check paragraph, step 5a of manage.md, GLOSSARY.md's one-line meaning of minor, the Return's "holds or not", step 1's "done_means is the standard"), because each is wording or outside may_edit; would change if the trials show reviewers failing a re-check or a clean case on the notes clause.
+- tasks 125 and 123: counted a resumed agent's tokens as the rise in its running total since its last notice, over adding each notice in full, because each later notice of the same agent showed a larger running total; would change if subagent_tokens were per resume.
+- task 121: drafted Proposed task 127 from a point the fix-pass builder and its re-check both noticed on lines the branch did not change (book() ends every refusal with "nothing was booked", also the one that says an earlier call may have booked the table), over leaving it unrecorded, because it is an earlier problem a small task fixes; would change if you drop it.
+- tasks 120, 121, 122, 123 and 124: ran no advisor check of the builders' decisions, because none changed what a done_means line measures (running the depended-on slice's scenarios in the same gate call, proposal numbers optional with the last as default, a hold also refused after an unanswered hold); would change if a decision had changed a line's inputs or threshold.
+- task 122: had the retry builder move the first gate run aside to runs/task-122-before-fix/ and make one fresh run (0.70 USD), over merging on runs made before the fix pass changed the wording the model reads, because the re-check ruled that blocking; would change if gate.py recorded the code a run used.
+- task 122: merged with the after-retry review's one minor left open in tasks/reviews/122-3.md (the merged prompt, holding task 124's text, was not itself gated), because one fix pass is allowed and the merge was clean with every check passing; would change if a later café gate run on the merged prompt fails SC-11, SC-16 or SC-18.
+- task 123: asked the rebuild builder for one fresh gate run on the prompt it merged by hand, over merging on runs of the pre-merge prompt, by the same rule the 122 re-check applied; the merges of 120, 121, 122 and 124, which git made cleanly, were not held to it. Would change if you rule that saved runs of each slice's own prompt are enough after a merge.
+- task 124: chose no Proposed task for the review's two pre-existing points (gate.py --report trusts the scenario list saved in gate.json and records no code version), because the merge ran a command that checks the list; would change if a gate.json is found that leaves out a scenario its task names.
+- task 123: left the fix-pass re-check's two minors (a refused change to more than 8 keeps the proposal bookable, against R-03's wording; the "Always" rule's "taken" half still names only hold_table) in for_retry, because one fix pass is allowed and the task parked.
+
+### Parked
+- task 125 (your-action): checks.py consult 125 your-action: "always park, without the advisor, as your-action: only the owner can do the next step". A trial of the reviewer dispatches manager-reviewer, which Claude Code loads from the main folder's .claude/agents link to the working branch's unchanged reviewer.md, so trials from the manager's session would measure the old reviewer. The edit is committed on iterate/manage-reviewer/it1 (aae1e72, 4defbb4, e6d2827); /iterate steps 4 to 7 are not run. Will you run them yourself, from a new session opened in a worktree of that branch? Recommended: yes, `git worktree add ../reviewer-it1 iterate/manage-reviewer/it1`, open Claude Code there on opus with CLAUDE_CODE_EFFORT_LEVEL unset, run `/trial manage-reviewer it1 --n 3`, `/grade manage-reviewer --set it1`, then /iterate's verdict and record steps, committing on the branch. Leaves open: about 1,900,000 agent tokens in your session; while the branch is unmerged, tasks whose may_edit names the manage skill's folder wait. Follow-up: once graded, set task 125 Ready again so the next run checks the result with checks.py stale and takes it to the merge on its verdict? Recommended: yes. If you veto: the edit stays untried and the café tasks keep merging on the reviewer's present verdicts.
+- task 123 (your-action): checks.py consult 123 your-action: "always park, without the advisor, as your-action". Its branch conflicted with task 124 in conversation.py (checks.py try-merge); the one rebuild, task/123-2 (af815ab), keeps both tasks' prompt text and passes every no-model check, but its saved gate runs predate task 124's text, and the builder's one fresh gate run on the merged prompt was refused by Claude Code's auto-mode permission check, so no call was made. Will you let that gate run go ahead, about 1.3 to 1.5 USD inside the task's 5 USD cap (0.89 USD spent)? Recommended: yes, in a worktree of task/123-2 run `git revert --no-edit af815ab`, then from .claude/skills/agent-spec-to-pytest-bdd/examples/cafe run `uv run python gate.py --task 123 SC-10 SC-09 SC-14 SC-15 SC-22 SC-23 SC-24 SC-08 SC-04 SC-03 SC-05 SC-07 SC-19 SC-25 SC-20 SC-26 SC-17 SC-28` once and commit the runs, or allow that command for the builders; then set task 123 Ready again. Leaves open: about 1.5 USD, and task 124's scenarios are run on the merged prompt too. Follow-up: allow `uv run python gate.py --task` in that folder for the manager's builders from now on, so a later run does not park on the same refusal? Recommended: yes. If you veto: task 123 stays parked with both branches, and withdrawing or changing a proposal does not release the hold.
+
+### Needs you
+- task 127 (Proposed): Café: a refused booking call no longer says nothing was booked when an earlier call may have booked the table. Ready, change or drop.
+  - What:
+    - When the booking tools refuse a booking because an earlier booking call got no answer, the refusal stops saying that nothing was booked, and still says this call sent nothing.
+  - Outcome: The agent is never told, in the same message, both that the table may have been booked and that nothing was booked.
+  - Scope: Changes one refusal message of the café's booking tools and their tests. Leaves the agent's instructions, the test harness and the scenarios alone.
+  - Risk: Low. The worst outcome is a refusal worded no better than today; it makes no paid call and one merge reverts it.
+  - Cost: One builder run and one review, no Claude API spend. About 100,000 to 150,000 agent tokens: task 121's fix pass and its re-check used 56,447.
+
 ## Run 2026-11-26 18:55
 
 Stopped because: no task to take (no task is Ready).
