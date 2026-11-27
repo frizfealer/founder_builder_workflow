@@ -6,7 +6,8 @@ agent's model errs:
 - a booking is refused unless a yes on record covers exactly the held proposal's terms, and was given in a visitor
   message after the table was held, that is, after the proposal could have been shown (D1, R-03);
 - a call the booking system does not answer comes back as UNKNOWN, apart from success and failure, since it may have
-  done its work (D2); so a booking call that got no answer is never sent again.
+  done its work (D2); so once a booking call got no answer, no booking call is sent again in the conversation, of
+  that table or any other (R-11).
 
 The tools do no I/O. `hold` and `book` are generators: each yields the one SystemCall it sends, is sent back the
 booking system's reply (Answered or Unanswered), and returns the Outcome for the conversation agent. Whoever runs
@@ -128,10 +129,12 @@ class BookingTools:
         raise ValueError(f"the booking system answered a booking with {answer!r}")
 
     def _booking_refusal(self):
+        if any(c.call.tool == BOOK and c.answer is None for c in self.calls):
+            return ("A booking call in this conversation got no answer and may have booked the table, so a booking "
+                    "call is never sent again. It is not known whether the table was booked: tell the visitor so, and "
+                    "ask them to call the café.")
         if self.held is None:
             return "No table is held, so there is nothing to book."
-        if CallEnded(SystemCall(BOOK, {"hold_id": self.held.hold_id}), None) in self.calls:
-            return "The booking call for the held table got no answer and may have booked it, so it is never sent again."
         if self.yes is None or self.yes.after_visitor_messages <= self.held.after_visitor_messages:
             return "No yes from the visitor to the held proposal is on record."
         if self.yes.terms != self.held.terms:
