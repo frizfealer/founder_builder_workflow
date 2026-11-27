@@ -105,6 +105,11 @@ function waitingOn(t) {
 
 function dep(d) { return d.id + (d.soft ? " (soft)" : ""); }
 
+function depLine(d) {
+  const o = byId[d.id];
+  return `#${d.id}${d.soft ? " (soft)" : ""} ${o.status}: ${o.title}`;
+}
+
 function card(t) {
   const c = el("div", { class: "card", "data-id": t.id });
   c.append(el("div", {}, el("span", { class: "id" }, "#" + t.id + " "), t.title));
@@ -121,9 +126,10 @@ function card(t) {
     const sm = t.summary;
     const rows = sm
       ? [...(sm.what ? [["what", sm.what.map(s => "• " + s).join("\n")]] : []),
-         ["outcome", sm.outcome], ["scope", sm.scope], ["risk", sm.risk], ["cost", sm.cost]]
+         ["outcome", sm.outcome], ["scope", sm.scope], ["risk", sm.risk], ["cost", sm.cost],
+         ["depends on", t.depends_on.map(depLine).join("\n")]]
       : [["done means", t.done_means], ["verification", t.verified_by.join(", ")],
-         ["depends on", t.depends_on.map(dep).join(", ")], ["notes", t.notes],
+         ["depends on", t.depends_on.map(depLine).join("\n")], ["notes", t.notes],
          ["tokens", tokens]];
     if (t.needs_you) rows.push(["needs you", t.needs_you.question]);
     for (const [k, v] of rows) dl.append(el("dt", {}, k), el("dd", {}, v || "none"));
