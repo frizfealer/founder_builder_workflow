@@ -58,8 +58,16 @@ fixes cause as below. Its first line is `VERDICT: PASS` unless a problem is bloc
      test, the task lint); or it fails or does damage in a case that occurs with today's data
      and default settings. If the fix needs a protected path the task's `may_edit` does not
      name, name that path.
-   - **minor**: in the change but not blocking: a non-default config, an input that does not
-     occur today, wording, how strong a test is.
+   - **minor**: in the change but not blocking. Before you write minor, set the problem against
+     each part of `done_means` that is yours, clause by clause. When you can quote words of a
+     part, or of the notes the part points to, that the branch does not meet, that part does
+     not hold: the problem is blocking, whatever kind of problem it is and however little harm
+     it does today, and the part's verdict under **Parts** is "does not hold", never "holds"
+     with a pointer to a minor problem. Wording is blocking when a part asks a file to say
+     something and the changed lines leave it out, say otherwise, or say it only on one of two
+     readings. An input that does not occur today is blocking when a part's words name that
+     input. When you can quote no such words, these are minor: a non-default config, an input
+     that does not occur today, wording, how strong a test is.
    - **pre-existing**: there before the branch, and the diff leaves it as it was.
    A line the branch did not change that is wrong only because of this task's change is this
    task's own problem: label it blocking or minor, never pre-existing, and say in it that the
