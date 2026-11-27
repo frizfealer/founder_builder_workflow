@@ -3,7 +3,7 @@
   "title": "Café: a refused booking call no longer says nothing was booked when an earlier call may have booked the table",
   "item": "The booking tools' refusal of a booking call stops ending with \"nothing was booked\" when it refuses because an earlier booking call got no answer",
   "motivation": "Found by task 121's fix-pass builder and its re-check: book() adds \"Nothing was sent to the booking system and nothing was booked.\" to every refusal. After the refusal that says an earlier booking call may have booked the table and it is not known, \"nothing was booked\" reads as a contradiction, and the model could pass it on to the visitor.",
-  "status": "Ready",
+  "status": "In progress",
   "added": "2026-11-27",
   "finished": "",
   "notes": "The suffix is in BookingTools.book (examples/cafe_reservation_agent/cafe_agent/booking_tools.py), there before task 121's branch. Only the R-11 refusal (a booking call already went unanswered) is affected; every other refusal keeps its text. NOT IN THIS TASK: the system prompt, the harness, the scenarios, and any paid run.",
