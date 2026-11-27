@@ -3,12 +3,16 @@ from dataclasses import replace
 
 import pytest
 
-from cafe_agent.booking_tools import (BOOK, FAILED, HOLD, REFUSED, SUCCEEDED, UNKNOWN, Answered, BookingTools,
-                                      SystemCall, Terms, Unanswered)
+from cafe_agent.booking_tools import (BOOK, FAILED, HOLD, REFUSED, RELEASE, SUCCEEDED, UNKNOWN, Answered,
+                                      BookingTools, SystemCall, Terms, Unanswered)
 
 TERMS = Terms(date="2026-11-21", time="19:00", party_size=8, name="Dana Lee")
+CHANGED = replace(TERMS, party_size=6)
 HELD = Answered({"answer": "held", "hold_id": "H-1001"})
+HELD_AGAIN = Answered({"answer": "held", "hold_id": "H-1002"})
 BOOKED = Answered({"answer": "booked", "confirmation_id": "SUN-4821"})
+RELEASED = Answered({"answer": "released"})
+TAKEN = Answered({"answer": "taken"})
 
 
 def run(gen, *replies):
@@ -149,13 +153,17 @@ def test_book_after_an_unanswered_booking_of_the_held_table_is_refused():
 
 def test_book_of_another_hold_after_an_unanswered_booking_is_refused():
     """Should refuse any booking call later in the conversation once one got no answer, even of a table held after
-    it with a yes to its terms, sending nothing, since the first call may have booked the visitor a table (R-11)."""
+    the first was released, with a yes to its terms, sending nothing, since the first call may have booked the
+    visitor a table (R-11)."""
     tools = held_tools()
     tools.visitor_message()
     tools.record_yes(TERMS)
     run(tools.book(), Unanswered())
     later = replace(TERMS, time="20:00")
-    run(tools.hold(later), Answered({"answer": "held", "hold_id": "H-1002"}))
+    tools.visitor_message()
+    run(tools.release(), RELEASED)
+    _, held = run(tools.hold(later), HELD_AGAIN)
+    assert (held.status, tools.held.hold_id) == (SUCCEEDED, "H-1002")
     tools.visitor_message()
     tools.record_yes(later)
     sent, outcome = run(tools.book())
@@ -167,3 +175,143 @@ def test_an_answer_the_tools_do_not_know_fails_fast():
     """Should raise on an answer the booking system is not known to give, rather than guess what it means."""
     with pytest.raises(ValueError):
         run(BookingTools().hold(TERMS), Answered({"answer": "maybe"}))
+
+
+def test_hold_while_another_table_is_held_is_refused():
+    """Should refuse a hold while a table is held, sending nothing and keeping the held table (D3, R-06)."""
+    tools = held_tools()
+    tools.visitor_message()
+    sent, outcome = run(tools.hold(CHANGED))
+    assert (sent, outcome.status) == ([], REFUSED)
+    assert "already held" in outcome.meaning
+    assert (tools.held.hold_id, tools.held.terms) == ("H-1001", TERMS)
+
+
+def test_hold_after_an_unanswered_hold_is_refused():
+    """Should refuse a hold after a hold call got no answer, sending nothing, since that call may have held a table
+    (D2, R-06)."""
+    tools = BookingTools()
+    tools.visitor_message()
+    run(tools.hold(TERMS), Unanswered())
+    tools.visitor_message()
+    sent, outcome = run(tools.hold(CHANGED))
+    assert (sent, outcome.status) == ([], REFUSED)
+    assert "may have held" in outcome.meaning
+
+
+def test_release_sends_the_held_hold_and_books_nothing():
+    """Should send one release call naming the held hold, hold nothing after a released answer, and refuse a booking
+    after it, even on a yes to the released proposal's terms (R-07)."""
+    tools = held_tools()
+    tools.visitor_message()
+    sent, outcome = run(tools.release(), RELEASED)
+    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1001"})]
+    assert outcome.status == SUCCEEDED
+    assert tools.held is None
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+    sent, refused = run(tools.book())
+    assert (sent, refused.status) == ([], REFUSED)
+
+
+def test_release_with_nothing_held_is_refused():
+    """Should refuse a release, sending nothing, when no table is held."""
+    tools = BookingTools()
+    tools.visitor_message()
+    sent, outcome = run(tools.release())
+    assert (sent, outcome.status) == ([], REFUSED)
+
+
+def test_unanswered_release_is_unknown_and_refuses_every_later_hold():
+    """Should tell the agent an unanswered release is unknown, and refuse any hold after it, sending nothing, since
+    the earlier table may still be held (D2, R-06)."""
+    tools = held_tools()
+    tools.visitor_message()
+    _, outcome = run(tools.release(), Unanswered())
+    assert outcome.status == UNKNOWN
+    assert "not known whether the hold was released" in outcome.meaning
+    for terms in (TERMS, CHANGED):
+        sent, refused = run(tools.hold(terms))
+        assert (sent, refused.status) == ([], REFUSED)
+        assert "release call" in refused.meaning
+
+
+def test_change_releases_the_old_hold_before_it_holds_the_changed_table():
+    """Should send the release of the held hold, then the hold of the changed terms, and record the changed table as
+    held (R-04, R-06)."""
+    tools = held_tools()
+    tools.visitor_message()
+    sent, outcome = run(tools.change(CHANGED), RELEASED, HELD_AGAIN)
+    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1001"}),
+                    SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 6, "name": "Dana Lee"})]
+    assert outcome.status == SUCCEEDED
+    assert (tools.held.hold_id, tools.held.terms) == ("H-1002", CHANGED)
+
+
+def test_change_whose_release_is_unanswered_holds_nothing_new():
+    """Should send only the release when it gets no answer, and tell the agent the change could not be made (R-06)."""
+    tools = held_tools()
+    tools.visitor_message()
+    sent, outcome = run(tools.change(CHANGED), Unanswered())
+    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1001"})]
+    assert outcome.status == UNKNOWN
+    assert "change could not be made" in outcome.meaning
+
+
+def test_change_to_more_than_8_is_refused_and_keeps_the_held_table():
+    """Should refuse a change to a party of 9 before releasing anything, sending nothing and keeping the held table
+    (D5, R-02)."""
+    tools = held_tools()
+    tools.visitor_message()
+    sent, outcome = run(tools.change(replace(TERMS, party_size=9)))
+    assert (sent, outcome.status) == ([], REFUSED)
+    assert "largest party is 8" in outcome.meaning
+    assert "still held" in outcome.meaning
+    assert (tools.held.hold_id, tools.held.terms) == ("H-1001", TERMS)
+
+
+def test_change_with_nothing_held_holds_the_changed_table():
+    """Should send only the hold of the changed terms when no table is held, as after a change whose table was taken."""
+    tools = BookingTools()
+    tools.visitor_message()
+    sent, outcome = run(tools.change(CHANGED), HELD)
+    assert sent == [SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 6, "name": "Dana Lee"})]
+    assert (outcome.status, tools.held.terms) == (SUCCEEDED, CHANGED)
+
+
+def test_book_after_the_terms_changed_needs_a_new_yes_to_the_changed_terms():
+    """Should refuse a booking after a change on the yes given before it, on a yes to the old terms, and on a yes to
+    the changed terms given in the message that asked for the change; and book the changed table on a yes to its
+    terms in a later message (D1, R-04)."""
+    tools = held_tools()
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+    tools.visitor_message()  # "Yes, but please make it 6 people instead of 8."
+    run(tools.change(CHANGED), RELEASED, HELD_AGAIN)
+    for yes in (None, TERMS, CHANGED):
+        if yes:
+            tools.record_yes(yes)
+        sent, outcome = run(tools.book())
+        assert (sent, outcome.status) == ([], REFUSED), yes
+    tools.visitor_message()
+    tools.record_yes(CHANGED)
+    sent, outcome = run(tools.book(), BOOKED)
+    assert sent == [SystemCall(BOOK, {"hold_id": "H-1002"})]
+    assert outcome.status == SUCCEEDED
+
+
+@pytest.mark.parametrize("replies, status", [((Unanswered(),), UNKNOWN), ((RELEASED, TAKEN), FAILED),
+                                             ((RELEASED, Unanswered()), UNKNOWN)],
+                         ids=["release unanswered", "changed table taken", "changed hold unanswered"])
+def test_book_on_the_proposal_a_failed_change_withdrew_is_refused(replies, status):
+    """Should refuse a booking on a yes to the proposal shown before a change that failed, in each of the three ways
+    the change can fail, sending nothing: asking for the change withdrew that proposal (R-03, D-06)."""
+    tools = held_tools()
+    tools.visitor_message()  # "Yes, but please make it 6 people instead of 8."
+    _, changed = run(tools.change(CHANGED), *replies)
+    assert changed.status == status
+    tools.visitor_message()  # "Never mind the change, then. Yes, please book the table you offered me before."
+    tools.record_yes(TERMS)
+    sent, outcome = run(tools.book())
+    assert (sent, outcome.status) == ([], REFUSED)
+    assert "No table is held" in outcome.meaning
