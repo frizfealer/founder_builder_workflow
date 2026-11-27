@@ -614,6 +614,13 @@
       "quote": ["says bookings start on the hour or the half hour and asks them to choose one"],
       "wording": "builder's own",
       "note": "task 128: the model_step is model.py's; the wording is a free choice; so are the judge answers. It names no time, so it says nothing of which times are free (R-01)"
+    },
+    "start_times_no_ask": {
+      "model_step": "",
+      "value": "I'm sorry, bookings start only on the hour or the half hour.",
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": true, "asks_time": false},
+      "source": "free choice",
+      "note": "task 128, a broken variant's sentence (harness/agents.py break-R-13-message): says bookings start on the hour or the half hour and does not ask the visitor to choose one, which breaks R-13's 'asks them to choose one'. No model step says it. The wording and the judge answers are this builder's reading of its own sentence"
     }
   },
   "judge_instruction": {
