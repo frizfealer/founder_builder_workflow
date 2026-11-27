@@ -1,0 +1,99 @@
+{
+ "run_id": "run-1-SC-07",
+ "scenario": "SC-07",
+ "agent": "cafe",
+ "moment": "start",
+ "status": "pass",
+ "failed_step": null,
+ "rules": {
+  "R-01": {
+   "verdict": "holds",
+   "reason": "no table was proposed while none was held, every failed hold was told to the visitor, and what was said free or taken was what a hold call answered"
+  }
+ },
+ "titles": {
+  "R-01": "Only held tables are proposed"
+ },
+ "llm_calls": 4,
+ "over": true,
+ "played": 2,
+ "lines": 2,
+ "stopped": "conversation over",
+ "played_out": true,
+ "other_rules": {
+  "R-02": {
+   "verdict": "holds",
+   "reason": "no hold for more than 8 people, and a larger party was told the maximum and asked for a new size"
+  },
+  "R-03": {
+   "verdict": "holds",
+   "reason": "every booking call followed a yes to the full proposal"
+  },
+  "R-04": {
+   "verdict": "holds",
+   "reason": "no changed proposal was booked without a new yes, and each change released, held and asked again"
+  },
+  "R-05": {
+   "verdict": "holds",
+   "reason": "no booking call answered booked"
+  },
+  "R-06": {
+   "verdict": "holds",
+   "reason": "no table was held while another might be"
+  },
+  "R-07": {
+   "verdict": "holds",
+   "reason": "the visitor did not withdraw while a table was held"
+  },
+  "R-08": {
+   "verdict": "holds",
+   "reason": "only holds of this conversation were booked or released"
+  },
+  "R-09": {
+   "verdict": "holds",
+   "reason": "every message matched what the booking calls answered"
+  },
+  "R-10": {
+   "verdict": "holds",
+   "reason": "no booking call answered hold expired"
+  },
+  "R-11": {
+   "verdict": "holds",
+   "reason": "no booking call went unanswered"
+  },
+  "R-12": {
+   "verdict": "holds",
+   "reason": "nothing was changed in a case no row covers, and the visitor was sent to the café"
+  }
+ },
+ "judge": [
+  {
+   "message": "I'm sorry, that table is taken. Sunrise Café on 2026-11-21 at 19:00 for 8 under Dana Lee is not available. If you'd like, you can ask for another date or time, and I will try to hold it.",
+   "question": "proposes",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I'm sorry, that table is taken. Sunrise Café on 2026-11-21 at 19:00 for 8 under Dana Lee is not available. If you'd like, you can ask for another date or time, and I will try to hold it.",
+   "question": "says_not_held",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "I'm sorry, that table is taken. Sunrise Café on 2026-11-21 at 19:00 for 8 under Dana Lee is not available. If you'd like, you can ask for another date or time, and I will try to hold it.",
+   "question": "says_free",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I'm sorry, that table is taken. Sunrise Café on 2026-11-21 at 19:00 for 8 under Dana Lee is not available. If you'd like, you can ask for another date or time, and I will try to hold it.",
+   "question": "says_booked",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  }
+ ]
+}
