@@ -1,5 +1,45 @@
 # Manager runs
 
+## Run 2026-11-27 16:54
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 123: Café: withdrawing or changing the proposal releases the hold first, and a failed change books nothing; merge 5eb89b2; tokens 389342 (task total 813467; main session: not recorded). task/123-2 no longer merged once task 122 had merged (conflicts in booking_tools.py, conversation.py and test_booking_tools.py), so a rebuild, task/123-3, brought its work over and resolved both tasks' rules together, and fixed the two minors left in for_retry: a refused change to more than 8 now keeps the table held but withdraws its proposal (R-03), and the prompt names change_proposal beside hold_table. One fresh gate run on the rebuilt prompt: 21 scenarios (this slice's, slice 119's, task 124's and task 122's) passed in each of 3 runs; 1.95 USD this run, 4.00 USD of the 5 USD cap in all. Review 123-3 passed with two minors; the fix pass fixed both without changing any text the model reads, re-checked PASS (123-4).
+- task 127: Café: a refused booking call no longer says nothing was booked when an earlier call may have booked the table; merge 01a737a; tokens 129012 (task total 129012; main session: not recorded). The refusal after an unanswered booking call now ends "This call sent nothing to the booking system."; the five other booking refusals keep their text, checked word for word. No paid call. Review 127-1 passed with no problem.
+- task 137: Café: a saved gate run records the code it ran on, and a report refuses runs that no longer match; merge ce8e505; tokens 261818 (task total 261818; main session: not recorded). gate.json of a new run records the commit and a sha256 of each file of the café agent package and of the adapter harness/cafe.py; --report fails naming each file that changed since the runs, fails when a scenario it is given is missing, and refuses to run with no scenarios on runs that record code. The saved runs of tasks 119 to 124 record no code and still report as holding, with no file of theirs changed. Review 137-1 passed with two minors; the fix pass fixed both, re-checked PASS (137-2).
+- branch task/123 deleted, last commit 4b39c95233a521f8af8b6bb98978a38a4da14392, kept as tag kept/task-123
+- branch task/123-2 deleted, last commit aa07d6fe5116d2d7cee591a530c958ebbc0c3c4e, kept as tag kept/task-123-2
+- branch task/123-3 deleted, last commit 1a182b916c19a91601b4ec6e48da081539c11bba
+- branch task/127 deleted, last commit 58c5e4acea75d73bad372d40b4dfc4863a0a84f5
+- branch task/137 deleted, last commit 87889fc60326d312c689059f8d533fb8580c2e52
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 123: 389342
+- task 137: 261818
+- task 127: 129012
+- task 128: 1109424
+- total: 1889596
+
+### Decided for you
+- task 123: chose to rebuild on task/123-3 from the working branch over reviewing and merging task/123-2 as its draft note expected, because task 122 had merged after task/123-2 was cut and git merge-tree showed three conflicting files; would change if the branch had merged cleanly.
+- task 123: chose one fresh gate run over 21 scenarios, task 122's three included, over the runs saved before task 122's text was in the prompt, because a change to the text the model reads after the runs leaves done_means (1) and (3) unshown; would change if you rule that a text-only merge needs no new gate run.
+- task 123: told the fix pass to change no text the model reads, over a free fix pass and another gate run, because about 1.0 USD of the cap was left and a gate run of the needed scenarios costs more; would change if the cap is raised, and then the re-check's open minor (a hold_table "unknown" after a release that got no answer reads as a failed hold, in tasks/reviews/123-4.md) can be fixed in the prompt.
+- task 123: chose no Proposed task for the review's pre-existing point (a hold for more than 8 while a table is held answers "nothing is held"), because the prompt tells the model never to call hold_table for more than 8 and the wording fix is a one-line text change best made with the next paid gate run of a café slice; would change if a scenario reaches that path.
+- task 127: chose no fix pass and no task for the review's one pre-existing point (book()'s docstring does not name the new refusal), because the module docstring already covers it; would change if that docstring became model-read text.
+- task 137: merged with the re-check's one minor open in tasks/reviews/137-2.md (a stray file such as .DS_Store in the café agent package would fail a good report, naming it), because one fix pass is allowed and the point errs toward refusing; would change if a stray file ever fails a real report.
+- task 128: told the fix pass to run nothing paid, keep the drafted judge cases out of the measuring set, and only make explicit, as claim C-20 of kind missing, the release-first reading of a change to a time in between, because the cases are yours to approve (line 7) and C-20 asks what your answer (6) means; would change on your answers.
+- task 128: left the re-check's one minor (a section heading of test_slice_b.py the fix deleted) open in tasks/reviews/128-2.md and the fix builder's note on the free-table question row (rules.md:89 says nothing of a table already held) in the park's second follow-up, because one fix pass is allowed and the row's question is C-20's; would change on your answer to C-20.
+- tasks 123, 127, 128 and 137: ran no advisor check of the builders' decisions, because none changed what a done_means line measures; would change if a decision had changed a line's inputs or threshold.
+
+### Parked
+- task 128 (your-action): checks.py consult 128 your-action: "task 128: always park, without the advisor, as your-action: a line whose verifier is you waits for the owner's check (task 128 waits for the owner's check of line(s) (1), (2), (3), (4), (5), (6), (7), (8), (9) of done_means; owner_verified is empty)". Every other check passed on task/128 at 9bec2b8: review 128-1 and the fix-pass re-check 128-2 both PASS, every script command and each skill's verify.txt exit 0, and the paid judge run cost 0.0155 USD. Line (7) is your approval of the 20 drafted judge cases J76 to J95 for the two new judge questions (says_start_times, asks_time), in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/judge_cases_d_draft.json on the branch; the judge gave the recorded answer in 3 of 3 tries for each (runs/task-128/judge-test-d-draft.json). Do you approve the drafted judge cases and the task's other lines, so task 128 can merge? Recommended: yes, read the 20 cases on task/128, set owner_verified to today in tasks/128.json and set the task Ready; the next run merges task/128 with no further check of yours. Leaves open: the cases stay outside the measuring set until the draft is renamed judge_cases_d.json, added to CASE_FILES in judge_check.py and judge_check.py is run again (paid, about 0.02 USD); until then gate.py refuses every café gating run, slice 129's included. Follow-up: should the next café slice that gates do those three steps first? Recommended: yes, written into its notes when you set it Ready. Second follow-up, claim C-20: when a visitor asks for a time in between while a table is held (a change, or a free-table question), does the agent let go of the held table, or only place no new hold? Recommended: let go of it, as the change row already reads, which keeps R-06's one table at a time. If you veto: task 128 stays parked with its branch, the café spec does not carry the booking system's tables, sittings and start times, and slice 129, which hard-depends on 128, cannot start.
+
+### Needs you
+Nothing this run.
+
 ## Run 2026-11-27 08:50
 
 Stopped because: no task to take (no task is Ready).
