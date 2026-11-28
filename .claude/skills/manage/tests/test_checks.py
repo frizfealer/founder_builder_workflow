@@ -224,6 +224,23 @@ def test_protected_compares_from_fork_point(repo):
     assert protected(repo, b) == []
 
 
+@pytest.mark.parametrize("named", [False, True])
+def test_protected_eval_reads_list_needs_may_edit(repo, named):
+    """Should fail a branch that changes eval/manage-reviewer/reads.txt when the task's may edit does not name it, and pass it when it does (task 146)."""
+    reads = "eval/manage-reviewer/reads.txt"
+    repo.write(reads, "agents/reviewer.md\n")
+    repo.write_task(task(1, may_edit=[reads] if named else []))
+    repo.commit("an eval with its reads list")
+    b = on_branch(repo)
+    repo.write(reads, "")
+    repo.commit("task 1: shorten the list")
+    fails = protected(repo, b)
+    if named:
+        assert fails == []
+    else:
+        assert len(fails) == 1 and fails[0].startswith(f"{reads}:"), fails
+
+
 def test_protected_list_patterns_match_real_paths():
     """Should cover the real files the table names, each under the rule the table gives it."""
     rules = checks.parse_list((SKILL / "protected-paths.txt").read_text())
@@ -243,6 +260,7 @@ def test_protected_list_patterns_match_real_paths():
     assert rule_for(".claude/agents/manager-advisor.md") == {"named"}
     assert rule_for("tasks/advice/056-1.md") == {"named"}
     assert rule_for("tasks/reviews/037-1.md") == {"named"}
+    assert rule_for("eval/manage-reviewer/reads.txt") == {"named"}
     assert rule_for("eval/agent-spec/new-format/SWITCH-PLAN.md") == set()
     assert rule_for(".claude/skills/skill-iterate/commands/grade.md") == set()
 

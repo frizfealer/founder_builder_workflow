@@ -21,10 +21,13 @@
   "tags": [
     "manager"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 287831,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-11-28",
-  "finished": "",
+  "finished": "2026-11-28",
   "outside_problems": [
     {
       "file": "eval/manage-reviewer/README.md",
@@ -41,5 +44,31 @@
     "risk": "Low. The worst case is a slow or failing test that holds up a later task touching the eval folder, which the task's own check run would show; reverting one merge removes the list, and no measurement changes.",
     "cost": "One builder run and one review, no Claude API calls. About 150,000 to 250,000 agent tokens, near task 141 (212,584); estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by task 145's builder on 2026-11-28 under rule 2: a problem that existed before task 145's branch, in a folder whose verify.txt the branch may not add (protected, not in its may_edit). Proposed: every field is a draft until the owner sets Ready. Priority low is the builder's draft, since no reviewer round is planned yet. On 2026-11-28 the owner said yes to Ready and to adding the protection of reads.txt (chat); Claude in chat added that part, its done_means line (3) and the two may_edit entries."
+  "draft_note": "Drafted by task 145's builder on 2026-11-28 under rule 2: a problem that existed before task 145's branch, in a folder whose verify.txt the branch may not add (protected, not in its may_edit). Proposed: every field is a draft until the owner sets Ready. Priority low is the builder's draft, since no reviewer round is planned yet. On 2026-11-28 the owner said yes to Ready and to adding the protection of reads.txt (chat); Claude in chat added that part, its done_means line (3) and the two may_edit entries.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/146-1.md), job (c) on line (2), for the builder's first test that copied the eval's real scripts/ and tests/ into a throwaway repo",
+      "rejected": "RULING: FAILS",
+      "why": "the test runs the real check_verify on the real verify.txt for a branch that changes a file under eval/manage-reviewer/, and a run of checks.py verify on the real repo cannot show it before merge since verify reads the list from the working branch",
+      "would_change": "the test stubbing the command or writing its own verify.txt text, or the owner reading line (2) as a run on the real repo only"
+    },
+    {
+      "chosen": "fix pass: the reviewer-eval verify test uses a stub test, not a copy of the eval suite (tasks/reviews/146-1.md, minor finding on test_verify.py:162-174)",
+      "rejected": "keeping the copy of the real suite inside the manage suite",
+      "why": "the copy cost every manage change about 10 s and reported eval failures under a manage test name, while the real suite still runs through the eval's own verify.txt",
+      "would_change": "the owner reading line (2) as needing one test that both dispatches and runs the real 43 tests"
+    },
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/146-2.md), job (c) on line (2), for the fix pass's stub test",
+      "rejected": "RULING: FAILS",
+      "why": "the stub test proves the dispatch on the real verify.txt, and checks.py verify on 42a08db ran the real suite (43 passed) through the same runner",
+      "would_change": "a later commit verified without the eval suite's command, or the test no longer reading the real eval/manage-reviewer/verify.txt"
+    },
+    {
+      "chosen": "no Proposed task for the reviewer's pre-existing note that eval/manage-reviewer/README.md's Files table lists neither reads.txt nor verify.txt (tasks/reviews/146-1.md)",
+      "rejected": "a Proposed task to add both rows",
+      "why": "a two-row gap in a README's table does not earn its own task run, and it stays in the review file",
+      "would_change": "a reader of the README missing those files, or the owner asking for the rows"
+    }
+  ]
 }

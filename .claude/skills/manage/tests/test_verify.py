@@ -153,6 +153,23 @@ def test_verify_runs_the_eval_folders_list_when_only_eval_changes(skills, tmp_pa
     assert "1 passed" in msg
 
 
+REVIEWER_EVAL_TESTS = "uv run --with pytest pytest -q eval/manage-reviewer/tests"
+
+
+def test_verify_runs_the_reviewer_evals_suite_when_its_folder_changes(skills, tmp_path):
+    """Should run the reviewer eval's test suite, from the working branch's real eval/manage-reviewer/verify.txt, on a diff that changes a file under eval/manage-reviewer/ (task 146). A stub test stands in for the suite, which the eval's own verify.txt run shows passing."""
+    skills.write("eval/manage-reviewer/verify.txt", (SKILL.parents[2] / "eval/manage-reviewer/verify.txt").read_text())
+    skills.write("eval/manage-reviewer/tests/test_stub.py", "def test_s():\n    assert True\n")
+    skills.write("eval/manage-reviewer/README.md", "# reviewer eval\n")
+    skills.commit("the reviewer's eval with its list")
+    name, path = branch(skills, tmp_path, {"eval/manage-reviewer/README.md": "# reviewer eval, changed\n"})
+    code, msg = verify(skills, name, path)
+    assert code == 0, msg
+    assert "eval folders the diff touches: manage-reviewer" in msg
+    assert re.findall(r"^\[(.*)\] exit 0: (.*)$", msg, re.M) == [("eval/manage-reviewer", REVIEWER_EVAL_TESTS)]
+    assert "1 passed" in msg
+
+
 @pytest.mark.parametrize("case", ["no branch", "no task file", "uncommitted", "not at the branch"])
 def test_verify_cannot_run_exits_2(skills, tmp_path, monkeypatch, capsys, case):
     """Should exit 2, running no command, when there is no such branch, no task file on the working branch, or the worktree holds uncommitted changes or is not at the branch's last commit."""
