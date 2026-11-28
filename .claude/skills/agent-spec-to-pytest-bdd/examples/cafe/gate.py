@@ -16,18 +16,21 @@ runs/task-<id>-usage.jsonl, and no run starts once the spend there reaches --sto
 verdicts show the café agent and an LLM judge (`collect`), and every question it put to the LLM judge has a
 recorded judge case. runs/task-<id>/gate.json holds the result: each scenario's status in each run, the questions
 asked with no recorded case, the runs that do not count, the spend, and the code the runs used: the commit checked
-out and a hash of each file of the café agent, its package's files that git tracks and its adapter harness/cafe.py
-(`code_now`). Exit 0 only when every scenario passed in every run, every run counts, and the café agent's files are
-still those the runs used. `git add` a file new to the package before a gate run: a file git does not track is left
-out of the recorded code, so once it is committed the report names it as changed and the runs, which cannot be
-overwritten, fail.
+out and a hash of each file of the café agent, its package's files that git tracks and the files a run uses beyond
+it: its adapter harness/cafe.py, the adapter to the café's own booking system harness/real.py, and
+throwaway_store.py, which builds the store that booking system runs on (`code_now`). Exit 0 only when every
+scenario passed in every run, every run counts, and the café agent's files are still those the runs used. `git add`
+a file new to the package before a gate run: a file git does not track is left out of the recorded code, so once it
+is committed the report names it as changed and the runs, which cannot be overwritten, fail.
 
 --report makes the result again from the saved runs, for the scenarios gate.json names and those given on its line,
 so a scenario the task names that the saved runs lack shows as missing in every run and the report fails. It must
 be given the task's scenarios, and refuses to report without them. It compares the café agent's files as they stand
 with those the runs recorded and fails, naming each file that differs. Runs saved before gate.py recorded their code
 (tasks 119 to 124) record none: the report says so and does not fail for it, and for them alone it may be run
-without scenarios, against those their gate.json names.
+without scenarios, against those their gate.json names. Runs saved before gate.py recorded harness/real.py and
+throwaway_store.py (task 129) record neither: the report names them as not compared and compares the files the runs
+did record.
 """
 import argparse
 import hashlib
@@ -45,21 +48,25 @@ from probe import money  # noqa: E402
 
 CAP = 5.0  # USD a slice may spend on the Claude API, the agent's and the judge's together
 # What decides the café agent's behaviour: its package, which holds its instructions and tool definitions
-# (conversation.py) and its booking tools (booking_tools.py), and the adapter that decides what the agent is given
-# of a tool result (harness/cafe.py).
+# (conversation.py) and its booking tools (booking_tools.py).
 AGENT_CODE = cafe.CAFE_AGENT / "cafe_agent"
-ADAPTER = Path(cafe.__file__).resolve()
+# The files a run uses beyond the package, by the name the record gives each: the adapter that decides what the
+# agent is given of a tool result; and, for --real-booking-system, the adapter to the café's own booking system,
+# which gives the agent the data file's ids for the booking system's, and the module that builds the throwaway
+# Postgres store it runs on (task 140). Hashed for every run, whichever booking system it calls.
+BEYOND_PACKAGE = {"harness/cafe.py": Path(cafe.__file__).resolve(), "harness/real.py": HERE / "harness" / "real.py",
+                  "throwaway_store.py": cafe.CAFE_AGENT / "throwaway_store.py"}
 
 
 def agent_files():
     """A sha256 of each file of the café agent as it stands: every file of its package that git tracks, in any
-    subfolder and of any kind, by its path from the agent's folder, such as cafe_agent/conversation.py; and the
-    adapter, as harness/cafe.py. A file git does not track, such as a macOS .DS_Store or an editor's swap file, is
-    not the agent's code, so it is left out; a tracked file deleted from the folder is left out too, so the report
-    names it as removed."""
+    subfolder and of any kind, by its path from the agent's folder, such as cafe_agent/conversation.py; and each file
+    of BEYOND_PACKAGE, by its name there. A file git does not track, such as a macOS .DS_Store or an editor's swap
+    file, is not the agent's code, so it is left out; a tracked file deleted from the folder is left out too, so the
+    report names it as removed."""
     listed = subprocess.run(["git", "ls-files", "-z"], cwd=AGENT_CODE, capture_output=True, text=True, check=True)
     package = [p for p in sorted(AGENT_CODE / name for name in listed.stdout.split("\0") if name) if p.is_file()]
-    paths = {p.relative_to(AGENT_CODE.parent).as_posix(): p for p in package} | {"harness/cafe.py": ADAPTER}
+    paths = {p.relative_to(AGENT_CODE.parent).as_posix(): p for p in package} | BEYOND_PACKAGE
     return {name: hashlib.sha256(p.read_bytes()).hexdigest() for name, p in paths.items()}
 
 
@@ -70,9 +77,17 @@ def code_now():
     return {"commit": commit.stdout.strip(), "files": agent_files()}
 
 
+def not_recorded(code):
+    """The files of BEYOND_PACKAGE that code, one of code_now(), lacks: the runs were saved before gate.py recorded
+    them (harness/real.py and throwaway_store.py, for task 129's), so the text they ran on is not known. Unlike a file
+    added to the package since the runs, such a file is not compared, and the report names it."""
+    return sorted(BEYOND_PACKAGE.keys() - code["files"].keys())
+
+
 def changed_since(code):
-    """The files of the café agent that differ from those of code, one of code_now(): changed, added or removed."""
-    now = agent_files()
+    """The files of the café agent that differ from those of code, one of code_now(): changed, added or removed,
+    leaving out those not_recorded(code)."""
+    now = {f: h for f, h in agent_files().items() if f not in not_recorded(code)}
     return sorted(f for f in code["files"].keys() | now.keys() if code["files"].get(f) != now.get(f))
 
 
@@ -127,8 +142,9 @@ def collect(out, scenarios, runs, ledger, code):
                       "missing), the questions put to the LLM judge that have no recorded judge case and the runs not "
                       "made with the café agent and an LLM judge (neither counts), the Claude API spend of the "
                       "task's ledger, the judge check's included, and the code the runs used: the commit checked out "
-                      "and a sha256 of each file of the café agent, its package's files that git tracks and its "
-                      "adapter harness/cafe.py, with the files that differed from it when this result was made.",
+                      "and a sha256 of each file of the café agent, its package's files that git tracks and the files "
+                      "a run uses beyond it (harness/cafe.py, harness/real.py and throwaway_store.py), with the "
+                      "files that differed from it when this result was made.",
             "scenarios": scenarios, "runs": runs, "status": table, "unrecorded_questions": unrecorded,
             "not_gating_runs": not_gating, "runs_that_count": counted, "usd": round(spent, 4), "cap_usd": CAP,
             "ledger": f"runs/{ledger.name}", "booking_systems": sorted(booking_systems), "code": code, "code_changed": changed,
@@ -150,6 +166,9 @@ def report(res):
     else:
         lines.append(f"code the runs used: commit {res['code']['commit'][:12]}, café agent " + (
             f"changed since: {', '.join(res['code_changed'])}" if res["code_changed"] else "unchanged since"))
+        if not_recorded(res["code"]):
+            lines.append("not recorded by the runs (saved before gate.py recorded them), so not compared: "
+                         + ", ".join(not_recorded(res["code"])))
     lines.append(f"GATE: {'HOLDS' if res['holds'] else 'DOES NOT HOLD'}")
     return "\n".join(lines)
 
