@@ -125,15 +125,17 @@ alone.
    measured on its eval's folder and, of the skill that eval's `grading.json` names, the paths its
    `reads.txt` lists, or the whole skill folder when it lists none; so a result of
    `eval/manage-reviewer/` watches `agents/reviewer.md`, and a task on the rest of the manager
-   does not wait for it. Each task's builder and verifiers work only in its worktree, on its branch. Only the manager commits in
-   the main folder, and only on the working branch; `checks.py main-folder` checks that after
-   every agent that can write returns. Merges stay one at a time.
+   does not wait for it. Each task's builder and verifiers work only in its worktree, on its
+   branch. Only the manager commits in the main folder, and only on the working branch;
+   `checks.py main-folder` checks that after every agent that can write returns. Merges stay
+   one at a time.
    Before each merge after the first of a run, `checks.py try-merge` runs the task's checks on
    its branch merged with the updated working branch; a conflict or a failing check sends the
    task back to its builder once, on a branch cut from the updated working branch, and a second
    failure parks it. An iterate result parks when a task that merged meanwhile changed what it
-   was measured on (`checks.py stale`), since it was measured on an older version. An iterate task with a result branch an earlier run kept runs `checks.py stale` on
-   that branch before any other work on it, and parks at once when it fails. Claude Code's Agent
+   was measured on (`checks.py stale`), since it was measured on an older version. An iterate
+   task with a result branch an earlier run kept runs `checks.py stale` on that branch before any
+   other work on it, and parks at once when it fails. Claude Code's Agent
    `cwd` parameter and `isolation: "worktree"` do not keep a subagent's Bash in a folder. On
    2026-11-17 (`tasks/advice/061-1.md`), with `cwd` the builders' Bash ran in the main folder;
    with `isolation: worktree` the builders worked in their own worktree, and their Bash still

@@ -437,14 +437,14 @@ def waits_on_iterate(t, tasks, watched, kept):
 def pick_batch(tasks, n, skills, room, kept, watched=None):
     """(tasks to take now, why). Goes down ranked(): a task joins when it waits on no open iterate
     task (waits_on_iterate, with kept from kept_branches and watched from watched_paths for each
-    skill and eval name; without watched, each skill's whole folder and its eval folder) and
+    skill and eval name; without watched, whole_watch of each skill and its own eval) and
     conflicts with none already taken, up to n and up to room, the task merges left under the task
     limit, so no task is built that cannot merge. Assumes the tasks lint clean."""
     takeable, why = ranked(tasks)
     if not takeable:
         return [], why
     if watched is None:
-        watched = {s: [f"{SKILLS_DIR}/{s}/", f"{EVALS_DIR}/{s}/"] for s in skills}
+        watched = {s: whole_watch(s, s) for s in skills}
     taken, left = [], []
     for t in takeable:
         wait = waits_on_iterate(t, tasks, watched, kept)
@@ -528,7 +528,13 @@ def watched_paths(root, name, base=None):
     if missing:
         raise ValueError(f"{eval_dir}{TRIAL_READS} lists {', '.join(missing)}, which {skill_dir} does not "
                          f"hold on {rev}")
-    return ([skill_dir + p for p in listed] or [skill_dir]) + [eval_dir]
+    return [skill_dir + p for p in listed] + [eval_dir] if listed else whole_watch(skill, name)
+
+
+def whole_watch(skill, name):
+    """What a result of eval <name> on <skill> watches when eval/<name>/reads.txt lists nothing:
+    the whole skill folder and the eval folder."""
+    return [f"{SKILLS_DIR}/{skill}/", f"{EVALS_DIR}/{name}/"]
 
 
 def skill_names(root):
