@@ -1,0 +1,46 @@
+{
+  "id": 147,
+  "title": "Café: a release after a booking call that got no answer, but booked, no longer crashes the booking system",
+  "item": "When a booking call gets no answer but did book the table, and the visitor then withdraws, the booking tools send a release of that hold, and the café's booking system raises an error instead of answering it",
+  "motivation": "Found by task 133's builder (2026-11-28) while moving the booking tools' scripted tests onto the real booking system: with the booking call's answer withheld after it booked, a following release of the same hold makes cafe_agent/booking_system.py raise LookupError (\"no hold H-1 in the store\"), since the hold is now a reservation and a release deletes only holds. Claim C-05 says a release answers \"released\" or gets no answer, so the conversation would crash where the spec expects an answer. No scenario has a release after an unanswered booking, so no scenario test shows it.",
+  "status": "Proposed",
+  "added": "2026-11-28",
+  "finished": "",
+  "notes": "HOW IT SHOWS: BookingTools.book() with its call withheld after it did its work (throwaway_store.withhold(..., did_work=True)), then a new visitor message and BookingTools.release(): the tools send the release (tests/test_booking_tools.py test_book_of_another_hold_after_an_unanswered_booking_is_refused relies on it, with the booking withheld before it did its work), and BookingSystem._release raises LookupError because the row now has a confirmation id. TWO WAYS TO FIX, an owner's choice: (a) the booking tools refuse a release after a booking call that got no answer, sending nothing, since the table may be booked and R-08 lets the agent neither change nor cancel a reservation; the hold, if still a hold, lapses after its 10 minutes; (b) the booking system answers \"released\" for a hold that is now a reservation and leaves the reservation in place. Recommended: (a), since it keeps the booking system's answers as they are and matches the tools' refusal of a second booking call (R-11). Either may need a line in the spec (C-05 or a rule) through agent-spec's update.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) A booking call whose answer is withheld after it booked, then a release by the booking tools of the same hold, ends without an error raised, as the chosen fix says. (2) The booking tools' own tests, with no model, show it on the real booking system. (3) The default test run calls no AI model. (4) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "outside_problems": [
+    {
+      "file": "examples/cafe_reservation_agent/cafe_agent/booking_system.py",
+      "problem": "A release of a hold that a booking turned into a reservation raises LookupError instead of answering \"released\" or getting no answer, as claim C-05 says a release does."
+    },
+    {
+      "file": "examples/cafe_reservation_agent/cafe_agent/booking_tools.py",
+      "problem": "After a booking call that got no answer, the tools still send a release of the held hold, which the booking system cannot answer when that booking went through."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The booking tools or the booking system handle a withdrawal that comes after a booking call got no answer, so the conversation does not crash.",
+      "A test of the booking tools on the real booking system shows that case."
+    ],
+    "outcome": "A visitor who withdraws after a booking went unanswered gets an answer from the agent instead of a crash, and no reservation is cancelled.",
+    "scope": "Changes the café's booking tools or its booking system, whichever the owner picks, and their tests. Leaves the agent's instructions and the scenario tests alone, unless the spec gains a line for the case.",
+    "risk": "Medium. It changes a product rule: a wrong fix could cancel a reservation the visitor holds, which R-08 forbids. The guard is a test on the real booking system that the reservation stays.",
+    "cost": "One builder run and one review, no Claude API calls. Smaller than task 132, about 150,000 agent tokens."
+  },
+  "draft_note": "Drafted by task 133's builder on 2026-11-28. Proposed: priority, verified_by, may_edit and the choice between the two fixes are drafts until the owner sets Ready."
+}

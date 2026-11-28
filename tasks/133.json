@@ -3,9 +3,9 @@
   "title": "Café: every scenario runs against the real booking system, and the stand-in keeps no booking logic",
   "item": "The café's scenario tests run against the product's own booking system by default, and what is left of the stand-in only forces a failure",
   "motivation": "DECISIONS.md, \"What a product's tests run against\": a system the product owns is tested for real, and a stand-in does not re-implement its logic. Once slices 130 to 132 run every kind of scenario against the real booking system, the stand-in's own booking logic can go.",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-27",
-  "finished": "",
+  "finished": "2026-11-28",
   "notes": "WHAT CHANGES. (a) The scenario tests run against the real booking system by default, the option of slice 129 gone or reversed. (b) The stand-in's own booking logic goes: the harness no longer decides whether a table is free, when a hold lapses or what ids are issued. What is left only forces a failure. (c) A scenario that passed on the stand-in but fails against the real booking system is not forced to pass: the builder's report names it, says which side the spec's claims support, and that side is corrected. GATING: the full scenario run with the reference agent and no LLM; slice 119's scenarios SC-08, SC-04, SC-03, SC-05 and SC-07 with the café agent and the LLM message judge; and one run of every scenario with the café agent and the LLM message judge (owner, 2026-11-27: slices 120 to 124 each passed their paid runs on their own branch, and the prompt that holds all their text together has had no paid run as a whole; task 120 spent 0.33 US dollars on 30 scenario runs). SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/, as a slice of task 126. The builder follows those notes, AD-3 (the booking system is a module of the product on Postgres, reached by a direct call through the interface the booking tools call now) and AD-4 (the tests run against it on a throwaway Postgres, failures forced by switches that only force a failure) above all, and the coding-principles skill. CHANNEL: text only, as in slices 119 to 124; the button channel and the time list wait on R3. NOT IN ANY SLICE: a separate network service for the booking system, keeping the conversation's booking record across a restart (R2), a list of free tables (R5), opening hours and combining tables (R6). SLICE 129 AND THE TOOLS' TESTS: for slice 129 the advisor ruled three new tool tests on the real booking system enough for its line (3) (tasks/advice/129-1.md), since that slice covered only the answered path, and the owner accepted that ruling on 2026-11-27 (chat). Line (9) of this slice moves the existing scripted tool tests onto the real booking system.",
   "depends_on": [
     {
@@ -35,7 +35,10 @@
     "bdd",
     "implementation"
   ],
-  "tokens": null,
+  "tokens": {
+    "agents": 881330,
+    "main_session": "not recorded"
+  },
   "outside_needs": [
     "claude-api"
   ],
@@ -52,5 +55,49 @@
     "risk": "Medium. Removing the stand-in's logic could hide a scenario that no longer tests what it did. The guards are line (3), which reports every difference, and the full scenario run.",
     "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls. About 300,000 to 500,000 agent tokens, like task 119's harness part."
   },
-  "draft_note": "Drafted by to-tickets on 2026-11-27 from task 126, the café spec and its architecture notes (commit 0401dfb). Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready. Set Ready by Claude in chat on 2026-11-28 on the owner's word (chat)."
+  "draft_note": "Drafted by to-tickets on 2026-11-27 from task 126, the café spec and its architecture notes (commit 0401dfb). Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready. Set Ready by Claude in chat on 2026-11-28 on the owner's word (chat).",
+  "decided_for_you": [
+    {
+      "chosen": "builder: the harness's id mapping is removed, so the agent gets the booking system's own ids (H-1, SUN-1); saved stand-in runs are read through STAND_IN_IDS in test_slice_b.py",
+      "rejected": "keeping the mapping to the stand-in's H-1001 and SUN-4821",
+      "why": "the mapping is the harness deciding which id a booking gets, which line (2) rules out",
+      "would_change": "a different id format from the booking system (architecture notes R7)"
+    },
+    {
+      "chosen": "builder: a call the booking system raises an input error on (LookupError or ValueError) gets the data file's new answer \"refused\"",
+      "rejected": "letting the error fail the run, or answering it the way the stand-in did",
+      "why": "only scripted broken variants send such calls and they need a verdict, while answering as the stand-in did would be booking logic",
+      "would_change": "the booking system raising its own exception types, so the harness can catch only those (left open in tasks/reviews/133-2.md)"
+    },
+    {
+      "chosen": "builder: one throwaway Postgres server per process with a fresh store per run",
+      "rejected": "a per-test reset of one store",
+      "why": "AD-4 asks for a database copy per test, and scripts such as variant_results.py need the server outside pytest too",
+      "would_change": "the owner wanting the café suite fast again: it now takes about 5 minutes instead of 28 seconds"
+    },
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/133-1.md), job (c) on line (5): the every-scenario run made with gate.py's run_once and collect into runs/task-133-all/",
+      "rejected": "RULING: FAILS",
+      "why": "all 29 verdicts were made with the café agent and the LLM judge on the real booking system, on the branch's one code commit, and every paid judge call in the ledger is tied to a saved verdict",
+      "would_change": "ledger calls not accounted for by saved verdicts, a hashed file differing at merge, or a scenario added before merge"
+    },
+    {
+      "chosen": "RECHECK: COMMAND (tasks/reviews/133-recheck-1.md): the reviewer's command for line (9) `test \"$(grep -c 'Answered(' ...)\" = 1 && ! grep -n 'Unanswered' ...` exited 1; the corrected command, which greps for 'Unanswered(' and the one 'maybe' answer, exited 0",
+      "rejected": "RECHECK: WORK",
+      "why": "the old command matched the word Unanswered in the docstring of the fix pass's drive helper, not a scripted reply",
+      "would_change": "a test that builds an Unanswered reply by hand"
+    },
+    {
+      "chosen": "left open in the review file, with no task: the minor points of tasks/reviews/133-2.md (the broad except in harness/real.py, Cafe._another_visitor_books repeating real.py, the constant booking_system field still asserted in test_real_booking_system.py:37 and printed by gate.py:160, and fake.py:8-9 wrong for a withheld call)",
+      "rejected": "a second fix pass or a Proposed task",
+      "why": "the fix pass ran once, two of them need changes to files the paid gate hashes and so a paid rerun, and a minor finding still open after the one pass stays in the review file",
+      "would_change": "the next paid gate run of the café, which can carry the real.py changes"
+    },
+    {
+      "chosen": "no further Proposed task beyond the builder's task 147; the builder's noticed point that data.json still calls tool and argument names free choices stays in its report",
+      "rejected": "adding it to task 147",
+      "why": "task 147 is about the release crash, and the data file's labels are a separate wording point with no rule depending on them",
+      "would_change": "a rule or check that reads those labels"
+    }
+  ]
 }

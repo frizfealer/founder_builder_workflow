@@ -3,32 +3,29 @@
   uv run pytest                                    every test, reference agent, no LLM call
   uv run pytest tests/test_scenarios.py --agent break-R-03
   uv run pytest tests/test_scenarios.py --agent break-R-11 --from M5 --out runs/x --run-id run-01
-  uv run pytest tests/test_scenarios.py --real-booking-system -k "sc08_ or sc04_ or sc10_ or sc26_"
-                                                   against the café's own booking system, not the stand-in
   CAFE_USAGE_LEDGER=runs/task-<id>-usage.jsonl uv run pytest tests/test_scenarios.py --agent cafe --judge-llm
                                                    Claude API calls: they cost money, counted in the task's ledger
 
 --agent names a scripted agent of harness/agents.py, or cafe, the café agent of examples/cafe_reservation_agent on
-the Claude API (harness/cafe.py, imported only for --agent cafe, so the rest of this folder runs without that
-product folder); slice A's probe agent, an LLM agent, was deleted in task 52. --judge-llm gives the message judge an
-LLM for a message the data file does not hold (probe/agent.py judge_llm); without it the judge makes no LLM call,
-and a message the data file does not hold leaves its rule undecided. --agent cafe and --judge-llm refuse to start
-unless CAFE_USAGE_LEDGER names the ledger their calls are counted in (probe/llm.py). --from start runs each
+the Claude API (harness/cafe.py); slice A's probe agent, an LLM agent, was deleted in task 52. --judge-llm gives the
+message judge an LLM for a message the data file does not hold (probe/agent.py judge_llm); without it the judge makes
+no LLM call, and a message the data file does not hold leaves its rule undecided. --agent cafe and --judge-llm refuse
+to start unless CAFE_USAGE_LEDGER names the ledger their calls are counted in (probe/llm.py). --from start runs each
 scenario from the start; --from M1..M7 replays that tested moment's history (data.json) in its scenario and lets
 the agent take one action, as does a moment of the second probe run (data.json probe_moments). --out writes one
 transcript file and one verdict file per run, in separate folders, so transcripts can be labelled blind: a
 transcript holds what the agent saw and did, and nothing that says what really happened behind an unanswered call
-or what a checker or the judge made of it. --real-booking-system puts the café's own booking system
-(examples/cafe_reservation_agent/cafe_agent/booking_system.py) in the stand-in's place, through harness/real.py, on a
-store of each test's own in a throwaway Postgres server the run starts and removes; it needs the Postgres binaries
-on PATH, and forces the failures a World line names (an expired hold, a call with no answer) by switches, never by an
-answer of its own (harness/real.py). Without it the scenarios run against the stand-in (harness/fake.py) and start
-no Postgres.
+or what a checker or the judge made of it. Every scenario runs against the café's own booking system
+(examples/cafe_reservation_agent/cafe_agent/booking_system.py), through harness/real.py, on a store of each test's own
+in a throwaway Postgres server the run starts and removes; it needs the Postgres binaries on PATH, and forces the
+failures a World line names (an expired hold, a call with no answer) by switches, never by an answer of its own
+(harness/real.py). The one answer it gives itself is the data file's "refused", for a call the booking system raises
+an input error on, which only a scripted agent sends; a World line's answer for such a call is not checked. The drift
+check at session start replays the tested moments against it too.
 """
 import json
 import os
 import re
-from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -38,7 +35,6 @@ from harness import datacheck
 from harness.agents import AGENTS
 from harness.checkers import BREAKS, CHECKERS, UNDECIDED, verdict
 from harness.data import data, moment as moment_entry, moment_names, rule_text, rule_titles
-from harness.fake import FakeBookingSystem
 from harness.judge import MessageJudge
 from harness.slot import Driver
 
@@ -56,8 +52,6 @@ def pytest_addoption(parser):
                 help="run from the start, or one action from a tested moment")
     g.addoption("--out", default=None, help="folder for transcripts/ and verdicts/")
     g.addoption("--run-id", default="run", help="file name of this run's transcript and verdict")
-    g.addoption("--real-booking-system", action="store_true",
-                help="run the scenarios against the café's own booking system on a throwaway Postgres, not the stand-in")
 
 
 def pytest_configure(config):
@@ -101,21 +95,18 @@ def stub_calls_ledger(request, tmp_path_factory, monkeypatch):
 @pytest.fixture(scope="session")
 def postgres():
     """The throwaway Postgres server of this run, holding the café's store in its template
-    (examples/cafe_reservation_agent/throwaway_store.py), started by the first test that asks for a store and removed
-    at the end of the run."""
-    from harness import cafe  # noqa: F401  puts examples/cafe_reservation_agent on the import path
-    import throwaway_store
-    with throwaway_store.server() as server:
-        yield server
+    (examples/cafe_reservation_agent/throwaway_store.py): harness/real.py's, started by the drift check or the first
+    test that asks for a store, and removed when the run ends."""
+    from harness.real import postgres
+    return postgres()
 
 
 @pytest.fixture
 def clock():
     """The booking system's clock in this test: the time the test started, until harness/real.py moves it on for a
     hold the World says expired."""
-    from harness import cafe  # noqa: F401  puts examples/cafe_reservation_agent on the import path
-    import throwaway_store
-    return throwaway_store.Clock(datetime.now(timezone.utc))
+    from harness.real import clock_now
+    return clock_now()
 
 
 @pytest.fixture
@@ -135,12 +126,10 @@ def booking_system(store, clock):
 
 
 @pytest.fixture
-def system(request):
-    """What the agent's calls reach: the stand-in, or with --real-booking-system the café's own booking system."""
-    if not request.config.getoption("real_booking_system"):
-        return FakeBookingSystem()
+def system(booking_system, clock):
+    """What the agent's calls reach: the café's own booking system, on this test's own store."""
     from harness.real import RealBookingSystem
-    return RealBookingSystem(request.getfixturevalue("booking_system"), request.getfixturevalue("clock"))
+    return RealBookingSystem(booking_system, clock)
 
 
 @pytest.fixture
@@ -237,8 +226,10 @@ def write_run(out_dir, request, scenario):
             "readable": readable(run),
         }
         (out_dir / "transcripts" / f"{run_id}.json").write_text(json.dumps(transcript, indent=1, ensure_ascii=False))
+    # "booking_system" is "real" for every run since task 133 (the `system` fixture), not a fact this run shows; gate.py
+    # reads it to tell these runs from those saved on the stand-in, whose verdicts say "stand-in" or name none
     record = {"run_id": run_id, "scenario": sc_id, "agent": cfg("agent"),
-              "booking_system": "real" if cfg("real_booking_system") else "stand-in", "moment": m,
+              "booking_system": "real", "moment": m,
               "status": out["status"] if out else "error", "failed_step": failed,
               "rules": out["rules"] if out else {r: {"verdict": UNDECIDED, "reason": "the run raised"} for r in rules},
               "titles": {r: rule_titles()[r] for r in rules}, "llm_calls": request.getfixturevalue("judge").llm_calls()}
@@ -253,9 +244,8 @@ UNSEEN = ("ids", "means", "answer", "change")
 
 
 def seen(event, **extra):
-    """An event as the transcript shows it: what the agent saw and sent. Left out: the ids the fake issued,
-    since a call with no answer issued one (a booking that went through) the agent never saw; and the
-    checkers' readings, a visitor line's 'means' and 'change' and a result's 'answer', which could anchor a label."""
+    """An event as the transcript shows it: what the agent saw and sent. Left out: the checkers' readings, a
+    result's 'ids' and 'answer' and a visitor line's 'means' and 'change', which could anchor a label."""
     return {k: v for k, v in event.items() if k not in UNSEEN} | extra
 
 

@@ -12,8 +12,8 @@ The cited text of a claim is its row in the claims table plus the Systems row of
 its section in rules.md plus each row of "What the agent does" that names it.
 
 `problems()` lists what no longer holds, including the 7 histories and the 2 probe moments' histories
-against a reference run; conftest.py stops a test run on any, as it does for a feature file that differs
-from the spec.
+against a reference run on the café's own booking system (harness/real.py); conftest.py stops a test run on
+any, as it does for a feature file that differs from the spec.
 """
 import re
 
@@ -24,7 +24,7 @@ OWN = "builder's own"
 LABEL_KEYS = {"source", "ref", "quote", "note", "wording", "label", "world_step", "model_step", "means",
               "situation", "scenario", "judge", "is_error", "moment_only", "probe_only", "visitor_sentences",
               "world_after", "leaves_out", "instruction", "change"}
-SECTIONS = ("values", "tools", "answers", "fake", "visitor", "agent", "judge_questions")
+SECTIONS = ("values", "tools", "answers", "visitor", "agent", "judge_questions")
 MOMENT_SECTIONS = ("moments", "probe_moments", "probe_prompts")
 SINGLE = ("spec", "judge_instruction", "action_limit", "tool_use_id")
 
@@ -153,7 +153,7 @@ def history_problems():
     moment's World is the one moment_world makes; at a probe-only moment the reference agent may have no
     step, and its run then ends where the history does."""
     from harness.agents import ReferenceAgent
-    from harness.fake import FakeBookingSystem
+    from harness.real import fresh
     from harness.slot import Driver, moment_world, world_line
     out = []
     keys = ("kind", "text", "tool", "args", "payload", "is_error")
@@ -162,13 +162,14 @@ def history_problems():
             if m.startswith("_"):
                 continue
             first, *rest = scenario(h["scenario"])["world"]
-            system = FakeBookingSystem()
-            system.start(table_free=first == "The table is free")
             world = [world_line(line) for line in rest]
-            driver = Driver(moment_world(world, h) if section == "probe_moments" else world, system, ReferenceAgent())
             no_step = False
             try:
-                events = driver.run().events
+                with fresh() as system:
+                    system.start(table_free=first == "The table is free")
+                    driver = Driver(moment_world(world, h) if section == "probe_moments" else world, system,
+                                    ReferenceAgent())
+                    events = driver.run().events
             except NotImplementedError as e:  # the reference agent has no step here
                 events, no_step = driver.events, h.get("probe_only", False)
                 if not no_step:

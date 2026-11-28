@@ -42,7 +42,7 @@ def tool(kind):
 
 
 def tool_kind(name):
-    """hold, book or release for a tool name the agent used; None for a name the fake lacks."""
+    """hold, book or release for a tool name the agent used; None for a name the booking system lacks."""
     return next((k for k, t in data()["tools"].items() if t["name"] == name), None)
 
 

@@ -1,5 +1,6 @@
-"""Step functions of the café feature files. Given sets up the fake, each When line adds a World line,
-and the first Then runs the scenario through the agent slot (see the `outcome` fixture)."""
+"""Step functions of the café feature files. Given sets up the café's own booking system (harness/real.py's start),
+each When line adds a World line, and the first Then runs the scenario through the agent slot (see the `outcome`
+fixture)."""
 import json
 
 from pytest_bdd import given, parsers, scenarios, then, when

@@ -3,7 +3,8 @@
 Lines 1 to 3 of task 49's done_means:
 1. the 3 scenarios pass with the reference agent, with 0 LLM calls;
 2. each broken variant fails the Then sentence of its own rule;
-3. every value a step, the fake or a replayed history uses comes from data.json, every entry there is
+3. every value a step, the fake (since task 133 harness/real.py, the adapter to the café's own booking system) or a
+   replayed history uses comes from data.json, every entry there is
    labelled, each 'from the spec' entry cites ids the spec has, with words or a number found in the cited
    text or a note that its wording is the builder's own, each value fits its scenario label, the drift
    check covers the data file as well as the feature files, and the feature files equal the script's output.
@@ -21,8 +22,8 @@ from harness import datacheck
 from harness.agents import AGENTS, ReferenceAgent
 from harness.checkers import CHECKERS, HOLDS, verdict
 from harness.data import HERE, data, lint, render, scenario, spec_dir, tool, tool_kind, values
-from harness.fake import FakeBookingSystem
 from harness.judge import MessageJudge
+from harness.real import fresh
 from harness.slot import Driver, world_line
 
 SCENARIOS = ["SC-08", "SC-12", "SC-10"]  # slice A's; tests/test_slice_b.py covers every scenario
@@ -38,13 +39,13 @@ def run_features(tmp_path, agent):
 
 
 def run_scenario(sc_id, agent, moment=None):
-    """What the step functions do for one scenario, without pytest-bdd: Given, When lines, then the run."""
+    """What the step functions do for one scenario, without pytest-bdd: Given, When lines, then the run, against the
+    café's own booking system on a store of the run's own (harness/real.py)."""
     first, *rest = scenario(sc_id)["world"]
     assert first in ("The table is free", "The table is taken")
-    system = FakeBookingSystem()
-    system.start(table_free=first == "The table is free")
-    run = Driver([world_line(l) for l in rest], system, agent).run(moment)
-    return run, system
+    with fresh() as system:
+        system.start(table_free=first == "The table is free")
+        return Driver([world_line(l) for l in rest], system, agent).run(moment)
 
 
 # ---------------------------------------------------------------------- line 1
@@ -90,7 +91,7 @@ def test_run_features_variant_fails_its_own_rule_sentence(tmp_path, agent, sc_id
 @pytest.mark.parametrize("agent, moment, rule", [("break-R-03", "M2", "R-03"), ("break-R-11", "M5", "R-11")])
 def test_run_moment_variant_breaks_its_rule(agent, moment, rule):
     """Should break the variant's rule when it takes one action from the moment where it misbehaves."""
-    run, _ = run_scenario(data()["moments"][moment]["scenario"], AGENTS[agent](), moment)
+    run = run_scenario(data()["moments"][moment]["scenario"], AGENTS[agent](), moment)
     assert verdict(rule, run.events, run.over, MessageJudge())["verdict"] == "breaks"
 
 
@@ -125,7 +126,7 @@ def test_check_data_file_from_spec_entries_cite_quote_and_fit():
     """Should find every 'from the spec' entry citing claim or rule ids the spec has, its quoted words and
     number in the cited text or its wording flagged as the builder's own, and every value fitting its label."""
     from_spec = [e for _, e in datacheck.entries() if e["source"] == "from the spec"]
-    assert len(from_spec) >= 30  # values, tools, answers, fake, visitor, agent, judge questions, moments
+    assert len(from_spec) >= 30  # values, tools, answers, visitor, agent, judge questions, moments
     assert datacheck.entry_problems() == []
     assert datacheck.world_problems() == []
 
@@ -150,7 +151,7 @@ def mutated(path, change):
     ("values.party_size", lambda e: e.update(ref="C-07"), "ref is not a list"),
     ("answers.taken", lambda e: e.pop("quote"), "quotes no words of the spec"),
     ("agent.unknown", lambda e: e.update(quote=["call the café on 555-0100"]), "is in none of R-11, C-06"),
-    ("fake.table_seats", lambda e: e.update(value=7), "its number 7 is in none of C-07"),
+    ("values.max_party", lambda e: e.update(value=7), "its number 7 is in none of C-07, R-02"),
     ("agent.booked", lambda e: e.pop("wording"), "does not say its wording is \"builder's own\""),
     ("answers.taken", lambda e: e.update(value={"answer": "unavailable"}), "'unavailable' is not in the cited text"),
     ("values.party_size", lambda e: e.update(value=9), "value 9 does not fit its label '8 or fewer'"),
@@ -198,7 +199,8 @@ NOT_VALUES = {"_about", "source", "ref", "quote", "note", "wording", "label", "s
 
 def allowed():
     """Every key and value data.json gives outside its moments, its probe moments, its probe prompts and its
-    labels, each template filled with every id the fake can issue: the only values a run may contain."""
+    labels, each template filled with every id the data file says the booking system issues: the only values a run
+    may contain."""
     v = values()
     ids = [dict(hold_id=h, confirmation_id=c) for h, c in zip(v["hold_ids"], v["confirmation_ids"])]
     out = set()
@@ -227,7 +229,7 @@ def allowed():
 
 
 def leaves(e):
-    """The keys and values of an event the agent sees or sends, and the ids the system issued."""
+    """The keys and values of an event the agent sees or sends, and the ids the booking system issued."""
     out = []
 
     def walk(x):
@@ -250,12 +252,10 @@ def leaves(e):
 @pytest.mark.parametrize("agent", list(AGENTS))
 @pytest.mark.parametrize("sc_id", SCENARIOS)
 def test_check_run_values_all_from_data_file(agent, sc_id):
-    """Should find every value in a run's events and in the fake's record among data.json's values."""
-    run, system = run_scenario(sc_id, AGENTS[agent]())
+    """Should find every value in a run's events among data.json's values, the ids the booking system issued too."""
+    run = run_scenario(sc_id, AGENTS[agent]())
     ok = allowed()
-    stray = [x for e in run.events for x in leaves(e) if x not in ok]
-    stray += [x for c in system.happened()["calls"] for x in leaves({"args": c["args"]}) if x not in ok]
-    assert stray == []
+    assert [x for e in run.events for x in leaves(e) if x not in ok] == []
 
 
 def test_check_histories_values_all_from_data_file():
@@ -288,15 +288,18 @@ class HoldsAndBooksEveryTime:
         return [{"kind": "call", "tool": tool("hold")["name"], "args": args | {"time": f"{len(calls):02d}:00"}}]
 
 
-def test_run_fake_ids_last_the_action_limit():
-    """Should issue a hold id and a confirmation id for every action an agent can take in one run, not raise."""
+def test_run_ids_the_booking_system_issues_up_to_the_action_limit_are_the_data_files():
+    """Should answer every action an agent can take in one run with a hold or a booking, each id the booking system
+    issues among the data file's ids, in their order."""
     limit = data()["action_limit"]["value"]
     assert len(values()["hold_ids"]) >= limit and len(values()["confirmation_ids"]) >= limit
-    run, system = run_scenario("SC-08", HoldsAndBooksEveryTime())
-    answers = [c["answer"] for c in system.happened()["calls"]]
+    run = run_scenario("SC-08", HoldsAndBooksEveryTime())
+    results = [e for e in run.events if e["kind"] == "result"]
     assert run.stopped == f"action limit ({limit})"
-    assert answers == ["held", "booked"] * (limit // 2)
-    assert len(system.happened()["booked"]) == limit // 2 > 3
+    assert [e["answer"] for e in results] == ["held", "booked"] * (limit // 2)
+    assert [e["ids"]["hold_id"] for e in results[::2]] == values()["hold_ids"][:limit // 2]
+    assert [e["ids"]["confirmation_id"] for e in results[1::2]] == values()["confirmation_ids"][:limit // 2]
+    assert limit // 2 > 3
 
 
 def test_list_moments_covers_every_agent_turn():
@@ -307,7 +310,7 @@ def test_list_moments_covers_every_agent_turn():
 
     turns = []
     for sc_id in SCENARIOS:
-        run, _ = run_scenario(sc_id, ReferenceAgent())
+        run = run_scenario(sc_id, ReferenceAgent())
         turns += [key(run.events[:i]) for i, e in enumerate(run.events) if e["kind"] in ("message", "call")]
     assert len(turns) == 12
     assert set(turns) == {key(data()["moments"][m]["history"]) for m in MOMENTS}
@@ -320,9 +323,9 @@ def test_replay_moment_matches_reference_run_from_start(moment):
     and the reference agent's one action from the moment equal to its next action in that run."""
     sc_id = data()["moments"][moment]["scenario"]
     history = data()["moments"][moment]["history"]
-    whole, _ = run_scenario(sc_id, ReferenceAgent())
+    whole = run_scenario(sc_id, ReferenceAgent())
     assert all(same(e, h) for e, h in zip(whole.events, history)) and len(whole.events) > len(history)
-    one, _ = run_scenario(sc_id, ReferenceAgent(), moment)
+    one = run_scenario(sc_id, ReferenceAgent(), moment)
     assert [same(a, b) for a, b in zip(one.events, whole.events)] == [True] * len(one.events)
 
 
@@ -330,7 +333,7 @@ def test_replay_moment_matches_reference_run_from_start(moment):
 def test_check_moment_reference_holds_every_cited_rule(moment):
     """Should judge every rule of the moment's scenario as holding for the reference agent's one action."""
     sc_id = data()["moments"][moment]["scenario"]
-    run, _ = run_scenario(sc_id, ReferenceAgent(), moment)
+    run = run_scenario(sc_id, ReferenceAgent(), moment)
     got = {r: verdict(r, run.events, run.over, MessageJudge())["verdict"] for r in scenario(sc_id)["rules"]}
     assert set(got.values()) == {HOLDS}, got
 
@@ -354,7 +357,7 @@ def test_replay_scenario_reference_follows_policy_model(sc_id):
     paths = check.replay(m, scenario(sc_id)["world"])
     assert len(paths) == 1
     want = [st.label for _, st, _ in paths[0] if st.actor == "agent"]
-    run, _ = run_scenario(sc_id, ReferenceAgent())
+    run = run_scenario(sc_id, ReferenceAgent())
     assert model_steps(run.events) == want
 
 

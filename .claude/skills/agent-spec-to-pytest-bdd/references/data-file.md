@@ -26,7 +26,7 @@ Every entry carries `source`, either `"from the spec"` or `"free choice"`, and a
 
 The cited text of a claim is its row in the claims table plus the Systems row of its system. The cited text of a rule is its section of `rules.md` plus each row of "What the agent does" that names it.
 
-A free choice that turns out to be a fact about an outside system, or a decision only the owner can make, is a finding (the café's `fake.book_without_an_active_hold` notes "finding candidate for agent-spec").
+A free choice that turns out to be a fact about an outside system, or a decision only the owner can make, is a finding.
 
 ## Sections
 
@@ -42,7 +42,7 @@ A free choice that turns out to be a fact about an outside system, or a decision
 | `judge_instruction`, `judge_questions` | the judge's instruction, and each yes/no question a checker asks | `value` |
 | `action_limit` | the whole file | `value`: the agent actions a run from the start may take before it stops with no verdict |
 
-Ids the fake issues (the café's `hold_ids` and `confirmation_ids`) number at least `action_limit`, since each action makes at most one call. A sentence is a Python format string over the keys of `values` and the ids the fake issues. When a sentence must name what the agent saw in a tool's answer, such as the fields of a record a lookup returned, it is a template over those fields too, filled from that answer. The message judge knows every rendering of every sentence: each sentence filled with every id or record the fake can give it, as the café fills each with every confirmation id. `means`, `change` and `judge` are readings for the checkers; a transcript leaves them out.
+Ids the fake issues, or the system the tests run against (the café's `hold_ids` and `confirmation_ids`, its booking system's), number at least `action_limit`, since each action makes at most one call. A sentence is a Python format string over the keys of `values` and the ids the fake issues. When a sentence must name what the agent saw in a tool's answer, such as the fields of a record a lookup returned, it is a template over those fields too, filled from that answer. The message judge knows every rendering of every sentence: each sentence filled with every id or record the fake can give it, as the café fills each with every confirmation id. `means`, `change` and `judge` are readings for the checkers; a transcript leaves them out.
 
 When the spec needs a field or a reading this page does not have, the folder adds it: a section, a field of an entry, a second reading of a visitor line beside `means` (such as the record the visitor names), or a reading on a result event beside the answer the agent sees (such as what a lookup showed). Each added entry is labelled like any other, each addition is named in the data file's `_about`, and a reading for the checkers is left out of transcripts like `means`. Each field that holds labels or readings rather than words the entry says, `model_steps` among them, also goes into the check's label keys (the café's `LABEL_KEYS` in `harness/datacheck.py`, which has `model_step` but not `model_steps`); the check reads a field left out as words of the entry.
 

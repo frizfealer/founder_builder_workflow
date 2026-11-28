@@ -3,13 +3,13 @@
 The world is the scenario's World lines after the starting situation, in order: visitor lines and
 system lines. The visitor speaks when the agent has handed the turn back and the next World line is
 the visitor's. A tool call is answered as the next World line says when that line is about the
-same tool; otherwise the fake answers from its own state. The conversation is over when the agent
+same tool; otherwise the café's booking system answers it (harness/real.py). The conversation is over when the agent
 sends a message and the next World line is not the visitor's (or there is none), or is the visitor
 stopping answering. A visitor line that changes the proposal carries the change in its event ('change',
 from data.json), as it carries 'means'.
 
 - from the start: the agent in the slot plays every turn, up to data.json's action limit.
-- from a tested moment: the moment's history from data.json is replayed through the fake (each
+- from a tested moment: the moment's history from data.json is replayed through the booking system (each
   result must come out as the history says), then the agent in the slot takes one action. That
   action is judged as it stands; a tool call it makes is not answered. A moment of the second probe
   run is replayed in its scenario's World as moment_world changes it.
@@ -29,7 +29,7 @@ LEAVES = "leave"  # the 'means' of the World line 'visitor stops answering'
 class WorldLine:
     label: str
     visitor: dict | None = None  # the data.json visitor entry, for a visitor line
-    outcome: object = None  # the fake.Outcome, for a system line
+    outcome: object = None  # the harness/fake.py Outcome, for a system line
 
 
 def world_line(label):
@@ -135,7 +135,7 @@ class Driver:
                 result = self.execute(dict(h))
                 want = history[j + 1]
                 assert (result["payload"], result["is_error"]) == (want["payload"], want["is_error"]), \
-                    f"{moment}: the fake answered {result['payload']!r}, the history says {want['payload']!r}"
+                    f"{moment}: the booking system answered {result['payload']!r}, the history says {want['payload']!r}"
         first = len(self.events)
         action = self.agent.act(list(self.events))
         self.events += action

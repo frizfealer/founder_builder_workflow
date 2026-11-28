@@ -1,0 +1,429 @@
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3592, "output_tokens": 27, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 112, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 130, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 136, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 117, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 120, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 65, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 150, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 155, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 158, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3592, "output_tokens": 27, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 112, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 130, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 136, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 117, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 120, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3577, "output_tokens": 72, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 157, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 175, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 181, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 165, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3662, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3824, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3896, "output_tokens": 59, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 144, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 168, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 149, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 181, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3592, "output_tokens": 31, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 116, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 134, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 121, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 124, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 70, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 155, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 160, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 163, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3592, "output_tokens": 27, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 112, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 130, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 136, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 117, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 120, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3577, "output_tokens": 73, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 158, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 176, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 182, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 166, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3662, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3824, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3896, "output_tokens": 59, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 144, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 168, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 149, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 181, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3592, "output_tokens": 27, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 112, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 130, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 136, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 117, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 120, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 65, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 150, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 155, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 158, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3592, "output_tokens": 41, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 126, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 144, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 150, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 131, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 134, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3577, "output_tokens": 67, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 170, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 176, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 160, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 53, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3660, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3822, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3894, "output_tokens": 58, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 138, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 143, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 143, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 167, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 179, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 151, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 41, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 126, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 150, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 131, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 134, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 41, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 126, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 150, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 131, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 134, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3592, "output_tokens": 35, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 120, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 138, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 144, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 125, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3592, "output_tokens": 27, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 112, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 130, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 136, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 117, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 120, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 41, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3467, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3646, "output_tokens": 41, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 126, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 126, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 144, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 150, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 131, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 150, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 131, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 134, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 134, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3577, "output_tokens": 67, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 170, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 176, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 160, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3662, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3824, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3896, "output_tokens": 59, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 144, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 168, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 149, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 181, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3667, "output_tokens": 126, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3871, "output_tokens": 111, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 118, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 142, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 123, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 126, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3668, "output_tokens": 27, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3737, "output_tokens": 19, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 112, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 104, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 109, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 65, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3672, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3834, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3926, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4105, "output_tokens": 60, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 150, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 163, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 155, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 169, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 150, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 191, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 158, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3662, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3824, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3895, "output_tokens": 46, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 130, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 122, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 139, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 131, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 155, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 136, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 181, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3662, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3824, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3895, "output_tokens": 44, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 120, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 129, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 134, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 181, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3667, "output_tokens": 126, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3871, "output_tokens": 104, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 119, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 143, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 124, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 127, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 56, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3668, "output_tokens": 126, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3864, "output_tokens": 43, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 141, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 133, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 149, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 136, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3662, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3824, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3916, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4093, "output_tokens": 75, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4185, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4347, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4439, "output_tokens": 34, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 160, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 122, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 168, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 127, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 119, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 165, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 143, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 124, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 181, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 201, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3405, "output_tokens": 64, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 149, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 173, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 154, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 157, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3662, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3824, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3916, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4093, "output_tokens": 75, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4188, "output_tokens": 152, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4373, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4479, "output_tokens": 83, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 181, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 160, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 168, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 165, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 173, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 168, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 176, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3387, "output_tokens": 58, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 143, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 167, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 151, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3387, "output_tokens": 53, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3489, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3668, "output_tokens": 27, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 138, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 112, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 130, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 162, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 143, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 136, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 117, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 120, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3387, "output_tokens": 54, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3490, "output_tokens": 43, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 130, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 130, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 139, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 163, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 144, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 133, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 136, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3667, "output_tokens": 126, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3871, "output_tokens": 116, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4014, "output_tokens": 103, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 129, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 113, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 134, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 118, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 121, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3667, "output_tokens": 126, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3848, "output_tokens": 73, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3948, "output_tokens": 92, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 158, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 119, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 176, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 182, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 143, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 166, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 127, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3590, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3667, "output_tokens": 126, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3863, "output_tokens": 38, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 94, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 123, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 141, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 133, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 131, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 136, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3395, "output_tokens": 44, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 129, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 134, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3414, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3591, "output_tokens": 57, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 142, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 150, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3414, "output_tokens": 70, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 157, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 157, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 155, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 179, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 160, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 163, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3387, "output_tokens": 66, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 142, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 151, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 175, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 159, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3413, "output_tokens": 59, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 144, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 168, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 149, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 133 every scenario", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}

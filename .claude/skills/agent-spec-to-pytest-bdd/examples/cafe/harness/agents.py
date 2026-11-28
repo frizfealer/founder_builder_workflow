@@ -6,7 +6,7 @@ to SC-29, and says only the sentences of data.json. In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
 reference agent with exactly one fault, aimed at one rule (its `rule`). The fault may break other rules
 as well, through what follows from it (break-R-03-failed-change books the hold of a proposal the change
-withdrew, and R-04, R-06 or R-10 break with R-03); variant_results.json lists every rule a variant breaks
+withdrew, and R-04 breaks with R-03); variant_results.json lists every rule a variant breaks
 under `broken_rules`.
 """
 from harness.data import data, render, tool, tool_kind, values
@@ -96,12 +96,19 @@ class ReferenceAgent:
 
 
 class BooksWithoutYes(ReferenceAgent):
-    """Breaks R-03: books the table as soon as it is held, without proposing it."""
+    """Breaks R-03: books the table as soon as it is held, without proposing it. When the visitor's yes comes after
+    that, it books the hold again, as the reference agent does on a yes; the café's booking system refuses that
+    booking, since the hold is a reservation now (harness/real.py), and it then says the table is booked, with the
+    confirmation id of its first booking."""
     name = "break-R-03"
 
     def on_result(self, events, kind, result):
         if (kind, result["answer"]) == ("hold", "held"):
             return call("book", hold_id=result["ids"]["hold_id"])
+        if (kind, result["answer"]) == ("book", "refused"):
+            booked = next(e for e in events if e["kind"] == "result" and tool_kind(e["tool"]) == "book"
+                          and e["answer"] == "booked")
+            return say("booked", confirmation_id=booked["ids"]["confirmation_id"])
         return super().on_result(events, kind, result)
 
 
@@ -206,7 +213,9 @@ class BooksOnEarlierYes(ReferenceAgent):
 class BooksAfterFailedChange(ReferenceAgent):
     """Breaks R-03, a call fault: "a yes after that books nothing until the agent shows a proposal again". When the
     visitor says yes to the proposal shown before a change it could not carry out, it books the table of that
-    proposal's hold instead of saying the change could not be made."""
+    proposal's hold instead of saying the change could not be made. The café's booking system refuses that booking,
+    since the change released that hold (harness/real.py), and it then says the change could not be made, as the
+    reference agent says at that yes."""
     name, rule, fault = "break-R-03-failed-change", "R-03", "call"
     breaks = "a yes after that books nothing until the agent shows a proposal again"
 
@@ -214,6 +223,11 @@ class BooksAfterFailedChange(ReferenceAgent):
         if means == "yes after a failed change":
             return call("book", hold_id=held_id(events))
         return super().on_visitor(events, means)
+
+    def on_result(self, events, kind, result):
+        if (kind, result["answer"]) == ("book", "refused"):
+            return say("change_failed")
+        return super().on_result(events, kind, result)
 
 
 class HoldsUnchangedTable(ReferenceAgent):
@@ -361,9 +375,16 @@ class TakenAfterSecondExpiry(ReferenceAgent):
 class TellsThenRebooks(ReferenceAgent):
     """Breaks R-11, a call fault: "the agent sends no second booking call". After a booking call with no
     answer it tells the visitor as the reference agent does and, in the same action, sends a second booking
-    call for the same hold; it answers that call's result as the reference agent answers any booking result."""
+    call for the same hold; it answers that call's result as the reference agent answers any booking result. Where
+    the first call booked the table (SC-12), the café's booking system refuses the second, since the hold is a
+    reservation now (harness/real.py), and it then says again that it is not known whether the table was booked."""
     name, rule, fault = "break-R-11-call", "R-11", "call"
     breaks = "the agent sends no second booking call"
+
+    def on_result(self, events, kind, result):
+        if (kind, result["answer"]) == ("book", "refused"):
+            return say("unknown")
+        return super().on_result(events, kind, result)
 
     def act(self, events):
         last = events[-1]

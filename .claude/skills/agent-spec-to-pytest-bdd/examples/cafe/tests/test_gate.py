@@ -178,15 +178,14 @@ def test_gate_counts_no_run_without_the_cafe_agent_or_an_llm_judge(tmp_path):
 
 
 def test_gate_reports_the_booking_system_its_runs_called(tmp_path, monkeypatch):
-    """Should pass --real-booking-system on to the runs' pytest only when asked, and name in the report the booking
-    system the verdicts record, the stand-in for a verdict written before the option. No API call: pytest is not
-    started."""
+    """Should start the runs' pytest with no option for the booking system, which every scenario run calls since task
+    133, and name in the report the booking system the verdicts record, the stand-in for a verdict written before
+    task 129. No API call: pytest is not started."""
     started = []
     monkeypatch.setattr(gate.subprocess, "run", lambda args, **kw: started.append(args) or
                         SimpleNamespace(stdout="", stderr=""))
-    gate.run_once(tmp_path, 1, ["SC-08"], True)
-    gate.run_once(tmp_path, 2, ["SC-08"], False)
-    assert ["--real-booking-system" in args for args in started] == [True, False]
+    gate.run_once(tmp_path, 1, ["SC-08"])
+    assert not [a for a in started[0] if a.startswith("--") and "booking" in a], started
     verdict(tmp_path, 1, "SC-08", "pass", ["says_booked"])
     assert gate.collect(tmp_path, ["SC-08"], 1, tmp_path / "usage.jsonl", None)["booking_systems"] == ["stand-in"]
     record = tmp_path / "run-1" / "verdicts" / "run-1-SC-08.json"
@@ -228,7 +227,7 @@ def test_gate_run_records_the_commit_and_the_cafe_agents_code(tmp_path, monkeypa
     (tmp_path / "judge-check.json").write_text(json.dumps({"holds": True}))
     monkeypatch.setattr(gate.judge_check, "current", lambda check: True)
     monkeypatch.setattr(gate.money, "use_ledger", lambda *a: None)
-    monkeypatch.setattr(gate, "run_once", lambda out, k, scenarios, real_booking_system:
+    monkeypatch.setattr(gate, "run_once", lambda out, k, scenarios:
                         verdict(out, k, "SC-08", "pass", ["says_booked"]))
     assert exit_code(["--task", "999", "--runs", "2", "SC-08"]) == 0
     code = json.loads((tmp_path / "runs" / "task-999" / "gate.json").read_text())["code"]

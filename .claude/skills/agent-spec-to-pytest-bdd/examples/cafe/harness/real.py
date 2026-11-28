@@ -1,12 +1,12 @@
 """The café's own booking system (examples/cafe_reservation_agent/cafe_agent/booking_system.py) behind the harness's
-test-control interface, for pytest --real-booking-system (architecture notes, AD-4).
+test-control interface: what every scenario run calls (architecture notes, AD-4; DECISIONS.md, "What a product's tests
+run against").
 
-The agent reaches it through `call`, as it reaches the stand-in (harness/fake.py), and gets the same result events;
-every answer comes from the booking system itself, on the test's own store. The ids in them are the data file's
-(values hold_ids and confirmation_ids), given out in order, as the stand-in gives them, in place of those the booking
-system issues, so the sentences the judge answers from the data file hold them whatever ids the booking system
-issues; a call that names an id the agent was given reaches the booking system with its own. Of the test-control
-interface it has what a scenario run uses, `start` and `force_next`:
+The agent reaches it through `call`, and gets result events; every answer, and every id in it, comes from the booking
+system itself, on a store of the run's own: a hold id and a confirmation id are the ones the booking system issued,
+which a fresh store numbers from 1 (H-1, SUN-1). The harness decides nothing a booking system decides: not whether a
+table is free, not when a hold lapses, not which id a hold or a booking gets. Of the test-control interface it has
+`start` and `force_next`:
 - `start` with the table free leaves the store as it starts, the café's tables and no holds or reservations. With
   the table taken, the café has one table, its table for 8, and another visitor has booked it for the scenario's
   sitting (the data file's date and time);
@@ -19,13 +19,29 @@ interface it has what a scenario run uses, `start` and `force_next`:
   - a booking the World says answers "hold expired": just before it reaches the booking system, the booking
     system's clock moves on by the hold's lifetime, so the booking system answers "hold expired" itself;
   - a call the World says gets no answer: the switch throwaway_store.withhold sends it to the booking system only
-    when the World says it did its work, "(table held)", "(booked)" or "(released)", and the agent gets the stand-in's
-    no-answer result. It carries no ids, since the booking system's answer, and any id in it, is dropped: the
-    stand-in's result carries the id it issued, for the checkers, which read ids only from an answered call.
+    when the World says it did its work, "(table held)", "(booked)" or "(released)", and the agent gets the data
+    file's no-answer result. It carries no ids, since the booking system's answer, and any id in it, is dropped.
+Those switches only force a failure; harness/fake.py, what is left of the stand-in, reads the World line that asks
+for one.
+
+A call the booking system raises an input error on (LookupError: a hold its store does not have; ValueError: a start
+time not on the hour or the half hour) is one the booking tools never send (AD-1), so only a scripted agent of
+harness/agents.py sends it. The agent gets the data file's "refused" result for it, so the run goes on to its
+verdict; the store is left as the booking system left it, unchanged. A World line that says what such a call answers
+is not forced either: the agent gets "refused", or no answer when the World line withholds the call's answer.
+
+`fresh()` gives a RealBookingSystem on a store of its own, for a run outside pytest's fixtures (harness/datacheck.py,
+variant_results.py, the tests' run_scenario). Every store of one process is a database of one throwaway Postgres
+server (`postgres()`), started by the first store asked for and removed when the process exits.
 """
+import atexit
+from contextlib import ExitStack, contextmanager
+from datetime import datetime, timezone
+from functools import cache
+
 from harness import cafe  # noqa: F401  puts examples/cafe_reservation_agent on the import path
 import throwaway_store  # noqa: E402, I001
-from cafe_agent.booking_system import FIRST_TABLES, HOLD_LIFETIME  # noqa: E402
+from cafe_agent.booking_system import FIRST_TABLES, HOLD_LIFETIME, BookingSystem  # noqa: E402
 from cafe_agent.booking_tools import BOOK, HELD, HOLD, HOLD_EXPIRED, TAKEN, SystemCall, Unanswered  # noqa: E402
 from harness.data import data, render, tool_kind, values  # noqa: E402
 
@@ -33,6 +49,8 @@ IDS = ("hold_id", "confirmation_id")  # the ids an answer carries, which the che
 ONE_TABLE = max(FIRST_TABLES, key=lambda table: table[1])  # (number, seats): the café's table for 8, when taken
 ANOTHER_VISITOR = "Another Visitor"  # the name on the bookings that take a table, not the agent's visitor's
 NO_ANSWER = "no answer"  # the World's answer of a call that gets none (harness/fake.py Outcome)
+REFUSED = "refused"  # the data file's answer to a call the booking system raises an input error on
+INPUT_ERRORS = (LookupError, ValueError)  # what the booking system raises on a call the booking tools never send
 
 
 class RealBookingSystem:
@@ -42,8 +60,6 @@ class RealBookingSystem:
         self._system = booking_system
         self._clock = clock
         self._forced = {}  # tool kind -> the harness/fake.py Outcome a World line says its next call has
-        self._to_give = {k: iter(values()[f"{k}s"]) for k in IDS}  # the data file's ids, in the order given out
-        self._own = {}  # an id the agent was given -> the booking system's own id it stands for
 
     def start(self, table_free):
         if not table_free:
@@ -56,29 +72,29 @@ class RealBookingSystem:
     def call(self, name, args):
         """One tool call by the agent, answered by the booking system; returns the result event the agent sees."""
         kind = tool_kind(name)
-        if kind is None:  # not a call the booking system has: answered as the stand-in answers it
+        if kind is None:  # not a call the booking system has
             return self._result(name, "unknown tool", render(data()["answers"]["unknown tool"]["value"]), True)
-        sent = SystemCall(name, {k: self._own.get(v, v) if k in IDS else v for k, v in (args or {}).items()})
+        sent = SystemCall(name, dict(args or {}))
         forced = self._forced.pop(kind, None)
-        if forced is None:
-            return self._answered(name, self._system.call(sent).payload)
-        if forced.answer == NO_ANSWER:
-            reply = throwaway_store.withhold(self._system, sent, forced.done)
+        said = forced.answer if forced else None  # what a World line says the call answers, if one does
+        if said == NO_ANSWER:
+            try:
+                reply = throwaway_store.withhold(self._system, sent, forced.done)
+            except INPUT_ERRORS:  # the booking system refused the call; its answer is withheld all the same
+                reply = Unanswered()
             assert isinstance(reply, Unanswered), f"the switch answered {reply!r} in the booking system's place"
             return self._result(name, NO_ANSWER, render(data()["answers"][NO_ANSWER]["value"]), True)
-        if (kind, forced.answer) == ("hold", TAKEN):
+        if (kind, said) == ("hold", TAKEN):
             self._another_visitor_books(sent.args["date"], sent.args["time"], sent.args["party_size"])
-        if (kind, forced.answer) == ("book", HOLD_EXPIRED):
+        if (kind, said) == ("book", HOLD_EXPIRED):
             self._clock.move_on(HOLD_LIFETIME)
-        payload = self._system.call(sent).payload
-        if payload["answer"] != forced.answer:
-            raise AssertionError(f"the World line says the {kind} call answers {forced.answer!r}; the booking system "
+        try:
+            payload = self._system.call(sent).payload
+        except INPUT_ERRORS:
+            return self._result(name, REFUSED, render(data()["answers"][REFUSED]["value"]), False)
+        if said is not None and payload["answer"] != said:
+            raise AssertionError(f"the World line says the {kind} call answers {said!r}; the booking system "
                                  f"answered {payload!r}")
-        return self._answered(name, payload)
-
-    def _answered(self, name, payload):
-        """The result event of the booking system's answer, payload, with the data file's ids for its own."""
-        payload = {k: self._give(k, v) if k in IDS else v for k, v in payload.items()}
         return self._result(name, payload["answer"], payload, False, {k: payload[k] for k in IDS if k in payload})
 
     @staticmethod
@@ -93,9 +109,30 @@ class RealBookingSystem:
         while (held := self._system.call(hold).payload)["answer"] == HELD:
             self._system.call(SystemCall(BOOK, {"hold_id": held["hold_id"]}))
 
-    def _give(self, id_kind, own):
-        """The data file's next id of id_kind (hold_id or confirmation_id), given to the agent for the booking
-        system's own id."""
-        given = next(self._to_give[id_kind])
-        self._own[given] = own
-        return given
+
+@cache
+def postgres():
+    """The throwaway Postgres server of this process (throwaway_store.Server), holding the café's store in its
+    template: started on the first call, stopped and deleted when the process exits."""
+    stack = ExitStack()
+    server = stack.enter_context(throwaway_store.server())
+    atexit.register(stack.close)
+    return server
+
+
+def clock_now():
+    """A booking system's clock for one run: the time the run started, until the run moves it on."""
+    return throwaway_store.Clock(datetime.now(timezone.utc))
+
+
+@contextmanager
+def fresh():
+    """A RealBookingSystem on a store of its own, the café's tables and no holds or reservations, with a clock of its
+    own; the store is dropped afterwards."""
+    clock = clock_now()
+    with postgres().store() as conninfo:
+        system = BookingSystem(conninfo, clock=clock)
+        try:
+            yield RealBookingSystem(system, clock)
+        finally:
+            system.close()

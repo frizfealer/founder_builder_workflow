@@ -18,9 +18,9 @@ comes from the booking system:
 - `withhold`, which sends a call or not, as the scenario's World line says the call did its work or not, and gives
   back Unanswered either way, dropping the booking system's answer.
 
-It serves the tests only, the café agent's and the café BDD harness's --real-booking-system run, so it sits beside
-the cafe_agent package, not in it: the product does not ship it. gate.py records it with the agent's code, since a
---real-booking-system run uses it.
+It serves the tests only, the café agent's and every scenario run of the café BDD harness, so it sits beside the
+cafe_agent package, not in it: the product does not ship it. gate.py records it with the agent's code, since every
+gating run uses it.
 """
 import shutil
 import socket

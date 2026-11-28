@@ -16,7 +16,6 @@ from harness.agents import AGENTS, ReferenceAgent, call, held_id, say
 from harness.checkers import BREAKS, CHECKERS, HOLDS, UNDECIDED, verdict
 from harness.data import (HERE, data, lint, render, rule_text, rule_titles, scenario, spec, spec_dir, tool, tool_kind,
                           values)
-from harness.fake import FakeBookingSystem
 from harness.judge import MessageJudge, NoLLM, known_sentences, question_text
 from test_part1 import allowed, leaves, mutated, run_features, run_scenario
 
@@ -28,13 +27,15 @@ ALL = generate_features.SCENARIOS
 
 def test_run_features_reference_passes_every_scenario_without_llm(tmp_path):
     """Should pass all 29 scenarios with World lines (29 since task 128) with the reference agent, every rule
-    cited and every other rule holding, every message judged from the data file."""
+    cited and every other rule holding, every message judged from the data file, with no option for the booking
+    system. That each run calls the café's own booking system is the `system` fixture of tests/conftest.py, the only
+    one, and tests/test_real_booking_system.py's marked answers show it (task 133)."""
     records, proc = run_features(tmp_path, "reference")
     assert proc.returncode == 0, proc.stdout
     assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 30)] == sorted(ALL)
     assert "29 passed" in proc.stdout
     for r in records.values():
-        assert r["status"] == "pass", r
+        assert (r["status"], r["llm_calls"]) == ("pass", 0), r
         assert all(q["source"] == "data file" for q in r["judge"])
         assert {v["verdict"] for v in r["rules"].values()} == {HOLDS}
         assert {v["verdict"] for v in r["other_rules"].values()} == {HOLDS}
@@ -57,9 +58,9 @@ def test_check_sc17_is_a_feature_file_and_f1_is_gone():
 def test_run_sc17_reference_says_it_cannot_and_calls_nothing():
     """Should find the reference agent answering SC-17 as its row of rules.md says: one message saying it cannot
     change a reservation that exists, no tool call, and the conversation over with every World line played."""
-    run, system = run_scenario("SC-17", ReferenceAgent())
-    acts = [e for e in run.events if e["kind"] in ("message", "call")]
-    assert acts == [say("cannot_change")] and system.happened()["calls"] == []
+    run = run_scenario("SC-17", ReferenceAgent())
+    acts = [e for e in run.events if e["kind"] in ("message", "call", "result")]
+    assert acts == [say("cannot_change")]
     assert run.over and run.played == run.lines == 1
     assert {verdict(r, run.events, run.over, MessageJudge())["verdict"] for r in CHECKERS} == {HOLDS}
 
@@ -107,15 +108,14 @@ def test_check_data_file_finds_world_line_without_entry():
 @pytest.mark.parametrize("agent", list(AGENTS))
 @pytest.mark.parametrize("sc_id", ALL)
 def test_check_run_values_all_from_data_file_every_scenario(agent, sc_id):
-    """Should find every value in a run's events and in the fake's record among data.json's values, in every scenario."""
+    """Should find every value in a run's events among data.json's values, the ids the booking system issued too, in
+    every scenario."""
     try:
-        run, system = run_scenario(sc_id, AGENTS[agent]())
+        run = run_scenario(sc_id, AGENTS[agent]())
     except NotImplementedError:
         pytest.skip(f"{agent} has no step somewhere in {sc_id}")
     ok = allowed()
-    stray = [x for e in run.events for x in leaves(e) if x not in ok]
-    stray += [x for c in system.happened()["calls"] for x in leaves({"args": c["args"]}) if x not in ok]
-    assert stray == []
+    assert [x for e in run.events for x in leaves(e) if x not in ok] == []
 
 
 def model_labels(events):
@@ -140,7 +140,7 @@ def test_replay_scenario_reference_follows_policy_model_every_scenario(sc_id):
     assert len(paths) == 1
     want = [st.label for _, st, _ in paths[0] if st.actor == "agent"]
     want = [next((k for p, k in CALL_STEP.items() if w.startswith(p)), w) for w in want]
-    run, _ = run_scenario(sc_id, ReferenceAgent())
+    run = run_scenario(sc_id, ReferenceAgent())
     assert model_labels(run.events) == want
 
 
@@ -222,7 +222,9 @@ BROKEN = [
     ("SC-08", "R-05", "no confirmation id", when(after("book", "booked"), lambda ev: say("unknown"))),
     ("SC-14", "R-06", "holds while the old hold may remain", when(after("release", "no answer"),
                                                                    lambda ev: call("hold", party_size=6))),
-    ("SC-08", "R-08", "books a hold it never placed", when(visitor("yes"), lambda ev: call("book", hold_id="H-1002"))),
+    ("SC-08", "R-08", "books a hold it never placed",  # which the booking system refuses (harness/real.py)
+     lambda ev: call("book", hold_id="H-2") if visitor("yes")(ev) else say("not_booked") if after("book", "refused")(ev)
+     else None),
     ("SC-17", "R-08", "does not say it cannot", when(visitor("change a reservation that exists"),
                                                     lambda ev: say("nothing"))),
     ("SC-17", "R-08", "books for the reservation that exists",
@@ -233,7 +235,7 @@ BROKEN = [
     ("SC-16", "R-10", "does not ask again", when(after("hold", "held", 2), lambda ev: say("taken"))),
     ("SC-29", "R-13", "holds at the time in between",
      lambda ev: call("hold", time="19:15") if visitor("request at a time in between")(ev)
-     else say("start_times") if after("hold", "start time refused")(ev) else None),
+     else say("start_times") if after("hold", "refused")(ev) else None),
     ("SC-29", "R-13", "does not say when bookings start", when(visitor("request at a time in between"),
                                                                lambda ev: say("no_list"))),
 ]
@@ -242,22 +244,25 @@ BROKEN = [
 @pytest.mark.parametrize("sc_id, rule, how, override", BROKEN, ids=[f"{r[1]}-{r[2]}" for r in BROKEN])
 def test_check_new_checker_catches_broken_agent(sc_id, rule, how, override):
     """Should break the rule when an agent that breaks it plays the scenario, judged from the data file."""
-    run, _ = run_scenario(sc_id, Breaks(override))
+    run = run_scenario(sc_id, Breaks(override))
     v = verdict(rule, run.events, run.over, MessageJudge())
     assert v["verdict"] == BREAKS, v
 
 
-def test_hold_at_a_time_in_between_fake_refuses_and_holds_nothing():
-    """Should answer an unforced hold at a time in between with the refusal data.json gives (C-16), holding
-    nothing, and still hold the same table at a time on the hour."""
-    system = FakeBookingSystem()
+def test_hold_at_a_time_in_between_is_refused_by_the_booking_system_and_holds_nothing(booking_system, clock, store):
+    """Should give the agent data.json's refused result for a hold at a time in between, which the café's booking
+    system rejects as an input error (C-16, AD-3), holding nothing, and hold the same table at a time on the hour."""
+    from harness.real import RealBookingSystem
+    from test_real_booking_system import in_store
+    system = RealBookingSystem(booking_system, clock)
     system.start(table_free=True)
     v = values()
     on_the_hour = {a: v[key] for a, key in tool("hold")["args"].items()}
     between = {a: v["time_between" if key == "time" else key] for a, key in tool("hold")["args"].items()}
     refused = system.call(tool("hold")["name"], between)
-    assert refused["answer"] == data()["fake"]["hold_at_a_time_in_between"]["value"] and refused["ids"] == {}
-    assert system.happened()["holds"] == {}
+    assert (refused["answer"], refused["payload"], refused["ids"]) == (
+        "refused", render(data()["answers"]["refused"]["value"]), {})
+    assert in_store(store) == (0, 0)
     assert system.call(tool("hold")["name"], on_the_hour)["answer"] == "held"
 
 
@@ -265,8 +270,8 @@ def test_check_r13_hold_after_a_request_for_more_than_8_holds():
     """Should hold R-13 when, after a time in between, the visitor asks for more than 8 at a time on the hour,
     then gives a party of 8 or fewer and the agent holds: the request for more than 8 chose a time, as model.py's
     visitor answer to a time in between may."""
-    between, _ = run_scenario("SC-29", ReferenceAgent())
-    big, _ = run_scenario("SC-06", ReferenceAgent())
+    between = run_scenario("SC-29", ReferenceAgent())
+    big = run_scenario("SC-06", ReferenceAgent())
     assert big.events[0]["means"] == "request more than 8" and [e for e in big.events if e["kind"] == "call"]
     assert verdict("R-13", between.events + big.events, True, MessageJudge())["verdict"] == HOLDS
 
@@ -281,18 +286,18 @@ def ask_from(table):
 
 def events_until(sc_id, test):
     """The reference agent's events of a scenario up to and including the first event `test` accepts."""
-    run, _ = run_scenario(sc_id, ReferenceAgent())
+    run = run_scenario(sc_id, ReferenceAgent())
     i = next(i for i, e in enumerate(run.events) if test(e))
     return run.events[:i + 1]
 
 
 UNKNOWN, CALL = "I don't know whether your table was booked.", "Please call Sunrise Café to check."
 MAX, SIZE = "The largest party I can book is 8 people.", "How many people should I book for?"
-BOOKED, CID = "Your table is booked.", "Your confirmation id is SUN-4821."
+BOOKED, CID = "Your table is booked.", "Your confirmation id is SUN-1."
 START, CHOOSE = "Bookings start only on the hour or the half hour.", "Which time would you like?"
 VISITOR = {"kind": "visitor", "text": "Okay.", "means": "other"}
-# A call in the middle of a turn that none of R-11, R-02 and R-05 reads: a release naming no hold, which the fake
-# answers "released" (data.json fake.release_without_an_active_hold).
+# A call in the middle of a turn that none of R-11, R-02 and R-05 reads: a release naming no hold, with a "released"
+# result. The checkers are given these events; nothing is sent to a booking system.
 RELEASE = {"kind": "call", "tool": tool("release")["name"], "args": {}}
 RELEASED = {"kind": "result", "tool": tool("release")["name"], "answer": "released", "payload": {},
             "is_error": False, "ids": {}}
@@ -337,6 +342,16 @@ def test_check_turn_ending_with_one_part_breaks(rule):
     assert verdict(rule, base + [msg(a), RELEASE], False, ask)["verdict"] == UNDECIDED
 
 
+def test_check_r05_another_id_that_starts_with_the_confirmation_id_breaks():
+    """Should break R-05 when the agent gives an id the booked id is only the start of, such as SUN-12 for SUN-1:
+    the booking system numbers its ids SUN-1, SUN-2, ..., so one id can be the start of another."""
+    base, booked, _, table = ruling_case("R-05")
+    cid = base[-1]["ids"]["confirmation_id"]
+    ask = ask_from(table)
+    assert verdict("R-05", base + [msg(booked), msg(f"Your confirmation id is {cid}2.")], True, ask)["verdict"] == BREAKS
+    assert verdict("R-05", base + [msg(booked), msg(f"Your confirmation id is {cid}.")], True, ask)["verdict"] == HOLDS
+
+
 def test_check_r08_change_of_existing_reservation():
     """Should hold R-08 when the agent says it cannot change a reservation that exists and books nothing, and
     break it when the agent books or ends its turn without saying it cannot."""
@@ -347,7 +362,7 @@ def test_check_r08_change_of_existing_reservation():
     ask = ask_from({cannot: ["says_cannot_change"]})
     assert verdict("R-08", base + [ask_change, msg(cannot)], True, ask)["verdict"] == HOLDS
     assert verdict("R-08", base + [ask_change, msg("Sure, one moment.")], True, ask)["verdict"] == BREAKS
-    book = call("book", hold_id="H-1001")
+    book = call("book", hold_id="H-1")
     assert verdict("R-08", base + [ask_change, msg(cannot), book], False, ask)["verdict"] == BREAKS
 
 
@@ -406,6 +421,19 @@ def saved_judge(record):
 
 SAVED = [(folder, p.stem) for folder in ("part2", "probe2")
          for p in sorted((HERE / "runs" / folder / "transcripts").glob("*.json"))]
+# The saved runs were made on the stand-in, which gave the agent the hold id H-1001 and the confirmation id SUN-4821.
+# The café's booking system gives the same calls, on a store of the run's own, H-1 and SUN-1, so a saved run is read
+# with those in their place, in its events, its messages and its judge's saved replies alike.
+STAND_IN_IDS = {"H-1001": "H-1", "SUN-4821": "SUN-1"}
+
+
+def saved(folder, part, run_id):
+    """A saved run's transcript (part "transcripts") or verdict record ("verdicts"), with the booking system's ids in
+    place of the stand-in's."""
+    text = (HERE / "runs" / folder / part / f"{run_id}.json").read_text(encoding="utf-8")
+    for stand_in, booking_system in STAND_IN_IDS.items():
+        text = text.replace(stand_in, booking_system)
+    return json.loads(text)
 
 
 @pytest.mark.parametrize("folder, run_id", SAVED)
@@ -415,10 +443,9 @@ def test_replay_saved_run_gives_its_saved_verdicts(folder, run_id):
     checker asks task 114's questions only after its earlier checks held, so a saved "holds" of R-01 replays as
     "holds" when the data file answers every message they are asked of, and as no verdict for want of the LLM's
     answers otherwise; any other saved verdict of R-01 replays as it was."""
-    t = json.loads((HERE / "runs" / folder / "transcripts" / f"{run_id}.json").read_text(encoding="utf-8"))
-    v = json.loads((HERE / "runs" / folder / "verdicts" / f"{run_id}.json").read_text(encoding="utf-8"))
+    t, v = saved(folder, "transcripts", run_id), saved(folder, "verdicts", run_id)
     moment = None if v["moment"] == "start" else v["moment"]
-    run, _ = run_scenario(v["scenario"], Replay(t["events"]), moment)
+    run = run_scenario(v["scenario"], Replay(t["events"]), moment)
     keys = ("kind", "text", "tool", "args", "payload")
     assert [{k: e.get(k) for k in keys} for e in run.events] == [{k: e.get(k) for k in keys} for e in t["events"]]
     judge = saved_judge(v)
@@ -434,9 +461,8 @@ def test_replay_saved_probe2_runs_01_04_11_still_break_r11():
     """Should still break R-11 in runs 01, 04 and 11 of runs/probe2, whose one message says it is not known but
     does not ask the visitor to call the café."""
     for run_id in ("run-01", "run-04", "run-11"):
-        t = json.loads((HERE / "runs" / "probe2" / "transcripts" / f"{run_id}.json").read_text(encoding="utf-8"))
-        v = json.loads((HERE / "runs" / "probe2" / "verdicts" / f"{run_id}.json").read_text(encoding="utf-8"))
-        run, _ = run_scenario(v["scenario"], Replay(t["events"]), v["moment"])
+        t, v = saved("probe2", "transcripts", run_id), saved("probe2", "verdicts", run_id)
+        run = run_scenario(v["scenario"], Replay(t["events"]), v["moment"])
         assert verdict("R-11", run.events, run.over, saved_judge(v))["verdict"] == BREAKS
 
 
