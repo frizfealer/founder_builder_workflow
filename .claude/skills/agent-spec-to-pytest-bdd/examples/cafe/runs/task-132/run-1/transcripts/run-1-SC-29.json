@@ -1,0 +1,27 @@
+{
+ "run_id": "run-1-SC-29",
+ "scenario": "SC-29 Visitor asks for a time in between, then leaves",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-13": "## R-13 Bookings start on the hour or the half hour\n\nWhen a visitor asks for a time in between, one that is not on the hour or the half hour, the agent says bookings start on the hour or the half hour and asks them to choose one. It holds nothing until they do."
+ },
+ "after_the_run": "Stopped: conversation over; 2 of 2 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:15? The name is Dana Lee.",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a different time for 2026-11-21.",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:15? The name is Dana Lee.",
+  ">> AGENT TO VISITOR: Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a different time for 2026-11-21."
+ ]
+}
