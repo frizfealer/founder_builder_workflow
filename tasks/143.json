@@ -25,10 +25,13 @@
     "manager",
     "skill-iterate"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 431411,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-11-27",
-  "finished": "",
+  "finished": "2026-11-28",
   "summary": {
     "what": [
       "Before a measured result of the reviewer merges, the manager checks whether the reviewer's instructions changed since the result was measured. Today it looks in a folder that does not exist.",
@@ -41,5 +44,31 @@
     "risk": "Medium. It changes how the manager decides a result is out of date; a list that is too narrow would let an outdated result merge, and one that is too wide would hold tasks back. Tests of both directions guard it, and reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. About 400,000 to 550,000 agent tokens, like task 115 on the same two scripts (431,196)."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's word (\"yes, draft a rule\"). Priority medium is Claude's choice, against the default of high for manager tasks: it guards a result and speeds nothing up, and it cannot start before task 125 is Done. Set Ready on his word the same day (chat)."
+  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's word (\"yes, draft a rule\"). Priority medium is Claude's choice, against the default of high for manager tasks: it guards a result and speeds nothing up, and it cannot start before task 125 is Done. Set Ready on his word the same day (chat).",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/143-1.md), job (c) on line (4)",
+      "rejected": "RULING: FAILS",
+      "why": "adding eval/agent-spec/grading.json to the shared fixture is the one data line that lets lines (4) and (5) both hold, and the untouched tests still assert the same two watched folders as before",
+      "would_change": "an edit to an existing test function, a real eval folder with no grading.json naming its skill and no skill folder of its name, or reading (4) as needing an asserting test for the no-grading.json shape"
+    },
+    {
+      "chosen": "builder: the list of what an eval's trials read lives in eval/<name>/reads.txt, read from the working branch",
+      "rejected": "a new field in grading.json",
+      "why": "grading.json is a protected measuring file, and reading the list from the working branch keeps an iterate branch from narrowing its own watch",
+      "would_change": "the owner wanting the list protected, for example by adding eval/*/reads.txt to protected-paths.txt"
+    },
+    {
+      "chosen": "left open in the review file, with no task: a grading.json naming a skill folder that does not exist, with no reads.txt, is not refused (tasks/reviews/143-2.md)",
+      "rejected": "a second fix pass or a Proposed task",
+      "why": "the fix pass ran once and the fix needed test changes that line (4) rules out, and a minor finding still open after the one pass stays in the review file",
+      "would_change": "an eval whose grading.json misnames its skill, or the owner asking for a task that may edit test_parallel.py and the fixture"
+    },
+    {
+      "chosen": "not taken up as a Proposed task: the reviewer's pre-existing note that task 143's may_edit names only .claude/skills/manage/ while line (6) adds eval/manage-reviewer/reads.txt",
+      "rejected": "a Proposed task",
+      "why": "it is a field of this now-Done task, an owner's field, and no file in the repo holds a problem to fix",
+      "would_change": "the owner wanting may_edit to name every unprotected path a task adds, checked by a script"
+    }
+  ]
 }

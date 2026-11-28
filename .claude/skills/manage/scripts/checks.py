@@ -105,8 +105,14 @@
                                            0, 1 when one fails, 2 when it cannot run (no task file on
                                            the working branch, no such branch, the worktree not at the
                                            branch's last commit or holding uncommitted changes)
-  checks.py stale <skill> <branch>         exit 1 when the working branch changed the skill's folder
-                                           or its eval folder since <branch> left it
+  checks.py stale <skill> <branch>         exit 1 when the working branch changed, since <branch>
+                                           left it, what a result of eval/<skill>/ watches: that
+                                           folder, and of the skill its grading.json names (else
+                                           <skill>) the paths its reads.txt lists, or the whole
+                                           skill folder when it lists none; exit 2 when <skill> is
+                                           neither a skill folder nor an eval whose grading.json
+                                           names its skill, or reads.txt lists a path that skill
+                                           folder does not hold
   checks.py tokens [<task-id> <n>]         during a run: add n agent tokens to the task's count; with
                                            no arguments, print each task's count and the total
   checks.py push-hook                      Claude Code PreToolUse hook: while a run is active, refuse
@@ -143,7 +149,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from tasks import line_verifiers, load_all, written_lines
+from tasks import line_verifiers, load_all, watched_paths, written_lines
 
 WORKING_BRANCH = "re-create-from-scratch"
 SKILL_DIR = ".claude/skills/manage"
@@ -1350,16 +1356,18 @@ def check_verify_record(repo, task_id, branch):
     return True, f"task {task_id}'s verify record says passed, on {branch}'s last commit {tip}"
 
 
-def check_stale(repo, skill, branch, base=WORKING_BRANCH):
-    """(ok, message). ok when base has not changed the skill's folder or eval/<skill>/ since branch
-    left it; an iterate result measured on an older version of its skill parks."""
+def check_stale(repo, name, branch, base=WORKING_BRANCH):
+    """(ok, message). ok when base has not changed what a result of eval <name> watches
+    (tasks.watched_paths: what its trials read of its skill, and eval/<name>/) since branch left
+    it; an iterate result measured on an older version parks. Raises ValueError when watched_paths
+    cannot tell what to watch."""
     fork = git(repo, "merge-base", base, branch).stdout.strip()
-    files = git(repo, "diff", "--name-only", fork, base, "--",
-                f".claude/skills/{skill}/", f"eval/{skill}/").stdout.split()
+    paths = watched_paths(repo, name, base)
+    files = git(repo, "diff", "--name-only", fork, base, "--", *paths).stdout.split()
     if files:
-        return False, (f"{base} changed {skill} since {branch} left it, so its result was measured on "
-                       f"an older version: {', '.join(files)}")
-    return True, f"{base} has not changed {skill} or eval/{skill}/ since {branch} left it"
+        return False, (f"{base} changed what {name}'s trials read since {branch} left it, so its result "
+                       f"was measured on an older version: {', '.join(files)}")
+    return True, f"{base} has not changed {', '.join(paths)} since {branch} left it"
 
 
 def tokens(repo):

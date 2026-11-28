@@ -120,17 +120,22 @@ alone.
    of the test. A task whose `may_edit` names a path in a skill's folder or its eval folder waits
    while an iterate task on that skill is Ready, In progress, or Needs you with its result branch
    kept, since its merge would make that result stale; a chain of hard dependencies between the
-   two orders them instead, and the iterate task itself never waits for this. Each task's
-   builder and verifiers work only in its worktree, on its branch. Only the manager commits in
-   the main folder, and only on the working branch; `checks.py main-folder` checks that after
-   every agent that can write returns. Merges stay one at a time.
+   two orders them instead, and the iterate task itself never waits for this. Of a skill's
+   folder, only what its trials read counts, here and in `checks.py stale`: an iterate result is
+   measured on its eval's folder and, of the skill that eval's `grading.json` names, the paths its
+   `reads.txt` lists, or the whole skill folder when it lists none; so a result of
+   `eval/manage-reviewer/` watches `agents/reviewer.md`, and a task on the rest of the manager
+   does not wait for it. Each task's builder and verifiers work only in its worktree, on its
+   branch. Only the manager commits in the main folder, and only on the working branch;
+   `checks.py main-folder` checks that after every agent that can write returns. Merges stay
+   one at a time.
    Before each merge after the first of a run, `checks.py try-merge` runs the task's checks on
    its branch merged with the updated working branch; a conflict or a failing check sends the
    task back to its builder once, on a branch cut from the updated working branch, and a second
-   failure parks it. An iterate result parks when a task that merged meanwhile changed its
-   skill's folder or its eval folder (`checks.py stale`), since it was measured on an older
-   version. An iterate task with a result branch an earlier run kept runs `checks.py stale` on
-   that branch before any other work on it, and parks at once when it fails. Claude Code's Agent
+   failure parks it. An iterate result parks when a task that merged meanwhile changed what it
+   was measured on (`checks.py stale`), since it was measured on an older version. An iterate
+   task with a result branch an earlier run kept runs `checks.py stale` on that branch before any
+   other work on it, and parks at once when it fails. Claude Code's Agent
    `cwd` parameter and `isolation: "worktree"` do not keep a subagent's Bash in a folder. On
    2026-11-17 (`tasks/advice/061-1.md`), with `cwd` the builders' Bash ran in the main folder;
    with `isolation: worktree` the builders worked in their own worktree, and their Bash still
@@ -235,7 +240,8 @@ All from the repo root, all with `python3`:
 - `scripts/tasks.py batch [<n>]`: the batch, in `next`'s order: a task joins when it is
   independent (rule 8) of every task already taken, up to `n`, which defaults to `tasks_at_once`
   in `limits.json`. An iterate task's skill is the one folder of `.claude/skills/` its title or
-  item names as a whole name; one that names none, or two, counts as iterating every skill. Its
+  item names as a whole name; one that names none, or two, counts as iterating every skill. For
+  the wait, a folder of `eval/` counts as well, so `eval/manage-reviewer` names that eval. Its
   result branch is kept when a branch `iterate/<skill>/<set>` of that skill exists that the
   working branch has not merged; any such branch counts, an older attempt's too, so a Needs-you
   iterate task with no branch of its own still holds tasks on its skill while one is left. It
@@ -414,8 +420,13 @@ All from the repo root, all with `python3`:
   verify record in the run's state, the branch's last commit and passed or failed, replacing the
   task's earlier record and leaving every other task's, also when it had no command to run; the
   merge hook reads it. Only the script writes it, and a new run starts with none.
-- `scripts/checks.py stale <skill> <branch>`: exits 1 when the working branch changed
-  `.claude/skills/<skill>/` or `eval/<skill>/` since the branch left it.
+- `scripts/checks.py stale <skill> <branch>`: exits 1 when the working branch changed, since the
+  branch left it, what a result of `eval/<skill>/` watches: that folder, and of the skill its
+  `grading.json` names (else `<skill>`) the paths its `reads.txt` lists, relative to that skill's
+  folder, or the whole folder when it lists none; all read from the working branch. Exits 2 when
+  `<skill>` is neither a skill folder nor an eval whose `grading.json` names its skill, or
+  `reads.txt` lists a path that folder does not hold; `tasks.py batch` exits 2 on such an eval
+  folder too.
 - `scripts/checks.py tokens [<id> <n>]`: adds an agent's tokens to its task's count for the run;
   with no arguments, prints each task's count and the total.
 

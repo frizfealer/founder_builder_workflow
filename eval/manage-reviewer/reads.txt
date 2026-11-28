@@ -1,0 +1,7 @@
+# The paths of this eval's skill, the one grading.json names (manage), that its trials read: one
+# per line, relative to .claude/skills/manage/; a path ending in / covers the folder. checks.py
+# stale and tasks.py batch watch these and this eval's folder, not the rest of the manager, so a
+# result of this eval goes stale when one of them changes and other manager tasks do not wait for
+# it (task 143). The reviewer runs the cases' commands in their own worktrees, so the manager's
+# scripts there are the cases', not these.
+agents/reviewer.md

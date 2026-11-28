@@ -8,11 +8,11 @@ Usage, from the repo root:
   tasks.py batch [<n>]   up to n takeable tasks that can run at the same time, one per line, in
                    the order next would take them; n defaults to tasks_at_once in limits.json;
                    never more than the task merges left under the task limit since the latest
-                   review tag; never a task that may edit the skill folder or eval folder of an
+                   review tag; never a task that may edit a path checks.py stale watches for an
                    iterate task that is Ready, In progress, or Needs you with an unmerged
                    iterate/<skill>/<set> branch; exit 1 when there is none, 2 when tasks_at_once
-                   is missing or not 1 or more, or git cannot count the task merges or list the
-                   iterate branches
+                   is missing or not 1 or more, git cannot count the task merges or list the
+                   iterate branches, or a skill or eval folder's watched paths cannot be told
   tasks.py board [--open]   write build/task-board.html and print the number of tasks per status;
                             --open opens it in the browser
   tasks.py board --serve [--open]   serve the board at http://127.0.0.1:8765/ until Ctrl-C; it
@@ -44,6 +44,10 @@ BOARD_OUT = "build/task-board.html"
 BOARD_PORT = 8765
 LIMITS = ".claude/skills/manage/limits.json"  # tasks_at_once: the n of batch
 SKILLS_DIR = ".claude/skills"  # one folder per skill; an iterate task names one of them
+# One folder per eval; a result branch iterate/<name>/<set> is named for one. Its grading.json may
+# name its skill ("skill"), and its TRIAL_READS list the paths of that skill its trials read.
+EVALS_DIR = "eval"
+TRIAL_READS = "reads.txt"
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # A done_means line, written (n) where a line starts: at the start of the text or of a text line,
 # or after the . : ; ! or ? that ends the line before. A (n) inside a line is not a line number,
@@ -360,8 +364,9 @@ def overlaps(p, q):
 
 
 def iterate_skill(t, skills):
-    """The one skill an iterate task's title or item names, as a whole name; None when it names
-    none or more than one, and then the task counts as iterating every skill."""
+    """The one name of skills an iterate task's title or item names, as a whole name; None when it
+    names none or more than one, and then the task counts as iterating every skill. The wait rule
+    passes eval folders' names too, so eval/manage-reviewer names manage-reviewer."""
     text = f"{t['title']} {t['item']}"
     found = {s for s in skills if re.search(rf"(?<![\w-]){re.escape(s)}(?![\w-])", text)}
     return found.pop() if len(found) == 1 else None
@@ -398,13 +403,13 @@ def hard_dependencies(by_id, t):
     return found
 
 
-def waits_on_iterate(t, tasks, skills, kept):
-    """Why t waits for an open iterate task, or None: t may edit a path in the iterate task's skill
-    folder or eval folder, so its merge would make that task's result stale (task 115). An
-    iterate task is open when it is Ready or In progress, or Needs you while kept (from
-    kept_branches) holds a result branch of its skill. An iterate task never waits for this, and
-    two tasks a chain of hard dependencies orders, either way, are left to it: holding t there
-    would leave every task of the chain blocked."""
+def waits_on_iterate(t, tasks, watched, kept):
+    """Why t waits for an open iterate task, or None: t may edit a path the iterate task's result
+    watches (watched, from watched_paths, keyed by eval or skill name), so its merge would make that
+    result stale (tasks 115 and 143). An iterate task is open when it is Ready or In progress, or
+    Needs you while kept (from kept_branches) holds a result branch of its name. An iterate task
+    never waits for this, and two tasks a chain of hard dependencies orders, either way, are left to
+    it: holding t there would leave every task of the chain blocked."""
     if t["runs_as"] == "iterate":
         return None
     by_id = {x["id"]: x for x in tasks.values()}
@@ -413,16 +418,15 @@ def waits_on_iterate(t, tasks, skills, kept):
             continue
         if o["id"] in hard_dependencies(by_id, t) or t["id"] in hard_dependencies(by_id, o):
             continue
-        skill = iterate_skill(o, skills)
-        names = [skill] if skill else skills
+        skill = iterate_skill(o, list(watched))
+        names = [skill] if skill else list(watched)
         state = o["status"]
         if state == "Needs you":
             names = [s for s in names if kept.get(s)]
             if not names:
                 continue
             state += f" with its result branch {', '.join(b for s in names for b in kept[s])} kept"
-        paths = sorted({p for p in t["may_edit"] for s in names
-                        for folder in (f"{SKILLS_DIR}/{s}/", f"eval/{s}/") if overlaps(p, folder)})
+        paths = sorted({p for p in t["may_edit"] for s in names for w in watched[s] if overlaps(p, w)})
         if paths:
             which = skill or "every skill, as far as the script can tell"
             return (f"waits on iterate task {o['id']} on {which}, which is {state}, since task {t['id']} "
@@ -430,17 +434,20 @@ def waits_on_iterate(t, tasks, skills, kept):
     return None
 
 
-def pick_batch(tasks, n, skills, room, kept):
+def pick_batch(tasks, n, skills, room, kept, watched=None):
     """(tasks to take now, why). Goes down ranked(): a task joins when it waits on no open iterate
-    task (waits_on_iterate, with kept from kept_branches) and conflicts with none already taken, up
-    to n and up to room, the task merges left under the task limit, so no task is built that cannot
-    merge. Assumes the tasks lint clean."""
+    task (waits_on_iterate, with kept from kept_branches and watched from watched_paths for each
+    skill and eval name; without watched, whole_watch of each skill and its own eval) and
+    conflicts with none already taken, up to n and up to room, the task merges left under the task
+    limit, so no task is built that cannot merge. Assumes the tasks lint clean."""
     takeable, why = ranked(tasks)
     if not takeable:
         return [], why
+    if watched is None:
+        watched = {s: whole_watch(s, s) for s in skills}
     taken, left = [], []
     for t in takeable:
-        wait = waits_on_iterate(t, tasks, skills, kept)
+        wait = waits_on_iterate(t, tasks, watched, kept)
         if wait:
             left.append(f"task {t['id']}: {wait}")
             continue
@@ -489,8 +496,54 @@ def kept_branches(root, base=None):
     return kept
 
 
+def watched_paths(root, name, base=None):
+    """The paths, as base (the working branch when None) holds them, whose change since a result
+    branch iterate/<name>/<set> left base makes that result stale, since its trials read them
+    (task 143): of the skill folder of the skill eval/<name>/grading.json names, or else of
+    <name>'s own skill folder, the paths
+    eval/<name>/reads.txt lists, relative to that folder, or the whole folder when it lists none;
+    then eval/<name>/. Raises ValueError when <name> is neither a skill folder nor an eval whose
+    grading.json names its skill, or when reads.txt lists a path that skill folder does not hold:
+    either way nothing real would be watched in its place."""
+    import checks  # checks imports this module, so it cannot be imported at the top
+    rev = base or checks.WORKING_BRANCH
+
+    def held(path):
+        return checks.git(root, "cat-file", "-e", f"{rev}:{path.rstrip('/')}", check=False).returncode == 0
+
+    eval_dir = f"{EVALS_DIR}/{name}/"
+    try:
+        skill = json.loads(checks.show(root, rev, f"{eval_dir}grading.json") or "{}").get("skill")
+    except (ValueError, AttributeError):
+        skill = None
+    if not (isinstance(skill, str) and skill):
+        if not held(f"{SKILLS_DIR}/{name}"):
+            raise ValueError(f"{name} is neither a skill folder nor an eval whose grading.json names its "
+                             f"skill, so what its trials read is unknown")
+        skill = name
+    skill_dir = f"{SKILLS_DIR}/{skill}/"
+    listed = [line.strip() for line in (checks.show(root, rev, f"{eval_dir}{TRIAL_READS}") or "").splitlines()
+              if line.strip() and not line.strip().startswith("#")]
+    missing = [p for p in listed if not held(skill_dir + p)]
+    if missing:
+        raise ValueError(f"{eval_dir}{TRIAL_READS} lists {', '.join(missing)}, which {skill_dir} does not "
+                         f"hold on {rev}")
+    return [skill_dir + p for p in listed] + [eval_dir] if listed else whole_watch(skill, name)
+
+
+def whole_watch(skill, name):
+    """What a result of eval <name> on <skill> watches when eval/<name>/reads.txt lists nothing:
+    the whole skill folder and the eval folder."""
+    return [f"{SKILLS_DIR}/{skill}/", f"{EVALS_DIR}/{name}/"]
+
+
 def skill_names(root):
     return sorted(p.name for p in (Path(root) / SKILLS_DIR).iterdir() if p.is_dir())
+
+
+def eval_names(root):
+    evals = Path(root) / EVALS_DIR
+    return sorted(p.name for p in evals.iterdir() if p.is_dir()) if evals.is_dir() else []
 
 
 def tasks_at_once(root):
@@ -653,10 +706,12 @@ def main(argv):
             n = n or tasks_at_once(root)
             room = merges_left(root, base)
             kept = kept_branches(root, base)
+            skills = skill_names(root)
+            watched = {s: watched_paths(root, s, base) for s in sorted(set(skills) | set(eval_names(root)))}
         except (ValueError, RuntimeError) as e:
             print(f"FAIL {e}")
             return 2
-        taken, why = pick_batch(tasks, n, skill_names(root), room, kept)
+        taken, why = pick_batch(tasks, n, skills, room, kept, watched)
         for t in taken:
             print(f"task {t['id']}: {t['title']}")
         print(f"why: {why}" if taken else f"no task to take: {why}")
