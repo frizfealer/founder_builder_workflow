@@ -26,7 +26,7 @@
     "skill-iterate"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-27",
   "finished": "",
   "summary": {
@@ -41,5 +41,5 @@
     "risk": "Medium. It changes how the manager decides a result is out of date; a list that is too narrow would let an outdated result merge, and one that is too wide would hold tasks back. Tests of both directions guard it, and reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. About 400,000 to 550,000 agent tokens, like task 115 on the same two scripts (431,196)."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's word (\"yes, draft a rule\"). Priority medium is Claude's choice, against the default of high for manager tasks: it guards a result and speeds nothing up, and it cannot start before task 125 is Done. Proposed: his Ready is not given."
+  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's word (\"yes, draft a rule\"). Priority medium is Claude's choice, against the default of high for manager tasks: it guards a result and speeds nothing up, and it cannot start before task 125 is Done. Set Ready on his word the same day (chat)."
 }
