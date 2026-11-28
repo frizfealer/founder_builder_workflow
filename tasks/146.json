@@ -1,0 +1,42 @@
+{
+  "id": 146,
+  "title": "Manager: a change to the reviewer's eval runs that eval's tests before review",
+  "item": "eval/manage-reviewer gets a verify.txt naming its test suite, so checks.py verify runs the tests of trial.py, grade_reviews.py, cases.py and reply.py for any task that changes the eval folder",
+  "motivation": "eval/manage-reviewer has no verify.txt, so checks.py verify runs no command of its own for a branch that changes the eval folder; the suite its README names (`uv run --with pytest pytest -q eval/manage-reviewer/tests`, 43 tests on task 145's branch, about 10 s) runs only when a builder or a reviewer chooses to name it. Each case's frozen verify-output.txt shows the same gap for the tasks it was made from. Task 145's builder found it while changing trial.py and grade_reviews.py (2026-11-28).",
+  "notes": "WHAT CHANGES: a new file eval/manage-reviewer/verify.txt with the one command `uv run --with pytest pytest -q eval/manage-reviewer/tests`, in the form of eval/agent-spec/verify.txt. NOT IN THIS TASK: `scripts/cases.py check`, which builds a worktree per case and runs each case's command, so it is slower and writes worktrees under build/review/; whether it belongs in the list is the owner's call and can be a later task. No change to the tests, the scripts, grading.json, the cases or the saved results.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) eval/manage-reviewer/verify.txt exists and names the eval's test suite. (2) checks.py verify, or cases.py's stand-in for it, run on a branch that changes a file under eval/manage-reviewer/, runs that suite and it passes. (3) tasks.py lint passes and the commands of each skill's and eval folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    "eval/manage-reviewer/verify.txt"
+  ],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "manager"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-11-28",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": "eval/manage-reviewer/README.md",
+      "problem": "The Files table names the eval's test suite (`uv run --with pytest pytest -q eval/manage-reviewer/tests`), but the folder holds no verify.txt, so checks.py verify runs none of those tests for a branch that changes the eval's scripts."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The eval that measures the manager's reviewer gets the short list of commands that must pass for any change to it, holding its own test suite."
+    ],
+    "outcome": "A task that changes how the reviewer's eval runs or counts has that eval's tests run by script before any reviewer reads it, as every skill's and the other eval's are.",
+    "scope": "Adds one list of commands to the reviewer's eval folder. Leaves the eval's scripts, tests, cases, saved results and grading settings alone.",
+    "risk": "Low. The worst case is a slow or failing test that holds up a later task touching the eval folder, which the task's own check run would show; reverting one merge removes the list, and no measurement changes.",
+    "cost": "One builder run and one review, no Claude API calls. Well under task 141 (212,584 agent tokens), since it adds one file of one line."
+  },
+  "draft_note": "Drafted by task 145's builder on 2026-11-28 under rule 2: a problem that existed before task 145's branch, in a folder whose verify.txt the branch may not add (protected, not in its may_edit). Proposed: every field is a draft until the owner sets Ready. Priority low is the builder's draft, since no reviewer round is planned yet."
+}
