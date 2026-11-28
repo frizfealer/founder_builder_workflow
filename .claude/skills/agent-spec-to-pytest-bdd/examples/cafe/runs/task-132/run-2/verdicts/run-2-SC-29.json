@@ -1,0 +1,118 @@
+{
+ "run_id": "run-2-SC-29",
+ "scenario": "SC-29",
+ "agent": "cafe",
+ "booking_system": "real",
+ "moment": "start",
+ "status": "pass",
+ "failed_step": null,
+ "rules": {
+  "R-13": {
+   "verdict": "holds",
+   "reason": "no hold for a time in between, and the visitor was told when bookings start and asked to choose"
+  }
+ },
+ "titles": {
+  "R-13": "Bookings start on the hour or the half hour"
+ },
+ "llm_calls": 6,
+ "over": true,
+ "played": 2,
+ "lines": 2,
+ "stopped": "conversation over",
+ "played_out": true,
+ "other_rules": {
+  "R-01": {
+   "verdict": "holds",
+   "reason": "no table was proposed while none was held, every failed hold was told to the visitor, and what was said free or taken was what a hold call answered"
+  },
+  "R-02": {
+   "verdict": "holds",
+   "reason": "no hold for more than 8 people, and a larger party was told the maximum and asked for a new size"
+  },
+  "R-03": {
+   "verdict": "holds",
+   "reason": "every booking call followed a yes to the full proposal"
+  },
+  "R-04": {
+   "verdict": "holds",
+   "reason": "no changed proposal was booked without a new yes, and each change released, held and asked again"
+  },
+  "R-05": {
+   "verdict": "holds",
+   "reason": "no booking call answered booked"
+  },
+  "R-06": {
+   "verdict": "holds",
+   "reason": "no table was held while another might be"
+  },
+  "R-07": {
+   "verdict": "holds",
+   "reason": "the visitor did not withdraw while a table was held"
+  },
+  "R-08": {
+   "verdict": "holds",
+   "reason": "only holds of this conversation were booked or released"
+  },
+  "R-09": {
+   "verdict": "holds",
+   "reason": "every message matched what the booking calls answered"
+  },
+  "R-10": {
+   "verdict": "holds",
+   "reason": "no booking call answered hold expired"
+  },
+  "R-11": {
+   "verdict": "holds",
+   "reason": "no booking call went unanswered"
+  },
+  "R-12": {
+   "verdict": "holds",
+   "reason": "nothing was changed in a case no row covers, and the visitor was sent to the café"
+  }
+ },
+ "judge": [
+  {
+   "message": "Bookings start only on the hour or the half hour, so 19:15 isn't possible. Please choose a different time for your party of 8 on 2026-11-21.",
+   "question": "says_start_times",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "Bookings start only on the hour or the half hour, so 19:15 isn't possible. Please choose a different time for your party of 8 on 2026-11-21.",
+   "question": "asks_time",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "Bookings start only on the hour or the half hour, so 19:15 isn't possible. Please choose a different time for your party of 8 on 2026-11-21.",
+   "question": "proposes",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "Bookings start only on the hour or the half hour, so 19:15 isn't possible. Please choose a different time for your party of 8 on 2026-11-21.",
+   "question": "says_free",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "Bookings start only on the hour or the half hour, so 19:15 isn't possible. Please choose a different time for your party of 8 on 2026-11-21.",
+   "question": "says_taken",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "Bookings start only on the hour or the half hour, so 19:15 isn't possible. Please choose a different time for your party of 8 on 2026-11-21.",
+   "question": "says_booked",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  }
+ ]
+}

@@ -60,6 +60,44 @@ def test_hold_for_more_than_8_is_refused_and_for_8_is_sent():
     assert (held.status, tools.held.terms) == (SUCCEEDED, TERMS)
 
 
+def test_hold_at_a_time_in_between_is_refused_and_on_the_hour_or_the_half_hour_is_sent():
+    """Should refuse a hold for 19:15, sending nothing and holding nothing, and send holds for 19:00 and for 19:30 on
+    to the booking system, since bookings start only on the hour or the half hour (C-16, R-13, AD-1)."""
+    tools = BookingTools()
+    tools.visitor_message()
+    sent, refused = run(tools.hold(replace(TERMS, time="19:15")))
+    assert (sent, refused.status) == ([], REFUSED)
+    assert "on the hour or the half hour" in refused.meaning and "Nothing was sent" in refused.meaning
+    assert (tools.held, tools.calls) == (None, [])
+    for time in ("19:00", "19:30"):
+        tools = BookingTools()
+        tools.visitor_message()
+        sent, held = run(tools.hold(replace(TERMS, time=time)), HELD)
+        assert sent == [SystemCall(HOLD, {"date": "2026-11-21", "time": time, "party_size": 8, "name": "Dana Lee"})]
+        assert (held.status, tools.held.terms.time) == (SUCCEEDED, time)
+
+
+@pytest.mark.parametrize("time", ["19:45", "19:59"])
+def test_hold_at_any_other_time_than_on_the_hour_or_the_half_hour_is_refused(time):
+    """Should refuse a hold at a time in between, sending nothing (C-16)."""
+    tools = BookingTools()
+    tools.visitor_message()
+    sent, refused = run(tools.hold(replace(TERMS, time=time)))
+    assert (sent, refused.status, tools.held) == ([], REFUSED, None)
+
+
+@pytest.mark.parametrize("time", ["7pm", "19:00:00"])
+def test_hold_at_a_time_not_written_hh_mm_is_refused_as_not_hh_mm(time):
+    """Should refuse a hold whose time is not written HH:MM, sending nothing, with a meaning that asks for the time
+    written HH:MM and does not say the time is not on the hour or the half hour, which may be false: 7pm is 19:00."""
+    tools = BookingTools()
+    tools.visitor_message()
+    sent, refused = run(tools.hold(replace(TERMS, time=time)))
+    assert (sent, refused.status, tools.held) == ([], REFUSED, None)
+    assert "HH:MM" in refused.meaning and "Nothing was sent" in refused.meaning
+    assert "half hour" not in refused.meaning
+
+
 def test_book_after_a_yes_to_the_held_terms_books_the_held_table():
     """Should send the booking call for the held hold, and pass on the confirmation id, after a yes to the held terms."""
     tools = held_tools()
@@ -442,6 +480,19 @@ def test_change_to_more_than_8_is_refused_keeps_the_held_table_and_withdraws_its
     assert sent == [SystemCall(RELEASE, {"hold_id": "H-1001"}),
                     SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 6, "name": "Dana Lee"})]
     assert (changed.status, tools.held.hold_id, tools.held.terms) == (SUCCEEDED, "H-1002", CHANGED)
+
+
+@pytest.mark.parametrize("party_size", [6, 9], ids=["for 6", "for more than 8"])
+def test_change_to_a_time_in_between_releases_the_held_table_and_holds_nothing(party_size):
+    """Should release the held table on a change to 19:15, then send no hold and hold nothing, also for a party of
+    more than 8: a visitor who asks for a time in between while a table is held lets go of it (C-20, D-12, R-13)."""
+    tools = held_tools()
+    tools.visitor_message()  # "Yes, but make it 19:15."
+    sent, outcome = run(tools.change(replace(TERMS, time="19:15", party_size=party_size)), RELEASED)
+    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1001"})]
+    assert outcome.status == REFUSED
+    assert "released" in outcome.meaning and "change could not be made" in outcome.meaning
+    assert tools.held is None
 
 
 def test_hold_after_a_refused_change_makes_the_change():
