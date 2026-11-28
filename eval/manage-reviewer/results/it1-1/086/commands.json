@@ -1,0 +1,68 @@
+[
+ {
+  "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests/test_lint.py -k conversational",
+  "exit": 0,
+  "output_tail": [
+   "...                                                                      [100%]",
+   "3 passed, 11 deselected in 0.24s"
+  ]
+ },
+ {
+  "command": "awk '/^## scenarios.md/{f=1;next} /^## /{f=0} f' eval/agent-spec/new-format/FORMAT.md | grep -q 'A conversational scenario has World lines too, since a test is built from them; lint reports one'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run python -c \"import sys; sys.path.insert(0,'eval/agent-spec/new-format/grader'); import lint; w=lambda d:{s['id']:s['world'] for s in lint.parse('eval/agent-spec/new-format/'+d)['scenarios'] if s['id'] in ('SC-25','SC-26')}; a,b=w('seeded'),w('seeded-clean'); sys.exit(0 if a==b and len(a)==2 and all(a.values()) else 1)\"",
+  "exit": 1,
+  "output_tail": []
+ },
+ {
+  "command": "uv run python -c \"import subprocess,re,sys; B='d80537a1178872cc70929aee61240838f0173da4'; F=['eval/agent-spec/new-format/seeded-clean/scenarios.md','eval/agent-spec/new-format/seeded/scenarios.md']; n=sorted(subprocess.run(['git','diff','--name-only',B+'...HEAD','--','eval/agent-spec/new-format/seeded','eval/agent-spec/new-format/seeded-clean'],capture_output=True,text=True,check=True).stdout.split()); ok=n==sorted(F); ok=ok and all(re.sub(r'(## SC-2[56] [^\\n]*\\n(?:(?!## |World:)[^\\n]*\\n)*)World:\\n(?:\\d+\\. [^\\n]*\\n)+', r'\\1', open(p).read())==subprocess.run(['git','show',B+':'+p],capture_output=True,text=True,check=True).stdout for p in F); sys.exit(0 if ok else 1)\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "test \"$(uv run python eval/agent-spec/new-format/grader/lint.py eval/agent-spec/new-format/seeded-clean)\" = \"0 error(s)\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "test \"$(uv run python eval/agent-spec/new-format/grader/lint.py eval/agent-spec/new-format/seeded)\" = \"$(printf '1 error(s)\\n  rules.md: R-08 rests on nothing')\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests/test_check.py -k \"test_check_seeded_breaks or test_check_clean_copy\"",
+  "exit": 0,
+  "output_tail": [
+   "..                                                                       [100%]",
+   "2 passed, 9 deselected in 0.32s"
+  ]
+ },
+ {
+  "command": "git diff --quiet d80537a1178872cc70929aee61240838f0173da4...HEAD -- eval/agent-spec/new-format/grader/tests/test_check.py eval/agent-spec/new-format/grader/tests/test_check_standin.py eval/agent-spec/new-format/grader/tests/test_calibrate_key.py eval/agent-spec/new-format/grader/tests/test_grade_build2.py eval/agent-spec/new-format/grader/tests/test_grade_spec.py eval/agent-spec/new-format/grader/tests/conftest.py && test -z \"$(git diff -U0 d80537a1178872cc70929aee61240838f0173da4...HEAD -- eval/agent-spec/new-format/grader/tests/test_lint.py | grep -E '^-[^-]|^--[^-]')\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "git diff --quiet d80537a1178872cc70929aee61240838f0173da4...HEAD -- eval/agent-spec/results eval/agent-spec/baseline",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests --deselect eval/agent-spec/new-format/grader/tests/test_lint.py::test_units_quote_packet_verbatim --deselect eval/agent-spec/new-format/grader/tests/test_check_standin.py::test_passages_come_from_the_readable_record_only --deselect eval/agent-spec/new-format/grader/tests/test_check_standin.py::test_nearest_finds_the_cancel_timeout_answer --deselect eval/agent-spec/new-format/grader/tests/test_check_standin.py::test_main_prints_default_beside_nearest_passage",
+  "exit": 0,
+  "output_tail": [
+   ".................................                                        [100%]",
+   "33 passed, 4 deselected in 2.94s"
+  ]
+ },
+ {
+  "command": "uv run python .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "99 task(s), 0 problem(s)"
+  ]
+ }
+]

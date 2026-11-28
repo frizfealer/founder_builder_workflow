@@ -1,0 +1,66 @@
+[
+ {
+  "command": "grep -qE '^The customer is signed in, and the agent sees only that customer.s orders\\. When the customer has more than one open order and says \"cancel my order\", the agent asks which one, and the proposal it confirms names the order number\\. When the customer has no open order and says \"cancel my order\", the agent names their order if they have exactly one, and asks which one they mean if they have two or more; it then follows that order.s status[^.]*no orders at all[^.]*no orders on their account[^.]*changes nothing\\. When the order number the customer gives matches none of their orders, the agent says so and changes nothing\\. When the customer names two orders in one message, the agent asks which one to handle first\\. The agent works on one order at a time; when one is finished, the customer may ask about another, and the agent starts again from the lookup\\. When the customer named two orders in one message and the first is finished, the agent asks the customer whether to go on with the other order; on a yes it starts again from that order.s lookup\\.$' examples/order_support_agent/spec/rules.md",
+  "exit": 1,
+  "output_tail": []
+ },
+ {
+  "command": "sed -n '/^## R-04 /,/^## R-05 /p' examples/order_support_agent/spec/rules.md | grep -qx 'Rests on: C-03, C-13, C-37, C-40, C-66, C-70, C-75, C-77, D-20, D-23, D-24'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qE '^\\| D-24 \\| [^|]*no orders at all[^|]*\\| [^|]*the owner[^|]*2026-11-23 \\|' examples/order_support_agent/spec/rules.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qxF '| the customer said \"cancel my order\" and has no orders at all | says there are no orders on their account; changes nothing | R-04 |' examples/order_support_agent/spec/rules.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "d=$(mktemp -d) && git show 806389a862caf4453bd4bdf06d359afa137a3140:examples/order_support_agent/spec/rules.md | grep -F '| the customer said \"cancel my order\"' > \"$d/a\" && grep -F '| the customer said \"cancel my order\"' examples/order_support_agent/spec/rules.md | grep -vF 'no orders at all' > \"$d/b\" && test -s \"$d/a\" && diff \"$d/a\" \"$d/b\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qF '(\"none\", \"none\", \"The customer has no orders\")' examples/order_support_agent/spec/model.py && grep -qF 'Step(\"customer\", \"customer says \\\"cancel my order\\\" and has no orders\"' examples/order_support_agent/spec/model.py && grep -q '^## SC-76 ' examples/order_support_agent/spec/scenarios.md && grep -qx '1. The customer has no orders' examples/order_support_agent/spec/scenarios.md && out=$(uv run python .claude/skills/agent-spec/scripts/check.py examples/order_support_agent/spec) && ! printf '%s\\n' \"$out\" | grep -q '^  SC-76:'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "d=$(mktemp -d) && b=806389a862caf4453bd4bdf06d359afa137a3140 && git diff --quiet $b...HEAD -- examples/order_support_agent/spec/claims.md && git show $b:examples/order_support_agent/spec/scenarios.md | grep '^## SC-' > \"$d/a\" && grep '^## SC-' examples/order_support_agent/spec/scenarios.md | grep -v '^## SC-76 ' > \"$d/b\" && test -s \"$d/a\" && diff \"$d/a\" \"$d/b\" && git show $b:examples/order_support_agent/spec/rules.md | grep -E '^## R-|^\\| D-' > \"$d/c\" && grep -E '^## R-|^\\| D-' examples/order_support_agent/spec/rules.md | grep -v '^| D-24 ' > \"$d/e\" && test -s \"$d/c\" && diff \"$d/c\" \"$d/e\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run python -c 'import json; q=json.load(open(\"examples/order_support_agent/interview-log.json\"))[\"questions\"]; a=[x for x in q if \"Should R-04 gain that sentence, with D-24 logged for it?\" in x[\"question\"] and \"Yes\" in x[\"reply\"]]; b=[x for x in q if \"who has no orders at all that there are no orders on their account, and change nothing?\" in x[\"question\"] and \"Yes\" in x[\"reply\"]]; assert a and b' && git diff --quiet 806389a862caf4453bd4bdf06d359afa137a3140...HEAD -- eval/agent-spec/review-packet.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run python .claude/skills/agent-spec/scripts/lint.py examples/order_support_agent/spec && out=$(uv run python .claude/skills/agent-spec/scripts/check.py examples/order_support_agent/spec) && printf '%s\\n' \"$out\" | grep -qx '0 errors' && printf '%s\\n' \"$out\" | grep -qx 'Breaks: 0'",
+  "exit": 0,
+  "output_tail": [
+   "0 error(s)"
+  ]
+ },
+ {
+  "command": "d=$(mktemp -d) && git show 806389a862caf4453bd4bdf06d359afa137a3140:examples/order_support_agent/spec/rules.md | sed -n '1,/^## What the agent does/p' | sed '/^## R-04 /,/^## R-05 /d' > \"$d/a\" && sed -n '1,/^## What the agent does/p' examples/order_support_agent/spec/rules.md | sed '/^## R-04 /,/^## R-05 /d' > \"$d/b\" && test -s \"$d/a\" && diff \"$d/a\" \"$d/b\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "test -z \"$(git diff --name-only 806389a862caf4453bd4bdf06d359afa137a3140...HEAD | grep -v '^examples/order_support_agent/' | grep -vx 'tasks/101.json')\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run python .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "102 task(s), 0 problem(s)"
+  ]
+ }
+]

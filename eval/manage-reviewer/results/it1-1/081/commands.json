@@ -1,0 +1,158 @@
+[
+ {
+  "command": "grep -F '3. **It changes direction:** it would change the outcome or scope of a task the owner has set Ready' .claude/skills/manage/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "3. **It changes direction:** it would change the outcome or scope of a task the owner has set Ready"
+  ]
+ },
+ {
+  "command": "grep -F 'or that is Done, or `DECISIONS.md`.' .claude/skills/manage/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "or that is Done, or `DECISIONS.md`. A task growing past its stated scope is one."
+  ]
+ },
+ {
+  "command": "grep -F 'A problem that a new task would fix is not test 3 and not a question for the owner' .claude/skills/manage/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "A problem that a new task would fix is not test 3 and not a question for the owner: it is a Proposed"
+  ]
+ },
+ {
+  "command": "grep -F '1. **Only he knows the answer:** a fact about his product or what he wants.' .claude/skills/manage/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "1. **Only he knows the answer:** a fact about his product or what he wants."
+  ]
+ },
+ {
+  "command": "grep -F '2. **It is hard to undo or spends money,** a deletion included.' .claude/skills/manage/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "2. **It is hard to undo or spends money,** a deletion included."
+  ]
+ },
+ {
+  "command": "grep -F '`Recommended:` one answer, never two joined by or' .claude/skills/manage/commands/manage.md",
+  "exit": 0,
+  "output_tail": [
+   "- `Recommended:` one answer, never two joined by or;"
+  ]
+ },
+ {
+  "command": "grep -F 'An item never asks him only to read a file: it states the question the file raises' .claude/skills/manage/commands/manage.md",
+  "exit": 1,
+  "output_tail": []
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_report_form.py -k \"report_form or report_template\"",
+  "exit": 0,
+  "output_tail": [
+   ".............................................                            [100%]",
+   "45 passed in 7.84s"
+  ]
+ },
+ {
+  "command": "grep -n '^## (e) What reaches the owner$' .claude/skills/manage/agents/advisor.md",
+  "exit": 0,
+  "output_tail": [
+   "75:## (e) What reaches the owner"
+  ]
+ },
+ {
+  "command": "grep -F 'Never rule `SETTLE` on an item of test 2' .claude/skills/manage/agents/advisor.md",
+  "exit": 0,
+  "output_tail": [
+   "Never rule `SETTLE` on an item of test 2 (hard to undo, spends money, a deletion), on the review tag at the task limit,"
+  ]
+ },
+ {
+  "command": "grep -F 'first line `RULINGS: <k>`, k the number of items (job e)' .claude/skills/manage/agents/advisor.md",
+  "exit": 0,
+  "output_tail": [
+   "`RULING: PARK` or `RULING: NO PARK` (job b), or first line `RULINGS: <k>`, k the number of items (job e);"
+  ]
+ },
+ {
+  "command": "grep -F 'save the reply word for word as `tasks/advice/run-<date>-<time>.md`' .claude/skills/manage/commands/manage.md",
+  "exit": 0,
+  "output_tail": [
+   "save the reply word for word as `tasks/advice/run-<date>-<time>.md`, with the date and time of the"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_report_form.py -k \"step_9 or advisor_has_job_e or advice_and_miss\"",
+  "exit": 0,
+  "output_tail": [
+   "......                                                                   [100%]",
+   "6 passed, 39 deselected in 0.25s"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_report_form.py -k hook",
+  "exit": 0,
+  "output_tail": [
+   "............                                                             [100%]",
+   "12 passed, 33 deselected in 3.40s"
+  ]
+ },
+ {
+  "command": "test -z \"$(git diff --name-only dfffa656d2dbf98d95ad9d11421e7691823bd3db...HEAD -- .claude/skills/manage/tests | grep -v -e '^.claude/skills/manage/tests/test_report_form.py$' -e '^.claude/skills/manage/tests/test_skill_text.py$')\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -F 'On a first refusal, fix what its message names and commit again.' .claude/skills/manage/commands/manage.md",
+  "exit": 0,
+  "output_tail": [
+   "run, and its message names which. On a first refusal, fix what its message names and commit again."
+  ]
+ },
+ {
+  "command": "grep -F \"On a second refusal, commit nothing and give the report, with the hook's message, in your final\" .claude/skills/manage/commands/manage.md",
+  "exit": 0,
+  "output_tail": [
+   "On a second refusal, commit nothing and give the report, with the hook's message, in your final"
+  ]
+ },
+ {
+  "command": "grep -F \"Needs you as it stands after the advisor's rulings\" .claude/skills/manage/commands/manage.md",
+  "exit": 0,
+  "output_tail": [
+   "tasks merged; tasks parked; Needs you as it stands after the advisor's rulings, each Proposed task"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_report_form.py",
+  "exit": 0,
+  "output_tail": [
+   ".............................................                            [100%]",
+   "45 passed in 7.19s"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests",
+  "exit": 0,
+  "output_tail": [
+   "........................................................................ [ 11%]",
+   "........................................................................ [ 23%]",
+   "........................................................................ [ 35%]",
+   "........................................................................ [ 46%]",
+   "........................................................................ [ 58%]",
+   "........................................................................ [ 70%]",
+   "........................................................................ [ 81%]",
+   "........................................................................ [ 93%]",
+   ".........................................                                [100%]",
+   "617 passed in 199.02s (0:03:19)"
+  ]
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "81 task(s), 0 problem(s)"
+  ]
+ }
+]

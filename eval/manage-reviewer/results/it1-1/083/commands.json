@@ -1,0 +1,59 @@
+[
+ {
+  "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python generate_features.py --check",
+  "exit": 0,
+  "output_tail": [
+   "Using CPython 3.11.10",
+   "Creating virtual environment at: .venv",
+   "Installed 29 packages in 128ms",
+   "feature files equal the script's output",
+   "data.json agrees with the spec"
+  ]
+ },
+ {
+  "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run pytest -q",
+  "exit": 0,
+  "output_tail": [
+   "........................................................................ [ 10%]",
+   "........................................................................ [ 21%]",
+   "........................................................................ [ 32%]",
+   "........................................................................ [ 43%]",
+   "........................................................................ [ 54%]",
+   "........................................................................ [ 64%]",
+   "........................................................................ [ 75%]",
+   "........................................................................ [ 86%]",
+   "........................................................................ [ 97%]",
+   ".................                                                        [100%]",
+   "665 passed in 11.21s"
+  ]
+ },
+ {
+  "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python variant_results.py --check",
+  "exit": 0,
+  "output_tail": [
+   "variant_results.json equals a rerun"
+  ]
+ },
+ {
+  "command": "uv run python .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "84 task(s), 0 problem(s)"
+  ]
+ },
+ {
+  "command": "grep -qF 'for each new judge question, and does not run them' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md && grep -qF 'Do not run them' .claude/skills/agent-spec-to-pytest-bdd/references/checkers.md && ! grep -qF 'judge_cases*' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "! git diff 7a797a56db32a572690b4710c835047878696fc7...HEAD -- .claude/skills/agent-spec-to-pytest-bdd | grep '^+' | grep -iE 'harbor|HG-[0-9]|request_staff_followup|refund|ship|customer|SC-[0-9]|R-1[2-4]'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "test -z \"$(git diff --name-only 7a797a56db32a572690b4710c835047878696fc7...HEAD | grep -vE '^\\.claude/skills/agent-spec-to-pytest-bdd/(SKILL\\.md$|references/|assets/)')\"",
+  "exit": 0,
+  "output_tail": []
+ }
+]

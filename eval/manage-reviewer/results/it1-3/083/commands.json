@@ -1,0 +1,168 @@
+[
+ {
+  "command": "grep -nE 'finds them from the repo.s root, at .\\.claude/skills/agent-spec/scripts' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "18:**The spec is read-only.** The harness imports agent-spec's own parser and model checker (`.claude/skills/agent-spec/scripts/lint.py` and `check.py`) and edits neither. A test folder finds them from the repo's root, at `.claude/skills/agent-spec/scripts`, wherever the folder sits; the café's path, relative to this skill's `examples/`, works only inside the skill. A defect in the spec, or a case it does not settle, is a **finding** for agent-spec's findings-file update mode, written to `spec_findings.json` (step 10)."
+  ]
+ },
+ {
+  "command": "grep -nE 'It does write judge cases.*for each new judge question, and does not run them' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md && grep -nE 'When a checker asks a new question, add cases.*Do not run them' .claude/skills/agent-spec-to-pytest-bdd/references/checkers.md && ! grep -n 'judge_cases\\*' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "14:[The café example](examples/cafe/) is a finished test folder, built from [the café spec](../agent-spec/examples/cafe/spec/). Match its shape and detail; each step below names the café files it produced, and copying them is the fastest start. Its `probe/` folder, `runs/` and the tests `test_probe*.py` and `test_agreement.py` are the café's one-off measurement of the verdicts on a real LLM; this skill does not build them. It does write judge cases, in the café's `judge_cases.json` form, for each new judge question, and does not run them ([the checker rules](references/checkers.md)).",
+   "38:A real agent words its messages freely, so its runs need the LLM judge, and the judge's questions need a direct test. The LLM plugs in as `MessageJudge(ask_llm)`, where `ask_llm(message, question)` returns the model's reply, in the `judge` fixture of `tests/conftest.py`. That fixture builds the judge with no LLM, and this skill leaves it so: giving it one, with the option that chooses it, is agent eval's work. The café's `probe/agent.py` `judge_llm` is one such function. When a checker asks a new question, add cases for it to the judge cases file in the café's `judge_cases.json` form: some messages that should get yes in free wording, more that should get no. Do not run them: each case costs a model call per repeat, and the run waits for the owner's go. Report how many you added."
+  ]
+ },
+ {
+  "command": "grep -n 'List, for the report of step 12:' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md && grep -n '^- the list of step 1;' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "24:List, for the report of step 12:",
+   "134:- the list of step 1;"
+  ]
+ },
+ {
+  "command": "grep -n 'or `model_steps`, a list, when several' .claude/skills/agent-spec-to-pytest-bdd/references/data-file.md",
+  "exit": 0,
+  "output_tail": [
+   "37:| `tools` | tool of the Systems table | `name`, `description`, `input_schema`, `args` (argument name to `values` key), `model_step` (`model.py`'s step label), or `model_steps`, a list, when several of `model.py`'s step labels are calls of this tool |"
+  ]
+ },
+ {
+  "command": "grep -nE 'When the spec needs a field or a reading this page does not have, the folder adds it.*labelled like any other, each addition is named in the data file.s `_about`, and a reading for the checkers is left out of transcripts' .claude/skills/agent-spec-to-pytest-bdd/references/data-file.md",
+  "exit": 0,
+  "output_tail": [
+   "47:When the spec needs a field or a reading this page does not have, the folder adds it: a section, a field of an entry, a second reading of a visitor line beside `means` (such as the record the visitor names), or a reading on a result event beside the answer the agent sees (such as what a lookup showed). Each added entry is labelled like any other, each addition is named in the data file's `_about`, and a reading for the checkers is left out of transcripts like `means`. Each field that holds labels or readings rather than words the entry says, `model_steps` among them, also goes into the check's label keys (the café's `LABEL_KEYS` in `harness/datacheck.py`, which has `model_step` but not `model_steps`); the check reads a field left out as words of the entry."
+  ]
+ },
+ {
+  "command": "grep -nE 'A result event may carry readings for the checkers beside the answer the agent sees' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "48:A World line such as \"booking call gets no answer (booked)\" is played in full: the fake does the work, and the agent sees no answer. When a forced World line disagrees with what the fake holds, as after a variant's earlier calls, what the fake holds wins: it answers from its own state, and `happened` records the line as not played. A result event may carry readings for the checkers beside the answer the agent sees, such as what a lookup showed; the data-file rules say how to add them. Give the fake enough ids for the data file's action limit, so a long run never runs out. Café: `harness/fake.py`."
+  ]
+ },
+ {
+  "command": "grep -nE 'it is a template over those fields too, filled from that answer\\. The message judge knows every rendering of every sentence' .claude/skills/agent-spec-to-pytest-bdd/references/data-file.md",
+  "exit": 0,
+  "output_tail": [
+   "45:Ids the fake issues (the café's `hold_ids` and `confirmation_ids`) number at least `action_limit`, since each action makes at most one call. A sentence is a Python format string over the keys of `values` and the ids the fake issues. When a sentence must name what the agent saw in a tool's answer, such as the fields of a record a lookup returned, it is a template over those fields too, filled from that answer. The message judge knows every rendering of every sentence: each sentence filled with every id or record the fake can give it, as the café fills each with every confirmation id. `means`, `change` and `judge` are readings for the checkers; a transcript leaves them out."
+  ]
+ },
+ {
+  "command": "grep -nE 'as digits or as the word the spec writes it as' .claude/skills/agent-spec-to-pytest-bdd/references/data-file.md",
+  "exit": 0,
+  "output_tail": [
+   "24:| `wording` | `\"builder's own\"` when its value holds words the cited text does not | without it, every word of the value is in the cited text, and a number value appears there, as digits or as the word the spec writes it as (\"two\" for 2) |"
+  ]
+ },
+ {
+  "command": "grep -nE 'Tests reach it through four methods only:.*`happen` \\(a World line no tool call causes.*it changes nothing and `happened` records the line as not happened' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "46:One fake per outside system, behind a **test-control interface**. The agent reaches it through `call(tool, args)` only, as it would reach the real tools. Tests reach it through four methods only: `start` (the starting situation of a Given line), `force_next` (the next answer of one tool, from a World line), `happen` (a World line no tool call causes, such as a status that changes on its own during the conversation) and `happened` (every call with its answer, and what the system now holds). `happen` changes what the fake holds directly; when the fake's state no longer allows the line, because earlier calls left the system where it cannot happen, it changes nothing and `happened` records the line as not happened. The café has no such line and so no `happen`. An unforced call is answered from the fake's own state, as `claims.md` says the system behaves; where the claims leave a choice open, the fake reads a labelled `fake` entry of the data file."
+  ]
+ },
+ {
+  "command": "grep -nE 'When a forced World line disagrees with what the fake holds.*the World line wins' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md && ! grep -n 'what the fake holds wins' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md",
+  "exit": 1,
+  "output_tail": []
+ },
+ {
+  "command": "grep -nE 'a World line no call causes is played through `happen` as soon as it is the next World line, before the agent.s next action, and the agent is not told' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "54:The agent slot is the one place an agent plugs in: any object with `act(events)` returning one action, which is a tool call, a message, or a message and a tool call. The driver plays the World lines around it: the visitor speaks when the agent hands the turn back and the next World line is the visitor's; a tool call is answered as the next World line says when that line is about the same tool, otherwise by the fake; a World line no call causes is played through `happen` as soon as it is the next World line, before the agent's next action, and the agent is not told; the conversation is over when the agent sends a message and no visitor line follows. A run stops at the data file's action limit. Café: `harness/slot.py`."
+  ]
+ },
+ {
+  "command": "grep -nE 'The test accepts the scenario when every path has the same agent steps; when the paths. agent steps differ, the scenario is a finding' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "64:`check.replay` may give more than one path for a scenario, when a World line can come before or after an agent step. The test accepts the scenario when every path has the same agent steps; when the paths' agent steps differ, the scenario is a finding (step 10)."
+  ]
+ },
+ {
+  "command": "grep -nE 'Wherever it has no branch for a visitor.s meaning or for a tool.s answer, it raises `NotImplementedError` with the reason, and it never fails with any other error\\. It need not detect every state no scenario reaches' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md && grep -nE '^Done when every scenario left out in step 1, and every variant not caught because no scenario reaches its case \\(step 9\\), has a finding with its test\\. These two are where the findings for cases no scenario reaches come from' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "62:`ReferenceAgent` is plain Python that follows the table \"What the agent does\" in `rules.md`, as `model.py`'s agent steps state it, and says only the agent sentences of the data file. Wherever it has no branch for a visitor's meaning or for a tool's answer, it raises `NotImplementedError` with the reason, and it never fails with any other error. It need not detect every state no scenario reaches: elsewhere it takes the step of the row its branch matches. A stop marks a case no feature file reaches (the café's F2), but the findings for unreached cases come from the scenarios left out and the variants not caught (step 10), not from a walk through the agent's branches. Café: `harness/agents.py`, `ReferenceAgent`.",
+   "92:Done when every scenario left out in step 1, and every variant not caught because no scenario reaches its case (step 9), has a finding with its test. These two are where the findings for cases no scenario reaches come from."
+  ]
+ },
+ {
+  "command": "grep -n 'not open them before `variant_results.json` is committed' .claude/skills/agent-spec-to-pytest-bdd/references/variants.md && grep -n 'Until `variant_results.json` is$' .claude/skills/agent-spec-to-pytest-bdd/references/variants.md",
+  "exit": 0,
+  "output_tail": [
+   "7:> not open them before `variant_results.json` is committed.",
+   "11:> `harness/slot.py`, `harness/data.py` and `variant_results.py`. Until `variant_results.json` is"
+  ]
+ },
+ {
+  "command": "grep -nE 'per rule sentence that disagrees with the rule.s own rows of \"What the agent does\", where the tests had to pick a reading' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "90:Write `spec_findings.json` from [the findings template](assets/spec_findings.template.json): one finding per scenario left out in step 1, per case only a missing scenario could reach (step 9), per free choice of the data file that turns out to be a fact about a system or a decision only the owner can make, and per rule sentence that disagrees with the rule's own rows of \"What the agent does\", where the tests had to pick a reading. A scenario whose paths through `model.py` take different agent steps (step 6) is a finding too. Each finding has the fields of agent-spec's finding format ([references/verification.md](../agent-spec/references/verification.md)), plus the lines the spec is missing and what the test side adds once they exist. A scenario left out because its case lies outside the conversation can get no World lines: its finding proposes dropping the scenario and offers none. A test checks that each finding is there and names its rule."
+  ]
+ },
+ {
+  "command": "grep -nE 'A scenario left out because its case lies outside the conversation can get no World lines: its finding proposes dropping the scenario and offers none' .claude/skills/agent-spec-to-pytest-bdd/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "90:Write `spec_findings.json` from [the findings template](assets/spec_findings.template.json): one finding per scenario left out in step 1, per case only a missing scenario could reach (step 9), per free choice of the data file that turns out to be a fact about a system or a decision only the owner can make, and per rule sentence that disagrees with the rule's own rows of \"What the agent does\", where the tests had to pick a reading. A scenario whose paths through `model.py` take different agent steps (step 6) is a finding too. Each finding has the fields of agent-spec's finding format ([references/verification.md](../agent-spec/references/verification.md)), plus the lines the spec is missing and what the test side adds once they exist. A scenario left out because its case lies outside the conversation can get no World lines: its finding proposes dropping the scenario and offers none. A test checks that each finding is there and names its rule."
+  ]
+ },
+ {
+  "command": "! git diff 7a797a56db32a572690b4710c835047878696fc7...HEAD | grep -E '^\\+[^+]' | grep -iE 'harbor|HG-[0-9]|customer|refund|cancel|ship|FakeHarborGoods|request_staff_followup|R-1[2-4]|SC-[0-9]+'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "test -z \"$(git diff --name-only 7a797a56db32a572690b4710c835047878696fc7...HEAD | grep -vE '^\\.claude/skills/agent-spec-to-pytest-bdd/(SKILL\\.md|references/|assets/)')\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python generate_features.py --check",
+  "exit": 0,
+  "output_tail": [
+   "Using CPython 3.11.10",
+   "Creating virtual environment at: .venv",
+   "Installed 29 packages in 108ms",
+   "feature files equal the script's output",
+   "data.json agrees with the spec"
+  ]
+ },
+ {
+  "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run pytest -q",
+  "exit": 0,
+  "output_tail": [
+   "........................................................................ [ 10%]",
+   "........................................................................ [ 21%]",
+   "........................................................................ [ 32%]",
+   "........................................................................ [ 43%]",
+   "........................................................................ [ 54%]",
+   "........................................................................ [ 64%]",
+   "........................................................................ [ 75%]",
+   "........................................................................ [ 86%]",
+   "........................................................................ [ 97%]",
+   ".................                                                        [100%]",
+   "665 passed in 16.72s"
+  ]
+ },
+ {
+  "command": "cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python variant_results.py --check",
+  "exit": 0,
+  "output_tail": [
+   "variant_results.json equals a rerun"
+  ]
+ },
+ {
+  "command": "uv run python .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "84 task(s), 0 problem(s)"
+  ]
+ }
+]
