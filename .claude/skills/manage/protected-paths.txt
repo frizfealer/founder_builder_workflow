@@ -52,6 +52,11 @@ append-only  tasks/misses/
 named        .claude/skills/*/verify.txt
 named        eval/*/verify.txt
 
+# The paths of its skill an eval's trials read, which checks.py stale and tasks.py batch read from
+# the working branch to tell when a result of the eval is out of date: a task changes one only
+# when its may_edit names it, so the list that flags an outdated result keeps every path it watches
+named        eval/*/reads.txt
+
 # The manager's own checks: the whole manager skill (the list, the scripts and tests, the limits
 # config, the skill text and agents) and its links in .claude/
 named        .claude/skills/manage/
