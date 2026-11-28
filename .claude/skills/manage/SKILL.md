@@ -419,7 +419,8 @@ All from the repo root, all with `python3`:
 - `scripts/checks.py tokens [<id> <n>]`: adds an agent's tokens to its task's count for the run;
   with no arguments, prints each task's count and the total.
 
-Tests: `uv run --with pytest pytest .claude/skills/manage/tests`. They run in temporary git repos.
+Tests: `uv run --isolated --with pytest --with pytest-xdist pytest -q -n 4 .claude/skills/manage/tests`.
+They run in temporary git repos.
 
 Every other rule here is prose until it is broken once.
 

@@ -186,7 +186,7 @@ def test_verify_timeout_kills_the_command_and_its_children(skills, tmp_path, mon
 # --- the lists and the protected-path rule -------------------------------------------------------
 
 LISTS = {
-    "manage": ["uv run --with pytest pytest -q .claude/skills/manage/tests",
+    "manage": ["uv run --isolated --with pytest --with pytest-xdist pytest -q -n 4 .claude/skills/manage/tests",
                "python3 .claude/skills/manage/scripts/tasks.py lint"],
     "agent-spec": ["uv run --with pytest pytest -q .claude/skills/agent-spec/tests",
                    "uv run python .claude/skills/agent-spec/scripts/check.py "
@@ -206,6 +206,14 @@ def test_each_skill_lists_the_commands_the_task_notes_name():
         listed = checks.verify_commands((skills / skill / "verify.txt").read_text())
         assert [c for c in commands if c not in listed] == [], skill
         assert [c for c in listed if checks.paid_calls(c)] == [], skill
+
+
+def test_skill_tests_line_states_the_verify_test_command():
+    """Should state, in SKILL.md's line that starts `Tests:`, the manager's test command as its verify.txt runs it, on more than one worker (task 141)."""
+    command = LISTS["manage"][0]
+    assert command in checks.verify_commands((SKILL / "verify.txt").read_text())
+    assert re.search(r"-n [2-9]", command)
+    assert f"Tests: `{command}`." in text("SKILL.md")
 
 
 def test_protected_list_names_every_verify_txt():
