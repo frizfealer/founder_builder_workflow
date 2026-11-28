@@ -1,24 +1,33 @@
 """The booking tools against the real booking system, with no model: each call they send is answered by
-cafe_agent.booking_system on the test's own store, through the interface they call now (architecture notes, AD-4).
-tests/test_booking_tools.py tests the same tools with scripted answers, which also force "taken", and the answers the
-booking system does not give yet: "hold expired" and no answer."""
+cafe_agent.booking_system on the test's own store, through the interface they call now (architecture notes, AD-4),
+or gets no answer when the test's switch withholds it (throwaway_store.withhold). tests/test_booking_tools.py tests
+the same tools with scripted answers."""
 from dataclasses import replace
 
-from cafe_agent.booking_tools import SUCCEEDED, BookingTools, Terms
+import pytest
+
+import throwaway_store
+from cafe_agent.booking_system import HOLD_LIFETIME
+from cafe_agent.booking_tools import BOOK, FAILED, HOLD, RELEASE, SUCCEEDED, UNKNOWN, Answered, BookingTools, Terms
 from test_booking_system import holds, reservations
 
 TERMS = Terms(date="2026-11-21", time="19:00", party_size=8, name="Dana Lee")
 CHANGED = replace(TERMS, party_size=4)
 
 
-def run(gen, booking_system):
-    """Run one tool call, each SystemCall it sends answered by the booking system: (the calls' answers, its Outcome)."""
+def run(gen, booking_system, withheld=None):
+    """Run one tool call, each SystemCall it sends answered by the booking system, except that the call of the tool
+    `withheld` names, if any, gets no answer: (tool, did_work), as throwaway_store.withhold takes it. Returns (the
+    calls' answers, None for one that got no answer; its Outcome)."""
     answers = []
     try:
         call = next(gen)
         while True:
-            reply = booking_system.call(call)
-            answers.append(reply.payload["answer"])
+            if withheld and call.tool == withheld[0]:
+                reply = throwaway_store.withhold(booking_system, call, withheld[1])
+            else:
+                reply = booking_system.call(call)
+            answers.append(reply.payload["answer"] if isinstance(reply, Answered) else None)
             call = gen.send(reply)
     except StopIteration as done:
         return answers, done.value
@@ -32,14 +41,18 @@ def held(booking_system):
     return tools
 
 
+def said_yes(tools):
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+    return tools
+
+
 def test_hold_then_book_after_a_yes_books_the_table_in_the_store(booking_system, store):
     """Should hold the table, then, after the visitor's yes to its terms, book it with the booking system's
     confirmation id, which the store holds as a reservation."""
     tools = held(booking_system)
     assert (tools.held.hold_id, [h[0] for h in holds(store)]) == ("H-1", ["H-1"])
-    tools.visitor_message()
-    tools.record_yes(TERMS)
-    answers, outcome = run(tools.book(), booking_system)
+    answers, outcome = run(said_yes(tools).book(), booking_system)
     assert (answers, outcome.status, outcome.confirmation_id) == (["booked"], SUCCEEDED, "SUN-1")
     assert holds(store) == [] and [r[0] for r in reservations(store)] == ["SUN-1"]
 
@@ -61,3 +74,58 @@ def test_change_releases_the_old_hold_then_holds_the_changed_table(booking_syste
     answers, outcome = run(tools.change(CHANGED), booking_system)
     assert (answers, outcome.status) == (["released", "held"], SUCCEEDED)
     assert [(h[0], h[1], h[4]) for h in holds(store)] == [(tools.held.hold_id, 3, 4)]
+
+
+def test_book_after_the_hold_expired_is_hold_expired_from_the_booking_system(booking_system, store, clock):
+    """Should tell the agent the hold expired and nothing is booked or held, from the booking system's own "hold
+    expired" once the clock has passed the hold's 10 minutes, and hold the table again (C-03, R-10)."""
+    tools = said_yes(held(booking_system))
+    clock.move_on(HOLD_LIFETIME)
+    answers, outcome = run(tools.book(), booking_system)
+    assert (answers, outcome.status, tools.held) == (["hold expired"], FAILED, None)
+    assert (holds(store), reservations(store)) == ([], [])
+    answers, outcome = run(tools.hold(TERMS), booking_system)
+    assert (answers, outcome.status) == (["held"], SUCCEEDED)
+    assert [h[0] for h in holds(store)] == [tools.held.hold_id]
+
+
+def store_state(store):
+    """The holds and reservations in the store, by hold id or confirmation id."""
+    return [h[0] for h in holds(store)], [r[0] for r in reservations(store)]
+
+
+@pytest.mark.parametrize("did_work, in_store", [(True, (["H-1"], [])), (False, ([], []))])
+def test_hold_whose_answer_is_withheld_is_unknown_and_the_store_shows_whether_it_held(booking_system, store,
+                                                                                     did_work, in_store):
+    """Should give the booking tools no answer for a withheld hold, which they report as unknown, holding nothing in
+    their record, while the store holds the table only when the call did its work (C-02, D2)."""
+    tools = BookingTools()
+    tools.visitor_message()
+    answers, outcome = run(tools.hold(TERMS), booking_system, withheld=(HOLD, did_work))
+    assert (answers, outcome.status, tools.held) == ([None], UNKNOWN, None)
+    assert store_state(store) == in_store
+
+
+@pytest.mark.parametrize("did_work, in_store", [(True, ([], ["SUN-1"])), (False, (["H-1"], []))])
+def test_booking_whose_answer_is_withheld_is_unknown_and_the_store_shows_whether_it_booked(booking_system, store,
+                                                                                          did_work, in_store):
+    """Should give the booking tools no answer for a withheld booking, which they report as unknown and never send
+    again, while the store holds the reservation only when the call did its work (C-04, R-11)."""
+    tools = said_yes(held(booking_system))
+    answers, outcome = run(tools.book(), booking_system, withheld=(BOOK, did_work))
+    assert (answers, outcome.status) == ([None], UNKNOWN)
+    assert store_state(store) == in_store
+    assert run(tools.book(), booking_system)[0] == []
+
+
+@pytest.mark.parametrize("did_work, in_store", [(True, ([], [])), (False, (["H-1"], []))])
+def test_release_whose_answer_is_withheld_is_unknown_and_the_store_shows_whether_it_released(booking_system, store,
+                                                                                            did_work, in_store):
+    """Should give the booking tools no answer for a withheld release, which they report as unknown and after which
+    they hold nothing again, while the store keeps the hold only when the call did not do its work (C-05, D2)."""
+    tools = held(booking_system)
+    tools.visitor_message()
+    answers, outcome = run(tools.release(), booking_system, withheld=(RELEASE, did_work))
+    assert (answers, outcome.status) == ([None], UNKNOWN)
+    assert store_state(store) == in_store
+    assert run(tools.hold(TERMS), booking_system)[0] == []

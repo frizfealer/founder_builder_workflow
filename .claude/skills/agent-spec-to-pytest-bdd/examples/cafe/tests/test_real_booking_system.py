@@ -1,17 +1,26 @@
-"""--real-booking-system (tasks 129 and 130): the scenarios against the café's own booking system on a throwaway
+"""--real-booking-system (tasks 129, 130 and 131): the scenarios against the café's own booking system on a throwaway
 Postgres, through harness/real.py, with the reference agent and no LLM call."""
 import json
 import subprocess
 import sys
+from datetime import timedelta
 
+import psycopg
 import pytest
 
-from harness.data import HERE, tool, values
+from harness.agents import AGENTS
+from harness.data import HERE, data, render, scenario, tool, tool_kind, values
 from harness.fake import Outcome
-from harness.real import RealBookingSystem
+from harness.real import ANOTHER_VISITOR, NO_ANSWER, RealBookingSystem
+from harness.slot import Driver, world_line
+from cafe_agent.booking_tools import Answered  # noqa: I001  importable once harness.real is imported
 
 GATING = ["SC-08", "SC-04", "SC-10", "SC-26"]  # task 129's: every call answered, the table free
 TAKEN = ["SC-07", "SC-02", "SC-23"]  # task 130's: a table taken, from the café's own tables and reservations
+# task 131's: a hold that expired or a call that gets no answer, forced by the switches of throwaway_store.py
+EXPIRED_OR_UNANSWERED = ["SC-03", "SC-05", "SC-06", "SC-09", "SC-11", "SC-12", "SC-13", "SC-14", "SC-15", "SC-16",
+                         "SC-18", "SC-20", "SC-22", "SC-24"]
+ANSWERS = ("held", "taken", "booked", "released", "hold expired")  # what only the booking system answers
 
 
 def run_real(scenarios, out):
@@ -49,16 +58,93 @@ def test_run_features_whose_table_is_taken_against_the_real_booking_system_passe
     assert holds == {"SC-07": ["taken"], "SC-02": [], "SC-23": ["held", "taken"]}
 
 
+def test_run_features_with_an_expired_hold_or_an_unanswered_call_against_the_real_booking_system_passes(tmp_path):
+    """Should pass the fourteen scenarios of an expired hold or a call with no answer with the reference agent
+    against the real booking system, every message judged from the data file, each "hold expired" the booking
+    system's own and each call the World says gets no answer reaching the agent as the stand-in's no-answer error."""
+    _, results = run_real(EXPIRED_OR_UNANSWERED, tmp_path)
+    no_answer = render(data()["answers"][NO_ANSWER]["value"])
+    for sc in EXPIRED_OR_UNANSWERED:
+        said = [o.answer for o in (world_line(label).outcome for label in scenario(sc)["world"][1:]) if o]
+        seen = [NO_ANSWER if e["is_error"] else e["payload"]["answer"] for e in results[sc]]
+        assert seen == said, (sc, seen, said)
+        assert all(e["payload"] == no_answer for e in results[sc] if e["is_error"])
+
+
+class Marked:
+    """The booking system, each answer it gives marked with a number of its own, so an answer in a result event can
+    be traced to the booking system."""
+
+    def __init__(self, booking_system):
+        self._system, self._marks = booking_system, 0
+
+    def call(self, system_call):
+        reply = self._system.call(system_call)
+        self._marks += 1
+        return Answered(reply.payload | {"mark": self._marks})
+
+    def set_tables(self, tables):
+        self._system.set_tables(tables)
+
+
+def in_store(store):
+    """The agent's visitor's holds and reservations in the store: (hold count, reservation count)."""
+    with psycopg.connect(store) as conn:
+        found = conn.execute("SELECT confirmation_id IS NULL FROM table_sitting WHERE name <> %s",
+                             (ANOTHER_VISITOR,)).fetchall()
+    return sum(held for held, in found), sum(not held for held, in found)
+
+
+WORK = {"hold": (1, 0), "book": (-1, 1), "release": (-1, 0)}  # what a call that did its work changes in in_store
+
+
+class Watched(RealBookingSystem):
+    """RealBookingSystem that records, for each call that got no answer, its kind and in_store before and after it."""
+
+    def __init__(self, booking_system, clock, store):
+        super().__init__(booking_system, clock)
+        self._store, self.withheld = store, []
+
+    def call(self, name, args):
+        before = in_store(self._store)
+        result = super().call(name, args)
+        if result["answer"] == NO_ANSWER:
+            self.withheld.append((tool_kind(name), before, in_store(self._store)))
+        return result
+
+
+@pytest.mark.parametrize("sc", EXPIRED_OR_UNANSWERED)
+def test_gating_run_answers_come_from_the_booking_system_and_a_withheld_call_did_what_the_world_says(sc, booking_system,
+                                                                                                   clock, store):
+    """Should, in the scenario's run with the reference agent against the real booking system, give the agent every
+    "held", "taken", "booked", "released" and "hold expired" as an answer the booking system itself gave, none twice;
+    and leave the store, after each call whose answer is withheld, changed by that call's work when the World line
+    says it did its work, "(table held)", "(booked)" or "(released)", and unchanged when it says it did not."""
+    system = Watched(Marked(booking_system), clock, store)
+    first, *rest = scenario(sc)["world"]
+    world = [world_line(label) for label in rest]
+    system.start(table_free=first == "The table is free")
+    run = Driver(world, system, AGENTS["reference"]()).run()
+    assert run.played == run.lines, run.stopped
+    marks = [e["payload"].get("mark") for e in run.events if e["kind"] == "result" and e["answer"] in ANSWERS]
+    assert None not in marks and len(set(marks)) == len(marks), marks
+    said = [line.outcome for line in world if line.outcome and line.outcome.answer == NO_ANSWER]
+    assert [kind for kind, _, _ in system.withheld] == [o.kind for o in said]
+    for (kind, before, after), outcome in zip(system.withheld, said):
+        work = WORK[kind] if outcome.done else (0, 0)
+        assert (after[0] - before[0], after[1] - before[1]) == work, (kind, outcome, before, after)
+
+
 def hold_args():
     """The scenarios' hold call: the data file's date, time, party size and name."""
     return {a: values()[key] for a, key in tool("hold")["args"].items()}
 
 
-def test_call_gives_the_agent_the_data_files_ids_for_the_booking_systems_own(booking_system):
+def test_call_gives_the_agent_the_data_files_ids_for_the_booking_systems_own(booking_system, clock):
     """Should give the agent the data file's hold ids and confirmation ids, in order, in place of those the booking
     system issues, in the payload and in the result's ids, so the sentences the judge answers from the data file
     hold them; and send the booking system its own hold id when the agent books with the one it was given."""
-    system = RealBookingSystem(booking_system)
+    system = RealBookingSystem(booking_system, clock)
     held = [system.call(tool("hold")["name"], hold_args() | {"party_size": n}) for n in (2, 2)]
     booked = [system.call(tool("book")["name"], {"hold_id": h["ids"]["hold_id"]}) for h in held]
     assert [h["payload"]["hold_id"] for h in held] == [h["ids"]["hold_id"] for h in held] == values()["hold_ids"][:2]
@@ -67,43 +153,52 @@ def test_call_gives_the_agent_the_data_files_ids_for_the_booking_systems_own(boo
     assert [b["ids"]["confirmation_id"] for b in booked] == values()["confirmation_ids"][:2]
 
 
-def test_world_line_answer_the_booking_system_does_not_give_fails_the_run(booking_system):
+def test_world_line_answer_the_booking_system_does_not_give_fails_the_run(booking_system, clock):
     """Should fail the run when a World line says a call answers what the booking system did not answer, rather than
-    force that answer: here a booking the World says expired, of a hold the booking system books."""
-    system = RealBookingSystem(booking_system)
+    force that answer: here a hold the World says is held, in a café whose one table is booked."""
+    system = RealBookingSystem(booking_system, clock)
+    system.start(table_free=False)
+    system.force_next(Outcome("hold", "held", True))
+    with pytest.raises(AssertionError, match="answers 'held'; the booking system answered {'answer': 'taken'}"):
+        system.call(tool("hold")["name"], hold_args())
+
+
+def test_booking_the_world_says_expired_is_hold_expired_from_the_booking_system_once_its_clock_moves_on(
+        booking_system, clock, store):
+    """Should, for a World line that says a booking answers "hold expired", move the booking system's clock on by
+    the hold's 10 minutes before the booking reaches it, so the booking system answers "hold expired" itself and
+    books nothing; and leave the clock as it is for a booking the World does not say expired."""
+    system = RealBookingSystem(booking_system, clock)
     system.start(table_free=True)
+    started = clock()
     held = system.call(tool("hold")["name"], hold_args())
     system.force_next(Outcome("book", "hold expired", False))
-    with pytest.raises(AssertionError, match="hold expired"):
-        system.call(tool("book")["name"], {"hold_id": held["ids"]["hold_id"]})
-
-
-def test_unanswered_call_is_not_forced_yet(booking_system):
-    """Should refuse a World line of a call with no answer, which waits for slice 131's switches, instead of
-    answering in the booking system's place."""
-    system = RealBookingSystem(booking_system)
-    with pytest.raises(NotImplementedError, match="131"):
-        system.force_next(Outcome("hold", "no answer", True))
+    assert system.call(tool("book")["name"], {"hold_id": held["ids"]["hold_id"]})["payload"] == {
+        "answer": "hold expired"}
+    assert (clock() - started, in_store(store)) == (timedelta(minutes=10), (0, 0))
+    held = system.call(tool("hold")["name"], hold_args())
+    assert system.call(tool("book")["name"], {"hold_id": held["ids"]["hold_id"]})["answer"] == "booked"
+    assert clock() - started == timedelta(minutes=10)
 
 
 def hold(system, **args):
     return system.call(tool("hold")["name"], hold_args() | args)["payload"]["answer"]
 
 
-def test_table_taken_at_the_start_is_a_cafe_of_one_table_already_booked(booking_system):
+def test_table_taken_at_the_start_is_a_cafe_of_one_table_already_booked(booking_system, clock):
     """Should start 'The table is taken' as a café whose one table, its table for 8, is booked for the scenario's
     sitting, so the booking system itself answers a hold for that sitting "taken", whatever the party, and holds
     the table for a sitting after it, with no World line forcing either answer."""
-    system = RealBookingSystem(booking_system)
+    system = RealBookingSystem(booking_system, clock)
     system.start(table_free=False)
     assert [hold(system), hold(system, party_size=2), hold(system, time="20:30")] == ["taken", "taken", "held"]
 
 
-def test_hold_the_world_says_is_taken_meets_another_visitors_bookings(booking_system):
+def test_hold_the_world_says_is_taken_meets_another_visitors_bookings(booking_system, clock):
     """Should, for a World line that says a hold answers "taken" while a table that seats the party is free, have
     another visitor book every such table for that sitting before the hold reaches the booking system, which then
     answers "taken" itself; the tables too small for the party stay free."""
-    system = RealBookingSystem(booking_system)
+    system = RealBookingSystem(booking_system, clock)
     system.start(table_free=True)
     held = system.call(tool("hold")["name"], hold_args())
     system.call(tool("release")["name"], {"hold_id": held["ids"]["hold_id"]})

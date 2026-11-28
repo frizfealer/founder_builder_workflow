@@ -1,6 +1,7 @@
 """The booking system on its throwaway Postgres, with no model: the store each test gets, hold, book and release
-answered as claims.md C-01, C-04, C-05, C-14, C-15 and C-18 say, the café's table list as data, and no two holds or
-reservations of one table overlapping, even when two connections race (C-19, D8; architecture notes, AD-3, AD-4)."""
+answered as claims.md C-01, C-03, C-04, C-05, C-14, C-15 and C-18 say, the café's table list as data, and no two
+holds or reservations of one table overlapping, even when two connections race (C-19, D8; architecture notes, AD-3,
+AD-4)."""
 import os
 import subprocess
 import sys
@@ -299,6 +300,73 @@ def test_hold_at_a_time_in_between_is_rejected_as_an_input_error_and_stores_noth
         booking_system.call(hold(8, time=time))
     assert (holds(store), reservations(store)) == ([], [])
     assert [booking_system.call(hold(2, time=t)).payload["answer"] for t in ("19:00", "19:30")] == ["held", "held"]
+
+
+# ---------------------------------------------------------------------- a hold lapses on the clock
+
+
+def test_book_after_the_clock_passes_the_holds_10_minutes_is_hold_expired_and_books_nothing(booking_system, store,
+                                                                                            clock):
+    """Should answer a booking "hold expired", book nothing and remove the hold, once the clock has reached the hold's
+    expiry, 10 minutes after it was placed; and book a hold whose expiry the clock has not reached (C-03, C-04)."""
+    expiring, live = (booking_system.call(hold(2)).payload["hold_id"] for _ in range(2))
+    clock.move_on(timedelta(minutes=9, seconds=59))
+    assert booking_system.call(SystemCall(BOOK, {"hold_id": live})).payload["answer"] == "booked"
+    clock.move_on(timedelta(seconds=1))
+    assert booking_system.call(SystemCall(BOOK, {"hold_id": expiring})) == Answered({"answer": "hold expired"})
+    assert holds(store) == []
+    assert [r[0] for r in reservations(store)] == ["SUN-1"]
+
+
+def test_hold_on_a_table_whose_only_overlapping_hold_expired_gets_it_and_the_expired_hold_is_gone(booking_system,
+                                                                                                store, clock):
+    """Should hold the table whose only hold of an overlapping sitting has expired, deleting the expired hold, and
+    leave the holds that have not expired, the reservations and the expired holds of sittings that do not overlap
+    (C-03, C-19; AD-3)."""
+    booking_system.call(hold(8))  # H-1, table 5, 19:00 to 20:30
+    booking_system.call(hold(8, time="21:00"))  # H-2, table 5, 21:00 to 22:30
+    booking_system.call(SystemCall(BOOK, {"hold_id": booking_system.call(hold(4)).payload["hold_id"]}))  # table 3
+    clock.move_on(timedelta(minutes=10))  # H-1 and H-2 have expired
+    booking_system.call(hold(4, time="19:30"))  # H-4, table 4, 19:30 to 21:00: it lapses H-1, whose sitting overlaps
+    # 19:30 to 21:00 overlaps H-4, which has not expired, and the reservation, and only touches H-2, which stays
+    assert booking_system.call(hold(8, name="Sam Ito", time="19:30")) == Answered({"answer": "held", "hold_id": "H-5"})
+    assert [(h[0], h[1], h[5]) for h in holds(store)] == [("H-2", 5, "Dana Lee"), ("H-4", 4, "Dana Lee"),
+                                                         ("H-5", 5, "Sam Ito")]
+    assert [r[1] for r in reservations(store)] == [3]
+
+
+def test_hold_deletes_the_expired_hold_and_places_its_own_in_one_transaction(booking_system, store, clock,
+                                                                             monkeypatch):
+    """Should delete the expired holds and place the new hold in one transaction, so a hold that fails after the
+    deletion leaves the expired hold in the store."""
+    booking_system.call(hold(8))
+    clock.move_on(timedelta(minutes=10))
+    monkeypatch.setattr(booking_system_module, "HOLD_SQL", "SELECT 1 / 0")
+    with pytest.raises(psycopg.errors.DivisionByZero):
+        booking_system.call(hold(8, name="Sam Ito"))
+    assert [h[0] for h in holds(store)] == ["H-1"]
+
+
+@pytest.mark.parametrize("tool, answer", [(BOOK, "hold expired"), (RELEASE, "released")])
+def test_book_or_release_of_an_expired_hold_another_hold_deleted_answers_for_it(booking_system, store, clock, tool,
+                                                                                 answer):
+    """Should answer a booking of a hold that expired and was deleted when another conversation held its table
+    "hold expired", and a release of it "released", as a hold that expired in place is answered, not raise as for a
+    hold the store never had (C-04, C-05)."""
+    expired = booking_system.call(hold(8)).payload["hold_id"]
+    clock.move_on(timedelta(minutes=10))
+    booking_system.call(hold(8, name="Sam Ito"))
+    assert booking_system.call(SystemCall(tool, {"hold_id": expired})) == Answered({"answer": answer})
+    assert [h[5] for h in holds(store)] == ["Sam Ito"]
+    assert reservations(store) == []
+
+
+def test_release_of_an_expired_hold_is_released_and_frees_its_table(booking_system, store, clock):
+    """Should answer a release of a hold that expired, still in the store, "released" and delete it (C-05)."""
+    hold_id = booking_system.call(hold(8)).payload["hold_id"]
+    clock.move_on(timedelta(minutes=10))
+    assert booking_system.call(SystemCall(RELEASE, {"hold_id": hold_id})) == Answered({"answer": "released"})
+    assert holds(store) == []
 
 
 @pytest.mark.parametrize("tool", [BOOK, RELEASE])

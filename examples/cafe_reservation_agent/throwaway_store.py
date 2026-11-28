@@ -11,9 +11,16 @@ café's tables, no holds or reservations. When its `with` ends it stops the serv
 MissingBinaries, naming them, when a binary is not on PATH. Starting takes about 1 to 2 seconds; a copy of the
 template is quick, so a test run starts one server and gives each test its own store.
 
+It also holds the two switches the tests force a failure with (AD-4). They only force a failure; every answer still
+comes from the booking system:
+- `Clock`, the booking system's clock in a test, which says one time until the test moves it on, so a hold expires
+  when the test moves the clock past its 10 minutes;
+- `withhold`, which sends a call or not, as the scenario's World line says the call did its work or not, and gives
+  back Unanswered either way, dropping the booking system's answer.
+
 It serves the tests only, the café agent's and the café BDD harness's --real-booking-system run, so it sits beside
-the cafe_agent package, not in it: the product does not ship it, and gate.py's record of the agent's code leaves it
-out.
+the cafe_agent package, not in it: the product does not ship it. gate.py records it with the agent's code, since a
+--real-booking-system run uses it.
 """
 import shutil
 import socket
@@ -28,6 +35,7 @@ import psycopg
 from psycopg import sql
 
 from cafe_agent.booking_system import create_store
+from cafe_agent.booking_tools import Unanswered
 
 BINARIES = ("initdb", "pg_ctl")  # pg_ctl starts the postgres binary installed beside it
 TEMPLATE = "cafe_template"
@@ -83,6 +91,29 @@ def server():
             _run(["pg_ctl", "-D", str(data), "-m", "immediate", "-w", "stop"])
     finally:
         shutil.rmtree(folder, ignore_errors=True)
+
+
+class Clock:
+    """A booking system's clock (BookingSystem's `clock`) that says `now`, a datetime with a time zone, until
+    move_on moves it."""
+
+    def __init__(self, now):
+        self.now = now
+
+    def __call__(self):
+        return self.now
+
+    def move_on(self, by):
+        """Move the clock on by `by`, a timedelta."""
+        self.now += by
+
+
+def withhold(booking_system, system_call, did_work):
+    """The call with its answer withheld: sent to booking_system only when did_work, so the store shows the work done
+    or not, and Unanswered either way, in place of the booking system's answer."""
+    if did_work:
+        booking_system.call(system_call)
+    return Unanswered()
 
 
 def _free_port():
