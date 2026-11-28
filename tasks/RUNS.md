@@ -1,5 +1,48 @@
 # Manager runs
 
+## Run 2026-11-27 21:30
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 128: Café spec: the booking system is part of the product, with its tables, sittings and start times; merge dbe9702; tokens 0 this run (task total 1109424; main session: not recorded). Carried over from the last run's park with owner_verified set: task/128 at 9bec2b8 had passed review 128-1 and the re-check 128-2. This run reran checks.py verify and try-merge with its 16 check commands on the updated working branch, and both passed. No new agent and no paid call.
+- task 138: Café: gate.py's report hashes only the files git tracks in the café agent package; merge db656ae; tokens 188533 (task total 188533; main session: not recorded). The fingerprint lists the package with git ls-files. An untracked .DS_Store, swap file or notes.txt leaves --report holding, and a changed tracked file still fails it. No paid call. Review 138-1 passed with three minors. The fix pass fixed all three, and the re-check (138-2) passed.
+- task 129: Café booking system tracer: hold, book and release on Postgres, with a scenario run against it; merge 7c9b309; tokens 879936 (task total 879936; main session: not recorded). A booking system module on Postgres, with a throwaway Postgres per test run and a template database per test. A --real-booking-system option runs SC-08, SC-04, SC-10 and SC-26 against it. SC-08 with the café agent and the LLM message judge passed in 3 of 3 runs. The first steps are done: judge_cases_d.json is in CASE_FILES with J96, the judge check holds as today (95 of 96), the test_slice_b.py heading is back, and C-20 is answered. Claude API spend 0.2759 USD of the 5 USD cap, one rerun after the fix pass included. Review 129-1 passed with six minors and one pre-existing point. The fix pass fixed five and moved the test server out of the product package. The re-check (129-2) passed. The advisor ruled HOLDS twice on the builders' decisions (129-1, 129-2).
+- branch task/128 deleted, last commit 9bec2b891695400aeb710564f39cee452448922c
+- branch task/138 deleted, last commit 1441aaffcb9d551cca939b1e14f90040981dc048
+- branch task/129 deleted, last commit cfbab861af95b42197609e1c75a91bd599a14cfd
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 129: 879936
+- task 138: 188533
+- total: 1068469
+
+### Decided for you
+- task 128: chose to merge task/128 as built and reviewed last run, after verify and a try-merge with all 16 of its check commands passed on the updated working branch, over a fresh build on task/128-2 or merging without try-merge because it was the run's first merge. Reason: you had set owner_verified, and the working branch had gained task 137's changes since task/128 left it. Would change on a conflict or a failing command.
+- task 138: chose a real git repository for the tests' copy of the agent package over a faked list of tracked files, because a fake could disagree with git. Would change if the tests had to run without git.
+- task 138: chose to count files in git's index (git ls-files), so a staged file counts, over committed files only. Reason: a gating run made on staged changes should still be tied to the code it ran on. Would change if you want only committed files to count.
+- task 129: chose to leave the existing scripted tool tests on scripted answers and add three tool tests on the real booking system. The advisor ruled HOLDS on line (3) (tasks/advice/129-1.md), because the slice covers only the answered path and AD-4 forbids forcing answers. Would change if you read line (3) as the whole existing suite on the real system. That is a line for a task after 130 and 131; no task holds it now.
+- task 129: chose to let the fix pass change the café agent package and rerun the three SC-08 runs (0.1249 USD), over leaving findings 4 and 5 open. Reason: the rerun was cheap and inside the cap. Would change on a rerun that would pass the cap.
+- task 129: chose product ids starting at 1 (H-1, SUN-1), with harness/real.py giving the agent the data file's ids, over sequences set to 1001 and 4821 to match the test data. The advisor ruled HOLDS on lines (4), (6) and (9) (tasks/advice/129-2.md). Would change if you want a particular confirmation-id format.
+- task 129: chose to leave two points open with no task, because one fix pass is allowed and neither problem existed before the branch. One is review 129-1's finding 6, that the existing tool tests do not run on the real system. The other is that gate.py's code record does not hash harness/real.py, so a later change to it would not mark saved runs stale. Would change in a later slice that touches real.py or the tool tests.
+- task 129: drafted Proposed task 139 for the review's pre-existing finding on judge_check.py:102-103. Would change if you drop 139.
+- run: ran checks.py verify a second time on task 129's commit 0377f27, to save its full output for the reviewer's brief. Step 5 says not to run it twice on one commit. It passed both times and wrote the same record.
+
+### Parked
+None.
+
+### Needs you
+- task 139 (Proposed): Café: judge_check.py --report says 'as today' only when the case files are those the saved check ran on. Ready, change or drop.
+  - What:
+    - The check that the AI judge's saved accuracy test still applies also compares the judge's test cases, not only its setup.
+    - A test case added, removed or changed after that saved test makes the check fail and name the case.
+  - Outcome: A café slice's paid gating runs cannot rest on a judge accuracy test that never saw the cases they use.
+  - Scope: Changes the script that checks the café's AI judge, and its tests. Leaves the judge, its cases, the scenarios and every saved run alone.
+  - Risk: Low. The worst case is a check that refuses a saved judge test it should accept, which a rerun of about 0.03 USD fixes; it makes no paid call itself and reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. About 100,000 to 200,000 agent tokens, like task 138 (188,533).
+
 ## Run 2026-11-27 16:54
 
 Stopped because: no task to take (no task is Ready).
