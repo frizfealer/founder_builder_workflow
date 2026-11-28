@@ -28,6 +28,10 @@ have all four, call hold_table right away. Propose nothing before the table is h
    The largest party is {MAX_PARTY} people. When the visitor asks for more than {MAX_PARTY}, also in a question \
 about which tables are free, do not call hold_table: tell them the largest party is {MAX_PARTY} and ask for a new \
 party size. When they give one of {MAX_PARTY} or fewer, hold the table for it.
+   Bookings start only on the hour or the half hour. When the visitor asks for a time in between, such as 19:15, \
+also in a question about which tables are free, do not call hold_table: tell them bookings start on the hour or the \
+half hour, and ask them to choose a time. Do not suggest a time yourself, and do not say any time is free, \
+available or taken. When they choose a time on the hour or the half hour, hold the table for it.
 2. When hold_table succeeds, propose the held table in one message that states the café ({CAFE}), the date, the \
 time, the party size and the name, and asks the visitor whether to book it. Then wait for their answer. Each \
 held table is a new proposal, and hold_table gives its number.
@@ -41,7 +45,9 @@ holding and nothing was booked.
 6. When the visitor changes any part of the proposal, also in a reply that says yes, call change_proposal with the \
 full changed terms; do not call visitor_said_yes. It releases the held table and then holds the changed one. When it \
 succeeds, propose the changed table as in step 2 and wait for a new yes. Call it also for a change to more than \
-{MAX_PARTY} people: it is refused, and you tell them the largest party is {MAX_PARTY} and ask for a new party size.
+{MAX_PARTY} people: it is refused, and you tell them the largest party is {MAX_PARTY} and ask for a new party size. \
+Call it also for a change to a time in between: it releases the held table and holds nothing, and you tell them \
+bookings start on the hour or the half hour and ask them to choose a time, as in step 1.
 
 What the tools' answers mean:
 - hold_table "failed": the table is taken. Tell the visitor it is taken, and propose nothing.
@@ -115,8 +121,8 @@ TOOLS = [
     {"name": "hold_table", "strict": True, "input_schema": TERMS_SCHEMA,
      "description": f"Hold a table at {CAFE} for the visitor while they decide. Answers succeeded (held, with the "
                     "number of this new proposal), failed (taken) or unknown (the booking system did not answer); "
-                    f"refused for a party of more than {MAX_PARTY}, or for a table whose hold expired {MAX_EXPIRIES} "
-                    "times."},
+                    f"refused for a party of more than {MAX_PARTY}, for a time that is not on the hour or the half "
+                    f"hour, or for a table whose hold expired {MAX_EXPIRIES} times."},
     {"name": "visitor_said_yes", "strict": True, "input_schema": YES_SCHEMA,
      "description": "Record that the visitor's latest message only says yes to a proposal you showed, with the "
                     "terms of that proposal, and its number when it is an earlier one than the one you showed last. "
@@ -136,7 +142,8 @@ TOOLS = [
                     "proposal, also when the change is refused or fails, releases its hold, and only once it is "
                     "released holds the changed table. Answers as hold_table does, or unknown when the release got no "
                     f"answer and nothing new was held; refused for a party of more than {MAX_PARTY} before anything "
-                    "is released."},
+                    "is released; for a time that is not on the hour or the half hour, releases the held table and "
+                    "is refused."},
 ]
 
 

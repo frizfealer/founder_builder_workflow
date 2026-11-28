@@ -5,6 +5,9 @@ answers, whether that proposal was withdrawn, how many times each table's hold e
 they refuse what the rules forbid, so a rule holds even when the conversation agent's model errs:
 - a hold is refused for a party of more than MAX_PARTY, the largest table (D5, R-02), and so is a change to one,
   before the held table is released;
+- a hold is refused for a start time that is not on the hour or the half hour (C-16, R-13). A change to one lets go
+  of the held table, as a visitor who asks for a time in between while a table is held does (C-20, D-12): it is
+  released, and the changed table is not held, whatever the party size;
 - a hold is refused while a table is held, or may be: after a hold call or a release call that got no answer, no
   hold is sent again in the conversation (D3, D2, R-06). A change of the proposal releases the old hold before it
   holds the changed table (`change`, R-04);
@@ -30,10 +33,21 @@ stand-in or to the product's booking system (cafe_agent.booking_system, whose `c
 its Answered). The calls and answers below are both systems'.
 """
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 
 # The booking system's calls and the answers this slice reads.
 HOLD, BOOK, RELEASE = "hold_table", "book_held_table", "release_hold"
 HELD, TAKEN, BOOKED, HOLD_EXPIRED, RELEASED = "held", "taken", "booked", "hold expired", "released"
+
+
+def is_start_time(time):
+    """Whether `time`, HH:MM on a 24-hour clock, is one a hold or a booking may start at: on the hour or the half hour
+    (claims.md C-16). Text in any other form is not a start time."""
+    try:
+        return datetime.strptime(time, "%H:%M").minute in (0, 30)
+    except ValueError:
+        return False
+
 
 MAX_PARTY = 8  # the largest party the café seats, and so the largest the tools hold a table for (claims.md C-07)
 MAX_EXPIRIES = 2  # the expiries of a table's hold after which it is not held again: hold again once (claims.md C-10)
@@ -142,10 +156,10 @@ class BookingTools:
 
     def hold(self, terms):
         """Hold the table of these terms for the visitor, if the party is not larger than MAX_PARTY, no table is held
-        or may be, and the table's hold has not expired MAX_EXPIRIES times. A held table is a new proposal, whose
-        number the Outcome gives. While the held table's proposal is withdrawn, after a refused change, a hold is that
-        change asked again with a new party size, and is made as `change` makes it: the withdrawn hold is released
-        before the new table is held (R-04, R-06)."""
+        or may be, the time is on the hour or the half hour, and the table's hold has not expired MAX_EXPIRIES times.
+        A held table is a new proposal, whose number the Outcome gives. While the held table's proposal is withdrawn,
+        after a refused change, a hold is that change asked again with a new party size, and is made as `change`
+        makes it: the withdrawn hold is released before the new table is held (R-04, R-06)."""
         if self.held is not None and self.held.withdrawn:
             return (yield from self.change(terms))
         too_large = _party_refusal(terms, "Nothing was sent to the booking system and nothing is held.")
@@ -154,7 +168,12 @@ class BookingTools:
         refusal = self._hold_refusal()
         if refusal:
             return Outcome(REFUSED, f"{refusal} Nothing was sent to the booking system.")
-        # Only reached with nothing held, so the meaning's "nothing is held" is true.
+        # Only reached with nothing held, so the meanings' "nothing is held" is true.
+        if not is_start_time(terms.time):
+            return Outcome(REFUSED, f"Bookings start only on the hour or the half hour, and {terms.time} is not one "
+                                    "of those times. Nothing was sent to the booking system and nothing is held. Tell "
+                                    "the visitor bookings start on the hour or the half hour and ask them to choose a "
+                                    "time.")
         if self.expiries.get(terms.table, 0) >= MAX_EXPIRIES:
             return Outcome(REFUSED, f"This table's hold expired {MAX_EXPIRIES} times before it could be booked, so it "
                                     "is not held again. Nothing was sent to the booking system and nothing is held.")
@@ -219,14 +238,18 @@ class BookingTools:
         """The visitor asked to change the proposal shown to these terms: withdraw it and release its hold, then,
         only once the release is answered "released", hold the changed table (R-04, R-06). With no table held, it
         holds the changed table, as `hold` does. A change to a party of more than MAX_PARTY is refused before
-        anything is released, so the table stays held; its proposal is withdrawn all the same (R-03)."""
+        anything is released, so the table stays held; its proposal is withdrawn all the same (R-03). A change to a
+        time that is not on the hour or the half hour releases the held table, whatever the party size, and `hold`
+        then refuses the changed one (C-20)."""
         if self.held is None:
             return (yield from self.hold(terms))
-        too_large = _party_refusal(terms, "Nothing was sent to the booking system, and the table held before is still "
-                                          "held, but the proposal shown is withdrawn, so a yes to it books nothing.")
-        if too_large:
-            self.held = replace(self.held, withdrawn=True)
-            return too_large
+        if is_start_time(terms.time):  # else the table is let go of first, whatever the party (C-20)
+            too_large = _party_refusal(terms, "Nothing was sent to the booking system, and the table held before is "
+                                              "still held, but the proposal shown is withdrawn, so a yes to it books "
+                                              "nothing.")
+            if too_large:
+                self.held = replace(self.held, withdrawn=True)
+                return too_large
         released = yield from self.release()
         if released.status != SUCCEEDED:
             return Outcome(released.status, f"{released.meaning} The change could not be made: the changed table "

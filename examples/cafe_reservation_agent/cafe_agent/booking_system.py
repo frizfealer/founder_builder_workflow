@@ -14,8 +14,11 @@ Answered, so the tools do not change. Its answers:
   {"answer": "booked", "confirmation_id": ...} (C-04);
 - a release deletes the hold and answers {"answer": "released"} (C-05).
 A call that names a hold the store does not have raises LookupError: the booking tools only book or release the
-hold they hold. Nothing here answers "hold expired" or leaves a call unanswered yet, and no hold lapses: the expiry
-check, the clearing of expired holds before a hold is placed, and the switches that force a failure are slice 131's.
+hold they hold. A hold whose start time is not on the hour or the half hour (C-16) raises ValueError, an input error
+that stores nothing, not an answer: the booking tools refuse such a hold before calling, so this is only a safety
+net, and C-01 keeps its three answers (AD-3). Nothing here answers "hold expired" or leaves a call unanswered yet,
+and no hold lapses: the expiry check, the clearing of expired holds before a hold is placed, and the switches that
+force a failure are slice 131's.
 
 No two holds or reservations of one table have overlapping sittings (D8, C-19): the store itself refuses it, with an
 exclusion constraint, so it holds when two conversations, or two programs, share the store. A hold that loses that
@@ -30,7 +33,7 @@ from datetime import datetime, timedelta
 
 import psycopg
 
-from cafe_agent.booking_tools import BOOK, BOOKED, HELD, HOLD, RELEASE, RELEASED, TAKEN, Answered
+from cafe_agent.booking_tools import BOOK, BOOKED, HELD, HOLD, RELEASE, RELEASED, TAKEN, Answered, is_start_time
 
 SITTING = timedelta(minutes=90)  # how long a hold or a booking keeps its table (claims.md C-15)
 HOLD_LIFETIME = timedelta(minutes=10)  # an unconfirmed hold expires this long after it was placed (claims.md C-03)
@@ -121,6 +124,9 @@ class BookingSystem:
                 cur.executemany(SET_TABLES_SQL, tables)
 
     def _hold(self, date, time, party_size, name):
+        if not is_start_time(time):
+            raise ValueError(f"a hold's start time must be on the hour or the half hour, and {time} is not on the hour "
+                             "or the half hour")
         start = datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M")
         params = {"start": start, "end": start + SITTING, "party_size": party_size, "name": name,
                   "expires_at": self._clock() + HOLD_LIFETIME}

@@ -289,6 +289,18 @@ def test_release_of_the_hold_is_released_and_frees_its_table(booking_system, sto
     assert [h[1] for h in holds(store)] == [1]
 
 
+@pytest.mark.parametrize("time", ["19:15", "19:45", "19:01"])
+def test_hold_at_a_time_in_between_is_rejected_as_an_input_error_and_stores_nothing(booking_system, store, time):
+    """Should reject a hold whose start time is neither on the hour nor on the half hour as an input error, raising
+    ValueError, so it is answered neither "held" nor "taken" nor left with no answer, and store no hold or
+    reservation; a safety net, since the booking tools refuse such a hold before calling (C-16; AD-3). A hold on the
+    hour or the half hour is held as before."""
+    with pytest.raises(ValueError, match=f"{time} is not on the hour or the half hour"):
+        booking_system.call(hold(8, time=time))
+    assert (holds(store), reservations(store)) == ([], [])
+    assert [booking_system.call(hold(2, time=t)).payload["answer"] for t in ("19:00", "19:30")] == ["held", "held"]
+
+
 @pytest.mark.parametrize("tool", [BOOK, RELEASE])
 def test_book_or_release_of_a_hold_the_store_lacks_raises(booking_system, tool):
     """Should raise on a booking or release of a hold the store does not have, rather than answer for it: the booking
