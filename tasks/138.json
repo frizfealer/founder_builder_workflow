@@ -3,7 +3,7 @@
   "title": "Café: gate.py's report hashes only the files git tracks in the café agent package",
   "item": "gate.py's fingerprint of the café agent package covers only files git tracks, so a stray untracked file such as .DS_Store cannot fail a good report",
   "motivation": "The re-check of task 137 (tasks/reviews/137-2.md) left one minor finding open: the fingerprint hashes every file under cafe_agent/, so a stray file that is not code, such as a macOS .DS_Store or an editor swap file, makes --report fail on a good run and name it.",
-  "status": "Ready",
+  "status": "In progress",
   "added": "2026-11-27",
   "finished": "",
   "notes": "WHAT CHANGES, in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/gate.py and its tests: the fingerprint of a run and of the code as it stands takes the files of examples/cafe_reservation_agent/cafe_agent/ that git tracks, plus the adapter harness/cafe.py, and skips files git does not track. The tests copy the package to a temporary folder outside the repo, so the builder decides how a test gives that copy its list of tracked files. No paid call: the tests use saved or made-up run folders. The builder follows the coding-principles skill.",
