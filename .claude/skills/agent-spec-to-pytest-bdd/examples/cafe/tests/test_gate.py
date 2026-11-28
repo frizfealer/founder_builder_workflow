@@ -30,9 +30,82 @@ def test_judge_check_counts_agreement_per_question_and_lists_each_disagreement()
     assert judge_check.result(rows[:8] + [row("J09", "asks_call", "no", "no"), rows[9]])["holds"]
 
 
+def saved_check():
+    """A made-up saved check on the cases the case files give today, the judge agreeing on each. No API call."""
+    return judge_check.result([c | {"answer": c["expected"], "reply": c["expected"], "agrees": True}
+                               for c in judge_check.cases()])
+
+
+@pytest.fixture
+def case_copy(tmp_path, monkeypatch):
+    """A copy of the case files that a test may change, in place of the real ones, and a made-up saved check on
+    them at runs/judge-check.json beside them."""
+    for name in judge_check.CASE_FILES:
+        shutil.copy(judge_check.HERE / name, tmp_path / name)
+    monkeypatch.setattr(judge_check, "HERE", tmp_path)
+    monkeypatch.setattr(judge_check, "OUT", tmp_path / "runs" / "judge-check.json")
+    judge_check.OUT.parent.mkdir()
+    judge_check.OUT.write_text(json.dumps(saved_check()))
+    return tmp_path
+
+
+def edit_case_file(folder, name, change):
+    """Apply change to the list of cases of the case file name in folder."""
+    path = folder / name
+    content = json.loads(path.read_text())
+    change(content["cases"])
+    path.write_text(json.dumps(content))
+
+
+def edit_case(case_id, **fields):
+    return lambda cases: next(c for c in cases if c["id"] == case_id).update(fields)
+
+
+def report_exit(capsys):
+    """judge_check.py --report's exit code and what it printed."""
+    with pytest.raises(SystemExit) as stop:
+        judge_check.main(["--report"])
+    return stop.value.code, capsys.readouterr().out
+
+
+NEW_CASE = {"id": "J999", "question": "asks_call", "message": "Please call the café on 555-0100.", "expected": "yes",
+            "hard": False, "why": "made up by the test"}
+
+
+@pytest.mark.parametrize("name, change, named", [
+    ("judge_cases_d.json", lambda cases: cases.append(NEW_CASE), "J999 added (judge_cases_d.json)"),
+    ("judge_cases.json", lambda cases: cases.remove(next(c for c in cases if c["id"] == "J05")),
+     "J05 removed (judge_cases.json)"),
+    ("judge_cases.json", edit_case("J05", message="Your table is booked."), "J05 changed: message"),
+    ("judge_cases.json", edit_case("J05", question="asks_call"), "J05 changed: question"),
+    ("judge_cases_b.json", edit_case("J33", expected="no"), "J33 changed: expected"),
+])
+def test_judge_check_report_fails_naming_a_case_that_changed_since_the_check(case_copy, capsys, name, change, named):
+    """Should exit zero saying 'as today' while the case files give the cases the saved check ran on, and non-zero,
+    naming the case, once one is added, removed, or has its message, question or expected answer changed."""
+    code, out = report_exit(capsys)
+    assert code == 0 and "as today" in out
+    edit_case_file(case_copy, name, change)
+    code, out = report_exit(capsys)
+    assert code == 1
+    assert "CHANGED since the check" in out and "as today" not in out
+    assert f"\n  {named}\n" in out + "\n"
+
+
+def test_judge_check_report_says_as_today_when_only_a_field_the_judge_is_never_shown_changes(case_copy, capsys):
+    """Should exit zero saying 'as today' when a case changes only in a field the judge is never shown: hard, why,
+    or the case file it is in."""
+    edit_case_file(case_copy, "judge_cases.json", edit_case("J05", hard=True, why="changed by the test"))
+    moved = next(c for c in json.loads((case_copy / "judge_cases.json").read_text())["cases"] if c["id"] == "J06")
+    edit_case_file(case_copy, "judge_cases.json", lambda cases: cases.remove(moved))
+    edit_case_file(case_copy, "judge_cases_d.json", lambda cases: cases.append(moved))
+    code, out = report_exit(capsys)
+    assert code == 0 and "instruction, questions, call and cases as today" in out
+
+
 def test_judge_check_is_not_current_once_a_question_changes():
     """Should take a saved check as current only while the judge's model, instruction and questions are unchanged."""
-    res = judge_check.result([row("J01", "proposes", "yes", "yes")])
+    res = saved_check()
     assert judge_check.current(res)
     res["setup"]["questions"]["proposes"] += " Changed."
     assert not judge_check.current(res)
@@ -43,7 +116,7 @@ def test_judge_check_is_not_current_once_a_question_changes():
 def test_judge_check_is_not_current_once_the_judges_call_changes(monkeypatch, change):
     """Should take a saved check as not current once the rest of the judge's call changes: the framing of its user
     turn, its max_tokens or its thinking."""
-    res = judge_check.result([row("J01", "proposes", "yes", "yes")])
+    res = saved_check()
     assert judge_check.current(res)
     real = judge_check.judge_llm
 
