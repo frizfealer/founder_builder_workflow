@@ -1,5 +1,9 @@
 """The one doorway to the Claude API, for the message judge and probe/run_part2.py's preflight, with every call's tokens.
 
+The café product's examples/cafe_reservation_agent/talk.py also imports LLM from here, by adding this folder to
+sys.path, for the agent's calls in a conversation: it relies on LLM(model=...), LLM.model, LLM.create(purpose, **kw)
+and the CAFE_USAGE_LEDGER variable, and checks before its first call that the ledger's folder exists.
+
 anthropic>=2.9 reads the owner's `ant auth login` by itself; no key is read or written here.
 Every call's usage is also appended as one JSON line, tagged with CAFE_USAGE_SOURCE, to the file
 CAFE_USAGE_LEDGER names, or to DEFAULT_LEDGER when it names none, so no call goes unrecorded and a task's

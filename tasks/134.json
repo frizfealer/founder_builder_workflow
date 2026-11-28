@@ -3,9 +3,9 @@
   "title": "Café: one command to talk with the agent against the real booking system",
   "item": "One command starts a text conversation in the terminal with the café agent, against the product's own booking system",
   "motivation": "Task 126's line (5): a way to talk to the agent outside the tests, so the owner can try a booking by hand.",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-27",
-  "finished": "",
+  "finished": "2026-11-27",
   "notes": "WHAT CHANGES. (a) A command that starts a text conversation with the café agent in the terminal, its booking tools calling the real booking system. (b) The command starts its own Postgres server from the installed binaries, as the tests do (AD-4), with the café's tables, and removes it when the conversation ends, so nothing it books outlasts the conversation. A store that lasts is a later architecture decision, not part of this slice. The owner's answers to the quiz of to-tickets, 2026-11-27, are in docs/booking-slices/README.md. (c) Like the paid test options, it refuses to start unless a usage ledger is named, so its Claude API spend is counted. SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/, as a slice of task 126. The builder follows those notes, AD-3 (the booking system is a module of the product on Postgres, reached by a direct call through the interface the booking tools call now) and AD-4 (the tests run against it on a throwaway Postgres, failures forced by switches that only force a failure) above all, and the coding-principles skill. CHANNEL: text only, as in slices 119 to 124; the button channel and the time list wait on R3. NOT IN ANY SLICE: a separate network service for the booking system, keeping the conversation's booking record across a restart (R2), a list of free tables (R5), opening hours and combining tables (R6).",
   "depends_on": [
     {
@@ -27,7 +27,10 @@
     "bdd",
     "implementation"
   ],
-  "tokens": null,
+  "tokens": {
+    "agents": 284536,
+    "main_session": "not recorded"
+  },
   "outside_needs": [
     "claude-api"
   ],
@@ -42,5 +45,37 @@
     "risk": "Low. The worst case is Claude API spend the ledger does not count; the guard is the ledger the command requires, and reverting one merge removes the command. It changes no product rule.",
     "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls. About 150,000 to 300,000 agent tokens, like task 120 (207,286)."
   },
-  "draft_note": "Drafted by to-tickets on 2026-11-27 from task 126, the café spec and its architecture notes (commit 0401dfb). Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready. Set Ready on the owner's word, 2026-11-27 (chat)."
+  "draft_note": "Drafted by to-tickets on 2026-11-27 from task 126, the café spec and its architecture notes (commit 0401dfb). Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready. Set Ready on the owner's word, 2026-11-27 (chat).",
+  "decided_for_you": [
+    {
+      "chosen": "the builder put the command at examples/cafe_reservation_agent/talk.py and reused the harness's probe/llm.py for the ledger",
+      "rejected": "a command in the BDD harness folder, or a second copy of the ledger code",
+      "why": "outside cafe_agent/ the gate's code record does not change, and one module keeps one ledger format",
+      "would_change": "an owner's ruling that dev tools belong in the harness, or a shared ledger module"
+    },
+    {
+      "chosen": "no advisor for job (c)",
+      "rejected": "asking the advisor about the builder's decisions",
+      "why": "none of the builder's decisions changes what a done_means line measures, its inputs, its threshold or its pass",
+      "would_change": "a decision that changed how the conversation of line (3) was made"
+    },
+    {
+      "chosen": "one fix pass on review 134-1's two minor findings; re-check tasks/reviews/134-2.md passed with nothing open",
+      "rejected": "a second pass",
+      "why": "rule 3 allows one fix pass",
+      "would_change": "nothing in this run"
+    },
+    {
+      "chosen": "no Proposed task for the builder's notes (throwaway_store.py's docstring says it serves the tests only; the agent's prompt gives no date for \"tomorrow\")",
+      "rejected": "a Proposed task",
+      "why": "the docstring became wrong through this task's own change, so rule 2 does not let it become a task, and the missing date is a product question for the café slices rather than a fault found here",
+      "would_change": "the owner asking for either to be fixed"
+    },
+    {
+      "chosen": "Claude API spend for this task: 0.0451 USD (examples/cafe_reservation_agent/runs/task-134-usage.jsonl), of the 5 USD cap",
+      "rejected": "none",
+      "why": "line (5) asks for the spend; the fix pass made no paid call",
+      "would_change": "nothing"
+    }
+  ]
 }

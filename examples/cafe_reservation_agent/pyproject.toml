@@ -4,13 +4,16 @@ version = "0"
 description = "The Sunrise Café reservation agent, built from architecture-notes.md (task 119 onwards)"
 requires-python = ">=3.11"
 # The booking system's Postgres driver (cafe_agent.booking_system). No model SDK: the Messages API call is given to
-# the agent (cafe_agent.conversation.Conversation), and the café BDD harness, which runs it, brings the anthropic SDK.
+# the agent (cafe_agent.conversation.Conversation), and what runs it brings the anthropic SDK: the café BDD harness,
+# or talk.py, whose dev group below has it.
 dependencies = [
     "psycopg[binary]>=3.2",
 ]
 
 [dependency-groups]
-dev = ["pytest>=8"]
+# anthropic and brotli for talk.py's Claude API calls, made through the café harness's probe/llm.py: 2.9 reads the
+# owner's `ant auth login`, and the SDK's HTTP client calls brotli's decompressor with arguments older brotli lacks
+dev = ["pytest>=8", "anthropic>=2.9", "brotli>=1.2"]
 
 [tool.uv]
 package = false

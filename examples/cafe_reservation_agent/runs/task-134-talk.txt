@@ -1,0 +1,22 @@
+Task 134: one conversation through talk.py, on 2026-11-27, with the café agent on the Claude API and the real
+booking system on the command's own throwaway Postgres. Its 6 model calls are in runs/task-134-usage.jsonl.
+
+Run from examples/cafe_reservation_agent as
+  CAFE_USAGE_LEDGER=runs/task-134-usage.jsonl uv run python -u talk.py < <fifo> > <output>
+with the builder typing each visitor line into the fifo after reading the agent's last reply, and closing the fifo
+(the end of input, as Ctrl-D gives it) to end the conversation.
+
+The visitor's lines, in the order they were typed at the prompts:
+  1. Hi, I'd like a table for 3 on Saturday 5 December 2026 at 19:30, please.
+  2. Under Maya Chen.
+  3. Yes, please book it.
+
+The command's output, as it printed it. Its input was a pipe, so the visitor's lines do not show after the prompts:
+
+Sunrise Café's reservation agent. Type as the visitor; Ctrl-D ends the conversation.
+Visitor: Agent: Happy to help. What name should I book the table under?
+Visitor: Agent: I have a table held at Sunrise Café on Saturday 5 December 2026 at 19:30 for 3 people, under the name Maya Chen. Would you like me to book it?
+Visitor: Agent: Your table is booked at Sunrise Café on Saturday 5 December 2026 at 19:30 for 3 people, under Maya Chen. Your confirmation id is SUN-1.
+Visitor:
+The booking store, before its server is removed:
+  reservation SUN-1: table 3, 2026-12-05 19:30 to 21:00, party of 3, Maya Chen
