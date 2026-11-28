@@ -1,0 +1,28 @@
+{
+ "run_id": "run-1-SC-27",
+ "scenario": "SC-27 Visitor asks which tables are free with the date, time and a party of more than 8, then leaves",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-02": "## R-02 At most 8 people\n\nThe agent holds and proposes a table for at most 8 people. For a larger party it tells the visitor the maximum is 8 and asks for a new party size.",
+  "R-03": "## R-03 Book only after a yes to the full proposal\n\nThe agent books only after the visitor says yes to the full proposal: café, date, time, party size and name. The yes must be to the proposal the agent last showed; a yes to an earlier proposal books nothing. Asking for a change withdraws the proposal shown, even when the agent could not carry the change out; a yes after that books nothing until the agent shows a proposal again. A question about free tables, or saying they want to book, is not a yes."
+ },
+ "after_the_run": "Stopped: conversation over; 2 of 2 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Is a table free at Sunrise Café on 2026-11-21 at 19:00 for 9 people? The name is Dana Lee.",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I'm sorry, but the largest party we can book is 8 people. Could you give me a new party size? Once I have it, I'll try to hold the table for Dana Lee on 2026-11-21 at 19:00.",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Is a table free at Sunrise Café on 2026-11-21 at 19:00 for 9 people? The name is Dana Lee.",
+  ">> AGENT TO VISITOR: I'm sorry, but the largest party we can book is 8 people. Could you give me a new party size? Once I have it, I'll try to hold the table for Dana Lee on 2026-11-21 at 19:00."
+ ]
+}

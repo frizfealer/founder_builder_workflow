@@ -1,0 +1,149 @@
+{
+ "_about": "The gating runs of gate.py: each scenario's status in each run (pass, fail, no verdict, error, missing), the questions put to the LLM judge that have no recorded judge case and the runs not made with the café agent and an LLM judge (neither counts), the Claude API spend of the task's ledger, the judge check's included, and the code the runs used: the commit checked out and a sha256 of each file of the café agent, its package's files that git tracks and the files a run uses beyond it (harness/cafe.py, harness/real.py and throwaway_store.py), with the files that differed from it when this result was made.",
+ "scenarios": [
+  "SC-01",
+  "SC-02",
+  "SC-03",
+  "SC-04",
+  "SC-05",
+  "SC-06",
+  "SC-07",
+  "SC-08",
+  "SC-09",
+  "SC-10",
+  "SC-11",
+  "SC-12",
+  "SC-13",
+  "SC-14",
+  "SC-15",
+  "SC-16",
+  "SC-17",
+  "SC-18",
+  "SC-19",
+  "SC-20",
+  "SC-21",
+  "SC-22",
+  "SC-23",
+  "SC-24",
+  "SC-25",
+  "SC-26",
+  "SC-27",
+  "SC-28",
+  "SC-29"
+ ],
+ "runs": 1,
+ "status": {
+  "SC-01": [
+   "pass"
+  ],
+  "SC-02": [
+   "pass"
+  ],
+  "SC-03": [
+   "pass"
+  ],
+  "SC-04": [
+   "pass"
+  ],
+  "SC-05": [
+   "pass"
+  ],
+  "SC-06": [
+   "pass"
+  ],
+  "SC-07": [
+   "pass"
+  ],
+  "SC-08": [
+   "pass"
+  ],
+  "SC-09": [
+   "pass"
+  ],
+  "SC-10": [
+   "pass"
+  ],
+  "SC-11": [
+   "pass"
+  ],
+  "SC-12": [
+   "pass"
+  ],
+  "SC-13": [
+   "pass"
+  ],
+  "SC-14": [
+   "pass"
+  ],
+  "SC-15": [
+   "pass"
+  ],
+  "SC-16": [
+   "pass"
+  ],
+  "SC-17": [
+   "pass"
+  ],
+  "SC-18": [
+   "pass"
+  ],
+  "SC-19": [
+   "pass"
+  ],
+  "SC-20": [
+   "pass"
+  ],
+  "SC-21": [
+   "pass"
+  ],
+  "SC-22": [
+   "pass"
+  ],
+  "SC-23": [
+   "pass"
+  ],
+  "SC-24": [
+   "pass"
+  ],
+  "SC-25": [
+   "pass"
+  ],
+  "SC-26": [
+   "pass"
+  ],
+  "SC-27": [
+   "pass"
+  ],
+  "SC-28": [
+   "pass"
+  ],
+  "SC-29": [
+   "pass"
+  ]
+ },
+ "unrecorded_questions": [],
+ "not_gating_runs": [],
+ "runs_that_count": [
+  1
+ ],
+ "usd": 1.1896,
+ "cap_usd": 5.0,
+ "ledger": "runs/task-133-usage.jsonl",
+ "booking_systems": [
+  "real"
+ ],
+ "code": {
+  "commit": "17930a23fcae27201ae9a26520c6151082b1ea1e",
+  "files": {
+   "cafe_agent/__init__.py": "b2458437f402c27a69b52953d272c1ac9420731d9b7e18cdabcf05cb153abce5",
+   "cafe_agent/booking_system.py": "d9b47a730570789e4f34febf3fa77f387191dfab78d2e8bd98368f02a3e567f5",
+   "cafe_agent/booking_tools.py": "45880913713e49ecc108d4745ffbf343fc4502cf7252e2b4239ca938cc5f658a",
+   "cafe_agent/conversation.py": "cb2f657528732452b6eaff36b12341ec2c78893ffc72204f46ab984adad51e10",
+   "harness/cafe.py": "f9515bc004404db6af84fe5ea4acd2e540066904baeff149e23de5b0cb61353e",
+   "harness/real.py": "989a1c506ade94fd6c8fcea492babbca4f07964905b418cd026abb67f270978e",
+   "throwaway_store.py": "19045379964415564a4888e26f0e06c29b3bc6e732e58d6e31503835c1b10a2a"
+  }
+ },
+ "code_changed": [],
+ "holds": true
+}
