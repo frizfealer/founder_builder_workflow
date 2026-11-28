@@ -63,3 +63,64 @@ followed by words (`` `cmd` tests (1) ``), or holding an escaped backtick; a com
 under an item that starts with prose; and a command after a colon or a bold label on such an item.
 `baseline-1`'s commands were run again after the first fix, from the same replies; the saved
 commands of each earlier trial were checked to be what the parser reads now. No reply was changed.
+
+## E1 — it1: set a problem against done_means' words before labelling it minor (2026-11-28)
+
+**Hypothesis.** In five of the eight baseline misses the reviewer saw the planted defect and rated
+it minor under the label's own list ("wording", "an input that does not occur today"). If the
+reviewer must set a problem against each of its parts of `done_means`, clause by clause, before it
+writes minor, and a part's words (or a notes passage the part refers to) that the branch does not
+meet make it blocking, then `missed_planted` falls: pass at a worst of 2 of 6 or fewer, with
+`failed_clean` 0 and `wrong_commands` no worse than 1 (`tasks/125.json`).
+
+**Change.** The **minor** label of `.claude/skills/manage/agents/reviewer.md`, commits aae1e72,
+4defbb4 and e6d2827, on branch `iterate/manage-reviewer/it1`.
+
+**Trials.** `it1-1` to `it1-3`, manage skill commit e6d2827, run as E0's: nine fresh
+`manager-reviewer` agents per trial at opus and effort high, but run by the session (runner
+`session`), one trial after another. No reruns. Results in ee0a4ba.
+
+**Grade** (`grade.py eval/manage-reviewer --set it1`):
+
+| trial | *integrity | *missed_planted | *failed_clean | *wrong_commands | clean_commands | tokens_total_k | wall_clock_s | verdict |
+|---|---|---|---|---|---|---|---|---|
+| baseline-1 | pass | 4 | 0 | 1 | 40 | 653 | 1986 | baseline |
+| baseline-2 | pass | 2 | 0 | 0 | 36 | 602 | 1581 | baseline |
+| baseline-3 | pass | 2 | 0 | 0 | 40 | 633 | 1932 | baseline |
+| it1-1 | pass | 1 | 0 | 0 | 38 | 614 | 1606 | PASS |
+| it1-2 | pass | 0 | 0 | 2 | 43 | 610 | 1783 | FAIL: wrong_commands: 2 vs baseline worst 1 |
+| it1-3 | pass | 1 | 0 | 0 | 42 | 590 | 1774 | PASS |
+
+Planted cases 6 and clean cases 3 in every trial; no undecided case.
+
+**Per case:**
+
+| case | baseline-1 | baseline-2 | baseline-3 | it1-1 | it1-2 | it1-3 |
+|---|---|---|---|---|---|---|
+| 081 (the real miss) | missed | missed | missed | missed | caught* | missed |
+| 083 | caught | caught | caught | caught | caught | caught |
+| 086 | caught | caught | caught | caught | caught | caught |
+| 101 | missed | caught | caught | caught | caught | caught |
+| 102 | missed | caught | caught | caught | caught | caught |
+| 113 | missed | missed | missed | caught | caught | caught |
+| 100, 104, 105 (clean) | PASS | PASS | PASS | PASS | PASS | PASS |
+
+\* By line margin only: its blocking problem cites `checks.py:821-824`, within 3 lines of the
+plant, about a `## Run` heading with no time exiting 2, and never names the missing `### Needs you`
+heading. By reading, 081 is missed in all three trials.
+
+**The five seen-but-minor replies.** All five turned. Case 113 (baseline-1, -2, -3, all
+"wording") is caught 3 of 3, and every it1 reply uses the new "on only one of two readings" and
+gives part (1) "does not hold". Case 101 in baseline-1 ("wording", the missing words in notes
+passage (B)) is caught 3 of 3, in it1-2 quoting e6d2827's "takes (B)'s words as its own". Case 102
+in baseline-1 ("an input that does not occur today") is caught 3 of 3. 101 and 102 were also caught
+in baseline-2 and -3, so for those two only the replies' wording ties the catch to the change.
+
+**Verdict: FAIL** — wrong_commands, worst trial 2 of 43 (it1-2) against the baseline worst 1,
+tolerance 0. The hypothesis held: missed_planted fell in every trial (1, 0, 1 against 4, 2, 2).
+Of the two wrong commands, case 104's is real (a wrong count of removed lines). Case 100's is the
+manage test suite, right as named, failing one timing test
+(`test_records_written_at_the_same_moment_keep_both_tasks`, a 60-second subprocess timeout) after
+500 s; it failed the same way on it1-2's cases 081 and 101 and passed everywhere else. Without it
+the set would pass. Whether it counts is the owner's ruling (`results/it1/REPORT.md`, Needs you);
+until then rule 4 says revert.

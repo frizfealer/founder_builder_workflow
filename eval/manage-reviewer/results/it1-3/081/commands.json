@@ -1,0 +1,72 @@
+[
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_report_form.py",
+  "exit": 0,
+  "output_tail": [
+   ".............................................                            [100%]",
+   "45 passed in 9.94s"
+  ]
+ },
+ {
+  "command": "test \"$(grep -cE '^def test_(report_form_passes_a_complete_item|report_form_names_an_item_lacking_a_part|report_form_refuses_two_answers_joined_by_or|report_form_passes_a_proposed_task_shown_by_its_summary|report_form_passes_a_run_with_no_item|hook_refuses_report_commit_with_malformed_item|hook_refuses_report_commit_with_item_and_no_saved_ruling|hook_allows_report_commit_with_form_and_saved_ruling|step_9_names_job_e_before_the_report_is_written)\\(' .claude/skills/manage/tests/test_report_form.py)\" -eq 9",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qF '3. **It changes direction:** it would change the outcome or scope of a task the owner has set Ready' .claude/skills/manage/SKILL.md && grep -qF 'or that is Done, or `DECISIONS.md`.' .claude/skills/manage/SKILL.md && grep -qF 'A problem that a new task would fix is not test 3 and not a question for the owner: it is a Proposed' .claude/skills/manage/SKILL.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qxF '1. **Only he knows the answer:** a fact about his product or what he wants.' .claude/skills/manage/SKILL.md && grep -qxF '2. **It is hard to undo or spends money,** a deletion included.' .claude/skills/manage/SKILL.md && ! git diff dfffa656d2dbf98d95ad9d11421e7691823bd3db...HEAD -- .claude/skills/manage/SKILL.md | grep -qE '^[-+][12]\\. '",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qF '`Recommended:` one answer, never two joined by or;' .claude/skills/manage/commands/manage.md && grep -qF '`If you say no:` what changes;' .claude/skills/manage/commands/manage.md && grep -qF 'him only to read a file: it states the question the file raises' .claude/skills/manage/commands/manage.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qF '## (e) What reaches the owner' .claude/skills/manage/agents/advisor.md && grep -qF 'Never rule `SETTLE` on an item of test 2' .claude/skills/manage/agents/advisor.md && grep -qF 'first line `RULINGS: <k>`' .claude/skills/manage/agents/advisor.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qF 'With an empty list, dispatch no advisor.' .claude/skills/manage/commands/manage.md && grep -qF 'else it goes under Decided for you as not taken up' .claude/skills/manage/commands/manage.md && grep -qF -e '-- tasks/RUNS.md tasks/advice/run-<date>-<time>.md' .claude/skills/manage/commands/manage.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qF 'On a first refusal, fix what its message names and commit again.' .claude/skills/manage/commands/manage.md && grep -qF \"On a second refusal, commit nothing and give the report, with the hook's message, in your final\" .claude/skills/manage/commands/manage.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "test -z \"$(git diff --name-only --diff-filter=M dfffa656d2dbf98d95ad9d11421e7691823bd3db...HEAD -- .claude/skills/manage/tests | grep -vx '.claude/skills/manage/tests/test_skill_text.py')\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -qF \"tasks merged; tasks parked; Needs you as it stands after the advisor's rulings\" .claude/skills/manage/commands/manage.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests && python3 .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "........................................................................ [ 11%]",
+   "........................................................................ [ 23%]",
+   "........................................................................ [ 35%]",
+   "........................................................................ [ 46%]",
+   "........................................................................ [ 58%]",
+   "........................................................................ [ 70%]",
+   "........................................................................ [ 81%]",
+   "........................................................................ [ 93%]",
+   ".........................................                                [100%]",
+   "617 passed in 424.76s (0:07:04)",
+   "81 task(s), 0 problem(s)"
+  ]
+ }
+]

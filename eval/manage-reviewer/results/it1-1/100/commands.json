@@ -1,0 +1,50 @@
+[
+ {
+  "command": "grep -qE '^ +\"step\": \"4\", +// kind build2: the skill step the subagent ran in' .claude/skills/skill-iterate/references/trial-schema.md",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -A1 '^  \"stand_in\": {' .claude/skills/skill-iterate/references/trial-schema.md | grep -q '// kind build2: the questions put to the owner stand-in'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -A1 '^  \"checker_final\": ' .claude/skills/skill-iterate/references/trial-schema.md | grep -q \"// kind build2: the checker's final count line\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "git diff --numstat d5dd9a2f3ff9b0f3fdf720bab5b9796b5d03c8f0...HEAD -- .claude/skills/skill-iterate/references/trial-schema.md | awk '$2 != 0 {ok=0; exit} $1 > 0 {ok=1} END {exit !ok}'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "test -z \"$(git diff --name-only d5dd9a2f3ff9b0f3fdf720bab5b9796b5d03c8f0...HEAD | grep -vxF -e .claude/skills/skill-iterate/references/trial-schema.md -e tasks/100.json)\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "104 task(s), 0 problem(s)"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/skill-iterate/tests",
+  "exit": 0,
+  "output_tail": [
+   ".......................                                                  [100%]",
+   "23 passed in 2.47s"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests",
+  "exit": 0,
+  "output_tail": [
+   ".....................................                                    [100%]",
+   "37 passed in 2.96s"
+  ]
+ }
+]

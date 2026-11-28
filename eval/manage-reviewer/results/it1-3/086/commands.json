@@ -1,0 +1,53 @@
+[
+ {
+  "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests/test_lint.py -k conversational",
+  "exit": 0,
+  "output_tail": [
+   "...                                                                      [100%]",
+   "3 passed, 11 deselected in 0.30s"
+  ]
+ },
+ {
+  "command": "sed -n '/^## scenarios.md/,/^## interview-log.json/p' eval/agent-spec/new-format/FORMAT.md | grep -q 'A conversational scenario has World lines too, since a test is built from them; lint reports one'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run python -c \"import sys; sys.path.insert(0,'eval/agent-spec/new-format/grader'); import lint; w=lambda d:{s['id']:s['world'] for s in lint.parse('eval/agent-spec/new-format/'+d)['scenarios'] if s['id'] in ('SC-25','SC-26')}; a,b=w('seeded'),w('seeded-clean'); sys.exit(0 if len(a)==2 and all(a.values()) and a==b else 1)\"",
+  "exit": 1,
+  "output_tail": []
+ },
+ {
+  "command": "git diff --numstat d80537a1178872cc70929aee61240838f0173da4...HEAD -- eval/agent-spec/new-format/seeded eval/agent-spec/new-format/seeded-clean | awk '{n++; if ($2!=0 || $3 !~ /\\/scenarios\\.md$/) bad=1} END{exit (bad || n!=2)}'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run --with pytest pytest -q \"eval/agent-spec/new-format/grader/tests/test_lint.py::test_lint_clean_copy\" \"eval/agent-spec/new-format/grader/tests/test_lint.py::test_lint_seeded_reports_rule_with_no_source\" \"eval/agent-spec/new-format/grader/tests/test_check.py::test_check_seeded_breaks\" \"eval/agent-spec/new-format/grader/tests/test_check.py::test_check_clean_copy\"",
+  "exit": 0,
+  "output_tail": [
+   "....                                                                     [100%]",
+   "4 passed in 0.40s"
+  ]
+ },
+ {
+  "command": "test -z \"$(git diff --name-only d80537a1178872cc70929aee61240838f0173da4...HEAD -- eval/agent-spec/results eval/agent-spec/baseline)\"",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run --with pytest pytest -q eval/agent-spec/new-format/grader/tests --deselect eval/agent-spec/new-format/grader/tests/test_lint.py::test_units_quote_packet_verbatim --deselect eval/agent-spec/new-format/grader/tests/test_check_standin.py::test_passages_come_from_the_readable_record_only --deselect eval/agent-spec/new-format/grader/tests/test_check_standin.py::test_nearest_finds_the_cancel_timeout_answer --deselect eval/agent-spec/new-format/grader/tests/test_check_standin.py::test_main_prints_default_beside_nearest_passage",
+  "exit": 0,
+  "output_tail": [
+   ".................................                                        [100%]",
+   "33 passed, 4 deselected in 3.45s"
+  ]
+ },
+ {
+  "command": "uv run python .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "99 task(s), 0 problem(s)"
+  ]
+ }
+]

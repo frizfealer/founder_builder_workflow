@@ -1,0 +1,66 @@
+[
+ {
+  "command": "python3 -c \"import subprocess,sys,tempfile,pathlib; sys.path.insert(0,'.claude/skills/manage/scripts'); import checks; d=pathlib.Path(tempfile.mkdtemp()).resolve(); g=lambda *a: subprocess.run(['git','-C',str(d),*a],check=True,capture_output=True); g('init','-q','-b','main'); g('-c','user.name=t','-c','user.email=t@t','commit','-q','--allow-empty','-m','x'); a=d/'build/worktrees/a'; b=d/'build/worktrees/b'; g('worktree','add','-q','-b','a',str(a)); g('worktree','add','-q','-b','b',str(b)); (a/'.git').write_text((b/'.git').read_text()); ok,msg=checks.run_start(str(d),base='main'); sys.exit(0 if not ok and str(a) in msg else 1)\"",
+  "exit": 1,
+  "output_tail": []
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_parallel.py -k \"run_start_refuses\"",
+  "exit": 0,
+  "output_tail": [
+   "...                                                                      [100%]",
+   "3 passed, 21 deselected in 2.26s"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_parallel.py -k \"run_start_starts_with or run_start_prunes\"",
+  "exit": 0,
+  "output_tail": [
+   "....                                                                     [100%]",
+   "4 passed, 20 deselected in 2.04s"
+  ]
+ },
+ {
+  "command": "! git diff bc5f04b4754cfe875fc700ee658c25bc1b7aefd1...HEAD -- .claude/skills/manage/tests | grep -qE '^-[^-]'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "grep -nF 'Before it marks anything, `run-start` exits 1' .claude/skills/manage/SKILL.md",
+  "exit": 0,
+  "output_tail": [
+   "370:  Before it marks anything, `run-start` exits 1 with one line naming the folder, both links and"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests",
+  "exit": 0,
+  "output_tail": [
+   "........................................................................ [ 10%]",
+   "........................................................................ [ 20%]",
+   "........................................................................ [ 30%]",
+   "........................................................................ [ 40%]",
+   "........................................................................ [ 50%]",
+   "........................................................................ [ 60%]",
+   "........................................................................ [ 70%]",
+   "........................................................................ [ 80%]",
+   "........................................................................ [ 91%]",
+   "................................................................         [100%]",
+   "712 passed in 465.20s (0:07:45)"
+  ]
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/tasks.py lint",
+  "exit": 0,
+  "output_tail": [
+   "110 task(s), 0 problem(s)"
+  ]
+ },
+ {
+  "command": "python3 .claude/skills/manage/scripts/checks.py glossary",
+  "exit": 0,
+  "output_tail": [
+   "GLOSSARY.md: 16 entries, each pointing at a file that defines its word"
+  ]
+ }
+]

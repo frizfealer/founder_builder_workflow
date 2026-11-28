@@ -1,0 +1,55 @@
+[
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_parallel.py -k \"run_start_refuses\"",
+  "exit": 0,
+  "output_tail": [
+   "...                                                                      [100%]",
+   "3 passed, 21 deselected in 1.48s"
+  ]
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_parallel.py -k \"run_start_starts_with or run_start_prunes\"",
+  "exit": 0,
+  "output_tail": [
+   "....                                                                     [100%]",
+   "4 passed, 20 deselected in 1.46s"
+  ]
+ },
+ {
+  "command": "! git diff bc5f04b4754cfe875fc700ee658c25bc1b7aefd1...HEAD -- .claude/skills/manage/tests | grep -qE '^-([^-]|$)'",
+  "exit": 0,
+  "output_tail": []
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests/test_parallel.py -k \"run_start_starts_with or run_start_refuses or run_start_prunes\"",
+  "exit": 0,
+  "output_tail": [
+   ".......                                                                  [100%]",
+   "7 passed, 17 deselected in 2.78s"
+  ]
+ },
+ {
+  "command": "grep -qF 'Before it marks anything, `run-start` exits 1 with one line naming the folder' .claude/skills/manage/SKILL.md && grep -qF 'the `git worktree repair` command that mends them' .claude/skills/manage/SKILL.md",
+  "exit": null,
+  "skipped": "git worktree could change what every worktree of the clone shares"
+ },
+ {
+  "command": "uv run --with pytest pytest -q .claude/skills/manage/tests && python3 .claude/skills/manage/scripts/tasks.py lint && python3 .claude/skills/manage/scripts/checks.py glossary",
+  "exit": 0,
+  "output_tail": [
+   "........................................................................ [ 10%]",
+   "........................................................................ [ 20%]",
+   "........................................................................ [ 30%]",
+   "........................................................................ [ 40%]",
+   "........................................................................ [ 50%]",
+   "........................................................................ [ 60%]",
+   "........................................................................ [ 70%]",
+   "........................................................................ [ 80%]",
+   "........................................................................ [ 91%]",
+   "................................................................         [100%]",
+   "712 passed in 216.59s (0:03:36)",
+   "110 task(s), 0 problem(s)",
+   "GLOSSARY.md: 16 entries, each pointing at a file that defines its word"
+  ]
+ }
+]
