@@ -1,0 +1,45 @@
+{
+  "id": 143,
+  "title": "Manager: the stale check and the wait rule watch the files an eval's trials read, also when the eval's name is not a skill's",
+  "item": "checks.py stale and tasks.py's wait rule find what an iterate result was measured on from the eval itself, so an eval such as manage-reviewer, whose name is no skill folder's, has the reviewer's instructions watched",
+  "motivation": "Task 125 iterates the manager's reviewer and keeps its result on iterate/manage-reviewer/it1. checks.py stale takes the name manage-reviewer from the branch and watches .claude/skills/manage-reviewer/ and eval/manage-reviewer/. The first does not exist: the reviewer's instructions are .claude/skills/manage/agents/reviewer.md, and eval/manage-reviewer/grading.json says so with \"skill\": \"manage\". A task that changed reviewer.md while 125's result waits would not be flagged, and a result measured on the old instructions could merge. tasks.py's wait rule has the same hole: iterate_skill finds no skill named in task 125's title or item, and for a Needs you task it keeps only skill names that have a kept branch, and the kept branch is filed under manage-reviewer, so no task waits on 125. Found by Claude in chat on 2026-11-27 (checks.py stale manage-reviewer iterate/manage-reviewer/it1 printed \"has not changed manage-reviewer or eval/manage-reviewer/\"); no harm yet, since reviewer.md is protected and no open task names it. The owner said yes to a task (chat, 2026-11-27).",
+  "notes": "THE CHOICE THAT MATTERS: how wide the watch is. Watching the whole of .claude/skills/manage/ for the reviewer's eval is the simplest reading of \"skill\": \"manage\", and it is too wide: every manager task would then wait while a reviewer round is open, and task 125 has been open for the owner's trials since 2026-11-26. The reviewer's trials read agents/reviewer.md and the eval's own folder, nothing else of the manager. So an eval can name the paths of its skill that its trials read, and an eval that names none is watched as today, its whole skill folder and its eval folder. Where the list lives is the builder's choice, logged; a small file in the eval's folder beside verify.txt is the likely place. A new field in grading.json would make this a change to a protected measuring file, which the task avoids unless the builder shows why it must. FAIL CLOSED: a name that is neither a skill folder nor an eval with a readable \"skill\" makes stale exit non-zero and say so; today it prints \"has not changed\". DEPENDS ON 125: giving eval/manage-reviewer its list changes that eval's folder, which would make task 125's own kept result stale, so this task runs after 125 is Done. Until then Claude in chat checks by hand that no new task's may_edit names agents/reviewer.md. The builder follows the coding-principles skill.",
+  "depends_on": [
+    {
+      "id": 125,
+      "soft": false
+    }
+  ],
+  "source_chat": "founder_and_builder project chat, 2026-11-27",
+  "done_means": "(1) A test in a temporary repo shows checks.py stale failing for a result branch of an eval whose name is no skill folder's, when the working branch changed a file of the skill that the eval's trials read, and naming that file. (2) A test shows it passing for the same eval when the working branch changed only other files of that skill's folder. (3) A test shows tasks.py batch holding back a task whose may_edit names a path those trials read while that eval's iterate task is Ready, In progress, or Needs you with its result branch kept, and not holding back a task whose may_edit names only other paths of the skill. (4) An eval whose name is a skill folder's and that names no list is watched as today, the whole skill folder and its eval folder; the existing tests of stale and of the wait rule pass unchanged. (5) A test shows checks.py stale exiting non-zero, with a message saying so, for a name that is neither a skill folder nor an eval that names its skill. (6) eval/manage-reviewer names agents/reviewer.md as what its trials read, and no file under an eval's baseline/ or results/ and no grading*.json changes. (7) SKILL.md's rule 8 and its line on checks.py stale say what is watched. (8) tasks.py lint passes and the commands of each skill's and eval folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "manager",
+    "skill-iterate"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-11-27",
+  "finished": "",
+  "summary": {
+    "what": [
+      "Before a measured result of the reviewer merges, the manager checks whether the reviewer's instructions changed since the result was measured. Today it looks in a folder that does not exist.",
+      "An eval can name the files its trials read, and the manager watches those; an eval that names none is watched as today.",
+      "A task that may change one of those files waits while such a result is open, and other manager tasks do not.",
+      "When the manager cannot tell what to watch, the check fails and says so."
+    ],
+    "outcome": "A result measured on an older version of the reviewer's instructions cannot merge unnoticed, and an open reviewer round does not hold up unrelated manager tasks.",
+    "scope": "Changes the manager's two scripts that decide when a measured result is out of date and which tasks wait for it, their tests, and one small list for the reviewer's eval. Leaves every saved result, baseline and grading file alone.",
+    "risk": "Medium. It changes how the manager decides a result is out of date; a list that is too narrow would let an outdated result merge, and one that is too wide would hold tasks back. Tests of both directions guard it, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. About 250,000 to 400,000 agent tokens, like task 115 on the same two scripts; estimates by Claude in chat have run low."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's word (\"yes, draft a rule\"). Priority medium is Claude's choice, against the default of high for manager tasks: it guards a result and speeds nothing up, and it cannot start before task 125 is Done. Proposed: his Ready is not given."
+}
