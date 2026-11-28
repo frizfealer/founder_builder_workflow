@@ -1,0 +1,100 @@
+"""talk.py, the command that starts a text conversation with the café agent: a scripted stand-in for the model,
+the real booking system on the command's own throwaway Postgres, and the ledger it requires. No API call."""
+import json
+import tempfile
+from contextlib import contextmanager
+from types import SimpleNamespace
+
+import anthropic
+import psycopg
+import pytest
+
+import talk
+import throwaway_store
+from cafe_agent.conversation import MODEL
+from test_conversation import ScriptedModel, last_tool_result
+
+TERMS = {"date": "2026-12-05", "time": "19:00", "party_size": 4, "name": "Dana Lee"}
+
+
+def visitor(*lines):
+    """The visitor's side, as input() gives it: each line in turn, then the end of input."""
+    queue = list(lines)
+
+    def read(prompt):
+        if not queue:
+            raise EOFError
+        return queue.pop(0)
+
+    return read
+
+
+@pytest.fixture
+def servers(monkeypatch, tmp_path):
+    """Each throwaway server talk.py starts, in a temporary folder of this test's own."""
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    started, server = [], throwaway_store.server
+
+    @contextmanager
+    def spy():
+        with server() as postgres:
+            started.append(postgres)
+            yield postgres
+
+    monkeypatch.setattr(throwaway_store, "server", spy)
+    return started
+
+
+def test_talk_books_a_table_and_removes_its_server(servers, tmp_path):
+    """Should carry the agent's calls to the real booking system, show the booking it made in the store before the
+    server is removed, and remove the server and its folder when the conversation ends."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
+                          ("tool", "visitor_said_yes", TERMS), ("tool", "book_held_table", {}),
+                          ("text", "It is booked."))
+    shown = []
+    # the empty line in between reaches no model: the script would answer it with the next reply
+    talk.talk(model, visitor("A table for 4 on 5 December at 19:00, for Dana Lee.", "", "Yes."), shown.append)
+    assert last_tool_result(model) == {"status": "succeeded", "meaning": "The table is booked.",
+                                       "confirmation_id": "SUN-1"}
+    assert shown[1:3] == ["Agent: Shall I book it?", "Agent: It is booked."]
+    assert shown[-1] == ("The booking store, before its server is removed:\n"
+                         "  reservation SUN-1: table 3, 2026-12-05 19:00 to 20:30, party of 4, Dana Lee")
+    [postgres] = servers
+    assert list(tmp_path.iterdir()) == []
+    with pytest.raises(psycopg.OperationalError):
+        psycopg.connect(postgres.conninfo("postgres"), connect_timeout=2)
+
+
+def test_talk_shows_an_empty_store_when_nothing_was_held(servers):
+    """Should end a conversation with no visitor message, showing a store with no holds or reservations."""
+    shown = []
+    talk.talk(ScriptedModel(), visitor(), shown.append)
+    assert shown[-1] == "The booking store, before its server is removed:\n  no holds or reservations"
+
+
+def test_main_refuses_to_start_without_a_usage_ledger(monkeypatch, servers):
+    """Should refuse to start, naming CAFE_USAGE_LEDGER, before it starts a server or makes a model client, when no
+    usage ledger is named."""
+    monkeypatch.delenv("CAFE_USAGE_LEDGER", raising=False)
+    monkeypatch.setattr(talk, "_claude", lambda: pytest.fail("made a model client"))
+    with pytest.raises(SystemExit) as refused:
+        talk.main()
+    assert "CAFE_USAGE_LEDGER" in str(refused.value.code)
+    assert servers == []
+
+
+def test_model_call_is_counted_in_the_named_ledger(monkeypatch, tmp_path):
+    """Should send the café agent's model call through the café harness's probe/llm.py, which appends its usage to
+    the ledger CAFE_USAGE_LEDGER names."""
+    ledger = tmp_path / "task-0-usage.jsonl"
+    monkeypatch.setenv("CAFE_USAGE_LEDGER", str(ledger))
+    usage = SimpleNamespace(input_tokens=100, output_tokens=20, cache_read_input_tokens=0,
+                            cache_creation_input_tokens=0)
+    sent = []
+    client = SimpleNamespace(messages=SimpleNamespace(
+        create=lambda **request: sent.append(request) or SimpleNamespace(usage=usage)))
+    monkeypatch.setattr(anthropic, "Anthropic", lambda: client)
+    talk._claude()(model=MODEL, max_tokens=10, messages=[])
+    assert sent == [{"model": MODEL, "max_tokens": 10, "messages": []}]
+    [row] = [json.loads(line) for line in ledger.read_text().splitlines()]
+    assert (row["purpose"], row["model"], row["input_tokens"], row["output_tokens"]) == ("agent", MODEL, 100, 20)
