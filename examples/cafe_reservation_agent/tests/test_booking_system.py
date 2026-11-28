@@ -14,6 +14,7 @@ import psycopg
 import pytest
 
 import throwaway_store
+from cafe_agent import booking_system as booking_system_module
 from cafe_agent.booking_system import BookingSystem
 from cafe_agent.booking_tools import BOOK, HOLD, RELEASE, Answered, SystemCall
 from conftest import NOW
@@ -174,6 +175,7 @@ def test_change_of_the_cafes_table_list_changes_which_table_a_hold_gets(booking_
     """Should hold on the café's tables as its list in the store stands, so a change of the list, with no change of
     code, changes which table a hold gets: here a new table for 3 is the smallest that seats a party of 3 (C-14)."""
     first = booking_system.call(hold(3)).payload["hold_id"]
+    assert [h[1] for h in holds(store)] == [3]  # before the change, a table for 4
     booking_system.call(SystemCall(RELEASE, {"hold_id": first}))
     booking_system.set_tables([(1, 2), (2, 2), (3, 4), (4, 4), (5, 8), (6, 3)])
     booking_system.call(hold(3))
@@ -206,6 +208,36 @@ def test_store_refuses_a_second_hold_or_reservation_of_a_table_whose_sitting_ove
                          (f"{DATE} {time}", f"{DATE} 23:59"))
 
 
+def test_hold_that_loses_the_race_for_its_table_gets_the_next_smallest_one(booking_system, store):
+    """Should hold on the next smallest table that seats the party when another connection takes the table the hold
+    chose between the hold's read of the store and its insert (D8)."""
+    with psycopg.connect(store) as other, psycopg.connect(store, autocommit=True) as watcher, \
+            ThreadPoolExecutor(1) as pool:
+        # another conversation's hold of table 3, not yet committed: the hold reads table 3 as free and chooses it
+        other.execute("INSERT INTO table_sitting (table_number, sitting, party_size, name, expires_at) "
+                      "VALUES (3, tsrange(%s, %s), 4, 'Sam Ito', now())", (START, START + timedelta(minutes=90)))
+        answer = pool.submit(booking_system.call, hold(4))
+        # the hold's insert of table 3 waits on the exclusion constraint for the other conversation to end
+        while not answer.done() and not watcher.execute(
+                "SELECT 1 FROM pg_stat_activity WHERE wait_event_type = 'Lock' "
+                "AND query LIKE '%INSERT INTO table_sitting%'").fetchone():
+            pass
+        other.commit()
+        # H-1 is the other conversation's, H-2 the insert the constraint refused, H-3 the hold that retried
+        assert answer.result() == Answered({"answer": "held", "hold_id": "H-3"})
+    assert [(h[0], h[1]) for h in holds(store)] == [("H-1", 3), ("H-3", 4)]
+
+
+def test_hold_fails_rather_than_retry_forever_a_table_it_can_never_get(booking_system, monkeypatch):
+    """Should raise, rather than retry forever, when the hold's check that a table is free passes over a row the
+    exclusion constraint counts, so every try chooses a table the constraint refuses."""
+    booking_system.call(hold(8))  # table 5, the only one that seats 8
+    monkeypatch.setattr(booking_system_module, "HOLD_SQL", booking_system_module.HOLD_SQL.replace(
+        "WHERE s.table_number = t.number", "WHERE s.table_number = t.number AND false"))
+    with pytest.raises(RuntimeError, match="lost 10 races in a row"):
+        booking_system.call(hold(8))
+
+
 @pytest.mark.parametrize("party_size, tables", [(4, [3, 4]), (8, [5])])
 def test_two_conversations_holding_at_the_same_moment_never_share_a_table(store, party_size, tables):
     """Should never leave two holds of one table whose sittings overlap when two connections place a hold for the
@@ -227,6 +259,10 @@ def test_two_conversations_holding_at_the_same_moment_never_share_a_table(store,
         for system in systems:
             system.close()
     assert overlapping_pairs(store) == []
+    # a hold id the store issued that no row has is an insert the constraint refused: at least one round collided,
+    # so the retry ran (about 48 rounds in 50 do on the machine this was written on)
+    issued = rows(store, "SELECT last_value FROM hold_number")[0][0]
+    assert issued > len(rows(store, "SELECT FROM table_sitting")),"no round of the race collided, so this run did not test the retry"
     held = {d: sorted(n for n, start in rows(store, "SELECT table_number, lower(sitting) FROM table_sitting")
                       if start.date().isoformat() == d) for d in dates}
     assert answers == [sorted(["held"] * len(tables) + ["taken"] * (2 - len(tables)))] * 50

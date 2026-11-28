@@ -35,6 +35,7 @@ from cafe_agent.booking_tools import BOOK, BOOKED, HELD, HOLD, RELEASE, RELEASED
 SITTING = timedelta(minutes=90)  # how long a hold or a booking keeps its table (claims.md C-15)
 HOLD_LIFETIME = timedelta(minutes=10)  # an unconfirmed hold expires this long after it was placed (claims.md C-03)
 FIRST_TABLES = ((1, 2), (2, 2), (3, 4), (4, 4), (5, 8))  # (table number, seats): the café's tables (claims.md C-14)
+HOLD_TRIES = 10  # a hold that loses this many races for a table in a row fails, rather than retry forever (_hold)
 
 # A hold and the reservation it is booked as are one row of table_sitting, so the one exclusion constraint covers
 # both: a reservation in a table of its own would leave a moment, while a hold is booked, when a second hold of the
@@ -123,7 +124,7 @@ class BookingSystem:
         start = datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M")
         params = {"start": start, "end": start + SITTING, "party_size": party_size, "name": name,
                   "expires_at": self._clock() + HOLD_LIFETIME}
-        while True:
+        for _ in range(HOLD_TRIES):
             try:
                 row = self._conn.execute(HOLD_SQL, params).fetchone()
             except (psycopg.errors.ExclusionViolation, psycopg.errors.DeadlockDetected):
@@ -134,6 +135,10 @@ class BookingSystem:
                 # default): the aborted one lost the same race.
                 continue
             return {"answer": HELD, "hold_id": row[0]} if row else {"answer": TAKEN}
+        # Each lost race is a table another conversation took, so a hold that loses HOLD_TRIES in a row is retrying a
+        # table it can never get: HOLD_SQL's free-table check passes over a row the exclusion constraint counts.
+        raise RuntimeError(f"a hold lost {HOLD_TRIES} races in a row: HOLD_SQL's check that a table is free and "
+                           "the exclusion constraint disagree on which holds and reservations keep a table")
 
     def _book(self, hold_id):
         row = self._conn.execute(BOOK_SQL, {"hold_id": hold_id}).fetchone()
