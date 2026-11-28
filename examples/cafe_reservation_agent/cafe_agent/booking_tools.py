@@ -25,9 +25,9 @@ they refuse what the rules forbid, so a rule holds even when the conversation ag
 
 The tools do no I/O. `hold`, `book`, `release` and `change` are generators: each yields each SystemCall it sends,
 is sent back the booking system's reply (Answered or Unanswered), and returns the Outcome for the conversation agent.
-Whoever runs them carries the call to the booking system: the test harness's agent slot does, and so would a client
-of the real system. The booking system's calls and answers below are the stand-in's (the harness's data.json); the
-real system's are not known yet (architecture notes, R1), and this module is the one place that maps them.
+Whoever runs them carries the call to the booking system: the test harness's agent slot does, to the harness's
+stand-in or to the product's booking system (cafe_agent.booking_system, whose `call` takes a SystemCall and returns
+its Answered). The calls and answers below are both systems'.
 """
 from dataclasses import dataclass, field, replace
 
