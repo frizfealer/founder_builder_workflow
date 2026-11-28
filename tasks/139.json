@@ -1,0 +1,50 @@
+{
+  "id": 139,
+  "title": "Café: judge_check.py --report says 'as today' only when the case files are those the saved check ran on",
+  "item": "judge_check.py's current() compares the recorded case set as well as the judge's setup, so a case file changed after the saved check makes --report fail instead of saying 'as today'",
+  "motivation": "Review 129-1 (tasks/reviews/129-1.md) found, as pre-existing, that current() in judge_check.py:102-103 compares only the judge's model, instruction, questions and call. A case added, removed or edited after the saved check still reports 'as today', so gate.py can count gating runs against a judge check that never saw the cases it relies on. The advisor's ruling in tasks/advice/129-2.md names the same gap.",
+  "status": "Proposed",
+  "added": "2026-11-27",
+  "finished": "",
+  "notes": "WHAT CHANGES, in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/judge_check.py and its tests: the saved result records what identifies each case it ran on (its id, message, question and expected answer), and --report says 'as today' only when the case files in CASE_FILES give the same cases. A field the judge is never shown, such as hard, does not count. No paid call: the tests use made-up saved results. The builder follows the coding-principles skill.",
+  "depends_on": [],
+  "source_chat": "manage run 2026-11-27, task 129's review",
+  "done_means": "(1) A test shows that a case added to, removed from or with its message, question or expected answer changed in a case file after the saved check makes judge_check.py --report exit non-zero and name the case. (2) A test shows that a change only to a field the judge is never shown, such as hard, leaves --report saying 'as today'. (3) judge_check.py --report on the saved check in runs/judge-check.json says 'as today' and exits 0, and no file under runs/ changes. (4) The default test run calls no AI model. (5) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "bdd",
+    "agent-eval"
+  ],
+  "tokens": null,
+  "summary": {
+    "what": [
+      "The check that the AI judge's saved accuracy test still applies also compares the judge's test cases, not only its setup.",
+      "A test case added, removed or changed after that saved test makes the check fail and name the case."
+    ],
+    "outcome": "A café slice's paid gating runs cannot rest on a judge accuracy test that never saw the cases they use.",
+    "scope": "Changes the script that checks the café's AI judge, and its tests. Leaves the judge, its cases, the scenarios and every saved run alone.",
+    "risk": "Low. The worst case is a check that refuses a saved judge test it should accept, which a rerun of about 0.03 USD fixes; it makes no paid call itself and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. About 100,000 to 200,000 agent tokens, like task 138 (188,533)."
+  },
+  "draft_note": "Drafted by the manager on 2026-11-27 from the pre-existing finding of review 129-1 on judge_check.py:102-103, lines task 129's branch did not change (checks.py unmerged exit 1). Proposed: every field is a draft until the owner sets Ready. Priority low is the manager's choice.",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/judge_check.py",
+      "problem": "current() (lines 102-103) compares only the judge's model, instruction, questions and call, not the case set, so a case file edited after the saved check still reports 'as today'."
+    }
+  ],
+  "decided_for_you": [
+    {
+      "chosen": "hard and other fields the judge is never shown do not count toward 'as today'",
+      "rejected": "comparing each case file byte for byte",
+      "why": "a field the judge never sees cannot change what the saved check measured, as tasks/advice/129-2.md rules",
+      "would_change": "a field such as hard entering the judge's request or the count"
+    }
+  ]
+}

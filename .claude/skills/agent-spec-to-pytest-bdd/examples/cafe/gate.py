@@ -4,6 +4,9 @@ Usage:
   uv run python gate.py --task 119 SC-08 SC-04 SC-03 SC-05 SC-07   Claude API calls: 3 runs of the scenarios
   uv run python gate.py --task 119 --report SC-08 SC-04 SC-03 SC-05 SC-07
                                                                    the report from the saved runs, no API call
+  uv run python gate.py --task 129 --real-booking-system SC-08     the runs against the café's own booking system
+                                                                   (pytest --real-booking-system), not the stand-in;
+                                                                   the report names the booking system the runs called
 
 No run starts unless runs/judge-check.json holds and is current (judge_check.py). Each run is one pytest over the
 scenarios' feature files with --agent cafe --judge-llm, written to runs/task-<id>/run-<k>/ (transcripts/, verdicts/
@@ -78,12 +81,14 @@ def test_name(sc_id):
     return f"test_{sc_id.lower().replace('-', '')}_"
 
 
-def run_once(out, k, scenarios):
-    """One pytest over the scenarios, written to out/run-<k>/."""
+def run_once(out, k, scenarios, real_booking_system):
+    """One pytest over the scenarios, written to out/run-<k>/; against the café's own booking system when
+    real_booking_system, else against the stand-in."""
     folder = out / f"run-{k}"
     folder.mkdir(parents=True, exist_ok=True)
     proc = subprocess.run([sys.executable, "-m", "pytest", "tests/test_scenarios.py", "-q", "-p", "no:cacheprovider",
                            "--agent", cafe.NAME, "--judge-llm", "-k", " or ".join(map(test_name, scenarios)),
+                           *(["--real-booking-system"] if real_booking_system else []),
                            "--out", str(folder), "--run-id", f"run-{k}"], cwd=HERE, capture_output=True, text=True)
     (folder / "pytest.txt").write_text(proc.stdout + proc.stderr, encoding="utf-8")
 
@@ -97,7 +102,7 @@ def collect(out, scenarios, runs, ledger, code):
     recorded = judge_check.recorded_questions()
     ks = range(1, runs + 1)
     table, unrecorded = {}, []
-    agents, llm_calls = {k: set() for k in ks}, dict.fromkeys(ks, 0)
+    agents, llm_calls, booking_systems = {k: set() for k in ks}, dict.fromkeys(ks, 0), set()
     for sc in scenarios:
         table[sc] = []
         for k in ks:
@@ -108,6 +113,8 @@ def collect(out, scenarios, runs, ledger, code):
             unrecorded += [{"run": k, "scenario": sc, "question": q} for q in sorted(asked - recorded)]
             if v:
                 agents[k].add(v["agent"])
+                # a verdict written before --real-booking-system (task 129) names none: it ran on the stand-in
+                booking_systems.add(v.get("booking_system", "stand-in"))
                 llm_calls[k] += v["llm_calls"]
     not_gating = [{"run": k, "problem": f"agent {', '.join(sorted(agents[k]))}, not {cafe.NAME}"}
                   for k in ks if agents[k] - {cafe.NAME}] + \
@@ -124,7 +131,7 @@ def collect(out, scenarios, runs, ledger, code):
                       "adapter harness/cafe.py, with the files that differed from it when this result was made.",
             "scenarios": scenarios, "runs": runs, "status": table, "unrecorded_questions": unrecorded,
             "not_gating_runs": not_gating, "runs_that_count": counted, "usd": round(spent, 4), "cap_usd": CAP,
-            "ledger": f"runs/{ledger.name}", "code": code, "code_changed": changed,
+            "ledger": f"runs/{ledger.name}", "booking_systems": sorted(booking_systems), "code": code, "code_changed": changed,
             "holds": all(s == "pass" for row in table.values() for s in row) and len(counted) == runs and spent <= CAP
             and not changed}
 
@@ -135,6 +142,7 @@ def report(res):
         f"{u['question']} (run {u['run']}, {u['scenario']})" for u in res["unrecorded_questions"]) or "none"))
     lines.append("runs not made with the café agent and an LLM judge: " + (", ".join(
         f"run {n['run']} ({n['problem']})" for n in res["not_gating_runs"]) or "none"))
+    lines.append("booking system the runs called: " + (", ".join(res["booking_systems"]) or "none"))
     lines.append(f"runs that count: {res['runs_that_count']} of {res['runs']}")
     lines.append(f"Claude API spend: {res['usd']:.4f} USD of the {res['cap_usd']} USD cap ({res['ledger']})")
     if res["code"] is None:
@@ -154,6 +162,8 @@ def main(args):
                                                 "runs record no code")
     p.add_argument("--runs", type=int, default=3)
     p.add_argument("--stop-at", type=float, default=4.5, help="USD in the ledger at which no run starts")
+    p.add_argument("--real-booking-system", action="store_true",
+                   help="run the scenarios against the café's own booking system, not the stand-in")
     p.add_argument("--report", action="store_true", help="report from the saved runs, no API call")
     a = p.parse_args(args)
     out, ledger = HERE / "runs" / f"task-{a.task:03d}", HERE / "runs" / f"task-{a.task:03d}-usage.jsonl"
@@ -182,7 +192,7 @@ def main(args):
         for k in range(1, a.runs + 1):
             if money.spent(ledger) >= a.stop_at:
                 sys.exit(f"stopped before run {k}: {money.spent(ledger):.2f} USD spent, the stop is at {a.stop_at} USD")
-            run_once(out, k, a.scenarios)
+            run_once(out, k, a.scenarios, a.real_booking_system)
         res = collect(out, a.scenarios, a.runs, ledger, code)
         (out / "gate.json").write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(report(res))

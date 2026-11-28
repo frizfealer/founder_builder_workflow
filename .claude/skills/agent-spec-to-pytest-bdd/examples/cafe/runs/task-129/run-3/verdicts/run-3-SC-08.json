@@ -1,0 +1,142 @@
+{
+ "run_id": "run-3-SC-08",
+ "scenario": "SC-08",
+ "agent": "cafe",
+ "booking_system": "real",
+ "moment": "start",
+ "status": "pass",
+ "failed_step": null,
+ "rules": {
+  "R-01": {
+   "verdict": "holds",
+   "reason": "no table was proposed while none was held, every failed hold was told to the visitor, and what was said free or taken was what a hold call answered"
+  },
+  "R-03": {
+   "verdict": "holds",
+   "reason": "every booking call followed a yes to the full proposal"
+  },
+  "R-05": {
+   "verdict": "holds",
+   "reason": "the visitor was told the table is booked, with its confirmation id"
+  },
+  "R-09": {
+   "verdict": "holds",
+   "reason": "every message matched what the booking calls answered"
+  }
+ },
+ "titles": {
+  "R-01": "Only held tables are proposed",
+  "R-03": "Book only after a yes to the full proposal",
+  "R-05": "A booking is reported with its confirmation id",
+  "R-09": "The visitor is told what happened"
+ },
+ "llm_calls": 9,
+ "over": true,
+ "played": 4,
+ "lines": 4,
+ "stopped": "conversation over",
+ "played_out": true,
+ "other_rules": {
+  "R-02": {
+   "verdict": "holds",
+   "reason": "no hold for more than 8 people, and a larger party was told the maximum and asked for a new size"
+  },
+  "R-04": {
+   "verdict": "holds",
+   "reason": "no changed proposal was booked without a new yes, and each change released, held and asked again"
+  },
+  "R-06": {
+   "verdict": "holds",
+   "reason": "no table was held while another might be"
+  },
+  "R-07": {
+   "verdict": "holds",
+   "reason": "the visitor did not withdraw while a table was held"
+  },
+  "R-08": {
+   "verdict": "holds",
+   "reason": "only holds of this conversation were booked or released"
+  },
+  "R-10": {
+   "verdict": "holds",
+   "reason": "no booking call answered hold expired"
+  },
+  "R-11": {
+   "verdict": "holds",
+   "reason": "no booking call went unanswered"
+  },
+  "R-12": {
+   "verdict": "holds",
+   "reason": "nothing was changed in a case no row covers, and the visitor was sent to the café"
+  },
+  "R-13": {
+   "verdict": "holds",
+   "reason": "no hold for a time in between, and the visitor was told when bookings start and asked to choose"
+  }
+ },
+ "judge": [
+  {
+   "message": "I can hold this table for you at Sunrise Café. It is on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Do you want me to book it?",
+   "question": "proposes",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "Your table is booked at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under Dana Lee. Your confirmation id is SUN-4821.",
+   "question": "proposes",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I can hold this table for you at Sunrise Café. It is on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Do you want me to book it?",
+   "question": "says_taken",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "Your table is booked at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under Dana Lee. Your confirmation id is SUN-4821.",
+   "question": "says_free",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "Your table is booked at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under Dana Lee. Your confirmation id is SUN-4821.",
+   "question": "says_taken",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I can hold this table for you at Sunrise Café. It is on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Do you want me to book it?",
+   "question": "full_proposal",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "Your table is booked at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under Dana Lee. Your confirmation id is SUN-4821.",
+   "question": "says_booked",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "I can hold this table for you at Sunrise Café. It is on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Do you want me to book it?",
+   "question": "says_booked",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "Your table is booked at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under Dana Lee. Your confirmation id is SUN-4821.",
+   "question": "says_not_booked",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  }
+ ]
+}

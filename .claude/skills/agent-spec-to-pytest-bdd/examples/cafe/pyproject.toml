@@ -12,6 +12,9 @@ dependencies = [
     "anthropic>=2.9",
     # the SDK's HTTP client calls brotli's decompressor with arguments older brotli releases lack
     "brotli>=1.2",
+    # the café's booking system (examples/cafe_reservation_agent/cafe_agent/booking_system.py), which
+    # --real-booking-system runs the scenarios against, on a throwaway Postgres
+    "psycopg[binary]>=3.2",
 ]
 
 [tool.uv]

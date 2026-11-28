@@ -1,0 +1,39 @@
+{
+ "_about": "The gating runs of gate.py: each scenario's status in each run (pass, fail, no verdict, error, missing), the questions put to the LLM judge that have no recorded judge case and the runs not made with the café agent and an LLM judge (neither counts), the Claude API spend of the task's ledger, the judge check's included, and the code the runs used: the commit checked out and a sha256 of each file of the café agent, its package's files that git tracks and its adapter harness/cafe.py, with the files that differed from it when this result was made.",
+ "scenarios": [
+  "SC-08"
+ ],
+ "runs": 3,
+ "status": {
+  "SC-08": [
+   "pass",
+   "pass",
+   "pass"
+  ]
+ },
+ "unrecorded_questions": [],
+ "not_gating_runs": [],
+ "runs_that_count": [
+  1,
+  2,
+  3
+ ],
+ "usd": 0.2759,
+ "cap_usd": 5.0,
+ "ledger": "runs/task-129-usage.jsonl",
+ "booking_systems": [
+  "real"
+ ],
+ "code": {
+  "commit": "b8878bb511924e4677d9711aad760639d472af7b",
+  "files": {
+   "cafe_agent/__init__.py": "b2458437f402c27a69b52953d272c1ac9420731d9b7e18cdabcf05cb153abce5",
+   "cafe_agent/booking_system.py": "18013190e47e0c83e010653798bdfc79ec11b9fca170c3ecc184afc2645715fd",
+   "cafe_agent/booking_tools.py": "33296bc894bf0a6e0518fc00384a4e7a46272fe12676909d7cff63dd35bc60f6",
+   "cafe_agent/conversation.py": "80465b40639b3c65ccfd8f571ca140840175e75a1dbe0bd8a6e5c49b9dcf3914",
+   "harness/cafe.py": "cbd935232c29dbf86bb66d05820609e6c4f3b2dc4f6f2c02e1d82feeaf9a6e57"
+  }
+ },
+ "code_changed": [],
+ "holds": true
+}

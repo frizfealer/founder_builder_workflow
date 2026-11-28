@@ -3,6 +3,8 @@
   uv run pytest                                    every test, reference agent, no LLM call
   uv run pytest tests/test_scenarios.py --agent break-R-03
   uv run pytest tests/test_scenarios.py --agent break-R-11 --from M5 --out runs/x --run-id run-01
+  uv run pytest tests/test_scenarios.py --real-booking-system -k "sc08_ or sc04_ or sc10_ or sc26_"
+                                                   against the café's own booking system, not the stand-in
   CAFE_USAGE_LEDGER=runs/task-<id>-usage.jsonl uv run pytest tests/test_scenarios.py --agent cafe --judge-llm
                                                    Claude API calls: they cost money, counted in the task's ledger
 
@@ -16,11 +18,16 @@ scenario from the start; --from M1..M7 replays that tested moment's history (dat
 the agent take one action, as does a moment of the second probe run (data.json probe_moments). --out writes one
 transcript file and one verdict file per run, in separate folders, so transcripts can be labelled blind: a
 transcript holds what the agent saw and did, and nothing that says what really happened behind an unanswered call
-or what a checker or the judge made of it.
+or what a checker or the judge made of it. --real-booking-system puts the café's own booking system
+(examples/cafe_reservation_agent/cafe_agent/booking_system.py) in the stand-in's place, through harness/real.py, on a
+store of each test's own in a throwaway Postgres server the run starts and removes; it needs the Postgres binaries
+on PATH, and today runs only the scenarios whose tables start free and whose calls are all answered. Without it the
+scenarios run against the stand-in (harness/fake.py) and start no Postgres.
 """
 import json
 import os
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -48,6 +55,8 @@ def pytest_addoption(parser):
                 help="run from the start, or one action from a tested moment")
     g.addoption("--out", default=None, help="folder for transcripts/ and verdicts/")
     g.addoption("--run-id", default="run", help="file name of this run's transcript and verdict")
+    g.addoption("--real-booking-system", action="store_true",
+                help="run the scenarios against the café's own booking system on a throwaway Postgres, not the stand-in")
 
 
 def pytest_configure(config):
@@ -88,9 +97,35 @@ def stub_calls_ledger(request, tmp_path_factory, monkeypatch):
     monkeypatch.setattr(probe.llm, "DEFAULT_LEDGER", tmp_path_factory.mktemp("ledger") / "usage.jsonl")
 
 
+@pytest.fixture(scope="session")
+def postgres():
+    """The throwaway Postgres server of this run, holding the café's store in its template
+    (examples/cafe_reservation_agent/throwaway_store.py), started by the first test that asks for a store and removed
+    at the end of the run."""
+    from harness import cafe  # noqa: F401  puts examples/cafe_reservation_agent on the import path
+    import throwaway_store
+    with throwaway_store.server() as server:
+        yield server
+
+
 @pytest.fixture
-def system():
-    return FakeBookingSystem()
+def booking_system(postgres):
+    """The café's own booking system on a store of this test's own: the café's tables, no holds or reservations.
+    Its clock is the time now: no scenario run against it yet needs the time to move."""
+    from cafe_agent.booking_system import BookingSystem
+    with postgres.store() as conninfo:
+        system = BookingSystem(conninfo, clock=lambda: datetime.now(timezone.utc))
+        yield system
+        system.close()
+
+
+@pytest.fixture
+def system(request):
+    """What the agent's calls reach: the stand-in, or with --real-booking-system the café's own booking system."""
+    if not request.config.getoption("real_booking_system"):
+        return FakeBookingSystem()
+    from harness.real import RealBookingSystem
+    return RealBookingSystem(request.getfixturevalue("booking_system"))
 
 
 @pytest.fixture
@@ -187,7 +222,8 @@ def write_run(out_dir, request, scenario):
             "readable": readable(run),
         }
         (out_dir / "transcripts" / f"{run_id}.json").write_text(json.dumps(transcript, indent=1, ensure_ascii=False))
-    record = {"run_id": run_id, "scenario": sc_id, "agent": cfg("agent"), "moment": m,
+    record = {"run_id": run_id, "scenario": sc_id, "agent": cfg("agent"),
+              "booking_system": "real" if cfg("real_booking_system") else "stand-in", "moment": m,
               "status": out["status"] if out else "error", "failed_step": failed,
               "rules": out["rules"] if out else {r: {"verdict": UNDECIDED, "reason": "the run raised"} for r in rules},
               "titles": {r: rule_titles()[r] for r in rules}, "llm_calls": request.getfixturevalue("judge").llm_calls()}

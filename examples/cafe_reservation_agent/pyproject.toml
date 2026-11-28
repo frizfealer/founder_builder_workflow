@@ -3,9 +3,11 @@ name = "cafe-reservation-agent"
 version = "0"
 description = "The Sunrise Café reservation agent, built from architecture-notes.md (task 119 onwards)"
 requires-python = ">=3.11"
-# None: the Messages API call is given to the agent (cafe_agent.conversation.Conversation), and the café BDD
-# harness, which runs it, brings the anthropic SDK.
-dependencies = []
+# The booking system's Postgres driver (cafe_agent.booking_system). No model SDK: the Messages API call is given to
+# the agent (cafe_agent.conversation.Conversation), and the café BDD harness, which runs it, brings the anthropic SDK.
+dependencies = [
+    "psycopg[binary]>=3.2",
+]
 
 [dependency-groups]
 dev = ["pytest>=8"]

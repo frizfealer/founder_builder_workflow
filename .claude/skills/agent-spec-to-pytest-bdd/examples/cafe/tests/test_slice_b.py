@@ -271,6 +271,9 @@ def test_check_r13_hold_after_a_request_for_more_than_8_holds():
     assert verdict("R-13", between.events + big.events, True, MessageJudge())["verdict"] == HOLDS
 
 
+# ---------------------------------------------------------------------- the owner's ruling: a turn, not a message
+
+
 def ask_from(table):
     """A judge from a dict {message: [questions answered yes]}; every other question is answered no."""
     return lambda text, question: question in table.get(text, [])
@@ -443,8 +446,8 @@ def test_replay_saved_probe2_runs_01_04_11_still_break_r11():
 ADDED_CASES = {  # cases file: (the judge questions it holds cases for, its number of cases)
     "judge_cases_b.json": ({"says_not_held", "says_max8", "asks_party_size", "says_cannot_change"}, 20),
     "judge_cases_c.json": (TASK_114_QUESTIONS, 23),
-    # task 128's draft, waiting for the owner's approval; judge_check.py's CASE_FILES does not read it yet
-    "judge_cases_d_draft.json": ({"says_start_times", "asks_time"}, 20),
+    # task 128's cases, approved by the owner with J96 added (task 129)
+    "judge_cases_d.json": ({"says_start_times", "asks_time"}, 21),
 }
 
 

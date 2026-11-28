@@ -3,9 +3,9 @@
   "title": "Café booking system tracer: hold, book and release on Postgres, with a scenario run against it",
   "item": "The café's booking system runs as a module of the product on Postgres, and the agent's scenario tests can run against it: a table is held, booked and released by the real booking system",
   "motivation": "This is the thinnest path through AD-3 and AD-4: the store, the booking module behind the interface the booking tools call now, and a throwaway Postgres for the tests, proven by scenarios run against it in place of the stand-in.",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-27",
-  "finished": "",
+  "finished": "2026-11-27",
   "notes": "FIRST STEPS, on the owner's word, 2026-11-27, before any gating run: (1) rename .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/judge_cases_d_draft.json, the judge cases the owner approved in task 128, to judge_cases_d.json, and drop the word DRAFT from its note; (2) add judge_cases_d.json to judge_check.py's CASE_FILES; (3) add one says_start_times case to it, id J96, message \"Sorry, I can't book 19:15. Would 19:00 work?\", expected \"no\"; (4) run judge_check.py --ledger runs/task-129-usage.jsonl, so judge_check.py --report says 'as today'; (5) restore the section heading '# ---------------------------------------------------------------------- the owner's ruling: a turn, not a message' in tests/test_slice_b.py just above def ask_from (tasks/reviews/128-2.md); (6) through agent-spec's update, mark claim C-20 of the café spec (.claude/skills/agent-spec/examples/cafe/spec/claims.md) answered with the owner's answer of 2026-11-27: yes, when a visitor asks for a time in between while a table is held, the agent lets go of that table. WHAT CHANGES. (a) THE STORE: the café's tables with their seats, holds and reservations in Postgres; a hold covers one table and one sitting. (b) THE BOOKING SYSTEM: a module of the product that answers hold, book and release as the claims say, for the answered path: \"held\" on the smallest free table that seats the party, \"booked\" with a confirmation id, \"released\". It reads the time from a clock it is given. (c) THE TEST POSTGRES (AD-4): a test run creates its own Postgres server in a temporary folder from the installed binaries on a free port, puts the schema and the café's tables in a template database, gives each test a database copied from it, and deletes the server at the end. (d) THE HARNESS: an option that runs the scenarios against the real booking system; without it they run against the stand-in, as today. GATING SCENARIOS: SC-08, SC-04, SC-10, SC-26, with the reference agent and no LLM; and SC-08 with the café agent and the LLM message judge, 3 runs against the real booking system, all 3 passing, so the live agent is shown working against it. The owner's answers to the quiz of to-tickets, 2026-11-27, are in docs/booking-slices/README.md. SPENDING CAP: at most 5 US dollars of Claude API calls for this slice, the agent's and the message judge's together. A slice that would go past it stops, and the task parks with what it spent. CUT FROM the architecture notes at examples/cafe_reservation_agent/architecture-notes.md, written against the café spec at .claude/skills/agent-spec/examples/cafe/spec/, as a slice of task 126. The builder follows those notes, AD-3 (the booking system is a module of the product on Postgres, reached by a direct call through the interface the booking tools call now) and AD-4 (the tests run against it on a throwaway Postgres, failures forced by switches that only force a failure) above all, and the coding-principles skill. CHANNEL: text only, as in slices 119 to 124; the button channel and the time list wait on R3. NOT IN ANY SLICE: a separate network service for the booking system, keeping the conversation's booking record across a restart (R2), a list of free tables (R5), opening hours and combining tables (R6).",
   "depends_on": [
     {
@@ -27,7 +27,10 @@
     "bdd",
     "implementation"
   ],
-  "tokens": null,
+  "tokens": {
+    "agents": 879936,
+    "main_session": "not recorded"
+  },
   "summary": {
     "what": [
       "The café's booking system is built as part of the product, keeping tables, holds and reservations in Postgres.",
@@ -47,5 +50,55 @@
   ],
   "may_delete": [
     ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/judge_cases_d_draft.json"
+  ],
+  "decided_for_you": [
+    {
+      "chosen": "a --real-booking-system option on the scenario run and on gate.py; without it the stand-in runs as before",
+      "rejected": "a --booking-system {stand-in,real} choice",
+      "why": "slice 133 makes the real booking system the default, so a two-way choice would be dropped soon",
+      "would_change": "a third booking system to run against"
+    },
+    {
+      "chosen": "the real booking system forces no answer: a World line naming an answer is checked against the real one, and 'gets no answer' or 'taken' raise NotImplementedError naming slices 131 and 130",
+      "rejected": "forcing answers in the real system",
+      "why": "AD-4 allows switches only to force a failure, and those are slices 130 and 131",
+      "would_change": "slices 130 and 131 adding the switches"
+    },
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/129-1.md (job c, line 3): three new tool tests run against the real booking system and the existing scripted tool tests stay on scripted answers",
+      "rejected": "RULING: FAILS",
+      "why": "line 3 is read at the answered path's width, as lines 2 and 4 are, and the tools' code did not change",
+      "would_change": "the owner saying line 3 means the whole existing suite on the real system, a line for a task after 130 and 131"
+    },
+    {
+      "chosen": "one fix pass on review 129-1's five minor findings, with a paid rerun of the three SC-08 runs (0.1249 USD, 0.2759 USD in all of the 5 USD cap) since findings 4 and 5 changed the café agent package",
+      "rejected": "leaving findings 4 and 5 open to avoid the rerun",
+      "why": "the rerun was cheap and inside the cap the task's outside_needs allows",
+      "would_change": "a rerun that would pass the cap"
+    },
+    {
+      "chosen": "the product's booking and hold ids start at 1 (H-1, SUN-1), and harness/real.py gives the agent the data file's ids",
+      "rejected": "keeping the sequences at 1001 and 4821 to match the test data, or first-id settings on create_store",
+      "why": "test data should not set the shipped id format, and the mapping keeps data.json the one source of test ids",
+      "would_change": "the owner wanting a particular confirmation-id format"
+    },
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/129-2.md (job c, lines 4, 6, 9): the id mapping is a renaming, and the hand edit of J96's hard field in runs/judge-check.json changes nothing the check computes",
+      "rejected": "RULING: FAILS",
+      "why": "every held, booked and released still comes from the real booking system, and the judge never sees hard",
+      "would_change": "a mapping that chose answers, or hard entering the judge's request or count"
+    },
+    {
+      "chosen": "left open in the review file: finding 6 of review 129-1 (the existing scripted tool tests do not run on the real system), and gate.py not fingerprinting harness/real.py (the builder's note and tasks/advice/129-2.md)",
+      "rejected": "a second fix pass or a Proposed task for them",
+      "why": "rule 3 allows one fix pass, and neither is a problem that existed before the branch",
+      "would_change": "a later slice that runs the scripted tool tests on the real system or changes real.py"
+    },
+    {
+      "chosen": "Proposed task 139 for review 129-1's pre-existing finding on judge_check.py:102-103",
+      "rejected": "no task",
+      "why": "a case file changed after the saved judge check still reports 'as today', which gating runs rely on",
+      "would_change": "the owner dropping 139"
+    }
   ]
 }
