@@ -35,6 +35,10 @@ def main():
     if not os.environ.get(LEDGER):
         sys.exit(f"talk.py makes Claude API calls: set {LEDGER} to the task's ledger, such as "
                  "runs/task-<id>-usage.jsonl, so their spend is counted")
+    # probe/llm.py appends to the ledger only after a call is paid for, and cannot create its folder
+    folder = Path(os.environ[LEDGER]).resolve().parent
+    if not folder.is_dir():
+        sys.exit(f"{LEDGER} names a ledger in {folder}, which is not a folder: a call's spend could not be counted")
     talk(_claude(), input, print)
 
 

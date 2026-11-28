@@ -1,6 +1,7 @@
 """talk.py, the command that starts a text conversation with the café agent: a scripted stand-in for the model,
 the real booking system on the command's own throwaway Postgres, and the ledger it requires. No API call."""
 import json
+import sys
 import tempfile
 from contextlib import contextmanager
 from types import SimpleNamespace
@@ -83,6 +84,18 @@ def test_main_refuses_to_start_without_a_usage_ledger(monkeypatch, servers):
     assert servers == []
 
 
+def test_main_refuses_to_start_when_the_ledger_folder_is_missing(monkeypatch, servers, tmp_path):
+    """Should refuse to start, naming the ledger's missing folder, before it starts a server or makes a model client,
+    when CAFE_USAGE_LEDGER names a file in a folder that does not exist, so no paid call's usage goes unrecorded."""
+    missing = tmp_path / "runs"
+    monkeypatch.setenv("CAFE_USAGE_LEDGER", str(missing / "task-0-usage.jsonl"))
+    monkeypatch.setattr(talk, "_claude", lambda: pytest.fail("made a model client"))
+    with pytest.raises(SystemExit) as refused:
+        talk.main()
+    assert str(missing) in str(refused.value.code)
+    assert servers == []
+
+
 def test_model_call_is_counted_in_the_named_ledger(monkeypatch, tmp_path):
     """Should send the café agent's model call through the café harness's probe/llm.py, which appends its usage to
     the ledger CAFE_USAGE_LEDGER names."""
@@ -94,6 +107,7 @@ def test_model_call_is_counted_in_the_named_ledger(monkeypatch, tmp_path):
     client = SimpleNamespace(messages=SimpleNamespace(
         create=lambda **request: sent.append(request) or SimpleNamespace(usage=usage)))
     monkeypatch.setattr(anthropic, "Anthropic", lambda: client)
+    monkeypatch.setattr(sys, "path", [*sys.path])  # the harness folder _claude() adds leaves with this test
     talk._claude()(model=MODEL, max_tokens=10, messages=[])
     assert sent == [{"model": MODEL, "max_tokens": 10, "messages": []}]
     [row] = [json.loads(line) for line in ledger.read_text().splitlines()]
