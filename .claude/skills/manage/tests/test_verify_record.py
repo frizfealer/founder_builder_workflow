@@ -88,10 +88,13 @@ def test_verify_record_of_one_task_leaves_the_other_in_place(run, tmp_path):
     assert checks.verify_record(run.path, 1) == (tip(run, one), "failed")
 
 
+# marker_path runs git on every call, three times per record, which made the 300 records take
+# 20 s; it is cached here so that only the appends, the part that races, take time.
 WRITER = """
-import sys, time
+import functools, sys, time
 sys.path.insert(0, {scripts!r})
 import checks
+checks.marker_path = functools.cache(checks.marker_path)
 task_id, start = int(sys.argv[1]), float(sys.argv[2])
 while time.time() < start:
     pass
