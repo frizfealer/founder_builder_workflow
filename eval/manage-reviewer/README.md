@@ -80,9 +80,9 @@ Code only, by `scripts/grade_reviews.py`, each with its denominator as a reporte
   and passed everywhere else). Once that first pass has ended, `finish` runs each command that
   exited non-zero again, one at a time with nothing else running; `trial.json` and
   `commands.json` keep that run's exit under `rerun`, and a warning names each command that passed the second time.
-  A command counts as wrong only when both runs exit non-zero. Trials before 2026-11-28
-  (`baseline-1` to `-3`, `it1-1` to `-3`) have no second run, so their failed commands count on
-  their one exit. A command that would change what every worktree of the clone shares (a git
+  A command counts as wrong only when both runs exit non-zero. A command with no `rerun` (in the
+  trials from before this second run, `baseline-1` to `-3` and `it1-1` to `-3`) counts on its one
+  exit. A command that would change what every worktree of the clone shares (a git
   subcommand that writes, `checks.py run-start`, `verify` and the like) is skipped and counts in
   neither. So does a command with no exit within 600 s, checks.py verify's timeout, in either run.
 - `undecided_planted`, reported: planted cases code cannot decide and `labels.json` does not label.
