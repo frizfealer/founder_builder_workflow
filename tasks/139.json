@@ -3,9 +3,9 @@
   "title": "Café: judge_check.py --report says 'as today' only when the case files are those the saved check ran on",
   "item": "judge_check.py's current() compares the recorded case set as well as the judge's setup, so a case file changed after the saved check makes --report fail instead of saying 'as today'",
   "motivation": "Review 129-1 (tasks/reviews/129-1.md) found, as pre-existing, that current() in judge_check.py:102-103 compares only the judge's model, instruction, questions and call. A case added, removed or edited after the saved check still reports 'as today', so gate.py can count gating runs against a judge check that never saw the cases it relies on. The advisor's ruling in tasks/advice/129-2.md names the same gap.",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-27",
-  "finished": "",
+  "finished": "2026-11-27",
   "notes": "WHAT CHANGES, in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/judge_check.py and its tests: the saved result records what identifies each case it ran on (its id, message, question and expected answer), and --report says 'as today' only when the case files in CASE_FILES give the same cases. A field the judge is never shown, such as hard, does not count. No paid call: the tests use made-up saved results. The builder follows the coding-principles skill.",
   "depends_on": [],
   "source_chat": "manage run 2026-11-27, task 129's review",
@@ -21,7 +21,10 @@
     "bdd",
     "agent-eval"
   ],
-  "tokens": null,
+  "tokens": {
+    "agents": 223452,
+    "main_session": "not recorded"
+  },
   "summary": {
     "what": [
       "The check that the AI judge's saved accuracy test still applies also compares the judge's test cases, not only its setup.",
@@ -45,6 +48,30 @@
       "rejected": "comparing each case file byte for byte",
       "why": "a field the judge never sees cannot change what the saved check measured, as tasks/advice/129-2.md rules",
       "would_change": "a field such as hard entering the judge's request or the count"
+    },
+    {
+      "chosen": "no special handling for saved checks made before this change: the saved rows already hold id, file, message, question and expected, and those are compared",
+      "rejected": "a separate case-set field in the saved result",
+      "why": "it would copy what the rows already hold and need a fallback for the existing file",
+      "would_change": "a saved result whose rows lack those fields"
+    },
+    {
+      "chosen": "no advisor for job (c)",
+      "rejected": "asking the advisor about the builder's decisions",
+      "why": "none of the builder's decisions changes what a done_means line measures, its inputs, its threshold or its pass",
+      "would_change": "a decision that changed which case fields count for line (1) or (2)"
+    },
+    {
+      "chosen": "one fix pass on review 139-1's minor finding (an assert on duplicate ids); re-check tasks/reviews/139-2.md passed with nothing open but a wording point",
+      "rejected": "a second pass",
+      "why": "rule 3 allows one fix pass and what is still open stays in the review file",
+      "would_change": "nothing in this run"
+    },
+    {
+      "chosen": "the manager added a correction of -82930 to this task's token count in the run's state",
+      "rejected": "leaving the count as it stood",
+      "why": "the manager had counted the builder's 82,930 tokens twice",
+      "would_change": "nothing; the count in this file is the corrected one"
     }
   ]
 }

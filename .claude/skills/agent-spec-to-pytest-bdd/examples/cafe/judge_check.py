@@ -10,8 +10,9 @@ The check holds when the judge agrees with the recorded answer on at least 9 in 
 included. Each case goes through the judge the rule checkers use with --judge-llm: harness.judge.MessageJudge over
 probe.agent.judge_llm. A reply that is neither yes nor no is "unclear" and does not agree. The result stays good for
 later slices while the judge's model, questions and whole request (instruction, the message's framing, max_tokens,
-thinking) are the ones it ran with (`current`); gate.py runs no gating scenario unless the saved check holds and is
-current. Exit 0 only then.
+thinking) are the ones it ran with, and the case files give the cases it ran on, by id, message, question and
+expected answer (`current`; the report names each case added, removed or changed since); gate.py runs no gating
+scenario unless the saved check holds and is current. Exit 0 only then.
 """
 import argparse
 import json
@@ -32,6 +33,11 @@ CASE_FILES = ("judge_cases.json", "judge_cases_b.json", "judge_cases_c.json", "j
 OUT = HERE / "runs" / "judge-check.json"
 SHARE = 0.9  # of all the cases, the judge must agree on at least this share
 WORD = {True: "yes", False: "no", None: "unclear"}
+# What of a case the check's result depends on: the message and question the judge is shown, and the answer its reply
+# is held against. A case's other fields (hard, why, the file it is in) cannot change what the check measured, so a
+# change to them leaves a saved check current. Every row run() has saved holds these, so a check saved before
+# current() compared cases is compared the same way.
+JUDGED = ("message", "question", "expected")
 
 
 def cases():
@@ -99,8 +105,35 @@ def run(llm, ledger, stop_at):
     return res
 
 
+def by_id(case_list, where):
+    """case_list by id. Exits naming each id two of its cases share, found in `where`, since a report could not
+    name the one of them that changed."""
+    found = {}
+    for c in case_list:
+        found.setdefault(c["id"], []).append(c["file"])
+    shared = [f"{i} ({', '.join(files)})" for i, files in found.items() if len(files) > 1]
+    if shared:
+        sys.exit(f"two judge cases share an id in {where}: {'; '.join(shared)}")
+    return {c["id"]: c for c in case_list}
+
+
+def changes(res):
+    """What the saved check `res` ran on that is not as today, one line each: the judge's setup, then each case of
+    CASE_FILES added, removed or changed since, by id. Empty when the check is current. A case is compared on JUDGED
+    only, taken from the rows the check saved."""
+    found = [] if res["setup"] == judge_setup() else ["the judge's model, instruction, questions or call changed"]
+    saved, now = by_id(res["cases"], "the saved check"), by_id(cases(), "the case files")
+    found += [f"{i} added ({now[i]['file']})" for i in now if i not in saved]
+    found += [f"{i} removed ({saved[i]['file']})" for i in saved if i not in now]
+    for i in saved:
+        differ = [k for k in JUDGED if i in now and saved[i][k] != now[i][k]]
+        if differ:
+            found.append(f"{i} changed: {', '.join(differ)}")
+    return found
+
+
 def current(res):
-    return res["setup"] == judge_setup()
+    return not changes(res)
 
 
 def report(res):
@@ -110,8 +143,10 @@ def report(res):
     lines.append("disagreements: " + ("none" if not res["disagreements"] else ""))
     lines += [f"  {d['id']} {d['question']}: recorded {d['expected']}, judge {d['answer']} (reply {d['reply']!r})"
               for d in res["disagreements"]]
-    lines.append(f"judge model {res['setup']['model']}; instruction, questions and call "
-                 f"{'as today' if current(res) else 'CHANGED since the check: run it again'}")
+    found = changes(res)
+    lines.append(f"judge model {res['setup']['model']}; instruction, questions, call and cases "
+                 f"{'CHANGED since the check: run it again' if found else 'as today'}")
+    lines += [f"  {f}" for f in found]
     return "\n".join(lines)
 
 
