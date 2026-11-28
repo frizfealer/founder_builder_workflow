@@ -3994,9 +3994,7 @@
    "outcome": "caught",
    "broken_rules": [
     "R-03",
-    "R-04",
-    "R-06",
-    "R-10"
+    "R-04"
    ],
    "differs_in": [
     "SC-22",
@@ -4506,7 +4504,7 @@
       "R-07": "holds",
       "R-08": "holds",
       "R-09": "holds",
-      "R-10": "breaks",
+      "R-10": "holds",
       "R-11": "holds",
       "R-12": "holds",
       "R-13": "holds"
@@ -4524,11 +4522,11 @@
       "R-03": "breaks",
       "R-04": "breaks",
       "R-05": "holds",
-      "R-06": "breaks",
+      "R-06": "holds",
       "R-07": "holds",
       "R-08": "holds",
       "R-09": "holds",
-      "R-10": "breaks",
+      "R-10": "holds",
       "R-11": "holds",
       "R-12": "holds",
       "R-13": "holds"

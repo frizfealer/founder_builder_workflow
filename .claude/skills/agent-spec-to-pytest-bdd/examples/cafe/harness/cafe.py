@@ -1,10 +1,11 @@
 """The café agent of examples/cafe_reservation_agent in the agent slot, for pytest --agent cafe.
 
 The café agent answers a visitor message with messages and calls to the booking system (cafe_agent.conversation);
-this adapter turns them into the slot's actions (harness/slot.py), one call at a time, and hands the fake's result
-back to the agent. The agent is given what a transcript shows of a result, its payload and is_error, and nothing a
-checker reads. A result marked as an error is an unanswered call: the fake answers "no answer" so, and the café agent
-sends only the fake's tools (tests/test_cafe_slot.py checks their names and arguments against data.json).
+this adapter turns them into the slot's actions (harness/slot.py), one call at a time, and hands the booking
+system's result (harness/real.py) back to the agent. The agent is given what a transcript shows of a result, its
+payload and is_error, and nothing a checker reads. A result marked as an error is an unanswered call: harness/real.py
+gives "no answer" so, and the café agent sends only data.json's tools (tests/test_cafe_slot.py checks their names and
+arguments against data.json).
 """
 import sys
 

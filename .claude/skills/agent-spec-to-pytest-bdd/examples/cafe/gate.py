@@ -4,14 +4,12 @@ Usage:
   uv run python gate.py --task 119 SC-08 SC-04 SC-03 SC-05 SC-07   Claude API calls: 3 runs of the scenarios
   uv run python gate.py --task 119 --report SC-08 SC-04 SC-03 SC-05 SC-07
                                                                    the report from the saved runs, no API call
-  uv run python gate.py --task 129 --real-booking-system SC-08     the runs against the café's own booking system
-                                                                   (pytest --real-booking-system), not the stand-in;
-                                                                   the report names the booking system the runs called
 
 No run starts unless runs/judge-check.json holds and is current (judge_check.py). Each run is one pytest over the
-scenarios' feature files with --agent cafe --judge-llm, written to runs/task-<id>/run-<k>/ (transcripts/, verdicts/
-and pytest.txt, pytest's output). No run starts while runs/task-<id>/ exists: saved runs are never overwritten, so
-a run that failed cannot be replaced by running the gate again. Every Claude API call is counted in
+scenarios' feature files with --agent cafe --judge-llm, against the café's own booking system as every scenario run
+is since task 133, written to runs/task-<id>/run-<k>/ (transcripts/, verdicts/ and pytest.txt, pytest's output); the
+report names the booking system the runs called. No run starts while runs/task-<id>/ exists: saved runs are never
+overwritten, so a run that failed cannot be replaced by running the gate again. Every Claude API call is counted in
 runs/task-<id>-usage.jsonl, and no run starts once the spend there reaches --stop-at. A run counts only when its
 verdicts show the café agent and an LLM judge (`collect`), and every question it put to the LLM judge has a
 recorded judge case. runs/task-<id>/gate.json holds the result: each scenario's status in each run, the questions
@@ -51,9 +49,8 @@ CAP = 5.0  # USD a slice may spend on the Claude API, the agent's and the judge'
 # (conversation.py) and its booking tools (booking_tools.py).
 AGENT_CODE = cafe.CAFE_AGENT / "cafe_agent"
 # The files a run uses beyond the package, by the name the record gives each: the adapter that decides what the
-# agent is given of a tool result; and, for --real-booking-system, the adapter to the café's own booking system,
-# which gives the agent the data file's ids for the booking system's, and the module that builds the throwaway
-# Postgres store it runs on (task 140). Hashed for every run, whichever booking system it calls.
+# agent is given of a tool result; the adapter to the café's own booking system, which every run calls; and the module
+# that builds the throwaway Postgres store it runs on (task 140). Hashed for every run.
 BEYOND_PACKAGE = {"harness/cafe.py": Path(cafe.__file__).resolve(), "harness/real.py": HERE / "harness" / "real.py",
                   "throwaway_store.py": cafe.CAFE_AGENT / "throwaway_store.py"}
 # The files of BEYOND_PACKAGE that gate.py records only since task 140, so a record may lack them. Every record
@@ -99,14 +96,12 @@ def test_name(sc_id):
     return f"test_{sc_id.lower().replace('-', '')}_"
 
 
-def run_once(out, k, scenarios, real_booking_system):
-    """One pytest over the scenarios, written to out/run-<k>/; against the café's own booking system when
-    real_booking_system, else against the stand-in."""
+def run_once(out, k, scenarios):
+    """One pytest over the scenarios, written to out/run-<k>/."""
     folder = out / f"run-{k}"
     folder.mkdir(parents=True, exist_ok=True)
     proc = subprocess.run([sys.executable, "-m", "pytest", "tests/test_scenarios.py", "-q", "-p", "no:cacheprovider",
                            "--agent", cafe.NAME, "--judge-llm", "-k", " or ".join(map(test_name, scenarios)),
-                           *(["--real-booking-system"] if real_booking_system else []),
                            "--out", str(folder), "--run-id", f"run-{k}"], cwd=HERE, capture_output=True, text=True)
     (folder / "pytest.txt").write_text(proc.stdout + proc.stderr, encoding="utf-8")
 
@@ -131,7 +126,7 @@ def collect(out, scenarios, runs, ledger, code):
             unrecorded += [{"run": k, "scenario": sc, "question": q} for q in sorted(asked - recorded)]
             if v:
                 agents[k].add(v["agent"])
-                # a verdict written before --real-booking-system (task 129) names none: it ran on the stand-in
+                # a verdict written before task 129 names none: it ran on the stand-in
                 booking_systems.add(v.get("booking_system", "stand-in"))
                 llm_calls[k] += v["llm_calls"]
     not_gating = [{"run": k, "problem": f"agent {', '.join(sorted(agents[k]))}, not {cafe.NAME}"}
@@ -184,8 +179,6 @@ def main(args):
                                                 "runs record no code")
     p.add_argument("--runs", type=int, default=3)
     p.add_argument("--stop-at", type=float, default=4.5, help="USD in the ledger at which no run starts")
-    p.add_argument("--real-booking-system", action="store_true",
-                   help="run the scenarios against the café's own booking system, not the stand-in")
     p.add_argument("--report", action="store_true", help="report from the saved runs, no API call")
     a = p.parse_args(args)
     out, ledger = HERE / "runs" / f"task-{a.task:03d}", HERE / "runs" / f"task-{a.task:03d}-usage.jsonl"
@@ -214,7 +207,7 @@ def main(args):
         for k in range(1, a.runs + 1):
             if money.spent(ledger) >= a.stop_at:
                 sys.exit(f"stopped before run {k}: {money.spent(ledger):.2f} USD spent, the stop is at {a.stop_at} USD")
-            run_once(out, k, a.scenarios, a.real_booking_system)
+            run_once(out, k, a.scenarios)
         res = collect(out, a.scenarios, a.runs, ledger, code)
         (out / "gate.json").write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(report(res))

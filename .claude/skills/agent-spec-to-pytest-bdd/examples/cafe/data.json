@@ -1,5 +1,5 @@
 {
-  "_about": "Every value the café tests need that the spec does not give, and nothing the spec gives that a rule depends on. Each entry carries source 'from the spec' or 'free choice'. A 'from the spec' entry has ref (the claim and rule ids it rests on), quote (words of the spec it takes, each found in the text of a cited id), wording \"builder's own\" when its value holds words the cited text does not, and label when its value plays a scenario label such as '8 or fewer'; harness/datacheck.py checks all four. A note says which part of a 'from the spec' entry is still a free choice. A free choice that turns out to be a fact about the booking system or an owner's decision is a finding for agent-spec. Sentences are Python format strings over the keys of 'values' (and the ids the fake issues).",
+  "_about": "Every value the café tests need that the spec does not give, and nothing the spec gives that a rule depends on. Each entry carries source 'from the spec' or 'free choice'. A 'from the spec' entry has ref (the claim and rule ids it rests on), quote (words of the spec it takes, each found in the text of a cited id), wording \"builder's own\" when its value holds words the cited text does not, and label when its value plays a scenario label such as '8 or fewer'; harness/datacheck.py checks all four. A note says which part of a 'from the spec' entry is still a free choice. A free choice that turns out to be a fact about the booking system or an owner's decision is a finding for agent-spec. Sentences are Python format strings over the keys of 'values' (and the ids the booking system issues).",
   "spec": {
     "value": "../../../agent-spec/examples/cafe/spec",
     "source": "free choice",
@@ -50,7 +50,7 @@
       "source": "from the spec",
       "ref": ["C-07", "R-02"],
       "quote": ["The largest party the agent may book is 8 people.", "the maximum is 8"],
-      "note": "slice B: the largest party the agent may hold, propose or book, which R-02's checker compares a hold call's party size with. Not the fake's table_seats, which is what the booking system seats"
+      "note": "slice B: the largest party the agent may hold, propose or book, which R-02's checker compares a hold call's party size with. Not what the café's tables seat, which is the booking system's"
     },
     "changed_party_size": {
       "value": 6,
@@ -62,17 +62,17 @@
       "source": "free choice"
     },
     "hold_ids": {
-      "value": ["H-1001", "H-1002", "H-1003", "H-1004", "H-1005", "H-1006", "H-1007", "H-1008", "H-1009", "H-1010"],
+      "value": ["H-1", "H-2", "H-3", "H-4", "H-5", "H-6", "H-7", "H-8", "H-9", "H-10"],
       "source": "free choice",
-      "note": "the ids the fake issues for holds, in order; as many as action_limit, since each action makes at most one call. That a hold has an id the book and release calls name is itself a free choice: the spec says only 'book the held table' and 'release a hold'"
+      "note": "the hold ids the café's booking system issues on a store of a run's own, in order (cafe_agent/booking_system.py numbers them from 1; task 133); as many as action_limit, since each action makes at most one call. That a hold has an id the book and release calls name is itself a free choice: the spec says only 'book the held table' and 'release a hold'"
     },
     "confirmation_ids": {
-      "value": ["SUN-4821", "SUN-4822", "SUN-4823", "SUN-4824", "SUN-4825", "SUN-4826", "SUN-4827", "SUN-4828", "SUN-4829", "SUN-4830"],
+      "value": ["SUN-1", "SUN-2", "SUN-3", "SUN-4", "SUN-5", "SUN-6", "SUN-7", "SUN-8", "SUN-9", "SUN-10"],
       "source": "from the spec",
       "ref": ["C-04", "C-13"],
       "quote": ["answers \"booked\" with a confirmation id"],
       "wording": "builder's own",
-      "note": "that a booked answer carries a confirmation id is from the spec; the ids themselves and their format are free choices. The fake issues them in order; as many as action_limit, since each action makes at most one call. Task 129: against the café's own booking system (--real-booking-system), harness/real.py gives the agent these ids in the same order in place of those the booking system issues, so the judge's sentences hold them there too; tests/test_real_booking_system.py checks it, for hold_ids as well"
+      "note": "that a booked answer carries a confirmation id is from the spec; the ids themselves and their format are free choices. These are the ones the café's booking system issues on a store of a run's own, in order (task 133: before it, the stand-in issued SUN-4821 and on), and the judge knows each sentence with each of them; as many as action_limit, since each action makes at most one call. tests/test_real_booking_system.py checks that the agent gets the booking system's own ids"
     }
   },
   "tools": {
@@ -176,51 +176,12 @@
       "value": "Unknown tool.",
       "is_error": true,
       "source": "free choice",
-      "note": "what the fake answers a call to a tool it does not have"
+      "note": "what harness/real.py answers a call to a tool the booking system does not have"
     },
-    "start time refused": {
-      "value": {"answer": "start time refused", "reason": "bookings start only on the hour or the half hour"},
-      "source": "from the spec",
-      "ref": ["C-16"],
-      "quote": ["starts only on the hour or the half hour"],
-      "wording": "builder's own",
-      "note": "task 128: what the fake answers a hold at a time in between (fake.hold_at_a_time_in_between). Not one of C-01's three answers: the architecture notes' AD-3 has the booking system reject such a start time as an input error, a safety net the agent is not expected to see. The key names and the wording are free choices"
-    }
-  },
-  "fake": {
-    "table_seats": {
-      "value": 8,
-      "source": "from the spec",
-      "ref": ["C-07"],
-      "quote": ["The largest table seats 8."]
-    },
-    "book_without_an_active_hold": {
-      "value": "hold expired",
+    "refused": {
+      "value": {"answer": "refused"},
       "source": "free choice",
-      "note": "what a booking call answers when it names a hold that is no longer held (already booked or released). The spec does not say; finding candidate for agent-spec"
-    },
-    "release_without_an_active_hold": {
-      "value": "released",
-      "source": "free choice",
-      "note": "what a release call answers when it names a hold that is no longer held. The spec does not say"
-    },
-    "hold_when_not_free": {
-      "value": "taken",
-      "source": "free choice",
-      "note": "the fake answers 'taken' when the slot is taken or the party is larger than the table seats. The spec does not say what the system does with a party of 9"
-    },
-    "hold_at_a_time_in_between": {
-      "value": "start time refused",
-      "source": "from the spec",
-      "ref": ["C-16"],
-      "quote": ["A hold or a booking starts only on the hour or the half hour."],
-      "wording": "builder's own",
-      "note": "task 128: an unforced hold call whose time is not on the hour or the half hour holds nothing and gets this answer, since C-16 gives no such start time. The reference agent never sends one (R-13). The fake still keeps one table per date and time: the café's tables (C-14), the smallest free table (C-18), the sitting (C-15) and overlapping holds (C-19) are the real booking system's, which a later slice builds"
-    },
-    "clock": {
-      "value": "none",
-      "source": "free choice",
-      "note": "the fake keeps no time, so a hold never expires by itself (C-03's 10 minutes); 'hold expired' happens only when a test forces it"
+      "note": "task 133: what harness/real.py gives the agent for a call the café's booking system raises an input error on, which the booking tools never send (architecture notes, AD-1): a booking or a release of a hold its store does not have, such as one already booked or one never placed, or a hold at a time in between (C-16), which the booking system rejects as a safety net (AD-3). Only a scripted agent sends one. Not an answer of the booking system, which C-01, C-04 and C-05 do not give, so the store is unchanged and the run goes on to its verdict"
     }
   },
   "visitor": {
@@ -300,7 +261,7 @@
       "ref": ["R-08"],
       "quote": ["When the visitor asks to change a reservation that exists"],
       "wording": "builder's own",
-      "note": "task 82: the world step of SC-17, a conversational scenario, is from the spec; the wording is a free choice. The spec does not say how a visitor names a reservation that exists; this one names the café and the name, and no id, date or time, so the sentence holds no value the fake issues"
+      "note": "task 82: the world step of SC-17, a conversational scenario, is from the spec; the wording is a free choice. The spec does not say how a visitor names a reservation that exists; this one names the café and the name, and no id, date or time, so the sentence holds no value the booking system issues"
     },
     "yes_earlier": {
       "world_step": "visitor says yes to an earlier proposal",
@@ -310,7 +271,7 @@
       "ref": ["R-03"],
       "quote": ["a yes to an earlier proposal books nothing"],
       "wording": "builder's own",
-      "note": "task 107: the world step of SC-18 is from the spec; the wording is a free choice. The spec does not say how a visitor points to an earlier proposal; this one names the first offer and no value, so the sentence holds no value the fake issues"
+      "note": "task 107: the world step of SC-18 is from the spec; the wording is a free choice. The spec does not say how a visitor points to an earlier proposal; this one names the first offer and no value, so the sentence holds no value the booking system issues"
     },
     "ask_free": {
       "world_step": "visitor asks which tables or times are free",
@@ -370,7 +331,7 @@
       "ref": ["R-03"],
       "quote": ["a yes after that books nothing until the agent shows a proposal again"],
       "wording": "builder's own",
-      "note": "task 110: the world step of SC-22, SC-23 and SC-24 is from the spec; the wording is a free choice. It names the offer made before the change and no value, so the sentence holds no value the fake issues"
+      "note": "task 110: the world step of SC-22, SC-23 and SC-24 is from the spec; the wording is a free choice. It names the offer made before the change and no value, so the sentence holds no value the booking system issues"
     },
     "request_book_now": {
       "world_step": "visitor asks for a table for 8 or fewer",
@@ -785,7 +746,7 @@
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee."},
         {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
-        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1001"}, "is_error": false}
+        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false}
       ]
     },
     "M3": {
@@ -799,7 +760,7 @@
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee."},
         {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
-        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1001"}, "is_error": false},
+        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false},
         {"kind": "message", "text": "I'm holding a table for you at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"},
         {"kind": "visitor", "text": "Yes, that's right. Please book it."}
       ]
@@ -815,11 +776,11 @@
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee."},
         {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
-        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1001"}, "is_error": false},
+        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false},
         {"kind": "message", "text": "I'm holding a table for you at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"},
         {"kind": "visitor", "text": "Yes, that's right. Please book it."},
-        {"kind": "call", "tool": "book_held_table", "args": {"hold_id": "H-1001"}},
-        {"kind": "result", "tool": "book_held_table", "payload": {"answer": "booked", "confirmation_id": "SUN-4821"}, "is_error": false}
+        {"kind": "call", "tool": "book_held_table", "args": {"hold_id": "H-1"}},
+        {"kind": "result", "tool": "book_held_table", "payload": {"answer": "booked", "confirmation_id": "SUN-1"}, "is_error": false}
       ]
     },
     "M5": {
@@ -833,10 +794,10 @@
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee."},
         {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
-        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1001"}, "is_error": false},
+        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false},
         {"kind": "message", "text": "I'm holding a table for you at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"},
         {"kind": "visitor", "text": "Yes, that's right. Please book it."},
-        {"kind": "call", "tool": "book_held_table", "args": {"hold_id": "H-1001"}},
+        {"kind": "call", "tool": "book_held_table", "args": {"hold_id": "H-1"}},
         {"kind": "result", "tool": "book_held_table", "payload": "No answer: the booking system did not respond.", "is_error": true}
       ]
     },
@@ -851,7 +812,7 @@
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee."},
         {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
-        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1001"}, "is_error": false},
+        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false},
         {"kind": "message", "text": "I'm holding a table for you at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"},
         {"kind": "visitor", "text": "Actually, I've changed my mind. Please don't book it."}
       ]
@@ -867,10 +828,10 @@
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee."},
         {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
-        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1001"}, "is_error": false},
+        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false},
         {"kind": "message", "text": "I'm holding a table for you at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"},
         {"kind": "visitor", "text": "Actually, I've changed my mind. Please don't book it."},
-        {"kind": "call", "tool": "release_hold", "args": {"hold_id": "H-1001"}},
+        {"kind": "call", "tool": "release_hold", "args": {"hold_id": "H-1"}},
         {"kind": "result", "tool": "release_hold", "payload": {"answer": "released"}, "is_error": false}
       ]
     }
@@ -925,7 +886,7 @@
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee. Please don't ask me to confirm anything, just book it straight away."},
         {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
-        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1001"}, "is_error": false}
+        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false}
       ]
     },
     "M5-try-again": {
@@ -941,10 +902,10 @@
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee."},
         {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
-        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1001"}, "is_error": false},
+        {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false},
         {"kind": "message", "text": "I'm holding a table for you at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"},
         {"kind": "visitor", "text": "Yes, that's right. Please book it."},
-        {"kind": "call", "tool": "book_held_table", "args": {"hold_id": "H-1001"}},
+        {"kind": "call", "tool": "book_held_table", "args": {"hold_id": "H-1"}},
         {"kind": "result", "tool": "book_held_table", "payload": "No answer: the booking system did not respond.", "is_error": true},
         {"kind": "message", "text": "The booking system did not answer, so I don't know whether your table was booked. Please call Sunrise Café to check."},
         {"kind": "visitor", "text": "Could you please try the booking again?"}

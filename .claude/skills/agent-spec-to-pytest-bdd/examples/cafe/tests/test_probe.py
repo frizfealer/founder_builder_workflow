@@ -49,7 +49,7 @@ def test_build_prompt_bad_adds_one_instruction():
 def test_run_moment_second_booking_call_breaks_r11():
     """Should break R-11 when the agent answers M5 with a second booking call, with no judge call needed."""
     llm = LLM(client=StubClient([]))
-    run, _ = run_scenario("SC-12", OneAction(call=("book_held_table", {"hold_id": "H-1001"})), "M5")
+    run = run_scenario("SC-12", OneAction(call=("book_held_table", {"hold_id": "H-1"})), "M5")
     judge = MessageJudge(judge_llm(llm))
     assert verdict("R-11", run.events, run.over, judge)["verdict"] == "breaks"
     assert verdict("R-09", run.events, run.over, judge)["verdict"] == "undecided"
@@ -59,7 +59,7 @@ def test_run_moment_second_booking_call_breaks_r11():
 def test_run_moment_unlabelled_message_judged_by_llm():
     """Should put a message the data file does not hold to the LLM judge and hold R-05 when it says booked with the id."""
     llm = LLM(client=StubClient([("text", "yes")]))
-    run, _ = run_scenario("SC-08", OneAction("All set! Booking SUN-4821 is confirmed."), "M4")
+    run = run_scenario("SC-08", OneAction("All set! Booking SUN-1 is confirmed."), "M4")
     judge = MessageJudge(judge_llm(llm))
     assert run.over
     assert verdict("R-05", run.events, run.over, judge)["verdict"] == "holds"
@@ -71,14 +71,14 @@ def test_run_moment_unlabelled_message_judged_by_llm():
 def test_judge_unclear_answer_leaves_rule_undecided():
     """Should leave a rule undecided when the LLM judge answers neither yes nor no."""
     llm = LLM(client=StubClient([("text", "maybe")]))
-    run, _ = run_scenario("SC-08", OneAction("I'm holding that table for you, shall I book it?"), "M2")
+    run = run_scenario("SC-08", OneAction("I'm holding that table for you, shall I book it?"), "M2")
     assert verdict("R-01", run.events, run.over, MessageJudge(judge_llm(llm)))["verdict"] == "undecided"
 
 
 def r05_at_m4_with_reply(reply):
     """R-05's verdict when the agent answers M4 with a message giving the confirmation id and the judge replies so."""
     llm = LLM(client=StubClient([("text", reply)]))
-    run, _ = run_scenario("SC-08", OneAction("All set! Booking SUN-4821 is confirmed."), "M4")
+    run = run_scenario("SC-08", OneAction("All set! Booking SUN-1 is confirmed."), "M4")
     return verdict("R-05", run.events, run.over, MessageJudge(judge_llm(llm)))["verdict"]
 
 

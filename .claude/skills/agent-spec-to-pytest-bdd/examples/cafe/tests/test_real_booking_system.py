@@ -1,5 +1,6 @@
-"""--real-booking-system (tasks 129, 130 and 131): the scenarios against the café's own booking system on a throwaway
-Postgres, through harness/real.py, with the reference agent and no LLM call."""
+"""The scenarios against the café's own booking system on a throwaway Postgres, through harness/real.py, with the
+reference agent and no LLM call: every scenario run does so (tasks 129 to 131 ran them so behind an option, which task
+133 made the only way)."""
 import json
 import subprocess
 import sys
@@ -9,7 +10,7 @@ import psycopg
 import pytest
 
 from harness.agents import AGENTS
-from harness.data import HERE, data, render, scenario, tool, tool_kind, values
+from harness.data import HERE, data, render, scenario, tool, tool_kind, values, world_scenarios
 from harness.fake import Outcome
 from harness.real import ANOTHER_VISITOR, NO_ANSWER, RealBookingSystem
 from harness.slot import Driver, world_line
@@ -24,10 +25,10 @@ ANSWERS = ("held", "taken", "booked", "released", "hold expired")  # what only t
 
 
 def run_real(scenarios, out):
-    """Run the scenarios with --real-booking-system into out; returns their verdict records and the results of their
+    """Run the scenarios into out, as a plain pytest runs them; returns their verdict records and the results of their
     calls, by scenario."""
     proc = subprocess.run([sys.executable, "-m", "pytest", "tests/test_scenarios.py", "-q", "-p", "no:cacheprovider",
-                           "--real-booking-system", "-k", " or ".join(f"sc{sc[3:]}_" for sc in scenarios),
+                           "-k", " or ".join(f"sc{sc[3:]}_" for sc in scenarios),
                            "--out", str(out), "--run-id", "real"], cwd=HERE, capture_output=True, text=True)
     assert proc.returncode == 0, proc.stdout
     records = {r["scenario"]: r for r in (json.loads(p.read_text()) for p in (out / "verdicts").glob("*.json"))}
@@ -43,10 +44,10 @@ def run_real(scenarios, out):
 def test_run_features_against_the_real_booking_system_passes_the_four_without_llm(tmp_path):
     """Should pass SC-08, SC-04, SC-10 and SC-26 with the reference agent against the real booking system, every
     message judged from the data file, the verdicts naming the real booking system and its booked answer carrying
-    the data file's first confirmation id in place of its own."""
+    the booking system's own first confirmation id, SUN-1."""
     _, results = run_real(GATING, tmp_path)
     booked = [e["payload"] for e in results["SC-08"] if e["tool"] == tool("book")["name"]]
-    assert booked == [{"answer": "booked", "confirmation_id": values()["confirmation_ids"][0]}]
+    assert booked == [{"answer": "booked", "confirmation_id": "SUN-1"}]
 
 
 def test_run_features_whose_table_is_taken_against_the_real_booking_system_passes_without_llm(tmp_path):
@@ -61,7 +62,7 @@ def test_run_features_whose_table_is_taken_against_the_real_booking_system_passe
 def test_run_features_with_an_expired_hold_or_an_unanswered_call_against_the_real_booking_system_passes(tmp_path):
     """Should pass the fourteen scenarios of an expired hold or a call with no answer with the reference agent
     against the real booking system, every message judged from the data file, each "hold expired" the booking
-    system's own and each call the World says gets no answer reaching the agent as the stand-in's no-answer error."""
+    system's own and each call the World says gets no answer reaching the agent as data.json's no-answer error."""
     _, results = run_real(EXPIRED_OR_UNANSWERED, tmp_path)
     no_answer = render(data()["answers"][NO_ANSWER]["value"])
     for sc in EXPIRED_OR_UNANSWERED:
@@ -113,11 +114,12 @@ class Watched(RealBookingSystem):
         return result
 
 
-@pytest.mark.parametrize("sc", EXPIRED_OR_UNANSWERED)
+@pytest.mark.parametrize("sc", world_scenarios())
 def test_gating_run_answers_come_from_the_booking_system_and_a_withheld_call_did_what_the_world_says(sc, booking_system,
                                                                                                    clock, store):
-    """Should, in the scenario's run with the reference agent against the real booking system, give the agent every
-    "held", "taken", "booked", "released" and "hold expired" as an answer the booking system itself gave, none twice;
+    """Should, in every scenario's run with the reference agent against the real booking system, give the agent every
+    "held", "taken", "booked", "released" and "hold expired" as an answer the booking system itself gave, none twice,
+    with its ids as the booking system issued them;
     and leave the store, after each call whose answer is withheld, changed by that call's work when the World line
     says it did its work, "(table held)", "(booked)" or "(released)", and unchanged when it says it did not."""
     system = Watched(Marked(booking_system), clock, store)
@@ -126,8 +128,11 @@ def test_gating_run_answers_come_from_the_booking_system_and_a_withheld_call_did
     system.start(table_free=first == "The table is free")
     run = Driver(world, system, AGENTS["reference"]()).run()
     assert run.played == run.lines, run.stopped
-    marks = [e["payload"].get("mark") for e in run.events if e["kind"] == "result" and e["answer"] in ANSWERS]
+    answered = [e for e in run.events if e["kind"] == "result" and e["answer"] in ANSWERS]
+    marks = [e["payload"].get("mark") for e in answered]
     assert None not in marks and len(set(marks)) == len(marks), marks
+    assert all(e["ids"] == {k: e["payload"][k] for k in ("hold_id", "confirmation_id") if k in e["payload"]}
+               for e in answered)
     said = [line.outcome for line in world if line.outcome and line.outcome.answer == NO_ANSWER]
     assert [kind for kind, _, _ in system.withheld] == [o.kind for o in said]
     for (kind, before, after), outcome in zip(system.withheld, said):
@@ -140,17 +145,35 @@ def hold_args():
     return {a: values()[key] for a, key in tool("hold")["args"].items()}
 
 
-def test_call_gives_the_agent_the_data_files_ids_for_the_booking_systems_own(booking_system, clock):
-    """Should give the agent the data file's hold ids and confirmation ids, in order, in place of those the booking
-    system issues, in the payload and in the result's ids, so the sentences the judge answers from the data file
-    hold them; and send the booking system its own hold id when the agent books with the one it was given."""
+def test_call_gives_the_agent_the_booking_systems_own_ids(booking_system, clock, store):
+    """Should give the agent the hold ids and confirmation ids the booking system issues, in the payload and in the
+    result's ids, the ones the store holds; and book the hold the agent names with the id it was given."""
     system = RealBookingSystem(booking_system, clock)
     held = [system.call(tool("hold")["name"], hold_args() | {"party_size": n}) for n in (2, 2)]
     booked = [system.call(tool("book")["name"], {"hold_id": h["ids"]["hold_id"]}) for h in held]
-    assert [h["payload"]["hold_id"] for h in held] == [h["ids"]["hold_id"] for h in held] == values()["hold_ids"][:2]
-    assert [b["payload"] for b in booked] == [{"answer": "booked", "confirmation_id": c}
-                                              for c in values()["confirmation_ids"][:2]]
-    assert [b["ids"]["confirmation_id"] for b in booked] == values()["confirmation_ids"][:2]
+    assert [h["payload"]["hold_id"] for h in held] == [h["ids"]["hold_id"] for h in held] == ["H-1", "H-2"]
+    assert [b["payload"] for b in booked] == [{"answer": "booked", "confirmation_id": c} for c in ("SUN-1", "SUN-2")]
+    assert [b["ids"]["confirmation_id"] for b in booked] == ["SUN-1", "SUN-2"]
+    with psycopg.connect(store) as conn:
+        assert conn.execute("SELECT hold_id, confirmation_id FROM table_sitting ORDER BY hold_id").fetchall() == [
+            ("H-1", "SUN-1"), ("H-2", "SUN-2")]
+    assert values()["hold_ids"][:2] == ["H-1", "H-2"] and values()["confirmation_ids"][:2] == ["SUN-1", "SUN-2"]
+
+
+def test_call_the_booking_system_raises_an_input_error_on_is_refused_and_changes_nothing(booking_system, clock, store):
+    """Should give the agent data.json's refused result, with no ids, for a booking or a release of a hold the store
+    does not have, which the booking tools never send and the booking system raises an input error on, leaving the
+    store as it was."""
+    system = RealBookingSystem(booking_system, clock)
+    held = system.call(tool("hold")["name"], hold_args())["ids"]["hold_id"]
+    assert system.call(tool("book")["name"], {"hold_id": held})["answer"] == "booked"
+    refused = render(data()["answers"]["refused"]["value"])
+    for kind in ("book", "release"):
+        for hold_id in (held, "H-9"):  # a hold booked already, and one never placed
+            result = system.call(tool(kind)["name"], {"hold_id": hold_id})
+            assert (result["answer"], result["payload"], result["ids"], result["is_error"]) == (
+                "refused", refused, {}, False), (kind, hold_id)
+    assert in_store(store) == (0, 1)
 
 
 def test_world_line_answer_the_booking_system_does_not_give_fails_the_run(booking_system, clock):

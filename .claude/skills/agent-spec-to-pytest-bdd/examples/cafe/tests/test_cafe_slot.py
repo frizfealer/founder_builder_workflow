@@ -13,8 +13,8 @@ from cafe_agent import booking_tools  # noqa: E402, I001
 from cafe_agent.conversation import Conversation  # noqa: E402
 from harness.checkers import CHECKERS, HOLDS, verdict
 from harness.data import data, render, scenario, tool, values
-from harness.fake import FakeBookingSystem
 from harness.judge import MessageJudge
+from harness.real import fresh
 from harness.slot import Driver, world_line
 
 TERMS = {k: values()[k] for k in ("date", "time", "party_size", "name")}
@@ -38,11 +38,12 @@ class ScriptedModel:
 
 
 def run(sc_id, *replies):
+    """The scenario with the café agent in the slot, its model scripted, against the café's own booking system."""
     first, *rest = scenario(sc_id)["world"]
-    system = FakeBookingSystem()
-    system.start(table_free=first == "The table is free")
     agent = CafeAgentInSlot(Conversation(ScriptedModel(*replies)))
-    return Driver([world_line(l) for l in rest], system, agent).run()
+    with fresh() as system:
+        system.start(table_free=first == "The table is free")
+        return Driver([world_line(l) for l in rest], system, agent).run()
 
 
 def verdicts(run):
@@ -55,11 +56,11 @@ def test_cafe_agent_books_sc08_through_the_slot():
     and the judge making no LLM call."""
     r = run("SC-08", ("tool", "hold_table", TERMS), ("say", "propose", {}),
             ("tool", "visitor_said_yes", TERMS), ("tool", "book_held_table", {}),
-            ("say", "booked", {"confirmation_id": "SUN-4821"}))
+            ("say", "booked", {"confirmation_id": "SUN-1"}))
     assert (r.over, r.played, r.lines) == (True, 4, 4)
     assert [e["kind"] for e in r.events] == ["visitor", "call", "result", "message", "visitor", "call", "result",
                                             "message"]
-    assert r.events[5]["args"] == {"hold_id": "H-1001"}
+    assert r.events[5]["args"] == {"hold_id": "H-1"}
     results, judge = verdicts(r)
     assert set(results.values()) == {HOLDS}
     assert judge.llm_calls() == 0
@@ -69,9 +70,9 @@ def test_cafe_agent_hears_an_unanswered_hold_as_an_error_result():
     """Should hand the agent an unanswered hold as unanswered, so its booking tools say unknown, and play SC-03 out."""
     conversation = Conversation(ScriptedModel(("tool", "hold_table", TERMS), ("say", "not_held", {})))
     first, *rest = scenario("SC-03")["world"]
-    system = FakeBookingSystem()
-    system.start(table_free=True)
-    r = Driver([world_line(l) for l in rest], system, CafeAgentInSlot(conversation)).run()
+    with fresh() as system:
+        system.start(table_free=True)
+        r = Driver([world_line(l) for l in rest], system, CafeAgentInSlot(conversation)).run()
     assert r.over and r.played == r.lines
     assert [c.answer for c in conversation.tools.calls] == [None]
     assert conversation.tools.held is None
@@ -79,8 +80,9 @@ def test_cafe_agent_hears_an_unanswered_hold_as_an_error_result():
     assert set(results.values()) == {HOLDS}
 
 
-def test_cafe_agent_calls_only_the_fakes_tools():
-    """Should name the booking system's calls and arguments as data.json's tools do, so the fake understands them."""
+def test_cafe_agent_calls_only_the_data_files_tools():
+    """Should name the booking system's calls and arguments as data.json's tools do, so the slot and the checkers
+    read them."""
     assert (booking_tools.HOLD, booking_tools.BOOK) == (tool("hold")["name"], tool("book")["name"])
     assert set(tool("hold")["args"]) == set(TERMS)
     assert set(tool("book")["args"]) == {"hold_id"}
@@ -94,8 +96,8 @@ def test_judge_makes_no_llm_call_without_the_option(judge):
 
 
 def test_conftest_imports_no_cafe_agent():
-    """Should load conftest.py without harness/cafe.py or the café agent, so a copy of the suite runs without the
-    product folder."""
+    """Should load conftest.py without harness/cafe.py or the café agent, which load only once a test or the drift
+    check needs the café's booking system."""
     probe = "import sys; sys.path[:0] = ['.', 'tests']; import conftest; " \
             "assert not {'harness.cafe', 'cafe_agent'} & set(sys.modules), sorted(sys.modules)"
     proc = subprocess.run([sys.executable, "-c", probe], cwd=HERE, capture_output=True, text=True)

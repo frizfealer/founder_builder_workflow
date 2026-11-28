@@ -1,7 +1,7 @@
 """The booking tools against the real booking system, with no model: each call they send is answered by
 cafe_agent.booking_system on the test's own store, through the interface they call now (architecture notes, AD-4),
 or gets no answer when the test's switch withholds it (throwaway_store.withhold). tests/test_booking_tools.py tests
-the same tools with scripted answers."""
+the same tools on the booking system too, call by call."""
 from dataclasses import replace
 
 import pytest
