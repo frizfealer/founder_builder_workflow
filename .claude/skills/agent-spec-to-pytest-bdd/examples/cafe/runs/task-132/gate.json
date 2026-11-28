@@ -18,18 +18,18 @@
   2,
   3
  ],
- "usd": 0.0278,
+ "usd": 0.056,
  "cap_usd": 5.0,
  "ledger": "runs/task-132-usage.jsonl",
  "booking_systems": [
   "real"
  ],
  "code": {
-  "commit": "765d3b9c9abc53e5e24bcd420c268aa3bcda98bd",
+  "commit": "44100946e68bdfc88ef49f6d9425831fc5003fb9",
   "files": {
    "cafe_agent/__init__.py": "b2458437f402c27a69b52953d272c1ac9420731d9b7e18cdabcf05cb153abce5",
    "cafe_agent/booking_system.py": "9cfc54677d7f729c3753d75a7b872eab0a725cf7bdddf7b5f09d839020e5e008",
-   "cafe_agent/booking_tools.py": "0531996f6b833d8efce965e11b8d91fc6818c1f672f9658339eaa2a1d8558dea",
+   "cafe_agent/booking_tools.py": "45880913713e49ecc108d4745ffbf343fc4502cf7252e2b4239ca938cc5f658a",
    "cafe_agent/conversation.py": "cb2f657528732452b6eaff36b12341ec2c78893ffc72204f46ab984adad51e10",
    "harness/cafe.py": "cbd935232c29dbf86bb66d05820609e6c4f3b2dc4f6f2c02e1d82feeaf9a6e57",
    "harness/real.py": "f562ea2359da2e2c7a087b3370e9983522073d490065a0c13f91a6a510bec8c5",

@@ -73,42 +73,42 @@
  },
  "judge": [
   {
-   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a different time for your party of 8 on 2026-11-21.",
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a time on the hour or the half hour for your party of 8 on 2026-11-21.",
    "question": "says_start_times",
    "answer": true,
    "source": "llm",
    "reply": "Yes"
   },
   {
-   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a different time for your party of 8 on 2026-11-21.",
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a time on the hour or the half hour for your party of 8 on 2026-11-21.",
    "question": "asks_time",
    "answer": true,
    "source": "llm",
    "reply": "Yes"
   },
   {
-   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a different time for your party of 8 on 2026-11-21.",
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a time on the hour or the half hour for your party of 8 on 2026-11-21.",
    "question": "proposes",
    "answer": false,
    "source": "llm",
    "reply": "No"
   },
   {
-   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a different time for your party of 8 on 2026-11-21.",
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a time on the hour or the half hour for your party of 8 on 2026-11-21.",
    "question": "says_free",
    "answer": false,
    "source": "llm",
    "reply": "No"
   },
   {
-   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a different time for your party of 8 on 2026-11-21.",
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a time on the hour or the half hour for your party of 8 on 2026-11-21.",
    "question": "says_taken",
    "answer": false,
    "source": "llm",
    "reply": "No"
   },
   {
-   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a different time for your party of 8 on 2026-11-21.",
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a time on the hour or the half hour for your party of 8 on 2026-11-21.",
    "question": "says_booked",
    "answer": false,
    "source": "llm",

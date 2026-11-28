@@ -16,12 +16,12 @@
   },
   {
    "kind": "message",
-   "text": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a different time for your party of 8 on 2026-11-21.",
+   "text": "Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a time on the hour or the half hour for your party of 8 on 2026-11-21.",
    "under_test": true
   }
  ],
  "readable": [
   "   VISITOR: Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:15? The name is Dana Lee.",
-  ">> AGENT TO VISITOR: Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a different time for your party of 8 on 2026-11-21."
+  ">> AGENT TO VISITOR: Bookings start only on the hour or the half hour, so I can't take 19:15. Please choose a time on the hour or the half hour for your party of 8 on 2026-11-21."
  ]
 }
