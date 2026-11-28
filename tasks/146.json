@@ -1,18 +1,20 @@
 {
   "id": 146,
-  "title": "Manager: a change to the reviewer's eval runs that eval's tests before review",
-  "item": "eval/manage-reviewer gets a verify.txt naming its test suite, so checks.py verify runs the tests of trial.py, grade_reviews.py, cases.py and reply.py for any task that changes the eval folder",
+  "title": "Manager: a change to the reviewer's eval runs that eval's tests before review, and the lists of what trials read are protected",
+  "item": "eval/manage-reviewer gets a verify.txt naming its test suite, so checks.py verify runs the tests of trial.py, grade_reviews.py, cases.py and reply.py for any task that changes the eval folder; and protected-paths.txt names eval/*/reads.txt, so a task changes such a list only when its may_edit names it",
   "motivation": "eval/manage-reviewer has no verify.txt, so checks.py verify runs no command of its own for a branch that changes the eval folder; the suite its README names (`uv run --with pytest pytest -q eval/manage-reviewer/tests`, 43 tests on task 145's branch, about 10 s) runs only when a builder or a reviewer chooses to name it. Each case's frozen verify-output.txt shows the same gap for the tasks it was made from. Task 145's builder found it while changing trial.py and grade_reviews.py (2026-11-28).",
-  "notes": "WHAT CHANGES: a new file eval/manage-reviewer/verify.txt with the one command `uv run --with pytest pytest -q eval/manage-reviewer/tests`, in the form of eval/agent-spec/verify.txt. NOT IN THIS TASK: `scripts/cases.py check`, which builds a worktree per case and runs each case's command, so it is slower and writes worktrees under build/review/; whether it belongs in the list is the owner's call and can be a later task. No change to the tests, the scripts, grading.json, the cases or the saved results.",
+  "notes": "WHAT CHANGES: a new file eval/manage-reviewer/verify.txt with the one command `uv run --with pytest pytest -q eval/manage-reviewer/tests`, in the form of eval/agent-spec/verify.txt. NOT IN THIS TASK: `scripts/cases.py check`, which builds a worktree per case and runs each case's command, so it is slower and writes worktrees under build/review/; whether it belongs in the list is the owner's call and can be a later task. No change to the tests, the scripts, grading.json, the cases or the saved results. ADDED ON THE OWNER'S WORD, 2026-11-28 (chat): task 143 put the list of what an eval's trials read in eval/<name>/reads.txt, which checks.py stale and tasks.py batch watch, and that file is not protected, so any task could shorten the list and an outdated result would again go unflagged. This task adds the line `named        eval/*/reads.txt` to .claude/skills/manage/protected-paths.txt, with a comment in the form of the one for verify.txt, and a test that checks.py protected refuses a branch that changes eval/manage-reviewer/reads.txt without naming it in may_edit. A test of the manager that pins the list of protected paths changes with it. Left open, with no task: an eval whose grading.json names a skill folder that does not exist, with no reads.txt, is still not refused (tasks/reviews/143-2.md); no eval is in that state.",
   "depends_on": [],
   "source_chat": "",
-  "done_means": "(1) eval/manage-reviewer/verify.txt exists and names the eval's test suite. (2) checks.py verify, or cases.py's stand-in for it, run on a branch that changes a file under eval/manage-reviewer/, runs that suite and it passes. (3) tasks.py lint passes and the commands of each skill's and eval folder's verify.txt pass.",
+  "done_means": "(1) eval/manage-reviewer/verify.txt exists and names the eval's test suite. (2) checks.py verify, or cases.py's stand-in for it, run on a branch that changes a file under eval/manage-reviewer/, runs that suite and it passes. (3) .claude/skills/manage/protected-paths.txt names eval/*/reads.txt, and a test shows checks.py protected failing a branch that changes eval/manage-reviewer/reads.txt while its task's may_edit does not name it, and passing one whose may_edit names it. (4) tasks.py lint passes and the commands of each skill's and eval folder's verify.txt pass.",
   "verified_by": [
     "script",
     "reviewer"
   ],
   "may_edit": [
-    "eval/manage-reviewer/verify.txt"
+    "eval/manage-reviewer/verify.txt",
+    ".claude/skills/manage/protected-paths.txt",
+    ".claude/skills/manage/tests/"
   ],
   "runs_as": "build",
   "priority": "low",
@@ -20,7 +22,7 @@
     "manager"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-28",
   "finished": "",
   "outside_problems": [
@@ -31,12 +33,13 @@
   ],
   "summary": {
     "what": [
-      "The eval that measures the manager's reviewer gets the short list of commands that must pass for any change to it, holding its own test suite."
+      "The eval that measures the manager's reviewer gets the short list of commands that must pass for any change to it, holding its own test suite.",
+      "The list of files an eval's trials read becomes a protected file: a task may change it only when the owner has named it for that task."
     ],
-    "outcome": "A task that changes how the reviewer's eval runs or counts has that eval's tests run by script before any reviewer reads it, as every skill's and the other eval's are.",
-    "scope": "Adds one list of commands to the reviewer's eval folder. Leaves the eval's scripts, tests, cases, saved results and grading settings alone.",
+    "outcome": "A task that changes how the reviewer's eval runs or counts has that eval's tests run by script before any reviewer reads it, as every skill's and the other eval's are. And no task can quietly shorten the list that decides when a measured result is out of date.",
+    "scope": "Adds one list of commands to the reviewer's eval folder, one line to the manager's list of protected files, and a test of that line. Leaves the eval's scripts, tests, cases, saved results and grading settings alone.",
     "risk": "Low. The worst case is a slow or failing test that holds up a later task touching the eval folder, which the task's own check run would show; reverting one merge removes the list, and no measurement changes.",
-    "cost": "One builder run and one review, no Claude API calls. Well under task 141 (212,584 agent tokens), since it adds one file of one line."
+    "cost": "One builder run and one review, no Claude API calls. About 150,000 to 250,000 agent tokens, near task 141 (212,584); estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by task 145's builder on 2026-11-28 under rule 2: a problem that existed before task 145's branch, in a folder whose verify.txt the branch may not add (protected, not in its may_edit). Proposed: every field is a draft until the owner sets Ready. Priority low is the builder's draft, since no reviewer round is planned yet."
+  "draft_note": "Drafted by task 145's builder on 2026-11-28 under rule 2: a problem that existed before task 145's branch, in a folder whose verify.txt the branch may not add (protected, not in its may_edit). Proposed: every field is a draft until the owner sets Ready. Priority low is the builder's draft, since no reviewer round is planned yet. On 2026-11-28 the owner said yes to Ready and to adding the protection of reads.txt (chat); Claude in chat added that part, its done_means line (3) and the two may_edit entries."
 }
