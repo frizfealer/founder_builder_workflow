@@ -57,6 +57,8 @@ answer that "yes" accepts.
   With docs, the agent checks each claim about that system itself. Without, it compares with
   common platforms of that kind and puts each difference to the owner as a decision.
 - A policy choice is not judged by how unusual it is. The owner is shown what it leads to.
+  Where it differs from common practice in a way that changes an outcome, the owner is also
+  told how common systems do it, in one line, without a verdict.
 - Every limit set to "none": say what ends it. If nothing does, propose a bound.
 - Every money value the agent passes on from a tool: say what the agent does when the value
   differs from what the customer confirmed.
