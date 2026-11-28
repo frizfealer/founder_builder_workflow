@@ -1,7 +1,7 @@
 """The booking tools against the real booking system, with no model: each call they send is answered by
 cafe_agent.booking_system on the test's own store, through the interface they call now (architecture notes, AD-4).
-tests/test_booking_tools.py tests the same tools with scripted answers, which also force the answers the booking
-system does not give yet: "taken", "hold expired" and no answer."""
+tests/test_booking_tools.py tests the same tools with scripted answers, which also force "taken", and the answers the
+booking system does not give yet: "hold expired" and no answer."""
 from dataclasses import replace
 
 from cafe_agent.booking_tools import SUCCEEDED, BookingTools, Terms

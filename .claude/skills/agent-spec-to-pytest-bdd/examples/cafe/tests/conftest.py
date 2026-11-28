@@ -21,8 +21,8 @@ transcript holds what the agent saw and did, and nothing that says what really h
 or what a checker or the judge made of it. --real-booking-system puts the café's own booking system
 (examples/cafe_reservation_agent/cafe_agent/booking_system.py) in the stand-in's place, through harness/real.py, on a
 store of each test's own in a throwaway Postgres server the run starts and removes; it needs the Postgres binaries
-on PATH, and today runs only the scenarios whose tables start free and whose calls are all answered. Without it the
-scenarios run against the stand-in (harness/fake.py) and start no Postgres.
+on PATH, and today runs only the scenarios whose calls are all answered. Without it the scenarios run against the
+stand-in (harness/fake.py) and start no Postgres.
 """
 import json
 import os
