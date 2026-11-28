@@ -15,6 +15,10 @@
     {
       "id": 129,
       "soft": false
+    },
+    {
+      "id": 140,
+      "soft": false
     }
   ],
   "source_chat": "to-tickets run for task 126, Claude Code session, 2026-11-27",
@@ -46,5 +50,5 @@
     "risk": "Medium. It changes a product rule: the worst case is an agent that holds a table at a time the café does not take. The guards are the booking tools' refusal, tested without a model, and the booking system's own rejection.",
     "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls. About 200,000 to 400,000 agent tokens, like task 120 (207,286)."
   },
-  "draft_note": "Drafted by to-tickets on 2026-11-27 from task 126, the café spec and its architecture notes (commit 0401dfb). Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready. Set Ready on the owner's word, 2026-11-27 (chat)."
+  "draft_note": "Drafted by to-tickets on 2026-11-27 from task 126, the café spec and its architecture notes (commit 0401dfb). Proposed: priority, verified_by and may_edit are drafts until the owner sets Ready. Set Ready on the owner's word, 2026-11-27 (chat). On 2026-11-27 Claude in chat added the hard dependency on task 140, on the owner's word that task 140 runs before the next paid slice (chat): without it the two run side by side, and this slice's paid runs could be recorded without harness/real.py."
 }
