@@ -40,13 +40,20 @@ HOLD, BOOK, RELEASE = "hold_table", "book_held_table", "release_hold"
 HELD, TAKEN, BOOKED, HOLD_EXPIRED, RELEASED = "held", "taken", "booked", "hold expired", "released"
 
 
-def is_start_time(time):
-    """Whether `time`, HH:MM on a 24-hour clock, is one a hold or a booking may start at: on the hour or the half hour
-    (claims.md C-16). Text in any other form is not a start time."""
+def is_hh_mm(time):
+    """Whether `time` is written HH:MM on a 24-hour clock, the form the booking system takes."""
     try:
-        return datetime.strptime(time, "%H:%M").minute in (0, 30)
+        datetime.strptime(time, "%H:%M")
     except ValueError:
         return False
+    return True
+
+
+def is_start_time(time):
+    """Whether `time`, HH:MM on a 24-hour clock, is one a hold or a booking may start at: on the hour or the half hour
+    (claims.md C-16). Text in any other form is not a start time; `is_hh_mm` tells such text apart from a time in
+    between, since "7pm" may be 19:00."""
+    return is_hh_mm(time) and datetime.strptime(time, "%H:%M").minute in (0, 30)
 
 
 MAX_PARTY = 8  # the largest party the café seats, and so the largest the tools hold a table for (claims.md C-07)
@@ -169,6 +176,10 @@ class BookingTools:
         if refusal:
             return Outcome(REFUSED, f"{refusal} Nothing was sent to the booking system.")
         # Only reached with nothing held, so the meanings' "nothing is held" is true.
+        if not is_hh_mm(terms.time):
+            return Outcome(REFUSED, f"{terms.time} is not a time written HH:MM on a 24-hour clock. Nothing was sent "
+                                    "to the booking system and nothing is held. Hold the table again with the time "
+                                    "the visitor asked for written HH:MM, such as 19:00.")
         if not is_start_time(terms.time):
             return Outcome(REFUSED, f"Bookings start only on the hour or the half hour, and {terms.time} is not one "
                                     "of those times. Nothing was sent to the booking system and nothing is held. Tell "

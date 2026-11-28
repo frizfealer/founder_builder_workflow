@@ -77,13 +77,25 @@ def test_hold_at_a_time_in_between_is_refused_and_on_the_hour_or_the_half_hour_i
         assert (held.status, tools.held.terms.time) == (SUCCEEDED, time)
 
 
-@pytest.mark.parametrize("time", ["19:45", "19:59", "7pm"])
+@pytest.mark.parametrize("time", ["19:45", "19:59"])
 def test_hold_at_any_other_time_than_on_the_hour_or_the_half_hour_is_refused(time):
-    """Should refuse a hold at a time in between, or at a time not written HH:MM, sending nothing (C-16)."""
+    """Should refuse a hold at a time in between, sending nothing (C-16)."""
     tools = BookingTools()
     tools.visitor_message()
     sent, refused = run(tools.hold(replace(TERMS, time=time)))
     assert (sent, refused.status, tools.held) == ([], REFUSED, None)
+
+
+@pytest.mark.parametrize("time", ["7pm", "19:00:00"])
+def test_hold_at_a_time_not_written_hh_mm_is_refused_as_not_hh_mm(time):
+    """Should refuse a hold whose time is not written HH:MM, sending nothing, with a meaning that asks for the time
+    written HH:MM and does not say the time is not on the hour or the half hour, which may be false: 7pm is 19:00."""
+    tools = BookingTools()
+    tools.visitor_message()
+    sent, refused = run(tools.hold(replace(TERMS, time=time)))
+    assert (sent, refused.status, tools.held) == ([], REFUSED, None)
+    assert "HH:MM" in refused.meaning and "Nothing was sent" in refused.meaning
+    assert "half hour" not in refused.meaning
 
 
 def test_book_after_a_yes_to_the_held_terms_books_the_held_table():
