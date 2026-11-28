@@ -3,7 +3,7 @@
   "title": "Café: judge_check.py --report says 'as today' only when the case files are those the saved check ran on",
   "item": "judge_check.py's current() compares the recorded case set as well as the judge's setup, so a case file changed after the saved check makes --report fail instead of saying 'as today'",
   "motivation": "Review 129-1 (tasks/reviews/129-1.md) found, as pre-existing, that current() in judge_check.py:102-103 compares only the judge's model, instruction, questions and call. A case added, removed or edited after the saved check still reports 'as today', so gate.py can count gating runs against a judge check that never saw the cases it relies on. The advisor's ruling in tasks/advice/129-2.md names the same gap.",
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-27",
   "finished": "",
   "notes": "WHAT CHANGES, in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/judge_check.py and its tests: the saved result records what identifies each case it ran on (its id, message, question and expected answer), and --report says 'as today' only when the case files in CASE_FILES give the same cases. A field the judge is never shown, such as hard, does not count. No paid call: the tests use made-up saved results. The builder follows the coding-principles skill.",
@@ -32,7 +32,7 @@
     "risk": "Low. The worst case is a check that refuses a saved judge test it should accept, which a rerun of about 0.03 USD fixes; it makes no paid call itself and reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. About 100,000 to 200,000 agent tokens, like task 138 (188,533)."
   },
-  "draft_note": "Drafted by the manager on 2026-11-27 from the pre-existing finding of review 129-1 on judge_check.py:102-103, lines task 129's branch did not change (checks.py unmerged exit 1). Proposed: every field is a draft until the owner sets Ready. Priority low is the manager's choice.",
+  "draft_note": "Drafted by the manager on 2026-11-27 from the pre-existing finding of review 129-1 on judge_check.py:102-103, lines task 129's branch did not change (checks.py unmerged exit 1). Proposed: every field is a draft until the owner sets Ready. Priority low is the manager's choice. Set Ready on the owner's word, 2026-11-27 (chat).",
   "outside_problems": [
     {
       "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/judge_check.py",
