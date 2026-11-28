@@ -89,13 +89,17 @@ def test_verify_record_of_one_task_leaves_the_other_in_place(run, tmp_path):
 
 
 # marker_path runs git on every call, three times per record, which made the 300 records take
-# 20 s; it is cached here so that only the appends, the part that races, take time.
+# 20 s; it is cached here so that only the appends, the part that races, take time. The appends
+# then take milliseconds, so a writer that reaches the start after it has passed would run alone
+# and the test would pass without the race; such a writer exits 3 instead.
 WRITER = """
 import functools, sys, time
 sys.path.insert(0, {scripts!r})
 import checks
 checks.marker_path = functools.cache(checks.marker_path)
 task_id, start = int(sys.argv[1]), float(sys.argv[2])
+if time.time() >= start:
+    sys.exit(3)
 while time.time() < start:
     pass
 for n in range({n}):
@@ -107,7 +111,7 @@ def test_records_written_at_the_same_moment_keep_both_tasks(run):
     """Should keep every record of two tasks whose writers run at the same moment, each task's last one its record."""
     n = 300
     code = WRITER.format(scripts=str(SKILL / "scripts"), repo=str(run.path), n=n)
-    start = time.time() + 1
+    start = time.time() + 2
     writers = [subprocess.Popen([sys.executable, "-c", code, str(i), str(start)]) for i in (1, 2)]
     assert [w.wait(timeout=60) for w in writers] == [0, 0]
     assert checks.verify_record(run.path, 1) == (f"1{n - 1:039d}", "passed")

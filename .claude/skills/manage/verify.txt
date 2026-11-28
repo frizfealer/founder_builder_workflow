@@ -1,8 +1,9 @@
 # The commands that must pass for any change to this skill, one per line, run from the root of the
 # task's worktree. checks.py verify reads this file from the working branch, so a change to it
 # takes effect for the tasks after the one that makes it. No command here calls a model.
-# The tests run on 4 workers (pytest-xdist): up to tasks_at_once builders run this at the same
-# moment, so 4 each keeps the machine near its 8 cores where -n auto would start 8 each.
+# The tests run on 4 workers (pytest-xdist): up to tasks_at_once (3) builders run this at the
+# same moment, so 4 each starts up to 12 workers on the machine's 8 cores, where -n auto would
+# start 8 each, 24 in all.
 # --isolated keeps the base Python's own pytest plugins, which may not load under the newer
 # pytest that uv installs here, out of the run.
 uv run --isolated --with pytest --with pytest-xdist pytest -q -n 4 .claude/skills/manage/tests
