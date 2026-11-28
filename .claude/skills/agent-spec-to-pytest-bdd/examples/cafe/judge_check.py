@@ -105,10 +105,16 @@ def run(llm, ledger, stop_at):
     return res
 
 
-def by_id(case_list):
-    found = {c["id"]: c for c in case_list}
-    assert len(found) == len(case_list), "two judge cases share an id, so a report could not name the one that changed"
-    return found
+def by_id(case_list, where):
+    """case_list by id. Exits naming each id two of its cases share, found in `where`, since a report could not
+    name the one of them that changed."""
+    found = {}
+    for c in case_list:
+        found.setdefault(c["id"], []).append(c["file"])
+    shared = [f"{i} ({', '.join(files)})" for i, files in found.items() if len(files) > 1]
+    if shared:
+        sys.exit(f"two judge cases share an id in {where}: {'; '.join(shared)}")
+    return {c["id"]: c for c in case_list}
 
 
 def changes(res):
@@ -116,7 +122,7 @@ def changes(res):
     CASE_FILES added, removed or changed since, by id. Empty when the check is current. A case is compared on JUDGED
     only, taken from the rows the check saved."""
     found = [] if res["setup"] == judge_setup() else ["the judge's model, instruction, questions or call changed"]
-    saved, now = by_id(res["cases"]), by_id(cases())
+    saved, now = by_id(res["cases"], "the saved check"), by_id(cases(), "the case files")
     found += [f"{i} added ({now[i]['file']})" for i in now if i not in saved]
     found += [f"{i} removed ({saved[i]['file']})" for i in saved if i not in now]
     for i in saved:

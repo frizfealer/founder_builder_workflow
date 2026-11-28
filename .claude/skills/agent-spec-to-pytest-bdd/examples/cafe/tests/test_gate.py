@@ -92,6 +92,16 @@ def test_judge_check_report_fails_naming_a_case_that_changed_since_the_check(cas
     assert f"\n  {named}\n" in out + "\n"
 
 
+def test_judge_check_report_fails_naming_an_id_two_cases_share(case_copy):
+    """Should exit non-zero naming the id and both case files once two cases in the case files share an id."""
+    copy = next(c for c in json.loads((case_copy / "judge_cases.json").read_text())["cases"] if c["id"] == "J05")
+    edit_case_file(case_copy, "judge_cases_d.json", lambda cases: cases.append(copy | {"message": "Changed copy."}))
+    with pytest.raises(SystemExit) as stop:
+        judge_check.main(["--report"])
+    assert stop.value.code == ("two judge cases share an id in the case files: "
+                               "J05 (judge_cases.json, judge_cases_d.json)")
+
+
 def test_judge_check_report_says_as_today_when_only_a_field_the_judge_is_never_shown_changes(case_copy, capsys):
     """Should exit zero saying 'as today' when a case changes only in a field the judge is never shown: hard, why,
     or the case file it is in."""
