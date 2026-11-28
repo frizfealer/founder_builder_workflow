@@ -16,10 +16,10 @@ Answered, so the tools do not change. Its answers:
 - a release deletes the hold and answers {"answer": "released"} (C-05), whether or not the hold has expired or
   lapsed.
 A call that names a hold the store does not have, and that did not lapse (below), raises LookupError: the booking
-tools only book or release the hold they hold. A hold whose start time is not on the hour or the half hour (C-16) raises ValueError, an input error
-that stores nothing, not an answer: the booking tools refuse such a hold before calling, so this is only a safety
-net, and C-01 keeps its three answers (AD-3). Every call is answered: a call gets no answer only when a test's
-switch withholds it (throwaway_store.withhold; AD-4).
+tools only book or release the hold they hold. A hold whose start time is not on the hour or the half hour (C-16)
+raises ValueError, an input error that stores nothing, not an answer: the booking tools refuse such a hold before
+calling, so this is only a safety net, and C-01 keeps its three answers (AD-3). Every call is answered: a call gets
+no answer only when a test's switch withholds it (throwaway_store.withhold; AD-4).
 
 A hold expires with no job to remove it (AD-3): its expiry is compared with the clock, in the call's transaction,
 when the hold or its table is used. An expired hold lapses, leaving the store, when a booking of it is asked for, or

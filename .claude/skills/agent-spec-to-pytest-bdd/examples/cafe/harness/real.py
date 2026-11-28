@@ -10,8 +10,8 @@ interface it has what a scenario run uses, `start` and `force_next`:
 - `start` with the table free leaves the store as it starts, the café's tables and no holds or reservations. With
   the table taken, the café has one table, its table for 8, and another visitor has booked it for the scenario's
   sitting (the data file's date and time);
-- `force_next` forces no answer. A World line that says what a call answers is checked against the booking system's
-  answer, and the run fails when they differ. The call meets the café as the World has it then:
+- `force_next` forces no answer of its own. A World line that says what a call answers is checked against the booking
+  system's answer, and the run fails when they differ. The call meets the café as the World has it then:
   - a hold the World says is "taken": just before the hold reaches the booking system, another visitor books every
     table still free that seats the party for that sitting, so the booking system answers "taken" from its own
     tables and reservations. A table can be taken in the middle of a scenario (SC-23: after the agent releases its

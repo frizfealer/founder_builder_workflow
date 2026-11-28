@@ -1,6 +1,7 @@
 """The booking system on its throwaway Postgres, with no model: the store each test gets, hold, book and release
-answered as claims.md C-01, C-04, C-05, C-14, C-15 and C-18 say, the café's table list as data, and no two holds or
-reservations of one table overlapping, even when two connections race (C-19, D8; architecture notes, AD-3, AD-4)."""
+answered as claims.md C-01, C-03, C-04, C-05, C-14, C-15 and C-18 say, the café's table list as data, and no two
+holds or reservations of one table overlapping, even when two connections race (C-19, D8; architecture notes, AD-3,
+AD-4)."""
 import os
 import subprocess
 import sys
@@ -326,8 +327,8 @@ def test_hold_on_a_table_whose_only_overlapping_hold_expired_gets_it_and_the_exp
     booking_system.call(hold(8, time="21:00"))  # H-2, table 5, 21:00 to 22:30
     booking_system.call(SystemCall(BOOK, {"hold_id": booking_system.call(hold(4)).payload["hold_id"]}))  # table 3
     clock.move_on(timedelta(minutes=10))  # H-1 and H-2 have expired
-    booking_system.call(hold(4, time="19:30"))  # H-4, table 4, 19:30 to 21:00, which has not expired
-    # 19:30 to 21:00 overlaps H-1, H-4 and the reservation, and only touches H-2
+    booking_system.call(hold(4, time="19:30"))  # H-4, table 4, 19:30 to 21:00: it lapses H-1, whose sitting overlaps
+    # 19:30 to 21:00 overlaps H-4, which has not expired, and the reservation, and only touches H-2, which stays
     assert booking_system.call(hold(8, name="Sam Ito", time="19:30")) == Answered({"answer": "held", "hold_id": "H-5"})
     assert [(h[0], h[1], h[5]) for h in holds(store)] == [("H-2", 5, "Dana Lee"), ("H-4", 4, "Dana Lee"),
                                                          ("H-5", 5, "Sam Ito")]
