@@ -1,5 +1,5 @@
 """judge_check.py and gate.py on made-up results: the counts, the runs that count and the code they ran on, no API
-call; and gate.py --report on the saved runs of tasks 119 to 124."""
+call; and gate.py --report on the saved runs of tasks 119 to 124 and 129."""
 import hashlib
 import json
 import shutil
@@ -137,8 +137,9 @@ def sha256(path):
 
 def test_gate_run_records_the_commit_and_the_cafe_agents_code(tmp_path, monkeypatch):
     """Should save in gate.json of a new run the commit checked out and a hash of each file of the café agent, its
-    instructions and its booking tools among them. No API call: the judge check, the ledger and run_once are
-    stubbed."""
+    instructions and its booking tools among them, and of each file a run uses beyond its package: the adapter, the
+    adapter to the café's own booking system and the module that builds its throwaway Postgres store. No API call:
+    the judge check, the ledger and run_once are stubbed."""
     monkeypatch.setattr(gate, "HERE", tmp_path)
     monkeypatch.setattr(gate.judge_check, "OUT", tmp_path / "judge-check.json")
     (tmp_path / "judge-check.json").write_text(json.dumps({"holds": True}))
@@ -154,6 +155,8 @@ def test_gate_run_records_the_commit_and_the_cafe_agents_code(tmp_path, monkeypa
     assert code["files"]["cafe_agent/conversation.py"] == sha256(agent / "cafe_agent" / "conversation.py")
     assert code["files"]["cafe_agent/booking_tools.py"] == sha256(agent / "cafe_agent" / "booking_tools.py")
     assert code["files"]["harness/cafe.py"] == sha256(Path(__file__).resolve().parents[1] / "harness" / "cafe.py")
+    assert code["files"]["harness/real.py"] == sha256(Path(__file__).resolve().parents[1] / "harness" / "real.py")
+    assert code["files"]["throwaway_store.py"] == sha256(agent / "throwaway_store.py")
 
 
 def saved_runs(folder, scenarios, code):
@@ -173,26 +176,29 @@ def git_add(root, path):
 @pytest.fixture
 def agent_copy(tmp_path, monkeypatch):
     """A copy of the café agent that a test may change, in place of the real one: its package at
-    agent/cafe_agent/ and its adapter at agent/harness/cafe.py, so each file is at agent/ and the name the report
-    gives it. agent/ is a git repository of its own with every copied file added, so every copied file is tracked,
-    even one the real repository does not track, and a file a test adds later is not, until the test adds it with
-    git_add."""
+    agent/cafe_agent/ and each file a run uses beyond it at agent/ and its name, such as agent/harness/cafe.py, so
+    each file is at agent/ and the name the report gives it. agent/ is a git repository of its own with every copied
+    file added, so every copied file is tracked, even one the real repository does not track, and a file a test adds
+    later is not, until the test adds it with git_add."""
     root = tmp_path / "agent"
     shutil.copytree(gate.AGENT_CODE, root / "cafe_agent", ignore=shutil.ignore_patterns("__pycache__"))
-    (root / "harness").mkdir()
-    shutil.copy(gate.ADAPTER, root / "harness" / "cafe.py")
+    for name, path in gate.BEYOND_PACKAGE.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(path, root / name)
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
     git_add(root, ".")
     monkeypatch.setattr(gate, "AGENT_CODE", root / "cafe_agent")
-    monkeypatch.setattr(gate, "ADAPTER", root / "harness" / "cafe.py")
+    monkeypatch.setattr(gate, "BEYOND_PACKAGE", {name: root / name for name in gate.BEYOND_PACKAGE})
     monkeypatch.setattr(gate, "HERE", tmp_path)
     return root
 
 
-@pytest.mark.parametrize("changed", ["cafe_agent/conversation.py", "cafe_agent/booking_tools.py", "harness/cafe.py"])
+@pytest.mark.parametrize("changed", ["cafe_agent/conversation.py", "cafe_agent/booking_tools.py", "harness/cafe.py",
+                                     "harness/real.py", "throwaway_store.py"])
 def test_gate_report_fails_naming_the_cafe_agents_file_that_changed_since_the_runs(agent_copy, capsys, changed):
-    """Should exit zero while the café agent's instructions, booking tools and adapter are those the saved runs
-    recorded, and non-zero, naming the file and no other, once one of them has changed."""
+    """Should exit zero while the café agent's instructions, booking tools and adapter, the adapter to the café's own
+    booking system and the module that builds its throwaway Postgres store are those the saved runs recorded, and
+    non-zero, naming the file and no other, once one of them has changed."""
     saved_runs(agent_copy.parent, ["SC-08"], {"commit": "made-up", "files": gate.agent_files()})
     assert exit_code(["--task", "999", "--report", "SC-08"]) == 0
     assert "unchanged since" in capsys.readouterr().out
@@ -223,6 +229,39 @@ def test_gate_report_holds_when_a_file_git_does_not_track_is_added_to_the_cafe_a
     assert exit_code(["--task", "999", "--report", "SC-08"]) == 0
     out = capsys.readouterr().out
     assert "unchanged since" in out and Path(stray).name not in out
+
+
+def test_gate_report_on_runs_that_recorded_no_file_beyond_the_adapter_compares_the_files_they_recorded(agent_copy,
+                                                                                                       capsys):
+    """Should hold, naming harness/real.py and throwaway_store.py as not compared, on runs whose record was made
+    before gate.py recorded those two, though both have changed since; and exit non-zero, naming the file, once a
+    file the runs did record has changed."""
+    files = gate.agent_files()
+    del files["harness/real.py"], files["throwaway_store.py"]
+    saved_runs(agent_copy.parent, ["SC-08"], {"commit": "made-up", "files": files})
+    for name in ("harness/real.py", "throwaway_store.py"):
+        with (agent_copy / name).open("a") as f:
+            f.write("# changed\n")
+    assert exit_code(["--task", "999", "--report", "SC-08"]) == 0
+    out = capsys.readouterr().out
+    assert "café agent unchanged since\n" in out
+    assert "not recorded by the runs (saved before gate.py recorded them), so not compared: harness/real.py, " \
+           "throwaway_store.py\n" in out
+    with (agent_copy / "cafe_agent" / "conversation.py").open("a") as f:
+        f.write("# changed\n")
+    assert exit_code(["--task", "999", "--report", "SC-08"]) == 1
+    assert "changed since: cafe_agent/conversation.py\n" in capsys.readouterr().out
+
+
+def test_gate_report_fails_naming_the_adapter_on_runs_whose_record_lacks_it(agent_copy, capsys):
+    """Should exit non-zero, naming harness/cafe.py as changed and not as not compared, on runs whose record lacks
+    it: every record since task 137 holds it, so only harness/real.py and throwaway_store.py may be missing."""
+    files = gate.agent_files()
+    del files["harness/cafe.py"]
+    saved_runs(agent_copy.parent, ["SC-08"], {"commit": "made-up", "files": files})
+    assert exit_code(["--task", "999", "--report", "SC-08"]) == 1
+    out = capsys.readouterr().out
+    assert "changed since: harness/cafe.py\n" in out and "so not compared" not in out
 
 
 def test_gate_report_refuses_to_report_without_scenarios_on_runs_that_record_their_code(tmp_path, monkeypatch,
@@ -269,4 +308,23 @@ def test_gate_report_on_the_saved_runs_before_task_137_holds_and_changes_no_file
     assert exit_code(["--task", str(task), "--report"]) == 0
     assert "none recorded" in capsys.readouterr().out
     after = [p for p in sorted((runs / f"task-{task}").rglob("*")) if p.is_file()] + [runs / f"task-{task}-usage.jsonl"]
+    assert {p: sha256(p) for p in after} == before
+
+
+def test_gate_report_on_the_saved_runs_of_task_129_compares_only_the_files_they_recorded_and_changes_no_file(capsys):
+    """Should report the saved runs of task 129 as made against the real booking system, name harness/real.py and
+    throwaway_store.py, which they did not record, as not compared rather than changed, and leave every file of their
+    run folder and ledger as it was. Whether the report holds is not asserted: it fails, as it should, once a later
+    task changes a file of the café agent that the runs recorded."""
+    runs = gate.HERE / "runs"
+    files = [p for p in sorted((runs / "task-129").rglob("*")) if p.is_file()] + [runs / "task-129-usage.jsonl"]
+    before = {p: sha256(p) for p in files}
+    exit_code(["--task", "129", "--report", "SC-08"])
+    lines = capsys.readouterr().out.splitlines()
+    assert "SC-08: run 1 pass  run 2 pass  run 3 pass" in lines and "booking system the runs called: real" in lines
+    assert "not recorded by the runs (saved before gate.py recorded them), so not compared: harness/real.py, " \
+           "throwaway_store.py" in lines
+    code_line = next(line for line in lines if line.startswith("code the runs used: "))
+    assert "harness/real.py" not in code_line and "throwaway_store.py" not in code_line
+    after = [p for p in sorted((runs / "task-129").rglob("*")) if p.is_file()] + [runs / "task-129-usage.jsonl"]
     assert {p: sha256(p) for p in after} == before
