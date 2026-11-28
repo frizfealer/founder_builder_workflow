@@ -14,11 +14,17 @@ Answered, so the tools do not change. Its answers:
   {"answer": "booked", "confirmation_id": ...} (C-04);
 - a release deletes the hold and answers {"answer": "released"} (C-05).
 A call that names a hold the store does not have raises LookupError: the booking tools only book or release the
-hold they hold. Nothing here answers "hold expired" or leaves a call unanswered yet: the expiry check and the switches
-that force a failure are slice 131's, and the store's own guard against two overlapping holds of one table, with the
-retry on the next table, is slice 130's.
+hold they hold. Nothing here answers "hold expired" or leaves a call unanswered yet, and no hold lapses: the expiry
+check, the clearing of expired holds before a hold is placed, and the switches that force a failure are slice 131's.
 
-The ids come from the store's sequences, so a fresh store issues H-1, H-2, ... and SUN-1, SUN-2, ...
+No two holds or reservations of one table have overlapping sittings (D8, C-19): the store itself refuses it, with an
+exclusion constraint, so it holds when two conversations, or two programs, share the store. A hold that loses that
+race for a table gets the next smallest free table that seats the party, or "taken" when none is left.
+
+The café's tables are data in the store, which set_tables changes with no change of code (C-14).
+
+The ids come from the store's sequences, so a fresh store issues H-1, H-2, ... and SUN-1, SUN-2, ...; a hold that
+loses a race uses up a hold id, so the ids can skip one.
 """
 from datetime import datetime, timedelta
 
@@ -30,51 +36,53 @@ SITTING = timedelta(minutes=90)  # how long a hold or a booking keeps its table 
 HOLD_LIFETIME = timedelta(minutes=10)  # an unconfirmed hold expires this long after it was placed (claims.md C-03)
 FIRST_TABLES = ((1, 2), (2, 2), (3, 4), (4, 4), (5, 8))  # (table number, seats): the café's tables (claims.md C-14)
 
+# A hold and the reservation it is booked as are one row of table_sitting, so the one exclusion constraint covers
+# both: a reservation in a table of its own would leave a moment, while a hold is booked, when a second hold of the
+# same table could slip past a constraint on holds alone.
 SCHEMA = """
+CREATE EXTENSION btree_gist;  -- lets the exclusion constraint compare table_number with = in its GiST index
 CREATE TABLE cafe_table (
     number integer PRIMARY KEY,
     seats integer NOT NULL CHECK (seats > 0)
 );
 CREATE SEQUENCE hold_number;
-CREATE TABLE hold (
+CREATE SEQUENCE confirmation_number;
+CREATE TABLE table_sitting (  -- one table kept for one sitting: held, or booked as a reservation
     hold_id text PRIMARY KEY DEFAULT 'H-' || nextval('hold_number'),
     table_number integer NOT NULL REFERENCES cafe_table,
     sitting tsrange NOT NULL,  -- the café's wall-clock time, from the start time to the end of the sitting
     party_size integer NOT NULL,
     name text NOT NULL,
-    expires_at timestamptz NOT NULL
-);
-CREATE SEQUENCE confirmation_number;
-CREATE TABLE reservation (
-    confirmation_id text PRIMARY KEY DEFAULT 'SUN-' || nextval('confirmation_number'),
-    table_number integer NOT NULL REFERENCES cafe_table,
-    sitting tsrange NOT NULL,
-    party_size integer NOT NULL,
-    name text NOT NULL
+    expires_at timestamptz,  -- a hold's expiry; none once it is booked
+    confirmation_id text UNIQUE,  -- a reservation's; none while it is a hold
+    CHECK ((expires_at IS NULL) <> (confirmation_id IS NULL)),
+    EXCLUDE USING gist (table_number WITH =, sitting WITH &&)  -- D8: one table, no two overlapping sittings
 );
 """
 
-# One statement, so the check that the table is free and the insert are one step. Smallest table first, then the
-# lowest number, so which table a hold gets does not depend on the order Postgres reads the rows in.
+# One statement, so the check that the table is free and the insert are one step; the exclusion constraint refuses
+# the insert when another conversation has taken the table since the statement read the store. Smallest table first,
+# then the lowest number, so which table a hold gets does not depend on the order Postgres reads the rows in.
 HOLD_SQL = """
-INSERT INTO hold (table_number, sitting, party_size, name, expires_at)
+INSERT INTO table_sitting (table_number, sitting, party_size, name, expires_at)
 SELECT t.number, tsrange(%(start)s, %(end)s), %(party_size)s, %(name)s, %(expires_at)s
 FROM cafe_table t
 WHERE t.seats >= %(party_size)s
-  AND NOT EXISTS (SELECT 1 FROM hold h WHERE h.table_number = t.number AND h.sitting && tsrange(%(start)s, %(end)s))
-  AND NOT EXISTS (SELECT 1 FROM reservation r
-                  WHERE r.table_number = t.number AND r.sitting && tsrange(%(start)s, %(end)s))
+  AND NOT EXISTS (SELECT 1 FROM table_sitting s
+                  WHERE s.table_number = t.number AND s.sitting && tsrange(%(start)s, %(end)s))
 ORDER BY t.seats, t.number
 LIMIT 1
 RETURNING hold_id
 """
 
 BOOK_SQL = """
-WITH booked AS (DELETE FROM hold WHERE hold_id = %(hold_id)s RETURNING table_number, sitting, party_size, name)
-INSERT INTO reservation (table_number, sitting, party_size, name)
-SELECT table_number, sitting, party_size, name FROM booked
+UPDATE table_sitting SET confirmation_id = 'SUN-' || nextval('confirmation_number'), expires_at = NULL
+WHERE hold_id = %(hold_id)s AND confirmation_id IS NULL
 RETURNING confirmation_id
 """
+
+SET_TABLES_SQL = ("INSERT INTO cafe_table (number, seats) VALUES (%s, %s) "
+                  "ON CONFLICT (number) DO UPDATE SET seats = EXCLUDED.seats")
 
 
 def create_store(conninfo, tables=FIRST_TABLES):
@@ -83,7 +91,7 @@ def create_store(conninfo, tables=FIRST_TABLES):
     with psycopg.connect(conninfo, autocommit=True) as conn:
         conn.execute(SCHEMA)
         with conn.cursor() as cur:
-            cur.executemany("INSERT INTO cafe_table (number, seats) VALUES (%s, %s)", tables)
+            cur.executemany(SET_TABLES_SQL, tables)
 
 
 class BookingSystem:
@@ -102,11 +110,30 @@ class BookingSystem:
         answer = {HOLD: self._hold, BOOK: self._book, RELEASE: self._release}[system_call.tool]
         return Answered(answer(**system_call.args))
 
+    def set_tables(self, tables):
+        """The café's tables become `tables`, (number, seats) pairs (C-14): a new number adds a table, a number the
+        list has gets its new seats, and a table left out is removed. A hold or reservation keeps its table, so a
+        list that leaves out a table one is for raises psycopg.errors.ForeignKeyViolation and changes nothing."""
+        with self._conn.transaction():
+            self._conn.execute("DELETE FROM cafe_table WHERE number <> ALL(%s)", ([n for n, _ in tables],))
+            with self._conn.cursor() as cur:
+                cur.executemany(SET_TABLES_SQL, tables)
+
     def _hold(self, date, time, party_size, name):
         start = datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M")
-        row = self._conn.execute(HOLD_SQL, {"start": start, "end": start + SITTING, "party_size": party_size,
-                                            "name": name, "expires_at": self._clock() + HOLD_LIFETIME}).fetchone()
-        return {"answer": HELD, "hold_id": row[0]} if row else {"answer": TAKEN}
+        params = {"start": start, "end": start + SITTING, "party_size": party_size, "name": name,
+                  "expires_at": self._clock() + HOLD_LIFETIME}
+        while True:
+            try:
+                row = self._conn.execute(HOLD_SQL, params).fetchone()
+            except (psycopg.errors.ExclusionViolation, psycopg.errors.DeadlockDetected):
+                # Another conversation took the table this statement chose after it read the store: read it again,
+                # which now shows that table taken, so the next try chooses the next smallest free one. When two
+                # inserts for one table and sitting check the constraint at the same moment, each waits for the
+                # other, and Postgres ends that deadlock by aborting one of them, after its deadlock_timeout (1 s by
+                # default): the aborted one lost the same race.
+                continue
+            return {"answer": HELD, "hold_id": row[0]} if row else {"answer": TAKEN}
 
     def _book(self, hold_id):
         row = self._conn.execute(BOOK_SQL, {"hold_id": hold_id}).fetchone()
@@ -115,6 +142,7 @@ class BookingSystem:
         return {"answer": BOOKED, "confirmation_id": row[0]}
 
     def _release(self, hold_id):
-        if self._conn.execute("DELETE FROM hold WHERE hold_id = %s RETURNING hold_id", (hold_id,)).fetchone() is None:
+        if self._conn.execute("DELETE FROM table_sitting WHERE hold_id = %s AND confirmation_id IS NULL "
+                              "RETURNING hold_id", (hold_id,)).fetchone() is None:
             raise LookupError(f"no hold {hold_id} in the store")
         return {"answer": RELEASED}

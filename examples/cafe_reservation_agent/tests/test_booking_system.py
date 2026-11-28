@@ -1,9 +1,12 @@
-"""The booking system on its throwaway Postgres, with no model: the store each test gets, and hold, book and release
-answered as claims.md C-01, C-04, C-05, C-14, C-15 and C-18 say (architecture notes, AD-3, AD-4)."""
+"""The booking system on its throwaway Postgres, with no model: the store each test gets, hold, book and release
+answered as claims.md C-01, C-04, C-05, C-14, C-15 and C-18 say, the café's table list as data, and no two holds or
+reservations of one table overlapping, even when two connections race (C-19, D8; architecture notes, AD-3, AD-4)."""
 import os
 import subprocess
 import sys
 import tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -31,12 +34,18 @@ def rows(store, query):
 
 def holds(store):
     return rows(store, "SELECT hold_id, table_number, lower(sitting), upper(sitting), party_size, name, expires_at "
-                       "FROM hold ORDER BY hold_id")
+                       "FROM table_sitting WHERE confirmation_id IS NULL ORDER BY hold_id")
 
 
 def reservations(store):
     return rows(store, "SELECT confirmation_id, table_number, lower(sitting), upper(sitting), party_size, name "
-                       "FROM reservation ORDER BY confirmation_id")
+                       "FROM table_sitting WHERE confirmation_id IS NOT NULL ORDER BY confirmation_id")
+
+
+def overlapping_pairs(store):
+    """Every two holds or reservations of one table whose sittings overlap, by hold id: none, if D8 holds."""
+    return rows(store, "SELECT a.hold_id, b.hold_id FROM table_sitting a JOIN table_sitting b "
+                       "ON a.table_number = b.table_number AND a.sitting && b.sitting AND a.hold_id < b.hold_id")
 
 
 def sittings(found):
@@ -137,6 +146,91 @@ def test_hold_is_taken_when_its_sitting_overlaps_another_and_held_when_they_only
     assert answers("21:00", "17:00", "22:00", "16:00") == ["taken", "taken", "held", "held"]
     assert sittings(reservations(store)) == [("19:00", "20:30")]
     assert sittings(holds(store)) == [("16:00", "17:30"), ("17:30", "19:00"), ("20:30", "22:00"), ("22:00", "23:30")]
+    assert {h[1] for h in holds(store)} == {5}  # all on the booked table, the only one that seats 8
+
+
+def test_hold_is_taken_when_every_table_that_seats_the_party_has_an_overlapping_hold_or_booking(booking_system,
+                                                                                               store):
+    """Should answer "taken", holding nothing, for a hold when each table that seats the party has a booking or a
+    live hold whose sitting overlaps its own, though a smaller table is free (C-18, C-19)."""
+    booking_system.call(SystemCall(BOOK, {"hold_id": booking_system.call(hold(4)).payload["hold_id"]}))  # table 3
+    booking_system.call(hold(4))  # table 4, held from 19:00
+    booking_system.call(hold(8, time="18:30"))  # table 5, held from 18:30 to 20:00
+    before = holds(store)
+    assert booking_system.call(hold(4)) == Answered({"answer": "taken"})
+    assert holds(store) == before
+    assert booking_system.call(hold(2)).payload["answer"] == "held"
+
+
+def test_hold_for_3_gets_a_table_for_4_while_one_is_free(booking_system, store):
+    """Should hold a party of 3 on a table for 4 while one is free, then on the table for 8, the smallest that seats
+    them once both tables for 4 are held, and answer "taken" when none is left, never on a table for 2 (C-18)."""
+    answers = [booking_system.call(hold(3)).payload["answer"] for _ in range(4)]
+    assert answers == ["held", "held", "held", "taken"]
+    assert [h[1] for h in holds(store)] == [3, 4, 5]
+
+
+def test_change_of_the_cafes_table_list_changes_which_table_a_hold_gets(booking_system, store):
+    """Should hold on the café's tables as its list in the store stands, so a change of the list, with no change of
+    code, changes which table a hold gets: here a new table for 3 is the smallest that seats a party of 3 (C-14)."""
+    first = booking_system.call(hold(3)).payload["hold_id"]
+    booking_system.call(SystemCall(RELEASE, {"hold_id": first}))
+    booking_system.set_tables([(1, 2), (2, 2), (3, 4), (4, 4), (5, 8), (6, 3)])
+    booking_system.call(hold(3))
+    assert rows(store, "SELECT number, seats FROM cafe_table ORDER BY number") == [(1, 2), (2, 2), (3, 4), (4, 4),
+                                                                                  (5, 8), (6, 3)]
+    assert [h[1] for h in holds(store)] == [6]
+
+
+def test_change_of_the_table_list_keeps_a_table_with_a_hold_and_refuses_to_remove_one(booking_system, store):
+    """Should give a table in the new list its new seats, keeping its hold, and refuse, changing nothing, a new list
+    that leaves out a table a hold is for."""
+    booking_system.call(hold(8))  # table 5
+    booking_system.set_tables([(5, 10)])
+    with pytest.raises(psycopg.errors.ForeignKeyViolation):
+        booking_system.set_tables([(1, 2)])
+    assert rows(store, "SELECT number, seats FROM cafe_table") == [(5, 10)]
+    assert [h[1] for h in holds(store)] == [5]
+
+
+def test_store_refuses_a_second_hold_or_reservation_of_a_table_whose_sitting_overlaps(booking_system, store):
+    """Should refuse, in the store itself, a row that puts a hold on a table whose sitting overlaps a hold or a
+    reservation of it, whatever program writes it (D8, C-19)."""
+    held = booking_system.call(hold(8)).payload["hold_id"]
+    booking_system.call(hold(8, time="21:00"))
+    booking_system.call(SystemCall(BOOK, {"hold_id": held}))
+    for time in ("20:00", "22:00"):  # overlaps the reservation, then the hold
+        with pytest.raises(psycopg.errors.ExclusionViolation), psycopg.connect(store) as conn:
+            conn.execute("INSERT INTO table_sitting (table_number, sitting, party_size, name, expires_at) "
+                         "VALUES (5, tsrange(%s, %s), 2, 'Sam Ito', now())",
+                         (f"{DATE} {time}", f"{DATE} 23:59"))
+
+
+@pytest.mark.parametrize("party_size, tables", [(4, [3, 4]), (8, [5])])
+def test_two_conversations_holding_at_the_same_moment_never_share_a_table(store, party_size, tables):
+    """Should never leave two holds of one table whose sittings overlap when two connections place a hold for the
+    same date, time and party at the same moment, 50 times over: the second gets another table that seats the
+    party, or "taken" when there is none (D8, AD-3)."""
+    systems = [BookingSystem(store, clock=lambda: NOW) for _ in range(2)]
+    together = threading.Barrier(2)
+
+    def place(system, date):
+        together.wait()
+        return system.call(SystemCall(HOLD, {"date": date, "time": TIME, "party_size": party_size,
+                                             "name": "Dana Lee"})).payload["answer"]
+
+    dates = [(START.date() + timedelta(days=day)).isoformat() for day in range(50)]
+    try:
+        with ThreadPoolExecutor(2) as pool:
+            answers = [sorted(pool.map(place, systems, [date, date])) for date in dates]
+    finally:
+        for system in systems:
+            system.close()
+    assert overlapping_pairs(store) == []
+    held = {d: sorted(n for n, start in rows(store, "SELECT table_number, lower(sitting) FROM table_sitting")
+                      if start.date().isoformat() == d) for d in dates}
+    assert answers == [sorted(["held"] * len(tables) + ["taken"] * (2 - len(tables)))] * 50
+    assert list(held.values()) == [tables] * 50
 
 
 def test_book_of_the_hold_is_booked_with_a_confirmation_id(booking_system, store):
