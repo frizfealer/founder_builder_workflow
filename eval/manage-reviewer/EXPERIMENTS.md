@@ -124,3 +124,6 @@ manage test suite, right as named, failing one timing test
 500 s; it failed the same way on it1-2's cases 081 and 101 and passed everywhere else. Without it
 the set would pass. Whether it counts is the owner's ruling (`results/it1/REPORT.md`, Needs you);
 until then rule 4 says revert.
+
+Kept by the owner's ruling of 2026-11-28: the case-100 failure in it1-2 was a load
+timeout of `test_records_written_at_the_same_moment_keep_both_tasks`, not a wrong command.
