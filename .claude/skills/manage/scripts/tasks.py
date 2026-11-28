@@ -498,8 +498,9 @@ def kept_branches(root, base=None):
 
 def watched_paths(root, name, base=None):
     """The paths, as base (the working branch when None) holds them, whose change since a result
-    branch iterate/<name>/<set> left base makes that result stale, since its trials read them (task 143): of the skill folder of the
-    skill eval/<name>/grading.json names, or else of <name>'s own skill folder, the paths
+    branch iterate/<name>/<set> left base makes that result stale, since its trials read them
+    (task 143): of the skill folder of the skill eval/<name>/grading.json names, or else of
+    <name>'s own skill folder, the paths
     eval/<name>/reads.txt lists, relative to that folder, or the whole folder when it lists none;
     then eval/<name>/. Raises ValueError when <name> is neither a skill folder nor an eval whose
     grading.json names its skill, or when reads.txt lists a path that skill folder does not hold:
