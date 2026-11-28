@@ -1,0 +1,41 @@
+{
+  "id": 140,
+  "title": "Café: gate.py's record of the code a paid run used covers harness/real.py and the test Postgres module",
+  "item": "gate.py's code record of a gating run also hashes harness/real.py and examples/cafe_reservation_agent/throwaway_store.py, the files a run against the real booking system uses beyond the café agent package, so a later change to either marks saved runs as stale",
+  "motivation": "Task 129 ran SC-08 against the real booking system through harness/real.py, which renames the booking system's ids to the data file's, on a store that throwaway_store.py builds from create_store. gate.py's record (agent_files) hashes only the git-tracked files of cafe_agent/ and harness/cafe.py, so a change to real.py or throwaway_store.py would leave saved runs reporting as current (tasks/advice/129-2.md, task 129's decided_for_you). The booking module itself, cafe_agent/booking_system.py, is already in the record.",
+  "status": "Ready",
+  "added": "2026-11-27",
+  "finished": "",
+  "notes": "WHAT CHANGES, in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/gate.py and its tests: agent_files() adds harness/real.py and examples/cafe_reservation_agent/throwaway_store.py, by the names harness/real.py and throwaway_store.py, beside the package's tracked files and harness/cafe.py. SAVED RUNS: the runs of task 129 recorded no such names, so the builder decides how --report treats a name the saved record lacks, logs the decision, and keeps line (4) true; a tracked file that changed since the runs must still fail the report. No paid call: the tests use saved or made-up run folders, and no gating run is made. The builder follows the coding-principles skill.",
+  "depends_on": [
+    {
+      "id": 129,
+      "soft": false
+    }
+  ],
+  "source_chat": "founder_and_builder project chat, 2026-11-27",
+  "done_means": "(1) A test shows that harness/real.py changed since the saved runs makes --report exit non-zero and name harness/real.py. (2) A test shows that examples/cafe_reservation_agent/throwaway_store.py changed since the saved runs makes --report exit non-zero and name throwaway_store.py. (3) A new run's gate.json lists harness/real.py and throwaway_store.py under its code record's files. (4) --report on the saved runs of tasks 119 to 124 and of task 129 reports as before, and no file under their run folders changes. (5) The default test run calls no AI model. (6) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "bdd",
+    "examples"
+  ],
+  "tokens": null,
+  "summary": {
+    "what": [
+      "The record of the code a café slice's paid runs used also covers the adapter that connects the agent to the real booking system.",
+      "It also covers the module that builds the throwaway Postgres the real booking system runs on in tests."
+    ],
+    "outcome": "A change to either file after a slice's paid runs makes the report say those runs no longer match the code, as a change to the agent does today.",
+    "scope": "Changes the script that runs a café slice's paid tests, and its tests. Leaves the agent, the booking system, the scenarios and every saved run alone.",
+    "risk": "Low. The worst case is a report that refuses saved runs it should accept, which line (4) checks for the runs saved so far; it makes no paid call and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. About 100,000 to 200,000 agent tokens, like task 138 (188,533)."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's word, from the gap tasks/advice/129-2.md names, and set Ready with priority high on his word the same day (chat), so it runs before the next paid slice."
+}
