@@ -3,9 +3,9 @@
   "title": "Café: gate.py's report hashes only the files git tracks in the café agent package",
   "item": "gate.py's fingerprint of the café agent package covers only files git tracks, so a stray untracked file such as .DS_Store cannot fail a good report",
   "motivation": "The re-check of task 137 (tasks/reviews/137-2.md) left one minor finding open: the fingerprint hashes every file under cafe_agent/, so a stray file that is not code, such as a macOS .DS_Store or an editor swap file, makes --report fail on a good run and name it.",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-27",
-  "finished": "",
+  "finished": "2026-11-27",
   "notes": "WHAT CHANGES, in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/gate.py and its tests: the fingerprint of a run and of the code as it stands takes the files of examples/cafe_reservation_agent/cafe_agent/ that git tracks, plus the adapter harness/cafe.py, and skips files git does not track. The tests copy the package to a temporary folder outside the repo, so the builder decides how a test gives that copy its list of tracked files. No paid call: the tests use saved or made-up run folders. The builder follows the coding-principles skill.",
   "depends_on": [
     {
@@ -25,7 +25,10 @@
   "tags": [
     "manager"
   ],
-  "tokens": null,
+  "tokens": {
+    "agents": 188533,
+    "main_session": "not recorded"
+  },
   "summary": {
     "what": [
       "The check that a café slice's saved paid runs still match the agent looks only at the agent's files that git tracks.",
@@ -36,5 +39,31 @@
     "risk": "Low. The worst case is a report that misses a change to a file git does not track, and the agent's real files are all tracked; it makes no paid call and reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. About 100,000 to 200,000 agent tokens, under task 137 (261,818)."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's word, from review 137-2's open minor finding, and set Ready on his word the same day (chat). Priority low is Claude's choice: the owner named none."
+  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's word, from review 137-2's open minor finding, and set Ready on his word the same day (chat). Priority low is Claude's choice: the owner named none.",
+  "decided_for_you": [
+    {
+      "chosen": "the builder's test copy is a real git repository with its copied files added, so the tests run the real git ls-files",
+      "rejected": "a monkeypatched list of tracked files",
+      "why": "a fake list could disagree with what git reports",
+      "would_change": "tests that must run where git is not installed"
+    },
+    {
+      "chosen": "the builder counts the files in git's index (git ls-files), so a staged file counts",
+      "rejected": "only committed files (git ls-tree HEAD)",
+      "why": "a gating run made on staged changes should still be tied to the text it ran",
+      "would_change": "the owner wanting only committed files to count"
+    },
+    {
+      "chosen": "no advisor for job (c)",
+      "rejected": "asking the advisor about the builder's decisions",
+      "why": "none of the builder's decisions changes what a done_means line measures, its inputs, its threshold or its pass",
+      "would_change": "a decision that changed how line (1) or (2) is tested"
+    },
+    {
+      "chosen": "one fix pass on review 138-1's three minor findings; re-check tasks/reviews/138-2.md passed, leaving open only a wording quibble at gate.py:19",
+      "rejected": "a second pass for the quibble",
+      "why": "rule 3 allows one fix pass and what is still open stays in the review file",
+      "would_change": "nothing in this run"
+    }
+  ]
 }

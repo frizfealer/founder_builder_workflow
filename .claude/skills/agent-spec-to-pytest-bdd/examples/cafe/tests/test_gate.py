@@ -147,15 +147,23 @@ def saved_runs(folder, scenarios, code):
     (out / "gate.json").write_text(json.dumps(res))
 
 
+def git_add(root, path):
+    subprocess.run(["git", "add", path], cwd=root, check=True)
+
+
 @pytest.fixture
 def agent_copy(tmp_path, monkeypatch):
     """A copy of the café agent that a test may change, in place of the real one: its package at
     agent/cafe_agent/ and its adapter at agent/harness/cafe.py, so each file is at agent/ and the name the report
-    gives it."""
+    gives it. agent/ is a git repository of its own with every copied file added, so every copied file is tracked,
+    even one the real repository does not track, and a file a test adds later is not, until the test adds it with
+    git_add."""
     root = tmp_path / "agent"
     shutil.copytree(gate.AGENT_CODE, root / "cafe_agent", ignore=shutil.ignore_patterns("__pycache__"))
     (root / "harness").mkdir()
     shutil.copy(gate.ADAPTER, root / "harness" / "cafe.py")
+    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+    git_add(root, ".")
     monkeypatch.setattr(gate, "AGENT_CODE", root / "cafe_agent")
     monkeypatch.setattr(gate, "ADAPTER", root / "harness" / "cafe.py")
     monkeypatch.setattr(gate, "HERE", tmp_path)
@@ -177,12 +185,25 @@ def test_gate_report_fails_naming_the_cafe_agents_file_that_changed_since_the_ru
 
 def test_gate_report_fails_naming_a_file_added_to_the_cafe_agents_package_in_a_subfolder(agent_copy, capsys):
     """Should exit non-zero, naming the file, once a file that is not Python is added in a subfolder of the café
-    agent's package, as an instruction file would be."""
+    agent's package and git tracks it, as an instruction file would be."""
     saved_runs(agent_copy.parent, ["SC-08"], {"commit": "made-up", "files": gate.agent_files()})
     (agent_copy / "cafe_agent" / "prompts").mkdir()
     (agent_copy / "cafe_agent" / "prompts" / "system.md").write_text("Book only what the visitor confirms.\n")
+    git_add(agent_copy, "cafe_agent/prompts/system.md")
     assert exit_code(["--task", "999", "--report", "SC-08"]) == 1
-    assert "changed since: cafe_agent/prompts/system.md" in capsys.readouterr().out
+    assert "changed since: cafe_agent/prompts/system.md\n" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("stray", ["cafe_agent/.DS_Store", "cafe_agent/.conversation.py.swp", "cafe_agent/notes.txt"])
+def test_gate_report_holds_when_a_file_git_does_not_track_is_added_to_the_cafe_agents_package(agent_copy, capsys,
+                                                                                              stray):
+    """Should exit zero and not name the file when a file git does not track, such as a macOS .DS_Store or an editor
+    swap file, appears in the café agent's package after the saved runs."""
+    saved_runs(agent_copy.parent, ["SC-08"], {"commit": "made-up", "files": gate.agent_files()})
+    (agent_copy / stray).write_bytes(b"\x00\x00\x00\x01Bud1")
+    assert exit_code(["--task", "999", "--report", "SC-08"]) == 0
+    out = capsys.readouterr().out
+    assert "unchanged since" in out and Path(stray).name not in out
 
 
 def test_gate_report_refuses_to_report_without_scenarios_on_runs_that_record_their_code(tmp_path, monkeypatch,

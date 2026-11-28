@@ -13,9 +13,11 @@ runs/task-<id>-usage.jsonl, and no run starts once the spend there reaches --sto
 verdicts show the café agent and an LLM judge (`collect`), and every question it put to the LLM judge has a
 recorded judge case. runs/task-<id>/gate.json holds the result: each scenario's status in each run, the questions
 asked with no recorded case, the runs that do not count, the spend, and the code the runs used: the commit checked
-out and a hash of each file of the café agent, its package and its adapter harness/cafe.py (`code_now`). Exit 0
-only when every scenario passed in every run, every run counts, and the café agent's files are still those the runs
-used.
+out and a hash of each file of the café agent, its package's files that git tracks and its adapter harness/cafe.py
+(`code_now`). Exit 0 only when every scenario passed in every run, every run counts, and the café agent's files are
+still those the runs used. `git add` a file new to the package before a gate run: a file git does not track is left
+out of the recorded code, so once it is committed the report names it as changed and the runs, which cannot be
+overwritten, fail.
 
 --report makes the result again from the saved runs, for the scenarios gate.json names and those given on its line,
 so a scenario the task names that the saved runs lack shows as missing in every run and the report fails. It must
@@ -47,11 +49,13 @@ ADAPTER = Path(cafe.__file__).resolve()
 
 
 def agent_files():
-    """A sha256 of each file of the café agent as it stands: every file of its package, in any subfolder and of any
-    kind but Python's __pycache__, by its path from the agent's folder, such as cafe_agent/conversation.py; and the
-    adapter, as harness/cafe.py."""
-    package = [p for p in sorted(AGENT_CODE.rglob("*"))
-               if p.is_file() and "__pycache__" not in p.relative_to(AGENT_CODE).parts]
+    """A sha256 of each file of the café agent as it stands: every file of its package that git tracks, in any
+    subfolder and of any kind, by its path from the agent's folder, such as cafe_agent/conversation.py; and the
+    adapter, as harness/cafe.py. A file git does not track, such as a macOS .DS_Store or an editor's swap file, is
+    not the agent's code, so it is left out; a tracked file deleted from the folder is left out too, so the report
+    names it as removed."""
+    listed = subprocess.run(["git", "ls-files", "-z"], cwd=AGENT_CODE, capture_output=True, text=True, check=True)
+    package = [p for p in sorted(AGENT_CODE / name for name in listed.stdout.split("\0") if name) if p.is_file()]
     paths = {p.relative_to(AGENT_CODE.parent).as_posix(): p for p in package} | {"harness/cafe.py": ADAPTER}
     return {name: hashlib.sha256(p.read_bytes()).hexdigest() for name, p in paths.items()}
 
@@ -116,8 +120,8 @@ def collect(out, scenarios, runs, ledger, code):
                       "missing), the questions put to the LLM judge that have no recorded judge case and the runs not "
                       "made with the café agent and an LLM judge (neither counts), the Claude API spend of the "
                       "task's ledger, the judge check's included, and the code the runs used: the commit checked out "
-                      "and a sha256 of each file of the café agent, its package and its adapter harness/cafe.py, with "
-                      "the files that differed from it when this result was made.",
+                      "and a sha256 of each file of the café agent, its package's files that git tracks and its "
+                      "adapter harness/cafe.py, with the files that differed from it when this result was made.",
             "scenarios": scenarios, "runs": runs, "status": table, "unrecorded_questions": unrecorded,
             "not_gating_runs": not_gating, "runs_that_count": counted, "usd": round(spent, 4), "cap_usd": CAP,
             "ledger": f"runs/{ledger.name}", "code": code, "code_changed": changed,
