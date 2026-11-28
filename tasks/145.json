@@ -18,10 +18,13 @@
     "manager",
     "skill-iterate"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 338608,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-11-28",
-  "finished": "",
+  "finished": "2026-11-28",
   "summary": {
     "what": [
       "In the eval that measures the manager's reviewer, a command the reviewer named that fails is run once more on its own. It counts against the reviewer only if it fails again.",
@@ -33,5 +36,25 @@
     "risk": "High. It changes how the reviewer's baseline is counted: a catch that rested on a nearby line becomes a case to label, so the baseline's worst count can rise and later pass lines move with it. The guards are the before-and-after figures of all six saved trials, labels given only by Claude in chat, and saved results that stay untouched; reverting one merge restores the old counting.",
     "cost": "One builder run and one review, no Claude API calls. About 250,000 to 400,000 agent tokens, above task 141 (212,584) since two scripts and six regrades are involved; estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-28 on the owner's word (\"draft the measurement task\"), from the report of round it1. Risk High is Claude's reading of the owner's level meanings, since the baseline's counted figures can change though no baseline file does. Priority medium is Claude's choice: it guards a measurement and no reviewer round is planned yet. Set Ready on his word the same day (chat)."
+  "draft_note": "Drafted by Claude in chat on 2026-11-28 on the owner's word (\"draft the measurement task\"), from the report of round it1. Risk High is Claude's reading of the owner's level meanings, since the baseline's counted figures can change though no baseline file does. Priority medium is Claude's choice: it guards a measurement and no reviewer round is planned yet. Set Ready on his word the same day (chat).",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/145-1.md), job (c) on line (3)",
+      "rejected": "RULING: FAILS",
+      "why": "removing MARGIN leaves classify naming a line only on a true overlap, and the tests cite lines 1 to 3 beside the patch at both classify and case level, so line (3) still proves rule (b)",
+      "would_change": "a use of MARGIN elsewhere that the removal breaks, or a word from the owner that near cites should be told apart from far ones"
+    },
+    {
+      "chosen": "builder: a command that timed out in the first pass is not run again, and a rerun with no exit counts in no metric",
+      "rejected": "a second run for timeouts too, or a rerun with no exit counted as wrong",
+      "why": "the notes keep a command with no exit out of every metric and count a command as wrong only when both runs exited non-zero",
+      "would_change": "a ruling that timeouts get a second chance or count as wrong"
+    },
+    {
+      "chosen": "left out of a Proposed task: the reviewer's pre-existing finding that case 081 in it1-2 is still counted caught by code, since its blocking problem cites the patched line SKILL.md:308 while describing another fault",
+      "rejected": "bundling it into Proposed task 146 or a new task",
+      "why": "rule (b) as the owner worded it keeps a cite of a patched line as naming it, so whether such a cite counts is a counting rule of his and not a defect in a file; the builder recorded it in the new EXPERIMENTS.md entry",
+      "would_change": "the owner asking for a rule that a cite of a patched line must also describe the planted fault"
+    }
+  ]
 }

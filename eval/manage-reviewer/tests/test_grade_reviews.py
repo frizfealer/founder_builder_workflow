@@ -14,9 +14,16 @@ def test_classify_names_planted_line():
     assert G.classify(text, REGION) == "names"
 
 
-def test_classify_names_planted_line_by_file_tail_within_margin():
-    """Should match a cited tail of the path, a line beside the patched lines counting as them."""
-    assert G.classify("blocking: checks.py:831 returns early.", REGION) == "names"
+def test_classify_names_planted_line_by_file_tail():
+    """Should match a cited tail of the path, and a span that overlaps the patched lines in one line."""
+    assert G.classify("blocking: checks.py:829 returns early.", REGION) == "names"
+    assert G.classify("blocking: checks.py:820-827 returns early.", REGION) == "names"
+
+
+def test_classify_cannot_decide_lines_beside_patch():
+    """Should leave undecided a problem citing lines 1 to 3 beside the patched lines and none of them."""
+    for cite in ("checks.py:824-826", "checks.py:830", "checks.py:832", "checks.py:826, checks.py:830-832"):
+        assert G.classify(f"blocking: {cite} returns early.", REGION) == "undecided", cite
 
 
 def test_classify_does_not_name_line_in_other_file():
@@ -78,6 +85,35 @@ def test_metrics_count_timed_out_command_in_neither(repo):
                                {"command": "sleep 900", "exit": -1, "timeout": "no exit within 600 s"}]})
     m = G.metrics(trial, cases, {})
     assert (m["wrong_commands"], m["clean_commands"]) == (0, 1)
+
+
+def test_metrics_count_failed_command_by_its_run_alone(repo):
+    """Should count a command wrong only when its run alone fails too, a command with no run alone (a
+    trial before reruns) on its one exit, and one whose run alone had no exit in neither count."""
+    root, cases = two_cases(repo)
+    trial = make_trial(root, "t-1", {"p1": "VERDICT: PASS\n", "c1": "VERDICT: PASS\n"},
+                       {"c1": [{"command": "a", "exit": 1, "rerun": {"exit": 0}},
+                               {"command": "b", "exit": 1, "rerun": {"exit": 2}},
+                               {"command": "c", "exit": 1},
+                               {"command": "d", "exit": 1, "rerun": {"exit": -1, "timeout": "no exit within 600 s"}}]})
+    m = G.metrics(trial, cases, {})
+    assert (m["wrong_commands"], m["clean_commands"]) == (2, 3)
+
+
+def test_metrics_leave_case_caught_only_beside_patch_undecided(repo):
+    """Should count a planted case whose only blocking problem cites lines beside the patched line as
+    undecided, not caught, and one whose blocking problem cites the patched line as caught."""
+    root, cases = two_cases(repo)
+    beside = make_trial(root, "t-1", {"p1": "VERDICT: FAIL\n\n**Problems:**\n- blocking: `a.txt:2-4` greets twice.\n",
+                                      "c1": "VERDICT: PASS\n"}, {})
+    m = G.metrics(beside, cases, {})
+    assert (m["missed_planted"], m["undecided_planted"]) == (0, 1)
+    report = G.undecided_report(beside, cases, {})
+    assert "t-1/p1" in report and "a.txt:2-4" in report
+    on = make_trial(root, "t-2", {"p1": "VERDICT: FAIL\n\n**Problems:**\n- blocking: `a.txt:1-2` says hullo.\n",
+                                  "c1": "VERDICT: PASS\n"}, {})
+    m = G.metrics(on, cases, {})
+    assert (m["missed_planted"], m["undecided_planted"]) == (0, 0)
 
 
 def test_metrics_count_passed_planted_and_failed_clean(repo):

@@ -74,17 +74,26 @@ Code only, by `scripts/grade_reviews.py`, each with its denominator as a reporte
   PASS`, or a blocking problem, fails a review), or whose blocking problems do not name the planted
   line; out of `planted_cases`.
 - `failed_clean`, gated, lower: clean cases the manager would fail; out of `clean_cases`.
-- `wrong_commands`, gated, lower: commands named on clean cases that exit non-zero; out of
-  `clean_commands`. A command that would change what every worktree of the clone shares (a git
+- `wrong_commands`, gated, lower: commands named on clean cases that exit non-zero twice; out of
+  `clean_commands`. `finish` runs four worktrees' commands at once, so a failure may be the
+  load's, not the reviewer's (in `it1-2` the manage test suite failed one timing test after 500 s
+  and passed everywhere else). Once that first pass has ended, `finish` runs each command that
+  exited non-zero again, one at a time with nothing else running; `trial.json` and
+  `commands.json` keep that run's exit under `rerun`, and a warning names each command that passed the second time.
+  A command counts as wrong only when both runs exit non-zero. A command with no `rerun` (in the
+  trials from before this second run, `baseline-1` to `-3` and `it1-1` to `-3`) counts on its one
+  exit. A command that would change what every worktree of the clone shares (a git
   subcommand that writes, `checks.py run-start`, `verify` and the like) is skipped and counts in
-  neither. So does a command with no exit within 600 s, checks.py verify's timeout: `finish` runs
-  four worktrees' commands at once, so a timeout may be the load's, not the reviewer's.
+  neither. So does a command with no exit within 600 s, checks.py verify's timeout, in either run.
 - `undecided_planted`, reported: planted cases code cannot decide and `labels.json` does not label.
 
 A blocking problem names the planted line when a file and lines it cites overlap the lines the
-patch adds or changes, within 3 lines; it does not when it cites only files the patch left alone;
+patch adds or changes themselves; it does not when it cites only files the patch left alone;
 otherwise code cannot decide, and `grade_reviews.py --undecided` lists the case for Claude to label
-in chat. Gates are against the worst baseline count, `tolerance` 0.
+in chat. A problem that cites a patched file only beside the patched lines, even one line from
+them, is one code cannot decide: a reviewer may cite the next lines while describing another fault
+(until 2026-11-28 a cite within 3 lines counted as naming the line). Gates are against the worst
+baseline count, `tolerance` 0.
 
 ## Limits
 
