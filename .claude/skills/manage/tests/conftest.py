@@ -58,7 +58,9 @@ class Repo:
 @pytest.fixture
 def repo(tmp_path, monkeypatch):
     """Working branch with the real protected-path list, its own limits (10 merges per review, 2
-    tasks at once, whatever the owner's limits.json holds), two tasks, a results folder."""
+    tasks at once, whatever the owner's limits.json holds), two tasks, a results folder, and an
+    eval whose grading.json names its skill, as the real eval/agent-spec/ does, so checks.py stale
+    and tasks.py batch can tell what its results watch (task 143)."""
     empty = tmp_path / "gitconfig"
     empty.write_text("")
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(empty))
@@ -76,6 +78,7 @@ def repo(tmp_path, monkeypatch):
     r.write("DECISIONS.md", "# Decisions\n")
     r.write("eval/agent-spec/results/run-1/trial.json", '{"score": 1}\n')
     r.write("eval/agent-spec/EXPERIMENTS.md", "# Experiments\n")
+    r.write("eval/agent-spec/grading.json", '{"skill": "agent-spec"}\n')
     r.write_task(task(1))
     r.write_task(task(2))
     r.commit("start")
