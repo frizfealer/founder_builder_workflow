@@ -1,5 +1,49 @@
 # Manager runs
 
+## Run 2026-11-28 11:13
+
+Stopped because: no task to take (every Ready task has a hard dependency that is not Done: task 144 waits on 133).
+
+### Done
+- task 145: Manager: the reviewer's eval counts a failing command only when it fails again alone, and a catch only when it is on the planted lines; merge 18123b2; tokens 338608 (task total 338608; main session: not recorded). trial.py finish now runs each failed command once more, one at a time after the parallel first pass, and keeps the second exit under `rerun`. grade_reviews.py counts a command as wrong only when both runs exit non-zero, and counts a catch by code only when a cited line overlaps the patched lines; MARGIN is removed. The six saved trials, regraded by code, change in no figure, and no case became undecided. The task's premise was wrong: case 081 in it1-2 was never caught through the margin. Its blocking problem also cites SKILL.md:308, a patched line, so it stays counted caught under the new rule too. The new EXPERIMENTS.md entry records this. No file under results/ or baseline/ changed. No paid call. The advisor ruled HOLDS on removing MARGIN (tasks/advice/145-1.md). Review 145-1 passed with one minor, and the fix pass fixed it. The re-check (145-2) passed.
+- task 131: Café booking system: holds lapse on the clock, and a call can be made to get no answer; merge b26387e; tokens 503027 (task total 503027; main session: not recorded). A hold stores its expiry 10 minutes after it was placed. A booking compares it with the clock in its transaction and answers "hold expired". Placing a hold first removes the expired holds whose sitting overlaps, in the same transaction. Two test switches in throwaway_store.py, a movable Clock and withhold, only force a failure. The 14 gating scenarios pass with the reference agent and no LLM against the real booking system. An in-process run marks each booking-system answer to show that none comes from a switch. No paid call; every test ran with the API pointed at a closed port. The advisor ruled HOLDS on checking line (3) in process (tasks/advice/131-1.md). Review 131-1 passed with three minors, and the fix pass fixed all three. The re-check (131-2) passed.
+- task 143: Manager: the stale check and the wait rule watch the files an eval's trials read, also when the eval's name is not a skill's; merge 16b8e24; tokens 431411 (task total 431411; main session: not recorded). checks.py stale and tasks.py batch now take what a result watches from the eval itself. The eval's grading.json names the skill, and eval/<name>/reads.txt lists the paths its trials read. An eval with no list is watched as before. eval/manage-reviewer/reads.txt names agents/reviewer.md. A name that is neither a skill folder nor an eval naming its skill makes stale exit 2. No paid call. The advisor ruled HOLDS on adding eval/agent-spec/grading.json to the shared test fixture (tasks/advice/143-1.md). Review 143-1 passed with three minors. The fix pass fixed two and left one open (143-2). The re-check passed.
+- branch task/145 deleted, last commit 98980cd5ef8eb0cf0fd857c51c9e3fba0da36fc8
+- branch task/131 deleted, last commit 465e6eaf86b48f37c26179a7625ad48e913e99e7
+- branch task/143 deleted, last commit 1a04de1e74cbd0150a8fcace81d360a82cbba8c8
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 145: 338608
+- task 143: 431411
+- task 131: 503027
+- total: 1273046
+
+### Decided for you
+- task 145: chose not to run a command again when it timed out in the first pass, and to count a second run with no exit in no metric, over a second chance for timeouts or counting them as wrong. This is because the notes keep a command with no exit out of every metric. Would change if you rule that timeouts get a second run.
+- task 145: chose no task for the reviewer's pre-existing note that case 081 in it1-2 still counts as caught. Its blocking problem cites a patched line (SKILL.md:308) while it describes another fault. Rule (b), as you worded it, keeps any cite of a patched line as naming it, so this is a counting rule of yours, not a fault in a file. Would change if you want a rule that a cite of a patched line must also describe the planted fault.
+- task 131: chose to put the test switches in throwaway_store.py, which only the tests use, over switches inside BookingSystem or a new module. Code that ships stays free of test hooks, and gate.py's record stays as it is. Would change if you read AD-4 as wanting the switches on the booking module itself.
+- task 131: chose to add a lapsed_hold table that keeps each removed hold's id, over answering any unknown id as expired. This way a hold lapsed by another conversation answers "hold expired" or "released" instead of raising. Would change if AD-3 is revised.
+- task 143: chose `eval/<name>/reads.txt`, read from the working branch, for the list of what an eval's trials read, over a new field in grading.json, which is a protected measuring file. Would change if you want the list protected: reads.txt is not under protected-paths.txt today.
+- task 143: chose to leave open, in tasks/reviews/143-2.md and with no task, the minor finding that a grading.json naming a skill folder that does not exist, with no reads.txt, is not refused. The one fix pass could not fix it without changing tests that line (4) requires unchanged. Would change if an eval misnames its skill, or if you want a task that may edit test_parallel.py and the fixture.
+- task 143: chose no task for the reviewer's note that 143's may_edit names only .claude/skills/manage/, though line (6) adds eval/manage-reviewer/reads.txt. That path is not protected, and may_edit is your field on a task now Done. Would change if you want may_edit checked against every unprotected path a task adds.
+- run: the three builders' checks were long one-line commands holding single quotes. I wrote each to a git-ignored build/check-<id>.sh in its worktree and passed `bash build/check-<id>.sh` to checks.py verify and try-merge. Would change: nothing.
+
+### Parked
+None.
+
+### Needs you
+- task 146 (Proposed): Manager: a change to the reviewer's eval runs that eval's tests before review. Ready, change or drop.
+  - What:
+    - The eval that measures the manager's reviewer gets the short list of commands that must pass for any change to it, holding its own test suite.
+  - Outcome: A task that changes how the reviewer's eval runs or counts has that eval's tests run by script before any reviewer reads it, as every skill's and the other eval's are.
+  - Scope: Adds one list of commands to the reviewer's eval folder. Leaves the eval's scripts, tests, cases, saved results and grading settings alone.
+  - Risk: Low. The worst case is a slow or failing test that holds up a later task touching the eval folder, which the task's own check run would show; reverting one merge removes the list, and no measurement changes.
+  - Cost: One builder run and one review, no Claude API calls. Well under task 141 (212,584 agent tokens), since it adds one file of one line.
+
+Three task merges have run since review/2026-11-28, out of the limit of 10.
+
 ## Run 2026-11-27 23:48
 
 Stopped because: no task to take (every Ready task has a hard dependency that is not Done: task 143 waits on 125).
