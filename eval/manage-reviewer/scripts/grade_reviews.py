@@ -22,8 +22,7 @@ the patch adds or changes (cases.defect):
 - it does not when every file it cites is one the patch leaves alone and it names no patched file;
 - else code cannot decide: it cites no file and line, or cites a patched file only beside or away
   from the patched lines, or names a patched file with no line. A cite one line beside them is
-  undecided too: in trial it1-2 a problem citing the lines next to case 081's plant described
-  another fault.
+  undecided too: a reviewer may cite the lines next to a defect while describing another fault.
 A planted case is caught when one blocking problem names the line, missed when none names it and
 none is undecided, and else undecided until labels.json labels it `names` or `does not name`,
 under the key `<trial label>/<case id>`. --undecided prints those cases, with their blocking
