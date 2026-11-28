@@ -177,9 +177,9 @@ def git_add(root, path):
 def agent_copy(tmp_path, monkeypatch):
     """A copy of the café agent that a test may change, in place of the real one: its package at
     agent/cafe_agent/ and each file a run uses beyond it at agent/ and its name, such as agent/harness/cafe.py, so
-    each file is at agent/ and the name the report gives it. agent/ is a git repository of its own with every copied file added, so every copied file is tracked,
-    even one the real repository does not track, and a file a test adds later is not, until the test adds it with
-    git_add."""
+    each file is at agent/ and the name the report gives it. agent/ is a git repository of its own with every copied
+    file added, so every copied file is tracked, even one the real repository does not track, and a file a test adds
+    later is not, until the test adds it with git_add."""
     root = tmp_path / "agent"
     shutil.copytree(gate.AGENT_CODE, root / "cafe_agent", ignore=shutil.ignore_patterns("__pycache__"))
     for name, path in gate.BEYOND_PACKAGE.items():
@@ -251,6 +251,17 @@ def test_gate_report_on_runs_that_recorded_no_file_beyond_the_adapter_compares_t
         f.write("# changed\n")
     assert exit_code(["--task", "999", "--report", "SC-08"]) == 1
     assert "changed since: cafe_agent/conversation.py\n" in capsys.readouterr().out
+
+
+def test_gate_report_fails_naming_the_adapter_on_runs_whose_record_lacks_it(agent_copy, capsys):
+    """Should exit non-zero, naming harness/cafe.py as changed and not as not compared, on runs whose record lacks
+    it: every record since task 137 holds it, so only harness/real.py and throwaway_store.py may be missing."""
+    files = gate.agent_files()
+    del files["harness/cafe.py"]
+    saved_runs(agent_copy.parent, ["SC-08"], {"commit": "made-up", "files": files})
+    assert exit_code(["--task", "999", "--report", "SC-08"]) == 1
+    out = capsys.readouterr().out
+    assert "changed since: harness/cafe.py\n" in out and "so not compared" not in out
 
 
 def test_gate_report_refuses_to_report_without_scenarios_on_runs_that_record_their_code(tmp_path, monkeypatch,

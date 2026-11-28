@@ -56,6 +56,9 @@ AGENT_CODE = cafe.CAFE_AGENT / "cafe_agent"
 # Postgres store it runs on (task 140). Hashed for every run, whichever booking system it calls.
 BEYOND_PACKAGE = {"harness/cafe.py": Path(cafe.__file__).resolve(), "harness/real.py": HERE / "harness" / "real.py",
                   "throwaway_store.py": cafe.CAFE_AGENT / "throwaway_store.py"}
+# The files of BEYOND_PACKAGE that gate.py records only since task 140, so a record may lack them. Every record
+# since task 137 holds harness/cafe.py, so a record that lacks it fails the report instead.
+RECORDED_SINCE_TASK_140 = {"harness/real.py", "throwaway_store.py"}
 
 
 def agent_files():
@@ -78,10 +81,10 @@ def code_now():
 
 
 def not_recorded(code):
-    """The files of BEYOND_PACKAGE that code, one of code_now(), lacks: the runs were saved before gate.py recorded
-    them (harness/real.py and throwaway_store.py, for task 129's), so the text they ran on is not known. Unlike a file
-    added to the package since the runs, such a file is not compared, and the report names it."""
-    return sorted(BEYOND_PACKAGE.keys() - code["files"].keys())
+    """The files of RECORDED_SINCE_TASK_140 that code, one of code_now(), lacks: the runs were saved before gate.py
+    recorded them (task 129's), so the text they ran on is not known. Unlike a file added to the package since the
+    runs, such a file is not compared, and the report names it."""
+    return sorted(RECORDED_SINCE_TASK_140 - code["files"].keys())
 
 
 def changed_since(code):
