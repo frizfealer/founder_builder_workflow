@@ -3,7 +3,7 @@
   "title": "Café: judge_check.py --report says 'as today' only when the case files are those the saved check ran on",
   "item": "judge_check.py's current() compares the recorded case set as well as the judge's setup, so a case file changed after the saved check makes --report fail instead of saying 'as today'",
   "motivation": "Review 129-1 (tasks/reviews/129-1.md) found, as pre-existing, that current() in judge_check.py:102-103 compares only the judge's model, instruction, questions and call. A case added, removed or edited after the saved check still reports 'as today', so gate.py can count gating runs against a judge check that never saw the cases it relies on. The advisor's ruling in tasks/advice/129-2.md names the same gap.",
-  "status": "Ready",
+  "status": "In progress",
   "added": "2026-11-27",
   "finished": "",
   "notes": "WHAT CHANGES, in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/judge_check.py and its tests: the saved result records what identifies each case it ran on (its id, message, question and expected answer), and --report says 'as today' only when the case files in CASE_FILES give the same cases. A field the judge is never shown, such as hard, does not count. No paid call: the tests use made-up saved results. The builder follows the coding-principles skill.",
