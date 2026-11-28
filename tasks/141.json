@@ -1,0 +1,40 @@
+{
+  "id": 141,
+  "title": "Manager: the manager's test suite runs in parallel, and its one slow test is made fast",
+  "item": "The command in the manager's verify.txt runs the manager's tests on several workers at once, and the one test that takes 23 s is made fast without losing what it proves",
+  "motivation": "Measured on 2026-11-27 on the owner's Mac: the 755 tests in the 13 files of .claude/skills/manage/tests take 208 s, run one after another. test_verify_record.py::test_records_written_at_the_same_moment_keep_both_tasks takes 23.45 s, 11% of the run; the other 754 take about 0.25 s each, mostly setting up a git repository in a temporary folder. Every task that changes the manager runs this command through checks.py verify, and so does anyone who runs every skill's verify.txt before a commit. The owner asked why a small change waits so long (chat, 2026-11-27).",
+  "status": "Proposed",
+  "added": "2026-11-27",
+  "finished": "",
+  "notes": "WHAT CHANGES. (a) The test line of .claude/skills/manage/verify.txt runs the suite on more than one worker, for example with pytest-xdist: `uv run --with pytest --with pytest-xdist pytest -q -n auto .claude/skills/manage/tests`. The builder chooses the tool and the number of workers and logs why; up to tasks_at_once builders may run this command at the same moment, each in its own worktree, so the number of workers must not assume the machine is idle. (b) tests/test_verify.py pins the lines of verify.txt (LISTS), and SKILL.md's line that starts `Tests:` states the command; both change with it. (c) A test that passes alone and fails beside others is fixed in the test, by giving it state of its own. (d) test_records_written_at_the_same_moment_keep_both_tasks starts two writers of 300 records each; it must still have two writers that write at the same moment and still check every record of both. NOT IN THIS TASK: any file under .claude/skills/manage/scripts/. If a test fails in parallel because of a real fault in a script, the builder does not change the script; it says so and proposes a task. No file under eval/ changes: the saved replies and briefs of eval/manage-reviewer quote the old command and are history. The other skills' test commands stay as they are. THE TASK IS JUDGED BY THE OLD COMMAND: checks.py verify reads verify.txt from the working branch, so this task's own verify runs the suite one test at a time, and the new command takes effect for the tasks after it. TASK 125 holds an unmerged result branch, iterate/manage-reviewer/it1, whose trials are not run. Its trials read agents/reviewer.md and eval/manage-reviewer/, and this task changes neither, so no dependency is set (checked by Claude in chat on 2026-11-27: checks.py stale manage-reviewer iterate/manage-reviewer/it1 exits 0, and tasks.py's wait rule does not hold this task). The builder follows the coding-principles skill.",
+  "depends_on": [],
+  "source_chat": "founder_and_builder project chat, 2026-11-27",
+  "done_means": "(1) The test line of .claude/skills/manage/verify.txt runs the suite on more than one worker, and that command passes in 3 runs in a row from the task's worktree; the builder's report gives the three results. (2) The new command collects no fewer tests than the old command does on the branch's first commit (755 on 2026-11-27); the builder's report gives both counts. (3) The builder's report gives the wall time of the old command and of the new one, measured on the same machine in the same session. (4) test_records_written_at_the_same_moment_keep_both_tasks takes under 3 s, still starts two writers that write at the same moment and still checks every record of both, or the builder's report says why it cannot be made faster without losing that. (5) SKILL.md's `Tests:` line and the list in tests/test_verify.py give the new command, and no file under eval/ or under .claude/skills/manage/scripts/ changes. (6) No test is deleted, skipped, or marked to be left out or to run alone, to make the parallel run pass. (7) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/verify.txt",
+    ".claude/skills/manage/tests/",
+    ".claude/skills/manage/SKILL.md"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "manager"
+  ],
+  "tokens": null,
+  "summary": {
+    "what": [
+      "The manager's own tests run several at a time, where today they run one after another.",
+      "The one test that takes 23 seconds is made fast, while it still proves that two tasks writing their records at the same moment both keep them.",
+      "A test that only passes when it runs alone is fixed so it passes beside the others."
+    ],
+    "outcome": "A full run of the manager's 755 tests takes clearly less than today's 208 seconds on the owner's Mac. The aim is under 60 seconds; that figure is an estimate by Claude in chat, not measured, and the task reports the time before and after.",
+    "scope": "Changes the command that runs the manager's tests, the places that state that command, and tests that fail only beside others. Leaves the manager's scripts, its rules, the other skills' tests and every saved eval result alone.",
+    "risk": "Low. The worst case is a test that passes alone and fails beside others, which would fail good work until it is fixed; three passing runs in a row and an unchanged test count guard that, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. About 150,000 to 300,000 agent tokens, a little above task 138 (188,533) because the suite is run several times; estimates by Claude in chat have run low."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's word (\"yes, draft this\"), from the timings a Claude Code session measured that evening. Priority high follows his rule that a task improving the manager is high by default. Proposed: his Ready is not given yet."
+}
