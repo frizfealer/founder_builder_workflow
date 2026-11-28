@@ -32,7 +32,7 @@
     "claude-api"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-28",
   "finished": "",
   "summary": {
@@ -48,5 +48,5 @@
     "risk": "Medium. It adds product rules, so a rule written wrong would be built into the agent, and it adds cases to the AI judge's measuring set. The guards are the owner's approval of the judge cases, agent-spec's own check, the drift check between spec and tests, and the full scenario run.",
     "cost": "One builder run with agent-spec's helper checks and one review, plus at most 5 US dollars of Claude API calls for the judge check. About the size of task 128, the last update of the café spec (1,109,424 agent tokens)."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-28 on the owner's word (\"Agree\"), from the note the manager left on task 134. The owner answered Q1 to Q4 the same day (chat), choosing limits as real systems have them where Claude had first recommended none. Proposed: his Ready is not given. The dependency on slice 133 is Claude's choice, so the tests are brought in line once, against the real booking system."
+  "draft_note": "Drafted by Claude in chat on 2026-11-28 on the owner's word (\"Agree\"), from the note the manager left on task 134. The owner answered Q1 to Q4 the same day (chat), choosing limits as real systems have them where Claude had first recommended none. Set Ready on his word the same day (chat). The dependency on slice 133 is Claude's choice, so the tests are brought in line once, against the real booking system."
 }
