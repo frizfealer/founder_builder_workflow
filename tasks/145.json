@@ -19,7 +19,7 @@
     "skill-iterate"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-28",
   "finished": "",
   "summary": {
@@ -33,5 +33,5 @@
     "risk": "High. It changes how the reviewer's baseline is counted: a catch that rested on a nearby line becomes a case to label, so the baseline's worst count can rise and later pass lines move with it. The guards are the before-and-after figures of all six saved trials, labels given only by Claude in chat, and saved results that stay untouched; reverting one merge restores the old counting.",
     "cost": "One builder run and one review, no Claude API calls. About 250,000 to 400,000 agent tokens, above task 141 (212,584) since two scripts and six regrades are involved; estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-28 on the owner's word (\"draft the measurement task\"), from the report of round it1. Risk High is Claude's reading of the owner's level meanings, since the baseline's counted figures can change though no baseline file does. Priority medium is Claude's choice: it guards a measurement and no reviewer round is planned yet. Proposed: his Ready is not given."
+  "draft_note": "Drafted by Claude in chat on 2026-11-28 on the owner's word (\"draft the measurement task\"), from the report of round it1. Risk High is Claude's reading of the owner's level meanings, since the baseline's counted figures can change though no baseline file does. Priority medium is Claude's choice: it guards a measurement and no reviewer round is planned yet. Set Ready on his word the same day (chat)."
 }
