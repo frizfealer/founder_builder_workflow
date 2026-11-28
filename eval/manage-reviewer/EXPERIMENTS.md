@@ -127,3 +127,40 @@ until then rule 4 says revert.
 
 Kept by the owner's ruling of 2026-11-28: the case-100 failure in it1-2 was a load
 timeout of `test_records_written_at_the_same_moment_keep_both_tasks`, not a wrong command.
+
+## Counting change — a failed command runs again alone; a catch needs the patched lines (2026-11-28)
+
+A change of how the eval counts, not of the reviewer, so no trial ran (task 145).
+
+**What changed.** (a) `trial.py finish`, once every worktree's commands have run, runs each
+command that exited non-zero again, one at a time with nothing else running, and keeps that exit
+under `rerun`; `grade_reviews.py` counts a command in `wrong_commands` only when both runs exit
+non-zero. A command with no exit within the timeout, in either run, counts in no metric. (b) A
+blocking problem names the planted line only when a file and lines it cites overlap the patched
+lines themselves; one that cites the patched file only beside them, which counted within 3 lines
+before, leaves the case undecided, for Claude to label in chat.
+
+**The six saved trials, regraded by code** (no model call; `grade_reviews.py` as on the working
+branch before the change, then after it). The saved trials have no second run of any command, so
+their `wrong_commands` stays as counted, by the README's rule for trials before this change.
+
+| trial | missed_planted before | after | undecided_planted before | after | wrong_commands before | after |
+|---|---|---|---|---|---|---|
+| baseline-1 | 4 | 4 | 0 | 0 | 1 | 1 |
+| baseline-2 | 2 | 2 | 0 | 0 | 0 | 0 |
+| baseline-3 | 2 | 2 | 0 | 0 | 0 | 0 |
+| it1-1 | 1 | 1 | 0 | 0 | 0 | 0 |
+| it1-2 | 0 | 0 | 0 | 0 | 2 | 2 |
+| it1-3 | 1 | 1 | 0 | 0 | 0 | 0 |
+
+No case became undecided: no catch in the six trials rested on the margin, and the baseline's worst
+counts (missed_planted 4, failed_clean 0, wrong_commands 1) stand.
+
+**Case 081 in it1-2 is still counted caught, and not through the margin.** E1's footnote and
+`results/it1/REPORT.md` say its blocking problem was caught by the 3-line margin around
+`checks.py:821-824`. It was not: the plant's lines in `checks.py` are 814-817 and 828-829, so
+821-824 is 4 lines from each and fell outside the old margin too. The problem counts as naming the
+line because it also cites `SKILL.md:308`, a line the plant changes (306-308), quoting the plant's
+"cannot read the file or a run in it" while it describes another fault (exit 2 for a `## Run`
+heading with no time). A cite of a patched line still names it under the new rule, so the new rule
+does not reach this case; by reading, it1-2's missed_planted stays 1, as E1 says.
