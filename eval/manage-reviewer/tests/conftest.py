@@ -40,11 +40,11 @@ def repo(tmp_path):
     return root, git(root, "rev-parse", "HEAD"), base, commit
 
 
-def write_case(root, case_id, kind, merge, base, commit, patch=None, command=None):
+def write_case(root, case_id, kind, merge, base, commit, patch=None, command=None, task=1):
     """A case folder under the repo's eval/manage-reviewer/cases/; returns it."""
     folder = root / "eval/manage-reviewer/cases" / case_id
     folder.mkdir(parents=True)
-    case = {"id": case_id, "task": 1, "kind": kind, "merge": merge, "base": base, "commit": commit,
+    case = {"id": case_id, "task": task, "kind": kind, "merge": merge, "base": base, "commit": commit,
             "source": "test", "about": "test"}
     if kind == "planted":
         case.update({"line": 1, "line_text": "a.txt says hello.", "command": command})

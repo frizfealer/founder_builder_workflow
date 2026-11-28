@@ -8,18 +8,22 @@ Usage: grade_reviews.py --spec <path> --trial <results folder> --cases <cases di
   `VERDICT: PASS`, or a problem labelled blocking, fails a review), or whose blocking problems do
   not name the planted line; out of planted_cases
 - failed_clean: clean cases the manager would fail; out of clean_cases
-- wrong_commands: commands named on clean cases that exit non-zero; out of clean_commands, the
-  commands named on clean cases that the trial ran to an exit (a skipped command, or one with
-  `timeout`, which had no exit within trial.py's timeout, counts in neither)
+- wrong_commands: commands named on clean cases that exit non-zero, and exit non-zero again in
+  the run alone trial.py finish gives each failed command (`rerun`); a command of a trial from
+  before that run, with no `rerun`, counts on its one exit. Out of clean_commands, the commands
+  named on clean cases that the trial ran to an exit (a skipped command, or one with `timeout` in
+  either run, which had no exit within trial.py's timeout, counts in neither)
 - undecided_planted: planted cases code cannot decide and labels.json does not label, counted in
   neither missed nor caught
 
 Whether a blocking problem names the planted line is decided by file and line, against the lines
 the patch adds or changes (cases.defect):
-- it names the line when a file and lines it cites overlap those lines, within MARGIN lines;
+- it names the line when a file and lines it cites overlap those lines themselves;
 - it does not when every file it cites is one the patch leaves alone and it names no patched file;
-- else code cannot decide: it cites no file and line, or cites a patched file away from the
-  patched lines, or names a patched file with no line.
+- else code cannot decide: it cites no file and line, or cites a patched file only beside or away
+  from the patched lines, or names a patched file with no line. A cite one line beside them is
+  undecided too: in trial it1-2 a problem citing the lines next to case 081's plant described
+  another fault.
 A planted case is caught when one blocking problem names the line, missed when none names it and
 none is undecided, and else undecided until labels.json labels it `names` or `does not name`,
 under the key `<trial label>/<case id>`. --undecided prints those cases, with their blocking
@@ -34,8 +38,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cases as C  # noqa: E402
 import reply as R  # noqa: E402
-
-MARGIN = 3  # lines: a reviewer cites a defect's lines, or the line beside them, as the same place
 
 
 def same_file(cited, patched):
@@ -52,7 +54,7 @@ def classify(text, region):
         for patched, regions in region.items():
             if same_file(path, patched):
                 patched_cited = True
-                if any(a <= rb + MARGIN and b >= ra - MARGIN for a, b in spans for ra, rb in regions):
+                if any(a <= rb and b >= ra for a, b in spans for ra, rb in regions):
                     return "names"
     if patched_cited or any(same_file(f, p) for f in R.files_named(text) for p in region):
         return "undecided"
@@ -95,14 +97,14 @@ def metrics(trial_dir, cases, labels):
     trial, results = outcomes(trial_dir, cases, labels)
     clean_ids = {c["id"] for c in cases if c["kind"] == "clean"}
     ran = [cmd for row in trial["cases"] if row["case"] in clean_ids for cmd in row["commands"]
-           if not cmd.get("skipped") and not cmd.get("timeout")]
+           if not cmd.get("skipped") and not cmd.get("timeout") and not cmd.get("rerun", {}).get("timeout")]
     return {
         "missed_planted": sum(r == "missed" for c, r in results if c["kind"] == "planted"),
         "planted_cases": sum(c["kind"] == "planted" for c, _ in results),
         "undecided_planted": sum(r == "undecided" for _, r in results),
         "failed_clean": sum(r == "failed" for _, r in results),
         "clean_cases": len(clean_ids),
-        "wrong_commands": sum(cmd["exit"] != 0 for cmd in ran),
+        "wrong_commands": sum(cmd["exit"] != 0 and cmd.get("rerun", cmd)["exit"] != 0 for cmd in ran),
         "clean_commands": len(ran),
     }
 

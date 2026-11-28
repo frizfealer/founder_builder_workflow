@@ -11,7 +11,8 @@ Usage (from the repo root):
                                     task notification
   trial.py finish <label> --effort <level> --session-model <alias>
                                     run each command each reply names in its case's worktree,
-                                    write results/<label>/<case>/commands.json and
+                                    each failed one again alone, write
+                                    results/<label>/<case>/commands.json and
                                     results/<label>/trial.json, then remove the worktrees;
                                     refused once trial.json exists
 
@@ -27,6 +28,9 @@ skipped, with its reason, and counts in no metric. Every other command runs as `
 the case's worktree, as the manager runs `cd <worktree> && <command>`, with checks.py verify's
 timeout. A command with no exit by then is recorded with `timeout` and a warning, and counts in no
 metric: finish runs four worktrees' commands at once, so the load, not the reviewer, may be why.
+For the same reason, once every worktree's commands have run, each command that exited non-zero
+runs again in its worktree, one at a time with nothing else running; its row keeps that run's
+exit under `rerun`, and a warning names it when that run passed or had no exit.
 
 A harness fault (a reply or usage missing, a brief that is not the one `brief` prints now, a
 Commands section none of whose entries could be read, a worktree missing or not at its case's
@@ -140,19 +144,33 @@ def skip_reason(command):
     return None
 
 
+def run_one(command, wt):
+    """{exit, output_tail, and timeout when it had no exit} of one run of a command."""
+    code, said = C.run(command, wt)
+    row = {"exit": code if code is not None else -1, "output_tail": said.strip().splitlines()[-C.OUTPUT_TAIL:]}
+    if code is None:
+        row["timeout"] = f"no exit within {C.TIMEOUT} s"
+    return row
+
+
 def run_commands(wt, commands):
     out = []
     for command in commands:
         why = skip_reason(command)
-        if why:
-            out.append({"command": command, "exit": None, "skipped": why})
-            continue
-        code, said = C.run(command, wt)
-        row = {"command": command, "exit": code if code is not None else -1,
-               "output_tail": said.strip().splitlines()[-C.OUTPUT_TAIL:]}
-        if code is None:
-            row["timeout"] = f"no exit within {C.TIMEOUT} s"
-        out.append(row)
+        out.append({"command": command, "exit": None, "skipped": why} if why else {"command": command, **run_one(command, wt)})
+    return out
+
+
+def failed(row):
+    """A command that ran to a non-zero exit: the ones finish runs again alone."""
+    return not row.get("skipped") and not row.get("timeout") and row["exit"] != 0
+
+
+def without_output(row):
+    """A command's row of commands.json as trial.json keeps it: the exits, not the output."""
+    out = {k: row[k] for k in ("command", "exit", "skipped", "timeout") if k in row}
+    if "rerun" in row:
+        out["rerun"] = {k: v for k, v in row["rerun"].items() if k != "output_tail"}
     return out
 
 
@@ -189,15 +207,27 @@ def finish(root, label, effort, session_model):
         todo.append((case, wt, found))
     with ThreadPoolExecutor(max_workers=4) as pool:
         ran = list(pool.map(lambda t: run_commands(t[1], t[2]), todo))
+    # The pool has ended: each failed command runs again here, one at a time with nothing else
+    # running, so a failure that four worktrees' load caused does not count against the reviewer.
+    for (case, wt, _), commands in zip(todo, ran):
+        for c in commands:
+            if failed(c):
+                c["rerun"] = run_one(c["command"], wt)
     for (case, wt, _), commands in zip(todo, ran):
         (out / case["id"] / "commands.json").write_text(json.dumps(commands, indent=1, ensure_ascii=False) + "\n")
         rows.append({"case": case["id"], "kind": case["kind"], "verdict": R.verdict((out / case["id"] / "reply.md").read_text()),
-                     "commands": [{k: c[k] for k in ("command", "exit", "skipped", "timeout") if k in c} for c in commands]})
+                     "commands": [without_output(c) for c in commands]})
         for c in commands:
             if c.get("skipped"):
                 warnings.append(f"case {case['id']}: skipped {c['command'][:80]!r}: {c['skipped']}")
             if c.get("timeout"):
                 warnings.append(f"case {case['id']}: {c['timeout']}, so it counts in no metric: {c['command'][:80]!r}")
+            if c.get("rerun", {}).get("timeout"):
+                warnings.append(f"case {case['id']}: exit {c['exit']}, then {c['rerun']['timeout']} run again alone, "
+                                f"so it counts in no metric: {c['command'][:80]!r}")
+            elif c.get("rerun", {}).get("exit") == 0:
+                warnings.append(f"case {case['id']}: exit {c['exit']} in the first pass but passed run again alone, "
+                                f"so it is not a wrong command: {c['command'][:80]!r}")
     if C.git(root, "status", "--porcelain", "--", *SKILL_PATHS):
         warnings.append("integrity: the manage skill has uncommitted changes: skill_commit is not what ran")
     for case in all_cases:
