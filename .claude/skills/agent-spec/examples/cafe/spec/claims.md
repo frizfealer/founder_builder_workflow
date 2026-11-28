@@ -1,12 +1,12 @@
 # Claims
 
-Every claim the spec relies on about the café's booking system or about Sunrise Café, with its source.
+Every claim the spec relies on about the booking system, which is part of this product, or about Sunrise Café, with its source.
 
 ## Systems
 
 | system | owner | docs | tools |
 |---|---|---|---|
-| booking system | Sunrise Café | none | hold a table, book the held table, release a hold |
+| booking system | this product, the Sunrise Café reservation agent | the product's architecture notes, AD-3 (examples/cafe_reservation_agent/architecture-notes.md) | hold a table, book the held table, release a hold |
 
 ## Claims
 
@@ -25,3 +25,10 @@ Every claim the spec relies on about the café's booking system or about Sunrise
 | C-11 | The agent makes new reservations only; it never changes or cancels one that exists. | policy | | owner's words | Yes, new reservations only. | | |
 | C-12 | The agent holds at most one table at a time. | policy | | spec only | | | |
 | C-13 | The visitor is told the confirmation id of the booking. | policy | | spec only | | | |
+| C-14 | The café's tables are a list, each table with its number of seats, which the café can change; the first version has two tables for 2, two for 4 and one for 8. | system | booking system | docs | architecture-notes.md AD-3: the café's tables are a list in the store, each with its number of seats, which the café can change without a code change. The first version has two tables for 2, two for 4 and one for 8. | | |
+| C-15 | A hold or a booking is for one table and one sitting, the time the table is kept: from its start time to its start time plus the sitting length, 90 minutes in the first version. | system | booking system | docs | architecture-notes.md AD-3: a hold or a booking is for one table and a time range, from its start to its start plus the sitting length. The sitting length is one setting, 90 minutes in the first version. | | |
+| C-16 | A hold or a booking starts only on the hour or the half hour. | system | booking system | docs | architecture-notes.md AD-3: A start time must be on the hour or the half hour. | | |
+| C-17 | The booking system takes a hold on any day, and gives each hold one table. | system | booking system | docs | architecture-notes.md R6: The booking system takes a hold at any start time on the hour or half hour, on any day, and gives each hold one table. | | |
+| C-18 | A hold gets the smallest free table that seats the party; when no table that seats the party is free for the whole sitting, the hold call answers "taken". | system | booking system | docs | architecture-notes.md AD-3: a hold gets the smallest free table that seats the party. If no table that seats the party is free for the whole range, the answer is "taken". | | |
+| C-19 | No two holds or bookings of one table overlap in time, counting only the holds that have not lapsed or been released. | system | booking system | docs | architecture-notes.md D8: No two live holds or bookings are for the same table with overlapping time ranges. | | |
+| C-20 | Whether "it holds nothing until they do" (R-13, D-11) means the agent lets go of a table it already holds when the visitor asks for a time in between, or only that it places no new hold: the change's row of "What the agent does" releases the old hold first, which is the spec's reading of R-04 with R-13 and not the owner's, and the rows for a request or a question about free tables at a time in between say nothing of a table already held. | missing | | nobody | | | |

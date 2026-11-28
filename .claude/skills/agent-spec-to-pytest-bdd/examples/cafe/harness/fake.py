@@ -75,6 +75,9 @@ class FakeBookingSystem:
         return getattr(self, f"_{kind}")(name, args or {}, forced)
 
     def _hold(self, name, args, forced):
+        if not forced and _in_between(args.get("time")):  # C-16: no such start time
+            answer = data()["fake"]["hold_at_a_time_in_between"]["value"]
+            return self._answer(name, args, answer, self._payload(answer), False)
         slot = (args.get("date"), args.get("time"))
         fits = self._free(slot) and _int(args.get("party_size")) is not None and _int(args["party_size"]) <= self._seats
         done = forced.done if forced else fits
@@ -127,6 +130,13 @@ class FakeBookingSystem:
         self._calls.append({"tool": name, "args": args, "answer": answer, **ids})
         return {"kind": "result", "tool": name, "answer": answer, "payload": payload, "is_error": is_error,
                 "ids": {k: v for k, v in ids.items() if v is not None}}
+
+
+def _in_between(time):
+    """Whether an HH:MM time is neither on the hour nor on the half hour. A time in another form is not judged
+    here: the fake answers it as before, from the one table it keeps per date and time."""
+    m = re.fullmatch(r"\d{1,2}:(\d\d)", time) if isinstance(time, str) else None
+    return m is not None and m.group(1) not in ("00", "30")
 
 
 def _int(x):

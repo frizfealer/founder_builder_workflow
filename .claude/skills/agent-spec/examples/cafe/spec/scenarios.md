@@ -272,3 +272,11 @@ Rules: R-12
 World:
 1. The table is free
 2. visitor asks about something other than booking a table
+
+## SC-29 Visitor asks for a time in between, then leaves
+Kind: model path
+Rules: R-13
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer at a time in between
+3. visitor stops answering

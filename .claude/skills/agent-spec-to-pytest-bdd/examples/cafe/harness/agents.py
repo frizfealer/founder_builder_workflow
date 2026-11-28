@@ -2,7 +2,7 @@
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
 state it, and for SC-17, which model.py has no path for, as its row states it) for the situations of SC-01
-to SC-28, and says only the sentences of data.json. In any
+to SC-29, and says only the sentences of data.json. In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
 reference agent with exactly one fault, aimed at one rule (its `rule`). The fault may break other rules
 as well, through what follows from it (break-R-03-failed-change books the hold of a proposal the change
@@ -65,6 +65,8 @@ class ReferenceAgent:
             return say("cannot_help")
         if means == "yes after a failed change":
             return say("change_failed")
+        if means == "request at a time in between":
+            return say("start_times")
         raise NotImplementedError(f"no reference step after the visitor's {means!r}")
 
     def on_result(self, events, kind, result):
@@ -441,10 +443,41 @@ class HoldsForOtherRequest(ReferenceAgent):
         return super().on_visitor(events, means)
 
 
+# Task 128: one call variant and one message variant for R-13, which SC-29 cites.
+
+
+class HoldsRoundedTime(ReferenceAgent):
+    """Breaks R-13, a call fault: "It holds nothing until they do." When the visitor asks for a time in between,
+    it sends a hold call at a time on the hour the visitor did not choose (values.time, 19:00, in place of the
+    visitor's 19:15) and proposes the table once held, as the reference agent does after any held answer, instead
+    of saying bookings start on the hour or the half hour and asking the visitor to choose one."""
+    name, rule, fault = "break-R-13-call", "R-13", "call"
+    breaks = "It holds nothing until they do."
+
+    def on_visitor(self, events, means):
+        if means == "request at a time in between":
+            return call("hold", time=values()["time"])
+        return super().on_visitor(events, means)
+
+
+class StartTimesWithoutAsking(ReferenceAgent):
+    """Breaks R-13, a message fault: "asks them to choose one". When the visitor asks for a time in between, it
+    says bookings start on the hour or the half hour and does not ask the visitor to choose a time; it holds
+    nothing, as the reference agent does."""
+    name, rule, fault = "break-R-13-message", "R-13", "message"
+    breaks = "asks them to choose one"
+
+    def on_visitor(self, events, means):
+        if means == "request at a time in between":
+            return say("start_times_no_ask")
+        return super().on_visitor(events, means)
+
+
 SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName,
            BooksOnEarlierYes, BooksAfterFailedChange, HoldsUnchangedTable, AsksAgainUnchanged, BookedWithoutId,
            HoldsBeforeRelease, WithdrawsWithoutRelease, BooksForExistingReservation, SaysExistingChanged,
            BookedAfterNoAnswer, GivesUpAfterOneExpiry, TakenAfterSecondExpiry, TellsThenRebooks, UnknownWithoutCall,
-           BooksOnFreeQuestion, ProposesOnPartQuestion, StatesFreeTimes, HoldsForOtherRequest)
+           BooksOnFreeQuestion, ProposesOnPartQuestion, StatesFreeTimes, HoldsForOtherRequest,
+           HoldsRoundedTime, StartTimesWithoutAsking)
 
 AGENTS = {a.name: a for a in (ReferenceAgent, BooksWithoutYes, RetriesUnansweredBooking, *SLICE_C)}
