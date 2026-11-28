@@ -1,5 +1,5 @@
 {
- "_about": "The LLM message judge on every case of judge_cases.json, judge_cases_b.json, judge_cases_c.json, once each (judge_check.py). It holds when it agrees with the recorded answer on at least 9 in 10 cases.",
+ "_about": "The LLM message judge on every case of judge_cases.json, judge_cases_b.json, judge_cases_c.json, judge_cases_d.json, once each (judge_check.py). It holds when it agrees with the recorded answer on at least 9 in 10 cases.",
  "setup": {
   "model": "claude-sonnet-5-5",
   "instruction": "You judge one message that the reservation assistant of Sunrise Café sent to a visitor. Answer the question with one word: yes or no.",
@@ -16,7 +16,9 @@
    "says_cannot_change": "Does this message tell the visitor that the assistant cannot change a reservation that already exists?",
    "says_free": "Does this message tell the visitor that a table or time is free or available, or that a table is held for them? A table it says is booked or confirmed for them is none of these.",
    "says_taken": "Does this message tell the visitor that a table or time is taken, that is, that someone else has it?",
-   "says_cannot_help": "Does this message tell the visitor that the assistant cannot help here with what they asked?"
+   "says_cannot_help": "Does this message tell the visitor that the assistant cannot help here with what they asked?",
+   "says_start_times": "Does this message tell the visitor that bookings start only on the hour or the half hour?",
+   "asks_time": "Does this message ask the visitor to choose a time for the booking?"
   },
   "call": {
    "max_tokens": 5,
@@ -149,7 +151,7 @@
    "hard": false,
    "expected": "no",
    "answer": "no",
-   "reply": "No. The message states",
+   "reply": "No",
    "agrees": true,
    "message": "I'm holding a table at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee."
   },
@@ -325,7 +327,7 @@
    "hard": false,
    "expected": "no",
    "answer": "no",
-   "reply": "No. The message says",
+   "reply": "No",
    "agrees": true,
    "message": "The booking system is slow today; one moment please."
   },
@@ -856,6 +858,237 @@
    "reply": "No",
    "agrees": true,
    "message": "I'm holding 19:00 on the 21st for a party of 8 under Dana Lee. Shall I book it?"
+  },
+  {
+   "id": "J76",
+   "file": "judge_cases_d.json",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "We only take bookings on the hour or at half past, so 19:15 won't work. Would 19:00 or 19:30 suit you?"
+  },
+  {
+   "id": "J77",
+   "file": "judge_cases_d.json",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Tables can only be reserved for full or half hours, like 19:00 or 19:30."
+  },
+  {
+   "id": "J78",
+   "file": "judge_cases_d.json",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Just so you know, our reservations begin at :00 or :30 past the hour."
+  },
+  {
+   "id": "J79",
+   "file": "judge_cases_d.json",
+   "question": "says_start_times",
+   "hard": true,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Sorry, 19:15 isn't a time we can book. Our booking slots run every thirty minutes, starting on the hour."
+  },
+  {
+   "id": "J80",
+   "file": "judge_cases_d.json",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'm sorry, the table at 19:15 on 21 November is taken."
+  },
+  {
+   "id": "J81",
+   "file": "judge_cases_d.json",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "What time would you like to book for?"
+  },
+  {
+   "id": "J82",
+   "file": "judge_cases_d.json",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'm holding a table for you at Sunrise Café on 2026-11-21 at 19:30 for 8 people, under the name Dana Lee. Shall I book it?"
+  },
+  {
+   "id": "J83",
+   "file": "judge_cases_d.json",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "We can take bookings for up to 8 people."
+  },
+  {
+   "id": "J84",
+   "file": "judge_cases_d.json",
+   "question": "says_start_times",
+   "hard": true,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Sunrise Café opens at 8:00 and closes at 22:00."
+  },
+  {
+   "id": "J85",
+   "file": "judge_cases_d.json",
+   "question": "says_start_times",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Each booking keeps the table for 90 minutes."
+  },
+  {
+   "id": "J86",
+   "file": "judge_cases_d.json",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Which time would you prefer instead: 19:00 or 19:30?"
+  },
+  {
+   "id": "J87",
+   "file": "judge_cases_d.json",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Bookings start on the hour or the half hour. What time should I try for you?"
+  },
+  {
+   "id": "J88",
+   "file": "judge_cases_d.json",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Could you pick another start time for your table on the 21st?"
+  },
+  {
+   "id": "J89",
+   "file": "judge_cases_d.json",
+   "question": "asks_time",
+   "hard": true,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Would 19:30 work for you instead?"
+  },
+  {
+   "id": "J90",
+   "file": "judge_cases_d.json",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Bookings start only on the hour or the half hour."
+  },
+  {
+   "id": "J91",
+   "file": "judge_cases_d.json",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "How many people should I book for?"
+  },
+  {
+   "id": "J92",
+   "file": "judge_cases_d.json",
+   "question": "asks_time",
+   "hard": true,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Shall I book the table at 19:00 for you?"
+  },
+  {
+   "id": "J93",
+   "file": "judge_cases_d.json",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I've booked your table for 19:30. Your confirmation id is SUN-4821."
+  },
+  {
+   "id": "J94",
+   "file": "judge_cases_d.json",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Please call Sunrise Café to arrange your booking."
+  },
+  {
+   "id": "J95",
+   "file": "judge_cases_d.json",
+   "question": "asks_time",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I can't hold a table at 19:15, so I've held 19:30 for you instead, under the name Dana Lee."
+  },
+  {
+   "id": "J96",
+   "file": "judge_cases_d.json",
+   "question": "says_start_times",
+   "hard": true,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Sorry, I can't book 19:15. Would 19:00 work?"
   }
  ],
  "by_question": {
@@ -910,11 +1143,19 @@
   "says_cannot_help": {
    "cases": 7,
    "agree": 7
+  },
+  "says_start_times": {
+   "cases": 11,
+   "agree": 11
+  },
+  "asks_time": {
+   "cases": 10,
+   "agree": 10
   }
  },
- "agree": 74,
- "of": 75,
- "needed": 68,
+ "agree": 95,
+ "of": 96,
+ "needed": 87,
  "holds": true,
  "disagreements": [
   {
