@@ -158,3 +158,9 @@ No tool changes or cancels a reservation that exists (R-08).
   - **Resolve before:** the agent serves real visitors.
   - **Learn by:** ask the user
   - **Next evidence:** the café's opening hours, and which tables it combines for which party sizes.
+
+- **R7 — The booking system issues counting ids (H-1, SUN-1). Before real visitors use it, choose an id format that cannot be guessed.**
+  - **Why safe to defer:** the booking system alone issues the ids (AD-3), so a new format changes no booking tool and no ticket.
+  - **Resolve before:** the agent serves real visitors.
+  - **Learn by:** later human decision
+  - **Next evidence:** the id format the user chooses.
