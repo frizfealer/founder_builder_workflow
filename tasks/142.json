@@ -1,0 +1,37 @@
+{
+  "id": 142,
+  "title": "Agent eval: what the café agent does when the booking system gives an answer it does not know",
+  "item": "Decide and test what the café agent tells a visitor when the booking system answers a call with something outside the answers it is known to give",
+  "motivation": "One of the booking tools' tests, test_an_answer_the_tools_do_not_know_fails_fast (examples/cafe_reservation_agent/tests/test_booking_tools.py), scripts the answer \"maybe\", which no booking system gives. Slice 133's line (9) leaves that test scripted, since the real booking system cannot be made to give it (tasks/advice/129-1.md). The test shows only that the tools raise an error (cafe_agent/booking_tools.py raises ValueError for a hold, a booking and a release). Nothing in cafe_agent/ catches that error, so the conversation stops with it; no rule of the café spec and no scenario says what the visitor is told. The owner asked for a Backlog task with the tag agent-eval (chat, 2026-11-27).",
+  "notes": "Open, to settle when the task is taken up: (a) whether this is a spec question first: a rule for an answer outside the contract, put to the owner with a recommended answer (for example: book nothing, say it could not be done here, ask the visitor to call the café, as the fallback row does) and applied by agent-spec's update; (b) how a test produces such an answer when the booking system is the product's own: by the rule in DECISIONS.md, \"What a product's tests run against\", a failure switch may force one failure and may not replace the system's logic, so a switch that forces an unknown answer is the likely way, and the scripted test may then move too; (c) whether it joins the error-analysis pass over the saved gate transcripts planned after slice 133 (handoff of 2026-11-27 evening), as one failure type among those found there. No agent-eval infrastructure is built while the café has no real users (owner, 2026-11-27).",
+  "summary": {
+    "what": [
+      "A decision on what the café agent tells a visitor when the booking system gives an answer nobody planned for.",
+      "A test that makes the booking system give such an answer and checks the agent does what was decided."
+    ],
+    "outcome": "An unexpected answer from the booking system no longer ends the conversation with an error nobody chose, and a test holds that.",
+    "scope": "Would change the café's rules by one case, the booking tools or the conversation code, and their tests. Leaves the booking system's own rules alone.",
+    "risk": "Medium. It adds a product rule; a wrong one could tell a visitor a table is booked when it is not, and reverting one merge undoes it.",
+    "cost": "Not estimated. A spec update, one builder run and one review, and paid runs under a cap if a scenario is added."
+  },
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "agent-eval"
+  ],
+  "depends_on": [
+    {
+      "id": 133,
+      "soft": false
+    }
+  ],
+  "status": "Backlog",
+  "added": "2026-11-27",
+  "finished": "",
+  "tokens": null,
+  "source_chat": "founder_and_builder project chat, 2026-11-27",
+  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's word (\"we can create a backlog task with label agent-eval\"), read as: the case behind the one tool test that stays scripted in slice 133. Priority low and the dependency on 133 are Claude's choice."
+}
