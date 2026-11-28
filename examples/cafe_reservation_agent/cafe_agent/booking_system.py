@@ -18,8 +18,7 @@ hold they hold. Nothing here answers "hold expired" or leaves a call unanswered 
 that force a failure are slice 131's, and the store's own guard against two overlapping holds of one table, with the
 retry on the next table, is slice 130's.
 
-The ids come from the store's sequences, so a fresh store issues H-1001, H-1002, ... and SUN-4821, SUN-4822, ...:
-the ids the café BDD harness's data file lists, which its tests check.
+The ids come from the store's sequences, so a fresh store issues H-1, H-2, ... and SUN-1, SUN-2, ...
 """
 from datetime import datetime, timedelta
 
@@ -36,7 +35,7 @@ CREATE TABLE cafe_table (
     number integer PRIMARY KEY,
     seats integer NOT NULL CHECK (seats > 0)
 );
-CREATE SEQUENCE hold_number START 1001;
+CREATE SEQUENCE hold_number;
 CREATE TABLE hold (
     hold_id text PRIMARY KEY DEFAULT 'H-' || nextval('hold_number'),
     table_number integer NOT NULL REFERENCES cafe_table,
@@ -45,7 +44,7 @@ CREATE TABLE hold (
     name text NOT NULL,
     expires_at timestamptz NOT NULL
 );
-CREATE SEQUENCE confirmation_number START 4821;
+CREATE SEQUENCE confirmation_number;
 CREATE TABLE reservation (
     confirmation_id text PRIMARY KEY DEFAULT 'SUN-' || nextval('confirmation_number'),
     table_number integer NOT NULL REFERENCES cafe_table,

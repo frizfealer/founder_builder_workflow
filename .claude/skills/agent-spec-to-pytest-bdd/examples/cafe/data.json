@@ -72,7 +72,7 @@
       "ref": ["C-04", "C-13"],
       "quote": ["answers \"booked\" with a confirmation id"],
       "wording": "builder's own",
-      "note": "that a booked answer carries a confirmation id is from the spec; the ids themselves and their format are free choices. The fake issues them in order; as many as action_limit, since each action makes at most one call. Task 129: the café's booking system issues the same ids in the same order in a fresh store (cafe_agent/booking_system.py), so the judge's sentences hold its ids too; tests/test_real_booking_system.py checks it, for hold_ids as well"
+      "note": "that a booked answer carries a confirmation id is from the spec; the ids themselves and their format are free choices. The fake issues them in order; as many as action_limit, since each action makes at most one call. Task 129: against the café's own booking system (--real-booking-system), harness/real.py gives the agent these ids in the same order in place of those the booking system issues, so the judge's sentences hold them there too; tests/test_real_booking_system.py checks it, for hold_ids as well"
     }
   },
   "tools": {

@@ -15,8 +15,8 @@ GATING = ["SC-08", "SC-04", "SC-10", "SC-26"]  # task 129's: every call answered
 
 def test_run_features_against_the_real_booking_system_passes_the_four_without_llm(tmp_path):
     """Should pass SC-08, SC-04, SC-10 and SC-26 with the reference agent against the real booking system, every
-    message judged from the data file, the verdicts naming the real booking system and the booked answer carrying
-    the booking system's own confirmation id."""
+    message judged from the data file, the verdicts naming the real booking system and its booked answer carrying
+    the data file's first confirmation id in place of its own."""
     proc = subprocess.run([sys.executable, "-m", "pytest", "tests/test_scenarios.py", "-q", "-p", "no:cacheprovider",
                            "--real-booking-system", "-k", " or ".join(f"sc{sc[3:]}_" for sc in GATING),
                            "--out", str(tmp_path), "--run-id", "real"], cwd=HERE, capture_output=True, text=True)
@@ -36,13 +36,17 @@ def hold_args():
     return {a: values()[key] for a, key in tool("hold")["args"].items()}
 
 
-def test_fresh_store_issues_the_ids_the_data_file_lists(booking_system):
-    """Should issue, in a fresh store, the data file's first hold ids and confirmation ids in order, so the
-    sentences the judge answers from the data file hold the booking system's ids."""
+def test_call_gives_the_agent_the_data_files_ids_for_the_booking_systems_own(booking_system):
+    """Should give the agent the data file's hold ids and confirmation ids, in order, in place of those the booking
+    system issues, in the payload and in the result's ids, so the sentences the judge answers from the data file
+    hold them; and send the booking system its own hold id when the agent books with the one it was given."""
     system = RealBookingSystem(booking_system)
-    held = [system.call(tool("hold")["name"], hold_args() | {"party_size": n})["ids"]["hold_id"] for n in (2, 2)]
-    booked = [system.call(tool("book")["name"], {"hold_id": h})["ids"]["confirmation_id"] for h in held]
-    assert held == values()["hold_ids"][:2] and booked == values()["confirmation_ids"][:2]
+    held = [system.call(tool("hold")["name"], hold_args() | {"party_size": n}) for n in (2, 2)]
+    booked = [system.call(tool("book")["name"], {"hold_id": h["ids"]["hold_id"]}) for h in held]
+    assert [h["payload"]["hold_id"] for h in held] == [h["ids"]["hold_id"] for h in held] == values()["hold_ids"][:2]
+    assert [b["payload"] for b in booked] == [{"answer": "booked", "confirmation_id": c}
+                                              for c in values()["confirmation_ids"][:2]]
+    assert [b["ids"]["confirmation_id"] for b in booked] == values()["confirmation_ids"][:2]
 
 
 def test_world_line_answer_the_booking_system_does_not_give_fails_the_run(booking_system):

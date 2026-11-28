@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from cafe_agent import throwaway_store
+import throwaway_store
 from cafe_agent.booking_system import BookingSystem
 
 NOW = datetime(2026, 11, 20, 12, 0, tzinfo=timezone.utc)  # the booking system's clock in these tests

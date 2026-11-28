@@ -99,10 +99,11 @@ def stub_calls_ledger(request, tmp_path_factory, monkeypatch):
 
 @pytest.fixture(scope="session")
 def postgres():
-    """The throwaway Postgres server of this run, holding the café's store in its template (cafe_agent.throwaway_store),
-    started by the first test that asks for a store and removed at the end of the run."""
+    """The throwaway Postgres server of this run, holding the café's store in its template
+    (examples/cafe_reservation_agent/throwaway_store.py), started by the first test that asks for a store and removed
+    at the end of the run."""
     from harness import cafe  # noqa: F401  puts examples/cafe_reservation_agent on the import path
-    from cafe_agent import throwaway_store
+    import throwaway_store
     with throwaway_store.server() as server:
         yield server
 

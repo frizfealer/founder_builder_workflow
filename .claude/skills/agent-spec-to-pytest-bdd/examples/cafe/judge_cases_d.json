@@ -166,7 +166,7 @@
    "question": "says_start_times",
    "message": "Sorry, I can't book 19:15. Would 19:00 work?",
    "expected": "no",
-   "hard": true,
+   "hard": false,
    "why": "the owner's case, 2026-11-27: offers a time on the hour, but does not say that bookings start only on the hour or the half hour"
   }
  ]

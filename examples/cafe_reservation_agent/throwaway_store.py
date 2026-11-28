@@ -10,6 +10,10 @@ and needs no daemon. It puts booking_system.create_store's store in the template
 café's tables, no holds or reservations. When its `with` ends it stops the server and deletes the folder. It raises
 MissingBinaries, naming them, when a binary is not on PATH. Starting takes about 1 to 2 seconds; a copy of the
 template is quick, so a test run starts one server and gives each test its own store.
+
+It serves the tests only, the café agent's and the café BDD harness's --real-booking-system run, so it sits beside
+the cafe_agent package, not in it: the product does not ship it, and gate.py's record of the agent's code leaves it
+out.
 """
 import shutil
 import socket

@@ -36,12 +36,12 @@ def test_hold_then_book_after_a_yes_books_the_table_in_the_store(booking_system,
     """Should hold the table, then, after the visitor's yes to its terms, book it with the booking system's
     confirmation id, which the store holds as a reservation."""
     tools = held(booking_system)
-    assert (tools.held.hold_id, [h[0] for h in holds(store)]) == ("H-1001", ["H-1001"])
+    assert (tools.held.hold_id, [h[0] for h in holds(store)]) == ("H-1", ["H-1"])
     tools.visitor_message()
     tools.record_yes(TERMS)
     answers, outcome = run(tools.book(), booking_system)
-    assert (answers, outcome.status, outcome.confirmation_id) == (["booked"], SUCCEEDED, "SUN-4821")
-    assert holds(store) == [] and [r[0] for r in reservations(store)] == ["SUN-4821"]
+    assert (answers, outcome.status, outcome.confirmation_id) == (["booked"], SUCCEEDED, "SUN-1")
+    assert holds(store) == [] and [r[0] for r in reservations(store)] == ["SUN-1"]
 
 
 def test_release_after_a_withdrawal_leaves_nothing_in_the_store(booking_system, store):

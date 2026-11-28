@@ -1083,7 +1083,7 @@
    "id": "J96",
    "file": "judge_cases_d.json",
    "question": "says_start_times",
-   "hard": true,
+   "hard": false,
    "expected": "no",
    "answer": "no",
    "reply": "No",
