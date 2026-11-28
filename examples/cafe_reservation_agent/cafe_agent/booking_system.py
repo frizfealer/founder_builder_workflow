@@ -11,14 +11,22 @@ Answered, so the tools do not change. Its answers:
   it overlaps the sitting. Each hold stores its expiry, HOLD_LIFETIME after the clock's time when it was placed
   (C-03);
 - a booking of a hold turns it into a reservation of the same table and sitting, and answers
-  {"answer": "booked", "confirmation_id": ...} (C-04);
-- a release deletes the hold and answers {"answer": "released"} (C-05).
-A call that names a hold the store does not have raises LookupError: the booking tools only book or release the
-hold they hold. A hold whose start time is not on the hour or the half hour (C-16) raises ValueError, an input error
+  {"answer": "booked", "confirmation_id": ...} (C-04); once the clock has reached the hold's expiry, it books
+  nothing, the hold lapses, and it answers {"answer": "hold expired"};
+- a release deletes the hold and answers {"answer": "released"} (C-05), whether or not the hold has expired or
+  lapsed.
+A call that names a hold the store does not have, and that did not lapse (below), raises LookupError: the booking
+tools only book or release the hold they hold. A hold whose start time is not on the hour or the half hour (C-16) raises ValueError, an input error
 that stores nothing, not an answer: the booking tools refuse such a hold before calling, so this is only a safety
-net, and C-01 keeps its three answers (AD-3). Nothing here answers "hold expired" or leaves a call unanswered yet,
-and no hold lapses: the expiry check, the clearing of expired holds before a hold is placed, and the switches that
-force a failure are slice 131's.
+net, and C-01 keeps its three answers (AD-3). Every call is answered: a call gets no answer only when a test's
+switch withholds it (throwaway_store.withhold; AD-4).
+
+A hold expires with no job to remove it (AD-3): its expiry is compared with the clock, in the call's transaction,
+when the hold or its table is used. An expired hold lapses, leaving the store, when a booking of it is asked for, or
+when a hold whose sitting overlaps its own is placed: that hold first lapses every such expired hold, then picks its
+table and inserts, in one transaction, so the exclusion constraint, which cannot read the clock, counts only live
+holds there. The store keeps a lapsed hold's id, so a later booking of it still answers "hold expired" and a release
+"released", not LookupError: the conversation that held it may still name it.
 
 No two holds or reservations of one table have overlapping sittings (D8, C-19): the store itself refuses it, with an
 exclusion constraint, so it holds when two conversations, or two programs, share the store. A hold that loses that
@@ -33,7 +41,8 @@ from datetime import datetime, timedelta
 
 import psycopg
 
-from cafe_agent.booking_tools import BOOK, BOOKED, HELD, HOLD, RELEASE, RELEASED, TAKEN, Answered, is_start_time
+from cafe_agent.booking_tools import (BOOK, BOOKED, HELD, HOLD, HOLD_EXPIRED, RELEASE, RELEASED, TAKEN, Answered,
+                                     is_start_time)
 
 SITTING = timedelta(minutes=90)  # how long a hold or a booking keeps its table (claims.md C-15)
 HOLD_LIFETIME = timedelta(minutes=10)  # an unconfirmed hold expires this long after it was placed (claims.md C-03)
@@ -62,7 +71,23 @@ CREATE TABLE table_sitting (  -- one table kept for one sitting: held, or booked
     CHECK ((expires_at IS NULL) <> (confirmation_id IS NULL)),
     EXCLUDE USING gist (table_number WITH =, sitting WITH &&)  -- D8: one table, no two overlapping sittings
 );
+CREATE TABLE lapsed_hold (  -- the id of each hold that expired and left table_sitting
+    hold_id text PRIMARY KEY
+);
 """
+
+# Lapse the expired holds that LAPSE_SQL's condition names: delete them from table_sitting and keep their ids, in one
+# statement. A hold being booked meanwhile has lost its expiry by the time this re-reads its row, so it stays.
+LAPSE_SQL = """
+WITH lapsed AS (DELETE FROM table_sitting WHERE confirmation_id IS NULL AND expires_at <= %(now)s AND {condition}
+                RETURNING hold_id)
+INSERT INTO lapsed_hold SELECT hold_id FROM lapsed
+"""
+LAPSE_OVERLAPPING_SQL = LAPSE_SQL.format(condition="sitting && tsrange(%(start)s, %(end)s)")
+LAPSE_HOLD_SQL = LAPSE_SQL.format(condition="hold_id = %(hold_id)s")
+LAPSED_SQL = "SELECT 1 FROM lapsed_hold WHERE hold_id = %s"
+HOLD_EXPIRED_SQL = ("SELECT expires_at <= %(now)s FROM table_sitting WHERE hold_id = %(hold_id)s "
+                    "AND confirmation_id IS NULL FOR UPDATE")
 
 # One statement, so the check that the table is free and the insert are one step; the exclusion constraint refuses
 # the insert when another conversation has taken the table since the statement read the store. Smallest table first,
@@ -127,18 +152,21 @@ class BookingSystem:
         if not is_start_time(time):
             raise ValueError(f"a hold's start time must be on the hour or the half hour, and {time} is not on the hour "
                              "or the half hour")
-        start = datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M")
-        params = {"start": start, "end": start + SITTING, "party_size": party_size, "name": name,
-                  "expires_at": self._clock() + HOLD_LIFETIME}
+        start, now = datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M"), self._clock()
+        params = {"start": start, "end": start + SITTING, "party_size": party_size, "name": name, "now": now,
+                  "expires_at": now + HOLD_LIFETIME}
         for _ in range(HOLD_TRIES):
             try:
-                row = self._conn.execute(HOLD_SQL, params).fetchone()
+                with self._conn.transaction():
+                    self._conn.execute(LAPSE_OVERLAPPING_SQL, params)
+                    row = self._conn.execute(HOLD_SQL, params).fetchone()
             except (psycopg.errors.ExclusionViolation, psycopg.errors.DeadlockDetected):
                 # Another conversation took the table this statement chose after it read the store: read it again,
                 # which now shows that table taken, so the next try chooses the next smallest free one. When two
-                # inserts for one table and sitting check the constraint at the same moment, each waits for the
-                # other, and Postgres ends that deadlock by aborting one of them, after its deadlock_timeout (1 s by
-                # default): the aborted one lost the same race.
+                # transactions wait for each other, on the constraint for one table and sitting or on expired holds
+                # both lapse, Postgres ends that deadlock by aborting one of them, after its deadlock_timeout (1 s by
+                # default): the aborted one lost the same race. Either way the try's lapses are undone with it, and
+                # made again by the next try.
                 continue
             return {"answer": HELD, "hold_id": row[0]} if row else {"answer": TAKEN}
         # Each lost race is a table another conversation took, so a hold that loses HOLD_TRIES in a row is retrying a
@@ -147,13 +175,25 @@ class BookingSystem:
                            "the exclusion constraint disagree on which holds and reservations keep a table")
 
     def _book(self, hold_id):
-        row = self._conn.execute(BOOK_SQL, {"hold_id": hold_id}).fetchone()
-        if row is None:
-            raise LookupError(f"no hold {hold_id} in the store")
-        return {"answer": BOOKED, "confirmation_id": row[0]}
+        params = {"hold_id": hold_id, "now": self._clock()}
+        with self._conn.transaction():
+            # Locks the hold, so no other conversation's hold lapses it between this check and the booking.
+            row = self._conn.execute(HOLD_EXPIRED_SQL, params).fetchone()
+            if row is None:
+                self._lapsed_or_raise(hold_id)
+                return {"answer": HOLD_EXPIRED}
+            if row[0]:
+                self._conn.execute(LAPSE_HOLD_SQL, params)
+                return {"answer": HOLD_EXPIRED}
+            return {"answer": BOOKED, "confirmation_id": self._conn.execute(BOOK_SQL, params).fetchone()[0]}
 
     def _release(self, hold_id):
         if self._conn.execute("DELETE FROM table_sitting WHERE hold_id = %s AND confirmation_id IS NULL "
                               "RETURNING hold_id", (hold_id,)).fetchone() is None:
-            raise LookupError(f"no hold {hold_id} in the store")
+            self._lapsed_or_raise(hold_id)
         return {"answer": RELEASED}
+
+    def _lapsed_or_raise(self, hold_id):
+        """Return when hold_id, a hold table_sitting lacks, lapsed; else raise LookupError."""
+        if self._conn.execute(LAPSED_SQL, (hold_id,)).fetchone() is None:
+            raise LookupError(f"no hold {hold_id} in the store")

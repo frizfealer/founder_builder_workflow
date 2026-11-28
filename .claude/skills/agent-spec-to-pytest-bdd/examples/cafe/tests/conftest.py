@@ -21,8 +21,9 @@ transcript holds what the agent saw and did, and nothing that says what really h
 or what a checker or the judge made of it. --real-booking-system puts the café's own booking system
 (examples/cafe_reservation_agent/cafe_agent/booking_system.py) in the stand-in's place, through harness/real.py, on a
 store of each test's own in a throwaway Postgres server the run starts and removes; it needs the Postgres binaries
-on PATH, and today runs only the scenarios whose calls are all answered. Without it the scenarios run against the
-stand-in (harness/fake.py) and start no Postgres.
+on PATH, and forces the failures a World line names (an expired hold, a call with no answer) by switches, never by an
+answer of its own (harness/real.py). Without it the scenarios run against the stand-in (harness/fake.py) and start
+no Postgres.
 """
 import json
 import os
@@ -109,14 +110,28 @@ def postgres():
 
 
 @pytest.fixture
-def booking_system(postgres):
-    """The café's own booking system on a store of this test's own: the café's tables, no holds or reservations.
-    Its clock is the time now: no scenario run against it yet needs the time to move."""
-    from cafe_agent.booking_system import BookingSystem
+def clock():
+    """The booking system's clock in this test: the time the test started, until harness/real.py moves it on for a
+    hold the World says expired."""
+    from harness import cafe  # noqa: F401  puts examples/cafe_reservation_agent on the import path
+    import throwaway_store
+    return throwaway_store.Clock(datetime.now(timezone.utc))
+
+
+@pytest.fixture
+def store(postgres):
+    """The conninfo of this test's own store: the café's tables, no holds or reservations."""
     with postgres.store() as conninfo:
-        system = BookingSystem(conninfo, clock=lambda: datetime.now(timezone.utc))
-        yield system
-        system.close()
+        yield conninfo
+
+
+@pytest.fixture
+def booking_system(store, clock):
+    """The café's own booking system on this test's own store."""
+    from cafe_agent.booking_system import BookingSystem
+    system = BookingSystem(store, clock=clock)
+    yield system
+    system.close()
 
 
 @pytest.fixture
@@ -125,7 +140,7 @@ def system(request):
     if not request.config.getoption("real_booking_system"):
         return FakeBookingSystem()
     from harness.real import RealBookingSystem
-    return RealBookingSystem(request.getfixturevalue("booking_system"))
+    return RealBookingSystem(request.getfixturevalue("booking_system"), request.getfixturevalue("clock"))
 
 
 @pytest.fixture
