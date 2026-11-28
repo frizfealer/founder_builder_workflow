@@ -8,10 +8,11 @@ Usage:
 No run starts unless runs/judge-check.json holds and is current (judge_check.py). Each run is one pytest over the
 scenarios' feature files with --agent cafe --judge-llm, against the café's own booking system as every scenario run
 is since task 133, written to runs/task-<id>/run-<k>/ (transcripts/, verdicts/ and pytest.txt, pytest's output); the
-report names the booking system the runs called. No run starts while runs/task-<id>/ exists: saved runs are never
-overwritten, so a run that failed cannot be replaced by running the gate again. Every Claude API call is counted in
-runs/task-<id>-usage.jsonl, and no run starts once the spend there reaches --stop-at. A run counts only when its
-verdicts show the café agent and an LLM judge (`collect`), and every question it put to the LLM judge has a
+report names the booking system the runs' verdicts record, which tells runs saved on the stand-in from later ones and
+checks nothing: every verdict since task 133 records the real one (tests/conftest.py). No run starts while
+runs/task-<id>/ exists: saved runs are never overwritten, so a run that failed cannot be replaced by running the gate
+again. Every Claude API call is counted in runs/task-<id>-usage.jsonl, and no run starts once the spend there
+reaches --stop-at. A run counts only when its verdicts show the café agent and an LLM judge (`collect`), and every question it put to the LLM judge has a
 recorded judge case. runs/task-<id>/gate.json holds the result: each scenario's status in each run, the questions
 asked with no recorded case, the runs that do not count, the spend, and the code the runs used: the commit checked
 out and a hash of each file of the café agent, its package's files that git tracks and the files a run uses beyond

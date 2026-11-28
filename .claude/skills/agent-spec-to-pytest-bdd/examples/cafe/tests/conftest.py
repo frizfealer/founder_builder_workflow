@@ -19,7 +19,9 @@ or what a checker or the judge made of it. Every scenario runs against the café
 (examples/cafe_reservation_agent/cafe_agent/booking_system.py), through harness/real.py, on a store of each test's own
 in a throwaway Postgres server the run starts and removes; it needs the Postgres binaries on PATH, and forces the
 failures a World line names (an expired hold, a call with no answer) by switches, never by an answer of its own
-(harness/real.py). The drift check at session start replays the tested moments against it too.
+(harness/real.py). The one answer it gives itself is the data file's "refused", for a call the booking system raises
+an input error on, which only a scripted agent sends; a World line's answer for such a call is not checked. The drift
+check at session start replays the tested moments against it too.
 """
 import json
 import os
@@ -224,6 +226,8 @@ def write_run(out_dir, request, scenario):
             "readable": readable(run),
         }
         (out_dir / "transcripts" / f"{run_id}.json").write_text(json.dumps(transcript, indent=1, ensure_ascii=False))
+    # "booking_system" is "real" for every run since task 133 (the `system` fixture), not a fact this run shows; gate.py
+    # reads it to tell these runs from those saved on the stand-in, whose verdicts say "stand-in" or name none
     record = {"run_id": run_id, "scenario": sc_id, "agent": cfg("agent"),
               "booking_system": "real", "moment": m,
               "status": out["status"] if out else "error", "failed_step": failed,

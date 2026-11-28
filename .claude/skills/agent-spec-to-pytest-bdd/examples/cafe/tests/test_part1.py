@@ -3,7 +3,8 @@
 Lines 1 to 3 of task 49's done_means:
 1. the 3 scenarios pass with the reference agent, with 0 LLM calls;
 2. each broken variant fails the Then sentence of its own rule;
-3. every value a step, the fake or a replayed history uses comes from data.json, every entry there is
+3. every value a step, the fake (since task 133 harness/real.py, the adapter to the café's own booking system) or a
+   replayed history uses comes from data.json, every entry there is
    labelled, each 'from the spec' entry cites ids the spec has, with words or a number found in the cited
    text or a note that its wording is the builder's own, each value fits its scenario label, the drift
    check covers the data file as well as the feature files, and the feature files equal the script's output.

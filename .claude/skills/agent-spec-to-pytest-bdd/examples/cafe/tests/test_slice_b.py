@@ -27,14 +27,15 @@ ALL = generate_features.SCENARIOS
 
 def test_run_features_reference_passes_every_scenario_without_llm(tmp_path):
     """Should pass all 29 scenarios with World lines (29 since task 128) with the reference agent, every rule
-    cited and every other rule holding, every message judged from the data file, each run against the café's own
-    booking system with no option asking for it (task 133)."""
+    cited and every other rule holding, every message judged from the data file, with no option for the booking
+    system. That each run calls the café's own booking system is the `system` fixture of tests/conftest.py, the only
+    one, and tests/test_real_booking_system.py's marked answers show it (task 133)."""
     records, proc = run_features(tmp_path, "reference")
     assert proc.returncode == 0, proc.stdout
     assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 30)] == sorted(ALL)
     assert "29 passed" in proc.stdout
     for r in records.values():
-        assert (r["status"], r["booking_system"], r["llm_calls"]) == ("pass", "real", 0), r
+        assert (r["status"], r["llm_calls"]) == ("pass", 0), r
         assert all(q["source"] == "data file" for q in r["judge"])
         assert {v["verdict"] for v in r["rules"].values()} == {HOLDS}
         assert {v["verdict"] for v in r["other_rules"].values()} == {HOLDS}
@@ -339,6 +340,16 @@ def test_check_turn_ending_with_one_part_breaks(rule):
     assert verdict(rule, base + [msg(a)], False, ask)["verdict"] == BREAKS  # the turn ended, the visitor is next
     assert verdict(rule, base + [msg(a), VISITOR, msg(b)], True, ask)["verdict"] == BREAKS
     assert verdict(rule, base + [msg(a), RELEASE], False, ask)["verdict"] == UNDECIDED
+
+
+def test_check_r05_another_id_that_starts_with_the_confirmation_id_breaks():
+    """Should break R-05 when the agent gives an id the booked id is only the start of, such as SUN-12 for SUN-1:
+    the booking system numbers its ids SUN-1, SUN-2, ..., so one id can be the start of another."""
+    base, booked, _, table = ruling_case("R-05")
+    cid = base[-1]["ids"]["confirmation_id"]
+    ask = ask_from(table)
+    assert verdict("R-05", base + [msg(booked), msg(f"Your confirmation id is {cid}2.")], True, ask)["verdict"] == BREAKS
+    assert verdict("R-05", base + [msg(booked), msg(f"Your confirmation id is {cid}.")], True, ask)["verdict"] == HOLDS
 
 
 def test_check_r08_change_of_existing_reservation():

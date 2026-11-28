@@ -10,6 +10,7 @@ import throwaway_store
 from cafe_agent.booking_system import HOLD_LIFETIME
 from cafe_agent.booking_tools import BOOK, FAILED, HOLD, RELEASE, SUCCEEDED, UNKNOWN, Answered, BookingTools, Terms
 from test_booking_system import holds, reservations
+from test_booking_tools import drive
 
 TERMS = Terms(date="2026-11-21", time="19:00", party_size=8, name="Dana Lee")
 CHANGED = replace(TERMS, party_size=4)
@@ -19,18 +20,13 @@ def run(gen, booking_system, withheld=None):
     """Run one tool call, each SystemCall it sends answered by the booking system, except that the call of the tool
     `withheld` names, if any, gets no answer: (tool, did_work), as throwaway_store.withhold takes it. Returns (the
     calls' answers, None for one that got no answer; its Outcome)."""
-    answers = []
-    try:
-        call = next(gen)
-        while True:
-            if withheld and call.tool == withheld[0]:
-                reply = throwaway_store.withhold(booking_system, call, withheld[1])
-            else:
-                reply = booking_system.call(call)
-            answers.append(reply.payload["answer"] if isinstance(reply, Answered) else None)
-            call = gen.send(reply)
-    except StopIteration as done:
-        return answers, done.value
+    def reply(call):
+        if withheld and call.tool == withheld[0]:
+            return throwaway_store.withhold(booking_system, call, withheld[1])
+        return booking_system.call(call)
+
+    exchanged, outcome = drive(gen, reply)
+    return [r.payload["answer"] if isinstance(r, Answered) else None for _, r in exchanged], outcome
 
 
 def held(booking_system):

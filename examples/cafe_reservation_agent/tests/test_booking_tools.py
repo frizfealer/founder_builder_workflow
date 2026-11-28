@@ -28,6 +28,20 @@ class Withheld:
     did_work: bool
 
 
+def drive(gen, reply):
+    """Run one tool call of the booking tools, gen, giving each SystemCall it sends reply(call), an Answered or an
+    Unanswered: returns ([(each SystemCall, its reply)], the tool call's Outcome). Every runner of these tests runs
+    the tools through it."""
+    exchanged = []
+    try:
+        call = next(gen)
+        while True:
+            exchanged.append((call, reply(call)))
+            call = gen.send(exchanged[-1][1])
+    except StopIteration as done:
+        return exchanged, done.value
+
+
 class Cafe:
     """The café's booking system on the test's own store, with its clock."""
 
@@ -37,16 +51,15 @@ class Cafe:
     def run(self, gen, *switches):
         """Run one tool call: [the SystemCalls it sent], its Outcome. Each SystemCall meets the next of switches on its
         way to the booking system; a call with no switch left, or a switch left over, fails the test."""
-        sent, switches = [], list(switches)
-        try:
-            call = next(gen)
-            while True:
-                sent.append(call)
-                assert switches, f"the tools sent {call}, for which the test gives no switch"
-                call = gen.send(self._reply(call, switches.pop(0)))
-        except StopIteration as done:
-            assert not switches, "a switch was left over"
-            return sent, done.value
+        switches = list(switches)
+
+        def reply(call):
+            assert switches, f"the tools sent {call}, for which the test gives no switch"
+            return self._reply(call, switches.pop(0))
+
+        exchanged, outcome = drive(gen, reply)
+        assert not switches, "a switch was left over"
+        return [call for call, _ in exchanged], outcome
 
     def _reply(self, call, switch):
         if isinstance(switch, Withheld):

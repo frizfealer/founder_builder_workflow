@@ -1,5 +1,5 @@
 {
-  "_about": "Every value the café tests need that the spec does not give, and nothing the spec gives that a rule depends on. Each entry carries source 'from the spec' or 'free choice'. A 'from the spec' entry has ref (the claim and rule ids it rests on), quote (words of the spec it takes, each found in the text of a cited id), wording \"builder's own\" when its value holds words the cited text does not, and label when its value plays a scenario label such as '8 or fewer'; harness/datacheck.py checks all four. A note says which part of a 'from the spec' entry is still a free choice. A free choice that turns out to be a fact about the booking system or an owner's decision is a finding for agent-spec. Sentences are Python format strings over the keys of 'values' (and the ids the booking system issues).",
+  "_about": "Every value the café tests need that the spec does not give, and nothing the spec gives that a rule depends on. Each entry carries source 'from the spec' or 'free choice'. A 'from the spec' entry has ref (the claim and rule ids it rests on), quote (words of the spec it takes, each found in the text of a cited id), wording \"builder's own\" when its value holds words the cited text does not, and label when its value plays a scenario label such as '8 or fewer'; harness/datacheck.py checks all four. A note says which part of a 'from the spec' entry is still a free choice. A free choice that turns out to be a fact about an outside system or an owner's decision is a finding for agent-spec; the café's booking system is part of the product, not an outside system (architecture notes, AD-3), so a fact its code fixes, such as the ids it issues, is not one. Sentences are Python format strings over the keys of 'values' (and the ids the booking system issues).",
   "spec": {
     "value": "../../../agent-spec/examples/cafe/spec",
     "source": "free choice",
@@ -64,7 +64,7 @@
     "hold_ids": {
       "value": ["H-1", "H-2", "H-3", "H-4", "H-5", "H-6", "H-7", "H-8", "H-9", "H-10"],
       "source": "free choice",
-      "note": "the hold ids the café's booking system issues on a store of a run's own, in order (cafe_agent/booking_system.py numbers them from 1; task 133); as many as action_limit, since each action makes at most one call. That a hold has an id the book and release calls name is itself a free choice: the spec says only 'book the held table' and 'release a hold'"
+      "note": "the hold ids the café's booking system issues on a store of a run's own, in order (cafe_agent/booking_system.py numbers them from 1; task 133): a fact of the booking system, whose format the architecture notes' R7 owns, not the tests' choice; 'free choice' says only that the spec does not give them. As many as action_limit, since each action makes at most one call. That a hold has an id the book and release calls name is itself a free choice: the spec says only 'book the held table' and 'release a hold'"
     },
     "confirmation_ids": {
       "value": ["SUN-1", "SUN-2", "SUN-3", "SUN-4", "SUN-5", "SUN-6", "SUN-7", "SUN-8", "SUN-9", "SUN-10"],
@@ -72,7 +72,7 @@
       "ref": ["C-04", "C-13"],
       "quote": ["answers \"booked\" with a confirmation id"],
       "wording": "builder's own",
-      "note": "that a booked answer carries a confirmation id is from the spec; the ids themselves and their format are free choices. These are the ones the café's booking system issues on a store of a run's own, in order (task 133: before it, the stand-in issued SUN-4821 and on), and the judge knows each sentence with each of them; as many as action_limit, since each action makes at most one call. tests/test_real_booking_system.py checks that the agent gets the booking system's own ids"
+      "note": "that a booked answer carries a confirmation id is from the spec; the ids themselves and their format are a fact of the booking system, not the tests' choice: these are the ones the café's booking system issues on a store of a run's own, in order (cafe_agent/booking_system.py numbers them from 1, and the architecture notes' R7 owns their format; task 133: before it, the stand-in issued SUN-4821 and on), and the judge knows each sentence with each of them; as many as action_limit, since each action makes at most one call. tests/test_real_booking_system.py checks that the agent gets the booking system's own ids"
     }
   },
   "tools": {

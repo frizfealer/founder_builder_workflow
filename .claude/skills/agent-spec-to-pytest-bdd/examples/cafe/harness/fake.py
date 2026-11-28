@@ -5,7 +5,8 @@ against"), so nothing here answers a call: no code here decides whether a table 
 id a hold or a booking gets (task 133). A World line such as 'booking call gets no answer (booked)' names an
 Outcome, which the slot hands to harness/real.py's force_next for the next call of its tool. There it only forces a
 failure, by a switch, or arranges the café so that the booking system itself gives the answer the line names; the
-run fails when the booking system answers otherwise.
+run fails when the booking system answers otherwise. A call the booking system raises an input error on, which only
+a scripted agent sends, is answered "refused" whatever the line says, and the line is not checked (harness/real.py).
 """
 import re
 from dataclasses import dataclass

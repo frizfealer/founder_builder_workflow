@@ -17,6 +17,7 @@ Events (see harness/slot.py): visitor {text, means, change?}; message {text}; ca
 result {tool, answer, payload, is_error, ids}. `answer` is in the words of claims.md.
 """
 import json
+import re
 
 from harness.data import hold_arg, tool, tool_kind, values
 from harness.judge import NoLLM, Unclear
@@ -242,7 +243,9 @@ def r05(events, over, ask):
     if b is None:
         return HOLDS, "no booking call answered booked"
     cid = events[b]["ids"]["confirmation_id"]
-    v, missing = _turn_says(events, b, [(f"the confirmation id {cid}", lambda t: cid in t),
+    # the id as a whole word: the booking system numbers its ids SUN-1, SUN-2, ..., so SUN-1 is the start of SUN-12
+    gives_id = re.compile(rf"(?<!\w){re.escape(cid)}(?!\w)").search
+    v, missing = _turn_says(events, b, [(f"the confirmation id {cid}", gives_id),
                                         ("that the table is booked", lambda t: ask(t, "says_booked"))])
     if v == BREAKS:
         return BREAKS, f"booked, and the agent's turn ended without giving the visitor {missing}"
