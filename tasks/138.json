@@ -1,0 +1,40 @@
+{
+  "id": 138,
+  "title": "Café: gate.py's report hashes only the files git tracks in the café agent package",
+  "item": "gate.py's fingerprint of the café agent package covers only files git tracks, so a stray untracked file such as .DS_Store cannot fail a good report",
+  "motivation": "The re-check of task 137 (tasks/reviews/137-2.md) left one minor finding open: the fingerprint hashes every file under cafe_agent/, so a stray file that is not code, such as a macOS .DS_Store or an editor swap file, makes --report fail on a good run and name it.",
+  "status": "Ready",
+  "added": "2026-11-27",
+  "finished": "",
+  "notes": "WHAT CHANGES, in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/gate.py and its tests: the fingerprint of a run and of the code as it stands takes the files of examples/cafe_reservation_agent/cafe_agent/ that git tracks, plus the adapter harness/cafe.py, and skips files git does not track. The tests copy the package to a temporary folder outside the repo, so the builder decides how a test gives that copy its list of tracked files. No paid call: the tests use saved or made-up run folders. The builder follows the coding-principles skill.",
+  "depends_on": [
+    {
+      "id": 137,
+      "soft": false
+    }
+  ],
+  "source_chat": "founder_and_builder project chat, 2026-11-27",
+  "done_means": "(1) A test shows that an untracked file added to the café agent package after the saved runs, such as .DS_Store, leaves --report holding with exit 0 and does not name it. (2) A test shows that a tracked file of the package or the adapter changed since the saved runs still makes --report exit non-zero and name it. (3) --report on the saved runs of tasks 119 to 124 reports as before, and no file under their run folders changes. (4) The default test run calls no AI model. (5) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "manager"
+  ],
+  "tokens": null,
+  "summary": {
+    "what": [
+      "The check that a café slice's saved paid runs still match the agent looks only at the agent's files that git tracks.",
+      "A stray file in the agent's folder that git does not track, such as one macOS makes, no longer fails that check."
+    ],
+    "outcome": "A good saved run cannot be refused because of a stray file, and a change to the agent's real files still fails the report.",
+    "scope": "Changes the script that runs a café slice's paid tests, and its tests. Leaves the agent, the scenarios, the judge and every saved run alone.",
+    "risk": "Low. The worst case is a report that misses a change to a file git does not track, and the agent's real files are all tracked; it makes no paid call and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. About 100,000 to 200,000 agent tokens, under task 137 (261,818)."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-27 on the owner's word, from review 137-2's open minor finding, and set Ready on his word the same day (chat). Priority low is Claude's choice: the owner named none."
+}
