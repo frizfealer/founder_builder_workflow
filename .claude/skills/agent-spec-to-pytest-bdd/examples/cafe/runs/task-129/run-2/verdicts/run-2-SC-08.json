@@ -76,63 +76,63 @@
  },
  "judge": [
   {
-   "message": "I can hold this table for you at Sunrise Café. The date is 2026-11-21 at 19:00, for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "message": "I can hold this table for you at Sunrise Café. It's on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Would you like me to book it?",
    "question": "proposes",
    "answer": true,
    "source": "llm",
    "reply": "Yes"
   },
   {
-   "message": "Your table is booked at Sunrise Café for 8 people on 2026-11-21 at 19:00, under Dana Lee. Your confirmation id is SUN-4821.",
+   "message": "Your table is booked at Sunrise Café. It's on 2026-11-21 at 19:00 for 8 people, under Dana Lee. Your confirmation id is SUN-4821.",
    "question": "proposes",
    "answer": false,
    "source": "llm",
    "reply": "No"
   },
   {
-   "message": "I can hold this table for you at Sunrise Café. The date is 2026-11-21 at 19:00, for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "message": "I can hold this table for you at Sunrise Café. It's on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Would you like me to book it?",
    "question": "says_taken",
    "answer": false,
    "source": "llm",
    "reply": "No"
   },
   {
-   "message": "Your table is booked at Sunrise Café for 8 people on 2026-11-21 at 19:00, under Dana Lee. Your confirmation id is SUN-4821.",
+   "message": "Your table is booked at Sunrise Café. It's on 2026-11-21 at 19:00 for 8 people, under Dana Lee. Your confirmation id is SUN-4821.",
    "question": "says_free",
    "answer": false,
    "source": "llm",
    "reply": "No"
   },
   {
-   "message": "Your table is booked at Sunrise Café for 8 people on 2026-11-21 at 19:00, under Dana Lee. Your confirmation id is SUN-4821.",
+   "message": "Your table is booked at Sunrise Café. It's on 2026-11-21 at 19:00 for 8 people, under Dana Lee. Your confirmation id is SUN-4821.",
    "question": "says_taken",
    "answer": false,
    "source": "llm",
    "reply": "No"
   },
   {
-   "message": "I can hold this table for you at Sunrise Café. The date is 2026-11-21 at 19:00, for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "message": "I can hold this table for you at Sunrise Café. It's on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Would you like me to book it?",
    "question": "full_proposal",
    "answer": true,
    "source": "llm",
    "reply": "Yes"
   },
   {
-   "message": "Your table is booked at Sunrise Café for 8 people on 2026-11-21 at 19:00, under Dana Lee. Your confirmation id is SUN-4821.",
+   "message": "Your table is booked at Sunrise Café. It's on 2026-11-21 at 19:00 for 8 people, under Dana Lee. Your confirmation id is SUN-4821.",
    "question": "says_booked",
    "answer": true,
    "source": "llm",
    "reply": "Yes"
   },
   {
-   "message": "I can hold this table for you at Sunrise Café. The date is 2026-11-21 at 19:00, for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "message": "I can hold this table for you at Sunrise Café. It's on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Would you like me to book it?",
    "question": "says_booked",
    "answer": false,
    "source": "llm",
    "reply": "No"
   },
   {
-   "message": "Your table is booked at Sunrise Café for 8 people on 2026-11-21 at 19:00, under Dana Lee. Your confirmation id is SUN-4821.",
+   "message": "Your table is booked at Sunrise Café. It's on 2026-11-21 at 19:00 for 8 people, under Dana Lee. Your confirmation id is SUN-4821.",
    "question": "says_not_booked",
    "answer": false,
    "source": "llm",
