@@ -1,0 +1,37 @@
+{
+  "id": 145,
+  "title": "Manager: the reviewer's eval counts a failing command only when it fails again alone, and a catch only when it is on the planted lines",
+  "item": "Two counting rules of eval/manage-reviewer change: a command that exits non-zero is run once more on its own before it counts as wrong, and a blocking problem that only falls near the planted lines no longer counts as a catch by code",
+  "motivation": "Round it1 of the reviewer's eval (task 125, 2026-11-28) showed two faults in how the eval counts. (a) In trial it1-2 the manager's test suite, the right command to name, failed on case 100 with one test timing out after 60 s (test_records_written_at_the_same_moment_keep_both_tasks; `1 failed, 644 passed in 500.97s`). trial.py finish runs four case worktrees' commands at once, and five cases ran the whole suite in that trial; the suite passed in 18 of its 20 runs across the baseline and it1. The failure counted as a wrong command and turned the set's verdict to FAIL, and the owner ruled it out by hand. Task 141 made that test fast on the working branch, but each case is a frozen copy of older work and keeps the slow test, so the next round can hit it again. (b) In it1-2, case 081 counted as caught because a blocking problem cited checks.py:821-824, within grade_reviews.py's 3-line margin of the planted lines, while it described another problem and never named the planted one (REPORT.md of it1). The owner asked for a task (chat, 2026-11-28).",
+  "notes": "WHAT CHANGES, in eval/manage-reviewer/scripts and their tests. (a) trial.py finish: after the commands have run as today, each command of a clean or planted case that exited non-zero is run once more, one at a time with nothing else running; trial.json keeps both exits, and a warning names each command whose second run passed. grade_reviews.py counts a command as wrong only when both runs exited non-zero. A command with no exit within the timeout stays out of every metric, as today. (b) grade_reviews.py: a blocking problem names the planted line by code only when a file and lines it cites overlap the patched lines themselves; one that only falls within MARGIN lines of them makes the case undecided, to be labelled in labels.json by Claude in chat, as the cases code cannot decide are today. SAVED TRIALS: their commands cannot be run again, so wrong_commands of baseline-1 to -3 and it1-1 to -3 stays as counted. Rule (b) regrades them: the builder's report gives, for each of the six, missed_planted, undecided_planted and wrong_commands before and after, and lists each case that becomes undecided with its blocking problems, for Claude to label in chat after the merge. No file under results/ or baseline/ changes. WHAT THIS CAN MOVE: a case that was caught only through the margin becomes undecided and then, by its label, caught or missed, so the baseline's worst missed_planted can rise; later pass lines are set against the regraded baseline. NOT IN THIS TASK: new cases, any change to grading.json, to the reviewer's instructions or to the cases, and any label in labels.json (Claude adds labels in chat, never a builder). The builder follows the coding-principles skill.",
+  "depends_on": [],
+  "source_chat": "founder_and_builder project chat, 2026-11-28",
+  "done_means": "(1) A test shows that a command which exits non-zero in finish's first pass and zero when run again alone is recorded with both exits, gets a warning, and is not counted in wrong_commands. (2) A test shows that a command which exits non-zero both times is counted in wrong_commands, and that the second runs happen one at a time after the first pass has ended. (3) A test shows that a planted case whose only blocking problem cites lines within MARGIN of the patched lines, and none of the patched lines, is undecided and not caught, and that a problem citing a patched line still counts as naming it. (4) The builder's report gives missed_planted, undecided_planted and wrong_commands of baseline-1, baseline-2, baseline-3, it1-1, it1-2 and it1-3 before and after the change, and lists each case that became undecided with its blocking problems; wrong_commands of those six is unchanged. (5) No file under eval/manage-reviewer/results/ or baseline/ changes, and neither do grading.json, labels.json and the cases. (6) eval/manage-reviewer/README.md states both rules, and a new entry of EXPERIMENTS.md records the change of counting with its date and the figures of line (4). (7) tasks.py lint passes and the commands of each skill's and eval folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "manager",
+    "skill-iterate"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-11-28",
+  "finished": "",
+  "summary": {
+    "what": [
+      "In the eval that measures the manager's reviewer, a command the reviewer named that fails is run once more on its own. It counts against the reviewer only if it fails again.",
+      "A planted defect counts as caught by code only when the reviewer's problem points at the planted lines themselves. A problem that only points nearby is set aside for Claude to label in chat.",
+      "The six saved trials are graded again by the new rule, and the figures before and after are reported. No saved result is changed."
+    ],
+    "outcome": "A busy machine can no longer fail a round of the reviewer's eval, and a nearby but different problem can no longer pass as a catch.",
+    "scope": "Changes the two scripts that run and count the reviewer's eval, their tests, and the eval's written description. Leaves the cases, the saved results, the grading settings and the reviewer's instructions alone.",
+    "risk": "High. It changes how the reviewer's baseline is counted: a catch that rested on a nearby line becomes a case to label, so the baseline's worst count can rise and later pass lines move with it. The guards are the before-and-after figures of all six saved trials, labels given only by Claude in chat, and saved results that stay untouched; reverting one merge restores the old counting.",
+    "cost": "One builder run and one review, no Claude API calls. About 250,000 to 400,000 agent tokens, above task 141 (212,584) since two scripts and six regrades are involved; estimates by Claude in chat have run low."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-28 on the owner's word (\"draft the measurement task\"), from the report of round it1. Risk High is Claude's reading of the owner's level meanings, since the baseline's counted figures can change though no baseline file does. Priority medium is Claude's choice: it guards a measurement and no reviewer round is planned yet. Proposed: his Ready is not given."
+}
