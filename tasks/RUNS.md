@@ -1,5 +1,57 @@
 # Manager runs
 
+## Run 2026-11-27 23:48
+
+Stopped because: no task to take (every Ready task has a hard dependency that is not Done: task 143 waits on 125).
+
+### Done
+- task 140: Café: gate.py's record of the code a paid run used covers harness/real.py and the test Postgres module; merge b25c7ce; tokens 264851 (task total 264851; main session: not recorded). A new run's code record also hashes harness/real.py and throwaway_store.py, and a change to either fails --report. Task 129's saved runs, which lack the two names, report as before with one added line saying those two are not compared. After the fix pass only those two names are exempt, so a record missing harness/cafe.py still fails. No paid call. The advisor ruled HOLDS on the builder's choice for line (4) (tasks/advice/140-1.md). Review 140-1 passed with four minors, and the fix pass fixed two. The re-check (140-2) passed.
+- task 130: Café booking system: "taken" from its own tables, and no two overlapping holds on one table; merge f8efc4c; tokens 376084 (task total 376084; main session: not recorded). Holds and bookings now share one store table with a Postgres exclusion constraint on overlapping sittings. A hold that loses a race tries the next table, up to 10 tries. The café's table list can be changed with set_tables. SC-07, SC-02 and SC-23 pass against the real booking system with no LLM, each "taken" coming from the store's own rows. The 50-round race test fails when the constraint or the retry is removed. No paid call. The advisor ruled HOLDS on how SC-23 gets "taken" (tasks/advice/130-1.md). Review 130-1 passed with four minors, and the fix pass fixed three. The re-check (130-2) passed.
+- task 141: Manager: the manager's test suite runs in parallel, and its one slow test is made fast; merge b706857; tokens 212584 (task total 212584; main session: not recorded). The test line of verify.txt is now `uv run --isolated --with pytest --with pytest-xdist pytest -q -n 4 .claude/skills/manage/tests`. It collects 756 tests, the old 755 plus one, and passed three runs in a row. It takes 75 to 90 s where the old command took 145 to 165 s, measured in this run while other builders loaded the machine. The 23 s test now takes about 1.5 to 2.3 s and still races two writers of 300 records each. It now also fails when a writer arrives late. No file under scripts/ or eval/ changed. The new command takes effect for the tasks after this one. The advisor ruled HOLDS on caching marker_path in that test (tasks/advice/141-1.md). Review 141-1 passed with two minors, and the fix pass fixed both. The re-check (141-2) passed.
+- task 139: Café: judge_check.py --report says 'as today' only when the case files are those the saved check ran on; merge 6136f5e; tokens 223452 (task total 223452; main session: not recorded). --report now compares each case's id, message, question and expected answer with the saved check's rows. It exits 1 naming each case added, removed or changed. A change to hard, why or a case's file still reads "as today". The saved check in runs/judge-check.json still reads "as today", and no file under runs/ changed. gate.py's check that the judge test is current now covers the cases too. No paid call. Review 139-1 passed with one minor, and the fix pass fixed it. The re-check (139-2) passed.
+- task 134: Café: one command to talk with the agent against the real booking system; merge df1252a; tokens 284536 (task total 284536; main session: not recorded). The command is `CAFE_USAGE_LEDGER=runs/task-<id>-usage.jsonl uv run python talk.py`, run in examples/cafe_reservation_agent. It starts its own Postgres server, books through the real booking system, prints the store and removes the server at the end. It refuses to start with no ledger, or with a ledger whose folder does not exist. One conversation booked table 3 as SUN-1 (runs/task-134-talk.txt). Claude API spend 0.0451 USD of the 5 USD cap. Review 134-1 passed with two minors, and the fix pass fixed both. The re-check (134-2) passed.
+- task 132: Café: a time in between is refused, and the agent asks for one on the hour or half hour; merge dbf3a31; tokens 331418 (task total 331418; main session: not recorded). The booking tools refuse a hold at a time in between and send nothing. They also refuse a time not written HH:MM, with a message of its own. The booking system rejects such a time as an input error and stores nothing. The café agent says bookings start on the hour or the half hour and asks the visitor to choose. SC-29 passed in 3 of 3 runs with the café agent and the LLM message judge against the real booking system. Claude API spend 0.0560 USD of the 5 USD cap, including one rerun after the fix pass changed the agent's code (the first runs are kept as runs/task-132-try-1/). Review 132-1 passed with one minor, and the fix pass fixed it. The re-check (132-2) passed.
+- branch task/140 deleted, last commit df6d4657514099607052a961cfae58feb0255412
+- branch task/130 deleted, last commit d843da2ce5de7f911838c00f298af32712cd2154
+- branch task/141 deleted, last commit 3fc84d1c575d784e69bd461f9e5d0080b4194b5a
+- branch task/139 deleted, last commit 54c11bb72c12d1aa980d90eb94ecdf6b7f0771ac
+- branch task/134 deleted, last commit d450c44682a62d1dc5528f8515b600902e556a6c
+- branch task/132 deleted, last commit 70409bea891fa4d439fdb74ba8c3f70d11397c9d
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 130: 376084
+- task 140: 264851
+- task 141: 212584
+- task 139: 223452
+- task 132: 331418
+- task 134: 284536
+- total: 1692925
+
+### Decided for you
+- task 140: chose to leave out of the comparison, and name on one added report line, harness/real.py and throwaway_store.py when a saved record lacks them, over hashing them as they stood at the recorded commit or counting them as changed. The commit alone does not prove which text ran, and counting them as changed would fail task 129's report. The advisor ruled HOLDS (tasks/advice/140-1.md). Would change if you want task 129's runs held to real.py's text at commit b8878bb.
+- task 140: chose the reviewer's line-(4) command over the builder's line-(4) script, because the reviewer found the script always exits 0. Would change: nothing in this run.
+- task 130: chose to have another visitor book every free table that seats the party just before the hold, through the booking system, for SC-23's mid-scenario "taken", over a forced answer. SC-23's released table seats the party, so no starting tables can make that hold "taken". The advisor ruled HOLDS (tasks/advice/130-1.md). Would change if you read line (4) as ruling out any change to the world during a scenario.
+- task 130: chose no Proposed task for data.json's stale note that a later slice builds the café's tables and overlapping holds. That note became wrong through this slice's own change, so rule 2 does not let it become a task. Would change if you want it fixed, which a later café slice can do.
+- task 141: chose 4 workers and `uv run --isolated`, over `-n auto`, 2 workers, or pinning pytest. Three builders at 4 workers each start 12 workers on 8 cores. --isolated keeps the conda base Python's pytest-asyncio 1.0.0 out of the run, which otherwise fails every module at collection. Would change on a machine with many more cores, or a base Python with no incompatible plugins.
+- task 141: chose to cache checks.marker_path in the slow test's two writers, over writing fewer records. The advisor ruled HOLDS (tasks/advice/141-1.md), because the lookup changes nothing a writer races on. Would change if marker_path came to depend on state a writer changes.
+- task 141: chose to put review 141-1's late-writer finding on the fix list, though checks.py unmerged placed its lines on the working branch. The review says those lines became weak only because the branch made the appends fast, which rule 2 makes the task's own problem. Would change: nothing in this run.
+- task 139: chose to compare the rows the saved check already holds, over adding a separate record of the case set. Every saved row since task 119 holds id, file, message, question and expected. Would change for a saved result whose rows lack those fields.
+- task 139: chose to add a correction of -82930 to the task's token count in the run's state, because the manager had counted the builder's tokens twice. The count above is the corrected one. Would change: nothing.
+- task 134: chose to put the command at examples/cafe_reservation_agent/talk.py, reusing the harness's probe/llm.py for the ledger, over a command in the BDD harness or a second copy of the ledger code. Outside cafe_agent/ the gate's code record does not change, and one module keeps one ledger format. Would change if you rule that dev tools belong in the harness.
+- task 134: chose no Proposed task for two of the builder's notes. throwaway_store.py's docstring says it serves the tests only, which became wrong through this task's own change. The agent's prompt gives no date, so "tomorrow" is guessed. That is a product question for the café slices, not a fault found here. Would change if you want either fixed.
+- task 132: chose to have the café agent name no time when it asks for one on the hour or the half hour, over suggesting 19:00 or 19:30 as the task's summary words it. The judge counts "We still have room at 20:00" as saying a time is free (J54), which breaks R-01 while nothing is held. Would change if you want the times named, which needs a says_free judge case for that wording first.
+- task 132: chose to fix review 132-1's minor finding and pay for SC-29's three gating runs again (about 0.03 USD), over leaving the finding to keep the first runs. Would change for a rerun that costs much more.
+- tasks 130, 132, 134, 139, 140, 141: asked no advisor for job (c) on tasks 132, 134 and 139, because none of their builders' decisions changes what a done_means line measures, its inputs, its threshold or its pass. Would change for a decision that touched a line's measure.
+- run: one merge and one branch deletion were refused by the hook because the command held more than the one git call. Each ran again alone and passed. Nothing was changed by the refused commands.
+
+### Parked
+None.
+
+### Needs you
+None. Task 143 waits on task 125, which is not Done. Nine task merges have run since review/2026-11-27-2, out of the limit of 10, so the next run can merge one more task before a review tag.
+
 ## Run 2026-11-27 21:30
 
 Stopped because: no task to take (no task is Ready).
