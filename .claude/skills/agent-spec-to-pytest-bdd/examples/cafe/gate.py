@@ -15,7 +15,9 @@ recorded judge case. runs/task-<id>/gate.json holds the result: each scenario's 
 asked with no recorded case, the runs that do not count, the spend, and the code the runs used: the commit checked
 out and a hash of each file of the café agent, its package's files that git tracks and its adapter harness/cafe.py
 (`code_now`). Exit 0 only when every scenario passed in every run, every run counts, and the café agent's files are
-still those the runs used.
+still those the runs used. `git add` a file new to the package before a gate run: a file git does not track is left
+out of the recorded code, so once it is committed the report names it as changed and the runs, which cannot be
+overwritten, fail.
 
 --report makes the result again from the saved runs, for the scenarios gate.json names and those given on its line,
 so a scenario the task names that the saved runs lack shows as missing in every run and the report fails. It must

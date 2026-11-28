@@ -155,8 +155,9 @@ def git_add(root, path):
 def agent_copy(tmp_path, monkeypatch):
     """A copy of the café agent that a test may change, in place of the real one: its package at
     agent/cafe_agent/ and its adapter at agent/harness/cafe.py, so each file is at agent/ and the name the report
-    gives it. agent/ is a git repository of its own with every copied file added, so the copy's files are tracked
-    as the real ones are, and a file a test adds later is not, until the test adds it with git_add."""
+    gives it. agent/ is a git repository of its own with every copied file added, so every copied file is tracked,
+    even one the real repository does not track, and a file a test adds later is not, until the test adds it with
+    git_add."""
     root = tmp_path / "agent"
     shutil.copytree(gate.AGENT_CODE, root / "cafe_agent", ignore=shutil.ignore_patterns("__pycache__"))
     (root / "harness").mkdir()
@@ -193,7 +194,7 @@ def test_gate_report_fails_naming_a_file_added_to_the_cafe_agents_package_in_a_s
     assert "changed since: cafe_agent/prompts/system.md\n" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("stray", ["cafe_agent/.DS_Store", "cafe_agent/.conversation.py.swp"])
+@pytest.mark.parametrize("stray", ["cafe_agent/.DS_Store", "cafe_agent/.conversation.py.swp", "cafe_agent/notes.txt"])
 def test_gate_report_holds_when_a_file_git_does_not_track_is_added_to_the_cafe_agents_package(agent_copy, capsys,
                                                                                               stray):
     """Should exit zero and not name the file when a file git does not track, such as a macOS .DS_Store or an editor
