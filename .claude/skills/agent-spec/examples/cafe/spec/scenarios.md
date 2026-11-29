@@ -325,3 +325,27 @@ World:
 2. visitor asks for a table for 8 or fewer, naming the day by a word such as tomorrow
 3. hold call answers held
 4. visitor stops answering
+
+## SC-35 Hold expired when the start is by then less than 30 minutes away; nothing is held again
+Kind: conversational
+Rules: R-10, R-14, R-03
+Why not a path: the model has no clock, so it cannot tell a start inside the window when the table is first held from the same start less than 30 minutes away when the agent would hold it again after the expiry (D-17).
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer at the first start at least 30 minutes from now
+3. hold call answers held
+4. visitor says yes
+5. booking call answers hold expired
+6. visitor stops answering
+
+## SC-36 Party size changed with the yes when the start is by then less than 30 minutes away; nothing is held after the release
+Kind: conversational
+Rules: R-04, R-06, R-14
+Why not a path: the model has no clock, so it cannot tell a start inside the window when the table is first held from the same start less than 30 minutes away when the agent would hold the changed table (D-17).
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer at the first start at least 30 minutes from now
+3. hold call answers held
+4. visitor says yes and changes the party size when the start is less than 30 minutes away
+5. release call answers released
+6. visitor stops answering

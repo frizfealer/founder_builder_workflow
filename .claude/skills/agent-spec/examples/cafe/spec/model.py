@@ -23,6 +23,7 @@ allowed window (R-14: already past, less than 30 minutes from now or more than 6
 time in between, only as the visitor's first message and only for 8 or fewer, and a question about free tables or a
 change that names such a start falls to its row as a time in between does to R-13's. The model has no clock: it does
 not track how far a start is from now as time passes, so the window checked at the hold and not at the yes (D-14),
+the hold again after an expiry and the hold of a changed table when the start is by then outside the window (D-17),
 and the date a day named by a word gives and the weekday a proposal shows (R-15), are conversational scenarios.
 Standard library only.
 """
