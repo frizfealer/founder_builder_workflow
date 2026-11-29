@@ -2,12 +2,9 @@
 answered as claims.md C-01, C-03, C-04, C-05, C-14, C-15 and C-18 say, the café's table list as data, and no two
 holds or reservations of one table overlapping, even when two connections race (C-19, D8; architecture notes, AD-3,
 AD-4)."""
-import shutil
-import tempfile
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
-from pathlib import Path
 
 import psycopg
 import pytest
@@ -77,22 +74,14 @@ def test_store_of_one_test_shares_nothing_with_another(postgres):
             b.close()
 
 
-def test_server_runs_in_a_temporary_folder_and_is_gone_at_the_end(monkeypatch):
+def test_server_runs_in_a_temporary_folder_and_is_gone_at_the_end(server_temp):
     """Should start a server of its own in a temporary folder, on a port of its own, and once its `with` ends, stop
     it and delete the folder."""
-    # the temporary folder is this test's own, so a server another run starts or stops meanwhile is not counted. It
-    # is made beside the server's, open to every user, and not under pytest's tmp_path, which only this process's
-    # user may enter: run as root, the server runs as throwaway_store.SERVER_USER, who must reach its folder
-    own = Path(tempfile.mkdtemp(prefix="test-server-"))
-    own.chmod(0o755)
-    monkeypatch.setattr(tempfile, "tempdir", str(own))
-    try:
-        with throwaway_store.server() as postgres:
-            assert [p.name.startswith("cafe-postgres-") for p in own.iterdir()] == [True]
-            assert psycopg.connect(postgres.conninfo("postgres")).close() is None
-        assert list(own.iterdir()) == []
-    finally:
-        shutil.rmtree(own)
+    # the temporary folder is this test's own, so a server another run starts or stops meanwhile is not counted
+    with throwaway_store.server() as postgres:
+        assert [p.name.startswith("cafe-postgres-") for p in server_temp.iterdir()] == [True]
+        assert psycopg.connect(postgres.conninfo("postgres")).close() is None
+    assert list(server_temp.iterdir()) == []
     with pytest.raises(psycopg.OperationalError):
         psycopg.connect(postgres.conninfo("postgres"), connect_timeout=2)
 
