@@ -16,7 +16,8 @@ they refuse what the rules forbid, so a rule holds even when the conversation ag
 - the proposal shown is withdrawn as soon as the visitor withdraws or asks for a change, before the release is sent,
   so a yes to it books nothing even when the change is refused, or the release or the changed hold fails (R-03,
   D-06). A refused change sends nothing, so its table stays held, withdrawn, until a change or a withdrawal
-  releases it; a hold while it is held is taken as that change asked again;
+  releases it; a hold while it is held is taken as that change asked again. After a booking call that got no answer
+  nothing is withdrawn or sent, as the last item says;
 - each held table is a new proposal, numbered 1, 2, ... in the conversation, which replaces the earlier one; a booking
   is refused unless a table is held, its proposal is not withdrawn, and a yes on record is to that proposal, covers
   exactly its terms, and was given in a visitor message after the table was held, that is, after the proposal could
@@ -25,7 +26,8 @@ they refuse what the rules forbid, so a rule holds even when the conversation ag
 - a call the booking system does not answer comes back as UNKNOWN, apart from success and failure, since it may have
   done its work (D2); so once a booking call got no answer, no booking call is sent again in the conversation, of
   that table or any other (R-11), and no release either, since the hold may now be a reservation, which the agent
-  neither changes nor cancels (R-08); a hold the call did not book lapses by itself after its 10 minutes.
+  neither changes nor cancels (R-08); a hold the call did not book lapses by itself after its 10 minutes. The table
+  may be booked or still held, so no other table is held either (R-06), and no refusal says it is held.
 
 The tools do no I/O. `hold`, `book`, `release` and `change` are generators: each yields each SystemCall it sends,
 is sent back the booking system's reply (Answered or Unanswered), and returns the Outcome for the conversation agent.
@@ -173,6 +175,10 @@ class BookingTools:
         too_large = _party_refusal(terms, "Nothing was sent to the booking system and nothing is held.")
         if too_large:
             return too_large
+        if self._booking_unanswered():  # checked before `_hold_refusal`, whose `held` names a table that may be booked
+            return Outcome(REFUSED, "A booking call in this conversation got no answer and may have booked the table, "
+                                    "so no other table can be held. It is not known whether the table was booked. "
+                                    "This call sent nothing to the booking system.")
         refusal = self._hold_refusal()
         if refusal:
             return Outcome(REFUSED, f"{refusal} Nothing was sent to the booking system.")
@@ -206,8 +212,7 @@ class BookingTools:
     def book(self):
         """Book the held table, if its proposal is not withdrawn and the visitor's yes on record, given after the
         table was held, is to the held table's proposal and covers exactly its terms."""
-        if any(c.call.tool == BOOK and c.answer is None for c in self.calls):
-            # That call may have booked the table, so this refusal must not say that nothing was booked (R-11).
+        if self._booking_unanswered():
             return Outcome(REFUSED, "A booking call in this conversation got no answer and may have booked the table, "
                                     "so a booking call is never sent again. It is not known whether the table was "
                                     "booked. This call sent nothing to the booking system.")
@@ -233,12 +238,12 @@ class BookingTools:
 
     def release(self):
         """Withdraw the proposal of the held table and release its hold: the visitor withdrew, or asked for a change.
-        The proposal is withdrawn whatever the booking system answers, so no yes to it books anything (R-03, R-07).
-        After a booking call that got no answer, no release is sent and the record stays as it is: that call may have
-        made the hold a reservation, which the agent may neither change nor cancel (R-08), and a hold it did not book
-        lapses by itself after its 10 minutes (C-03)."""
-        if any(c.call.tool == BOOK and c.answer is None for c in self.calls):
-            # That call may have booked the table, so this refusal must not say that nothing was booked (R-11).
+        Once the release is sent, the proposal is withdrawn whatever the booking system answers, so no yes to it
+        books anything (R-03, R-07). After a booking call that got no answer, nothing is sent and nothing is
+        withdrawn: the record stays as it is, since that call may have made the hold a reservation, which the agent
+        may neither change nor cancel (R-08), and a hold it did not book lapses by itself after its 10 minutes
+        (C-03). A yes to the proposal books nothing all the same, since no booking call is sent again (R-11)."""
+        if self._booking_unanswered():
             return Outcome(REFUSED, "A booking call in this conversation got no answer and may have booked the table, "
                                     "so no release is sent: a reservation is neither changed nor cancelled. It is not "
                                     "known whether the table was booked; if it was not, its hold lapses by itself "
@@ -289,6 +294,11 @@ class BookingTools:
             return ("A hold call in this conversation got no answer and may have held a table, so no other table can "
                     "be held.")
         return None
+
+    def _booking_unanswered(self):
+        """Whether a booking call in this conversation got no answer. That call may have booked the table, so a
+        refusal on this ground says neither that nothing was booked nor that the table is held (R-11)."""
+        return any(c.call.tool == BOOK and c.answer is None for c in self.calls)
 
     def _booking_refusal(self):
         if self.held is None:

@@ -72,6 +72,7 @@ Postgres: holds and reservations
 - a hold after a release went unanswered (rules.md, the last row of "What the agent does");
 - a booking unless a yes on record covers exactly the held proposal's terms (R-03, R-04);
 - a second booking call after one went unanswered (R-11);
+- a release, or a change, after a booking call went unanswered, since that call may have made the hold a reservation; a hold it did not book lapses by itself (R-08, C-03);
 - a third hold of the same table after expiries (R-10).
 
 No tool changes or cancels a reservation that exists (R-08).

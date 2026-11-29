@@ -274,6 +274,8 @@ def test_book_of_another_table_after_an_unanswered_booking_is_refused(cafe):
     assert (sent, released.status) == ([], REFUSED)
     sent, held = cafe.run(tools.hold(later))
     assert (sent, held.status) == ([], REFUSED)
+    assert "already held" not in held.meaning  # the first table may be booked, not held
+    assert_refusal_after_unanswered_booking_does_not_say_nothing_was_booked(held)
     tools.visitor_message()
     tools.record_yes(later)
     sent, outcome = cafe.run(tools.book())
