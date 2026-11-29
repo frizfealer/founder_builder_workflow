@@ -36,13 +36,13 @@ server (`postgres()`), started by the first store asked for and removed when the
 """
 import atexit
 from contextlib import ExitStack, contextmanager
-from datetime import datetime, timezone
 from functools import cache
 
 from harness import cafe  # noqa: F401  puts examples/cafe_reservation_agent on the import path
 import throwaway_store  # noqa: E402, I001
 from cafe_agent.booking_system import FIRST_TABLES, HOLD_LIFETIME, BookingSystem  # noqa: E402
 from cafe_agent.booking_tools import BOOK, HELD, HOLD, HOLD_EXPIRED, TAKEN, SystemCall, Unanswered  # noqa: E402
+from harness import window  # noqa: E402
 from harness.data import data, render, tool_kind, values  # noqa: E402
 
 IDS = ("hold_id", "confirmation_id")  # the ids an answer carries, which the checkers read from a result's ids
@@ -56,10 +56,19 @@ INPUT_ERRORS = (LookupError, ValueError)  # what the booking system raises on a 
 class RealBookingSystem:
     def __init__(self, booking_system, clock):
         """booking_system runs on clock, a throwaway_store.Clock, which this moves on for a hold the World says
-        expired."""
+        expired, and to the time a visitor writes at (`write_at`)."""
         self._system = booking_system
         self._clock = clock
         self._forced = {}  # tool kind -> the harness/fake.py Outcome a World line says its next call has
+
+    def now(self):
+        """The café's clock (harness/window.py): the booking system's."""
+        return self._clock()
+
+    def write_at(self, when):
+        """Move the café's clock on to when, the time a visitor line writes at; the clock never goes back."""
+        assert when >= self._clock(), f"the clock cannot go back from {self._clock()} to {when}"
+        self._clock.move_on(when - self._clock())
 
     def start(self, table_free):
         if not table_free:
@@ -121,8 +130,9 @@ def postgres():
 
 
 def clock_now():
-    """A booking system's clock for one run: the time the run started, until the run moves it on."""
-    return throwaway_store.Clock(datetime.now(timezone.utc))
+    """A booking system's clock for one run, the café's clock: values.now in the café's time zone, until the run moves
+    it on (harness/window.py)."""
+    return throwaway_store.Clock(window.at(values()["now"]))
 
 
 @contextmanager

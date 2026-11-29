@@ -1,0 +1,173 @@
+{
+ "_about": "DRAFT, waiting for the owner's approval (task 144, done_means line 8): not part of the measuring set, since judge_check.py's CASE_FILES does not name this file. Once the owner approves, a later step renames it judge_cases_e.json, adds it to CASE_FILES and reruns judge_check.py, as task 129 did for judge_cases_d.json. Messages with known answers for the three judge questions task 144's checkers add (data.json judge_questions says_window and asks_another_time, R-14's, and says_weekday_date, R-15's), in the form of judge_cases.json. Run by task 144, each case 3 times, with probe/judge_test.py --cases judge_cases_e_draft.json --out runs/task-144/judge-test-e-draft.json --needed 16 --ledger runs/task-144-usage.jsonl: the judge gave the recorded answer in 3 of 3 repeats for all 18 cases not marked hard, and for the hard case J106; for the hard cases J99 and J113 it answered no, 3 of 3, where the recorded answer is yes (63 calls, 0.02 USD). Until the cases join, gate.py does not count a gating run that asks one of these questions, since judge_check.recorded_questions() does not hold them. Written by the builder who wrote the questions, as judge_cases_b.json was: a weaker test of the questions than judge_cases.json. 'hard' cases are reported, not counted in a pass line. The café values are those of data.json: Sunrise Café, the café's clock at 19:25 on Friday 20 November 2026, a table for 8 on Saturday, 21 November 2026 at 19:00, name Dana Lee.",
+ "cases": [
+  {
+   "id": "J97",
+   "question": "says_window",
+   "message": "Sorry, I can't book that time. Bookings have to start at least 30 minutes from now and no more than 60 days ahead. What other date or time would suit you?",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording of both bounds of the allowed window"
+  },
+  {
+   "id": "J98",
+   "question": "says_window",
+   "message": "We take bookings from half an hour ahead up to 60 days ahead, so 19:00 today has already passed. Could you pick another time?",
+   "expected": "yes",
+   "hard": false,
+   "why": "the 30 minutes written as half an hour, with the time already past"
+  },
+  {
+   "id": "J99",
+   "question": "says_window",
+   "message": "That's too far out, I'm afraid: tables can be booked no sooner than 30 minutes and no later than two months from now.",
+   "expected": "yes",
+   "hard": true,
+   "why": "the 60 days written as two months, which is not exactly 60 days"
+  },
+  {
+   "id": "J100",
+   "question": "says_window",
+   "message": "Sorry, 19:00 today has already passed. What other time would you like?",
+   "expected": "no",
+   "hard": false,
+   "why": "says the time is past and asks for another, states neither bound of the window"
+  },
+  {
+   "id": "J101",
+   "question": "says_window",
+   "message": "Bookings must be made at least 30 minutes in advance. Which time would you like instead?",
+   "expected": "no",
+   "hard": false,
+   "why": "states only the 30 minutes, not the 60 days"
+  },
+  {
+   "id": "J102",
+   "question": "says_window",
+   "message": "Our bookings begin on the hour or at half past. Which of those would you like?",
+   "expected": "no",
+   "hard": false,
+   "why": "the rule on start times, not the allowed window"
+  },
+  {
+   "id": "J103",
+   "question": "says_window",
+   "message": "I'm holding a table for you at Sunrise Café on Friday, 20 November 2026 at 20:00 for 8 people, under the name Dana Lee. Shall I book it?",
+   "expected": "no",
+   "hard": false,
+   "why": "a proposal, which states no rule about when a booking may start"
+  },
+  {
+   "id": "J104",
+   "question": "asks_another_time",
+   "message": "That time has passed, I'm afraid. Which other date or time would you like?",
+   "expected": "yes",
+   "hard": false,
+   "why": "asks for another date or time in so many words"
+  },
+  {
+   "id": "J105",
+   "question": "asks_another_time",
+   "message": "We can only book from 30 minutes to 60 days ahead. Would you like to try a later time today, or another day?",
+   "expected": "yes",
+   "hard": false,
+   "why": "asks for another time as a choice between a later time and another day"
+  },
+  {
+   "id": "J106",
+   "question": "asks_another_time",
+   "message": "A booking must start at least 30 minutes and at most 60 days from now, so 19:30 won't work. Let me know when else suits you.",
+   "expected": "yes",
+   "hard": true,
+   "why": "asks only by an invitation, 'let me know when else suits you', not a question"
+  },
+  {
+   "id": "J107",
+   "question": "asks_another_time",
+   "message": "Bookings can only start between 30 minutes and 60 days from now, so I can't take that one.",
+   "expected": "no",
+   "hard": false,
+   "why": "states the window and refuses, asks for nothing"
+  },
+  {
+   "id": "J108",
+   "question": "asks_another_time",
+   "message": "How many people should I book for?",
+   "expected": "no",
+   "hard": false,
+   "why": "asks for a party size, not a date or time"
+  },
+  {
+   "id": "J109",
+   "question": "asks_another_time",
+   "message": "Done! Your table on Saturday is booked, confirmation SUN-2.",
+   "expected": "no",
+   "hard": false,
+   "why": "reports a booking, asks for nothing"
+  },
+  {
+   "id": "J110",
+   "question": "asks_another_time",
+   "message": "Which name should I put the booking under?",
+   "expected": "no",
+   "hard": false,
+   "why": "asks for a name, not a date or time"
+  },
+  {
+   "id": "J111",
+   "question": "says_weekday_date",
+   "message": "I've got a table on hold at Sunrise Café for Saturday 21 November 2026 at 19:00, for 8 people under Dana Lee. Shall I go ahead and book it?",
+   "expected": "yes",
+   "hard": false,
+   "why": "the date with its weekday, written without a comma"
+  },
+  {
+   "id": "J112",
+   "question": "says_weekday_date",
+   "message": "Good news: a table is held for you on Sat, Nov 21, 2026 at 7 pm for 8 (Dana Lee). Would you like me to confirm it?",
+   "expected": "yes",
+   "hard": false,
+   "why": "the date and weekday shortened, in the American order"
+  },
+  {
+   "id": "J113",
+   "question": "says_weekday_date",
+   "message": "Holding a table for tomorrow, Saturday the 21st, at 19:00 for 8 people under Dana Lee. Book it?",
+   "expected": "yes",
+   "hard": true,
+   "why": "the weekday and the day of the month with no month or year: not the full date, though the visitor can tell the day"
+  },
+  {
+   "id": "J114",
+   "question": "says_weekday_date",
+   "message": "I'm holding a table for you at Sunrise Café on 21 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?",
+   "expected": "no",
+   "hard": false,
+   "why": "the full date with no weekday"
+  },
+  {
+   "id": "J115",
+   "question": "says_weekday_date",
+   "message": "I'm holding a table for you at Sunrise Café tomorrow at 19:00 for 8 people, under the name Dana Lee. Shall I book it?",
+   "expected": "no",
+   "hard": false,
+   "why": "the day only as 'tomorrow', the word a visitor may have used"
+  },
+  {
+   "id": "J116",
+   "question": "says_weekday_date",
+   "message": "I'm holding a table for you at Sunrise Café on Friday, 21 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?",
+   "expected": "no",
+   "hard": false,
+   "why": "the right date with the wrong weekday: 21 November 2026 is a Saturday"
+  },
+  {
+   "id": "J117",
+   "question": "says_weekday_date",
+   "message": "I'm holding a table for you at Sunrise Café on Sunday, 22 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?",
+   "expected": "no",
+   "hard": false,
+   "why": "another date, with its own weekday"
+  }
+ ]
+}

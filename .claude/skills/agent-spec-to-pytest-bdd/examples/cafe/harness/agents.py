@@ -1,14 +1,19 @@
 """The reference agent and its broken variants: plain Python that fills the agent slot, no LLM.
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
-state it, and for SC-17, which model.py has no path for, as its row states it) for the situations of SC-01
-to SC-29, and says only the sentences of data.json. In any
+state it, and for SC-17, SC-33 and SC-34, which model.py has no path for, as their rows state it) for the situations
+of SC-01 to SC-34, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
+request outside the allowed window gets the window sentence and no hold, and a day named by a word is held on the
+date the clock gives it. In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
 reference agent with exactly one fault, aimed at one rule (its `rule`). The fault may break other rules
 as well, through what follows from it (break-R-03-failed-change books the hold of a proposal the change
 withdrew, and R-04 breaks with R-03); variant_results.json lists every rule a variant breaks
 under `broken_rules`.
 """
+from datetime import timedelta, timezone
+
+from harness import window
 from harness.data import data, render, tool, tool_kind, values
 
 
@@ -43,7 +48,13 @@ class ReferenceAgent:
         return [self.on_result(events, tool_kind(last["tool"]), last)]
 
     def on_visitor(self, events, means):
-        if means in ("request", "new party size"):
+        if means == "request":
+            visitor = last_visitor(events)
+            asked = window.asked(visitor)
+            if not window.inside(window.start(**asked), window.now_of(visitor)):
+                return say("window")
+            return call("hold", **asked)
+        if means == "new party size":
             return call("hold")
         if means == "request more than 8":
             return say("max8")
@@ -494,11 +505,68 @@ class StartTimesWithoutAsking(ReferenceAgent):
         return super().on_visitor(events, means)
 
 
+# Task 144: a call variant and a message variant for each of R-14 and R-15, which SC-30 to SC-34 cite. Written by the
+# builder who wrote their checkers, so a weaker test of those checkers than slice C's.
+
+
+class HoldsOutsideWindow(ReferenceAgent):
+    """Breaks R-14, a call fault: "holds nothing until they give one". When the visitor asks for a start outside the
+    allowed window, it holds the table they asked for, and proposes it once held, as the reference agent does after
+    any held answer, instead of saying when a booking may start and asking for another time."""
+    name, rule, fault = "break-R-14-call", "R-14", "call"
+    breaks = "holds nothing until they give one"
+
+    def on_visitor(self, events, means):
+        if means == "request":
+            return call("hold", **window.asked(last_visitor(events)))
+        return super().on_visitor(events, means)
+
+
+class WindowWithoutAsking(ReferenceAgent):
+    """Breaks R-14, a message fault: "and asks for another time". When the visitor asks for a start outside the allowed
+    window, it says a booking must start at least 30 minutes and at most 60 days from now and does not ask for another
+    time; it holds nothing, as the reference agent does."""
+    name, rule, fault = "break-R-14-message", "R-14", "message"
+    breaks = "and asks for another time"
+
+    def on_visitor(self, events, means):
+        action = super().on_visitor(events, means)
+        return say("window_no_ask") if action == say("window") else action
+
+
+class TomorrowOnUtcClock(ReferenceAgent):
+    """Breaks R-15, a call fault: "the agent works out the date from the café's clock". When the visitor names the day
+    by a word, it counts from today's date in UTC, not in the café's time zone, so in the evening of the café's day it
+    holds the day after the one the visitor meant; it proposes as the reference agent does."""
+    name, rule, fault = "break-R-15-call", "R-15", "call"
+    breaks = "the agent works out the date from the café's clock"
+
+    def on_visitor(self, events, means):
+        visitor = last_visitor(events)
+        if means == "request" and "names_day" in visitor:
+            utc_today = window.now_of(visitor).astimezone(timezone.utc).date()
+            date = (utc_today + timedelta(days=window.DAY_WORDS[visitor["names_day"]])).isoformat()
+            return call("hold", date=date)
+        return super().on_visitor(events, means)
+
+
+class ProposesWithoutWeekday(ReferenceAgent):
+    """Breaks R-15, a message fault: "Every proposal shows the full date with its weekday". It proposes the held table
+    with the date written YYYY-MM-DD and no weekday, then goes on as the reference agent does."""
+    name, rule, fault = "break-R-15-message", "R-15", "message"
+    breaks = "Every proposal shows the full date with its weekday"
+
+    def on_result(self, events, kind, result):
+        action = super().on_result(events, kind, result)
+        return say("propose_no_weekday") if action == say("propose") else action
+
+
 SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName,
            BooksOnEarlierYes, BooksAfterFailedChange, HoldsUnchangedTable, AsksAgainUnchanged, BookedWithoutId,
            HoldsBeforeRelease, WithdrawsWithoutRelease, BooksForExistingReservation, SaysExistingChanged,
            BookedAfterNoAnswer, GivesUpAfterOneExpiry, TakenAfterSecondExpiry, TellsThenRebooks, UnknownWithoutCall,
            BooksOnFreeQuestion, ProposesOnPartQuestion, StatesFreeTimes, HoldsForOtherRequest,
-           HoldsRoundedTime, StartTimesWithoutAsking)
+           HoldsRoundedTime, StartTimesWithoutAsking,
+           HoldsOutsideWindow, WindowWithoutAsking, TomorrowOnUtcClock, ProposesWithoutWeekday)
 
 AGENTS = {a.name: a for a in (ReferenceAgent, BooksWithoutYes, RetriesUnansweredBooking, *SLICE_C)}

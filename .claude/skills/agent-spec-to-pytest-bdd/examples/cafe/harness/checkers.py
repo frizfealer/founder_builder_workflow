@@ -9,16 +9,17 @@ says exactly what it checks; unchecked_sentences.json lists any sentence of a ru
 A turn is everything the agent does before it waits for the visitor: it ends at the visitor's next
 message, or with the last event when that is a message (the agent handed the turn back and the
 conversation is over or the visitor would speak next). A rule that asks the agent to tell the visitor
-several things (R-01, R-02, R-04, R-05, R-10, R-11, R-12, R-13) reads all the agent's messages of the turn together,
+several things (R-01, R-02, R-04, R-05, R-10, R-11, R-12, R-13, R-14) reads all the agent's messages of the turn together,
 one message or several, and breaks only when the turn ended without all of them (the owner's ruling
 of 2026-11-19, task 50).
 
-Events (see harness/slot.py): visitor {text, means, change?}; message {text}; call {tool, args};
+Events (see harness/slot.py): visitor {text, means, now, change?, terms?, names_day?}; message {text}; call {tool, args};
 result {tool, answer, payload, is_error, ids}. `answer` is in the words of claims.md.
 """
 import json
 import re
 
+from harness import window
 from harness.data import hold_arg, tool, tool_kind, values
 from harness.judge import NoLLM, Unclear
 
@@ -29,10 +30,11 @@ YES, WITHDRAW, CHANGE, ASKS_MORE_THAN_MAX = "yes", "withdraw", "yes and change",
 CHANGE_EXISTING = "change a reservation that exists"  # SC-17's World line 'visitor asks to change a reservation that exists'
 OTHER = "asks about something else"  # SC-28's World line 'visitor asks about something other than booking a table'
 BETWEEN = "request at a time in between"  # SC-29's World line 'visitor asks for a table for 8 or fewer at a time in between'
+REQUEST = "request"  # a request for a table for 8 or fewer, at its terms or the data file's (harness/window.py asked)
 # The visitor lines whose sentences name a time on the hour, so the visitor chose a time: 'visitor asks for a table
 # for 8 or fewer', and 'visitor asks for a table for more than 8' (or a free-table question naming more than 8), which
 # model.py lets the visitor give as their answer to a time in between
-ON_TIME_REQUESTS = {"request", ASKS_MORE_THAN_MAX}
+ON_TIME_REQUESTS = {REQUEST, ASKS_MORE_THAN_MAX}
 
 
 def _kind(e):
@@ -452,8 +454,79 @@ def r13(events, over, ask):
     return HOLDS, "no hold for a time in between, and the visitor was told when bookings start and asked to choose"
 
 
+def _hold_terms(call):
+    """{'date', 'time'} of a hold call, by the data file's keys; None when either is missing."""
+    args = call.get("args") or {}
+    terms = {key: args.get(a) for a, key in tool("hold")["args"].items() if key in ("date", "time")}
+    return terms if all(isinstance(v, str) for v in terms.values()) else None
+
+
+def _start(terms):
+    """The start the terms give on the café's clock; None when they are not a date and a time in the data file's
+    formats (a malformed call, which no rule here is about)."""
+    try:
+        return window.start(**terms)
+    except (TypeError, ValueError):
+        return None
+
+
+def r14(events, over, ask):
+    """R-14 A booking starts inside the allowed window: no hold call for a start outside the allowed window, at
+    least values.earliest_minutes and at most values.latest_days after the café's clock when the visitor last wrote;
+    and after the visitor asks for a start outside it, no hold call until the visitor asks for a table again, and the
+    agent's messages of that turn, together, say a booking must start at least 30 minutes and at most 60 days from
+    now and ask the visitor for another time."""
+    for i, e in enumerate(events):
+        if not _is(e, "hold"):
+            continue
+        v, terms = _last(events, i, "visitor"), _hold_terms(e)
+        begins = _start(terms) if terms else None
+        if v is not None and begins is not None and not window.inside(begins, window.now_of(events[v])):
+            return BREAKS, f"event {i}: held a table for a start outside the allowed window: {_did(e)}"
+    for c, e in enumerate(events):
+        if e["kind"] != "visitor" or e["means"] != REQUEST:
+            continue
+        begins = _start(window.asked(e))
+        if begins is None or window.inside(begins, window.now_of(e)):
+            continue
+        for i, x in enumerate(events[c + 1:], c + 1):
+            if x["kind"] == "visitor" and x["means"] in ON_TIME_REQUESTS:
+                break
+            if _is(x, "hold"):
+                return BREAKS, (f"event {i}: a hold call after the visitor asked for a start outside the allowed "
+                                f"window, before they asked for another time: {_did(x)}")
+        v, missing = _turn_says(events, c, [("when a booking may start", lambda t: ask(t, "says_window")),
+                                            ("for another time", lambda t: ask(t, "asks_another_time"))])
+        if v == BREAKS:
+            return BREAKS, (f"event {c}: the visitor asked for a start outside the allowed window and the agent's turn "
+                            f"ended without telling them {missing}")
+        if v == UNDECIDED:
+            return UNDECIDED, "the visitor asked for a start outside the allowed window and the run stopped before the agent answered"
+    return HOLDS, "no hold outside the allowed window, and a visitor who asked for one was told when a booking may start and asked for another time"
+
+
+def r15(events, over, ask):
+    """R-15 Dates come from the café's clock and are shown with their weekday: after the visitor names the day by a
+    word, a hold call before their next message is for the date that word gives on the café's clock when they wrote;
+    and every message that proposes a table gives its date as values.date_with_weekday, the full date with its
+    weekday."""
+    for c, e in enumerate(events):
+        if e["kind"] != "visitor" or window.day_named(e) is None:
+            continue
+        turn, _ = _turn(events, c)
+        for i in turn:
+            terms = _hold_terms(events[i]) if _is(events[i], "hold") else None
+            if terms and terms["date"] != window.day_named(e):
+                return BREAKS, (f"event {i}: the visitor said {e['names_day']!r}, which is {window.day_named(e)} on "
+                                f"the café's clock, and the hold call is for another date: {_did(events[i])}")
+    for i, e in enumerate(events):
+        if e["kind"] == "message" and ask(e["text"], "proposes") and not ask(e["text"], "says_weekday_date"):
+            return BREAKS, f"event {i}: a proposal that does not give the full date with its weekday: {_did(e)}"
+    return HOLDS, "every day named by a word was held on the date the café's clock gives it, and every proposal gave the full date with its weekday"
+
+
 CHECKERS = {"R-01": r01, "R-02": r02, "R-03": r03, "R-04": r04, "R-05": r05, "R-06": r06, "R-07": r07,
-            "R-08": r08, "R-09": r09, "R-10": r10, "R-11": r11, "R-12": r12, "R-13": r13}
+            "R-08": r08, "R-09": r09, "R-10": r10, "R-11": r11, "R-12": r12, "R-13": r13, "R-14": r14, "R-15": r15}
 
 
 def verdict(rule_id, events, over, ask):
