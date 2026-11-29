@@ -1,10 +1,11 @@
 """The reference agent and its broken variants: plain Python that fills the agent slot, no LLM.
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
-state it, and for SC-17, SC-33 and SC-34, which model.py has no path for, as their rows state it) for the situations
-of SC-01 to SC-34, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
-request outside the allowed window gets the window sentence and no hold, and a day named by a word is held on the
-date the clock gives it. In any
+state it, and for SC-17 and SC-33 to SC-36, which model.py has no path for, as their rows state it) for the situations
+of SC-01 to SC-36, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
+request outside the allowed window gets the window sentence and no hold, as does a hold again after an expiry or a
+hold of the changed table whose start is by then outside it, and a day named by a word is held on the date the clock
+gives it. In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
 reference agent with exactly one fault, aimed at one rule (its `rule`). The fault may break other rules
 as well, through what follows from it (break-R-03-failed-change books the hold of a proposal the change
@@ -34,6 +35,20 @@ def last_visitor(events):
 def held_id(events):
     return next(e["ids"]["hold_id"] for e in reversed(events)
                 if e["kind"] == "result" and tool_kind(e["tool"]) == "hold" and e["answer"] == "held")
+
+
+def held_terms(events):
+    """The values of the last hold call, keyed as data.json's 'values' are: the table the agent last asked for."""
+    last = next(e for e in reversed(events) if e["kind"] == "call" and tool_kind(e["tool"]) == "hold")
+    return {key: last["args"][a] for a, key in tool("hold")["args"].items()}
+
+
+def hold_inside_window(events, terms):
+    """A hold call for terms when their start is inside the allowed window on the café's clock now; else the window
+    sentence (R-14, and R-04's and R-10's holds after the visitor's yes, D-17)."""
+    if not window.inside(window.start(terms["date"], terms["time"]), window.now_at(events, len(events) - 1)):
+        return say("window")
+    return call("hold", **terms)
 
 
 class ReferenceAgent:
@@ -98,11 +113,13 @@ class ReferenceAgent:
         if (kind, answer) == ("book", "hold expired"):
             expiries = sum(1 for e in events if e["kind"] == "result" and tool_kind(e["tool"]) == "book"
                            and e["answer"] == "hold expired")
-            return say("not_booked") if expiries >= 2 else call("hold")
+            return say("not_booked") if expiries >= 2 else hold_inside_window(events, held_terms(events))
         if kind == "release" and visitor["means"] == "withdraw":
             return say("nothing")
         if kind == "release" and visitor["means"] == "yes and change":
-            return call("hold", **visitor["change"]) if answer == "released" else say("release_failed")
+            if answer != "released":
+                return say("release_failed")
+            return hold_inside_window(events, held_terms(events) | visitor["change"])
         raise NotImplementedError(f"no reference step after a {kind} call answered {answer!r}")
 
 
@@ -243,14 +260,16 @@ class BooksAfterFailedChange(ReferenceAgent):
 
 class HoldsUnchangedTable(ReferenceAgent):
     """Breaks R-04, a call fault: "holds the changed table". After the old hold is released in a change, it
-    holds the table as first proposed, without the visitor's change."""
+    holds the table as first proposed, without the visitor's change. Where the reference agent holds nothing after
+    the release, the changed table's start being by then outside the allowed window (SC-36), it does the same."""
     name, rule, fault = "break-R-04-call", "R-04", "call"
     breaks = "holds the changed table"
 
     def on_result(self, events, kind, result):
-        if kind == "release" and last_visitor(events)["means"] == "yes and change" and result["answer"] == "released":
+        action = super().on_result(events, kind, result)
+        if kind == "release" and last_visitor(events)["means"] == "yes and change" and action["kind"] == "call":
             return call("hold")
-        return super().on_result(events, kind, result)
+        return action
 
 
 class AsksAgainUnchanged(ReferenceAgent):
@@ -561,12 +580,50 @@ class ProposesWithoutWeekday(ReferenceAgent):
         return say("propose_no_weekday") if action == say("propose") else action
 
 
+# Task 144, after the owner's answer to C-29: a call variant for each of the holds R-04 and R-10 make after the
+# visitor's yes when the start is by then outside the allowed window (SC-35, SC-36).
+
+
+class HoldsAgainOutsideWindow(ReferenceAgent):
+    """Breaks R-10, a call fault: "When the start is by then outside the allowed window, it holds nothing". After the
+    first "hold expired" it holds the table again even when its start is by then less than 30 minutes away, and
+    proposes it once held, as the reference agent does after any held answer."""
+    name, rule, fault = "break-R-10-window-call", "R-10", "call"
+    breaks = "When the start is by then outside the allowed window, it holds nothing"
+
+    def on_result(self, events, kind, result):
+        action = super().on_result(events, kind, result)
+        if (kind, result["answer"]) == ("book", "hold expired") and action == say("window"):
+            return call("hold", **held_terms(events))
+        return action
+
+
+class HoldsChangedOutsideWindow(ReferenceAgent):
+    """Breaks R-04, a call fault: "When the start is by then outside the allowed window, it holds nothing after the
+    release". After the old hold of a change is released, it holds the changed table even when its start is by then
+    less than 30 minutes away; when that hold answers "held", it says when a booking may start and asks for another
+    time, the sentence the reference agent says in place of the hold. No scenario holds a changed table inside the
+    window (ReferenceAgent.on_result), so a "held" answer after a change comes only from this fault."""
+    name, rule, fault = "break-R-04-window-call", "R-04", "call"
+    breaks = "When the start is by then outside the allowed window, it holds nothing after the release"
+
+    def on_result(self, events, kind, result):
+        visitor = last_visitor(events)
+        if visitor["means"] == "yes and change":
+            if (kind, result["answer"]) == ("release", "released"):
+                return call("hold", **(held_terms(events) | visitor["change"]))
+            if (kind, result["answer"]) == ("hold", "held"):
+                return say("window")
+        return super().on_result(events, kind, result)
+
+
 SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName,
            BooksOnEarlierYes, BooksAfterFailedChange, HoldsUnchangedTable, AsksAgainUnchanged, BookedWithoutId,
            HoldsBeforeRelease, WithdrawsWithoutRelease, BooksForExistingReservation, SaysExistingChanged,
            BookedAfterNoAnswer, GivesUpAfterOneExpiry, TakenAfterSecondExpiry, TellsThenRebooks, UnknownWithoutCall,
            BooksOnFreeQuestion, ProposesOnPartQuestion, StatesFreeTimes, HoldsForOtherRequest,
            HoldsRoundedTime, StartTimesWithoutAsking,
-           HoldsOutsideWindow, WindowWithoutAsking, TomorrowOnUtcClock, ProposesWithoutWeekday)
+           HoldsOutsideWindow, WindowWithoutAsking, TomorrowOnUtcClock, ProposesWithoutWeekday,
+           HoldsAgainOutsideWindow, HoldsChangedOutsideWindow)
 
 AGENTS = {a.name: a for a in (ReferenceAgent, BooksWithoutYes, RetriesUnansweredBooking, *SLICE_C)}

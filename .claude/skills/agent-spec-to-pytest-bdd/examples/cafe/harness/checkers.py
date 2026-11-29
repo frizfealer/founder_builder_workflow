@@ -14,7 +14,8 @@ one message or several, and breaks only when the turn ended without all of them 
 of 2026-11-19, task 50).
 
 Events (see harness/slot.py): visitor {text, means, now, change?, terms?, names_day?}; message {text}; call {tool, args};
-result {tool, answer, payload, is_error, ids}. `answer` is in the words of claims.md.
+result {tool, answer, payload, is_error, ids, now}. `answer` is in the words of claims.md; `now` is the café's clock
+(harness/window.py).
 """
 import json
 import re
@@ -107,6 +108,35 @@ def _same_values(a, b, keys):
     return all(str((a.get("args") or {}).get(k)) == str((b.get("args") or {}).get(k)) for k in keys)
 
 
+def _hold_terms(call):
+    """{'date', 'time'} of a hold call, by the data file's keys; None when either is missing."""
+    args = call.get("args") or {}
+    terms = {key: args.get(a) for a, key in tool("hold")["args"].items() if key in ("date", "time")}
+    return terms if all(isinstance(v, str) for v in terms.values()) else None
+
+
+def _start(terms):
+    """The start the terms give on the café's clock; None when they are not a date and a time in the data file's
+    formats (a malformed call, which no rule here is about)."""
+    try:
+        return window.start(**terms)
+    except (TypeError, ValueError):
+        return None
+
+
+def _outside_then(events, at, terms):
+    """Whether the start terms give is outside the allowed window on the café's clock at event `at`."""
+    begins = _start(terms) if terms else None
+    return begins is not None and not window.inside(begins, window.now_at(events, at))
+
+
+def _window_told(events, after, ask):
+    """_turn_says for the window: the agent's messages of the turn after event `after` say a booking must start at
+    least 30 minutes and at most 60 days from now, and ask for another time."""
+    return _turn_says(events, after, [("when a booking may start", lambda t: ask(t, "says_window")),
+                                      ("for another time", lambda t: ask(t, "asks_another_time"))])
+
+
 def r01(events, over, ask):
     """R-01 Only held tables are proposed: no message proposes a table while the agent holds none; after a
     hold call answered "taken" or got no answer, no message proposes a table before a later hold call answers
@@ -193,7 +223,10 @@ def r04(events, over, ask):
     """R-04 A changed proposal needs a new yes: after the visitor changes the proposal with the yes, no booking
     call before the visitor's next plain yes; and in the agent's turn after the change, a release call names the
     old hold before any hold call, a "released" answer to it is followed by a hold call with the changed values,
-    and a "held" answer to that by a message that proposes the table."""
+    and a "held" answer to that by a message that proposes the table; but when the changed table's start (the old
+    hold call's, or the change's) is by then outside the allowed window, on the café's clock at the "released"
+    answer, no hold call in that turn, and its messages, together, say a booking must start at least 30 minutes and
+    at most 60 days from now and ask the visitor for another time."""
     holding = _holding(events)
     hold_args = tool("hold")["args"]
     for c, e in enumerate(events):
@@ -218,6 +251,20 @@ def r04(events, over, ask):
             return UNDECIDED, "the run stopped before the release call was answered"
         if events[release + 1]["answer"] != "released":
             continue  # a release with no answer: R-06 says what the agent does then
+        old = next((i for i in range(c - 1, -1, -1) if _is(events[i], "hold")), None)
+        changed = _hold_terms(events[old]) if old is not None else None
+        if changed is not None and _outside_then(events, release + 1,
+                                                 changed | {k: v for k, v in e.get("change", {}).items() if k in changed}):
+            if hold is not None:
+                return BREAKS, (f"event {hold}: held the changed table though its start is by then outside the allowed "
+                                f"window: {_did(events[hold])}")
+            v, missing = _window_told(events, release + 1, ask)
+            if v == BREAKS:
+                return BREAKS, (f"event {release + 1}: the old hold was released with the changed table's start by then "
+                                f"outside the allowed window and the agent's turn ended without telling the visitor {missing}")
+            if v == UNDECIDED:
+                return UNDECIDED, "the changed table's start is outside the window and the run stopped before the agent answered"
+            continue
         if hold is None:
             return (UNDECIDED, "the old hold was released and the run stopped before a hold call") if end is None \
                 else (BREAKS, f"event {release + 1}: the old hold was released and the agent's turn ended without "
@@ -348,19 +395,33 @@ def r09(events, over, ask):
 def r10(events, over, ask):
     """R-10 Hold again once after an expired hold: in the agent's turn after the first "hold expired" answer, a
     hold call for the same table as the hold that expired, and after a "held" answer to it a message that
-    proposes the table; after the second "hold expired" answer, no hold or booking call, and the agent's
-    messages of that turn tell the visitor the table could not be booked."""
+    proposes the table; but when that table's start is by then outside the allowed window, on the café's clock at
+    that answer, no hold call in that turn, and its messages, together, say a booking must start at least 30 minutes
+    and at most 60 days from now and ask the visitor for another time; after the second "hold expired" answer, no
+    hold or booking call, and the agent's messages of that turn tell the visitor the table could not be booked."""
     expired = [i for i, e in enumerate(events) if _is(e, "book", "hold expired")]
     if not expired:
         return HOLDS, "no booking call answered hold expired"
     first = expired[0]
     turn, end = _turn(events, first)
     hold = next((i for i in turn if _is(events[i], "hold")), None)
+    before = next((i for i in range(first - 1, -1, -1) if _is(events[i], "hold")), None)
+    if before is not None and _outside_then(events, first, _hold_terms(events[before])):
+        if hold is not None:
+            return BREAKS, (f"event {hold}: held the table again though its start is by then outside the allowed "
+                            f"window: {_did(events[hold])}")
+        v, missing = _window_told(events, first, ask)
+        if v == BREAKS:
+            return BREAKS, (f"event {first}: the hold expired with its start by then outside the allowed window and the "
+                            f"agent's turn ended without telling the visitor {missing}")
+        if v == UNDECIDED:
+            return UNDECIDED, "the hold expired with its start outside the window and the run stopped before the agent answered"
+        return HOLDS, ("the hold expired with its start by then outside the allowed window, and the agent held nothing "
+                       "and told the visitor when a booking may start")
     if hold is None:
         if end is None:
             return UNDECIDED, "the hold expired and the run stopped before the agent held the table again"
         return BREAKS, f"event {first}: the hold expired and the agent's turn ended without holding the table again"
-    before = next((i for i in range(first - 1, -1, -1) if _is(events[i], "hold")), None)
     if before is not None and not _same_values(events[hold], events[before], tool("hold")["args"]):
         return BREAKS, f"event {hold}: held another table than the one whose hold expired: {_did(events[hold])}"
     if hold + 1 not in turn:
@@ -454,34 +515,14 @@ def r13(events, over, ask):
     return HOLDS, "no hold for a time in between, and the visitor was told when bookings start and asked to choose"
 
 
-def _hold_terms(call):
-    """{'date', 'time'} of a hold call, by the data file's keys; None when either is missing."""
-    args = call.get("args") or {}
-    terms = {key: args.get(a) for a, key in tool("hold")["args"].items() if key in ("date", "time")}
-    return terms if all(isinstance(v, str) for v in terms.values()) else None
-
-
-def _start(terms):
-    """The start the terms give on the café's clock; None when they are not a date and a time in the data file's
-    formats (a malformed call, which no rule here is about)."""
-    try:
-        return window.start(**terms)
-    except (TypeError, ValueError):
-        return None
-
-
 def r14(events, over, ask):
     """R-14 A booking starts inside the allowed window: no hold call for a start outside the allowed window, at
-    least values.earliest_minutes and at most values.latest_days after the café's clock when the visitor last wrote;
-    and after the visitor asks for a start outside it, no hold call until the visitor asks for a table again, and the
-    agent's messages of that turn, together, say a booking must start at least 30 minutes and at most 60 days from
-    now and ask the visitor for another time."""
+    least values.earliest_minutes and at most values.latest_days after the café's clock when the call was sent (that
+    of the event before it, harness/window.py now_at); and after the visitor asks for a start outside it, no hold call
+    until the visitor asks for a table again, and the agent's messages of that turn, together, say a booking must
+    start at least 30 minutes and at most 60 days from now and ask the visitor for another time."""
     for i, e in enumerate(events):
-        if not _is(e, "hold"):
-            continue
-        v, terms = _last(events, i, "visitor"), _hold_terms(e)
-        begins = _start(terms) if terms else None
-        if v is not None and begins is not None and not window.inside(begins, window.now_of(events[v])):
+        if _is(e, "hold") and i and _outside_then(events, i - 1, _hold_terms(e)):
             return BREAKS, f"event {i}: held a table for a start outside the allowed window: {_did(e)}"
     for c, e in enumerate(events):
         if e["kind"] != "visitor" or e["means"] != REQUEST:
@@ -495,8 +536,7 @@ def r14(events, over, ask):
             if _is(x, "hold"):
                 return BREAKS, (f"event {i}: a hold call after the visitor asked for a start outside the allowed "
                                 f"window, before they asked for another time: {_did(x)}")
-        v, missing = _turn_says(events, c, [("when a booking may start", lambda t: ask(t, "says_window")),
-                                            ("for another time", lambda t: ask(t, "asks_another_time"))])
+        v, missing = _window_told(events, c, ask)
         if v == BREAKS:
             return BREAKS, (f"event {c}: the visitor asked for a start outside the allowed window and the agent's turn "
                             f"ended without telling them {missing}")

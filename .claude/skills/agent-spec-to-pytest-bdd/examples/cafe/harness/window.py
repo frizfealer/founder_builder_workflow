@@ -3,13 +3,11 @@ C-27; rules.md R-14 and R-15).
 
 Today and now come from the café's own clock, in the café's time zone (values.time_zone). In a test that clock is the
 booking system's, which starts at values.now (harness/real.py) and moves on only where the scenario says so: when a
-visitor line writes at a later time (its writes_at), or for a hold the World says expired. The slot stamps each
-visitor event with the clock's time when the visitor wrote it ("now", harness/slot.py), and that is the time the
-reference agent and the checkers read. On one path the clock moves with no new visitor line: for a hold the World says
-expired, the harness moves it on by the hold's lifetime (harness/real.py) and the agent holds again (R-10), and R-14's
-checker judges that hold against the earlier time the visitor wrote, up to one hold's lifetime (10 minutes) behind the
-booking system's clock. No scenario's start is near the window's limits there (about 23 hours away), so that gap
-decides no verdict today; a scenario that expires a hold close to a limit would need the clock of the hold call.
+visitor line writes at a later time (its writes_at), or for a hold the World says expired, by the hold's lifetime. The
+slot stamps each visitor event with the clock's time when the visitor wrote it ("now", harness/slot.py), and the
+booking system each result event with the clock's time when it answered (harness/real.py). The clock when the agent
+acts is that of the last event before it (`now_at`): after a hold the World says expired, the result's, 10 minutes on
+from the visitor's yes, which is what tells a hold again inside the window from one outside it (R-10, SC-35).
 
 The reference agent (harness/agents.py) and the rule checkers (harness/checkers.py r14, r15) both read this module, so
 a fault here makes them agree and no scenario run or broken variant catches it. tests/test_window.py pins it with
@@ -41,9 +39,15 @@ def start(date, time):
     return at(f"{date} {time}")
 
 
-def now_of(visitor_event):
-    """The café's clock when the visitor wrote this message."""
-    return datetime.fromisoformat(visitor_event["now"]).astimezone(zone())
+def now_of(event):
+    """The café's clock when the visitor wrote this message, or when the booking system answered this call."""
+    return datetime.fromisoformat(event["now"]).astimezone(zone())
+
+
+def now_at(events, i):
+    """The café's clock at event i: that of the last event up to i that carries one, a visitor's message or a
+    result."""
+    return now_of(next(e for e in reversed(events[:i + 1]) if "now" in e))
 
 
 def inside(begins, now):

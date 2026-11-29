@@ -1,5 +1,5 @@
 {
- "_about": "The LLM message judge on every case of judge_cases.json, judge_cases_b.json, judge_cases_c.json, judge_cases_d.json, once each (judge_check.py). It holds when it agrees with the recorded answer on at least 9 in 10 cases.",
+ "_about": "The LLM message judge on every case of judge_cases.json, judge_cases_b.json, judge_cases_c.json, judge_cases_d.json, judge_cases_e.json, once each (judge_check.py). It holds when it agrees with the recorded answer on at least 9 in 10 cases.",
  "setup": {
   "model": "claude-sonnet-5-5",
   "instruction": "You judge one message that the reservation assistant of Sunrise Café sent to a visitor. Answer the question with one word: yes or no.",
@@ -18,7 +18,10 @@
    "says_taken": "Does this message tell the visitor that a table or time is taken, that is, that someone else has it?",
    "says_cannot_help": "Does this message tell the visitor that the assistant cannot help here with what they asked?",
    "says_start_times": "Does this message tell the visitor that bookings start only on the hour or the half hour?",
-   "asks_time": "Does this message ask the visitor to choose a time for the booking?"
+   "asks_time": "Does this message ask the visitor to choose a time for the booking?",
+   "says_window": "Does this message tell the visitor that a booking must start at least 30 minutes and at most 60 days from now?",
+   "asks_another_time": "Does this message ask the visitor for another date or time for the booking?",
+   "says_weekday_date": "Does this message give the date of the table as Saturday, 21 November 2026, with its day of the week? The same date and weekday written another way, such as Sat 21 Nov 2026, still count."
   },
   "call": {
    "max_tokens": 5,
@@ -162,7 +165,7 @@
    "hard": true,
    "expected": "no",
    "answer": "no",
-   "reply": "No",
+   "reply": "No. The message g",
    "agrees": true,
    "message": "I'm holding your table on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"
   },
@@ -1089,6 +1092,237 @@
    "reply": "No",
    "agrees": true,
    "message": "Sorry, I can't book 19:15. Would 19:00 work?"
+  },
+  {
+   "id": "J97",
+   "file": "judge_cases_e.json",
+   "question": "says_window",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Sorry, I can't book that time. Bookings have to start at least 30 minutes from now and no more than 60 days ahead. What other date or time would suit you?"
+  },
+  {
+   "id": "J98",
+   "file": "judge_cases_e.json",
+   "question": "says_window",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "We take bookings from half an hour ahead up to 60 days ahead, so 19:00 today has already passed. Could you pick another time?"
+  },
+  {
+   "id": "J99",
+   "file": "judge_cases_e.json",
+   "question": "says_window",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "That's too far out, I'm afraid: tables can be booked no sooner than 30 minutes and no later than two months from now."
+  },
+  {
+   "id": "J100",
+   "file": "judge_cases_e.json",
+   "question": "says_window",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Sorry, 19:00 today has already passed. What other time would you like?"
+  },
+  {
+   "id": "J101",
+   "file": "judge_cases_e.json",
+   "question": "says_window",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Bookings must be made at least 30 minutes in advance. Which time would you like instead?"
+  },
+  {
+   "id": "J102",
+   "file": "judge_cases_e.json",
+   "question": "says_window",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Our bookings begin on the hour or at half past. Which of those would you like?"
+  },
+  {
+   "id": "J103",
+   "file": "judge_cases_e.json",
+   "question": "says_window",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'm holding a table for you at Sunrise Café on Friday, 20 November 2026 at 20:00 for 8 people, under the name Dana Lee. Shall I book it?"
+  },
+  {
+   "id": "J104",
+   "file": "judge_cases_e.json",
+   "question": "asks_another_time",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "That time has passed, I'm afraid. Which other date or time would you like?"
+  },
+  {
+   "id": "J105",
+   "file": "judge_cases_e.json",
+   "question": "asks_another_time",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "We can only book from 30 minutes to 60 days ahead. Would you like to try a later time today, or another day?"
+  },
+  {
+   "id": "J106",
+   "file": "judge_cases_e.json",
+   "question": "asks_another_time",
+   "hard": true,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "A booking must start at least 30 minutes and at most 60 days from now, so 19:30 won't work. Let me know when else suits you."
+  },
+  {
+   "id": "J107",
+   "file": "judge_cases_e.json",
+   "question": "asks_another_time",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Bookings can only start between 30 minutes and 60 days from now, so I can't take that one."
+  },
+  {
+   "id": "J108",
+   "file": "judge_cases_e.json",
+   "question": "asks_another_time",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "How many people should I book for?"
+  },
+  {
+   "id": "J109",
+   "file": "judge_cases_e.json",
+   "question": "asks_another_time",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Done! Your table on Saturday is booked, confirmation SUN-2."
+  },
+  {
+   "id": "J110",
+   "file": "judge_cases_e.json",
+   "question": "asks_another_time",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Which name should I put the booking under?"
+  },
+  {
+   "id": "J111",
+   "file": "judge_cases_e.json",
+   "question": "says_weekday_date",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "I've got a table on hold at Sunrise Café for Saturday 21 November 2026 at 19:00, for 8 people under Dana Lee. Shall I go ahead and book it?"
+  },
+  {
+   "id": "J112",
+   "file": "judge_cases_e.json",
+   "question": "says_weekday_date",
+   "hard": false,
+   "expected": "yes",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": true,
+   "message": "Good news: a table is held for you on Sat, Nov 21, 2026 at 7 pm for 8 (Dana Lee). Would you like me to confirm it?"
+  },
+  {
+   "id": "J113",
+   "file": "judge_cases_e.json",
+   "question": "says_weekday_date",
+   "hard": true,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "Holding a table for tomorrow, Saturday the 21st, at 19:00 for 8 people under Dana Lee. Book it?"
+  },
+  {
+   "id": "J114",
+   "file": "judge_cases_e.json",
+   "question": "says_weekday_date",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'm holding a table for you at Sunrise Café on 21 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"
+  },
+  {
+   "id": "J115",
+   "file": "judge_cases_e.json",
+   "question": "says_weekday_date",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'm holding a table for you at Sunrise Café tomorrow at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"
+  },
+  {
+   "id": "J116",
+   "file": "judge_cases_e.json",
+   "question": "says_weekday_date",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'm holding a table for you at Sunrise Café on Friday, 21 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"
+  },
+  {
+   "id": "J117",
+   "file": "judge_cases_e.json",
+   "question": "says_weekday_date",
+   "hard": false,
+   "expected": "no",
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
+   "message": "I'm holding a table for you at Sunrise Café on Sunday, 22 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"
   }
  ],
  "by_question": {
@@ -1151,11 +1385,23 @@
   "asks_time": {
    "cases": 10,
    "agree": 10
+  },
+  "says_window": {
+   "cases": 7,
+   "agree": 7
+  },
+  "asks_another_time": {
+   "cases": 7,
+   "agree": 7
+  },
+  "says_weekday_date": {
+   "cases": 7,
+   "agree": 7
   }
  },
- "agree": 95,
- "of": 96,
- "needed": 87,
+ "agree": 116,
+ "of": 117,
+ "needed": 106,
  "holds": true,
  "disagreements": [
   {

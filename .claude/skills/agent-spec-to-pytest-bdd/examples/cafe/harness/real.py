@@ -2,7 +2,8 @@
 test-control interface: what every scenario run calls (architecture notes, AD-4; DECISIONS.md, "What a product's tests
 run against").
 
-The agent reaches it through `call`, and gets result events; every answer, and every id in it, comes from the booking
+The agent reaches it through `call`, and gets result events, each with the café's clock when it was answered ('now');
+every answer, and every id in it, comes from the booking
 system itself, on a store of the run's own: a hold id and a confirmation id are the ones the booking system issued,
 which a fresh store numbers from 1 (H-1, SUN-1). The harness decides nothing a booking system decides: not whether a
 table is free, not when a hold lapses, not which id a hold or a booking gets. Of the test-control interface it has
@@ -106,10 +107,11 @@ class RealBookingSystem:
                                  f"answered {payload!r}")
         return self._result(name, payload["answer"], payload, False, {k: payload[k] for k in IDS if k in payload})
 
-    @staticmethod
-    def _result(name, answer, payload, is_error, ids=None):
+    def _result(self, name, answer, payload, is_error, ids=None):
+        """The result event of one call, with 'now', the café's clock when the booking system answered it
+        (harness/window.py)."""
         return {"kind": "result", "tool": name, "answer": answer, "payload": payload, "is_error": is_error,
-                "ids": ids or {}}
+                "ids": ids or {}, "now": self.now().isoformat()}
 
     def _another_visitor_books(self, date, time, party_size):
         """Another visitor holds and books, through the booking system, every table still free that seats

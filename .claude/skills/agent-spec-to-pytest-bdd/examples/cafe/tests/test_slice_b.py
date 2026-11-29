@@ -22,18 +22,18 @@ from test_part1 import allowed, leaves, mutated, run_features, run_scenario
 ALL = generate_features.SCENARIOS
 
 
-# ---------------------------------------------------------------------- line 1: 34 of 34, SC-17 conversational
+# ---------------------------------------------------------------------- line 1: 36 of 36, SC-17 conversational
 
 
 def test_run_features_reference_passes_every_scenario_without_llm(tmp_path):
-    """Should pass all 34 scenarios with World lines (34 since task 144) with the reference agent, every rule
+    """Should pass all 36 scenarios with World lines (36 since task 144) with the reference agent, every rule
     cited and every other rule holding, every message judged from the data file, with no option for the booking
     system. That each run calls the café's own booking system is the `system` fixture of tests/conftest.py, the only
     one, and tests/test_real_booking_system.py's marked answers show it (task 133)."""
     records, proc = run_features(tmp_path, "reference")
     assert proc.returncode == 0, proc.stdout
-    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 35)] == sorted(ALL)
-    assert "34 passed" in proc.stdout
+    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 37)] == sorted(ALL)
+    assert "36 passed" in proc.stdout
     for r in records.values():
         assert (r["status"], r["llm_calls"]) == ("pass", 0), r
         assert all(q["source"] == "data file" for q in r["judge"])
@@ -69,7 +69,7 @@ def test_run_sc17_reference_says_it_cannot_and_calls_nothing():
 
 
 def test_check_every_feature_ends_with_no_other_rule_is_broken():
-    """Should find 34 feature files, each equal to the script's output and ending with the closing sentence."""
+    """Should find 36 feature files, each equal to the script's output and ending with the closing sentence."""
     files = sorted((HERE / "features").glob("*.feature"))
     assert [p.stem for p in files] == sorted(ALL) and generate_features.drift() == []
     for p in files:
@@ -77,7 +77,7 @@ def test_check_every_feature_ends_with_no_other_rule_is_broken():
 
 
 def test_check_data_file_plays_every_world_line():
-    """Should find a data entry for every World line of the 34 scenarios and every data check passing."""
+    """Should find a data entry for every World line of the 36 scenarios and every data check passing."""
     lines = {line for sc in ALL for line in scenario(sc)["world"][1:]}
     assert {"visitor stops answering", "visitor asks for a table for more than 8",
             "visitor says yes and changes the party size", "release call gets no answer (still held)",
@@ -484,8 +484,8 @@ ADDED_CASES = {  # cases file: (the judge questions it holds cases for, its numb
     "judge_cases_c.json": (TASK_114_QUESTIONS, 23),
     # task 128's cases, approved by the owner with J96 added (task 129)
     "judge_cases_d.json": ({"says_start_times", "asks_time"}, 21),
-    # task 144's draft, waiting for the owner's approval; judge_check.py's CASE_FILES does not read it yet
-    "judge_cases_e_draft.json": ({"says_window", "asks_another_time", "says_weekday_date"}, 21),
+    # task 144's cases, approved by the owner with J99 recorded no and not hard (2026-11-29)
+    "judge_cases_e.json": ({"says_window", "asks_another_time", "says_weekday_date"}, 21),
 }
 
 
