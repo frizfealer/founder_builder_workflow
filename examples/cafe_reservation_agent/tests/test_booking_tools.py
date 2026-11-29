@@ -12,6 +12,7 @@ import throwaway_store
 from cafe_agent.booking_system import HOLD_LIFETIME
 from cafe_agent.booking_tools import (BOOK, FAILED, HELD, HOLD, MAX_EXPIRIES, REFUSED, RELEASE, SUCCEEDED, UNKNOWN,
                                       Answered, BookingTools, SystemCall, Terms)
+from test_booking_system import holds, reservations
 
 TERMS = Terms(date="2026-11-21", time="19:00", party_size=8, name="Dana Lee")
 CHANGED = replace(TERMS, party_size=6)
@@ -259,25 +260,56 @@ def assert_refusal_after_unanswered_booking_does_not_say_nothing_was_booked(outc
     assert "not known whether the table was booked" in outcome.meaning
 
 
-def test_book_of_another_hold_after_an_unanswered_booking_is_refused(cafe):
-    """Should refuse any booking call later in the conversation once one got no answer, even of a table held after
-    the first was released, with a yes to its terms, sending nothing, since the first call may have booked the
-    visitor a table (R-11)."""
+def test_book_of_another_table_after_an_unanswered_booking_is_refused(cafe):
+    """Should refuse any booking call later in the conversation once one got no answer, sending nothing, also after
+    the visitor withdrew and asked for another table, which the tools do not hold either: the first table is still
+    held or booked, since no release is sent after an unanswered booking (R-11, R-06)."""
     tools = held_tools(cafe)
     tools.visitor_message()
     tools.record_yes(TERMS)
-    cafe.run(tools.book(), Withheld(did_work=False))  # it booked nothing, so the hold is there to release
+    cafe.run(tools.book(), Withheld(did_work=False))
     later = replace(TERMS, time="20:00")
-    tools.visitor_message()
-    cafe.run(tools.release(), ANSWERED)
-    _, held = cafe.run(tools.hold(later), ANSWERED)
-    assert (held.status, tools.held.hold_id) == (SUCCEEDED, "H-2")
+    tools.visitor_message()  # "Forget it. Can I have 20:00 instead?"
+    sent, released = cafe.run(tools.release())
+    assert (sent, released.status) == ([], REFUSED)
+    sent, held = cafe.run(tools.hold(later))
+    assert (sent, held.status) == ([], REFUSED)
     tools.visitor_message()
     tools.record_yes(later)
     sent, outcome = cafe.run(tools.book())
     assert (sent, outcome.status) == ([], REFUSED)
     assert "never sent again" in outcome.meaning
     assert_refusal_after_unanswered_booking_does_not_say_nothing_was_booked(outcome)
+
+
+@pytest.mark.parametrize("did_work, in_store, later_hold", [(True, ([], ["SUN-1"]), FAILED),
+                                                            (False, (["H-1"], []), SUCCEEDED)],
+                         ids=["it booked", "it booked nothing"])
+def test_release_after_an_unanswered_booking_sends_nothing_and_the_store_keeps_what_it_did(cafe, store, did_work,
+                                                                                         in_store, later_hold):
+    """Should refuse a release, or a change, after a booking call that got no answer, sending nothing and raising
+    nothing, whether or not that call booked the table: a reservation it made stays, since R-08 lets the agent
+    neither change nor cancel one, and a hold it left lapses by itself after its 10 minutes, freeing the table for
+    another visitor (C-03, C-05, R-11)."""
+    tools = held_tools(cafe)
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+    cafe.run(tools.book(), Withheld(did_work=did_work))
+    tools.visitor_message()  # "Forget it, then."
+    sent, released = cafe.run(tools.release())
+    assert (sent, released.status) == ([], REFUSED)
+    assert "not known whether the table was booked" in released.meaning
+    assert "lapses by itself" in released.meaning
+    assert "This call sent nothing to the booking system." in released.meaning
+    assert "nothing was booked" not in released.meaning.lower()
+    tools.visitor_message()  # "Make it 6 people, then."
+    sent, changed = cafe.run(tools.change(CHANGED))
+    assert (sent, changed.status) == ([], REFUSED)
+    assert "change could not be made" in changed.meaning
+    assert ([h[0] for h in holds(store)], [r[0] for r in reservations(store)]) == in_store
+    cafe.clock.move_on(HOLD_LIFETIME)
+    _, another = cafe.run(BookingTools().hold(TERMS), ANSWERED)  # another visitor, the café's one table for 8
+    assert another.status == later_hold
 
 
 def nothing_held(tools, cafe):

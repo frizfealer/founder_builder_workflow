@@ -24,7 +24,8 @@ they refuse what the rules forbid, so a rule holds even when the conversation ag
   A change holds a new table, so it voids the yes given before it (R-04);
 - a call the booking system does not answer comes back as UNKNOWN, apart from success and failure, since it may have
   done its work (D2); so once a booking call got no answer, no booking call is sent again in the conversation, of
-  that table or any other (R-11).
+  that table or any other (R-11), and no release either, since the hold may now be a reservation, which the agent
+  neither changes nor cancels (R-08); a hold the call did not book lapses by itself after its 10 minutes.
 
 The tools do no I/O. `hold`, `book`, `release` and `change` are generators: each yields each SystemCall it sends,
 is sent back the booking system's reply (Answered or Unanswered), and returns the Outcome for the conversation agent.
@@ -232,7 +233,16 @@ class BookingTools:
 
     def release(self):
         """Withdraw the proposal of the held table and release its hold: the visitor withdrew, or asked for a change.
-        The proposal is withdrawn whatever the booking system answers, so no yes to it books anything (R-03, R-07)."""
+        The proposal is withdrawn whatever the booking system answers, so no yes to it books anything (R-03, R-07).
+        After a booking call that got no answer, no release is sent and the record stays as it is: that call may have
+        made the hold a reservation, which the agent may neither change nor cancel (R-08), and a hold it did not book
+        lapses by itself after its 10 minutes (C-03)."""
+        if any(c.call.tool == BOOK and c.answer is None for c in self.calls):
+            # That call may have booked the table, so this refusal must not say that nothing was booked (R-11).
+            return Outcome(REFUSED, "A booking call in this conversation got no answer and may have booked the table, "
+                                    "so no release is sent: a reservation is neither changed nor cancelled. It is not "
+                                    "known whether the table was booked; if it was not, its hold lapses by itself "
+                                    "within 10 minutes. This call sent nothing to the booking system.")
         if self.held is None:
             return Outcome(REFUSED, "No table is held, so there is nothing to release. Nothing was sent to the booking "
                                     "system.")
