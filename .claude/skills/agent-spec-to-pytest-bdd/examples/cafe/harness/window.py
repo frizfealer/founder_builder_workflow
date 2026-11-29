@@ -9,9 +9,9 @@ booking system each result event with the clock's time when it answered (harness
 acts is that of the last event before it (`now_at`): after a hold the World says expired, the result's, 10 minutes on
 from the visitor's yes, which is what tells a hold again inside the window from one outside it (R-10, SC-35).
 
-The reference agent (harness/agents.py) and the rule checkers (harness/checkers.py r14, r15) both read this module, so
-a fault here makes them agree and no scenario run or broken variant catches it. tests/test_window.py pins it with
-times and dates of its own.
+The reference agent (harness/agents.py) and the rule checkers (harness/checkers.py r04, r10, r14, r15) both read this
+module, so a fault here makes them agree and no scenario run or broken variant catches it. tests/test_window.py pins it
+with times and dates of its own.
 
 A start is inside the allowed window when it is at least values.earliest_minutes and at most values.latest_days after
 now. A visitor's request asks for values.date at values.time unless its entry says otherwise: its terms, or a day

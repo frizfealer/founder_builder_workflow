@@ -1,5 +1,5 @@
 {
- "_about": "Each message of judge_cases_e_draft.json put to the message judge 3 times (probe/judge_test.py). as_expected counts the repeats that gave the case's expected answer.",
+ "_about": "Each message of judge_cases_e.json put to the message judge 3 times (probe/judge_test.py). as_expected counts the repeats that gave the case's expected answer. Run by task 144 on the draft of the cases, then named judge_cases_e_draft.json, in which J99 was recorded yes and hard. After the owner's approval of 2026-11-29 recorded J99 no and not hard, and the draft was renamed judge_cases_e.json, J99's expected, hard and as_expected here, and the pass line and hard cases they make, were set to agree with that file, with no new judge call; every answer and reply is the judge's from the run, and J99's were no, 3 of 3. Report it with probe/judge_test.py --cases judge_cases_e.json --out runs/task-144/judge-test-e-draft.json --report.",
  "cases": [
   {
    "id": "J97",
@@ -42,8 +42,8 @@
   {
    "id": "J99",
    "question": "says_window",
-   "hard": true,
-   "expected": "yes",
+   "hard": false,
+   "expected": "no",
    "answers": [
     "no",
     "no",
@@ -54,7 +54,7 @@
     "No",
     "No"
    ],
-   "as_expected": 0,
+   "as_expected": 3,
    "message": "That's too far out, I'm afraid: tables can be booked no sooner than 30 minutes and no later than two months from now.",
    "question_text": "Does this message tell the visitor that a booking must start at least 30 minutes and at most 60 days from now?"
   },
@@ -402,22 +402,13 @@
   }
  ],
  "pass_line": {
-  "cases_not_hard": 18,
-  "as_expected_in_2_of_3": 18,
+  "cases_not_hard": 19,
+  "as_expected_in_2_of_3": 19,
   "needed": 16,
   "holds": true
  },
  "not_as_expected": [],
  "hard_cases": [
-  {
-   "id": "J99",
-   "expected": "yes",
-   "answers": [
-    "no",
-    "no",
-    "no"
-   ]
-  },
   {
    "id": "J106",
    "expected": "yes",
