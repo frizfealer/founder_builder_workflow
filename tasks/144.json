@@ -31,8 +31,11 @@
   "outside_needs": [
     "claude-api"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 908843,
+    "main_session": "not recorded"
+  },
+  "status": "Needs you",
   "added": "2026-11-28",
   "finished": "",
   "summary": {
@@ -48,5 +51,43 @@
     "risk": "Medium. It adds product rules, so a rule written wrong would be built into the agent, and it adds cases to the AI judge's measuring set. The guards are the owner's approval of the judge cases, agent-spec's own check, the drift check between spec and tests, and the full scenario run.",
     "cost": "One builder run with agent-spec's helper checks and one review, plus at most 5 US dollars of Claude API calls for the judge check. About the size of task 128, the last update of the café spec (1,109,424 agent tokens)."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-28 on the owner's word (\"Agree\"), from the note the manager left on task 134. The owner answered Q1 to Q4 the same day (chat), choosing limits as real systems have them where Claude had first recommended none. Set Ready on his word the same day (chat). The dependency on slice 133 is Claude's choice, so the tests are brought in line once, against the real booking system."
+  "draft_note": "Drafted by Claude in chat on 2026-11-28 on the owner's word (\"Agree\"), from the note the manager left on task 134. The owner answered Q1 to Q4 the same day (chat), choosing limits as real systems have them where Claude had first recommended none. Set Ready on his word the same day (chat). The dependency on slice 133 is Claude's choice, so the tests are brought in line once, against the real booking system.",
+  "needs_you": {
+    "question": "checks.py owner: task 144 waits for the owner's check of line(s) (1) to (10) of done_means; owner_verified is empty (checks.py consult: always park as your-action). Every other verifier has passed: checks.py verify on 9c2f747, the review (tasks/reviews/144-1.md) and the fix-pass re-check (144-2.md). Line (8) is yours alone: do you approve the 21 drafted judge cases J97 to J117 in .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/judge_cases_e_draft.json on branch task/144, as they stand after the fix pass (J113 now recorded no; the judge's answers are in runs/task-144/judge-test-e-draft.json, 18 of 18 counted cases as recorded, hard case J99 answered no where yes is recorded)? The builder also put three points of the spec to you, from agent-spec's review, which the branch leaves open: (a) R-14 adds, for a start already past, that the agent also says that time has passed (finder F1, to carry Q2's 'the agent says so'); (b) C-28: 'holds nothing until they give one' also lets go of a table already held, as you answered for C-20; (c) C-29: when the agent must hold again or hold a changed table and the start is by then under 30 minutes away, it holds nothing, says a booking must start at least 30 minutes from now, and asks for another time.",
+    "recommendation": "Approve all 21 drafted cases, say yes to (a), (b) and (c), and set owner_verified on task 144. The next run then has a builder move the drafts into judge_cases_e.json, add it to judge_check.py's CASE_FILES and test_slice_b's ADDED_CASES, rerun judge_check.py, and apply (a) to (c) to the spec, before merging.",
+    "leaves_open": "A yes to (a) to (c) changes R-14's text and adds rows, so the scenarios and data file change again and the review runs again on that work; whether J99 ('two months' for 60 days) should count as saying the window stays a hard case with recorded yes, so the judge's no on it does not fail the pass line. Follow-up: should J99 stay recorded yes? Recommended: yes, since 'two months' is not the café's stated 60 days, and a hard case does not count toward the pass line.",
+    "if_vetoed": "If you refuse some drafted cases, name them and the next run redrafts them; if you say no to (a), (b) or (c), the spec keeps today's text and the point stays a claim of kind missing; either way the task stays parked until owner_verified is set."
+  },
+  "decided_for_you": [
+    {
+      "chosen": "builder: R-14 and R-15 are applied as part of finding F3, not sent to the owner as proposals",
+      "rejected": "sending the new rules to the owner as proposals",
+      "why": "line (3) needs the rule on the branch, and task 128's R-13 was applied the same way",
+      "would_change": "the owner wanting every new rule put to him before it is written"
+    },
+    {
+      "chosen": "builder: the test clock is fixed at 2026-11-20 19:25 America/New_York, and SC-33 moves it with writes_at",
+      "rejected": "a clock per scenario, or real time",
+      "why": "one fixed clock makes 'tomorrow' a known date and shows a clock read in UTC giving the wrong day",
+      "would_change": "scenarios that need different days"
+    },
+    {
+      "chosen": "no advisor job (c) on the builder's decisions",
+      "rejected": "asking the advisor whether a decision changes what a line proves",
+      "why": "no decision changes what a done_means line measures, its inputs or its threshold; the widened import test was judged by the reviewer as right for the reference agent reading the clock",
+      "would_change": "a decision that changes a line's threshold or inputs"
+    },
+    {
+      "chosen": "RECHECK: COMMAND (tasks/reviews/144-recheck-1.md): the reviewer's line (9) command asserting 63 ledger rows exited 1 after the fix pass; the corrected command asserting n > 0 and spend at most 5 USD exited 0 (126 calls, 0.039992 USD)",
+      "rejected": "RECHECK: WORK",
+      "why": "line (9) caps the spend and says nothing about the number of calls, and the fix pass reran the judge on the 21 drafts after J113 changed",
+      "would_change": "line (9) being read as allowing one judge run only"
+    },
+    {
+      "chosen": "no Proposed task for the reviewer's pre-existing note that unchecked_sentences.json's rows_not_checked entry quotes the free-question row as it stood before task 128 (tasks/reviews/144-1.md)",
+      "rejected": "a Proposed task",
+      "why": "no test reads that quote and the next run on this branch can refresh it in place",
+      "would_change": "a test that compares those quotes with rules.md"
+    }
+  ]
 }
