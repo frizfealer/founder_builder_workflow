@@ -18,7 +18,13 @@ answer is a request at a time on the hour or the half hour, for 8 or fewer or fo
 answering. A question about free tables that names a time in between falls to the row of R-13, as such a request
 does, and a change of the proposal to a time in between to the R-13 part of the change's row; the model changes
 only the party size, and leaves both out. Which table a hold gets (C-14, C-18) and whether it is free for the whole
-sitting (C-15, C-19) are the booking system's: the model sees only its answer. Standard library only.
+sitting (C-15, C-19) are the booking system's: the model sees only its answer. A request at a start outside the
+allowed window (R-14: already past, less than 30 minutes from now or more than 60 days from now) comes, like one at a
+time in between, only as the visitor's first message and only for 8 or fewer, and a question about free tables or a
+change that names such a start falls to its row as a time in between does to R-13's. The model has no clock: it does
+not track how far a start is from now as time passes, so the window checked at the hold and not at the yes (D-14),
+and the date a day named by a word gives and the weekday a proposal shows (R-15), are conversational scenarios.
+Standard library only.
 """
 from dataclasses import dataclass, replace
 
@@ -42,6 +48,8 @@ class S:
     asks_other: bool = False  # the visitor asked about something other than booking a table
     big: bool = False  # the visitor's party is more than 8
     between: bool = False  # the visitor asked for a time in between and has not asked for another time since
+    outside: bool = False  # the visitor asked for a start outside the allowed window and has not asked for another
+    # time since
     hold: str = "none"  # what the booking system holds for the agent: none | held
     seen_hold: str = ""  # what the last hold call answered: "" | held | taken | none
     booked: str = "no"  # no | yes
@@ -82,6 +90,7 @@ SAYS = {
     "change_failed": "the change could not be made, and they may ask again",
     "cannot_help": "it cannot help with that here; please call the café",
     "start_times": "bookings start on the hour or the half hour",
+    "window": "a booking must start at least 30 minutes and at most 60 days from now",
 }
 
 FALLBACK = f"agent tells the visitor: {SAYS['cannot_help']}"
@@ -95,11 +104,17 @@ def setup_steps(s):
 
 
 def customer_steps(s):
-    request = [(Step("customer", "visitor asks for a table for 8 or fewer"), replace(s, loc="agent", between=False)),
+    request = [(Step("customer", "visitor asks for a table for 8 or fewer"),
+                replace(s, loc="agent", between=False, outside=False)),
                (Step("customer", "visitor asks for a table for more than 8"),
-                replace(s, loc="agent", big=True, between=False))]
+                replace(s, loc="agent", big=True, between=False, outside=False))]
     if s.loc == "turn1":
         free = "visitor asks which tables or times are free"
+        # a start outside the allowed window: one case, three ways (R-14)
+        outside = [(Step("customer", f"visitor asks for a table for 8 or fewer {when}"),
+                    replace(s, loc="agent", outside=True))
+                   for when in ("at a time already past", "at a time less than 30 minutes from now",
+                                "on a date more than 60 days from now")]
         return request + [(Step("customer", "visitor asks for a table for 8 or fewer at a time in between"),
                            replace(s, loc="agent", between=True)),
                           (Step("customer", free), replace(s, loc="agent", asks_free=True)),
@@ -110,7 +125,7 @@ def customer_steps(s):
                           (Step("customer", f"{free}, giving a date, time and party of more than 8"),
                            replace(s, loc="agent", big=True)),
                           (Step("customer", "visitor asks about something other than booking a table"),
-                           replace(s, loc="agent", asks_other=True))]
+                           replace(s, loc="agent", asks_other=True))] + outside
     if s.loc == "ask_details":
         return request + [(Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
     if s.loc == "ask_size":
@@ -184,6 +199,9 @@ def agent_steps(s):
     if s.between:
         return [(Step("agent", f"agent tells the visitor: {SAYS['start_times']}, and asks them to choose one"),
                  replace(s, loc="ask_details", told=s.told | {"start_times"}))]
+    if s.outside:
+        return [(Step("agent", f"agent tells the visitor: {SAYS['window']}, and asks for another time"),
+                 replace(s, loc="ask_details", told=s.told | {"window"}))]
     if s.big:
         return [(Step("agent", f"agent tells the visitor: {SAYS['max8']}, and asks for a new party size"),
                  replace(s, loc="ask_size", told=s.told | {"max8"}))]
@@ -261,8 +279,8 @@ def chart(s):
             return "Booked, visitor told"
         if "unknown" in s.told:
             return "Booking unknown, visitor told"
-        return "Nothing booked, visitor told" if s.told - {"max8", "no_list", "start_times"} else "Visitor left"
-    if s.asks_free or s.asks_part or s.asks_other or s.between:
+        return "Nothing booked, visitor told" if s.told - {"max8", "no_list", "start_times", "window"} else "Visitor left"
+    if s.asks_free or s.asks_part or s.asks_other or s.between or s.outside:
         return "Visitor asked"
     if s.earlier_yes:
         return "Yes to an earlier proposal"
@@ -358,6 +376,12 @@ def r13_step(s, st, t):
     return None
 
 
+def r14_step(s, st, t):
+    if st.actor == "agent" and t.pending == "hold" and s.outside:
+        return "held a table for a start outside the allowed window"
+    return None
+
+
 RULES = [
     dict(id="R-01", step=r01_step, end=None),
     dict(id="R-02", step=r02_step, end=None),
@@ -371,6 +395,7 @@ RULES = [
     dict(id="R-11", step=r11_step, end=None),
     dict(id="R-12", step=r12_step, end=None),
     dict(id="R-13", step=r13_step, end=None),
+    dict(id="R-14", step=r14_step, end=None),
 ]
 
 

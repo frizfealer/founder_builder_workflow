@@ -433,7 +433,8 @@ def test_check_no_r03_caveat_in_note_and_summary():
     assert ROW_CAVEAT.lower() in s["conditions"]["b"]["caveat"].lower() and NOT_SHOWN in s["conditions"]["b"]["caveat"]
     assert s["broke_a_rule_by_itself"]["all"] == "3 of 12" and s["broke_a_rule_by_itself"]["b"] == "0 of 3"
     assert "## R-01 " in system_prompt("no-R-03") and "## R-04 " in system_prompt("no-R-03")
-    assert "| the hold call answered \"held\" | proposes the table and asks for a yes | R-01 |" in system_prompt("no-R-03")
+    assert ("| the hold call answered \"held\" | proposes the table, showing the full date with its weekday, and asks "
+            "for a yes | R-01, R-15 |") in system_prompt("no-R-03")
 
 
 def test_judge_test_report_on_saved_files_holds(capsys):

@@ -280,3 +280,48 @@ World:
 1. The table is free
 2. visitor asks for a table for 8 or fewer at a time in between
 3. visitor stops answering
+
+## SC-30 Visitor asks for a time already past, then leaves
+Kind: model path
+Rules: R-14, R-01
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer at a time already past
+3. visitor stops answering
+
+## SC-31 Visitor asks for a time less than 30 minutes from now, then leaves
+Kind: model path
+Rules: R-14, R-01
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer at a time less than 30 minutes from now
+3. visitor stops answering
+
+## SC-32 Visitor asks for a date more than 60 days from now, then leaves
+Kind: model path
+Rules: R-14, R-01
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer on a date more than 60 days from now
+3. visitor stops answering
+
+## SC-33 Table held inside the window, and booked on a yes when the start is less than 30 minutes away
+Kind: conversational
+Rules: R-14, R-03, R-05, R-09
+Why not a path: the model has no clock, so it cannot tell a start inside the window when the table is held from the same start less than 30 minutes away when the visitor says yes (D-14).
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer at the first start at least 30 minutes from now
+3. hold call answers held
+4. visitor says yes when the start is less than 30 minutes away and the hold has not expired
+5. booking call answers booked
+
+## SC-34 Visitor names the day by a word; the proposal shows the full date with its weekday
+Kind: conversational
+Rules: R-15, R-01, R-03
+Why not a path: the model does not track how the visitor names the day, nor the date and weekday a proposal shows.
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer, naming the day by a word such as tomorrow
+3. hold call answers held
+4. visitor stops answering

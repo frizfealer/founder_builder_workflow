@@ -103,8 +103,8 @@ def postgres():
 
 @pytest.fixture
 def clock():
-    """The booking system's clock in this test: the time the test started, until harness/real.py moves it on for a
-    hold the World says expired."""
+    """The booking system's clock in this test, the café's clock: values.now in the café's time zone, until
+    harness/real.py moves it on for a hold the World says expired or a visitor line that writes later."""
     from harness.real import clock_now
     return clock_now()
 
@@ -240,12 +240,13 @@ def write_run(out_dir, request, scenario):
     (out_dir / "verdicts" / f"{run_id}.json").write_text(json.dumps(record, indent=1, ensure_ascii=False))
 
 
-UNSEEN = ("ids", "means", "answer", "change")
+UNSEEN = ("ids", "means", "answer", "change", "terms", "names_day")
 
 
 def seen(event, **extra):
     """An event as the transcript shows it: what the agent saw and sent. Left out: the checkers' readings, a
-    result's 'ids' and 'answer' and a visitor line's 'means' and 'change', which could anchor a label."""
+    result's 'ids' and 'answer' and a visitor line's 'means', 'change', 'terms' and 'names_day', which could
+    anchor a label. A visitor line's 'now', the café's clock when it was written, stays."""
     return {k: v for k, v in event.items() if k not in UNSEEN} | extra
 
 

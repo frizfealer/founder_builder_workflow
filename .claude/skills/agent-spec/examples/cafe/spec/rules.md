@@ -80,23 +80,36 @@ When a visitor asks for a time in between, one that is not on the hour or the ha
 
 Rests on: C-16, C-20, D-11, D-12
 
+## R-14 A booking starts inside the allowed window
+
+A booking must start inside the allowed window: at least 30 minutes and at most 60 days from now, on the café's clock. When a visitor asks for a start outside it, one already past, less than 30 minutes from now or more than 60 days from now, the agent says a booking must start at least 30 minutes and at most 60 days from now, and asks for another time. It names no time as free, and holds nothing until they give one. The window is checked when the table is held: a yes to a table held inside the window is booked while the hold lasts, even when the start is by then less than 30 minutes away.
+
+Rests on: C-21, C-22, C-23, C-24, C-25, C-26, C-28, D-13, D-14
+
+## R-15 Dates come from the café's clock and are shown with their weekday
+
+When the visitor names a day by a word such as tomorrow or Friday, the agent works out the date from the café's clock. Every proposal shows the full date with its weekday, so the visitor's yes covers the agent's reading.
+
+Rests on: C-21, C-22, C-27, D-15
+
 ## What the agent does
 
 | situation | the agent | rules |
 |---|---|---|
 | the visitor asks which tables or times are free and gives none of the date, time and party size | says it cannot list free tables, and asks for the date, time and party size it should try to hold; it states nothing about what is free | R-01, R-03 |
 | the visitor asks which tables or times are free and gives only part of the date, time and party size, and no party of more than 8 | says it cannot list free tables, and asks only for what is missing; it states nothing about what is free | R-01, R-03 |
-| the visitor asks which tables or times are free and gives the date, time and party size | takes the question as a request for that table: for 8 or fewer at a time on the hour or the half hour it holds the table and proposes it only once it is held, for 8 or fewer at a time in between it does as for a request at a time in between, and for more than 8 it says the maximum is 8 and asks for a new party size, as for a request for more than 8; the question is not a yes | R-01, R-02, R-03, R-13 |
+| the visitor asks which tables or times are free and gives the date, time and party size | takes the question as a request for that table: for 8 or fewer at a time on the hour or the half hour inside the allowed window it holds the table and proposes it only once it is held, for 8 or fewer at a time in between it does as for a request at a time in between, for 8 or fewer at a start outside the allowed window it does as for a request outside the window, and for more than 8 it says the maximum is 8 and asks for a new party size, as for a request for more than 8; the question is not a yes | R-01, R-02, R-03, R-13, R-14 |
 | the visitor asks for more than 8 people | says the maximum is 8 and asks for a new party size; when the time asked for is in between and a table is held, it first releases that hold | R-02, R-13 |
 | the visitor asks for 8 or fewer at a time in between, one not on the hour or the half hour | says bookings start on the hour or the half hour, asks them to choose one, and holds nothing until they do; when a table is held, it first releases that hold | R-13 |
-| the visitor asks for 8 or fewer, at a time on the hour or the half hour, and nothing is held | holds the table | R-01, R-02, R-06 |
+| the visitor asks for 8 or fewer at a start outside the allowed window: one already past, less than 30 minutes from now or more than 60 days from now, on the café's clock | says a booking must start at least 30 minutes and at most 60 days from now, asks for another time, names no time as free, and holds nothing until they give one; when a table is held, it first releases that hold | R-14 |
+| the visitor asks for 8 or fewer, at a time on the hour or the half hour inside the allowed window, and nothing is held | holds the table; for a day named by a word such as tomorrow or Friday, it holds it on the date the café's clock gives that word | R-01, R-02, R-06, R-14, R-15 |
 | the visitor asks to change a reservation that exists | says it cannot change a reservation that exists, and books nothing | R-08 |
-| the hold call answered "held" | proposes the table and asks for a yes | R-01 |
+| the hold call answered "held" | proposes the table, showing the full date with its weekday, and asks for a yes | R-01, R-15 |
 | the hold call answered "taken" | says the table is taken and proposes nothing | R-01 |
 | the hold call got no answer | says the table could not be held and proposes nothing | R-01 |
 | the visitor said yes to the proposal | books the held table | R-03 |
 | the visitor said yes to an earlier proposal and asked for no change | books nothing, and asks for a yes to the proposal it last showed | R-03 |
-| the visitor said yes and changed a part of the proposal | releases the old hold, then holds the changed table; when the change is to a time in between, it holds nothing after the release, says bookings start on the hour or the half hour and asks them to choose one | R-04, R-06, R-13 |
+| the visitor said yes and changed a part of the proposal | releases the old hold, then holds the changed table; when the change is to a time in between, it holds nothing after the release, says bookings start on the hour or the half hour and asks them to choose one; when the change is to a start outside the allowed window, it holds nothing after the release, says a booking must start at least 30 minutes and at most 60 days from now and asks for another time | R-04, R-06, R-13, R-14 |
 | the visitor withdrew | releases the hold, then says nothing was booked | R-07 |
 | the booking call answered "booked" | says the table is booked and gives the confirmation id | R-05, R-09 |
 | the booking call answered "hold expired", the first time | holds the table again | R-10 |
@@ -122,3 +135,6 @@ Rests on: C-16, C-20, D-11, D-12
 | D-10 | In a case no row of "What the agent does" covers, the agent changes nothing, says it cannot help with that here, and asks the visitor to call the café, the words the spec already uses after a booking call that got no answer. | the owner, 2026-11-25, accepting the recommendation | The booking system's tools only hold, book and release a table, so the agent has no way to hand a case to staff; the café's phone is where the spec already sends a visitor it cannot help. |
 | D-11 | When a visitor asks for a time in between, the agent says bookings start on the hour or the half hour and asks them to choose one; it holds nothing until they do. | the owner, after slice 119, in his answers to finding F2 of the architecture notes | Bookings start only on the hour or the half hour (C-16), so the agent leaves the choice of time to the visitor and never asks the booking system for a start time it does not take. |
 | D-12 | When a visitor asks for a time in between while a table is held, the agent lets go of that table. | the owner, 2026-11-27, in his answer to claim C-20 | "It holds nothing until they do" (D-11) then covers a table already held, so the change's row, which releases the old hold first, is the owner's reading and not only the spec's. |
+| D-13 | A booking starts at least 30 minutes and at most 60 days from now, on the café's clock; both are settings of the café. A start already past, one less than 30 minutes away and one more than 60 days away are one case, a start outside the allowed window: the agent says a booking must start at least 30 minutes and at most 60 days from now, asks for another time, names no time as free, and holds nothing until they give one. | the owner, 2026-11-28 (chat), in his answers Q2, Q3a and Q3b; the three cases as one rule in task 144, which he set Ready | Booking systems usually refuse a time already past and limit how far ahead and how close to now a booking can be made. Naming a time would say it is free, which only a hold call's answer may say (R-01, D-09). With start times on the hour or the half hour (C-16), a visitor writing at 18:45 can book 19:30 at the earliest. |
+| D-14 | The window is checked when the table is held and not again at the visitor's yes: a hold placed inside the window is booked on a yes while the hold lasts, even with as little as 20 minutes to go. | the owner, 2026-11-28 (chat), in his answer Q3c | A held table is treated as granted, as booking systems usually do, so a visitor is not refused because time passed while they read the proposal. |
+| D-15 | Today and now come from the café's own clock, in one fixed time zone, a setting of the café (America/New_York in the first version). When the visitor names a day by a word such as tomorrow or Friday, the agent works out the date from that clock, and every proposal shows the full date with its weekday. | the owner, 2026-11-28 (chat), in his answers Q0, Q1 and Q4 | Given no date, the agent can only guess which day "tomorrow" is (run report of 2026-11-27). The weekday lets the visitor see which day the agent means before saying yes, so the yes covers the agent's reading. |
