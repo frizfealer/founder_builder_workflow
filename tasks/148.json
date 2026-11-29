@@ -4,7 +4,12 @@
   "item": "The café's test suite, which task 133 moved onto a throwaway Postgres, is measured to find where its time goes and made fast again, while each test keeps a store of its own that starts empty",
   "motivation": "Task 133 runs every café test against the real booking system on a throwaway Postgres, as AD-4 asks. The suite of .claude/skills/agent-spec-to-pytest-bdd/examples/cafe went from 28 seconds to about 5 minutes, and to about 10 minutes on task 144's branch (run report of 2026-11-28, Decided for you). The command is in that skill's verify.txt, so every task that touches the skill or the café runs it several times: the builder's check, checks.py verify, the try-merge. The owner said yes to a task (chat, 2026-11-29).",
   "notes": "MEASURE FIRST: the builder's report gives where the time goes before any change (starting the server, making a store per test, the tests themselves, the number of tests), from pytest's own timings, and the change follows from that; the cause is not known today. WAYS THE BUILDER MAY USE, its choice, logged: one Postgres server for the whole run with a cheap empty store per test (a database made from a template, or a schema per test), running the tests on several workers as task 141 did for the manager's tests, each worker with a server or stores of its own. WHAT MUST STAY, from DECISIONS.md, \"What a product's tests run against\": each test gets a store of its own that starts empty and is thrown away afterwards; records a scenario needs are made through the booking system's own interface; a failure switch only forces a failure. No test is deleted, skipped or marked to be left out. SAVED PAID RUNS: gate.py's record hashes examples/cafe_reservation_agent/throwaway_store.py (task 140), so a change to it makes the saved runs of earlier slices report as no longer matching; that is expected, the report says so, and this task makes no paid run. If a test of the skill fails for that reason alone, the builder says so and does not weaken the check. OTHER OPEN WORK: task 144 is parked with a kept branch, task/144, that adds scenarios; this task is built on the working branch and 144's branch is brought in line by the manager's try-merge. The builder follows the coding-principles skill.",
-  "depends_on": [],
+  "depends_on": [
+    {
+      "id": 149,
+      "soft": false
+    }
+  ],
   "source_chat": "founder_and_builder project chat, 2026-11-29",
   "done_means": "(1) The builder's report gives, before any change, the suite's wall time and where it goes, measured on the owner's Mac with the command of the skill's verify.txt. (2) After the change the same suite takes at most 90 seconds by the same measurement, or the report shows where the remaining time goes and why it cannot be cut while each test keeps a store of its own. (3) The suite collects no fewer tests than before, and no test is deleted, skipped, or marked to be left out or to run alone. (4) A test shows that two tests which each make a booking do not see each other's records, with the suite run as verify.txt runs it. (5) The suite passes in 3 runs in a row with the command as changed. (6) Every place that states the suite's command gives the one in use. (7) The default test run calls no AI model, and no paid run is made. (8) tasks.py lint passes and the commands of each skill's verify.txt pass.",
   "verified_by": [
@@ -21,7 +26,7 @@
     "examples"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-29",
   "finished": "",
   "summary": {
@@ -35,5 +40,5 @@
     "risk": "Medium. Tests that share a store by mistake could pass while hiding a booking another test made; the test of line (4) and three passing runs guard that, and reverting one merge undoes it. The saved paid runs of earlier slices will report as no longer matching the code, since the file that starts Postgres is part of their record.",
     "cost": "One builder run and one review, no Claude API calls. About 300,000 to 500,000 agent tokens, above task 141 (212,584) because each run of the suite is slow until the fix; estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-29 on the owner's word (\"Yes agree\"), from the note the manager left in the run report of 2026-11-28. The 90 seconds is Claude's target, not a measurement. Priority high is Claude's choice: every later café task pays the slow suite. Proposed: his Ready is not given."
+  "draft_note": "Drafted by Claude in chat on 2026-11-29 on the owner's word (\"Yes agree\"), from the note the manager left in the run report of 2026-11-28. The 90 seconds is Claude's target, not a measurement. Priority high is Claude's choice: every later café task pays the slow suite. Set Ready on his word the same day (chat). It waits for task 149, which changes the same file, throwaway_store.py, so the two are not built side by side."
 }

@@ -1,0 +1,37 @@
+{
+  "id": 149,
+  "title": "Café: the tests' throwaway Postgres also starts in a Claude Code cloud session",
+  "item": "examples/cafe_reservation_agent/throwaway_store.py finds the Postgres programs when they are not on PATH, and starts the server under an unprivileged user when the tests run as root, so the café's commands pass in a cloud session as they do on the owner's Mac",
+  "motivation": "The owner wants to run the workflow in Claude Code cloud sessions (chat, 2026-11-29). A cloud session on branch re-create-from-scratch ran the 13 commands of the 7 verify.txt files that day: 10 passed and 3 failed, all three the café's (generate_features.py --check, pytest -q, variant_results.py --check), and all from the throwaway Postgres not starting. Two causes, found one after the other: (1) initdb and pg_ctl are at /usr/lib/postgresql/16/bin and not on PATH, so throwaway_store raises MissingBinaries; (2) with that folder put on PATH for one run, `initdb: error: cannot be run as root`, and a cloud session runs as root. The session could not see whether anything else is wrong behind these two. The users claude (uid 999), ubuntu (1000) and postgres (102) exist there; uv is under /root/.local/bin.",
+  "notes": "WHAT CHANGES, in examples/cafe_reservation_agent/throwaway_store.py and its tests: (a) the programs are looked for on PATH first, as today, and when they are not there, where a Debian or Ubuntu package puts them (pg_config --bindir when it is on PATH, else the newest /usr/lib/postgresql/*/bin); MissingBinaries stays the error when none is found, and says where it looked. (b) When the process runs as root (uid 0), initdb and pg_ctl run as an unprivileged user that exists on the machine, with the data folder owned by that user and in a place it can reach; which user and by which command (runuser, su, setpriv) is the builder's choice, logged. The test process itself stays as it is and connects as today. When the process is not root, nothing changes: on the owner's Mac the commands run exactly as before. NO SETTING OUTSIDE THE REPO: the fix must not need a PATH entry or a setup script in the cloud environment. WHAT A MAC CANNOT SHOW: the builder cannot run as root with a packaged Postgres on the owner's Mac, so the root branch is tested by what command it builds, with the user id and the lookup faked; the real proof is the owner's cloud session after the merge, which runs the same 13 commands again. If the builder has Docker at hand it may also run the café's commands as root in an Ubuntu container with Postgres installed, and says so in its report; that is not required. SAVED PAID RUNS: gate.py's record hashes throwaway_store.py (task 140), so the saved runs of earlier slices will report as no longer matching the code; expected, and no paid run is made here. The builder follows the coding-principles skill.",
+  "depends_on": [],
+  "source_chat": "founder_and_builder project chat, 2026-11-29",
+  "done_means": "(1) A test shows that with initdb and pg_ctl absent from PATH and present in a folder such as /usr/lib/postgresql/16/bin, the lookup finds them there, and that MissingBinaries names every place it looked when they are nowhere. (2) A test shows that when the process's user id is 0 the commands that run initdb and pg_ctl are built to run as an unprivileged user and the data folder is given to that user, and that when it is not 0 the commands are the ones run today. (3) On the owner's Mac the café's three commands of the skill's verify.txt pass as before, and the suite collects no fewer tests. (4) The builder's report says which user and which command it chose for the root case and why, and whether it ran the root case for real anywhere. (5) The default test run calls no AI model, and no paid run is made. (6) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "bdd",
+    "examples"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-11-29",
+  "finished": "",
+  "summary": {
+    "what": [
+      "The file that starts a Postgres for the café's tests looks for the Postgres programs in the place Ubuntu installs them when they are not on the usual search path.",
+      "When the tests run as the root user, as they do in a Claude Code cloud session, Postgres is started under an ordinary user, since Postgres refuses to run as root.",
+      "On the owner's Mac nothing changes."
+    ],
+    "outcome": "The café's three test commands, the only ones of 13 that failed in the cloud session of 2026-11-29, can start their Postgres there. Whether they then pass is shown by running that session's check again after the merge.",
+    "scope": "Changes the one file that starts the tests' Postgres, and its tests. Leaves the booking system, the agent, the scenarios and the cloud environment's settings alone.",
+    "risk": "Low. The worst case is that the cloud session still fails for a reason the first run could not see, which costs one more small task; the Mac path is unchanged and checked by the full café suite, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. About 200,000 to 300,000 agent tokens, near task 141 (212,584); estimates by Claude in chat have run low."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-29 from the reply of the owner's cloud session that day. Priority high is Claude's choice: it is the one known blocker to running the workflow in the cloud. Proposed: his Ready is not given."
+}
