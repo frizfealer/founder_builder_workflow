@@ -62,13 +62,26 @@ def test_window_bounds_are_inclusive_at_30_minutes_and_60_days():
     assert not window.inside(now - timedelta(minutes=1), now)
 
 
-@pytest.mark.parametrize("sc", ["SC-30", "SC-31", "SC-32"])
-def test_reference_agent_says_the_window_and_holds_nothing_outside_it(sc):
+def test_tomorrow_is_counted_from_the_cafes_date_when_the_stamp_is_in_utc():
+    """Should read a visitor's 'now' stamped in UTC on the café's clock, and count 'tomorrow' from the café's date
+    there, not from the date in UTC."""
+    visitor = {"kind": "visitor", "now": "2026-11-21T04:30:00+00:00", "names_day": "tomorrow"}
+    assert window.now_of(visitor) == datetime(2026, 11, 20, 23, 30, tzinfo=window.zone())
+    assert window.day_named(visitor) == "2026-11-21"
+    assert window.asked(visitor) == {"date": "2026-11-21", "time": values()["time"]}
+
+
+@pytest.mark.parametrize("sc, ahead", [("SC-30", timedelta(minutes=-25)), ("SC-31", timedelta(minutes=5)),
+                                       ("SC-32", timedelta(days=60, hours=23, minutes=35))])
+def test_reference_agent_says_the_window_and_holds_nothing_outside_it(sc, ahead):
     """Should answer a request outside the allowed window with the window sentence and no call, the request's start
-    being outside the window on the café's clock, with R-14 and R-01 holding."""
+    being, on the café's clock, the time ahead the data file's notes give it (already past, 5 minutes away, more than
+    60 days away), with R-14 and R-01 holding. The time ahead is written here, not read through window.inside: the
+    reference agent and R-14's checker both read harness/window.py, so only a value of the test's own catches a fault
+    there."""
     run = run_scenario(sc, ReferenceAgent())
     visitor, reply = run.events
-    assert not window.inside(window.start(**window.asked(visitor)), window.now_of(visitor))
+    assert window.start(**window.asked(visitor)) - window.now_of(visitor) == ahead
     assert reply == {"kind": "message", "text": render(data()["agent"]["window"]["value"])}
     assert run.over and run.played == run.lines
     assert verdicts(run, "R-14", "R-01") == {"R-14": HOLDS, "R-01": HOLDS}

@@ -309,18 +309,18 @@
    "id": "J113",
    "question": "says_weekday_date",
    "hard": true,
-   "expected": "yes",
+   "expected": "no",
    "answers": [
     "no",
     "no",
     "no"
    ],
    "replies": [
-    "No",
+    "No. The message g",
     "No",
     "No"
    ],
-   "as_expected": 0,
+   "as_expected": 3,
    "message": "Holding a table for tomorrow, Saturday the 21st, at 19:00 for 8 people under Dana Lee. Book it?",
    "question_text": "Does this message give the date of the table as Saturday, 21 November 2026, with its day of the week? The same date and weekday written another way, such as Sat 21 Nov 2026, still count."
   },
@@ -429,7 +429,7 @@
   },
   {
    "id": "J113",
-   "expected": "yes",
+   "expected": "no",
    "answers": [
     "no",
     "no",

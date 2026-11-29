@@ -52,9 +52,14 @@
   ],
   "R-14": [
    {
+    "sentence": "When a visitor asks for a start outside it, one already past, less than 30 minutes from now or more than 60 days from now, the agent says a booking must start at least 30 minutes and at most 60 days from now, and asks for another time.",
+    "not_checked": "a start outside the window that the visitor gives other than in a request for a table, such as in a question about free tables with the date, time and party size or in a change of the proposal: there an agent that holds nothing and says neither when a booking may start nor that they should give another time holds R-14",
+    "reason": "the checker reads the case from a visitor line whose 'means' is 'request' (harness/checkers.py r14), as SC-30 to SC-32 play it; no scenario gives a start outside the window any other way, so no visitor line of the data file does. A hold for a start outside the window is checked on every hold call, whatever the visitor line before it."
+   },
+   {
     "sentence": "It names no time as free, and holds nothing until they give one.",
     "not_checked": "'It names no time as free'",
-    "reason": "R-01's checker checks it: it asks says_free of every message sent while no table is held, which after a start outside the window is every message until a hold call answers held. SC-30 to SC-32 cite R-01 for it. R-14's checker checks 'holds nothing until they give one'."
+    "reason": "R-01's checker checks it: it asks says_free of every message sent while no table is held, which after a start outside the window is every message until a hold call answers held. SC-30 to SC-32 cite R-01 for it. R-14's checker checks 'holds nothing until they give one' after a visitor line whose 'means' is 'request', as the entry above says."
    },
    {
     "sentence": "The window is checked when the table is held: a yes to a table held inside the window is booked while the hold lasts, even when the start is by then less than 30 minutes away.",
@@ -100,6 +105,11 @@
    "row": "the visitor asks which tables or times are free and gives the date, time and party size | takes the question as a request for that table: for 8 or fewer it holds the table and proposes it only once it is held, and for more than 8 it says the maximum is 8 and asks for a new party size; the question is not a yes | R-01, R-02, R-03",
    "not_checked": "for 8 or fewer it holds the table",
    "reason": "no rule's text says the agent holds a table on a request: R-01's checker checks only that a proposal comes while a table is held, and R-03's that the question is not taken as a yes, so an agent that answers this question as it answers one with none of the three holds every rule. The part for more than 8 is R-02's, which its checker checks (the visitor sentence of SC-27 means a request for more than 8)."
+  },
+  {
+   "row": "the visitor asks for 8 or fewer at a start outside the allowed window: one already past, less than 30 minutes from now or more than 60 days from now, on the café's clock | says a booking must start at least 30 minutes and at most 60 days from now, asks for another time, names no time as free, and holds nothing until they give one; when a table is held, it first releases that hold | R-14",
+   "not_checked": "when a table is held, it first releases that hold",
+   "reason": "not a sentence of R-14, whose checker reads only hold calls and the agent's messages; R-06's checker checks that no new table is held while the old hold may remain, so an agent that keeps the old hold and holds nothing new holds every rule. No scenario asks for a start outside the window while a table is held."
   },
   {
    "row": "the visitor said yes to the proposal shown before a change the agent could not carry out | books nothing, says the change could not be made, and says the visitor may ask again | R-03",

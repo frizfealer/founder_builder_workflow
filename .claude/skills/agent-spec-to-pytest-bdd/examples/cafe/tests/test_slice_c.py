@@ -203,8 +203,9 @@ def test_check_variant_code_imports_no_checker():
     assert [a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module == "harness"
             for a in n.names] == ["window"]
     window = ast.parse((HERE / "harness" / "window.py").read_text(encoding="utf-8"))
-    assert sorted(n.module for n in ast.walk(window) if isinstance(n, ast.ImportFrom)) == \
-        ["datetime", "harness.data", "zoneinfo"]
+    window_imported = [a.name for n in ast.walk(window) if isinstance(n, ast.Import) for a in n.names]
+    window_imported += [n.module for n in ast.walk(window) if isinstance(n, ast.ImportFrom)]
+    assert sorted(window_imported) == ["datetime", "harness.data", "zoneinfo"]
     assert all(c.__module__ == agents.__name__ for c in SLICE_C)
 
 

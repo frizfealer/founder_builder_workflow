@@ -5,7 +5,15 @@ Today and now come from the café's own clock, in the café's time zone (values.
 booking system's, which starts at values.now (harness/real.py) and moves on only where the scenario says so: when a
 visitor line writes at a later time (its writes_at), or for a hold the World says expired. The slot stamps each
 visitor event with the clock's time when the visitor wrote it ("now", harness/slot.py), and that is the time the
-reference agent and the checkers read: the agent acts on a visitor's message before the clock moves again.
+reference agent and the checkers read. On one path the clock moves with no new visitor line: for a hold the World says
+expired, the harness moves it on by the hold's lifetime (harness/real.py) and the agent holds again (R-10), and R-14's
+checker judges that hold against the earlier time the visitor wrote, up to one hold's lifetime (10 minutes) behind the
+booking system's clock. No scenario's start is near the window's limits there (about 23 hours away), so that gap
+decides no verdict today; a scenario that expires a hold close to a limit would need the clock of the hold call.
+
+The reference agent (harness/agents.py) and the rule checkers (harness/checkers.py r14, r15) both read this module, so
+a fault here makes them agree and no scenario run or broken variant catches it. tests/test_window.py pins it with
+times and dates of its own.
 
 A start is inside the allowed window when it is at least values.earliest_minutes and at most values.latest_days after
 now. A visitor's request asks for values.date at values.time unless its entry says otherwise: its terms, or a day
