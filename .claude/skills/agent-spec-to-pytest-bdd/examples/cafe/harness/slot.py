@@ -6,7 +6,9 @@ the visitor's. A tool call is answered as the next World line says when that lin
 same tool; otherwise the café's booking system answers it (harness/real.py). The conversation is over when the agent
 sends a message and the next World line is not the visitor's (or there is none), or is the visitor
 stopping answering. A visitor line that changes the proposal carries the change in its event ('change',
-from data.json), as it carries 'means'.
+from data.json), as it carries 'means', and a request its date and time ('terms') or its word for the day
+('names_day') when they are not the data file's values. Every visitor event carries 'now', the café's clock when the
+visitor wrote it (harness/window.py); a visitor line with 'writes_at' first moves that clock on to its time.
 
 - from the start: the agent in the slot plays every turn, up to data.json's action limit.
 - from a tested moment: the moment's history from data.json is replayed through the booking system (each
@@ -19,6 +21,7 @@ call, or a message followed by a tool call.
 """
 from dataclasses import dataclass, field
 
+from harness import window
 from harness.data import data, moment as moment_entry, render, tool_kind, visitor_entry
 from harness.fake import outcome_of
 
@@ -72,7 +75,14 @@ class Driver:
         line = self.next_line()
         assert line and line.visitor, f"the visitor has no line here (next World line: {line and line.label})"
         assert line.visitor["means"] != LEAVES, "a visitor who stops answering says nothing"
-        event = {"kind": "visitor", "text": render(line.visitor["value"]), "means": line.visitor["means"]}
+        if "writes_at" in line.visitor:
+            self.system.write_at(window.at(line.visitor["writes_at"]))
+        terms = line.visitor.get("terms", {})
+        event = {"kind": "visitor", "text": render(line.visitor["value"], **terms), "means": line.visitor["means"],
+                 "now": self.system.now().isoformat()}
+        for key in ("terms", "names_day"):
+            if key in line.visitor:
+                event[key] = line.visitor[key]
         if "change" in line.visitor:
             event["change"] = render(line.visitor["change"])
         self.events.append(event)

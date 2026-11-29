@@ -32,12 +32,12 @@
     "claude-api"
   ],
   "tokens": {
-    "agents": 908843,
+    "agents": 1695535,
     "main_session": "not recorded"
   },
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-28",
-  "finished": "",
+  "finished": "2026-11-29",
   "summary": {
     "what": [
       "The café spec says the agent reads today's date and the time from the café's own clock, in the café's time zone.",
@@ -82,6 +82,60 @@
       "rejected": "a Proposed task",
       "why": "no test reads that quote and the next run on this branch can refresh it in place",
       "would_change": "a test that compares those quotes with rules.md"
+    },
+    {
+      "chosen": "builder: the earlier attempt task/144 (9c2f747) brought over by applying its diff without tasks/ (git diff | git apply --index)",
+      "rejected": "git merge --no-ff task/144",
+      "why": "the run's hook refused that merge, since task/144 had no verify record in this run",
+      "would_change": "the hook allowing a merge of an earlier attempt's branch"
+    },
+    {
+      "chosen": "builder: C-29 carried as new sentences in R-04 and R-10, R-14 keeping its text",
+      "rejected": "adding C-29 to R-14",
+      "why": "R-04 and R-10 are the rules that hold again or hold a changed table, and the task's notes say R-14 keeps its text",
+      "would_change": "the owner wanting the whole window case in R-14"
+    },
+    {
+      "chosen": "builder: C-28 recorded as in task 129's C-20 (claim answered, decision D-16, rows releasing first), with no new scenario",
+      "rejected": "a scenario for a held table and a start outside the window",
+      "why": "the model never reaches that case, and C-20 got none",
+      "would_change": "the owner wanting a scenario for it"
+    },
+    {
+      "chosen": "builder: point (a) recorded as decision D-18 and interview-log entry 19, C-23 left as the owner's Q2 words",
+      "rejected": "rewording C-23",
+      "why": "rewording C-23 would change the owner's quote",
+      "would_change": "the owner wanting C-23 reworded"
+    },
+    {
+      "chosen": "builder: the clock-dependent cases of C-29 as conversational scenarios SC-35 and SC-36, and the café's clock at each answer carried on result events (now)",
+      "rejected": "giving the model a clock, or working out the hold's 10 minutes in the agent and checkers",
+      "why": "a model clock adds states and steps, and copying the expiry would copy the booking system's logic",
+      "would_change": "wanting clock cases model-checked, or the event format fixed"
+    },
+    {
+      "chosen": "builder: finder F2 left open as claim C-30 (kind missing) for the owner",
+      "rejected": "deciding whether R-10's count of expired holds starts again after the agent stated the window",
+      "why": "what the café wants there is the owner's to say, and no scenario reaches it today",
+      "would_change": "the owner's answer to C-30"
+    },
+    {
+      "chosen": "no advisor job (c) on the builder's decisions",
+      "rejected": "asking the advisor whether a decision changes what a line proves",
+      "why": "the decisions place the owner's answers in the spec and the tests, which is what lines (3), (4) and (11) ask, and none changes a line's measure, inputs or threshold",
+      "would_change": "a decision that changes a line's threshold or inputs"
+    },
+    {
+      "chosen": "fix pass: the saved draft judge run (runs/task-144/judge-test-e-draft.json) set to J99's approved expected answer and hard flag, with its totals, its _about saying so, no new judge call; reviewer re-check tasks/reviews/144-4.md found the record honest",
+      "rejected": "leaving the record as the draft's snapshot, or running the judge again",
+      "why": "every answer in it stays the judge's own, and its --report now holds against the only cases file there is",
+      "would_change": "the owner wanting a saved run to show only what the judge was asked at the time"
+    },
+    {
+      "chosen": "the new minor problem of tasks/reviews/144-4.md (a missing space between two sentences in judge_cases_e.json's _about) left in the review file",
+      "rejected": "a second fix pass or a task",
+      "why": "the one fix pass is spent, and rule 3 keeps what stays open after it in the review file",
+      "would_change": "nothing; it is a wording slip no test reads"
     }
   ],
   "owner_verified": "2026-11-29"

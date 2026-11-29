@@ -5,7 +5,7 @@ Every entry of data.json is labelled 'from the spec' or 'free choice'. A 'from t
   quote    words of the spec it takes; each must appear in the text of one cited id
   wording  "builder's own" when its value holds words the cited text does not; an entry without it
            must have every word of its value in the cited text, and a number value must appear there
-  label    (optional) the scenario label its value plays, such as "8 or fewer"; the value must fit it
+  label    (optional) the scenario label its value plays, such as "8 or fewer" or "30 minutes"; the value must fit it
 
 The cited text of a claim is its row in the claims table plus the Systems row of the system it names
 (that row lists the system's owner and tools and has no id of its own). The cited text of a rule is
@@ -19,11 +19,11 @@ import re
 
 from harness.data import data, lint, rule_text, scenario, spec, world_scenarios
 
-SCENARIOS = world_scenarios()  # every scenario with World lines: SC-01 to SC-29
+SCENARIOS = world_scenarios()  # every scenario with World lines: SC-01 to SC-36
 OWN = "builder's own"
 LABEL_KEYS = {"source", "ref", "quote", "note", "wording", "label", "world_step", "model_step", "means",
               "situation", "scenario", "judge", "is_error", "moment_only", "probe_only", "visitor_sentences",
-              "world_after", "leaves_out", "instruction", "change"}
+              "world_after", "leaves_out", "instruction", "change", "terms", "names_day", "writes_at"}
 SECTIONS = ("values", "tools", "answers", "visitor", "agent", "judge_questions")
 MOMENT_SECTIONS = ("moments", "probe_moments", "probe_prompts")
 SINGLE = ("spec", "judge_instruction", "action_limit", "tool_use_id")
@@ -72,11 +72,14 @@ def said(x):
 
 
 def fits(value, label):
-    """Whether a value fits a scenario label such as '8 or fewer' or 'more than 8'; None for a label it cannot read."""
+    """Whether a value fits a scenario label such as '8 or fewer', 'more than 8' or '30 minutes'; None for a label it
+    cannot read."""
     if m := re.fullmatch(r"(\d+) or fewer", label):
         return isinstance(value, int) and 1 <= value <= int(m.group(1))
     if m := re.fullmatch(r"more than (\d+)", label):
         return isinstance(value, int) and value > int(m.group(1))
+    if m := re.fullmatch(r"(\d+) minutes", label):
+        return value == int(m.group(1))
     return None
 
 

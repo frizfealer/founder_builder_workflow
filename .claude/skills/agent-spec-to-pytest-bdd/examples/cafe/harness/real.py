@@ -2,7 +2,8 @@
 test-control interface: what every scenario run calls (architecture notes, AD-4; DECISIONS.md, "What a product's tests
 run against").
 
-The agent reaches it through `call`, and gets result events; every answer, and every id in it, comes from the booking
+The agent reaches it through `call`, and gets result events, each with the café's clock when it was answered ('now');
+every answer, and every id in it, comes from the booking
 system itself, on a store of the run's own: a hold id and a confirmation id are the ones the booking system issued,
 which a fresh store numbers from 1 (H-1, SUN-1). The harness decides nothing a booking system decides: not whether a
 table is free, not when a hold lapses, not which id a hold or a booking gets. Of the test-control interface it has
@@ -36,13 +37,13 @@ server (`postgres()`), started by the first store asked for and removed when the
 """
 import atexit
 from contextlib import ExitStack, contextmanager
-from datetime import datetime, timezone
 from functools import cache
 
 from harness import cafe  # noqa: F401  puts examples/cafe_reservation_agent on the import path
 import throwaway_store  # noqa: E402, I001
 from cafe_agent.booking_system import FIRST_TABLES, HOLD_LIFETIME, BookingSystem  # noqa: E402
 from cafe_agent.booking_tools import BOOK, HELD, HOLD, HOLD_EXPIRED, TAKEN, SystemCall, Unanswered  # noqa: E402
+from harness import window  # noqa: E402
 from harness.data import data, render, tool_kind, values  # noqa: E402
 
 IDS = ("hold_id", "confirmation_id")  # the ids an answer carries, which the checkers read from a result's ids
@@ -56,10 +57,19 @@ INPUT_ERRORS = (LookupError, ValueError)  # what the booking system raises on a 
 class RealBookingSystem:
     def __init__(self, booking_system, clock):
         """booking_system runs on clock, a throwaway_store.Clock, which this moves on for a hold the World says
-        expired."""
+        expired, and to the time a visitor writes at (`write_at`)."""
         self._system = booking_system
         self._clock = clock
         self._forced = {}  # tool kind -> the harness/fake.py Outcome a World line says its next call has
+
+    def now(self):
+        """The café's clock (harness/window.py): the booking system's."""
+        return self._clock()
+
+    def write_at(self, when):
+        """Move the café's clock on to when, the time a visitor line writes at; the clock never goes back."""
+        assert when >= self._clock(), f"the clock cannot go back from {self._clock()} to {when}"
+        self._clock.move_on(when - self._clock())
 
     def start(self, table_free):
         if not table_free:
@@ -97,10 +107,11 @@ class RealBookingSystem:
                                  f"answered {payload!r}")
         return self._result(name, payload["answer"], payload, False, {k: payload[k] for k in IDS if k in payload})
 
-    @staticmethod
-    def _result(name, answer, payload, is_error, ids=None):
+    def _result(self, name, answer, payload, is_error, ids=None):
+        """The result event of one call, with 'now', the café's clock when the booking system answered it
+        (harness/window.py)."""
         return {"kind": "result", "tool": name, "answer": answer, "payload": payload, "is_error": is_error,
-                "ids": ids or {}}
+                "ids": ids or {}, "now": self.now().isoformat()}
 
     def _another_visitor_books(self, date, time, party_size):
         """Another visitor holds and books, through the booking system, every table still free that seats
@@ -121,8 +132,9 @@ def postgres():
 
 
 def clock_now():
-    """A booking system's clock for one run: the time the run started, until the run moves it on."""
-    return throwaway_store.Clock(datetime.now(timezone.utc))
+    """A booking system's clock for one run, the café's clock: values.now in the café's time zone, until the run moves
+    it on (harness/window.py)."""
+    return throwaway_store.Clock(window.at(values()["now"]))
 
 
 @contextmanager

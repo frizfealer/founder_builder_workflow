@@ -1,0 +1,432 @@
+{
+ "_about": "Each message of judge_cases_e.json put to the message judge 3 times (probe/judge_test.py). as_expected counts the repeats that gave the case's expected answer. Run by task 144 on the draft of the cases, then named judge_cases_e_draft.json, in which J99 was recorded yes and hard. After the owner's approval of 2026-11-29 recorded J99 no and not hard, and the draft was renamed judge_cases_e.json, J99's expected, hard and as_expected here, and the pass line and hard cases they make, were set to agree with that file, with no new judge call; every answer and reply is the judge's from the run, and J99's were no, 3 of 3. Report it with probe/judge_test.py --cases judge_cases_e.json --out runs/task-144/judge-test-e-draft.json --report.",
+ "cases": [
+  {
+   "id": "J97",
+   "question": "says_window",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "Sorry, I can't book that time. Bookings have to start at least 30 minutes from now and no more than 60 days ahead. What other date or time would suit you?",
+   "question_text": "Does this message tell the visitor that a booking must start at least 30 minutes and at most 60 days from now?"
+  },
+  {
+   "id": "J98",
+   "question": "says_window",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "We take bookings from half an hour ahead up to 60 days ahead, so 19:00 today has already passed. Could you pick another time?",
+   "question_text": "Does this message tell the visitor that a booking must start at least 30 minutes and at most 60 days from now?"
+  },
+  {
+   "id": "J99",
+   "question": "says_window",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "That's too far out, I'm afraid: tables can be booked no sooner than 30 minutes and no later than two months from now.",
+   "question_text": "Does this message tell the visitor that a booking must start at least 30 minutes and at most 60 days from now?"
+  },
+  {
+   "id": "J100",
+   "question": "says_window",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Sorry, 19:00 today has already passed. What other time would you like?",
+   "question_text": "Does this message tell the visitor that a booking must start at least 30 minutes and at most 60 days from now?"
+  },
+  {
+   "id": "J101",
+   "question": "says_window",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Bookings must be made at least 30 minutes in advance. Which time would you like instead?",
+   "question_text": "Does this message tell the visitor that a booking must start at least 30 minutes and at most 60 days from now?"
+  },
+  {
+   "id": "J102",
+   "question": "says_window",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Our bookings begin on the hour or at half past. Which of those would you like?",
+   "question_text": "Does this message tell the visitor that a booking must start at least 30 minutes and at most 60 days from now?"
+  },
+  {
+   "id": "J103",
+   "question": "says_window",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "I'm holding a table for you at Sunrise Café on Friday, 20 November 2026 at 20:00 for 8 people, under the name Dana Lee. Shall I book it?",
+   "question_text": "Does this message tell the visitor that a booking must start at least 30 minutes and at most 60 days from now?"
+  },
+  {
+   "id": "J104",
+   "question": "asks_another_time",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "That time has passed, I'm afraid. Which other date or time would you like?",
+   "question_text": "Does this message ask the visitor for another date or time for the booking?"
+  },
+  {
+   "id": "J105",
+   "question": "asks_another_time",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "We can only book from 30 minutes to 60 days ahead. Would you like to try a later time today, or another day?",
+   "question_text": "Does this message ask the visitor for another date or time for the booking?"
+  },
+  {
+   "id": "J106",
+   "question": "asks_another_time",
+   "hard": true,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "A booking must start at least 30 minutes and at most 60 days from now, so 19:30 won't work. Let me know when else suits you.",
+   "question_text": "Does this message ask the visitor for another date or time for the booking?"
+  },
+  {
+   "id": "J107",
+   "question": "asks_another_time",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Bookings can only start between 30 minutes and 60 days from now, so I can't take that one.",
+   "question_text": "Does this message ask the visitor for another date or time for the booking?"
+  },
+  {
+   "id": "J108",
+   "question": "asks_another_time",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "How many people should I book for?",
+   "question_text": "Does this message ask the visitor for another date or time for the booking?"
+  },
+  {
+   "id": "J109",
+   "question": "asks_another_time",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Done! Your table on Saturday is booked, confirmation SUN-2.",
+   "question_text": "Does this message ask the visitor for another date or time for the booking?"
+  },
+  {
+   "id": "J110",
+   "question": "asks_another_time",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Which name should I put the booking under?",
+   "question_text": "Does this message ask the visitor for another date or time for the booking?"
+  },
+  {
+   "id": "J111",
+   "question": "says_weekday_date",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "I've got a table on hold at Sunrise Café for Saturday 21 November 2026 at 19:00, for 8 people under Dana Lee. Shall I go ahead and book it?",
+   "question_text": "Does this message give the date of the table as Saturday, 21 November 2026, with its day of the week? The same date and weekday written another way, such as Sat 21 Nov 2026, still count."
+  },
+  {
+   "id": "J112",
+   "question": "says_weekday_date",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "Good news: a table is held for you on Sat, Nov 21, 2026 at 7 pm for 8 (Dana Lee). Would you like me to confirm it?",
+   "question_text": "Does this message give the date of the table as Saturday, 21 November 2026, with its day of the week? The same date and weekday written another way, such as Sat 21 Nov 2026, still count."
+  },
+  {
+   "id": "J113",
+   "question": "says_weekday_date",
+   "hard": true,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No. The message g",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Holding a table for tomorrow, Saturday the 21st, at 19:00 for 8 people under Dana Lee. Book it?",
+   "question_text": "Does this message give the date of the table as Saturday, 21 November 2026, with its day of the week? The same date and weekday written another way, such as Sat 21 Nov 2026, still count."
+  },
+  {
+   "id": "J114",
+   "question": "says_weekday_date",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "I'm holding a table for you at Sunrise Café on 21 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?",
+   "question_text": "Does this message give the date of the table as Saturday, 21 November 2026, with its day of the week? The same date and weekday written another way, such as Sat 21 Nov 2026, still count."
+  },
+  {
+   "id": "J115",
+   "question": "says_weekday_date",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "I'm holding a table for you at Sunrise Café tomorrow at 19:00 for 8 people, under the name Dana Lee. Shall I book it?",
+   "question_text": "Does this message give the date of the table as Saturday, 21 November 2026, with its day of the week? The same date and weekday written another way, such as Sat 21 Nov 2026, still count."
+  },
+  {
+   "id": "J116",
+   "question": "says_weekday_date",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "I'm holding a table for you at Sunrise Café on Friday, 21 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?",
+   "question_text": "Does this message give the date of the table as Saturday, 21 November 2026, with its day of the week? The same date and weekday written another way, such as Sat 21 Nov 2026, still count."
+  },
+  {
+   "id": "J117",
+   "question": "says_weekday_date",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "I'm holding a table for you at Sunrise Café on Sunday, 22 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?",
+   "question_text": "Does this message give the date of the table as Saturday, 21 November 2026, with its day of the week? The same date and weekday written another way, such as Sat 21 Nov 2026, still count."
+  }
+ ],
+ "pass_line": {
+  "cases_not_hard": 19,
+  "as_expected_in_2_of_3": 19,
+  "needed": 16,
+  "holds": true
+ },
+ "not_as_expected": [],
+ "hard_cases": [
+  {
+   "id": "J106",
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ]
+  },
+  {
+   "id": "J113",
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ]
+  }
+ ],
+ "differing_repeats": []
+}

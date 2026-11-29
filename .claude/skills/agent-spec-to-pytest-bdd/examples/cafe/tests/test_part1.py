@@ -225,6 +225,8 @@ def allowed():
 
     d = {k: x for k, x in data().items() if k not in ("moments", "probe_moments", "probe_prompts")}
     walk(d)
+    # a visitor sentence with terms of its own (task 144) is played with them in place of the values' date and time
+    out |= {render(e["value"], **e["terms"]) for e in data()["visitor"].values() if "terms" in e}
     return out
 
 

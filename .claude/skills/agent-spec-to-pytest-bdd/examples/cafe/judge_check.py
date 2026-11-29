@@ -1,7 +1,7 @@
 """The judge check: the LLM message judge on every recorded judge case, before its verdicts gate anything (task 119).
 
 Usage:
-  uv run python judge_check.py --ledger runs/task-119-usage.jsonl   Claude API calls: put each case of the four case
+  uv run python judge_check.py --ledger runs/task-119-usage.jsonl   Claude API calls: put each case of the five case
                                                                     files to the judge once, write runs/judge-check.json,
                                                                     print the report
   uv run python judge_check.py --report                             the report from runs/judge-check.json, no API call
@@ -29,7 +29,7 @@ from harness.judge import MessageJudge, Unclear, known_sentences, question_text 
 from probe import llm as probe_llm, money  # noqa: E402
 from probe.agent import judge_llm  # noqa: E402
 
-CASE_FILES = ("judge_cases.json", "judge_cases_b.json", "judge_cases_c.json", "judge_cases_d.json")
+CASE_FILES = ("judge_cases.json", "judge_cases_b.json", "judge_cases_c.json", "judge_cases_d.json", "judge_cases_e.json")
 OUT = HERE / "runs" / "judge-check.json"
 SHARE = 0.9  # of all the cases, the judge must agree on at least this share
 WORD = {True: "yes", False: "no", None: "unclear"}

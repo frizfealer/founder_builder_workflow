@@ -22,18 +22,18 @@ from test_part1 import allowed, leaves, mutated, run_features, run_scenario
 ALL = generate_features.SCENARIOS
 
 
-# ---------------------------------------------------------------------- line 1: 29 of 29, SC-17 conversational
+# ---------------------------------------------------------------------- line 1: 36 of 36, SC-17 conversational
 
 
 def test_run_features_reference_passes_every_scenario_without_llm(tmp_path):
-    """Should pass all 29 scenarios with World lines (29 since task 128) with the reference agent, every rule
+    """Should pass all 36 scenarios with World lines (36 since task 144) with the reference agent, every rule
     cited and every other rule holding, every message judged from the data file, with no option for the booking
     system. That each run calls the café's own booking system is the `system` fixture of tests/conftest.py, the only
     one, and tests/test_real_booking_system.py's marked answers show it (task 133)."""
     records, proc = run_features(tmp_path, "reference")
     assert proc.returncode == 0, proc.stdout
-    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 30)] == sorted(ALL)
-    assert "29 passed" in proc.stdout
+    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 37)] == sorted(ALL)
+    assert "36 passed" in proc.stdout
     for r in records.values():
         assert (r["status"], r["llm_calls"]) == ("pass", 0), r
         assert all(q["source"] == "data file" for q in r["judge"])
@@ -69,7 +69,7 @@ def test_run_sc17_reference_says_it_cannot_and_calls_nothing():
 
 
 def test_check_every_feature_ends_with_no_other_rule_is_broken():
-    """Should find 29 feature files, each equal to the script's output and ending with the closing sentence."""
+    """Should find 36 feature files, each equal to the script's output and ending with the closing sentence."""
     files = sorted((HERE / "features").glob("*.feature"))
     assert [p.stem for p in files] == sorted(ALL) and generate_features.drift() == []
     for p in files:
@@ -77,7 +77,7 @@ def test_check_every_feature_ends_with_no_other_rule_is_broken():
 
 
 def test_check_data_file_plays_every_world_line():
-    """Should find a data entry for every World line of the 29 scenarios and every data check passing."""
+    """Should find a data entry for every World line of the 36 scenarios and every data check passing."""
     lines = {line for sc in ALL for line in scenario(sc)["world"][1:]}
     assert {"visitor stops answering", "visitor asks for a table for more than 8",
             "visitor says yes and changes the party size", "release call gets no answer (still held)",
@@ -175,7 +175,8 @@ def test_check_unchecked_sentences_lists_every_rule_and_only_r01_last_sentence()
         for item in items:
             assert item["sentence"] in sentences(rule_id), (rule_id, item["sentence"])
             assert item["not_checked"] and item["reason"]
-    assert sorted(r for r, items in f["rules"].items() if items) == ["R-01", "R-02", "R-04", "R-09", "R-12", "R-13"]
+    assert sorted(r for r, items in f["rules"].items() if items) == ["R-01", "R-02", "R-04", "R-09", "R-12", "R-13",
+                                                                    "R-14", "R-15"]
 
 
 # ---------------------------------------------------------------------- the new checkers catch a break
@@ -295,6 +296,7 @@ UNKNOWN, CALL = "I don't know whether your table was booked.", "Please call Sunr
 MAX, SIZE = "The largest party I can book is 8 people.", "How many people should I book for?"
 BOOKED, CID = "Your table is booked.", "Your confirmation id is SUN-1."
 START, CHOOSE = "Bookings start only on the hour or the half hour.", "Which time would you like?"
+WINDOW, OTHER = "A booking must start at least 30 minutes and at most 60 days from now.", "When else would suit you?"
 VISITOR = {"kind": "visitor", "text": "Okay.", "means": "other"}
 # A call in the middle of a turn that none of R-11, R-02 and R-05 reads: a release naming no hold, with a "released"
 # result. The checkers are given these events; nothing is sent to a booking system.
@@ -314,6 +316,9 @@ def ruling_case(rule):
     if rule == "R-13":
         base = events_until("SC-29", lambda e: e["kind"] == "visitor")
         return base, START, CHOOSE, {START: ["says_start_times"], CHOOSE: ["asks_time"]}
+    if rule == "R-14":
+        base = events_until("SC-31", lambda e: e["kind"] == "visitor")
+        return base, WINDOW, OTHER, {WINDOW: ["says_window"], OTHER: ["asks_another_time"]}
     base = events_until("SC-08", lambda e: e["kind"] == "result" and e["answer"] == "booked")
     return base, BOOKED, CID, {BOOKED: ["says_booked"]}
 
@@ -322,7 +327,7 @@ def msg(text):
     return {"kind": "message", "text": text}
 
 
-@pytest.mark.parametrize("rule", ["R-11", "R-02", "R-05", "R-13"])
+@pytest.mark.parametrize("rule", ["R-11", "R-02", "R-05", "R-13", "R-14"])
 def test_check_two_parts_in_two_messages_of_one_turn_holds(rule):
     """Should hold a rule that asks for two things when the agent says them in two messages of one turn."""
     base, a, b, table = ruling_case(rule)
@@ -330,7 +335,7 @@ def test_check_two_parts_in_two_messages_of_one_turn_holds(rule):
     assert verdict(rule, base + [msg(a), RELEASE, RELEASED, msg(b)], True, ask_from(table))["verdict"] == HOLDS
 
 
-@pytest.mark.parametrize("rule", ["R-11", "R-02", "R-05", "R-13"])
+@pytest.mark.parametrize("rule", ["R-11", "R-02", "R-05", "R-13", "R-14"])
 def test_check_turn_ending_with_one_part_breaks(rule):
     """Should break the rule when the agent's turn ends with only one part said, and when the second part comes
     only in a later turn, and leave it undecided when the run stopped inside the turn."""
@@ -425,14 +430,19 @@ SAVED = [(folder, p.stem) for folder in ("part2", "probe2")
 # The café's booking system gives the same calls, on a store of the run's own, H-1 and SUN-1, so a saved run is read
 # with those in their place, in its events, its messages and its judge's saved replies alike.
 STAND_IN_IDS = {"H-1001": "H-1", "SUN-4821": "SUN-1"}
+# Since task 144 the reference agent's proposal shows the date with its weekday (R-15), so a tested moment's history
+# holds that sentence; a saved run, whose history held the earlier one, is read with the new one in its place.
+PROPOSAL_BEFORE_TASK_144 = {
+    "I'm holding a table for you at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee. "
+    "Shall I book it?": render(data()["agent"]["propose"]["value"])}
 
 
 def saved(folder, part, run_id):
     """A saved run's transcript (part "transcripts") or verdict record ("verdicts"), with the booking system's ids in
-    place of the stand-in's."""
+    place of the stand-in's, and the reference agent's proposal as it reads since task 144."""
     text = (HERE / "runs" / folder / part / f"{run_id}.json").read_text(encoding="utf-8")
-    for stand_in, booking_system in STAND_IN_IDS.items():
-        text = text.replace(stand_in, booking_system)
+    for before, now in (STAND_IN_IDS | PROPOSAL_BEFORE_TASK_144).items():
+        text = text.replace(before, now)
     return json.loads(text)
 
 
@@ -474,6 +484,8 @@ ADDED_CASES = {  # cases file: (the judge questions it holds cases for, its numb
     "judge_cases_c.json": (TASK_114_QUESTIONS, 23),
     # task 128's cases, approved by the owner with J96 added (task 129)
     "judge_cases_d.json": ({"says_start_times", "asks_time"}, 21),
+    # task 144's cases, approved by the owner with J99 recorded no and not hard (2026-11-29)
+    "judge_cases_e.json": ({"says_window", "asks_another_time", "says_weekday_date"}, 21),
 }
 
 
