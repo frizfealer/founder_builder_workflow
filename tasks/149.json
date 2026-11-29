@@ -18,10 +18,13 @@
     "bdd",
     "examples"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 305242,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-11-29",
-  "finished": "",
+  "finished": "2026-11-29",
   "summary": {
     "what": [
       "The file that starts a Postgres for the café's tests looks for the Postgres programs in the place Ubuntu installs them when they are not on the usual search path.",
@@ -33,5 +36,37 @@
     "risk": "Low. The worst case is that the cloud session still fails for a reason the first run could not see, which costs one more small task; the Mac path is unchanged and checked by the full café suite, and reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. About 200,000 to 300,000 agent tokens, near task 141 (212,584); estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-29 from the reply of the owner's cloud session that day. Priority high is Claude's choice: it is the one known blocker to running the workflow in the cloud. Set Ready on his word the same day (chat)."
+  "draft_note": "Drafted by Claude in chat on 2026-11-29 from the reply of the owner's cloud session that day. Priority high is Claude's choice: it is the one known blocker to running the workflow in the cloud. Set Ready on his word the same day (chat).",
+  "decided_for_you": [
+    {
+      "chosen": "builder: as root, initdb and pg_ctl run as the user postgres, through runuser -u postgres --",
+      "rejected": "nobody, claude or ubuntu as the user; su -c or setpriv as the command",
+      "why": "the Debian and Ubuntu Postgres package makes the postgres user to run the server, and runuser takes the command's own arguments and is made for root",
+      "would_change": "a cloud image whose Postgres comes without a postgres user, or with no util-linux"
+    },
+    {
+      "chosen": "builder: the root case also ran for real, as root in an Ubuntu 24.04 Docker container with Postgres 16 off PATH; the café's three commands and the café agent's 107 tests passed there",
+      "rejected": "proving the root case by the faked tests alone",
+      "why": "the task's notes allowed a container run when Docker was at hand, and it is the nearest to the cloud session a Mac can come",
+      "would_change": "the owner's cloud session failing after the merge"
+    },
+    {
+      "chosen": "no advisor job (c) on the builder's decisions",
+      "rejected": "asking the advisor whether a decision changes what a line proves",
+      "why": "the decisions pick the user, the command and how the root case is tested, which is what lines (2) and (4) ask the builder to choose, and none changes a line's measure, inputs or threshold",
+      "would_change": "a decision that changes a line's threshold or inputs"
+    },
+    {
+      "chosen": "the two new minor problems of tasks/reviews/149-2.md (a long docstring line in the skill's café conftest.py, and no test of the error when runuser is not found) left in the review file",
+      "rejected": "a second fix pass or a task",
+      "why": "the one fix pass is spent, and rule 3 keeps what stays open after it in the review file",
+      "would_change": "a cloud session that fails on that error"
+    },
+    {
+      "chosen": "no Proposed task for the builder's note that the café agent's own suite (examples/cafe_reservation_agent pytest) is in no skill's verify.txt",
+      "rejected": "a Proposed task to add it",
+      "why": "a verify.txt is a protected path and the run's checks name the suite per task today, so a task for it is the owner's to write",
+      "would_change": "a café change that merges with the café agent's suite failing"
+    }
+  ]
 }

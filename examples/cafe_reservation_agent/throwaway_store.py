@@ -7,9 +7,11 @@
 `server()` makes the server in a temporary folder from the installed binaries (BINARIES), on a free port of
 127.0.0.1 and no Unix socket, so it shares nothing with another Postgres on the machine, such as one on port 5432,
 and needs no daemon. It puts booking_system.create_store's store in the template database: the schema and the
-café's tables, no holds or reservations. When its `with` ends it stops the server and deletes the folder. It raises
-MissingBinaries, naming them, when a binary is not on PATH. Starting takes about 1 to 2 seconds; a copy of the
-template is quick, so a test run starts one server and gives each test its own store.
+café's tables, no holds or reservations. When its `with` ends it stops the server and deletes the folder. It runs
+the binaries from PATH when they are there, else from where a Debian or Ubuntu package puts them, off PATH (task
+149), and raises MissingBinaries, naming every place it looked, when they are in none. When this process runs as
+root, as in a Claude Code cloud session, it runs them as SERVER_USER, since both refuse root. Starting takes about 1
+to 2 seconds; a copy of the template is quick, so a test run starts one server and gives each test its own store.
 
 It also holds the two switches the tests force a failure with (AD-4). They only force a failure; every answer still
 comes from the booking system:
@@ -22,6 +24,9 @@ It serves the tests only, the café agent's and every scenario run of the café 
 cafe_agent package, not in it: the product does not ship it. gate.py records it with the agent's code, since every
 gating run uses it.
 """
+import os
+import pwd
+import re
 import shutil
 import socket
 import subprocess
@@ -38,12 +43,17 @@ from cafe_agent.booking_system import create_store
 from cafe_agent.booking_tools import Unanswered
 
 BINARIES = ("initdb", "pg_ctl")  # pg_ctl starts the postgres binary installed beside it
+PACKAGED = Path("/usr/lib/postgresql")  # a Debian or Ubuntu package puts each version's binaries in <version>/bin
 TEMPLATE = "cafe_template"
-USER = "postgres"
+USER = "postgres"  # the database's superuser, the one every conninfo connects as
+# The machine's user initdb and pg_ctl run as when this process runs as root, which both refuse: the user a Debian or
+# Ubuntu Postgres package makes to run the server.
+SERVER_USER = "postgres"
+SBIN = ("/usr/sbin", "/sbin")  # where util-linux puts runuser, folders root's PATH may lack
 
 
 class MissingBinaries(RuntimeError):
-    """A Postgres binary the throwaway server needs is not on PATH."""
+    """The Postgres binaries the throwaway server needs are not on PATH, nor where a package puts them."""
 
 
 @dataclass(frozen=True)
@@ -71,16 +81,14 @@ class Server:
 
 @contextmanager
 def server():
-    missing = [b for b in BINARIES if shutil.which(b) is None]
-    if missing:
-        raise MissingBinaries(f"the throwaway Postgres server needs {', '.join(missing)}, not found on PATH: "
-                              "install Postgres and put its bin folder on PATH")
+    initdb, pg_ctl = _binaries()
     folder = Path(tempfile.mkdtemp(prefix="cafe-postgres-"))
     data, log = folder / "data", folder / "server.log"
     try:
-        _run(["initdb", "-D", str(data), "-U", USER, "-A", "trust", "-E", "UTF8", "--no-locale"])
+        as_user = _unprivileged(folder)
+        _run([*as_user, initdb, "-D", str(data), "-U", USER, "-A", "trust", "-E", "UTF8", "--no-locale"])
         port = _free_port()
-        _run(["pg_ctl", "-D", str(data), "-l", str(log), "-w", "-o",
+        _run([*as_user, pg_ctl, "-D", str(data), "-l", str(log), "-w", "-o",
               f"-p {port} -c listen_addresses=127.0.0.1 -c unix_socket_directories=''", "start"], log)
         try:
             postgres = Server(port)
@@ -88,9 +96,48 @@ def server():
             create_store(postgres.conninfo(TEMPLATE))
             yield postgres
         finally:
-            _run(["pg_ctl", "-D", str(data), "-m", "immediate", "-w", "stop"])
+            _run([*as_user, pg_ctl, "-D", str(data), "-m", "immediate", "-w", "stop"])
     finally:
         shutil.rmtree(folder, ignore_errors=True)
+
+
+def _binaries():
+    """What to run each of BINARIES by, in order: its name, when all are on PATH; else its path in the first folder
+    holding them all, of pg_config --bindir, when pg_config is on PATH, and the newest PACKAGED/<version>/bin."""
+    if all(shutil.which(b) for b in BINARIES):
+        return BINARIES
+    folders = []
+    if shutil.which("pg_config"):
+        bindir = subprocess.run(["pg_config", "--bindir"], capture_output=True, text=True, check=True).stdout
+        folders.append(Path(bindir.strip()))
+    def version(bin_folder):  # by number, so 16 is newer than 9.6
+        return [int(n) for n in re.findall(r"\d+", bin_folder.parent.name)]
+    versions = sorted(PACKAGED.glob("*/bin"), key=version)
+    folders.append(versions[-1] if versions else PACKAGED / "*" / "bin")
+    for folder in folders:
+        if all(os.access(folder / b, os.X_OK) for b in BINARIES):
+            return tuple(str(folder / b) for b in BINARIES)
+    raise MissingBinaries(f"the throwaway Postgres server needs {', '.join(BINARIES)}, not found together on PATH, "
+                          f"in {', '.join(map(str, folders))}: install Postgres or put its bin folder on PATH")
+
+
+def _unprivileged(folder):
+    """The words to put before initdb's and pg_ctl's commands: none, unless this process runs as root, which both
+    refuse; then folder is given to SERVER_USER and they run as that user, by runuser (util-linux, on every Debian
+    and Ubuntu), found on PATH or in SBIN, so folder's parents must let that user through, as /tmp does."""
+    if os.getuid() != 0:
+        return []
+    try:
+        user = pwd.getpwnam(SERVER_USER)
+    except KeyError:
+        raise RuntimeError(f"running as root, the throwaway Postgres server runs initdb and pg_ctl as the user "
+                           f"{SERVER_USER}, which this machine does not have") from None
+    runuser = shutil.which("runuser", path=os.pathsep.join([os.environ.get("PATH", os.defpath), *SBIN]))
+    if not runuser:
+        raise RuntimeError(f"running as root, the throwaway Postgres server runs initdb and pg_ctl by runuser, not "
+                           f"found on PATH nor in {', '.join(SBIN)}")
+    os.chown(folder, user.pw_uid, user.pw_gid)
+    return [runuser, "-u", SERVER_USER, "--"]
 
 
 class Clock:

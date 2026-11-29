@@ -2,7 +2,6 @@
 the real booking system on the command's own throwaway Postgres, and the ledger it requires. No API call."""
 import json
 import sys
-import tempfile
 from contextlib import contextmanager
 from types import SimpleNamespace
 
@@ -31,9 +30,8 @@ def visitor(*lines):
 
 
 @pytest.fixture
-def servers(monkeypatch, tmp_path):
+def servers(monkeypatch, server_temp):
     """Each throwaway server talk.py starts, in a temporary folder of this test's own."""
-    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     started, server = [], throwaway_store.server
 
     @contextmanager
@@ -46,7 +44,7 @@ def servers(monkeypatch, tmp_path):
     return started
 
 
-def test_talk_books_a_table_and_removes_its_server(servers, tmp_path):
+def test_talk_books_a_table_and_removes_its_server(servers, server_temp):
     """Should carry the agent's calls to the real booking system, show the booking it made in the store before the
     server is removed, and remove the server and its folder when the conversation ends."""
     model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
@@ -61,7 +59,7 @@ def test_talk_books_a_table_and_removes_its_server(servers, tmp_path):
     assert shown[-1] == ("The booking store, before its server is removed:\n"
                          "  reservation SUN-1: table 3, 2026-12-05 19:00 to 20:30, party of 4, Dana Lee")
     [postgres] = servers
-    assert list(tmp_path.iterdir()) == []
+    assert list(server_temp.iterdir()) == []
     with pytest.raises(psycopg.OperationalError):
         psycopg.connect(postgres.conninfo("postgres"), connect_timeout=2)
 
