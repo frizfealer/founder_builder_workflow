@@ -49,6 +49,7 @@ USER = "postgres"  # the database's superuser, the one every conninfo connects a
 # The machine's user initdb and pg_ctl run as when this process runs as root, which both refuse: the user a Debian or
 # Ubuntu Postgres package makes to run the server.
 SERVER_USER = "postgres"
+SBIN = ("/usr/sbin", "/sbin")  # where util-linux puts runuser, folders root's PATH may lack
 
 
 class MissingBinaries(RuntimeError):
@@ -123,7 +124,7 @@ def _binaries():
 def _unprivileged(folder):
     """The words to put before initdb's and pg_ctl's commands: none, unless this process runs as root, which both
     refuse; then folder is given to SERVER_USER and they run as that user, by runuser (util-linux, on every Debian
-    and Ubuntu), so folder's parents must let that user through, as /tmp does."""
+    and Ubuntu), found on PATH or in SBIN, so folder's parents must let that user through, as /tmp does."""
     if os.getuid() != 0:
         return []
     try:
@@ -131,8 +132,12 @@ def _unprivileged(folder):
     except KeyError:
         raise RuntimeError(f"running as root, the throwaway Postgres server runs initdb and pg_ctl as the user "
                            f"{SERVER_USER}, which this machine does not have") from None
+    runuser = shutil.which("runuser", path=os.pathsep.join([os.environ.get("PATH", os.defpath), *SBIN]))
+    if not runuser:
+        raise RuntimeError(f"running as root, the throwaway Postgres server runs initdb and pg_ctl by runuser, not "
+                           f"found on PATH nor in {', '.join(SBIN)}")
     os.chown(folder, user.pw_uid, user.pw_gid)
-    return ["runuser", "-u", SERVER_USER, "--"]
+    return [runuser, "-u", SERVER_USER, "--"]
 
 
 class Clock:

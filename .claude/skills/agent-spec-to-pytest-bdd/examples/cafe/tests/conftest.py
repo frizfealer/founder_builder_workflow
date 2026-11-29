@@ -17,9 +17,9 @@ transcript file and one verdict file per run, in separate folders, so transcript
 transcript holds what the agent saw and did, and nothing that says what really happened behind an unanswered call
 or what a checker or the judge made of it. Every scenario runs against the café's own booking system
 (examples/cafe_reservation_agent/cafe_agent/booking_system.py), through harness/real.py, on a store of each test's own
-in a throwaway Postgres server the run starts and removes; it needs the Postgres binaries on PATH, and forces the
-failures a World line names (an expired hold, a call with no answer) by switches, never by an answer of its own
-(harness/real.py). The one answer it gives itself is the data file's "refused", for a call the booking system raises
+in a throwaway Postgres server the run starts and removes; it needs the Postgres binaries where
+examples/cafe_reservation_agent/throwaway_store.py looks for them, and forces the failures a World line names (an
+expired hold, a call with no answer) by switches, never by an answer of its own (harness/real.py). The one answer it gives itself is the data file's "refused", for a call the booking system raises
 an input error on, which only a scripted agent sends; a World line's answer for such a call is not checked. The drift
 check at session start replays the tested moments against it too.
 """

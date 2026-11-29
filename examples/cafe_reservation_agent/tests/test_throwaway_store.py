@@ -117,24 +117,26 @@ def test_server_without_both_binaries_in_the_packaged_folder_names_it(ran, tmp_p
 
 
 @pytest.fixture
-def root(ran, monkeypatch):
-    """The process runs as root, the machine has SERVER_USER as user 102 of group 104, and the folders given to a
-    user are recorded and not given."""
+def root(ran, monkeypatch, tmp_path):
+    """The process runs as root, the machine has SERVER_USER as user 102 of group 104 and runuser in tmp_path/sbin,
+    its only SBIN folder, off PATH, and the folders given to a user are recorded and not given."""
     chowned = []
     monkeypatch.setattr(throwaway_store.os, "getuid", lambda: 0)
+    monkeypatch.setattr(throwaway_store, "SBIN", (str(programs(tmp_path / "sbin", "runuser")),))
     monkeypatch.setattr(throwaway_store.pwd, "getpwnam", {"postgres": SimpleNamespace(pw_uid=102, pw_gid=104)}.get)
     monkeypatch.setattr(throwaway_store.os, "chown", lambda *given: chowned.append(given))
     return chowned
 
 
 def test_server_as_root_runs_initdb_and_pg_ctl_as_the_server_user(ran, root, tmp_path):
-    """Should run each command of today as SERVER_USER, postgres, by runuser, and give the server's folder to that
-    user, when the process is root: a Claude Code cloud session, with the binaries packaged and off PATH."""
+    """Should run each command of today as SERVER_USER, postgres, by the runuser in SBIN, and give the server's folder
+    to that user, when the process is root: a Claude Code cloud session, with the binaries packaged and runuser both
+    off PATH."""
     packaged = programs(tmp_path / "postgresql" / "16" / "bin", "initdb", "pg_ctl")
     with throwaway_store.server():
         pass
     data = data_folder(ran, tmp_path)
-    assert ran == [["runuser", "-u", "postgres", "--", *command]
+    assert ran == [[str(tmp_path / "sbin" / "runuser"), "-u", "postgres", "--", *command]
                    for command in commands_of_today(str(packaged / "initdb"), str(packaged / "pg_ctl"), data)]
     assert root == [(data.parent, 102, 104)]
 
