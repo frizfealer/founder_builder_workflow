@@ -14,6 +14,7 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 | A4 | Visitor asked | Asked for the date, time and party size | agent tells the visitor: bookings start on the hour or the half hour, and asks them to choose one |
 |  |  |  | agent tells the visitor: it cannot list free tables, and asks for the date, time and party size it should try to hold |
 |  |  |  | agent tells the visitor: it cannot list free tables, and asks only for what is missing of the date, time and party size |
+|  |  |  | agent tells the visitor: a booking must start at least 30 minutes and at most 60 days from now, and asks for another time |
 | A5 | Visitor asked | Nothing booked, visitor told | agent tells the visitor: it cannot help with that here; please call the café |
 | A6 | Change could not be made | Yes after a change that failed | visitor says yes to the proposal shown before the change |
 | A7 | Change could not be made | Nothing booked, visitor told | visitor stops answering |
