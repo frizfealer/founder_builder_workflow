@@ -1,5 +1,48 @@
 # Manager runs
 
+## Run 2026-11-28 20:42
+
+Stopped because: no task to take (no task is Ready).
+
+### Done
+- task 146: Manager: a change to the reviewer's eval runs that eval's tests before review, and the lists of what trials read are protected; merge 95668a5; tokens 287831 (task total 287831; main session: not recorded). eval/manage-reviewer/verify.txt names the eval's test suite, and protected-paths.txt names eval/*/reads.txt. A manager test shows checks.py protected refusing a branch that changes eval/manage-reviewer/reads.txt unless may_edit names it, and a stub test shows checks.py verify running the eval's list for a branch that touches the folder; the real suite (43 passed) ran through checks.py verify on the branch. No paid call. The advisor ruled HOLDS twice on how line (2) is shown (tasks/advice/146-1.md, 146-2.md). Review 146-1 passed with one minor, which the fix pass fixed by replacing a copy of the eval's suite inside the manager's tests with a stub. The re-check (146-2) passed.
+- task 133: Café: every scenario runs against the real booking system, and the stand-in keeps no booking logic; merge f570166; tokens 881330 (task total 881330; main session: not recorded). The café's scenario tests now run on the real booking system with no option, and the stand-in keeps only the World line's outcome. The agent gets the booking system's own ids (H-1, SUN-1). All 29 scenarios pass with the reference agent and no LLM; no scenario behaved differently from the stand-in. The booking tools' scripted tests run on the real booking system, except test_an_answer_the_tools_do_not_know_fails_fast. With the café agent and the LLM judge, SC-08, SC-04, SC-03, SC-05 and SC-07 passed 3 of 3 runs and all 29 passed one run; 1.19 USD spent of the 5 USD cap. The advisor ruled HOLDS on the every-scenario run (tasks/advice/133-1.md). Review 133-1 passed with five minors; the fix pass fixed three and two in part, since the rest would change files the paid gate hashes. The re-check (133-2) passed. The builder proposed task 147.
+- branch task/146 deleted, last commit 42a08dbac0ded93294633611f83dfca8f524969e
+- branch task/133 deleted, last commit f815415e0ca95c1ea59f9a4ac748816396781391
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 146: 287831
+- task 133: 881330
+- task 144: 908843
+- total: 2078004
+
+### Decided for you
+- task 146: chose a stub test in the manager's suite for line (2), with the eval's real suite run through checks.py verify, over copying the eval's real suite into the manager's tests, because the copy cost every manager change about 10 s and reported eval failures under a manager test name; would change if you read line (2) as one test that runs the real 43 tests through the dispatch.
+- task 146: chose no task for the reviewer's note that eval/manage-reviewer/README.md's Files table lists neither reads.txt nor verify.txt, because a two-row gap in a table does not earn a task run; would change if you ask for the rows.
+- task 133: chose to give the agent the booking system's own ids and drop the harness's id mapping, over keeping the stand-in's H-1001 and SUN-4821, because the mapping is the harness deciding which id a booking gets; would change if the booking system's id format changes (R7).
+- task 133: chose to answer "refused" when the booking system raises an input error, over failing the run, because only scripted broken variants send such calls and they need a verdict; would change if the booking system raises its own exception types (left open in tasks/reviews/133-2.md).
+- task 133: chose one throwaway Postgres server per process with a fresh store per run, as AD-4 asks, over one store reset per test; would change if you want the café suite fast again. It now takes about 5 minutes instead of 28 seconds, and about 10 minutes after task 144's branch, for every task that touches agent-spec-to-pytest-bdd.
+- task 133: chose to leave open in tasks/reviews/133-2.md, with no task, the fix pass's remaining minors (the broad except in harness/real.py, a duplicated helper in the booking tools' tests, the constant booking_system field still asserted and printed, and a fake.py sentence wrong for a withheld call), because two of them need a paid gate rerun and a minor still open after the one fix pass stays in the review file; would change at the café's next paid gate run, which can carry them.
+- task 133: the reviewer's line (9) command matched "Unanswered" in a docstring the fix pass added; a command recheck ruled the command at fault (tasks/reviews/133-recheck-1.md), and the corrected command exited 0; would change if a test builds an Unanswered reply by hand.
+- task 144: chose to apply rules R-14 and R-15 as part of finding F3, as task 128 did with R-13, over sending them to you as proposals, because line (3) needs the rule on the branch; would change if you want each new rule put to you first.
+- task 144: chose a fixed test clock, 2026-11-20 19:25 America/New_York, over a clock per scenario, because "tomorrow" is then a known date and a clock read in UTC gives the wrong day; would change if scenarios need different days.
+- task 144: the reviewer's line (9) command pinned the ledger at 63 rows, and the fix pass's judge rerun added 63; a command recheck ruled the command at fault (tasks/reviews/144-recheck-1.md), and the corrected command exited 0 (126 calls, 0.04 USD); would change if line (9) allows one judge run only.
+
+### Parked
+- task 144 (your-action): checks.py owner: task 144 waits for your check of lines (1) to (10); owner_verified is empty. Every other verifier passed (checks.py verify on 9c2f747, review 144-1, re-check 144-2). Line (8) is yours alone: do you approve the 21 drafted judge cases J97 to J117 in judge_cases_e_draft.json on task/144, as they stand after the fix pass (J113 now recorded no; 18 of 18 counted cases answered as recorded; hard case J99 answered no where yes is recorded)? The builder also put three spec points to you: (a) R-14 adds that for a start already past the agent also says that time has passed; (b) C-28: holding nothing also lets go of a table already held; (c) C-29: when the agent must hold again with the start under 30 minutes away, it holds nothing, states the rule and asks for another time. Recommended: approve all 21 cases, yes to (a), (b) and (c), and set owner_verified; the next run moves the drafts into judge_cases_e.json, reruns judge_check.py and applies (a) to (c) before merging. Leaves open: (a) to (c) change the spec again, so the scenarios and data file change and the review runs again; and whether J99 ("two months" for 60 days) stays recorded yes; recommended yes, since a hard case does not count toward the pass line. If you veto: name the cases to redraft or the points to drop; the spec keeps today's text and the task stays parked until owner_verified is set. Its branch task/144 stays.
+
+### Needs you
+- task 147 (Proposed): Café: a release after a booking call that got no answer, but booked, no longer crashes the booking system. Ready, change or drop.
+  - What:
+    - The booking tools or the booking system handle a withdrawal that comes after a booking call got no answer, so the conversation does not crash.
+    - A test of the booking tools on the real booking system shows that case.
+  - Outcome: A visitor who withdraws after a booking went unanswered gets an answer from the agent instead of a crash, and no reservation is cancelled.
+  - Scope: Changes the café's booking tools or its booking system, whichever the owner picks, and their tests. Leaves the agent's instructions and the scenario tests alone, unless the spec gains a line for the case.
+  - Risk: Medium. It changes a product rule: a wrong fix could cancel a reservation the visitor holds, which R-08 forbids. The guard is a test on the real booking system that the reservation stays.
+  - Cost: One builder run and one review, no Claude API calls. Smaller than task 132, about 150,000 agent tokens.
+
 ## Run 2026-11-28 11:13
 
 Stopped because: no task to take (every Ready task has a hard dependency that is not Done: task 144 waits on 133).
