@@ -3,9 +3,9 @@
   "title": "Café: a release after a booking call that got no answer, but booked, no longer crashes the booking system",
   "item": "When a booking call gets no answer but did book the table, and the visitor then withdraws, the booking tools send a release of that hold, and the café's booking system raises an error instead of answering it",
   "motivation": "Found by task 133's builder (2026-11-28) while moving the booking tools' scripted tests onto the real booking system: with the booking call's answer withheld after it booked, a following release of the same hold makes cafe_agent/booking_system.py raise LookupError (\"no hold H-1 in the store\"), since the hold is now a reservation and a release deletes only holds. Claim C-05 says a release answers \"released\" or gets no answer, so the conversation would crash where the spec expects an answer. No scenario has a release after an unanswered booking, so no scenario test shows it.",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-28",
-  "finished": "",
+  "finished": "2026-11-29",
   "notes": "HOW IT SHOWS: BookingTools.book() with its call withheld after it did its work (throwaway_store.withhold(..., did_work=True)), then a new visitor message and BookingTools.release(): the tools send the release (tests/test_booking_tools.py test_book_of_another_hold_after_an_unanswered_booking_is_refused relies on it, with the booking withheld before it did its work), and BookingSystem._release raises LookupError because the row now has a confirmation id. TWO WAYS TO FIX, an owner's choice: (a) the booking tools refuse a release after a booking call that got no answer, sending nothing, since the table may be booked and R-08 lets the agent neither change nor cancel a reservation; the hold, if still a hold, lapses after its 10 minutes; (b) the booking system answers \"released\" for a hold that is now a reservation and leaves the reservation in place. Recommended: (a), since it keeps the booking system's answers as they are and matches the tools' refusal of a second booking call (R-11). Either may need a line in the spec (C-05 or a rule) through agent-spec's update. OWNER'S CHOICE, 2026-11-29 (chat): fix (a). After a booking call that got no answer, the booking tools send no release; the table may be booked, and R-08 lets the agent neither change nor cancel a reservation. If the booking did not go through, the hold lapses by itself after its 10 minutes.",
   "depends_on": [],
   "source_chat": "",
@@ -21,7 +21,10 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
+  "tokens": {
+    "agents": 285741,
+    "main_session": "not recorded"
+  },
   "outside_problems": [
     {
       "file": "examples/cafe_reservation_agent/cafe_agent/booking_system.py",
@@ -42,5 +45,37 @@
     "risk": "Medium. It changes a product rule: a wrong fix could cancel a reservation the visitor holds, which R-08 forbids. The guard is a test on the real booking system that the reservation stays.",
     "cost": "One builder run and one review, no Claude API calls. Smaller than task 132, about 150,000 agent tokens."
   },
-  "draft_note": "Drafted by task 133's builder on 2026-11-28. Proposed: priority, verified_by, may_edit and the choice between the two fixes are drafts until the owner sets Ready. Set Ready by Claude in chat on 2026-11-29 on the owner's word, with fix (a) as his choice (chat)."
+  "draft_note": "Drafted by task 133's builder on 2026-11-28. Proposed: priority, verified_by, may_edit and the choice between the two fixes are drafts until the owner sets Ready. Set Ready by Claude in chat on 2026-11-29 on the owner's word, with fix (a) as his choice (chat).",
+  "decided_for_you": [
+    {
+      "chosen": "no advisor job (c) on the builder's decisions",
+      "rejected": "asking the advisor whether a decision changes what a line proves",
+      "why": "the builder's decisions are about what the tools record and the refusal's wording, and none changes what a done_means line measures, its inputs or its threshold",
+      "would_change": "a decision that changes a line's threshold or inputs"
+    },
+    {
+      "chosen": "the part of review finding 3 on cafe_agent/conversation.py:141-143 (the agent's prompt) left off the fix list; it stays in tasks/reviews/147-1.md",
+      "rejected": "fixing the prompt in the fix pass",
+      "why": "the task's scope leaves the agent's instructions alone unless the spec gains a line, and changing them would grow the task past its stated scope",
+      "would_change": "a spec line for this case through agent-spec's update, which would carry the prompt with it"
+    },
+    {
+      "chosen": "the reviewer's command `uv run --isolated --with pytest --with pytest-xdist pytest -q -n 4 .claude/skills/manage/tests` run again on 1503647 after it exited 2 on a DNS error during a network outage; it passed, 773 tests",
+      "rejected": "counting the DNS failure as a failed step 5",
+      "why": "its output was a failed address lookup while the network was down, the same commit had passed it before, and the builders of tasks 149 and 144 stopped on the same outage",
+      "would_change": "the command failing again with the network up"
+    },
+    {
+      "chosen": "one Proposed task, 150, for the two refusal texts of a party over 8 that were wrong before the branch (tasks/reviews/147-1.md problem 5, tasks/reviews/147-2.md pre-existing problem)",
+      "rejected": "no Proposed task",
+      "why": "both texts can tell a visitor something false about a held table, and checks.py unmerged puts both on lines the branch did not change",
+      "would_change": "the owner dropping task 150"
+    },
+    {
+      "chosen": "the new minor problem of tasks/reviews/147-2.md (module comments at booking_tools.py:19-20 and :30 overstate what change() does) left in the review file",
+      "rejected": "a second fix pass or a task",
+      "why": "the one fix pass is spent, and rule 3 keeps what stays open after it in the review file",
+      "would_change": "task 150, whose change to change() would make those comments true"
+    }
+  ]
 }

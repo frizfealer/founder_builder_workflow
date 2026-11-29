@@ -1,0 +1,52 @@
+{
+  "id": 150,
+  "title": "Café: two refusals of a party over 8 no longer say a table is held, or nothing is held, when that may be false",
+  "item": "The booking tools' refusals of a party of more than 8 say only what is known: after a booking call that got no answer they do not say the table held before is still held, and while a table is held they do not say nothing is held",
+  "motivation": "Found in task 147's review (tasks/reviews/147-1.md problem 5, tasks/reviews/147-2.md pre-existing problem) and by its fix-pass builder, 2026-11-29: two refusal texts in cafe_agent/booking_tools.py can tell the visitor something false. Both were there before task 147's branch.",
+  "notes": "THE TWO TEXTS. (1) change() to a party over 8 at a start time says \"the table held before is still held, but the proposal shown is withdrawn\" and sets withdrawn on the held table; after a booking call that got no answer, that table may be booked. (2) hold() to a party over 8 says \"Nothing was sent to the booking system and nothing is held\" even when a table is held. HOW: say only what is known, in the style of the refusals after an unanswered booking that task 147 added (\"It is not known whether the table was booked. This call sent nothing to the booking system.\"); the booking system's answers and the agent's prompt stay as they are.",
+  "depends_on": [
+    {
+      "id": 147,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) A booking-tools test with no model shows that after a booking call that got no answer, a change to a party of more than 8 is refused, sends nothing, and its text does not say the table is still held. (2) A booking-tools test with no model shows that while a table is held, a hold for a party of more than 8 is refused, sends nothing, and its text does not say nothing is held. (3) The default test run calls no AI model. (4) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-11-29",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": "examples/cafe_reservation_agent/cafe_agent/booking_tools.py",
+      "problem": "change() to a party of more than 8 says the table held before is still held, and marks it withdrawn, also after a booking call that got no answer, when that table may be booked."
+    },
+    {
+      "file": "examples/cafe_reservation_agent/cafe_agent/booking_tools.py",
+      "problem": "hold() to a party of more than 8 says nothing is held even while a table is held."
+    }
+  ],
+  "summary": {
+    "what": [
+      "After a booking call got no answer, the refusal of a change to more than 8 people no longer says the earlier table is still held.",
+      "While a table is held, the refusal of a hold for more than 8 people no longer says nothing is held.",
+      "A test of the booking tools with no model shows each case."
+    ],
+    "outcome": "The agent cannot tell a visitor a table is held, or not held, when the booking tools do not know it.",
+    "scope": "Changes two refusal texts in the café's booking tools and their tests. Leaves the booking system, the agent's prompt and the spec alone.",
+    "risk": "Low. Only refusal wording changes; nothing is sent to the booking system in either case, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. Smaller than task 147, about 150,000 agent tokens."
+  },
+  "draft_note": "Drafted by the manager on 2026-11-29 in task 147's merge, from task 147's reviews and fix-pass builder. Proposed: every field is a draft until the owner sets Ready."
+}
