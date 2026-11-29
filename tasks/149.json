@@ -19,7 +19,7 @@
     "examples"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-29",
   "finished": "",
   "summary": {
@@ -33,5 +33,5 @@
     "risk": "Low. The worst case is that the cloud session still fails for a reason the first run could not see, which costs one more small task; the Mac path is unchanged and checked by the full café suite, and reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. About 200,000 to 300,000 agent tokens, near task 141 (212,584); estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-29 from the reply of the owner's cloud session that day. Priority high is Claude's choice: it is the one known blocker to running the workflow in the cloud. Proposed: his Ready is not given."
+  "draft_note": "Drafted by Claude in chat on 2026-11-29 from the reply of the owner's cloud session that day. Priority high is Claude's choice: it is the one known blocker to running the workflow in the cloud. Set Ready on his word the same day (chat)."
 }
