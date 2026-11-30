@@ -24,7 +24,7 @@
     "implementation"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-30",
   "finished": "",
   "outside_problems": [
@@ -43,7 +43,7 @@
     "risk": "Low. Only refusal wording changes and nothing is sent to the booking system; reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. Near task 150 (204,789 agent tokens), about 150,000 to 250,000."
   },
-  "draft_note": "Drafted by the manager on 2026-11-30 in task 150's merge, from task 150's review (tasks/reviews/150-1.md) and its builder's Noticed. Proposed: every field is a draft until the owner sets Ready. On 2026-11-30 the manager drafted done_means, verified_by, may_edit, runs_as and summary from task 150's merge; the advisor ruled FAILS on the summary alone (tasks/advice/154-1.md), so all five lines were kept and the summary rewritten to say what they say.",
+  "draft_note": "Drafted by the manager on 2026-11-30 in task 150's merge, from task 150's review (tasks/reviews/150-1.md) and its builder's Noticed. Proposed: every field is a draft until the owner sets Ready. On 2026-11-30 the manager drafted done_means, verified_by, may_edit, runs_as and summary from task 150's merge; the advisor ruled FAILS on the summary alone (tasks/advice/154-1.md), so all five lines were kept and the summary rewritten to say what they say. On 2026-11-30 the owner said yes to Ready (chat).",
   "decided_for_you": [
     {
       "chosen": "the refusal drops the ask for a new party size and adds no instruction of its own",

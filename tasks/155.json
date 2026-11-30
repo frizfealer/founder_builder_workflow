@@ -6,8 +6,11 @@
   "notes": "The owner-accepted AD-1, D-01 (\"holds again once, then gives up\") and the owner's answer to C-31 point to the refusal; the spec's general row only fails to say so. The spec's model ends the conversation after \"could not be booked\" (spec/model.py), so the model has to let the conversation go on after that message for a row and a scenario to reach the case. The new sentence says only what the built agent is already told (the booking tools' refusal and the prompt are unchanged). Task 151 merged a scenario checker that already breaks R-10 on a later hold of a given-up table (harness/checkers.py `_second_expiry`). Proposed by the manager in the run report of 2026-11-30 17:12; every field is a draft until the owner sets Ready.",
   "depends_on": [],
   "source_chat": "",
-  "done_means": "",
-  "verified_by": [],
+  "done_means": "(1) agent-spec's update applies a new finding in the café's findings file to the café spec, and its report marks it as applied, or not applied with its reason; agent-spec's check passes on the spec. (2) R-10 and its rows of \"What the agent does\" say that a table whose hold expired twice, a table being date, time and party size, is not held again in the same conversation, also when the visitor asks for it, and the row for a request of 8 or fewer with nothing held carries that exception. A table at another time or for another party size is still held. (3) spec/model.py lets the conversation go on after the agent says the table could not be booked, and a scenario shows the visitor asking again for that same table and the agent holding nothing. (4) The café feature files match the spec's scenarios (the drift check passes), the data file's check passes, and the full scenario run with the reference agent and no LLM passes, the new scenario included. (5) The new scenario asks only judge questions that already have recorded cases; if it needs a new one, the builder stops and reports, and makes no paid call. (6) The café agent's booking tools, its prompt, the booking system and AD-1 are unchanged. The default test run calls no AI model. (7) tasks.py lint passes and the commands of each skill's and eval folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
   "may_edit": [],
   "runs_as": "build",
   "priority": "low",
@@ -16,7 +19,7 @@
     "examples"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-30",
   "finished": "",
   "outside_problems": [
@@ -51,5 +54,5 @@
       "would_change": "the owner wanting the agent to ask the visitor for another time in that case"
     }
   ],
-  "draft_note": "Drafted by the manager on 2026-11-30 in the run report of 17:12, on the advisor's TASK ruling (tasks/advice/run-2026-11-30-1712.md), from task 151's spec review finding F2. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by the manager on 2026-11-30 in the run report of 17:12, on the advisor's TASK ruling (tasks/advice/run-2026-11-30-1712.md), from task 151's spec review finding F2. Proposed: every field is a draft until the owner sets Ready. On 2026-11-30 the owner said yes to Ready (chat). He was told that the rule (a table whose hold expired twice is not held again even when the visitor asks) is the advisor's reading of his D-01 and C-31 answers and differs from common booking systems, which let a visitor try again; he kept it. Claude in chat wrote done_means and verified_by, which the draft left empty, in the form of task 151."
 }
