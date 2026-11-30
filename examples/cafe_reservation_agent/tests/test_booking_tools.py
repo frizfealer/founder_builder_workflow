@@ -578,6 +578,71 @@ def test_change_to_more_than_8_is_refused_keeps_the_held_table_and_withdraws_its
     assert (changed.status, tools.held.hold_id, tools.held.terms) == (SUCCEEDED, "H-2", CHANGED)
 
 
+@pytest.mark.parametrize("did_work, in_store", [(True, ([], ["SUN-1"])), (False, (["H-1"], []))],
+                         ids=["it booked", "it booked nothing"])
+def test_change_to_more_than_8_after_an_unanswered_booking_does_not_say_the_table_is_held(cafe, store, did_work,
+                                                                                         in_store):
+    """Should refuse a change to a party of 9 after a booking call that got no answer, sending nothing, with a meaning
+    that does not say the table is still held, which is false when that call booked it, and withdrawing nothing, since
+    after an unanswered booking nothing is withdrawn (R-11, R-02)."""
+    tools = held_tools(cafe)
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+    cafe.run(tools.book(), Withheld(did_work=did_work))
+    calls_before = list(tools.calls)
+    tools.visitor_message()  # "Can we make it 9 people?"
+    sent, refused = cafe.run(tools.change(replace(TERMS, party_size=9)))
+    assert (sent, refused.status, tools.calls) == ([], REFUSED, calls_before)
+    assert "largest party is 8" in refused.meaning
+    assert "still held" not in refused.meaning and "withdrawn" not in refused.meaning
+    assert_refusal_after_unanswered_booking_does_not_say_nothing_was_booked(refused)
+    assert not tools.held.withdrawn
+    assert ([h[0] for h in holds(store)], [r[0] for r in reservations(store)]) == in_store
+
+
+def held_before(tools, cafe):
+    """A table is held."""
+
+
+def hold_unanswered(tools, cafe):
+    """The held table was released, then a hold call got no answer, and may have held a table."""
+    cafe.run(tools.release(), ANSWERED)
+    cafe.run(tools.hold(CHANGED), Withheld(did_work=True))
+
+
+def release_unanswered(tools, cafe):
+    """A release call got no answer, so the table may still be held."""
+    cafe.run(tools.release(), Withheld(did_work=False))
+
+
+def booking_unanswered(tools, cafe):
+    """A booking call got no answer, so the table may be booked or still held."""
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+    cafe.run(tools.book(), Withheld(did_work=True))
+
+
+@pytest.mark.parametrize("arrange, says", [
+    (held_before, "A table is already held for the visitor"),
+    (hold_unanswered, "may have held a table"),
+    (release_unanswered, "the earlier table may still be held"),
+    (booking_unanswered, "It is not known whether the table was booked. This call sent nothing"),
+], ids=lambda value: getattr(value, "__name__", None))
+def test_hold_for_more_than_8_while_a_table_is_or_may_be_held_does_not_say_nothing_is_held(cafe, arrange, says):
+    """Should refuse a hold for a party of 9 while a table is held, or may be, sending nothing and keeping the record
+    as it was, with a meaning that says what is known of the held table and not that nothing is held (D5, R-02)."""
+    tools = held_tools(cafe)
+    tools.visitor_message()
+    arrange(tools, cafe)
+    held, calls_before = tools.held, list(tools.calls)
+    tools.visitor_message()  # "Actually, we are 9."
+    sent, refused = cafe.run(tools.hold(replace(TERMS, party_size=9)))
+    assert (sent, refused.status) == ([], REFUSED)
+    assert (tools.held, tools.calls) == (held, calls_before)
+    assert "largest party is 8" in refused.meaning and says in refused.meaning
+    assert "nothing is held" not in refused.meaning.lower()
+
+
 @pytest.mark.parametrize("party_size", [6, 9], ids=["for 6", "for more than 8"])
 def test_change_to_a_time_in_between_releases_the_held_table_and_holds_nothing(cafe, party_size):
     """Should release the held table on a change to 19:15, then send no hold and hold nothing, also for a party of

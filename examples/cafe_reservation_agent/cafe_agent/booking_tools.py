@@ -172,7 +172,7 @@ class BookingTools:
         makes it: the withdrawn hold is released before the new table is held (R-04, R-06)."""
         if self.held is not None and self.held.withdrawn:
             return (yield from self.change(terms))
-        too_large = _party_refusal(terms, "Nothing was sent to the booking system and nothing is held.")
+        too_large = _party_refusal(terms, self._nothing_sent())
         if too_large:
             return too_large
         if self._booking_unanswered():  # checked before `_hold_refusal`, whose `held` names a table that may be booked
@@ -264,17 +264,21 @@ class BookingTools:
         """The visitor asked to change the proposal shown to these terms: withdraw it and release its hold, then,
         only once the release is answered "released", hold the changed table (R-04, R-06). With no table held, it
         holds the changed table, as `hold` does. A change to a party of more than MAX_PARTY is refused before
-        anything is released, so the table stays held; its proposal is withdrawn all the same (R-03). A change to a
-        time that is not on the hour or the half hour releases the held table, whatever the party size, and `hold`
-        then refuses the changed one (C-20)."""
+        anything is released, so the table stays held; its proposal is withdrawn all the same (R-03). After a booking
+        call that got no answer it is refused too, but nothing is withdrawn and the refusal does not say the table is
+        held, since it may be booked (R-11). A change to a time that is not on the hour or the half hour releases the
+        held table, whatever the party size, and `hold` then refuses the changed one (C-20)."""
         if self.held is None:
             return (yield from self.hold(terms))
         if is_start_time(terms.time):  # else the table is let go of first, whatever the party (C-20)
-            too_large = _party_refusal(terms, "Nothing was sent to the booking system, and the table held before is "
-                                              "still held, but the proposal shown is withdrawn, so a yes to it books "
-                                              "nothing.")
+            # After an unanswered booking the table may be booked: it is neither said to be held nor withdrawn (R-11).
+            unanswered = self._booking_unanswered()
+            too_large = _party_refusal(terms, self._nothing_sent() if unanswered else (
+                "Nothing was sent to the booking system, and the table held before is still held, but the proposal "
+                "shown is withdrawn, so a yes to it books nothing."))
             if too_large:
-                self.held = replace(self.held, withdrawn=True)
+                if not unanswered:
+                    self.held = replace(self.held, withdrawn=True)
                 return too_large
         released = yield from self.release()
         if released.status != SUCCEEDED:
@@ -294,6 +298,18 @@ class BookingTools:
             return ("A hold call in this conversation got no answer and may have held a table, so no other table can "
                     "be held.")
         return None
+
+    def _nothing_sent(self):
+        """What a refusal of a hold, which sent nothing, may say about what is held: only what the record knows. After
+        a booking call that got no answer the table may be booked or still held; while a table is held, or may be,
+        the refusal says so; and only with neither does it say nothing is held."""
+        if self._booking_unanswered():
+            return ("A booking call in this conversation got no answer and may have booked the table. It is not known "
+                    "whether the table was booked. This call sent nothing to the booking system.")
+        refusal = self._hold_refusal()
+        if refusal:
+            return f"{refusal} Nothing was sent to the booking system."
+        return "Nothing was sent to the booking system and nothing is held."
 
     def _booking_unanswered(self):
         """Whether a booking call in this conversation got no answer. That call may have booked the table, so a
