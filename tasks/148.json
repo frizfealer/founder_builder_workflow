@@ -25,10 +25,13 @@
     "bdd",
     "examples"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 591221,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-11-29",
-  "finished": "",
+  "finished": "2026-11-29",
   "summary": {
     "what": [
       "The café's tests are timed to find out why they went from 28 seconds to about 5 minutes when they moved onto a real Postgres.",
@@ -40,5 +43,37 @@
     "risk": "Medium. Tests that share a store by mistake could pass while hiding a booking another test made; the test of line (4) and three passing runs guard that, and reverting one merge undoes it. The saved paid runs of earlier slices will report as no longer matching the code, since the file that starts Postgres is part of their record.",
     "cost": "One builder run and one review, no Claude API calls. About 300,000 to 500,000 agent tokens, above task 141 (212,584) because each run of the suite is slow until the fix; estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-29 on the owner's word (\"Yes agree\"), from the note the manager left in the run report of 2026-11-28. The 90 seconds is Claude's target, not a measurement. Priority high is Claude's choice: every later café task pays the slow suite. Set Ready on his word the same day (chat). It waits for task 149, which changes the same file, throwaway_store.py, so the two are not built side by side."
+  "draft_note": "Drafted by Claude in chat on 2026-11-29 on the owner's word (\"Yes agree\"), from the note the manager left in the run report of 2026-11-28. The 90 seconds is Claude's target, not a measurement. Priority high is Claude's choice: every later café task pays the slow suite. Set Ready on his word the same day (chat). It waits for task 149, which changes the same file, throwaway_store.py, so the two are not built side by side.",
+  "decided_for_you": [
+    {
+      "chosen": "no advisor job (c) on the builder's decisions",
+      "rejected": "asking the advisor whether a decision changes what a line proves",
+      "why": "the builder kept the suite's command and measured it the same way before and after; its decisions (a schema per store, a Unix socket, stores made ahead by threads, children on the parent's server, no pytest-xdist) change how the suite runs, not what a done_means line measures, its inputs or its 90-second threshold",
+      "would_change": "a decision that changed the command a line times or the count it compares"
+    },
+    {
+      "chosen": "the one-line change to cafe_agent/booking_system.py (CREATE EXTENSION IF NOT EXISTS btree_gist SCHEMA public) kept, with its comment reworded in the booking system's own terms in the fix pass",
+      "rejected": "parking for permission, since the summary's scope says the booking system is left alone",
+      "why": "the reviewer found it a minor problem, not a blocking one: the product behaves the same on an empty database, and a schema per store, a way the notes allow, needs it; a change outside scope that a review finds is a review finding, not permission (SKILL.md, permission)",
+      "would_change": "the owner wanting the booking system untouched, which would move the extension's creation into throwaway_store.py"
+    },
+    {
+      "chosen": "the review's sixth minor problem (the manager's check script build/replies/check-148.sh prints the wall times and the count but asserts neither) left in tasks/reviews/148-1.md",
+      "rejected": "putting it on the fix list",
+      "why": "it is in the manager's own file, not on the branch; the reviewer's commands for lines (2) and (3) assert both, and they passed in step 5 and in try-merge",
+      "would_change": "nothing; the asserting commands cover it"
+    },
+    {
+      "chosen": "the two minor problems the re-check found (tests/test_booking_system.py:90 patches the module's create_store, which the session server's threads also call; a failed store-make leaves an empty schema) left in tasks/reviews/148-2.md",
+      "rejected": "a second fix pass or a Proposed task",
+      "why": "SKILL.md rule 3 allows one fix pass, and what stays open after it stays in the review file and creates no task",
+      "would_change": "the timing coupling making a suite run fail, which would be a new task's problem"
+    },
+    {
+      "chosen": "the task's token count corrected after the builder's interim and final counts were both added",
+      "rejected": "keeping the double count",
+      "why": "subagent token counts are cumulative across a run, so the final count, 328,218 for the builder, is the one that holds; a count of -320,843 was added to undo the interim one",
+      "would_change": "nothing"
+    }
+  ]
 }

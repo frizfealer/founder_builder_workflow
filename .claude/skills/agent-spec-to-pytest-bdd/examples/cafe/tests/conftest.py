@@ -94,9 +94,10 @@ def stub_calls_ledger(request, tmp_path_factory, monkeypatch):
 
 @pytest.fixture(scope="session")
 def postgres():
-    """The throwaway Postgres server of this run, holding the café's store in its template
+    """The throwaway Postgres server of this run, which makes each store
     (examples/cafe_reservation_agent/throwaway_store.py): harness/real.py's, started by the drift check or the first
-    test that asks for a store, and removed when the run ends."""
+    test that asks for a store, and removed when the run ends. Every process a test starts makes its stores on it too
+    (harness/real.py SERVER)."""
     from harness.real import postgres
     return postgres()
 

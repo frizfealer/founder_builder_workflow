@@ -1,7 +1,7 @@
 """The booking system's store for the tests that need one (architecture notes, AD-4): one throwaway Postgres server
-per test run, started by the first test that asks for a store, and a database of its own for each such test, copied
-from the template that holds the café's tables and no holds or reservations, and a clock of its own the test can
-move on. Tests that ask for no store start no server."""
+per test run, started by the first test that asks for a store, and a store of its own for each such test, a schema
+that holds the café's tables and no holds or reservations (throwaway_store.Server.store), and a clock of its own the
+test can move on. Tests that ask for no store start no server."""
 import shutil
 import tempfile
 from datetime import datetime, timezone
