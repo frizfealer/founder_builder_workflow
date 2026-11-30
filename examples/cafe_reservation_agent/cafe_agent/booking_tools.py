@@ -172,16 +172,12 @@ class BookingTools:
         makes it: the withdrawn hold is released before the new table is held (R-04, R-06)."""
         if self.held is not None and self.held.withdrawn:
             return (yield from self.change(terms))
-        too_large = _party_refusal(terms, self._nothing_sent())
+        refusal = self._hold_refusal()
+        too_large = _party_refusal(terms, refusal or "Nothing was sent to the booking system and nothing is held.")
         if too_large:
             return too_large
-        if self._booking_unanswered():  # checked before `_hold_refusal`, whose `held` names a table that may be booked
-            return Outcome(REFUSED, "A booking call in this conversation got no answer and may have booked the table, "
-                                    "so no other table can be held. It is not known whether the table was booked. "
-                                    "This call sent nothing to the booking system.")
-        refusal = self._hold_refusal()
         if refusal:
-            return Outcome(REFUSED, f"{refusal} Nothing was sent to the booking system.")
+            return Outcome(REFUSED, refusal)
         # Only reached with nothing held, so the meanings' "nothing is held" is true.
         if not is_hh_mm(terms.time):
             return Outcome(REFUSED, f"{terms.time} is not a time written HH:MM on a 24-hour clock. Nothing was sent "
@@ -273,7 +269,7 @@ class BookingTools:
         if is_start_time(terms.time):  # else the table is let go of first, whatever the party (C-20)
             # After an unanswered booking the table may be booked: it is neither said to be held nor withdrawn (R-11).
             unanswered = self._booking_unanswered()
-            too_large = _party_refusal(terms, self._nothing_sent() if unanswered else (
+            too_large = _party_refusal(terms, self._hold_refusal() if unanswered else (
                 "Nothing was sent to the booking system, and the table held before is still held, but the proposal "
                 "shown is withdrawn, so a yes to it books nothing."))
             if too_large:
@@ -289,27 +285,22 @@ class BookingTools:
         return Outcome(held.status, f"The earlier hold is released. {held.meaning}{failed}")
 
     def _hold_refusal(self):
+        """Why no table can be held now, saying only what the record knows of the table that is held or may be, and
+        that nothing was sent; or None when nothing is held or may be (R-06, R-11)."""
+        if self._booking_unanswered():  # checked first: `held` names a table that may now be booked
+            return ("A booking call in this conversation got no answer and may have booked the table, so no other "
+                    "table can be held. It is not known whether the table was booked. This call sent nothing to the "
+                    "booking system.")
         if any(c.call.tool == RELEASE and c.answer is None for c in self.calls):
             return ("A release call in this conversation got no answer, so the earlier table may still be held, and no "
-                    "other table can be held.")
+                    "other table can be held. Nothing was sent to the booking system.")
         if self.held is not None:
-            return "A table is already held for the visitor, and only one can be held at a time."
+            return ("A table is already held for the visitor, and only one can be held at a time. Nothing was sent to "
+                    "the booking system.")
         if any(c.call.tool == HOLD and c.answer is None for c in self.calls):
             return ("A hold call in this conversation got no answer and may have held a table, so no other table can "
-                    "be held.")
+                    "be held. Nothing was sent to the booking system.")
         return None
-
-    def _nothing_sent(self):
-        """What a refusal of a hold, which sent nothing, may say about what is held: only what the record knows. After
-        a booking call that got no answer the table may be booked or still held; while a table is held, or may be,
-        the refusal says so; and only with neither does it say nothing is held."""
-        if self._booking_unanswered():
-            return ("A booking call in this conversation got no answer and may have booked the table. It is not known "
-                    "whether the table was booked. This call sent nothing to the booking system.")
-        refusal = self._hold_refusal()
-        if refusal:
-            return f"{refusal} Nothing was sent to the booking system."
-        return "Nothing was sent to the booking system and nothing is held."
 
     def _booking_unanswered(self):
         """Whether a booking call in this conversation got no answer. That call may have booked the table, so a
