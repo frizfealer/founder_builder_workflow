@@ -16,6 +16,7 @@ from test_booking_system import holds, reservations
 
 TERMS = Terms(date="2026-11-21", time="19:00", party_size=8, name="Dana Lee")
 CHANGED = replace(TERMS, party_size=6)
+ASK_FOR_A_NEW_PARTY_SIZE = "ask for a new party size"  # how a refusal of a party over 8 asks for a smaller one
 
 # What a call meets on its way to the booking system, one per call the tools send (Cafe.run)
 ANSWERED = "answered"  # it reaches the booking system, and the booking system's answer comes back
@@ -581,7 +582,7 @@ def test_change_to_more_than_8_is_refused_keeps_the_held_table_and_withdraws_its
     tools.visitor_message()  # "Yes, but make it 9 people."
     sent, outcome = cafe.run(tools.change(replace(TERMS, party_size=9)))
     assert (sent, outcome.status) == ([], REFUSED)
-    assert "largest party is 8" in outcome.meaning
+    assert "largest party is 8" in outcome.meaning and ASK_FOR_A_NEW_PARTY_SIZE in outcome.meaning
     assert "still held" in outcome.meaning and "withdrawn" in outcome.meaning
     assert (tools.held.hold_id, tools.held.terms) == ("H-1", TERMS)
     tools.visitor_message()  # "Fine, then book the 8 you offered."
@@ -602,7 +603,8 @@ def test_change_to_more_than_8_after_an_unanswered_booking_does_not_say_the_tabl
                                                                                          in_store):
     """Should refuse a change to a party of 9 after a booking call that got no answer, sending nothing, with a meaning
     that does not say the table is still held, which is false when that call booked it, and withdrawing nothing, since
-    after an unanswered booking nothing is withdrawn (R-11, R-02)."""
+    after an unanswered booking nothing is withdrawn (R-11, R-02). Nor does it ask for a new party size, since no
+    table of any size can be held any more (R-06)."""
     tools = held_tools(cafe)
     tools.visitor_message()
     tools.record_yes(TERMS)
@@ -612,6 +614,7 @@ def test_change_to_more_than_8_after_an_unanswered_booking_does_not_say_the_tabl
     sent, refused = cafe.run(tools.change(replace(TERMS, party_size=9)))
     assert (sent, refused.status, tools.calls) == ([], REFUSED, calls_before)
     assert "largest party is 8" in refused.meaning
+    assert "party size" not in refused.meaning
     assert "still held" not in refused.meaning and "withdrawn" not in refused.meaning
     assert_refusal_after_unanswered_booking_does_not_say_nothing_was_booked(refused)
     assert not tools.held.withdrawn
@@ -659,6 +662,33 @@ def test_hold_for_more_than_8_while_a_table_is_or_may_be_held_does_not_say_nothi
     assert (tools.held, tools.calls) == (held, calls_before)
     assert "largest party is 8" in refused.meaning and says in refused.meaning
     assert "nothing is held" not in refused.meaning.lower()
+
+
+@pytest.mark.parametrize("arrange, asks", [
+    (held_before, True),
+    (nothing_held, True),
+    (hold_unanswered, False),
+    (release_unanswered, False),
+    (booking_unanswered, False),
+], ids=lambda value: getattr(value, "__name__", None))
+def test_refusal_of_a_hold_for_more_than_8_asks_for_a_new_party_size_only_while_no_call_went_unanswered(cafe, arrange,
+                                                                                                       asks):
+    """Should refuse a hold for a party of 9, sending nothing, and ask for a new party size only when no call in the
+    conversation got no answer: after a hold, release or booking call that got no answer no table can be held, of
+    any party size (R-06, R-11), so the refusal then neither asks for a new party size nor adds anything of its own."""
+    tools = held_tools(cafe)
+    tools.visitor_message()
+    arrange(tools, cafe)
+    calls_before = list(tools.calls)
+    tools.visitor_message()  # "Actually, we are 9."
+    sent, refused = cafe.run(tools.hold(replace(TERMS, party_size=9)))
+    assert (sent, refused.status, tools.calls) == ([], REFUSED, calls_before)
+    assert "largest party is 8" in refused.meaning
+    if asks:
+        assert refused.meaning.endswith(f"Tell the visitor the largest party is 8 and {ASK_FOR_A_NEW_PARTY_SIZE}.")
+    else:
+        assert "party size" not in refused.meaning
+        assert refused.meaning.endswith("to the booking system.")  # its last words say what was sent: nothing
 
 
 @pytest.mark.parametrize("party_size", [6, 9], ids=["for 6", "for more than 8"])

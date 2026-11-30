@@ -4,7 +4,8 @@ They keep one conversation's booking record, the held table and its terms, the v
 answers, whether that proposal was withdrawn, how many times each table's hold expired, and how each call ended, and
 they refuse what the rules forbid, so a rule holds even when the conversation agent's model errs:
 - a hold is refused for a party of more than MAX_PARTY, the largest table (D5, R-02), and so is a change to one,
-  before the held table is released;
+  before the held table is released. The refusal asks for a new party size only when no call in the conversation got
+  no answer, since after one no table can be held, whatever the party size;
 - a hold is refused for a start time that is not on the hour or the half hour (C-16, R-13). A change to one lets go
   of the held table, as a visitor who asks for a time in between while a table is held does (C-20, D-12): it is
   released, and the changed table is not held, whatever the party size;
@@ -108,13 +109,16 @@ class Outcome:
     proposal: int | None = None  # a held table's proposal number, which the visitor's yes to it names
 
 
-def _party_refusal(terms, what_was_done):
+def _party_refusal(terms, what_was_done, table_can_be_held):
     """The refusal of a table for a party larger than MAX_PARTY, the largest table (D5, R-02), or None when the party
-    fits. `what_was_done` is the sentence that says what was sent and what is held, which depends on the caller."""
+    fits. `what_was_done` is the sentence that says what was sent and what is held, which depends on the caller. It
+    asks for a new party size only when `table_can_be_held`: after a call that got no answer no table can be held in
+    the conversation, whatever the party size, so it then adds nothing, and the prompt says what to tell the visitor."""
     if terms.party_size <= MAX_PARTY:
         return None
-    return Outcome(REFUSED, f"The largest party is {MAX_PARTY}. {what_was_done} Tell the visitor the largest party is "
-                            f"{MAX_PARTY} and ask for a new party size.")
+    ask = f" Tell the visitor the largest party is {MAX_PARTY} and ask for a new party size." if table_can_be_held \
+        else ""
+    return Outcome(REFUSED, f"The largest party is {MAX_PARTY}. {what_was_done}{ask}")
 
 
 # Why no table can be held after a booking call that got no answer. It says neither that the table is held nor that
@@ -180,7 +184,8 @@ class BookingTools:
         if self.held is not None and self.held.withdrawn:
             return (yield from self.change(terms))
         refusal = self._hold_refusal()
-        too_large = _party_refusal(terms, refusal or "Nothing was sent to the booking system and nothing is held.")
+        too_large = _party_refusal(terms, refusal or "Nothing was sent to the booking system and nothing is held.",
+                                   not self._call_unanswered())
         if too_large:
             return too_large
         if refusal:
@@ -278,7 +283,7 @@ class BookingTools:
             unanswered = self._booking_unanswered()
             too_large = _party_refusal(terms, _BOOKING_UNANSWERED_HOLD_REFUSAL if unanswered else (
                 "Nothing was sent to the booking system, and the table held before is still held, but the proposal "
-                "shown is withdrawn, so a yes to it books nothing."))
+                "shown is withdrawn, so a yes to it books nothing."), not self._call_unanswered())
             if too_large:
                 if not unanswered:
                     self.held = replace(self.held, withdrawn=True)
@@ -306,6 +311,11 @@ class BookingTools:
             return ("A hold call in this conversation got no answer and may have held a table, so no other table can "
                     "be held. Nothing was sent to the booking system.")
         return None
+
+    def _call_unanswered(self):
+        """Whether a hold, booking or release call in this conversation got no answer, after which no table can be
+        held in it (R-06, R-11)."""
+        return any(c.answer is None for c in self.calls)
 
     def _booking_unanswered(self):
         """Whether a booking call in this conversation got no answer. That call may have booked the table, so a
