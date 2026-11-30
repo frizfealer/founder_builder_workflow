@@ -24,7 +24,7 @@
     "implementation"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-29",
   "finished": "",
   "outside_problems": [
@@ -48,5 +48,5 @@
     "risk": "Low. Only refusal wording changes; nothing is sent to the booking system in either case, and reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. Smaller than task 147, about 150,000 agent tokens."
   },
-  "draft_note": "Drafted by the manager on 2026-11-29 in task 147's merge, from task 147's reviews and fix-pass builder. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by the manager on 2026-11-29 in task 147's merge, from task 147's reviews and fix-pass builder. Proposed: every field is a draft until the owner sets Ready. On 2026-11-29 the owner said yes to Ready (chat), after asking what the task is."
 }

@@ -1,0 +1,48 @@
+{
+  "id": 151,
+  "title": "Café spec: the count of expired holds is per table, so a new time is held again once",
+  "item": "The café spec says R-10's count of expired holds (\"once\", \"after a second expiry\") is kept per table, a table being date, time and party size, so a visitor who names another time, also after the agent stated the booking window, has that table held again once after its first expiry; the spec's model, its scenarios and the café's scenario tests follow",
+  "motivation": "Task 144 left claim C-30 open for the owner (run report of 2026-11-29 08:47, tasks/advice/run-2026-11-29-0847.md): the spec does not say whether the count runs over the whole conversation or starts again when the visitor gives another time after the agent stated the window (C-29). The repo's two built readings disagree: the spec's model keeps one count for the conversation (.claude/skills/agent-spec/examples/cafe/spec/model.py, `expiries: int`), and the built booking tools count per table (examples/cafe_reservation_agent/cafe_agent/booking_tools.py, `expiries` by `Terms.table`, MAX_EXPIRIES = 2). No scenario reaches the case.",
+  "notes": "OWNER'S ANSWERS, 2026-11-29 (chat), each on the run report's recommendation: (1) C-30: yes, when a visitor names a new time after the agent stated the booking window, the count of expired holds starts again, so the agent holds that table again once. (2) The follow-up: yes, the count is per table everywhere, as the booking tools and AD-1 already have it; a table is date, time and party size, so a change of party size or of time is a new table with its own count. WHAT CHANGES. (a) THE SPEC, by agent-spec's update with a new finding in the café's findings file (examples/cafe_reservation_agent/spec_findings.json): C-30 is marked answered with the owner's yes; R-10 and the two rows of \"What the agent does\" for \"hold expired\" say the first and the second expiry are of the same table; C-10 and D4's source lines agree; spec/model.py counts per table; a scenario shows the case C-30 describes (an expiry with the start by then outside the window, the visitor names a new time, that table is held, proposed, said yes to, its booking call answers \"hold expired\", and the agent holds it again once), and a scenario or an existing one still shows the agent giving up after the second expiry of one table. (b) THE CAFÉ TESTS, only as far as the new spec needs: the feature files regenerated, the data file, and the reference agent. (c) THE BUILT AGENT: no change is expected, since the booking tools already count per table; a booking-tools test with no model shows a second table held again after its first expiry when another table's hold expired before, added if no test shows it yet. If the built agent or its prompt turns out to need a change, the builder stops and reports it and does not change them. JUDGE CASES: the new scenario should ask only judge questions that already have recorded cases. If it needs a new judge question, the builder stops and reports, so the owner can approve drafted cases as in task 144; no paid call in this task. ARCHITECTURE NOTES: architecture-notes.md D4 says the count must survive across turns; the builder brings D4's sentence in line with per table and changes nothing else there. AGENT-SPEC: this task changes the café example inside the agent-spec skill's folder; no trial task on agent-spec is open on 2026-11-29 (chat rule 5), and the agent-spec task still owed checks that the build2 baseline (base-1125-1..3) fits. Waits for task 150, which changes the booking tools' tests too.",
+  "depends_on": [
+    {
+      "id": 144,
+      "soft": false
+    },
+    {
+      "id": 150,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) agent-spec's update applies the new finding to the café spec, and its report marks it as applied, or not applied with its reason; agent-spec's check passes on the spec. (2) C-30 is marked answered with the owner's yes, and R-10, its rows of \"What the agent does\" and spec/model.py say and keep the count of expired holds per table, a table being date, time and party size. (3) A scenario shows the case of C-30: after the agent stated the window and the visitor named a new time, that table's first expiry is followed by the agent holding it again once. A scenario shows the agent telling the visitor the table could not be booked after the second expiry of one table. (4) The café feature files match the spec's scenarios (the drift check passes), the data file's check passes, and the full scenario run with the reference agent and no LLM passes, the new scenario included. (5) A booking-tools test with no model shows a table held again after its first expiry when another table's hold expired earlier in the conversation. The café agent's prompt and the booking system are unchanged. (6) The default test run calls no AI model, and the task makes no paid call. (7) tasks.py lint passes and the commands of each skill's and eval folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "agent-spec",
+    "bdd",
+    "examples"
+  ],
+  "tokens": null,
+  "status": "Ready",
+  "added": "2026-11-29",
+  "finished": "",
+  "summary": {
+    "what": [
+      "The café spec says the count of expired holds is kept for each table, where a table is a date, a time and a party size.",
+      "So when a visitor names a new time, that table is held again once after its first expiry, also after the agent stated the booking window.",
+      "The spec's model and one new scenario follow, and the café's scenario tests are regenerated and pass with the reference agent.",
+      "A test of the booking tools with no model shows the built tools already behave this way."
+    ],
+    "outcome": "The spec and the built booking tools agree on when the agent holds a table again and when it gives up, and a scenario checks the case task 144 left open.",
+    "scope": "Changes the café spec, its scenario tests and one line of the architecture notes. Leaves the café agent's prompt, its booking tools' behaviour and the booking system alone.",
+    "risk": "Low. It changes a product rule in the spec, but to what the built tools already do, so no behaviour of the agent should change. The guards are agent-spec's own check, the drift check between spec and tests, and the full scenario run.",
+    "cost": "One builder run with agent-spec's helper checks and one review, no Claude API calls. About 400,000 to 800,000 agent tokens, near task 144's last pass (786,692); estimates by Claude in chat have run low."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-29 from the run report's item on claim C-30 and the owner's yes to both of its recommendations (chat). Set Ready on that yes."
+}
