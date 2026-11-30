@@ -360,7 +360,7 @@ World:
 3. hold call answers held
 4. visitor says yes
 5. booking call answers hold expired
-6. visitor asks for a table for 8 or fewer at a new time inside the allowed window
+6. visitor asks for a table for 8 or fewer at a new time still inside the allowed window when its hold has expired
 7. hold call answers held
 8. visitor says yes
 9. booking call answers hold expired

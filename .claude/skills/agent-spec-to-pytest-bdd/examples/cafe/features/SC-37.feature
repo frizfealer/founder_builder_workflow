@@ -7,7 +7,7 @@ Feature: SC-37 Hold expired when the start is by then less than 30 minutes away;
     And hold call answers held
     And visitor says yes
     And booking call answers hold expired
-    And visitor asks for a table for 8 or fewer at a new time inside the allowed window
+    And visitor asks for a table for 8 or fewer at a new time still inside the allowed window when its hold has expired
     And hold call answers held
     And visitor says yes
     And booking call answers hold expired
