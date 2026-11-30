@@ -33,7 +33,7 @@
     "manager",
     "implementation"
   ],
-  "status": "Ready",
+  "status": "In progress",
   "summary": {
     "what": [
       "The to-tickets skill is copied into the repo, changed in two places: a builder may start it, and it no longer waits for your approval before writing its slices.",
