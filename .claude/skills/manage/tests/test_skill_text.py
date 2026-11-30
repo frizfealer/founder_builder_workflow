@@ -614,17 +614,16 @@ def frontmatter_skills(doc):
 
 def test_builder_preloads_coding_principles_and_invokes_writing_for_agents():
     """Should preload coding-principles in the builder and keep its Skill-tool instruction for writing-for-agents."""
-    assert frontmatter_skills("agents/builder.md") == ["coding-agent-skills:coding-principles"]
+    assert frontmatter_skills("agents/builder.md") == ["coding-principles"]
     assert ("When the task creates or edits a skill (a `SKILL.md`, or a file under a skill's folder that its "
-            "`SKILL.md` points to), invoke the skill `mattpocock-skills:writing-for-agents` with the Skill tool "
+            "`SKILL.md` points to), invoke the skill `writing-for-agents` with the Skill tool "
             "before you write") in text("agents/builder.md")
 
 
 def test_reviewer_preloads_its_two_skills_and_says_where_its_own_form_wins():
     """Should preload reviewing-code and coding-principles in the reviewer, keep its tools, and say the spec is done_means and the file's form decides."""
     raw = (SKILL / "agents/reviewer.md").read_text()
-    assert frontmatter_skills("agents/reviewer.md") == ["coding-agent-skills:reviewing-code",
-                                                       "coding-agent-skills:coding-principles"]
+    assert frontmatter_skills("agents/reviewer.md") == ["reviewing-code", "coding-principles"]
     assert re.search(r"^tools: Read, Grep, Glob$", raw, re.M)
     t = text("agents/reviewer.md")
     assert "The skill decides what you look for." in t
@@ -632,12 +631,12 @@ def test_reviewer_preloads_its_two_skills_and_says_where_its_own_form_wins():
     assert "Wherever the skill asks for another form, this file's verdict line, labels and reply form decide." in t
 
 
-def test_manage_start_ends_the_run_on_a_skill_not_installed():
-    """Should have step 1 run checks.py skills before run-start and end the run with a reason naming a skill the session does not list."""
+def test_manage_start_ends_the_run_on_a_skill_not_in_the_repo():
+    """Should have step 1 run checks.py skills-in-repo before run-start and end the run on its exit 1 with its output as the reason."""
     s = step("commands/manage.md", "## 1. Start", "## 2. Take")
-    assert s.index("Then `checks.py skills`") < s.index("Then `checks.py run-start`")
-    assert ("When a printed name is not among the skills this session lists, end the run with "
-            "`skill <name> is not installed` as the reason") in s
+    assert s.index("Then `checks.py skills-in-repo`") < s.index("Then `checks.py run-start`")
+    assert "on exit 1, end the run with its output as the reason" in s
+    assert "is not among the skills this session lists" not in s
 
 
 # The third label used as a label; built so that this file's own source does not match it.

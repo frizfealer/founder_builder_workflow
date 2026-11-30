@@ -71,9 +71,10 @@ including one the builder added, which you complete in the merge or park commit.
 
 On the working branch, with no uncommitted changes to tracked files. Run `tasks.py lint` and
 `checks.py merge-limit`; if either fails, end the run with its output as the one-line reason.
-Then `checks.py skills`: it prints each skill the agent files name, one per line. When a printed
-name is not among the skills this session lists, end the run with `skill <name> is not
-installed` as the reason: Claude Code starts an agent without a missing skill and says nothing.
+Then `checks.py skills-in-repo`: it exits 1 naming each skill the agent files name that has no
+`SKILL.md` under `.claude/skills/<name>/`, a name with a plugin prefix included; on exit 1, end
+the run with its output as the reason. Claude Code starts an agent without a missing skill and
+says nothing, and a cloud session loads the repo's skills but not the plugins.
 Then `checks.py run-start`; if it fails, end the run with its output as the one-line reason. It
 records the working branch's commit, removes each worktree an earlier run left under
 `build/worktrees/` with no uncommitted change (its branch stays), and prints a line for each

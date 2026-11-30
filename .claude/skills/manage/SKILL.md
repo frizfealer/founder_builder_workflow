@@ -327,8 +327,12 @@ All from the repo root, all with `python3`:
   (job d).
 - `scripts/checks.py skills`: every skill the files in `agents/` name, one per line: each
   frontmatter `skills` list, which Claude Code loads into the agent at its start, and each
-  instruction to invoke a skill with the Skill tool. Step 1 ends the run when one of them is not
-  among the skills the manager's session lists.
+  instruction to invoke a skill with the Skill tool.
+- `scripts/checks.py skills-in-repo`: exits 1 naming each skill `checks.py skills` prints that has
+  no `SKILL.md` under the repo's `.claude/skills/<name>/`, and 0 when each has one. A name with a
+  plugin prefix (`plugin:skill`) always counts as missing: a cloud session loads the repo's
+  `.claude/skills/` but not the plugins, so the agents name the repo's copies, each folder with a
+  `SOURCE` file naming where it was copied from. Step 1 ends the run on its exit 1.
 - `scripts/checks.py report-form <file>`: the newest run of a run report, the first `## Run <date>
   <time>` heading. It exits 1 naming each item under its Needs you that lacks one of the five parts
   of step 9 of `commands/manage.md` (`Question:` ending in `?`, `Recommended:`, `Leaves open:`,
