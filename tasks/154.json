@@ -11,8 +11,11 @@
     }
   ],
   "source_chat": "",
-  "done_means": "",
-  "verified_by": [],
+  "done_means": "(1) A booking-tools test with no model shows that after a booking call, a release call or a hold call that got no answer, a hold for a party of more than 8 is refused, sends nothing, and its text does not ask for a new party size. (2) A booking-tools test with no model shows that after a booking call that got no answer, a change to a party of more than 8 is refused, sends nothing, and its text does not ask for a new party size. (3) A booking-tools test with no model shows that with no call unanswered, the refusal of a hold for a party of more than 8 still asks for a new party size. (4) The default test run calls no AI model. (5) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
   "may_edit": [],
   "runs_as": "build",
   "priority": "low",
@@ -32,13 +35,27 @@
   ],
   "summary": {
     "what": [
-      "After a booking, release or hold call that got no answer, the refusal of a party over 8 no longer tells the agent to ask for a new party size.",
-      "A test of the booking tools with no model shows that case."
+      "After a booking, release or hold call that got no answer, the booking tools' refusal of a hold for more than 8 people no longer tells the agent to ask for a new party size.",
+      "After a booking call that got no answer, the booking tools' refusal of a change to more than 8 people no longer tells the agent to ask for a new party size."
     ],
-    "outcome": "The agent does not ask a visitor for a smaller party when no table can be held at all, and follows the prompt's advice to send them to the café.",
-    "scope": "Changes the ending of the party refusal in the café's booking tools and its tests. Leaves the booking system, the agent's prompt and the spec alone.",
+    "outcome": "The booking tools stop telling the agent to ask for a smaller party when no table can be held at all. What the agent then says is still set by its prompt, which this task leaves alone, so the prompt may still lead it to ask.",
+    "scope": "Changes the ending of the party refusal in the café's booking tools and its tests. With no call unanswered, the refusal of a hold for more than 8 still asks for a new party size. Leaves the booking system, the agent's prompt and the spec alone.",
     "risk": "Low. Only refusal wording changes and nothing is sent to the booking system; reverting one merge undoes it.",
-    "cost": "One builder run and one review, no Claude API calls. Near task 150, about 150,000 to 250,000 agent tokens."
+    "cost": "One builder run and one review, no Claude API calls. Near task 150 (204,789 agent tokens), about 150,000 to 250,000."
   },
-  "draft_note": "Drafted by the manager on 2026-11-30 in task 150's merge, from task 150's review (tasks/reviews/150-1.md) and its builder's Noticed. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by the manager on 2026-11-30 in task 150's merge, from task 150's review (tasks/reviews/150-1.md) and its builder's Noticed. Proposed: every field is a draft until the owner sets Ready. On 2026-11-30 the manager drafted done_means, verified_by, may_edit, runs_as and summary from task 150's merge; the advisor ruled FAILS on the summary alone (tasks/advice/154-1.md), so all five lines were kept and the summary rewritten to say what they say.",
+  "decided_for_you": [
+    {
+      "chosen": "the refusal drops the ask for a new party size and adds no instruction of its own",
+      "rejected": "adding a sentence telling the agent to send the visitor to the café",
+      "why": "Dropping text is cheapest to undo and keeps the prompt the one place that says what to tell the visitor.",
+      "would_change": "if the owner wants the tools' refusal itself to say where to send the visitor"
+    },
+    {
+      "chosen": "RULING: FAILS (tasks/advice/154-1.md): all five pass lines kept; the summary's outcome and third what entry rewritten to say what the lines say",
+      "rejected": "RULING: HOLDS",
+      "why": "The outcome promised agent behaviour no line checks and the unchanged prompt works against, and the third what entry restated a test and was wider than line (3).",
+      "would_change": "a line that checks the agent's message, or a change to the prompt, which is outside this draft's scope"
+    }
+  ]
 }
