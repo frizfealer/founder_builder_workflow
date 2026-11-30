@@ -1,8 +1,11 @@
 {
   "source_chat": "",
-  "tokens": null,
+  "tokens": {
+    "agents": 389429,
+    "main_session": "not recorded"
+  },
   "added": "2026-11-30",
-  "finished": "",
+  "finished": "2026-11-30",
   "runs_as": "build",
   "id": 158,
   "title": "Manager: a builder can cut a build into slices with to-tickets, and such a task may add several Proposed tasks",
@@ -33,7 +36,7 @@
     "manager",
     "implementation"
   ],
-  "status": "In progress",
+  "status": "Done",
   "summary": {
     "what": [
       "The to-tickets skill is copied into the repo, changed in two places: a builder may start it, and it no longer waits for your approval before writing its slices.",

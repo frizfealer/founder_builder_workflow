@@ -43,13 +43,17 @@ alone.
 ## Rules
 
 1. Only the owner sets Ready. Once a task is Ready its `done_means`, `verified_by`,
-   `verifier_of_line`, `may_edit`, `may_delete`, `runs_as`, `priority`, `depends_on` and `tags`
-   are his; the manager drafts them only before then.
+   `verifier_of_line`, `may_edit`, `may_delete`, `adds_tasks`, `runs_as`, `priority`, `depends_on`
+   and `tags` are his; the manager drafts them only before then.
 2. An agent creates a task in one case only: a problem that existed before the task's branch and
    lies outside its change. Such a task is Proposed, and its `outside_problems` names each
    earlier file and the problem in it. A task run adds at most one, the builder's and the
    manager's together; `checks.py protected` fails a branch that adds one without
-   `outside_problems` naming a file that existed when the branch left, or adds two. A problem in
+   `outside_problems` naming a file that existed when the branch left, or adds two. The one other
+   case is a slicing task, whose owner's field `adds_tasks` is true: its builder cuts a build
+   into slices with to-tickets, and its branch may add several Proposed tasks, each passing
+   `tasks.py lint`; the slices do not count toward the run's one task for earlier problems,
+   which stays a task of its own beside them and never goes into a slice; at the merge `checks.py new-tasks` gives them the next free ids. A problem in
    lines the task's own branch added or changed is the task's to fix (rule 3), in its fix pass
    or, when it parks, through its `for_retry`, and never becomes a task. A line the branch did
    not change that is wrong only because of this task's change is this task's own problem too;
@@ -254,7 +258,9 @@ All from the repo root, all with `python3`:
   `decided_for_you` of its own task file, read against that file's copy at the fork point, so a
   field the owner set on the working branch since then is not the branch's change; it cannot set
   `owner_verified` or `for_retry`. It may add one Proposed task, whose `outside_problems` names,
-  for each problem, a file that existed when the branch left and the problem (rule 2). The whole
+  for each problem, a file that existed when the branch left and the problem (rule 2); when the
+  working branch's copy of the task's `adds_tasks` is true, any number of Proposed tasks, which
+  together pass `tasks.py lint` against the working branch's tags and tasks. The whole
   skill folder and
   its four links in `.claude/` are protected, and so is each skill's, eval folder's and product
   folder's `verify.txt` and `reads.txt`, and so are `tasks/reviews/` and `tasks/advice/`:
@@ -402,9 +408,16 @@ All from the repo root, all with `python3`:
   a task merge or a `task <id>: in progress | parked | drafted from task <id>` commit that changes
   only files under `tasks/`. It does not see a new untracked file.
 - `scripts/checks.py try-merge <id> <worktree> [<command>...]`: in the task's worktree, merges
-  the working branch with `--no-commit`, runs each command there, and undoes the merge. Exit 0
+  the working branch with `--no-commit`, gives the task files the branch adds their ids as
+  `new-tasks` does, runs each command there, and undoes the merge. Exit 0
   when it merges and every command passes. On a conflict or a failing command: exit 1 the first
   time for the task in the run (rebuild once) and 3 after that (park); exit 2 when it cannot run.
+- `scripts/checks.py new-tasks <branch>`: in step 7, in the main folder's open merge of the
+  branch: each task file the branch adds takes the next free id on the working branch, in the
+  order of their ids, with each `depends_on` among them rewritten to match; a path it leaves
+  gets the working branch's file back; all of it staged. So two builders that wrote the same ids
+  do not collide. Exit 1 when a conflict is left in another file, 2 when no merge of the branch
+  is open.
 - `scripts/checks.py verify <id> <branch> <worktree> [<command>...]`: in step 4, after each
   builder returns and before any advisor or reviewer; step 5 uses its output and does not run it
   again on the same commit. It finds the skill folders, the `eval/<name>/` folders and the

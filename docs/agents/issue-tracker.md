@@ -29,9 +29,35 @@ write a ticket.
   `finished` is `""`, `tokens` is `null`, and `tags` are 1 to 3 lines of `tasks/tags.txt`.
   Fields the owner sets (`priority`, `verified_by`, `may_edit`) are drafts until he sets Ready.
 
-Every ticket passes `tasks.py lint`. A task may name another folder for a draft set of tickets
-(task 93 wrote its slices to `docs/cafe-slices/`); the files there are the same, named
-`<id>.json` as their task files would be.
+Every ticket passes `tasks.py lint`. A task whose `adds_tasks` is `true` writes its tickets
+straight into `tasks/`; when it merges, the manager gives them the next free ids, in their order,
+and rewrites the `depends_on` among them to match. So number them from the next free id in your
+worktree; the merge settles a clash with ids another branch took meanwhile. A task may name another
+folder for a draft set of tickets (task 93 wrote its slices to `docs/cafe-slices/`); the files
+there are the same, named `<id>.json` as their task files would be.
+
+## Slicing rules
+
+Learned from the café run (task 93) and the booking-system run (task 126). They hold for every
+set of slices, beside to-tickets' own rules.
+
+1. **No slice of test plumbing alone.** A slice that only builds test plumbing (a harness, a
+   stand-in, a fixture) delivers no behaviour; fold that work into the first slice that needs it.
+   The first café run put such a slice first.
+2. **A slice with paid runs carries its cap.** A slice whose gate runs the real agent or an LLM
+   judge has, in its `notes`, a cap of 5 US dollars of Claude API calls for the slice, past which
+   it stops and parks with what it spent; `outside_needs` is `["claude-api"]`; and its pass line
+   asks for 3 passes in 3 runs with the real agent.
+3. **Two slices that change the same file are ordered.** The later one names the earlier in
+   `depends_on` as a hard dependency, `{"id": <id>, "soft": false}` (task 132 waits on 140 and
+   task 148 on 149, since each pair changes the same file), so two builders never change it at
+   the same time.
+4. **Name each slice that needs new judge cases.** The builder's report that goes with the slices
+   lists every slice whose scenarios need judge cases the owner has not approved yet, so he
+   approves them in one batch.
+5. **A spec change is a spec finding, not a slice.** When a slice would need the spec to change,
+   report the change as a spec finding in the builder's report, and write no slice that changes
+   the spec.
 
 ## Triage labels
 

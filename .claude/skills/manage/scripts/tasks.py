@@ -57,8 +57,8 @@ LINE_NUMBER = re.compile(r"(?:^\s*|(?:(?<!\b[eE]\.g)(?<!\b[iI]\.e)(?<!\b[cC]f)(?
                          r"|[:;!?])['\")\]]*\s+)\((\d+)\)", re.M)
 
 # The owner's fields: set by the owner; the manager may draft them only before Ready.
-OWNER_FIELDS = ["done_means", "verified_by", "verifier_of_line", "may_edit", "may_delete", "runs_as",
-                "priority", "depends_on", "tags"]
+OWNER_FIELDS = ["done_means", "verified_by", "verifier_of_line", "may_edit", "may_delete", "adds_tasks",
+                "runs_as", "priority", "depends_on", "tags"]
 REQUIRED = ["id", "title", "item", "motivation", "status", "added", "finished", "notes",
             "depends_on", "source_chat", "done_means", "verified_by", "may_edit", "runs_as",
             "priority", "tags", "tokens"]
@@ -70,8 +70,9 @@ REQUIRED = ["id", "title", "item", "motivation", "status", "added", "finished", 
 # outside_problems: for a Proposed task, each earlier file and the problem in it the task is about.
 # summary: the parts the owner reads to say Ready, change or drop (task 71; what, task 73; risk's level,
 # task 99).
+# adds_tasks: true lets the task's branch add several Proposed tasks, a slicing task's slices (task 158).
 OPTIONAL = ["draft_note", "needs_you", "decided_for_you", "outside_needs", "for_retry", "owner_verified",
-            "verifier_of_line", "may_delete", "outside_problems", "summary"]
+            "verifier_of_line", "may_delete", "adds_tasks", "outside_problems", "summary"]
 # leaves_open: what the recommended answer removes, changes or commits the owner to, with the follow-up
 # question that creates and its own recommended answer, or "nothing" (task 111).
 NEEDS_YOU_KEYS = ["question", "recommendation", "leaves_open", "if_vetoed"]
@@ -122,7 +123,12 @@ def load_tags(root):
     p = Path(root) / TASKS_DIR / TAGS_FILE
     if not p.exists():
         raise ValueError(f"{TASKS_DIR}/{TAGS_FILE} does not exist")
-    return [line.strip() for line in p.read_text().splitlines() if line.strip()]
+    return parse_tags(p.read_text())
+
+
+def parse_tags(text):
+    """The allowed tags in the text of tasks/tags.txt: one per non-empty line."""
+    return [line.strip() for line in text.splitlines() if line.strip()]
 
 
 def write(root, task):
@@ -203,6 +209,8 @@ def lint_task(name, t, allowed_tags):
         e(f"{name}: may_edit must be a list of paths")
     if not _is_str_list(t.get("may_delete", [])):
         e(f"{name}: may_delete must be a list of paths")
+    if not isinstance(t.get("adds_tasks", False), bool):
+        e(f"{name}: adds_tasks must be true or false")
     if t["runs_as"] not in RUNS_AS | {""}:
         e(f"{name}: runs_as {t['runs_as']!r} is not one of {sorted(RUNS_AS)}")
     if t["priority"] not in PRIORITIES + [""]:
@@ -300,13 +308,15 @@ def lint_task(name, t, allowed_tags):
     return errs
 
 
-def lint(tasks, allowed_tags):
+def lint(tasks, allowed_tags, other_ids=()):
+    """Problems in the tasks; a depends_on may name one of them or one of other_ids, the ids of tasks
+    held elsewhere (checks.py protected lints the tasks a branch adds against the working branch's)."""
     errs = []
     for name, t in tasks.items():
         errs += lint_task(name, t, allowed_tags)
     if errs:
         return errs
-    ids = {t["id"] for t in tasks.values()}
+    ids = {t["id"] for t in tasks.values()} | set(other_ids)
     for name, t in tasks.items():
         for d in t["depends_on"]:
             if d["id"] not in ids:

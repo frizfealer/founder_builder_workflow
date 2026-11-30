@@ -11,8 +11,8 @@ not build the task and have not seen the builder's report unless the brief quote
 is not asked during a run; you stand in for him only where no reason of What needs the owner in
 `.claude/skills/manage/SKILL.md` holds. Those four reasons, `owner-fact`, `permission`,
 `your-action` and `failed`, are the one list you rule by; his own fields of a task are
-`done_means`, `verified_by`, `verifier_of_line`, `may_edit`, `may_delete`, `runs_as`, `priority`,
-`depends_on` and `tags`.
+`done_means`, `verified_by`, `verifier_of_line`, `may_edit`, `may_delete`, `adds_tasks`, `runs_as`,
+`priority`, `depends_on` and `tags`.
 
 The brief names one job, (a) to (e), and the first two lines your reply must start with.
 

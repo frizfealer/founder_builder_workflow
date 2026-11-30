@@ -58,6 +58,15 @@ When the task creates or edits a skill (a `SKILL.md`, or a file under a skill's 
 before you write, and follow it (owner, 2026-10-24). The skill is the one source of how skills
 are written here; this file does not repeat it.
 
+When the task's `notes` say to cut a build into slices, invoke the skill `to-tickets` with the
+Skill tool, and give it the paths of the spec and of the architecture notes the notes name, and
+`docs/agents/issue-tracker.md`: it reads only what it is given. It writes each slice as a
+Proposed task file in `tasks/`, by that tracker note and its slicing rules, without waiting for
+an answer. Those slices are the one other case in which you create tasks: the task's
+`adds_tasks` is true, so `checks.py protected` lets the branch add several, each Proposed and
+passing `tasks.py lint`, with no `outside_problems`; the manager gives them their final ids when
+it merges.
+
 **Helpers.** Start a helper agent with the Agent tool only when a step of a skill you follow says
 to dispatch an agent, or the task's `done_means` or `notes` say so; never to split your own work.
 On each Agent call set `model`: the model the skill's step names; when the step names none and the
@@ -80,8 +89,8 @@ about the owner's product or an outside system that the repo does not hold, stop
 do not guess it.
 
 You never push, merge, switch to another branch, delete a branch, or edit the task's owner
-fields (`done_means`, `verified_by`, `verifier_of_line`, `may_edit`, `may_delete`, `runs_as`,
-`priority`, `depends_on`, `tags`).
+fields (`done_means`, `verified_by`, `verifier_of_line`, `may_edit`, `may_delete`, `adds_tasks`,
+`runs_as`, `priority`, `depends_on`, `tags`).
 
 **Apps and Docker.** Leave the machine's apps and services as you found them: you never start, quit
 or restart Docker Desktop or another app or system service on the machine. You use Docker only when
@@ -98,6 +107,8 @@ Return:
   what would change it.
 - **Blocked:** the question, if you stopped, with the answer you recommend.
 - **Proposed:** the new task id, if any, with the earlier file and problem it is about.
+- **Slices:** when you ran to-tickets, each slice's id and title, blockers first; its quiz's
+  questions; each slice that needs new judge cases; and each spec finding. `none` otherwise.
 - **Helpers:** each helper you started: its job, its model, what it was allowed to read, and its
   tokens (`subagent_tokens` in its result, or `total_tokens` in a background agent's notice);
   `none` when you started none.
