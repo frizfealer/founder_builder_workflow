@@ -15,7 +15,9 @@ It makes the database STORES, which holds each store as a schema of its own: a s
 the schema and the café's tables, no holds or reservations, and its conninfo's search_path is that schema alone, so
 what connects by it sees no other store's tables or ids. A schema, not a database copied from a template: on Postgres
 14 copying and dropping a database takes about 45 ms, a schema a few ms, and a test run of the café's suite makes
-thousands of stores (task 148). When its `with` ends it stops the server and deletes both folders. It runs the
+thousands of stores (task 148). When its `with` ends it stops the server and deletes both folders. A process that
+server()'s process starts makes its stores on that server by `server_at(sockets)`, sockets being the server's
+Server.sockets, which drops the stores it made ahead when its `with` ends and leaves the server running. It runs the
 binaries from PATH when they are there, else from where a Debian or Ubuntu package puts them, off PATH (task
 149), and raises MissingBinaries, naming every place it looked, when they are in none. When this process runs as
 root, as in a Claude Code cloud session, it runs them as SERVER_USER, since both refuse root. Starting takes about 1
@@ -72,14 +74,15 @@ class MissingBinaries(RuntimeError):
 
 
 class Server:
-    """A server server() started: conninfo names one of its databases, store makes a store."""
+    """A server server() started, as server() or server_at() gives it: conninfo names one of its databases, store
+    makes a store."""
 
     def __init__(self, sockets):
         self.sockets = sockets  # the folder of the server's Unix socket
-        # Started by the first store and stopped by server(): the threads that make stores ahead (_make), the stores
-        # they are making, the next one first, and the connection to STORES that drops each store. Making a store
-        # takes the server about 5 ms, and a run of the café's suite makes thousands; the threads make them while the
-        # tests run, so a test waits for none of it (task 148).
+        # Started by the first store and stopped when the `with` of server() or server_at() ends: the threads that make
+        # stores ahead (_make), the stores they are making, the next one first, and the connection to STORES that
+        # drops each store. Making a store takes the server about 5 ms, and a run of the café's suite makes thousands;
+        # the threads make them while the tests run, so a test waits for none of it (task 148).
         self._makers = None
         self._ahead = deque()
         self._stores = None
@@ -101,15 +104,22 @@ class Server:
             self._ahead.extend(self._makers.submit(self._make) for _ in range(AHEAD))
             self._stores = psycopg.connect(self.conninfo(STORES), autocommit=True)
         else:
-            name = self._ahead.popleft().result()
+            # the next one is submitted before this one's result, which raises when its making failed, so every call
+            # finds AHEAD stores being made and a failed one raises its own error
+            made = self._ahead.popleft()
             self._ahead.append(self._makers.submit(self._make))
+            name = made.result()
         try:
             yield self._store_conninfo(name)
         finally:
-            # DROP SCHEMA waits for a terminated connection's locks, which it lets go of as it ends
-            self._stores.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = %s",
-                                 (name,))
-            self._stores.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(name)))
+            self._drop(name)
+
+    def _drop(self, name):
+        """Drop the store of schema name, closing any connection still open by its conninfo."""
+        # DROP SCHEMA waits for a terminated connection's locks, which it lets go of as it ends
+        self._stores.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = %s",
+                             (name,))
+        self._stores.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(name)))
 
     def _make(self):
         """The name of a new schema of STORES that holds a new store."""
@@ -127,10 +137,26 @@ class Server:
             conn.execute(statement)
 
     def _close(self):
-        """Stop the threads, once each has made its store; the stores made ahead stay, in a server about to stop."""
+        """Stop the threads, once each has made its store, and drop the stores they made ahead, which no test asked
+        for, so none stays in a server that goes on running (server_at)."""
         if self._makers is not None:
             self._makers.shutdown()
+            for made in self._ahead:
+                if made.exception() is None:
+                    self._drop(made.result())
             self._stores.close()
+
+
+@contextmanager
+def server_at(sockets):
+    """The Server of a server already running, which server() started, in this process or another, with its socket in
+    the folder sockets (Server.sockets). When its `with` ends, it drops the stores it made ahead and leaves the server
+    running."""
+    postgres = Server(sockets)
+    try:
+        yield postgres
+    finally:
+        postgres._close()
 
 
 @contextmanager
@@ -144,12 +170,11 @@ def server():
         _run([*as_user, initdb, "-D", str(data), "-U", USER, "-A", "trust", "-E", "UTF8", "--no-locale"])
         _run([*as_user, pg_ctl, "-D", str(data), "-l", str(log), "-w", "-o",
               f"-p {PORT} -c listen_addresses='' -c unix_socket_directories={sockets}", "start"], log)
-        postgres = Server(sockets)
         try:
-            postgres._admin(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(STORES)))
-            yield postgres
+            with server_at(sockets) as postgres:
+                postgres._admin(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(STORES)))
+                yield postgres
         finally:
-            postgres._close()
             _run([*as_user, pg_ctl, "-D", str(data), "-m", "immediate", "-w", "stop"])
     finally:
         shutil.rmtree(folder, ignore_errors=True)

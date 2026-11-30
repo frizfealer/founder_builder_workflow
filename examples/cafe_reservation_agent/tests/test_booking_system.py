@@ -74,9 +74,42 @@ def test_store_of_one_test_shares_nothing_with_another(postgres):
             b.close()
 
 
+def test_store_raises_each_failed_making_of_a_store_its_own_error(postgres, monkeypatch):
+    """Should raise, on every store asked for whose making failed, the Postgres error it failed with, however many
+    stores made ahead failed before it."""
+    create_store = throwaway_store.create_store
+    made = []
+
+    def first_only(conninfo):  # the first store, made before the threads start, is made; every later one fails
+        if made:
+            with psycopg.connect(conninfo) as conn:
+                conn.execute("SELECT * FROM no_such_table")
+        made.append(conninfo)
+        create_store(conninfo)
+
+    monkeypatch.setattr(throwaway_store, "create_store", first_only)
+    with throwaway_store.server_at(postgres.sockets) as child:
+        with child.store():
+            pass
+        for _ in range(throwaway_store.AHEAD + 2):
+            with pytest.raises(psycopg.errors.UndefinedTable), child.store():
+                pass
+
+
+def test_server_at_leaves_no_store_in_the_server_once_its_with_ends():
+    """Should drop, once the `with` of server_at ends, every store it made on the server, the stores it made ahead
+    too."""
+    with throwaway_store.server() as parent:
+        with throwaway_store.server_at(parent.sockets) as child, child.store():
+            pass
+        schemas = rows(parent.conninfo(throwaway_store.STORES),
+                       "SELECT nspname FROM pg_namespace WHERE nspname LIKE 'store%'")
+    assert schemas == []
+
+
 def test_server_runs_in_a_temporary_folder_and_is_gone_at_the_end(server_temp):
-    """Should start a server of its own in a temporary folder, on a port of its own, and once its `with` ends, stop
-    it and delete the folder."""
+    """Should start a server of its own in a temporary folder, listening only on a Unix socket in a folder of its own,
+    and once its `with` ends, stop it and delete the folder."""
     # the temporary folder is this test's own, so a server another run starts or stops meanwhile is not counted
     with throwaway_store.server() as postgres:
         assert [p.name.startswith("cafe-postgres-") for p in server_temp.iterdir()] == [True]

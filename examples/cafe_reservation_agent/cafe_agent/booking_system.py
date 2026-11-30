@@ -53,8 +53,9 @@ HOLD_TRIES = 10  # a hold that loses this many races for a table in a row fails,
 # both: a reservation in a table of its own would leave a moment, while a hold is booked, when a second hold of the
 # same table could slip past a constraint on holds alone.
 SCHEMA = """
--- lets the exclusion constraint compare table_number with = in its GiST index; one per database, in public, so a
--- store in a schema of its own (create_store) uses the database's and dropping the schema leaves it
+-- lets the exclusion constraint compare table_number with = in its GiST index. It lives in public, so that the stores
+-- of one database, each an empty schema create_store fills, share it, created once, and dropping a store's schema
+-- leaves it
 CREATE EXTENSION IF NOT EXISTS btree_gist SCHEMA public;
 CREATE TABLE cafe_table (
     number integer PRIMARY KEY,
@@ -117,9 +118,8 @@ SET_TABLES_SQL = ("INSERT INTO cafe_table (number, seats) VALUES (%s, %s) "
 
 
 def create_store(conninfo, tables=FIRST_TABLES):
-    """Create the café's store in the empty database at conninfo, or in the empty schema its search_path names first
-    (throwaway_store's stores): the schema, and the café's tables as (number, seats) pairs, with no holds or
-    reservations."""
+    """Create the café's store in the empty database at conninfo, or in the empty schema its search_path names first:
+    the schema, and the café's tables as (number, seats) pairs, with no holds or reservations."""
     with psycopg.connect(conninfo, autocommit=True) as conn:
         conn.execute(SCHEMA)
         with conn.cursor() as cur:

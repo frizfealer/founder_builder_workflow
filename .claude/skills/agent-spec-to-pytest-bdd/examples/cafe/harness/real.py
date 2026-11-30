@@ -131,11 +131,14 @@ class RealBookingSystem:
 @cache
 def postgres():
     """The throwaway Postgres server of this process (throwaway_store.Server), which makes each store: the one SERVER
-    names, a process's that started this one, or else one started on the first call, stopped and deleted when the
-    process exits, and named in SERVER to the processes this one starts."""
-    if SERVER in os.environ:
-        return throwaway_store.Server(Path(os.environ[SERVER]))
+    names, a process's that started this one, or else one started on the first call and named in SERVER to the
+    processes this one starts. When the process exits, the stores it made ahead are dropped, and a server it started
+    is stopped and deleted."""
     stack = ExitStack()
+    if SERVER in os.environ:
+        server = stack.enter_context(throwaway_store.server_at(Path(os.environ[SERVER])))
+        atexit.register(stack.close)
+        return server
     server = stack.enter_context(throwaway_store.server())
     atexit.register(stack.close)
     os.environ[SERVER] = str(server.sockets)
