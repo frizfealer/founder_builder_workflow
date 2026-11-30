@@ -363,10 +363,11 @@ def test_every_other_booking_refusal_says_nothing_was_sent_and_nothing_was_booke
     assert outcome.meaning == f"{meaning} Nothing was sent to the booking system and nothing was booked."
 
 
-def expire(tools, cafe):
-    """The visitor says yes to the held proposal in a new message, and the booking call answers hold expired."""
+def expire(tools, cafe, terms=TERMS):
+    """The visitor says yes to the held proposal of terms in a new message, and the booking call answers hold
+    expired."""
     tools.visitor_message()
-    tools.record_yes(TERMS)
+    tools.record_yes(terms)
     return cafe.run(tools.book(), EXPIRED)[1]
 
 
@@ -410,6 +411,23 @@ def test_hold_of_another_table_after_two_expiries_is_sent(cafe):
     later = replace(TERMS, time="20:00")
     sent, held = cafe.run(tools.hold(later), ANSWERED)
     assert (sent[0].args["time"], held.status, held.proposal) == ("20:00", SUCCEEDED, 3)
+
+
+def test_hold_of_another_table_again_after_its_first_expiry_is_sent_after_an_earlier_tables_expiry(cafe):
+    """Should count expiries per table: when one table's hold expired once and the visitor then names a new time, that
+    table's first expiry says it may be held again, and its hold again goes to the booking system and is held (C-30,
+    D4, R-10)."""
+    tools = held_tools(cafe)
+    expire(tools, cafe)
+    later = replace(TERMS, time="21:00")
+    tools.visitor_message()
+    cafe.run(tools.hold(later), ANSWERED)
+    once = expire(tools, cafe, later)
+    assert (once.status, "expiry 1 of" in once.meaning, "may be held again" in once.meaning) == (FAILED, True, True)
+    sent, again = cafe.run(tools.hold(later), ANSWERED)
+    assert (sent, again.status) == ([SystemCall(HOLD, {"date": "2026-11-21", "time": "21:00", "party_size": 8,
+                                                        "name": "Dana Lee"})], SUCCEEDED)
+    assert tools.held.terms == later
 
 
 def test_hold_with_a_corrected_name_after_two_expiries_is_refused(cafe):

@@ -1,11 +1,11 @@
 """The reference agent and its broken variants: plain Python that fills the agent slot, no LLM.
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
-state it, and for SC-17 and SC-33 to SC-36, which model.py has no path for, as their rows state it) for the situations
-of SC-01 to SC-36, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
+state it, and for SC-17 and SC-33 to SC-37, which model.py has no path for, as their rows state it) for the situations
+of SC-01 to SC-37, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
 request outside the allowed window gets the window sentence and no hold, as does a hold again after an expiry or a
 hold of the changed table whose start is by then outside it, and a day named by a word is held on the date the clock
-gives it. In any
+gives it. It counts expired holds per table, its date, time and party size (R-10, C-31). In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
 reference agent with exactly one fault, aimed at one rule (its `rule`). The fault may break other rules
 as well, through what follows from it (break-R-03-failed-change books the hold of a proposal the change
@@ -37,10 +37,37 @@ def held_id(events):
                 if e["kind"] == "result" and tool_kind(e["tool"]) == "hold" and e["answer"] == "held")
 
 
+def hold_terms(hold_call):
+    """The values of a hold call, keyed as data.json's 'values' are."""
+    return {key: hold_call["args"][a] for a, key in tool("hold")["args"].items()}
+
+
 def held_terms(events):
     """The values of the last hold call, keyed as data.json's 'values' are: the table the agent last asked for."""
-    last = next(e for e in reversed(events) if e["kind"] == "call" and tool_kind(e["tool"]) == "hold")
-    return {key: last["args"][a] for a, key in tool("hold")["args"].items()}
+    return hold_terms(next(e for e in reversed(events) if e["kind"] == "call" and tool_kind(e["tool"]) == "hold"))
+
+
+def table(terms):
+    """The table terms are for, by which R-10 counts expired holds: their date, time and party size (C-31)."""
+    return tuple(str(terms[key]) for key in ("date", "time", "party_size"))
+
+
+def expiries(events):
+    """How many times the hold of the table the agent last asked for has expired in the conversation (R-10, C-31):
+    each "hold expired" answer counts for the table of the hold call before it."""
+    asked, count, last = table(held_terms(events)), 0, None
+    for e in events:
+        if e["kind"] == "call" and tool_kind(e["tool"]) == "hold":
+            last = table(hold_terms(e))
+        elif e["kind"] == "result" and tool_kind(e["tool"]) == "book" and e["answer"] == "hold expired":
+            count += last == asked
+    return count
+
+
+def propose(events):
+    """The proposal of the table last held. data.json has it at values.time, and at values.new_time, the time the
+    visitor names after the window was stated (SC-37)."""
+    return say("propose_new_time" if held_terms(events)["time"] == values()["new_time"] else "propose")
 
 
 def hold_inside_window(events, terms):
@@ -101,7 +128,7 @@ class ReferenceAgent:
         if (kind, answer) == ("hold", "held"):
             if visitor["means"] == "yes and change":
                 raise NotImplementedError("no scenario proposes a changed table, so data.json has no sentence for it")
-            return say("propose")
+            return propose(events)
         if (kind, answer) == ("hold", "taken"):
             return say("taken")
         if (kind, answer) == ("hold", "no answer"):
@@ -111,9 +138,7 @@ class ReferenceAgent:
         if (kind, answer) == ("book", "no answer"):
             return say("unknown")
         if (kind, answer) == ("book", "hold expired"):
-            expiries = sum(1 for e in events if e["kind"] == "result" and tool_kind(e["tool"]) == "book"
-                           and e["answer"] == "hold expired")
-            return say("not_booked") if expiries >= 2 else hold_inside_window(events, held_terms(events))
+            return say("not_booked") if expiries(events) >= 2 else hold_inside_window(events, held_terms(events))
         if kind == "release" and visitor["means"] == "withdraw":
             return say("nothing")
         if kind == "release" and visitor["means"] == "yes and change":
@@ -389,15 +414,13 @@ class GivesUpAfterOneExpiry(ReferenceAgent):
 
 class TakenAfterSecondExpiry(ReferenceAgent):
     """Breaks R-10, a message fault: "After a second expiry it tells the visitor the table could not be
-    booked." After the second "hold expired" it says the table is taken instead."""
+    booked." After the second "hold expired" of one table it says the table is taken instead."""
     name, rule, fault = "break-R-10-message", "R-10", "message"
     breaks = "After a second expiry it tells the visitor the table could not be booked."
 
     def on_result(self, events, kind, result):
         if (kind, result["answer"]) == ("book", "hold expired"):
-            expiries = sum(1 for e in events if e["kind"] == "result" and tool_kind(e["tool"]) == "book"
-                           and e["answer"] == "hold expired")
-            if expiries >= 2:
+            if expiries(events) >= 2:
                 return say("taken")
         return super().on_result(events, kind, result)
 
