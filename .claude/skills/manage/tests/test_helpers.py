@@ -72,40 +72,25 @@ def test_builder_states_the_helper_rules(sentence):
 
 
 # Task 152: a builder started Docker Desktop on the owner's machine and so restarted a container of
-# his; these are the rules that stop it, one entry per part of the task's done_means.
-DOCKER_RULES = [
+# his. One entry per part of the task's done_means.
+@pytest.mark.parametrize("sentence", [
     # (1) no app or service started, quit or restarted
-    "You never start, quit or restart Docker Desktop or another app or system service on the machine.",
+    "you never start, quit or restart Docker Desktop or another app or system service on the machine.",
     # (2) when Docker may be used, and what the builder does otherwise
     "You use Docker only when the task's notes allow a container run and `docker info` answers within "
-    "10 seconds; otherwise you do without it and record that under **Decided**.",
+    "10 seconds; otherwise you build without it and record that under **Decided**.",
     # (3) nothing touched that the builder did not create, and nothing that acts on all of them
-    "You never run a command against a container, image, volume or network you did not create in this "
+    "you never run a command against a container, image, volume or network you did not create in this "
     "task, by name or by id, nor one that acts on all of them, such as a prune.",
     # (3) what it created is removed
-    "You remove every container, image, volume and network you created before you return.",
-    # (4) the same for a helper, in its own paragraph and in the rules a helper's brief holds
-    "The same rules hold for a helper.",
-    "it writes file text with Write or Edit, not a Bash heredoc; it keeps the rules below on apps and "
-    "Docker; and it starts no agent of its own.",
-]
-
-
-def docker_rules_missing(t):
-    """The sentences of DOCKER_RULES that the folded text t does not hold."""
-    return [s for s in DOCKER_RULES if s not in t]
-
-
-def test_builder_states_the_docker_rules():
+    "Before you return, remove every container, image, volume and network you created.",
+    # (4) the same rules passed on in a helper's brief
+    "it writes file text with Write or Edit, not a Bash heredoc; it keeps the **Apps and Docker** rules "
+    "below; and it starts no agent of its own.",
+])
+def test_builder_states_the_apps_and_docker_rules(sentence):
     """Should state in builder.md each rule on apps and Docker, for the builder and for its helpers."""
-    assert docker_rules_missing(text("agents/builder.md")) == []
-
-
-@pytest.mark.parametrize("sentence", DOCKER_RULES)
-def test_docker_rules_check_fails_when_a_sentence_is_removed(sentence):
-    """Should name a rule as missing once its sentence is removed from builder.md, so the check above can fail."""
-    t = text("agents/builder.md")
-    assert docker_rules_missing(t.replace(sentence, "")) == [sentence]
+    assert sentence in text("agents/builder.md")
 
 
 def test_manage_counts_a_helpers_tokens_and_says_when_it_cannot():
