@@ -1,0 +1,55 @@
+{
+  "id": 155,
+  "title": "Café spec: a table whose hold expired twice is not held again in the conversation",
+  "item": "The café spec says, as the booking tools and AD-1 already do, that once a table's hold has expired twice and the agent said it could not be booked, that same table (date, time and party size) is not held again in the conversation, even when the visitor asks for it",
+  "motivation": "Found by task 151's spec review (finding F2, in its builder's report) and ruled on by the advisor before the run report of 2026-11-30 17:12 (tasks/advice/run-2026-11-30-1712.md): the spec's row \"the visitor asks for 8 or fewer … and nothing is held → holds the table\" (rules.md) has no exception for a table whose hold expired twice, while AD-1 (architecture-notes.md) and the booking tools refuse a third hold of the same table. The row was there before task 151's branch.",
+  "notes": "The owner-accepted AD-1, D-01 (\"holds again once, then gives up\") and the owner's answer to C-31 point to the refusal; the spec's general row only fails to say so. The spec's model ends the conversation after \"could not be booked\" (spec/model.py), so the model has to let the conversation go on after that message for a row and a scenario to reach the case. The new sentence says only what the built agent is already told (the booking tools' refusal and the prompt are unchanged). Task 151 merged a scenario checker that already breaks R-10 on a later hold of a given-up table (harness/checkers.py `_second_expiry`). Proposed by the manager in the run report of 2026-11-30 17:12; every field is a draft until the owner sets Ready.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "agent-spec",
+    "examples"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-11-30",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md",
+      "problem": "The row \"the visitor asks for 8 or fewer … and nothing is held → holds the table\" has no exception for a table whose hold expired twice, so it would hold that table a third time, while AD-1 and the booking tools refuse that hold."
+    }
+  ],
+  "summary": {
+    "what": [
+      "R-10 in the café spec says a table whose hold expired twice is not held again in the conversation, even when the visitor asks for it.",
+      "The spec's model lets the conversation go on after the agent says the table could not be booked, with a row for a later request of that table.",
+      "A new scenario shows the visitor asking again for that table and the agent not holding it.",
+      "The café's scenario tests follow the new spec."
+    ],
+    "outcome": "The spec agrees with the booking tools and AD-1 on when the agent gives up on a table, so the spec no longer describes a third hold the built agent refuses.",
+    "scope": "Changes the café spec (R-10, its rows, the model, a scenario) and the café's scenario tests. The bound is one table, its date, time and party size: the same time for another party size, or a new conversation, is still held. Leaves the booking tools, the agent's prompt and AD-1 alone.",
+    "risk": "Low. Only the spec and its tests change, and the built agent already refuses this hold; reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. Smaller than task 151 (842,196 agent tokens), about 300,000 to 500,000, since the spec update and its review run again."
+  },
+  "decided_for_you": [
+    {
+      "chosen": "the spec follows the booking tools and AD-1: the twice-expired table is not held again",
+      "rejected": "putting the choice to the owner as an owner-fact question",
+      "why": "The advisor ruled TASK (tasks/advice/run-2026-11-30-1712.md): AD-1, which the owner accepted, D-01 and his answer to C-31 already give the answer, and the spec's row only fails to say so.",
+      "would_change": "the owner saying a visitor's own request may hold a twice-expired table again"
+    },
+    {
+      "chosen": "the new sentence says only what the built agent is already told, and the agent's text stays as it is",
+      "rejected": "adding \"asks for another time\" to the rule and changing the agent's refusal text or prompt to match",
+      "why": "Leaving the built agent alone is cheapest to undo, and its refusal and prompt already keep it from holding the table.",
+      "would_change": "the owner wanting the agent to ask the visitor for another time in that case"
+    }
+  ],
+  "draft_note": "Drafted by the manager on 2026-11-30 in the run report of 17:12, on the advisor's TASK ruling (tasks/advice/run-2026-11-30-1712.md), from task 151's spec review finding F2. Proposed: every field is a draft until the owner sets Ready."
+}

@@ -1,5 +1,66 @@
 # Manager runs
 
+## Run 2026-11-30 17:12
+
+Stopped because: no task to take.
+
+### Done
+- task 150: Café: two refusals of a party over 8 no longer say a table is held, or nothing is held, when that may be false; merge 00c4b81; tokens 204789 (task total 204789; main session: not recorded)
+- task 152: Manager: a builder never starts Docker Desktop or touches a container it did not create; merge c1fc937; tokens 204595 (task total 204595; main session: not recorded)
+- task 153: Manager: the three skills its agents need live in the repo, and step 1 checks them by script; merge cbe737f; tokens 230125 (task total 230125; main session: not recorded)
+- task 151: Café spec: the count of expired holds is per table, so a new time is held again once; merge 91a66f1; tokens 842196 (task total 842196; main session: not recorded)
+- branch task/150 deleted, last commit 5f2f3c39a91668a5632fdbb5a43a22a76188f9a9, kept as tag kept/task-150
+- branch task/150-2 deleted, last commit e9642639286363caf1b46d5361f4914b4a69c67f
+- branch task/152 deleted, last commit f21fc54682b0e4f18b2651fad984e72853d37d3f, kept as tag kept/task-152
+- branch task/152-2 deleted, last commit 8f99988a76a0db4f6091e66f1340195e090afe81
+- branch task/153 deleted, last commit 30a4370794b3001d395f6a561383ba8c7c505e43
+- branch task/151 deleted, last commit 42c4fe73e09a0d25b7feea76fd2e1c9fa6cacee2
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 150: 204789
+- task 152: 204595
+- task 153: 230125
+- task 151: 842196, including the spec update's two helpers (83807 and 79749)
+- task 154: 87894, the advisor's review of its draft (job d)
+- total: 1569599
+- run report advisor (job e): 65167, not in the total
+
+### Decided for you
+- task 150: chose to keep the earlier cloud branch's behaviour and put the refusal after an unanswered booking in one named constant used by `change()` and `_hold_refusal()`, over keeping the copied `_nothing_sent()`, because one sentence in two places could drift; would change if the party refusal had to word these cases differently.
+- task 150: drafted Proposed task 154 from the review's pre-existing problem (every party refusal asks for a new party size, also when no table can be held); the advisor ruled FAILS on its summary only (tasks/advice/154-1.md), so all five pass lines were kept and the outcome now says the prompt, which stays as it is, may still lead the agent to ask.
+- task 152: chose a helper clause in builder.md's list of rules a helper's brief holds ("written out in the brief"), over a separate sentence, because the notes ask for that form; the advisor ruled HOLDS (tasks/advice/152-1.md); would change if line (4) needs a sentence of its own.
+- task 152: the reviewer's command for line (4) failed after the fix pass reworded the sentence; the command recheck ruled COMMAND (tasks/reviews/152-recheck-1.md) and the corrected command exited 0. The re-check's minor finding (builder.md line 69 wraps at about 125 characters) stays in tasks/reviews/152-2.md and creates no task.
+- task 153: chose a new command, `checks.py skills-in-repo`, that replaces step 1's comparison with the session's skill list, over keeping both checks, because one check of the repo's copies covers the Mac and the cloud; would change if you want the session check kept too. writing-for-agents is MIT, so it is copied with its LICENSE. As the task expected, the reviewer eval's saved result (eval/manage-reviewer) now reports out of date, since reviewer.md's skill names changed.
+- task 151: R-10's scenario checker was narrowed so a later hold of another table after one table's second expiry passes; the advisor ruled HOLDS on line (4) (tasks/advice/151-1.md). The fix pass then made it break on any later hold of the same given-up table, as D-01 says.
+- task 151: the reviewer's minor finding that the builder's check `git diff --stat … cafe_agent` exits 0 whether or not that folder changed names no file line, so it stays in tasks/reviews/151-1.md; the merge used the reviewer's `git diff --quiet` form instead.
+- task 151: chose no Proposed task for the builder's two notes on earlier code (three café tests hard-code the scenario count; broken variants propose with the 19:00 sentence whatever they hold), over bundling them, because neither makes a check wrong today; would change if adding scenarios becomes frequent.
+- task 151's open question on a twice-expired table: settled on the advisor's ruling (tasks/advice/run-2026-11-30-1712.md): drafted as Proposed task 155, because AD-1, which you accepted, D-01 and your answer to C-31 already refuse a third hold of the same table, and the spec's row only fails to say so.
+
+### Parked
+none
+
+### Needs you
+- task 154 (Proposed): Café: a refusal of a party over 8 asks for a new party size only when a table could then be held. Ready, change or drop.
+  - What:
+    - After a booking, release or hold call that got no answer, the booking tools' refusal of a hold for more than 8 people no longer tells the agent to ask for a new party size.
+    - After a booking call that got no answer, the booking tools' refusal of a change to more than 8 people no longer tells the agent to ask for a new party size.
+  - Outcome: The booking tools stop telling the agent to ask for a smaller party when no table can be held at all. What the agent then says is still set by its prompt, which this task leaves alone, so the prompt may still lead it to ask.
+  - Scope: Changes the ending of the party refusal in the café's booking tools and its tests. With no call unanswered, the refusal of a hold for more than 8 still asks for a new party size. Leaves the booking system, the agent's prompt and the spec alone.
+  - Risk: Low. Only refusal wording changes and nothing is sent to the booking system; reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. Near task 150 (204,789 agent tokens), about 150,000 to 250,000.
+- task 155 (Proposed): Café spec: a table whose hold expired twice is not held again in the conversation. Ready, change or drop.
+  - What:
+    - R-10 in the café spec says a table whose hold expired twice is not held again in the conversation, even when the visitor asks for it.
+    - The spec's model lets the conversation go on after the agent says the table could not be booked, with a row for a later request of that table.
+    - A new scenario shows the visitor asking again for that table and the agent not holding it.
+    - The café's scenario tests follow the new spec.
+  - Outcome: The spec agrees with the booking tools and AD-1 on when the agent gives up on a table, so the spec no longer describes a third hold the built agent refuses.
+  - Scope: Changes the café spec (R-10, its rows, the model, a scenario) and the café's scenario tests. The bound is one table, its date, time and party size: the same time for another party size, or a new conversation, is still held. Leaves the booking tools, the agent's prompt and AD-1 alone.
+  - Risk: Low. Only the spec and its tests change, and the built agent already refuses this hold; reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. Smaller than task 151 (842,196 agent tokens), about 300,000 to 500,000, since the spec update and its review run again.
+
 ## Run 2026-11-30 15:40
 
 Stopped because: start check failed: skill coding-agent-skills:coding-principles is not installed (nor coding-agent-skills:reviewing-code, mattpocock-skills:writing-for-agents). The manager skipped this step 1 check and found it only after the builders of tasks 152 and 150 had run; it then dispatched no reviewer and merged nothing.
