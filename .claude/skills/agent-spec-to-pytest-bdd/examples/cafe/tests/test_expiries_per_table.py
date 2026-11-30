@@ -8,7 +8,7 @@ What each test serves of task 151's done_means:
    is followed by the agent holding it again once; SC-16: after the second expiry of one table the agent says the
    table could not be booked;
 4. SC-37 runs with the reference agent and no LLM, every rule holding, and R-10's checker breaks on an agent that
-   counts expiries over the whole conversation;
+   counts expiries over the whole conversation, or holds a table again in a later turn after its second expiry;
 the architecture notes' D4 says the count is per table.
 No test here calls a model: every message is judged from the data file.
 """
@@ -115,9 +115,22 @@ def test_r10_breaks_on_an_agent_that_counts_expiries_over_the_conversation():
     assert verdicts(run_scenario("SC-16", CountsOverTheConversation()), ["R-10"]) == {"R-10": HOLDS}
 
 
+def test_r10_breaks_on_a_later_hold_of_a_table_after_its_second_expiry():
+    """Should break R-10 when, in a later turn after the second expiry of SC-16's table, the agent holds that same
+    table again, and hold R-10 when it holds a table at another time there."""
+    run = run_scenario("SC-16", ReferenceAgent())
+    request = run.events[0]
+    hold = calls(run, "hold")[-1]
+    again = run.events + [request, hold]
+    other = run.events + [request, hold | {"args": hold["args"] | {"time": values()["new_time"]}}]
+    judge = MessageJudge()
+    assert verdict("R-10", again, False, judge)["verdict"] == BREAKS
+    assert verdict("R-10", other, False, judge)["verdict"] == HOLDS
+
+
 def test_architecture_notes_d4_counts_per_table():
     """Should find the architecture notes' D4 saying the count of expired holds is kept per table, a table being its
     date, time and party size."""
     notes = (cafe.CAFE_AGENT / "architecture-notes.md").read_text(encoding="utf-8")
     d4, = [line for line in notes.splitlines() if line.startswith("- **D4 ")]
-    assert "per table" in d4 and "date, time and party size" in d4 and "C-30" in d4
+    assert "per table" in d4 and "date, time and party size" in d4

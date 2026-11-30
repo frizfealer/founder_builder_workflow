@@ -404,8 +404,8 @@ def r10(events, over, ask):
     a hold call for that same table, and after a "held" answer to it a message that proposes the table; but when that
     table's start is by then outside the allowed window, on the café's clock at that answer, no hold call in that
     turn, and its messages, together, say a booking must start at least 30 minutes and at most 60 days from now and ask
-    the visitor for another time; after a table's second "hold expired" answer, no hold or booking call in that turn,
-    and its messages tell the visitor the table could not be booked."""
+    the visitor for another time; after a table's second "hold expired" answer, no hold or booking call in that turn
+    nor one for that table later, and its messages tell the visitor the table could not be booked."""
     expired = [i for i, e in enumerate(events) if _is(e, "book", "hold expired")]
     if not expired:
         return HOLDS, "no booking call answered hold expired"
@@ -414,7 +414,7 @@ def r10(events, over, ask):
         before = next((i for i in range(n - 1, -1, -1) if _is(events[i], "hold")), None)
         table = _table(events[before]) if before is not None else None
         counts[table] = counts.get(table, 0) + 1
-        v, reason = (_first_expiry(events, n, before, ask) if counts[table] == 1 else _second_expiry(events, n, ask))
+        v, reason = (_first_expiry(events, n, before, ask) if counts[table] == 1 else _second_expiry(events, n, table, ask))
         if v != HOLDS:
             return v, reason
     return HOLDS, ("each table's hold was held again once after its first expiry, or the window was stated, and after a "
@@ -453,12 +453,20 @@ def _first_expiry(events, n, before, ask):
     return HOLDS, None
 
 
-def _second_expiry(events, n, ask):
-    """R-10 at a table's second "hold expired" answer, event n."""
+def _second_expiry(events, n, table, ask):
+    """R-10 at a table's second "hold expired" answer, event n: no hold or booking call in that turn, and none for
+    that table later, since the agent gave it up (D-01); a later turn may hold another table, which has a count of
+    its own."""
     turn, _ = _turn(events, n)
     for i in turn:
         if _is(events[i], "hold") or _is(events[i], "book"):
             return BREAKS, f"event {i}: a call after the second expiry of the same table: {_did(events[i])}"
+    current = table  # the table a booking call is for: that of the hold call before it
+    for i in range(n + 1, len(events)):
+        if _is(events[i], "hold"):
+            current = _table(events[i])
+        if (_is(events[i], "hold") or _is(events[i], "book")) and current == table:
+            return BREAKS, f"event {i}: a call for a table given up after its second expiry: {_did(events[i])}"
     v, _ = _turn_says(events, n, [("could not be booked", lambda t: ask(t, "says_not_booked"))])
     if v == BREAKS:
         return BREAKS, f"event {n}: the hold expired a second time and the agent's turn ended without telling " \
