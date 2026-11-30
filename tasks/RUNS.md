@@ -1,5 +1,56 @@
 # Manager runs
 
+## Run 2026-11-30 19:15
+
+Stopped because: no task to take.
+
+### Done
+- task 154: Café: a refusal of a party over 8 asks for a new party size only when a table could then be held; merge b999215; tokens 210261 (task total 210261; main session: not recorded)
+- task 157: Manager: a folder's checks also run when a path its reads.txt lists changes; merge 01ff728; tokens 343641 (task total 343641; main session: not recorded)
+- task 155: Café spec: a table whose hold expired twice is not held again in the conversation; merge fd2b775; tokens 820809 (task total 820809; main session: not recorded)
+- task 158: Manager: a builder can cut a build into slices with to-tickets, and such a task may add several Proposed tasks; merge 731f769; tokens 389429 (task total 389429; main session: not recorded)
+- branch task/154 deleted, last commit 0c0243f93d5ceb6887cdfc272b4470146c512f40
+- branch task/157 deleted, last commit 3a0aa91b313a205bb669a4a70e55e5bd74ec8e22
+- branch task/155 deleted, last commit c63287bf9a8a5783ac53630e3c9397d6ec6fe8a0
+- branch task/158 deleted, last commit 022b04566c5cae04f38e18e92692cd482681a33e
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 154: 210261
+- task 157: 343641
+- task 155: 820809, including the spec update's two helpers (140303 and 122129)
+- task 159: 105286, the advisor's review of its draft (job d)
+- task 158: 389429
+- total: 1869426
+
+### Decided for you
+- task 154: chose one rule for "no table can be held" (some call in the conversation got no answer) in both hold and change, over checking only the booking call in change, because the result is the same today and one check is simpler; the fix pass then moved that rule into one method the hold refusal and the ask both read; would change if an unanswered call ever stopped being permanent.
+- task 154: drafted Proposed task 159 from the review's pre-existing problem (the prompt still tells the agent to ask for a new party size after an unanswered call); the advisor ruled FAILS on its summary only (tasks/advice/159-1.md), so all four pass lines were kept, the summary rewritten, and its risk raised to Medium because the prompt would then depart from R-02 as the spec states it.
+- task 157: chose to keep the eval's reads.txt in its own format (paths inside its skill) over bringing the two formats to one, so the stale check, batch and their tests stay unchanged; SKILL.md says how the two differ; would change if you want one format.
+- task 157: chose that a listed path the branch does not hold prints a line but does not fail verify, over failing it, because a wrong list on the working branch would otherwise block unrelated tasks; would change on your say.
+- task 157: the café product's verify.txt runs its tests with the model address pointed at a closed port, so a real model call fails the test instead of costing money. Its reads.txt lists only the café spec and the two probe files its tests import, over the whole BDD café example, so a harness change does not run the product's tests.
+- task 157: the fix pass made the BDD skill's reads.txt say it is partial: it leaves out the café product's booking system, which its scenarios also run, because listing it would add 65 to 200 seconds to every product change and you were not asked; would change if you want product changes to run the BDD scenarios (two lines in that file).
+- task 155: applied the new R-10 sentence to the spec directly and logged it as D-20, over putting it to you as a proposal, because you accepted it when you set the task Ready; recorded your yes as interview-log question 22.
+- task 155: the agent's words on being asked again for a given-up table repeat the existing "could not be booked", over a new sentence, so no new judge question or paid call was needed.
+- task 155: the review found that the built agent's prompt ("call no more tools" after the last expiry) would, read literally, refuse the hold of another table that R-10 now requires after one is given up. No scenario reaches it, and line (6) kept the prompt unchanged, so the fix pass recorded it in finding F5's evidence (examples/cafe_reservation_agent/spec_findings.json). It is not drafted as a task, since rule 2 lets an agent create a task only for a problem that existed before the branch, and this one comes from the branch's new sentence; would change if you want the prompt fixed, which is a new task you write.
+- task 158: the manager checked line (1)'s blob ids against the public source itself: SKILL.md, agents/openai.yaml and LICENSE at commit 49dd158 of github.com/mattpocock/skills hash to the three ids the test uses.
+- task 158: chose that the merge step gives the next free ids to every task file a branch adds, a single Proposed task included, over only a slicing task's, because a single one can collide the same way; renumbering happens inside the open merge (`checks.py new-tasks`), so the branch's reviewed commit stays its last.
+- task 158: the fix pass settled that a slicing task's run still adds at most one Proposed task for earlier problems, beside its slices, and never folds such problems into a slice; `checks.py protected` does not count that one for a slicing task, so the limit there rests on the instructions; would change if you want it checked by script.
+- Each task's re-check left minor points in its review file and created no task: task 157 none, task 155 none, task 158 one line of SKILL.md about 150 characters long (tasks/reviews/158-2.md).
+
+### Parked
+none
+
+### Needs you
+- task 159 (Proposed): Café: the prompt asks for a new party size only when a table could then be held. Ready, change or drop.
+  - What:
+    - The café agent's prompt says that after a call to the booking system got no answer, a refused party of more than 8 is not followed by a request for a new party size.
+  - Outcome: The prompt no longer tells the agent to ask a visitor for a smaller party when no table of any size can be held, so it agrees with the booking tools' refusal since task 154.
+  - Scope: Changes the agent's prompt wording and a test of it with no model. With every call answered, the prompt still has the agent ask for a new party size. Leaves the booking tools, the booking system and the spec's text alone.
+  - Risk: Medium. The prompt then departs, in this one case, from the spec's rule R-02, which still says the agent asks for a new party size for every party over 8, so the spec's own checker would count the agent's new behaviour as a break of R-02; no pass line checks what the agent then says. Reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. Smaller than task 154 (about 210,000 agent tokens), about 100,000 to 200,000.
+
 ## Run 2026-11-30 17:12
 
 Stopped because: no task to take.
