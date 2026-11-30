@@ -26,7 +26,10 @@ not track how far a start is from now as time passes, so the window checked at t
 the hold again after an expiry and the hold of a changed table when the start is by then outside the window (D-17),
 the new time a visitor names after that, whose table has a count of expired holds of its own (C-30), and the date a
 day named by a word gives and the weekday a proposal shows (R-15), are conversational scenarios. The count of expired
-holds is per table (C-31); the model changes only the party size, so a change starts the count again.
+holds is per table (C-31); the model changes only the party size, so a change starts the count again. After the agent
+says the table could not be booked, the conversation goes on: the visitor may ask again for that same table, which the
+agent does not hold again (R-10, D-20), or stop answering. A visitor who then asks for another time or party size asks
+for another table, with a count of its own, and starts a new run.
 Standard library only.
 """
 from dataclasses import dataclass, replace
@@ -41,7 +44,7 @@ class Step:
 
 @dataclass(frozen=True)
 class S:
-    loc: str = "setup"  # setup | turn1 | agent | ask_details | ask_size | proposed | change_failed | end
+    loc: str = "setup"  # setup | turn1 | agent | ask_details | ask_size | proposed | change_failed | given_up | end
     pending: str = ""  # call in flight: hold | book | release
     free: bool = True  # the requested table is free (setup)
     asks_free: bool = False  # the visitor asked which tables or times are free, giving none of the date, time and
@@ -49,6 +52,8 @@ class S:
     asks_part: bool = False  # the same question giving only part of the three, and the agent has not answered
     asks_free_with_details: bool = False  # the same question giving all three for 8 or fewer, and no hold placed yet
     asks_other: bool = False  # the visitor asked about something other than booking a table
+    asks_again: bool = False  # the visitor asked again for the table whose hold expired twice, and the agent has not
+    # answered
     big: bool = False  # the visitor's party is more than 8
     between: bool = False  # the visitor asked for a time in between and has not asked for another time since
     outside: bool = False  # the visitor asked for a start outside the allowed window and has not asked for another
@@ -75,7 +80,8 @@ INITIAL = S()
 PHASES = {
     "Before the yes": ["Visitor asked", "Asked for the date, time and party size", "Asked for a party size",
                        "Holding a table", "Proposal waiting for yes", "Yes to an earlier proposal"],
-    "After the yes": ["Booking", "Releasing the hold", "Change could not be made", "Yes after a change that failed"],
+    "After the yes": ["Booking", "Releasing the hold", "Change could not be made", "Yes after a change that failed",
+                      "Table could not be booked"],
     "Conversation over": ["Booked, visitor told", "Nothing booked, visitor told", "Booking unknown, visitor told",
                           "Visitor left"],
 }
@@ -151,6 +157,9 @@ def customer_steps(s):
         return [(Step("customer", "visitor says yes to the proposal shown before the change"),
                  replace(s, loc="agent", yes_after_failed_change=True)),
                 (Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
+    if s.loc == "given_up":  # the agent said the table could not be booked after its hold expired twice
+        return [(Step("customer", "visitor asks again for the same table"), replace(s, loc="agent", asks_again=True)),
+                (Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
     return []
 
 
@@ -209,6 +218,8 @@ def agent_steps(s):
     if s.big:
         return [(Step("agent", f"agent tells the visitor: {SAYS['max8']}, and asks for a new party size"),
                  replace(s, loc="ask_size", told=s.told | {"max8"}))]
+    if s.asks_again:  # the table whose hold expired twice is not held again (R-10, D-20)
+        return [tell(replace(s, asks_again=False), "not_booked", loc="given_up")]
     if s.earlier_yes:
         return [(Step("agent", "agent asks for a yes to the proposal it last showed, and books nothing"),
                  replace(s, loc="proposed", earlier_yes=False))]
@@ -236,7 +247,7 @@ def agent_steps(s):
         return [tell(s, "unknown")]
     if s.book_last == "expired":
         if s.expiries >= 2:
-            return [tell(s, "not_booked")]
+            return [tell(s, "not_booked", loc="given_up")]
         return [call(s, "hold", "agent holds the table again", yes=False, book_last="", seen_hold="")]
     if s.yes:
         return [call(s, "book", "agent books the held table")]
@@ -278,6 +289,8 @@ def chart(s):
         return "Proposal waiting for yes"
     if s.loc == "change_failed":
         return "Change could not be made"
+    if s.loc == "given_up" or s.asks_again:
+        return "Table could not be booked"
     if s.loc == "end":
         if "booked" in s.told:
             return "Booked, visitor told"
@@ -359,6 +372,8 @@ def r09_end(s):
 def r10_step(s, st, t):
     if st.label == "agent holds the table again" and s.expiries > 1:
         return "held the table again after a second expiry"
+    if s.asks_again and st.actor == "agent" and t.pending == "hold":
+        return "held a table whose hold expired twice when the visitor asked for it again"
     return None
 
 
