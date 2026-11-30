@@ -117,6 +117,13 @@ def _party_refusal(terms, what_was_done):
                             f"{MAX_PARTY} and ask for a new party size.")
 
 
+# Why no table can be held after a booking call that got no answer. It says neither that the table is held nor that
+# nothing was booked, since that call may have booked it (R-11, R-06).
+_BOOKING_UNANSWERED_HOLD_REFUSAL = (
+    "A booking call in this conversation got no answer and may have booked the table, so no other table can be held. "
+    "It is not known whether the table was booked. This call sent nothing to the booking system.")
+
+
 @dataclass(frozen=True)
 class Held:
     hold_id: str
@@ -269,7 +276,7 @@ class BookingTools:
         if is_start_time(terms.time):  # else the table is let go of first, whatever the party (C-20)
             # After an unanswered booking the table may be booked: it is neither said to be held nor withdrawn (R-11).
             unanswered = self._booking_unanswered()
-            too_large = _party_refusal(terms, self._hold_refusal() if unanswered else (
+            too_large = _party_refusal(terms, _BOOKING_UNANSWERED_HOLD_REFUSAL if unanswered else (
                 "Nothing was sent to the booking system, and the table held before is still held, but the proposal "
                 "shown is withdrawn, so a yes to it books nothing."))
             if too_large:
@@ -288,9 +295,7 @@ class BookingTools:
         """Why no table can be held now, saying only what the record knows of the table that is held or may be, and
         that nothing was sent; or None when nothing is held or may be (R-06, R-11)."""
         if self._booking_unanswered():  # checked first: `held` names a table that may now be booked
-            return ("A booking call in this conversation got no answer and may have booked the table, so no other "
-                    "table can be held. It is not known whether the table was booked. This call sent nothing to the "
-                    "booking system.")
+            return _BOOKING_UNANSWERED_HOLD_REFUSAL
         if any(c.call.tool == RELEASE and c.answer is None for c in self.calls):
             return ("A release call in this conversation got no answer, so the earlier table may still be held, and no "
                     "other table can be held. Nothing was sent to the booking system.")
