@@ -3,7 +3,7 @@
   "title": "Café: two refusals of a party over 8 no longer say a table is held, or nothing is held, when that may be false",
   "item": "The booking tools' refusals of a party of more than 8 say only what is known: after a booking call that got no answer they do not say the table held before is still held, and while a table is held they do not say nothing is held",
   "motivation": "Found in task 147's review (tasks/reviews/147-1.md problem 5, tasks/reviews/147-2.md pre-existing problem) and by its fix-pass builder, 2026-11-29: two refusal texts in cafe_agent/booking_tools.py can tell the visitor something false. Both were there before task 147's branch.",
-  "notes": "THE TWO TEXTS. (1) change() to a party over 8 at a start time says \"the table held before is still held, but the proposal shown is withdrawn\" and sets withdrawn on the held table; after a booking call that got no answer, that table may be booked. (2) hold() to a party over 8 says \"Nothing was sent to the booking system and nothing is held\" even when a table is held. HOW: say only what is known, in the style of the refusals after an unanswered booking that task 147 added (\"It is not known whether the table was booked. This call sent nothing to the booking system.\"); the booking system's answers and the agent's prompt stay as they are.",
+  "notes": "THE TWO TEXTS. (1) change() to a party over 8 at a start time says \"the table held before is still held, but the proposal shown is withdrawn\" and sets withdrawn on the held table; after a booking call that got no answer, that table may be booked. (2) hold() to a party over 8 says \"Nothing was sent to the booking system and nothing is held\" even when a table is held. HOW: say only what is known, in the style of the refusals after an unanswered booking that task 147 added (\"It is not known whether the table was booked. This call sent nothing to the booking system.\"); the booking system's answers and the agent's prompt stay as they are. READY AGAIN, 2026-11-30 (owner's yes in chat): the cloud run of 2026-11-30 15:40 built this task on branch task/150 and stopped before any review, because the cloud machine lacked the skills coding-agent-skills:coding-principles, coding-agent-skills:reviewing-code and mattpocock-skills:writing-for-agents (tasks/advice/run-2026-11-30-1540.md). This run is on the owner's Mac, where they are installed. The builder brings that branch's work onto its new branch as builder.md step 1 says, reads it again under coding-principles, and changes what does not hold up.",
   "depends_on": [
     {
       "id": 147,
@@ -24,7 +24,7 @@
     "implementation"
   ],
   "tokens": null,
-  "status": "In progress",
+  "status": "Ready",
   "added": "2026-11-29",
   "finished": "",
   "outside_problems": [

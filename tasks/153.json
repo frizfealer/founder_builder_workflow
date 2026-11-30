@@ -1,29 +1,31 @@
 {
   "id": 153,
-  "title": "Manager: step 1 stops by script when a skill the agents name is not installed",
-  "item": "Step 1's check that every skill `checks.py skills` prints is installed is made by a script that exits 1 naming each missing skill, not by the manager reading the session's skill list",
-  "motivation": "In the run of 2026-11-30 15:40 the manager skipped step 1's skill check. Builders for tasks 152 and 150 then ran without coding-agent-skills:coding-principles, and task 152's builder edited agents/builder.md after mattpocock-skills:writing-for-agents came back \"Unknown skill\". The run stopped before any review (tasks/advice/run-2026-11-30-1540.md). checks.py skills only prints the names, so nothing caught the skip. SKILL.md rule 2: a rule broken with no script to check it is an earlier problem, and the manager proposes a task to build that check.",
-  "notes": "OPEN: how a script can tell which skills a Claude Code session has. Candidates are the installed-plugins records under ~/.claude/plugins and the skill folders of the repo's and user's .claude/skills; the builder checks which of these Claude Code keeps and says under Decided which it reads. The check refuses to start the run (exit 1, one line per missing skill) and step 1 of commands/manage.md calls it in place of the manager's reading. NOT IN THIS TASK: installing the plugins.",
-  "depends_on": [],
+  "title": "Manager: the three skills its agents need live in the repo, and step 1 checks them by script",
+  "item": "The skills the builder and reviewer need (coding-principles, reviewing-code, writing-for-agents) are copied into the repo's .claude/skills/, the manager's agent files name the repo's copies, and step 1 of a run stops by script when one of them is missing",
+  "motivation": "In the run of 2026-11-30 15:40 the manager skipped step 1's skill check. Builders for tasks 152 and 150 then ran without coding-agent-skills:coding-principles, and task 152's builder edited agents/builder.md after mattpocock-skills:writing-for-agents came back \"Unknown skill\". The run stopped before any review (tasks/advice/run-2026-11-30-1540.md). checks.py skills only prints the names, so nothing caught the skip. SKILL.md rule 2: a rule broken with no script to check it is an earlier problem, and the manager proposes a task to build that check. WHY THE REPO, 2026-11-30 (Claude in chat, from the Claude Code docs, cloud-environments, \"What carries over from your setup\"): a cloud session does not install the plugins a repository turns on under enabledPlugins, nor the marketplaces it lists, and plugins enabled only in the user's settings stay on his machine; a repo's .claude/skills/ is part of the clone and loads. So the cloud run cannot get these skills from the plugins, and the owner said yes to keeping copies in the repo.",
+  "notes": "OWNER'S ANSWER, 2026-11-30 (chat): yes to copying the three skills into the repo and to a script check, replacing this task's first draft (a check of installed plugins). RUN THIS TASK ON THE OWNER'S MAC, where the plugins are installed and the builder can read their files. WHAT CHANGES. (a) THE COPIES: .claude/skills/coding-principles/, .claude/skills/reviewing-code/ and .claude/skills/writing-for-agents/, each a copy of the whole skill folder as installed (coding-principles and reviewing-code from the owner's own repo frizfealer/coding-agent-skills; writing-for-agents from the mattpocock-skills plugin), with every file a skill's SKILL.md points to. Each folder gets a SOURCE file naming the source repo, its commit or version, and the date copied, so a later update is a plain re-copy. LICENCE: writing-for-agents is another author's work and this repo is public. The builder finds the plugin's licence, keeps its notice in the folder, and if it finds no licence that allows a copy it stops and reports, copying only the owner's two skills. (b) THE NAMES: agents/builder.md and agents/reviewer.md name the repo's skills (coding-principles, reviewing-code, writing-for-agents) in their frontmatter and text, with no plugin prefix; the manager's tests that pin those names change with them (test_skill_text.py, test_checks.py). Nothing else in the two agent files changes. (c) THE CHECK: a command of checks.py exits 1 and names each skill that checks.py skills prints and that has no SKILL.md under the repo's .claude/skills/<name>/, and exits 0 when each has one; step 1 of commands/manage.md runs it and ends the run on exit 1 with its output as the reason. A skill name with a plugin prefix counts as missing, so a later agent file cannot name a plugin skill unnoticed. KNOWN EFFECT: eval/manage-reviewer/reads.txt names agents/reviewer.md, so this change makes the reviewer eval's saved result report as out of date; only skill names change there, and no iterate task on the reviewer is open on 2026-11-30. The owner's own use of the plugins on his Mac is untouched; where both a plugin and the repo hold a skill, the agents use the repo's. NOT IN THIS TASK: other plugin skills the owner starts himself (to-tickets, domain-modeling). Waits for task 152, which changes agents/builder.md too.",
+  "depends_on": [
+    {
+      "id": 152,
+      "soft": false
+    }
+  ],
   "source_chat": "",
-  "done_means": "(1) A command of checks.py exits 1 and names each skill that checks.py skills prints and that is not installed, and exits 0 when every one is installed; tests of the manager in temporary folders show both. (2) Step 1 of commands/manage.md runs that command and ends the run on its exit 1 with its output as the reason. (3) tasks.py lint passes and the commands of each skill's verify.txt pass.",
+  "done_means": "(1) .claude/skills/ holds coding-principles, reviewing-code and writing-for-agents, each with its SKILL.md, every file that SKILL.md points to, and a SOURCE file naming where it was copied from and when; writing-for-agents holds its licence notice, or is left out with the builder's reason and the task stops for the owner. (2) agents/builder.md and agents/reviewer.md name only skills that exist under the repo's .claude/skills/, with no plugin prefix, and differ from before in those names only. (3) A command of checks.py exits 1 and names each skill that checks.py skills prints and that has no SKILL.md under .claude/skills/<name>/, and exits 0 when each has one; tests of the manager in temporary folders show both, and a test shows a name with a plugin prefix counted as missing. (4) Step 1 of commands/manage.md runs that command and ends the run on its exit 1 with its output as the reason. (5) Run on the real repo, the command exits 0. (6) tasks.py lint passes and the commands of each skill's and eval folder's verify.txt pass.",
   "verified_by": [
     "script",
     "reviewer"
   ],
   "may_edit": [
-    ".claude/skills/manage/scripts/checks.py",
-    ".claude/skills/manage/commands/manage.md",
-    ".claude/skills/manage/SKILL.md",
-    ".claude/skills/manage/tests/"
+    ".claude/skills/manage/"
   ],
   "runs_as": "build",
-  "priority": "medium",
+  "priority": "high",
   "tags": [
     "manager"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-30",
   "finished": "",
   "outside_problems": [
@@ -34,13 +36,14 @@
   ],
   "summary": {
     "what": [
-      "A manager check names each skill the builder or reviewer needs that is not installed, and fails when one is missing.",
-      "Step 1 of a run uses that check, so a run with a missing skill stops before any builder starts."
+      "The three skills the manager's builder and reviewer rely on are copied into the repo, each with a note of where it came from.",
+      "The builder's and reviewer's files use the repo's copies, so a run behaves the same on your Mac and in the cloud.",
+      "A script checks at the start of every run that all three are there, and stops the run when one is missing."
     ],
-    "outcome": "A run can no longer build tasks without the skills its builders and reviewers rely on, as the run of 2026-11-30 did.",
-    "scope": "Changes the manager's check script, step 1 of its command, SKILL.md's list of scripts, and the manager's tests. Installs no plugin.",
-    "risk": "Medium. Where Claude Code records installed skills is not settled in this repo; a check that reads the wrong place would stop every run, though reverting one merge undoes it.",
-    "cost": "One builder run and one review, no Claude API calls. About 200,000 to 350,000 agent tokens, near task 152's size plus a script."
+    "outcome": "A /manage run in a Claude Code cloud session has the skills its agents need, and no run can start building without them, as the run of 2026-11-30 did.",
+    "scope": "Adds three skill folders, changes the skill names in the builder's and reviewer's files, and adds a check to the manager's script, its first step and its tests. Leaves the skills' text, your installed plugins and every other skill alone.",
+    "risk": "Low. The skills' text is unchanged, only where it is read from. Two costs: the copies must be re-copied when their sources change, and the reviewer eval's saved result reports as out of date because the reviewer's file changes. One skill is another author's work, so the builder checks its licence before copying it into this public repo.",
+    "cost": "One builder run and one review, no Claude API calls. About 250,000 to 450,000 agent tokens, near task 146 (287,831) plus the copies; estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by the manager on 2026-11-30 in the run report of 15:40, under SKILL.md rule 2's last sentence, on the run-report advisor's note (tasks/advice/run-2026-11-30-1540.md). Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by the manager on 2026-11-30 in the run report of 15:40, under SKILL.md rule 2's last sentence, on the run-report advisor's note (tasks/advice/run-2026-11-30-1540.md). Proposed: every field is a draft until the owner sets Ready. On 2026-11-30 the owner said yes (chat) to replacing the first draft: Claude in chat rewrote the title, item, notes, done_means, may_edit and summary so the skills live in the repo and the check reads the repo, set priority high (it blocks every cloud run) and set Ready."
 }
