@@ -1,0 +1,12 @@
+Source: https://github.com/mattpocock/skills, folder skills/engineering/to-tickets/
+Version: mattpocock-skills plugin 1.3.1, commit 49dd158d1076134a641b33efb035946536778336 (the commit writing-for-agents/SOURCE records)
+Copied: 2026-11-30, the whole folder, with two edits to SKILL.md (owner, 2026-11-30, task 158):
+  1. The frontmatter line "disable-model-invocation: true" is removed, so a builder may start the skill.
+  2. In step 4, the line "Iterate until the user approves the breakdown." is replaced by a line
+     saying that in this repo the breakdown is published as Proposed tasks without waiting, its
+     questions going into the builder's report, as docs/agents/issue-tracker.md says.
+  Every other line of SKILL.md, and agents/openai.yaml, is the source's text unchanged.
+Licence: MIT, Copyright (c) 2026 Matt Pocock. LICENSE beside this file is the source repo's
+LICENSE, copied unchanged; the MIT licence allows the copy and asks that its notice stay with it.
+To update: copy the folder and LICENSE again from the source at a newer version, make the two
+edits above again, then change the version line above.
