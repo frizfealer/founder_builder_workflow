@@ -71,6 +71,29 @@ def test_builder_states_the_helper_rules(sentence):
     assert sentence in text("agents/builder.md")
 
 
+# Task 152: a builder started Docker Desktop on the owner's machine and so restarted a container of
+# his. One entry per rule sentence, each marked with the part (1) to (4) of the task's done_means it
+# pins.
+@pytest.mark.parametrize("sentence", [
+    # (1) no app or service started, quit or restarted
+    "you never start, quit or restart Docker Desktop or another app or system service on the machine.",
+    # (2) when Docker may be used, and what the builder does otherwise
+    "You use Docker only when the task's notes allow a container run and `docker info` answers within "
+    "10 seconds; otherwise you build without it and record that under **Decided**.",
+    # (3) nothing touched that the builder did not create, and nothing that acts on all of them
+    "you never run a command against a container, image, volume or network you did not create in this "
+    "task, by name or by id, nor one that acts on all of them, such as a prune.",
+    # (3) what it created is removed
+    "Before you return, remove every container, image, volume and network you created.",
+    # (4) the same rules passed on in a helper's brief
+    "it writes file text with Write or Edit, not a Bash heredoc; it keeps the **Apps and Docker** rules "
+    "below, written out in the brief; and it starts no agent of its own.",
+])
+def test_builder_states_the_apps_and_docker_rules(sentence):
+    """Should state in builder.md each rule on apps and Docker, for the builder and for its helpers."""
+    assert sentence in text("agents/builder.md")
+
+
 def test_manage_counts_a_helpers_tokens_and_says_when_it_cannot():
     """Should have the manager count each helper's tokens on its task and the run report say when a count leaves one out."""
     t = text("commands/manage.md")

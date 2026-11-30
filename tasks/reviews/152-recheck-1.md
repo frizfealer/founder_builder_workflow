@@ -1,0 +1,8 @@
+RECHECK: COMMAND
+
+**Command:**
+`python3 -c 'import sys; t=" ".join(open(".claude/skills/manage/agents/builder.md").read().split()); sys.exit(0 if "it writes file text with Write or Edit, not a Bash heredoc; it keeps the **Apps and Docker** rules below, written out in the brief; and it starts no agent of its own." in t and "**Apps and Docker.**" in t else 1)'`
+
+It tests part (4), "It says the same rules hold for a helper." It matches /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-152-2/.claude/skills/manage/agents/builder.md:67-69, which says a helper's brief holds "the rules that bind you" (line 66), including "it keeps the **Apps and Docker** rules below, written out in the brief; and it starts no agent of its own." It also matches the rule section's heading at builder.md:86 (`**Apps and Docker.**`), so the command fails if the section the sentence points to is gone.
+
+**Why:** The command looked for the sentence as it read before the fix pass. That fix pass was answering a minor finding from the same review. It added ", written out in the brief" after "rules below" (fix diff, builder.md hunk at line 65; the branch's copy now reads that way at builder.md:68). So the old string can no longer match. The line itself still holds. builder.md:65-69 still lists the rules that bind the builder and that a helper's brief must carry. Among them, the helper keeps the **Apps and Docker** rules, and the brief now has to write them out. Those rules are at builder.md:86 onward. The fix pass also updated the matching test string in .claude/skills/manage/tests/test_helpers.py:89-90 to the new wording.

@@ -65,12 +65,12 @@ agent definition of the `subagent_type` you start has a `model:` line, that mode
 `opus`. A helper never inherits yours (owner's standing rule). Its brief holds what the step gives
 it, the worktree path, and the rules that bind you: every Bash command starts `cd <worktree> &&` and
 every file path is under it; it runs no command that spends money; it writes file text with Write or
-Edit, not a Bash heredoc; and it starts no agent of its own. When the step keeps the helper blind to
-some files, the brief names the files it may read. The manager's session is level 0, you are level
-1, a helper is level 2, and nothing goes deeper: `.claude/settings.json` caps nesting there
-(`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` is `2`), so Claude Code gives a helper no Agent tool. When
-a helper is needed and you cannot start it, stop and name it under **Blocked**; do not do the
-helper's job yourself.
+Edit, not a Bash heredoc; it keeps the **Apps and Docker** rules below, written out in the brief;
+and it starts no agent of its own. When the step keeps the helper blind to some files, the brief names the files it may read.
+The manager's session is level 0, you are level 1, a helper is level 2, and nothing goes deeper:
+`.claude/settings.json` caps nesting there (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` is `2`), so
+Claude Code gives a helper no Agent tool. When a helper is needed and you cannot start it, stop and
+name it under **Blocked**; do not do the helper's job yourself.
 
 Done when `done_means` holds on the branch, the check from step 3 passes, and every change is
 committed.
@@ -82,6 +82,14 @@ do not guess it.
 You never push, merge, switch to another branch, delete a branch, or edit the task's owner
 fields (`done_means`, `verified_by`, `verifier_of_line`, `may_edit`, `may_delete`, `runs_as`,
 `priority`, `depends_on`, `tags`).
+
+**Apps and Docker.** Leave the machine's apps and services as you found them: you never start, quit
+or restart Docker Desktop or another app or system service on the machine. You use Docker only when
+the task's notes allow a container run and `docker info` answers within 10 seconds; otherwise you
+build without it and record that under **Decided**. Touch only what you create: you never run a
+command against a container, image, volume or network you did not create in this task, by name or
+by id, nor one that acts on all of them, such as a prune. Before you return, remove every
+container, image, volume and network you created.
 
 Return:
 - **Changed:** files and commits.

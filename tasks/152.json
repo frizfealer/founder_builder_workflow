@@ -20,10 +20,13 @@
   "tags": [
     "manager"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 204595,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-11-29",
-  "finished": "",
+  "finished": "2026-11-30",
   "summary": {
     "what": [
       "The builder's rules say it never starts, quits or restarts Docker Desktop or any other app on your machine.",
@@ -36,5 +39,19 @@
     "risk": "Low. Only rule text and a test change. The cost is that a task needing a container on a machine where Docker is off is built without that check; reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. About 150,000 to 300,000 agent tokens, near task 146 (287,831); estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-29 from the run report's Docker item and the owner's yes to the ban (chat). Set Ready on that yes. Priority medium under the owner's rule that a manager task which guards and speeds nothing up is medium."
+  "draft_note": "Drafted by Claude in chat on 2026-11-29 from the run report's Docker item and the owner's yes to the ban (chat). Set Ready on that yes. Priority medium under the owner's rule that a manager task which guards and speeds nothing up is medium.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/152-1.md), job c on line (4): the helper rule as a clause in builder.md's list of rules a helper's brief holds",
+      "rejected": "RULING: FAILS",
+      "why": "The notes ask for the form builder.md uses for its other helper rules, and that list is what a builder writes a helper's brief from.",
+      "would_change": "if line (4) is read as needing a sentence of its own inside the Apps and Docker paragraph"
+    },
+    {
+      "chosen": "RECHECK: COMMAND (tasks/reviews/152-recheck-1.md): the reviewer's command for line (4) exited 1; the corrected command, which matches the sentence as the fix pass reworded it and the Apps and Docker heading, exited 0",
+      "rejected": "RECHECK: WORK",
+      "why": "The command looked for the sentence as it read before the fix pass added ', written out in the brief' on the review's own minor finding.",
+      "would_change": "if line (4) required the sentence's earlier wording"
+    }
+  ]
 }
