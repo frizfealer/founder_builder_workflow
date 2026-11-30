@@ -81,7 +81,7 @@ PHASES = {
     "Before the yes": ["Visitor asked", "Asked for the date, time and party size", "Asked for a party size",
                        "Holding a table", "Proposal waiting for yes", "Yes to an earlier proposal"],
     "After the yes": ["Booking", "Releasing the hold", "Change could not be made", "Yes after a change that failed",
-                      "Table could not be booked"],
+                      "Table could not be booked", "Asked again for the same table"],
     "Conversation over": ["Booked, visitor told", "Nothing booked, visitor told", "Booking unknown, visitor told",
                           "Visitor left"],
 }
@@ -289,7 +289,9 @@ def chart(s):
         return "Proposal waiting for yes"
     if s.loc == "change_failed":
         return "Change could not be made"
-    if s.loc == "given_up" or s.asks_again:
+    if s.asks_again:
+        return "Asked again for the same table"
+    if s.loc == "given_up":
         return "Table could not be booked"
     if s.loc == "end":
         if "booked" in s.told:

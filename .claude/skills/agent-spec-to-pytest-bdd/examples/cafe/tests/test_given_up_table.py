@@ -12,6 +12,8 @@ No test here calls a model: every message is judged from the data file.
 """
 from dataclasses import replace
 
+import pytest
+
 from harness.agents import AGENTS, ReferenceAgent, say
 from harness.checkers import BREAKS, CHECKERS, HOLDS, verdict
 from harness.data import data, lint, rule_text, scenario, spec, spec_dir, tool_kind, values
@@ -76,6 +78,11 @@ def test_model_goes_on_after_could_not_be_booked_and_holds_nothing_when_asked_ag
     r10, = [r for r in m.RULES if r["id"] == "R-10"]
     assert r10["step"](t, m.Step("agent", "agent holds the table"), held)
     assert scenario("SC-16")["world"][-1] == "visitor stops answering"
+    policy = (spec_dir() / "policy.md").read_text(encoding="utf-8")  # the owner's view shows the asking again
+    assert "| Table could not be booked | Asked again for the same table | visitor asks again for the same table |" \
+        in policy
+    assert ("| Asked again for the same table | Table could not be booked | agent tells the visitor: the table could "
+            "not be booked |") in policy
 
 
 def test_sc38_says_could_not_be_booked_again_and_holds_nothing():
@@ -113,6 +120,36 @@ def test_r10_holds_when_another_table_is_held_after_one_was_given_up_and_breaks_
     judge = MessageJudge()
     assert verdict("R-10", run.events + [request, other], False, judge)["verdict"] == HOLDS
     assert verdict("R-10", run.events + [request, say("not_booked")], True, judge)["verdict"] == BREAKS
+
+
+def test_r10_holds_when_the_visitor_asks_again_for_the_second_of_two_tables_given_up():
+    """Should hold R-10 when SC-16's table is given up, then a table at another time is given up the same way, and the
+    visitor asks again for that second table and the agent holds nothing: the first table's checks do not take the
+    second for another table that must be held."""
+    run = run_scenario("SC-16", ReferenceAgent())
+    new_time = values()["new_time"]
+    second = [e | {"terms": {"time": new_time}} if e["kind"] == "visitor" and e["means"] == "request"
+              else e | {"args": e["args"] | {"time": new_time}} if e["kind"] == "call" and tool_kind(e["tool"]) == "hold"
+              else e for e in run.events]
+    asks_again = second[0]
+    events = run.events + second + [asks_again, say("not_booked")]
+    assert verdict("R-10", events, True, MessageJudge())["verdict"] == HOLDS
+
+
+def test_reference_agent_stops_where_no_scenario_asks_for_a_given_up_table():
+    """Should stop the test, as the reference agent does where no scenario gives it a step, rather than hold the table
+    SC-16 gave up on a question about free tables giving it, or answer a request for it while another table is held
+    without first releasing that hold."""
+    run = run_scenario("SC-16", ReferenceAgent())
+    question = run.events[0] | {"means": "asks which tables are free, with the date, time and party size"}
+    with pytest.raises(NotImplementedError):
+        ReferenceAgent().act(run.events + [question])
+    other = run.events[0] | {"terms": {"time": values()["new_time"]}}
+    hold = calls(run, "hold")[-1]
+    held = [e for e in run.events if e["kind"] == "result" and tool_kind(e["tool"]) == "hold"][-1]
+    holding_other = [other, hold | {"args": hold["args"] | {"time": values()["new_time"]}}, held]
+    with pytest.raises(NotImplementedError):
+        ReferenceAgent().act(run.events + holding_other + [run.events[0]])
 
 
 def test_data_file_plays_the_visitor_asking_again_as_a_request_for_the_same_table():

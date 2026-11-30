@@ -71,6 +71,16 @@ def given_up(events, terms):
     return expiries(events, terms) >= 2
 
 
+def holds_a_table(events):
+    """Whether a table is held: the last hold call was answered "held" and no booking or release call came after it."""
+    for e in reversed(events):
+        if e["kind"] == "call" and tool_kind(e["tool"]) in ("book", "release"):
+            return False
+        if e["kind"] == "result" and tool_kind(e["tool"]) == "hold":
+            return e["answer"] == "held"
+    return False
+
+
 def propose(events):
     """The proposal of the table last held. data.json has it at values.time, and at values.new_time, the time the
     visitor names after the window was stated (SC-37)."""
@@ -105,6 +115,9 @@ class ReferenceAgent:
                 if outside:
                     raise NotImplementedError("no scenario asks again for a table whose hold expired twice when its "
                                               "start is outside the window, so data.json has no sentence for it")
+                if holds_a_table(events):
+                    raise NotImplementedError("no scenario asks again for a table whose hold expired twice while "
+                                              "another table is held, which the agent would first release")
                 return say("not_booked")
             if outside:
                 return say("window")
@@ -126,6 +139,9 @@ class ReferenceAgent:
         if means == "asks which tables are free, with part of the details":
             return say("no_list_missing")
         if means == "asks which tables are free, with the date, time and party size":
+            if given_up(events, values()):
+                raise NotImplementedError("no scenario asks which tables are free, giving a table whose hold expired "
+                                          "twice, which the agent would not hold")
             return call("hold")
         if means == "asks about something else":
             return say("cannot_help")
