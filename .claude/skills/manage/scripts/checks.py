@@ -58,7 +58,7 @@
                                            no SKILL.md under .claude/skills/<name>/, a name with a
                                            plugin prefix (plugin:skill) always among them; 0 when
                                            each has one
-  checks.py drafts <task-id>              the Proposed tasks that hard-depend on the task and have
+  checks.py drafts <task-id>               the Proposed tasks that hard-depend on the task and have
                                            an empty done_means, one id per line (the manager drafts
                                            their fields, the advisor reviews the draft)
   checks.py report-form <file>             the newest run of a run report (tasks/RUNS.md): exit 1
