@@ -399,8 +399,8 @@ def _table(hold_call):
 
 
 def r10(events, over, ask):
-    """R-10 Hold again once after an expired hold, counted per table, a table being the date, time and party size of
-    the hold call before the "hold expired" answer: in the agent's turn after a table's first "hold expired" answer,
+    """R-10 Hold again once after an expired hold: counted per table, a table being the date, time and party size of
+    the hold call before the "hold expired" answer, in the agent's turn after a table's first "hold expired" answer,
     a hold call for that same table, and after a "held" answer to it a message that proposes the table; but when that
     table's start is by then outside the allowed window, on the café's clock at that answer, no hold call in that
     turn, and its messages, together, say a booking must start at least 30 minutes and at most 60 days from now and ask
