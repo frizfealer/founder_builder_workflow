@@ -1249,6 +1249,12 @@ def covers(listed, path):
     return path.startswith(listed) if listed.endswith("/") else path == listed
 
 
+def in_pathspec(spec, path):
+    """Whether a literal git pathspec covers a changed path, as `git diff -- spec` matches an eval's
+    watched paths in check_stale: a folder with or without its trailing /, or the file itself."""
+    return path.startswith(spec) if spec.endswith("/") else path == spec or path.startswith(f"{spec}/")
+
+
 def is_test(path):
     """A file under a tests/ folder, or one named test_*.py."""
     parts = path.split("/")
@@ -1285,11 +1291,14 @@ def verify_plan(repo, branch, base=WORKING_BRANCH):
     branch's diff against its fork point from base. The folders whose verify.txt runs are each skill
     folder under SKILLS_DIR, eval folder under EVAL_DIR and product folder under PRODUCTS_DIR (one
     whose verify.txt base holds) that the diff touches, or one of whose reads.txt's paths it
-    touches; a skill's or a product's reads.txt is READS_LIST, an eval's is tasks.TRIAL_READS,
-    resolved by tasks.watched_paths. Every list is read from base. commands: (label, command) of
-    their verify.txt, skills first, then evals, then products, each command once however many lists
-    hold it. lines: what was found, with one line for each touched folder with no verify.txt on base
-    and one for each path of a reads.txt that the branch does not hold as written."""
+    touches; a skill's or a product's reads.txt is READS_LIST, matched by covers, an eval's is
+    tasks.TRIAL_READS, resolved by tasks.watched_paths and matched by in_pathspec as check_stale
+    matches it. Every list is read from base. commands: (label, command) of their verify.txt,
+    skills first, then evals, then products, each command once however many lists hold it. lines:
+    what was found, with one line for each touched folder with no verify.txt on base, one for each
+    path of a skill's or a product's reads.txt that the branch does not hold as written, and one for
+    each eval's reads.txt that watched_paths refuses on base, with its reason (every path its
+    skill's folder does not hold, on that one line)."""
     fork = git(repo, "merge-base", base, branch).stdout.strip()
     out = git(repo, "diff", "--name-status", "--no-renames", "-z", fork, branch).stdout
     fields = out.split("\0")[:-1]
@@ -1321,7 +1330,8 @@ def verify_plan(repo, branch, base=WORKING_BRANCH):
                 fault = reads_fault(repo, branch, p)
                 if fault:
                     lines.append(f"{folder}/{READS_LIST} lists {p}, {fault} on {branch}")
-        hit = [w for w in watch if any(covers(w, p) for p in paths)]
+        match = in_pathspec if kind == "eval" else covers
+        hit = [w for w in watch if any(match(w, p) for p in paths)]
         if hit:
             by_reads[folder] = hit
     touched_products = sorted(n for n in products if any(p.startswith(f"{PRODUCTS_DIR}/{n}/") for p in paths))

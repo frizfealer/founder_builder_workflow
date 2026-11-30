@@ -422,8 +422,11 @@ All from the repo root, all with `python3`:
     the café product's;
   - in an eval folder: the paths of its skill its trials read, relative to the folder of the
     skill its `grading.json` names, which `checks.py stale` and `tasks.py batch` watch too (rule
-    8); `verify` runs that eval's list when one of them changes.
-  The script prints one line for each listed path the branch does not hold as written. It runs every
+    8), a folder covered with or without its `/`; `verify` runs that eval's list when one of them
+    changes.
+  The script prints one line for each path of a skill's or a product's list the branch does not
+  hold as written, and, for an eval's list that names a path its skill's folder does not hold on
+  the working branch, one line naming every such path, that list then adding no path to watch. It runs every
   command of those lists in the worktree, once however many lists hold it, then each command
   given (the builder's check), and
   prints each with its exit code and the end of its output, one line for a touched folder with

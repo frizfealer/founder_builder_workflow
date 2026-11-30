@@ -108,6 +108,28 @@ def test_eval_list_runs_when_a_path_its_reads_list_names_in_its_skill_changes(re
     assert ("eval/manage-reviewer", "echo eval-ran") not in ran(verify(repo, name, path)[1])
 
 
+@pytest.mark.parametrize("changed, runs", [(".claude/skills/manage/agents/reviewer.md", True),
+                                           (".claude/skills/manage/agents.md", False)])
+def test_eval_list_matches_a_folder_listed_without_its_slash_as_the_stale_check_does(repo, tmp_path, changed, runs):
+    """Should run an eval folder's verify.txt for a change inside a folder its reads.txt lists without a trailing /, which watched_paths accepts and checks.py stale matches as the whole folder, and not for a neighbour of that folder."""
+    repo.write("eval/manage-reviewer/grading.json", '{"skill": "manage"}\n')
+    repo.write("eval/manage-reviewer/reads.txt", "agents\n")
+    repo.write("eval/manage-reviewer/verify.txt", "echo eval-ran\n")
+    repo.write(".claude/skills/manage/agents/reviewer.md", "# reviewer\n")
+    repo.write(".claude/skills/manage/agents.md", "# agents\n")
+    repo.commit("an eval that reads a folder of its skill, listed without its /")
+    name, path = branch(repo, tmp_path, {changed: "changed\n"})
+    code, msg = verify(repo, name, path)
+    assert code == 0, msg
+    assert (("eval/manage-reviewer", "echo eval-ran") in ran(msg)) == runs
+    # checks.py stale, on a base that made the same change, answers the same way
+    repo.git("switch", "-q", "-c", "base-changed", BASE)
+    repo.write(changed, "changed on base\n")
+    repo.commit("the same change on a base")
+    stale_ok, _ = checks.check_stale(repo.path, "manage-reviewer", name, base="base-changed")
+    assert stale_ok == (not runs)
+
+
 # --- (4) a command listed by several folders -----------------------------------------------------
 
 def test_a_command_several_triggered_lists_hold_runs_once(folders, tmp_path):
@@ -151,6 +173,7 @@ def test_a_change_to_the_cafe_spec_alone_runs_the_bdd_skills_and_the_products_ch
     for rel in REAL_LISTS:
         repo.write(rel, (ROOT / rel).read_text())
     repo.write(f"{SPEC}rules.md", "# rules\n")
+    repo.write(f"{BDD}/examples/cafe/probe/__init__.py", "# probe\n")
     repo.write(f"{BDD}/examples/cafe/probe/llm.py", "# llm\n")
     repo.commit("the real lists")
     name, _ = branch(repo, tmp_path, {f"{SPEC}rules.md": "# rules, changed\n"})
@@ -168,11 +191,11 @@ def test_a_change_to_the_cafe_spec_alone_runs_the_bdd_skills_and_the_products_ch
 
 
 def test_the_real_reads_lists_name_paths_the_repo_holds_and_the_product_list_calls_no_model():
-    """Should have the real reads.txt files list the café spec folder, and the product's the harness file talk.py imports, each a path the repo holds as written, and the product's verify.txt name its test run with no paid call."""
+    """Should have the real reads.txt files list the café spec folder, and the product's the harness files talk.py imports and runs, each a path the repo holds as written, and the product's verify.txt name its test run with no paid call."""
     bdd = checks.verify_commands((ROOT / BDD / "reads.txt").read_text())
     cafe = checks.verify_commands((ROOT / CAFE / "reads.txt").read_text())
     assert bdd == [SPEC]
-    assert cafe == [SPEC, f"{BDD}/examples/cafe/probe/llm.py"]
+    assert cafe == [SPEC, f"{BDD}/examples/cafe/probe/__init__.py", f"{BDD}/examples/cafe/probe/llm.py"]
     for p in bdd + cafe:
         assert (ROOT / p).is_dir() if p.endswith("/") else (ROOT / p).is_file(), p
     listed = checks.verify_commands((ROOT / CAFE / "verify.txt").read_text())
