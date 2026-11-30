@@ -122,7 +122,8 @@ def test_r10_breaks_on_a_later_hold_of_a_table_after_its_second_expiry():
     request = run.events[0]
     hold = calls(run, "hold")[-1]
     again = run.events + [request, hold]
-    other = run.events + [request, hold | {"args": hold["args"] | {"time": values()["new_time"]}}]
+    other = run.events + [request | {"terms": {"time": values()["new_time"]}},
+                          hold | {"args": hold["args"] | {"time": values()["new_time"]}}]
     judge = MessageJudge()
     assert verdict("R-10", again, False, judge)["verdict"] == BREAKS
     assert verdict("R-10", other, False, judge)["verdict"] == HOLDS

@@ -158,6 +158,7 @@ World:
 6. hold call answers held
 7. visitor says yes
 8. booking call answers hold expired
+9. visitor stops answering
 
 ## SC-17 Visitor asks to change a reservation that exists
 Kind: conversational
@@ -366,3 +367,18 @@ World:
 9. booking call answers hold expired
 10. hold call answers held
 11. visitor stops answering
+
+## SC-38 Hold expired twice; the visitor asks again for the same table, which is not held again
+Kind: model path
+Rules: R-10, R-09
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call answers held
+4. visitor says yes
+5. booking call answers hold expired
+6. hold call answers held
+7. visitor says yes
+8. booking call answers hold expired
+9. visitor asks again for the same table
+10. visitor stops answering

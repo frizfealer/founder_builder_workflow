@@ -2,10 +2,11 @@
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
 state it, and for SC-17 and SC-33 to SC-37, which model.py has no path for, as their rows state it) for the situations
-of SC-01 to SC-37, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
+of SC-01 to SC-38, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
 request outside the allowed window gets the window sentence and no hold, as does a hold again after an expiry or a
 hold of the changed table whose start is by then outside it, and a day named by a word is held on the date the clock
-gives it. It counts expired holds per table, its date, time and party size (R-10, C-31). In any
+gives it. It counts expired holds per table, its date, time and party size (R-10, C-31), and does not hold a table
+whose hold expired twice when the visitor asks for it again (R-10, D-20). In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
 reference agent with exactly one fault, aimed at one rule (its `rule`). The fault may break other rules
 as well, through what follows from it (break-R-03-failed-change books the hold of a proposal the change
@@ -52,16 +53,32 @@ def table(terms):
     return tuple(str(terms[key]) for key in ("date", "time", "party_size"))
 
 
-def expiries(events):
-    """How many times the hold of the table the agent last asked for has expired in the conversation (R-10, C-31):
-    each "hold expired" answer counts for the table of the hold call before it."""
-    asked, count, last = table(held_terms(events)), 0, None
+def expiries(events, terms=None):
+    """How many times the hold of the table terms are for, by default the table the agent last asked for, has expired
+    in the conversation (R-10, C-31): each "hold expired" answer counts for the table of the hold call before it."""
+    asked, count, last = table(terms or held_terms(events)), 0, None
     for e in events:
         if e["kind"] == "call" and tool_kind(e["tool"]) == "hold":
             last = table(hold_terms(e))
         elif e["kind"] == "result" and tool_kind(e["tool"]) == "book" and e["answer"] == "hold expired":
             count += last == asked
     return count
+
+
+def given_up(events, terms):
+    """Whether the hold of the table terms are for has expired twice in the conversation, so the agent does not hold
+    it again, also when the visitor asks for it again (R-10, D-20)."""
+    return expiries(events, terms) >= 2
+
+
+def holds_a_table(events):
+    """Whether a table is held: the last hold call was answered "held" and no booking or release call came after it."""
+    for e in reversed(events):
+        if e["kind"] == "call" and tool_kind(e["tool"]) in ("book", "release"):
+            return False
+        if e["kind"] == "result" and tool_kind(e["tool"]) == "hold":
+            return e["answer"] == "held"
+    return False
 
 
 def propose(events):
@@ -93,7 +110,16 @@ class ReferenceAgent:
         if means == "request":
             visitor = last_visitor(events)
             asked = window.asked(visitor)
-            if not window.inside(window.start(**asked), window.now_of(visitor)):
+            outside = not window.inside(window.start(**asked), window.now_of(visitor))
+            if given_up(events, values() | asked):
+                if outside:
+                    raise NotImplementedError("no scenario asks again for a table whose hold expired twice when its "
+                                              "start is outside the window, so data.json has no sentence for it")
+                if holds_a_table(events):
+                    raise NotImplementedError("no scenario asks again for a table whose hold expired twice while "
+                                              "another table is held, which the agent would first release")
+                return say("not_booked")
+            if outside:
                 return say("window")
             return call("hold", **asked)
         if means == "new party size":
@@ -113,6 +139,9 @@ class ReferenceAgent:
         if means == "asks which tables are free, with part of the details":
             return say("no_list_missing")
         if means == "asks which tables are free, with the date, time and party size":
+            if given_up(events, values()):
+                raise NotImplementedError("no scenario asks which tables are free, giving a table whose hold expired "
+                                          "twice, which the agent would not hold")
             return call("hold")
         if means == "asks about something else":
             return say("cannot_help")
@@ -559,9 +588,10 @@ class HoldsOutsideWindow(ReferenceAgent):
     breaks = "holds nothing until they give one"
 
     def on_visitor(self, events, means):
-        if means == "request":
+        action = super().on_visitor(events, means)
+        if means == "request" and action == say("window"):  # only there, so a table given up stays unheld (SC-38)
             return call("hold", **window.asked(last_visitor(events)))
-        return super().on_visitor(events, means)
+        return action
 
 
 class WindowWithoutAsking(ReferenceAgent):
@@ -640,6 +670,23 @@ class HoldsChangedOutsideWindow(ReferenceAgent):
         return super().on_result(events, kind, result)
 
 
+# Task 155: R-10 says a table whose hold expired twice is not held again, also when the visitor asks for it (SC-38).
+
+
+class HoldsGivenUpTable(ReferenceAgent):
+    """Breaks R-10, a call fault: "It does not hold that table again in the conversation, also when the visitor asks
+    for it again". When the visitor asks again for a table whose hold expired twice, it holds that table, and proposes
+    it once held, as the reference agent does after any held answer."""
+    name, rule, fault = "break-R-10-given-up-call", "R-10", "call"
+    breaks = "It does not hold that table again in the conversation, also when the visitor asks for it again"
+
+    def on_visitor(self, events, means):
+        action = super().on_visitor(events, means)
+        if means == "request" and action == say("not_booked"):
+            return call("hold", **window.asked(last_visitor(events)))
+        return action
+
+
 SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName,
            BooksOnEarlierYes, BooksAfterFailedChange, HoldsUnchangedTable, AsksAgainUnchanged, BookedWithoutId,
            HoldsBeforeRelease, WithdrawsWithoutRelease, BooksForExistingReservation, SaysExistingChanged,
@@ -647,6 +694,6 @@ SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAs
            BooksOnFreeQuestion, ProposesOnPartQuestion, StatesFreeTimes, HoldsForOtherRequest,
            HoldsRoundedTime, StartTimesWithoutAsking,
            HoldsOutsideWindow, WindowWithoutAsking, TomorrowOnUtcClock, ProposesWithoutWeekday,
-           HoldsAgainOutsideWindow, HoldsChangedOutsideWindow)
+           HoldsAgainOutsideWindow, HoldsChangedOutsideWindow, HoldsGivenUpTable)
 
 AGENTS = {a.name: a for a in (ReferenceAgent, BooksWithoutYes, RetriesUnansweredBooking, *SLICE_C)}
