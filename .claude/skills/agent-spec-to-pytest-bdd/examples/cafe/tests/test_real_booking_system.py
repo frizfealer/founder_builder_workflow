@@ -252,15 +252,15 @@ def bookings(store):
 @pytest.mark.parametrize("name", ["First Visitor", "Second Visitor"])
 def test_booking_of_one_test_is_the_only_record_in_its_store(name, system, store):
     """Should find only this test's booking in its store, numbered SUN-1, when two tests, one for each name, each
-    make a booking: neither sees the other's, whichever of them runs first and on whichever worker."""
+    make a booking: neither sees the other's, whichever of them runs first."""
     assert book_as(system, name) == "SUN-1"
     assert bookings(store) == [(name, "SUN-1")]
 
 
 def test_two_stores_open_at_once_do_not_see_each_others_bookings(postgres):
-    """Should keep the bookings in two stores of one server apart while both are open, as two tests on two workers of
-    a run with -n have them, since the workers share the run's server: each store holds only its own booking, both
-    numbered SUN-1, and once one store is dropped its tables are gone and the other's booking is still there."""
+    """Should keep the bookings in two stores of one server apart while both are open, a closer case than two tests
+    that run in turn: each store holds only its own booking, both numbered SUN-1, and once one store is dropped its
+    tables are gone and the other's booking is still there."""
     first_clock, second_clock = clock_now(), clock_now()
     with postgres.store() as first, closing(BookingSystem(first, clock=first_clock)) as first_system:
         with postgres.store() as second, closing(BookingSystem(second, clock=second_clock)) as second_system:

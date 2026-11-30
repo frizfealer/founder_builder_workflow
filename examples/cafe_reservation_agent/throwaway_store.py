@@ -7,15 +7,16 @@
 `server()` makes the server in a temporary folder from the installed binaries (BINARIES). It listens on no TCP port,
 only on a Unix socket in a second folder of its own under SOCKETS, so it shares nothing with another Postgres on the
 machine, such as one on port 5432, and needs no daemon. A socket, not a port of 127.0.0.1: every TCP connection a
-process closes keeps its local port for about 30 seconds on macOS (TIME_WAIT), and the café's suite on 4 workers,
-at a few milliseconds a store, used up the ports a connection can be made from ("Can't assign requested address";
-task 148). It makes the database STORES, which holds each store as a schema of its own: a store is
-booking_system.create_store's, the schema and the café's tables, no holds or reservations, and its conninfo's
-search_path is that schema alone, so what connects by it sees no other store's tables or ids. A schema, not a
-database copied from a template: on Postgres 14 copying and dropping a database takes about 45 ms, a schema a few
-ms, and a test run of the café's suite makes thousands of stores (task 148). When its `with` ends it stops the
-server and deletes both folders. It runs
-the binaries from PATH when they are there, else from where a Debian or Ubuntu package puts them, off PATH (task
+process closes keeps its local port for about 30 seconds on macOS (TIME_WAIT), and at a few milliseconds a store,
+with connections of its own, runs of the café's suite side by side use up the ports a connection can be made from
+("Can't assign requested address": task 148 saw it on a run on 4 workers).
+
+It makes the database STORES, which holds each store as a schema of its own: a store is booking_system.create_store's,
+the schema and the café's tables, no holds or reservations, and its conninfo's search_path is that schema alone, so
+what connects by it sees no other store's tables or ids. A schema, not a database copied from a template: on Postgres
+14 copying and dropping a database takes about 45 ms, a schema a few ms, and a test run of the café's suite makes
+thousands of stores (task 148). When its `with` ends it stops the server and deletes both folders. It runs the
+binaries from PATH when they are there, else from where a Debian or Ubuntu package puts them, off PATH (task
 149), and raises MissingBinaries, naming every place it looked, when they are in none. When this process runs as
 root, as in a Claude Code cloud session, it runs them as SERVER_USER, since both refuse root. Starting takes about 1
 to 2 seconds; a store is quick, so a test run starts one server and gives each test its own store.
@@ -38,6 +39,8 @@ import shutil
 import subprocess
 import tempfile
 import uuid
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -56,6 +59,7 @@ STORES = "cafe_stores"  # the database that holds every store of the server, eac
 # server_temp).
 SOCKETS = Path("/tmp")
 PORT = 5432  # names the server's socket file, in a folder of the server's own, so no other server has it
+AHEAD = 2  # the stores Server.store makes ahead of the tests that ask for one, each on a thread of its own
 USER = "postgres"  # the database's superuser, the one every conninfo connects as
 # The machine's user initdb and pg_ctl run as when this process runs as root, which both refuse: the user a Debian or
 # Ubuntu Postgres package makes to run the server.
@@ -72,9 +76,12 @@ class Server:
 
     def __init__(self, sockets):
         self.sockets = sockets  # the folder of the server's Unix socket
-        # The connection to STORES that makes and drops every store, opened by the first store and closed by
-        # server(): one for all the stores, since a connection costs the server a process of its own to start, about
-        # 1 ms, and a test run makes thousands of stores.
+        # Started by the first store and stopped by server(): the threads that make stores ahead (_make), the stores
+        # they are making, the next one first, and the connection to STORES that drops each store. Making a store
+        # takes the server about 5 ms, and a run of the café's suite makes thousands; the threads make them while the
+        # tests run, so a test waits for none of it (task 148).
+        self._makers = None
+        self._ahead = deque()
         self._stores = None
 
     def conninfo(self, dbname):
@@ -82,29 +89,47 @@ class Server:
 
     @contextmanager
     def store(self):
-        """A new schema of STORES holding the café's store, its tables and no holds or reservations; yields a
-        conninfo whose search_path is that schema alone, and drops the schema afterwards, closing any connection
-        still open by that conninfo, which it names as its application_name."""
-        name = f"store_{uuid.uuid4().hex}"
-        conninfo = make_conninfo(self.conninfo(STORES), options=f"-c search_path={name}", application_name=name)
-        if self._stores is None:
+        """A new schema of STORES holding the café's store, its tables and no holds or reservations, made for this
+        call alone; yields a conninfo whose search_path is that schema alone, and drops the schema afterwards, closing
+        any connection still open by that conninfo, which it names as its application_name. For one thread at a
+        time."""
+        if self._makers is None:
+            # The first store is made before the threads start: it makes the btree_gist of STORES, which two stores
+            # made at once would both try to make
+            name = self._make()
+            self._makers = ThreadPoolExecutor(AHEAD, thread_name_prefix="store-maker")
+            self._ahead.extend(self._makers.submit(self._make) for _ in range(AHEAD))
             self._stores = psycopg.connect(self.conninfo(STORES), autocommit=True)
-        self._stores.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(name)))
+        else:
+            name = self._ahead.popleft().result()
+            self._ahead.append(self._makers.submit(self._make))
         try:
-            create_store(conninfo)
-            yield conninfo
+            yield self._store_conninfo(name)
         finally:
             # DROP SCHEMA waits for a terminated connection's locks, which it lets go of as it ends
             self._stores.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = %s",
                                  (name,))
             self._stores.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(name)))
 
+    def _make(self):
+        """The name of a new schema of STORES that holds a new store."""
+        name = f"store_{uuid.uuid4().hex}"
+        with psycopg.connect(self.conninfo(STORES), autocommit=True) as conn:
+            conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(name)))
+        create_store(self._store_conninfo(name))
+        return name
+
+    def _store_conninfo(self, name):
+        return make_conninfo(self.conninfo(STORES), options=f"-c search_path={name}", application_name=name)
+
     def _admin(self, statement):
         with psycopg.connect(self.conninfo("postgres"), autocommit=True) as conn:
             conn.execute(statement)
 
     def _close(self):
-        if self._stores is not None:
+        """Stop the threads, once each has made its store; the stores made ahead stay, in a server about to stop."""
+        if self._makers is not None:
+            self._makers.shutdown()
             self._stores.close()
 
 
