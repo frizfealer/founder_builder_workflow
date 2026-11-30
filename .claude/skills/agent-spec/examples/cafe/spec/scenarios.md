@@ -349,3 +349,20 @@ World:
 4. visitor says yes and changes the party size when the start is less than 30 minutes away
 5. release call answers released
 6. visitor stops answering
+
+## SC-37 Hold expired when the start is by then less than 30 minutes away; the visitor names a new time, whose hold expires and is held again once
+Kind: conversational
+Rules: R-10, R-14, R-01, R-03
+Why not a path: the model has no clock, so it cannot tell a start inside the window when the table is first held from the same start less than 30 minutes away after the expiry (D-17), nor a request for a new time after the agent stated the window, whose table has a count of expired holds of its own (C-30).
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer at the first start at least 30 minutes from now
+3. hold call answers held
+4. visitor says yes
+5. booking call answers hold expired
+6. visitor asks for a table for 8 or fewer at a new time inside the allowed window
+7. hold call answers held
+8. visitor says yes
+9. booking call answers hold expired
+10. hold call answers held
+11. visitor stops answering

@@ -24,7 +24,9 @@ time in between, only as the visitor's first message and only for 8 or fewer, an
 change that names such a start falls to its row as a time in between does to R-13's. The model has no clock: it does
 not track how far a start is from now as time passes, so the window checked at the hold and not at the yes (D-14),
 the hold again after an expiry and the hold of a changed table when the start is by then outside the window (D-17),
-and the date a day named by a word gives and the weekday a proposal shows (R-15), are conversational scenarios.
+the new time a visitor names after that, whose table has a count of expired holds of its own (C-30), and the date a
+day named by a word gives and the weekday a proposal shows (R-15), are conversational scenarios. The count of expired
+holds is per table (C-31); the model changes only the party size, so a change starts the count again.
 Standard library only.
 """
 from dataclasses import dataclass, replace
@@ -61,7 +63,8 @@ class S:
     yes_after_failed_change: bool = False  # the visitor said yes to the proposal shown before a change that failed
     withdrawn: bool = False
     change_done: bool = False  # the model lets the visitor change the proposal once
-    expiries: int = 0
+    expiries: int = 0  # the expired holds of the table now asked for, a table being its date, time and party size
+    # (R-10, C-31): a change of the party size asks for another table, whose count starts at 0
     book_last: str = ""  # booked | expired | none
     release_last: str = ""  # released | none
     told: frozenset = frozenset()
@@ -141,7 +144,7 @@ def customer_steps(s):
                 *([] if s.change_done else [(Step("customer", "visitor says yes and changes the party size",
                                                   "visitor changes the proposal"),
                                              replace(s, loc="agent", changed=True, change_done=True,
-                                                     change_open=True))]),
+                                                     change_open=True, expiries=0))]),
                 (Step("customer", "visitor withdraws", "visitor withdraws"), replace(s, loc="agent", withdrawn=True)),
                 (Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
     if s.loc == "change_failed":
