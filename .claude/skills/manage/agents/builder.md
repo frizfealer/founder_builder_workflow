@@ -5,7 +5,7 @@ model: opus
 effort: high
 tools: Read, Edit, Write, Grep, Glob, Bash, Skill, Agent
 skills:
-  - coding-agent-skills:coding-principles
+  - coding-principles
 ---
 
 You build one task. You start with no context: the brief is all you know, plus the files it
@@ -54,7 +54,7 @@ When the brief is a retry or a fix pass, it quotes the findings to fix: fix thos
 nothing else, and commit.
 
 When the task creates or edits a skill (a `SKILL.md`, or a file under a skill's folder that its
-`SKILL.md` points to), invoke the skill `mattpocock-skills:writing-for-agents` with the Skill tool
+`SKILL.md` points to), invoke the skill `writing-for-agents` with the Skill tool
 before you write, and follow it (owner, 2026-10-24). The skill is the one source of how skills
 are written here; this file does not repeat it.
 

@@ -54,6 +54,10 @@
   checks.py skills                         every skill the agent files in agents/ name, one per line:
                                            each frontmatter skills list, and each instruction to
                                            invoke a skill with the Skill tool
+  checks.py skills-in-repo                 exit 1 naming each skill that skills prints and that has
+                                           no SKILL.md under .claude/skills/<name>/, a name with a
+                                           plugin prefix (plugin:skill) always among them; 0 when
+                                           each has one
   checks.py drafts <task-id>               the Proposed tasks that hard-depend on the task and have
                                            an empty done_means, one id per line (the manager drafts
                                            their fields, the advisor reviews the draft)
@@ -387,6 +391,23 @@ def agent_skills(repo):
         text = p.read_text()
         names |= set(frontmatter_skills(text)) | set(SKILL_TOOL_CALL.findall(text))
     return sorted(names)
+
+
+def check_skills_in_repo(repo):
+    """Whether each skill agent_skills names has its SKILL.md under the repo's .claude/skills/<name>/.
+    A name with a plugin prefix (`plugin:skill`) counts as missing whatever the folders hold: a
+    cloud session loads the repo's .claude/skills/ but not the plugins, and Claude Code starts an
+    agent without a skill it cannot find and says nothing."""
+    names = agent_skills(repo)
+    fails = []
+    for name in names:
+        if ":" in name:
+            fails.append(f"FAIL skill {name} has a plugin prefix: name the copy under {SKILLS_DIR}/ instead")
+        elif not (Path(repo) / SKILLS_DIR / name / "SKILL.md").is_file():
+            fails.append(f"FAIL skill {name} is not in the repo: no {SKILLS_DIR}/{name}/SKILL.md")
+    if fails:
+        return False, "\n".join(fails)
+    return True, f"every skill the agent files name has its SKILL.md under {SKILLS_DIR}/: {', '.join(names)}"
 
 
 # --- findings on unmerged work ---------------------------------------------------------------
@@ -1713,6 +1734,8 @@ def main(argv):
             return 3
     elif cmd == "skills" and len(argv) == 1:
         ok, msg = True, "\n".join(agent_skills("."))
+    elif cmd == "skills-in-repo" and len(argv) == 1:
+        ok, msg = check_skills_in_repo(".")
     elif cmd == "drafts" and len(argv) == 2:
         ids = drafts(".", int(argv[1]))
         ok, msg = True, "\n".join(map(str, ids)) or f"no Proposed task to draft for task {argv[1]}"

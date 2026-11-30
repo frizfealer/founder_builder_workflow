@@ -1,0 +1,7 @@
+Source: https://github.com/mattpocock/skills, folder skills/productivity/writing-for-agents/
+Version: mattpocock-skills plugin 1.3.1, commit 49dd158d1076134a641b33efb035946536778336 (as installed)
+Copied: 2026-11-30, the whole folder, unchanged.
+Licence: MIT, Copyright (c) 2026 Matt Pocock. LICENSE beside this file is the source repo's
+LICENSE, copied unchanged; the MIT licence allows the copy and asks that its notice stay with it.
+To update: copy the folder and LICENSE again from the source at a newer version, then change the
+version line above.

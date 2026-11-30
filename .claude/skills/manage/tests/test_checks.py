@@ -501,9 +501,50 @@ def test_skills_cli_prints_one_name_per_line(repo, monkeypatch, capsys):
 
 def test_skills_of_the_managers_own_agent_files():
     """Should name, for the manager's own agent files, the two preloaded skills and the one the builder invokes with the Skill tool."""
-    assert checks.agent_skills(SKILL.parents[2]) == ["coding-agent-skills:coding-principles",
-                                                     "coding-agent-skills:reviewing-code",
-                                                     "mattpocock-skills:writing-for-agents"]
+    assert checks.agent_skills(SKILL.parents[2]) == ["coding-principles", "reviewing-code", "writing-for-agents"]
+
+
+def test_skills_in_repo_passes_when_each_named_skill_has_its_skill_md(repo, monkeypatch, capsys):
+    """Should exit 0 naming the skills when each skill the agent files name has a SKILL.md under .claude/skills/<name>/."""
+    repo.write(f"{AGENTS}/a.md", "---\nname: a\nskills:\n  - one\n---\n\nInvoke the skill `two` with the Skill tool.\n")
+    repo.write(".claude/skills/one/SKILL.md", "---\nname: one\n---\n")
+    repo.write(".claude/skills/two/SKILL.md", "---\nname: two\n---\n")
+    monkeypatch.chdir(repo.path)
+    assert checks.main(["skills-in-repo"]) == 0
+    out = capsys.readouterr().out
+    assert "one, two" in out and "FAIL" not in out
+
+
+def test_skills_in_repo_fails_naming_each_skill_without_its_skill_md(repo, monkeypatch, capsys):
+    """Should exit 1 naming each named skill with no folder, or a folder but no SKILL.md, and not the skill that has one."""
+    repo.write(f"{AGENTS}/a.md", "---\nname: a\nskills:\n  - one\n  - two\n---\n\n"
+                                 "Invoke the skill `three` with the Skill tool.\n")
+    repo.write(".claude/skills/one/SKILL.md", "---\nname: one\n---\n")
+    repo.write(".claude/skills/two/SOURCE", "Source: elsewhere\n")
+    monkeypatch.chdir(repo.path)
+    assert checks.main(["skills-in-repo"]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert [line.split()[2] for line in lines] == ["three", "two"]
+    assert all(line.startswith("FAIL skill ") for line in lines)
+
+
+def test_skills_in_repo_counts_a_plugin_prefixed_name_as_missing(repo, monkeypatch, capsys):
+    """Should exit 1 on a name with a plugin prefix, though the repo holds the skill under its bare name, or even a folder of the prefixed name."""
+    repo.write(f"{AGENTS}/a.md", "---\nname: a\nskills:\n  - p:one\n  - q:two\n---\n")
+    repo.write(".claude/skills/one/SKILL.md", "---\nname: one\n---\n")
+    repo.write(".claude/skills/q:two/SKILL.md", "---\nname: two\n---\n")
+    monkeypatch.chdir(repo.path)
+    assert checks.main(["skills-in-repo"]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert [line.split()[2] for line in lines] == ["p:one", "q:two"]
+    assert all("plugin prefix" in line for line in lines)
+
+
+def test_skills_in_repo_passes_on_the_real_repo(monkeypatch, capsys):
+    """Should exit 0 at the repo's root: each skill the manager's agent files name is copied into .claude/skills/."""
+    monkeypatch.chdir(SKILL.parents[2])
+    assert checks.main(["skills-in-repo"]) == 0
+    assert "coding-principles, reviewing-code, writing-for-agents" in capsys.readouterr().out
 
 
 # --- findings on unmerged work ---------------------------------------------------------------
