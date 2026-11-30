@@ -14,6 +14,14 @@ to an earlier one; fix the earliest artifact that is wrong, then update only wha
 affects. Deployment and online monitoring are not placed yet; monitoring is expected to feed
 real transcripts back as agent-spec inputs.
 
+**A change to a spec names what follows it.** A task that changes a product's spec updates the
+scenario tests in the same task. Before it merges, it states two things. (a) Architecture pass
+needed: yes or no. Yes only when a driver or a decision changes, and that pass is the owner's.
+(b) The build: nothing, shown by a test that the built agent already meets the new spec; one
+slice, written as a Proposed task; or several, as one Proposed task that cuts them with
+to-tickets, run by the manager. The owner sets each follow-up Ready. (Owner, 2026-11-30, after
+task 144 changed the café spec and no task existed to build it.)
+
 ## Ownership and boundaries
 
 - **agent-spec** owns what the agent must do: the claims table, the rules, the policy model,

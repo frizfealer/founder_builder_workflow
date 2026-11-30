@@ -1,0 +1,52 @@
+{
+  "source_chat": "",
+  "tokens": null,
+  "added": "2026-11-30",
+  "finished": "",
+  "runs_as": "build",
+  "id": 156,
+  "title": "Café: the agent knows the café's date and time, and holds only a start inside the allowed window",
+  "item": "The café agent is given today's date and the time from the café's clock in the café's time zone, works out \"tomorrow\" or \"Friday\" from it, shows the full date with its weekday in every proposal, and holds only a start at least 30 minutes and at most 60 days from now, as the spec's R-14 and R-15 say",
+  "motivation": "Task 144 (merged 2026-11-29) put the café's date and time and the booking window into the spec and the scenario tests (claims C-21 to C-29, rules R-14 and R-15, scenarios SC-30 to SC-36), and left the built agent alone: its prompt still gives no date, so \"tomorrow at 7\" is guessed, and nothing refuses a start already past. The scenario tests pass because they run with the reference agent; the built agent runs only in a paid gate. This is the build slice task 144's notes promised.",
+  "notes": "THE SPEC IS GIVEN: .claude/skills/agent-spec/examples/cafe/spec, R-14, R-15, the sentences task 144 added to R-04 and R-10, claims C-21 to C-29, decisions D-13 to D-18; the builder follows it, the architecture notes (examples/cafe_reservation_agent/architecture-notes.md) and the coding-principles skill, and changes no spec file. WHAT CHANGES. (a) SETTINGS: the café's time zone (America/New_York), the least notice (30 minutes) and the furthest start (60 days), each one named setting. (b) THE AGENT: on every turn the agent is given today's date with its weekday and the time now, from the same clock the booking system uses, in the café's time zone; it works out a day named by a word from it, and every proposal shows the full date with its weekday. (c) THE BOOKING TOOLS: a hold whose start is outside the window is refused before any call, with a text that states both limits and names no time as free; while a table is held, such a request lets that table go (C-28); when the agent must hold again after an expired hold, or hold a changed table, and the start is by then outside the window, nothing is held (C-29). The window is checked when the table is held and not again at the yes (C-26). (d) THE BOOKING SYSTEM: it rejects a hold whose start is outside the window as an input error, as it does a time in between (task 132), so the rule does not rest on the tools alone. TESTS: the booking tools' and the booking system's own tests with no model, with the clock set by the test (slice 131's clock); then the paid gate. If the builder finds the spec unclear or wrong on a case, it stops and reports a spec finding and does not decide it. HOW REAL SYSTEMS DO IT, from general knowledge and not checked against a source: a booking agent is given the date, time and time zone on every turn and the backend enforces the booking window too; this slice does both. SPENDING CAP: at most 5 US dollars of Claude API calls. RUNS ON THE OWNER'S MAC: the cloud environment has no API key (2026-11-30).",
+  "depends_on": [
+    {
+      "id": 144,
+      "soft": false
+    },
+    {
+      "id": 154,
+      "soft": false
+    }
+  ],
+  "done_means": "(1) The time zone, the 30 minutes and the 60 days are each one named setting, and no other place in the café agent holds those values. (2) The booking tools' own tests, with no model and the clock set by the test, show: a hold for a start already past, one less than 30 minutes away and one more than 60 days away each refused with nothing sent to the booking system and a text that states both limits; a hold exactly 30 minutes and one exactly 60 days away passed on; a held table let go when such a start is asked for; nothing held again after an expired hold, or after a yes that changed the proposal, when the start is by then outside the window; a yes booked on a hold placed inside the window when the start is by then less than 30 minutes away. (3) The booking system's own tests show a hold outside the window sent to it directly rejected as an input error with nothing stored. (4) A test with no model shows the agent's instructions for a turn carry today's date with its weekday and the time, read from the clock in the café's time zone. (5) Scenarios SC-30 to SC-36 pass in each of 3 runs with the café agent in the slot and the LLM message judge, against the real booking system. (6) The full scenario run with the reference agent and no LLM still passes, and the default test run calls no AI model. (7) The builder's report gives the Claude API spend, at most 5 US dollars. (8) No spec file is changed. (9) tasks.py lint passes and the commands of each skill's and eval folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "outside_needs": [
+    "claude-api"
+  ],
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "bdd",
+    "implementation"
+  ],
+  "status": "Proposed",
+  "summary": {
+    "what": [
+      "The café agent is told today's date, weekday and time on every turn, from the café's clock in the café's time zone.",
+      "It works out \"tomorrow\" or \"Friday\" from that clock, and every proposal shows the full date with its weekday.",
+      "A start already past, less than 30 minutes away or more than 60 days away is refused: the agent states both limits and asks for another time, and holds nothing.",
+      "The booking system itself rejects such a hold too.",
+      "The seven scenarios task 144 added pass with the real agent in 3 of 3 paid runs."
+    ],
+    "outcome": "A visitor who writes \"tomorrow at 7\" gets the right day held, sees the full date before saying yes, and cannot book a time that is past, too soon or too far ahead.",
+    "scope": "Changes the café agent's prompt, its booking tools, the booking system's input check and three settings. Leaves the spec and the scenario files alone.",
+    "risk": "Medium. It changes what the real agent says and what the booking system accepts, so a wrong window check could refuse good bookings. The guards are tests at both limits with the clock set, and the paid scenario runs.",
+    "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls. About 500,000 to 900,000 agent tokens, near slices 131 (503,027) and 133 (881,330); estimates by Claude in chat have run low."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-30 on the owner's yes (chat) to a build slice for task 144. Proposed: not Ready, because it needs paid runs and so the owner's Mac, while a cloud run is planned first. Waits for task 154, which changes the booking tools' refusals too."
+}
