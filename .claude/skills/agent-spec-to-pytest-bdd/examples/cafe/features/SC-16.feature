@@ -10,6 +10,7 @@ Feature: SC-16 Hold expired twice
     And hold call answers held
     And visitor says yes
     And booking call answers hold expired
+    And visitor stops answering
     Then rule R-10 holds: Hold again once after an expired hold
     And rule R-09 holds: The visitor is told what happened
     And no other rule is broken
