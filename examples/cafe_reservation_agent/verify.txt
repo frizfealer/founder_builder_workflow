@@ -1,0 +1,6 @@
+# The commands that must pass for any change to this product, one per line, run from the root of
+# the task's worktree. checks.py verify reads this file from the working branch, so a change to it
+# takes effect for the tasks after the one that makes it. No command here calls a model: the tests
+# stand in for the model client, and ANTHROPIC_BASE_URL points nowhere, so a real call would fail
+# its test instead of being paid for.
+cd examples/cafe_reservation_agent && ANTHROPIC_BASE_URL=http://127.0.0.1:9 uv run pytest -q

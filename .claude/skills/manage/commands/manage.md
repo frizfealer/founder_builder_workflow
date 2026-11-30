@@ -149,8 +149,9 @@ verify <id> <branch> <worktree> '<check>'` in the main folder, with the check th
 reports as the extra command, before any advisor or reviewer is dispatched on its work. For an
 iterate task, run it once its work above ends with a result to keep. When there is no builder
 (its `runs_as` is iterate or you) or the builder reports no check, give no extra command. It
-finds the skill folders and `eval/<name>/` folders that `git diff <working branch>...<branch>`
-touches, reads each one's `verify.txt` from the working branch, never the branch's copy, runs
+finds the skill folders, `eval/<name>/` folders and product folders that `git diff <working
+branch>...<branch>` touches, in the folder or at a path its `reads.txt` lists (SKILL.md, the `verify`
+bullet), reads each one's `verify.txt` from the working branch, never the branch's copy, runs
 every command of those lists in the worktree, once however many lists hold it, and then the
 builder's check, and prints each command with its exit code and the end of its output, and each
 existing test file the diff changes. Last, it writes the task's record in the run's state: the

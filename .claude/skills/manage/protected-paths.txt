@@ -45,12 +45,20 @@ append-only  eval/*/EXPERIMENTS.md
 # the reviewer is built from
 append-only  tasks/misses/
 
-# The commands that must pass for any change to a skill or an eval folder, which checks.py verify
-# reads from the working branch: a task changes one only when its may_edit names it. A may_edit
-# that names the whole folder names its verify.txt too; even then the task is judged by the
-# working branch's list, so it cannot shorten its own
+# The commands that must pass for any change to a skill, an eval folder or a product folder, which
+# checks.py verify reads from the working branch: a task changes one only when its may_edit names
+# it. A may_edit that names the whole folder names its verify.txt too; even then the task is judged
+# by the working branch's list, so it cannot shorten its own
 named        .claude/skills/*/verify.txt
 named        eval/*/verify.txt
+named        examples/*/verify.txt
+
+# The paths outside its folder that a skill's or a product's checks read, which checks.py verify
+# reads from the working branch to run that folder's verify.txt when one of them changes: a task
+# changes one only when its may_edit names it, so the list that runs the checks keeps every path
+# it watches (task 157)
+named        .claude/skills/*/reads.txt
+named        examples/*/reads.txt
 
 # The paths of its skill an eval's trials read, which checks.py stale and tasks.py batch read from
 # the working branch to tell when a result of the eval is out of date: a task changes one only

@@ -1,0 +1,10 @@
+# The paths outside this product's folder that the commands of its verify.txt read or answer to,
+# one per line, relative to the repo's root; a path ending in / covers the folder. checks.py verify
+# reads this file from the working branch and runs this product's verify.txt when a task's branch
+# changes this folder or one of these paths (task 157).
+# The café spec, which the product is built to.
+.claude/skills/agent-spec/examples/cafe/spec/
+# The café harness's one doorway to the Claude API, which talk.py imports (from probe.llm import
+# LLM, so the package's __init__.py runs too) and tests/test_talk.py runs with a stand-in client.
+.claude/skills/agent-spec-to-pytest-bdd/examples/cafe/probe/__init__.py
+.claude/skills/agent-spec-to-pytest-bdd/examples/cafe/probe/llm.py
