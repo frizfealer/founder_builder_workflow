@@ -52,7 +52,8 @@ alone.
    `outside_problems` naming a file that existed when the branch left, or adds two. The one other
    case is a slicing task, whose owner's field `adds_tasks` is true: its builder cuts a build
    into slices with to-tickets, and its branch may add several Proposed tasks, each passing
-   `tasks.py lint`; at the merge `checks.py new-tasks` gives them the next free ids. A problem in
+   `tasks.py lint`; the slices do not count toward the run's one task for earlier problems,
+   which stays a task of its own beside them and never goes into a slice; at the merge `checks.py new-tasks` gives them the next free ids. A problem in
    lines the task's own branch added or changed is the task's to fix (rule 3), in its fix pass
    or, when it parks, through its `for_retry`, and never becomes a task. A line the branch did
    not change that is wrong only because of this task's change is this task's own problem too;

@@ -154,6 +154,29 @@ def test_merge_step_gives_the_slices_the_next_free_ids(sliced, monkeypatch, caps
     assert ok, out
 
 
+def test_merge_step_reruns_when_a_gap_in_the_ids_frees_a_path(repo):
+    """Should, rerun in the same merge, end as the first run did when the branch's ids have a gap: slices 4 and 7 over a working branch whose highest id is 3 move to 4 and 5, and the second run finds tasks/007.json already removed."""
+    repo.write("tasks/tags.txt", "\n".join(TAGS) + "\n")
+    repo.write_task(task(1) | {"adds_tasks": True})
+    repo.write_task(task(3, status="Proposed"))
+    repo.commit("tags, task 1 adds tasks, task 3")
+    repo.git("switch", "-q", "-c", "task/001", BASE)
+    repo.write_task(slice_task(4))
+    repo.write_task(slice_task(7, [4]))
+    repo.commit("task 1: two slices with a gap in their ids")
+    repo.git("switch", "-q", BASE)
+    repo.git("merge", "-q", "--no-ff", "--no-commit", "task/001")
+
+    assert checks.check_new_tasks(repo.path, "task/001", base=BASE) == (0, "tasks/007.json -> tasks/005.json")
+    assert checks.check_new_tasks(repo.path, "task/001", base=BASE) == (0, "tasks/007.json -> tasks/005.json")
+    repo.git("commit", "-q", "-m", "Merge task 1: Task 1")
+    assert not (repo.path / "tasks/007.json").exists()
+    assert on_disk(repo, 5)["depends_on"] == [{"id": 4, "soft": False}]
+    assert repo.git("status", "--porcelain") == ""
+    ok, out = lint_passes(repo.path)
+    assert ok, out
+
+
 def test_merge_step_keeps_the_ids_when_nothing_took_them(sliced, monkeypatch, capsys):
     """Should leave the slices as the branch wrote them when the working branch gained no task meanwhile."""
     set_adds_tasks(sliced, True)

@@ -200,9 +200,10 @@ or 8 commits it. A finding on lines the branch added or changed never goes there
 `outside_problems` names each earlier file and the problem in it; give it `tags`: 1 to 3 lines
 of `tasks/tags.txt` that fit its title, notes and `may_edit` (`repo` when none fits), and its
 `summary`, with each open choice put to the four reasons (Every task you draft, above). When the
-branch already adds a Proposed task, add none: in the merge or park commit, put the earlier
-problems into that task's `outside_problems` and `notes`, and write its `summary` the same way,
-or check the builder's against that standard.
+branch already adds a Proposed task for earlier problems, one naming `outside_problems` (a slice
+of a task whose `adds_tasks` is true is not one), add none: in the merge or park commit, put the
+earlier problems into that task's `outside_problems` and `notes`, and write its `summary` the
+same way, or check the builder's against that standard.
 
 - **reviewer**, **script:** dispatch `manager-reviewer` with the task file's path, the
   output of `git diff <working branch>...<branch>`, the output of `checks.py verify` with the

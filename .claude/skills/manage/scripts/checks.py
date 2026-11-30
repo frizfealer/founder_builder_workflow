@@ -8,7 +8,7 @@
                                            outside_problems, or, when the task's adds_tasks is
                                            true, any number of Proposed tasks that pass lint;
                                            exit 1 on a failure
-  checks.py merge-limit                   task merges on the working branch since the latest
+  checks.py merge-limit                    task merges on the working branch since the latest
                                            review tag, against limits.json; exit 1 at the limit
   checks.py review <task-id>               the task's latest saved review reply in the working
                                            tree; exit 1 when none exists or its first line is
@@ -385,7 +385,7 @@ def place_new_tasks(folder, branch, base):
     for old in changed:
         theirs = show(folder, base, old)
         if theirs is None:
-            git(folder, "rm", "-q", "-f", "--", old)
+            git(folder, "rm", "-q", "-f", "--ignore-unmatch", "--", old)  # a rerun finds it gone
         else:
             (Path(folder) / old).write_text(theirs)
             git(folder, "add", "--", old)
