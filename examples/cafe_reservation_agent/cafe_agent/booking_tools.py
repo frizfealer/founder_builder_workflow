@@ -185,7 +185,7 @@ class BookingTools:
             return (yield from self.change(terms))
         refusal = self._hold_refusal()
         too_large = _party_refusal(terms, refusal or "Nothing was sent to the booking system and nothing is held.",
-                                   not self._call_unanswered())
+                                   self._unanswered_call_refusal() is None)
         if too_large:
             return too_large
         if refusal:
@@ -283,7 +283,7 @@ class BookingTools:
             unanswered = self._booking_unanswered()
             too_large = _party_refusal(terms, _BOOKING_UNANSWERED_HOLD_REFUSAL if unanswered else (
                 "Nothing was sent to the booking system, and the table held before is still held, but the proposal "
-                "shown is withdrawn, so a yes to it books nothing."), not self._call_unanswered())
+                "shown is withdrawn, so a yes to it books nothing."), self._unanswered_call_refusal() is None)
             if too_large:
                 if not unanswered:
                     self.held = replace(self.held, withdrawn=True)
@@ -299,23 +299,27 @@ class BookingTools:
     def _hold_refusal(self):
         """Why no table can be held now, saying only what the record knows of the table that is held or may be, and
         that nothing was sent; or None when nothing is held or may be (R-06, R-11)."""
-        if self._booking_unanswered():  # checked first: `held` names a table that may now be booked
+        refusal = self._unanswered_call_refusal()  # checked first: `held` may name a table that is now booked
+        if refusal:
+            return refusal
+        if self.held is not None:
+            return ("A table is already held for the visitor, and only one can be held at a time. Nothing was sent to "
+                    "the booking system.")
+        return None
+
+    def _unanswered_call_refusal(self):
+        """Why no table can be held for the rest of the conversation, after a call that got no answer; or None when
+        every call was answered (R-06, R-11). Unlike a held table, which a release frees, this lasts, so a refusal on
+        this ground asks the visitor for nothing."""
+        if self._booking_unanswered():
             return _BOOKING_UNANSWERED_HOLD_REFUSAL
         if any(c.call.tool == RELEASE and c.answer is None for c in self.calls):
             return ("A release call in this conversation got no answer, so the earlier table may still be held, and no "
                     "other table can be held. Nothing was sent to the booking system.")
-        if self.held is not None:
-            return ("A table is already held for the visitor, and only one can be held at a time. Nothing was sent to "
-                    "the booking system.")
         if any(c.call.tool == HOLD and c.answer is None for c in self.calls):
             return ("A hold call in this conversation got no answer and may have held a table, so no other table can "
                     "be held. Nothing was sent to the booking system.")
         return None
-
-    def _call_unanswered(self):
-        """Whether a hold, booking or release call in this conversation got no answer, after which no table can be
-        held in it (R-06, R-11)."""
-        return any(c.answer is None for c in self.calls)
 
     def _booking_unanswered(self):
         """Whether a booking call in this conversation got no answer. That call may have booked the table, so a
