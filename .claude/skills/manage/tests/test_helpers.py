@@ -72,7 +72,8 @@ def test_builder_states_the_helper_rules(sentence):
 
 
 # Task 152: a builder started Docker Desktop on the owner's machine and so restarted a container of
-# his. One entry per part of the task's done_means.
+# his. One entry per rule sentence, each marked with the part (1) to (4) of the task's done_means it
+# pins.
 @pytest.mark.parametrize("sentence", [
     # (1) no app or service started, quit or restarted
     "you never start, quit or restart Docker Desktop or another app or system service on the machine.",
@@ -86,7 +87,7 @@ def test_builder_states_the_helper_rules(sentence):
     "Before you return, remove every container, image, volume and network you created.",
     # (4) the same rules passed on in a helper's brief
     "it writes file text with Write or Edit, not a Bash heredoc; it keeps the **Apps and Docker** rules "
-    "below; and it starts no agent of its own.",
+    "below, written out in the brief; and it starts no agent of its own.",
 ])
 def test_builder_states_the_apps_and_docker_rules(sentence):
     """Should state in builder.md each rule on apps and Docker, for the builder and for its helpers."""
