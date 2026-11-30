@@ -61,8 +61,8 @@ def test_store_starts_with_the_cafes_tables_and_no_holds_or_reservations(store):
 
 
 def test_store_of_one_test_shares_nothing_with_another(postgres):
-    """Should copy each store from the template, so a hold placed in one store is not in the next one, which again
-    issues the first hold id."""
+    """Should make each store anew, so a hold placed in one store is not in the next one, which again issues the
+    first hold id."""
     with postgres.store() as first, postgres.store() as second:
         a, b = BookingSystem(first, clock=lambda: NOW), BookingSystem(second, clock=lambda: NOW)
         try:

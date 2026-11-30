@@ -2,6 +2,7 @@
 commands throwaway_store.server() builds: the commands are recorded rather than run, and the machine's PATH, its
 packaged Postgres folders, the process's user id and the machine's users are faked, since the owner's Mac has no
 packaged Postgres and does not run the tests as root. tests/test_booking_system.py starts the real server."""
+import re
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,21 +11,20 @@ import pytest
 
 import throwaway_store
 
-PORT = 5433
-
 
 @pytest.fixture
 def ran(monkeypatch, tmp_path):
     """The commands server() runs, recorded and not run, with the work it does on the started server skipped; the
-    server's folder is made under tmp_path/temp, PATH holds only tmp_path/path, and PACKAGED is tmp_path/postgresql,
-    so the machine's own Postgres is never found. The process runs as an ordinary user until a test says otherwise."""
+    server's folder is made under tmp_path/temp and its socket's under tmp_path/sockets, PATH holds only
+    tmp_path/path, and PACKAGED is tmp_path/postgresql, so the machine's own Postgres is never found. The process runs
+    as an ordinary user until a test says otherwise."""
     commands = []
     monkeypatch.setattr(throwaway_store, "_run", lambda command, log=None: commands.append(command))
     monkeypatch.setattr(throwaway_store.Server, "_admin", lambda self, statement: None)
-    monkeypatch.setattr(throwaway_store, "create_store", lambda conninfo: None)
-    monkeypatch.setattr(throwaway_store, "_free_port", lambda: PORT)
     (tmp_path / "temp").mkdir()
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path / "temp"))
+    (tmp_path / "sockets").mkdir()
+    monkeypatch.setattr(throwaway_store, "SOCKETS", tmp_path / "sockets")
     (tmp_path / "path").mkdir()
     monkeypatch.setenv("PATH", str(tmp_path / "path"))
     monkeypatch.setattr(throwaway_store, "PACKAGED", tmp_path / "postgresql")
@@ -41,11 +41,12 @@ def programs(folder, *names, script=""):
     return folder
 
 
-def commands_of_today(initdb, pg_ctl, data):
-    """The commands server() ran before task 149, with initdb and pg_ctl run by these words."""
+def commands_of_today(initdb, pg_ctl, data, sockets):
+    """The commands server() runs, those of before task 149 but for the socket in place of a TCP port (task 148),
+    with initdb and pg_ctl run by these words."""
     return [[initdb, "-D", str(data), "-U", "postgres", "-A", "trust", "-E", "UTF8", "--no-locale"],
             [pg_ctl, "-D", str(data), "-l", str(data.parent / "server.log"), "-w", "-o",
-             f"-p {PORT} -c listen_addresses=127.0.0.1 -c unix_socket_directories=''", "start"],
+             f"-p 5432 -c listen_addresses='' -c unix_socket_directories={sockets}", "start"],
             [pg_ctl, "-D", str(data), "-m", "immediate", "-w", "stop"]]
 
 
@@ -57,16 +58,24 @@ def data_folder(commands, tmp_path):
     return data
 
 
+def socket_folder(commands, tmp_path):
+    """The folder of the server's socket that the start command names, checked to be a folder of the server's own
+    under tmp_path/sockets."""
+    sockets = Path(re.search(r"unix_socket_directories=(\S+)", commands[1][commands[1].index("-o") + 1]).group(1))
+    assert sockets.parent == tmp_path / "sockets" and sockets.name.startswith("cafe-pg-")
+    return sockets
+
+
 def test_server_on_path_runs_the_commands_of_today(ran, tmp_path, monkeypatch):
-    """Should run initdb and pg_ctl by name, exactly as before task 149, when both are on PATH and the process is
-    not root, giving the folder to no one, even when a packaged Postgres is there too."""
+    """Should run initdb and pg_ctl by name, as before task 149, when both are on PATH and the process is not root,
+    giving the folders to no one, even when a packaged Postgres is there too."""
     programs(tmp_path / "path", "initdb", "pg_ctl")
     programs(tmp_path / "postgresql" / "16" / "bin", "initdb", "pg_ctl")
     chowned = []
     monkeypatch.setattr(throwaway_store.os, "chown", lambda *given: chowned.append(given))
     with throwaway_store.server():
         pass
-    assert ran == commands_of_today("initdb", "pg_ctl", data_folder(ran, tmp_path))
+    assert ran == commands_of_today("initdb", "pg_ctl", data_folder(ran, tmp_path), socket_folder(ran, tmp_path))
     assert chowned == []
 
 
@@ -77,7 +86,8 @@ def test_server_off_path_runs_the_binaries_of_the_newest_packaged_postgres(ran, 
     newest = programs(tmp_path / "postgresql" / "16" / "bin", "initdb", "pg_ctl")
     with throwaway_store.server():
         pass
-    assert ran == commands_of_today(str(newest / "initdb"), str(newest / "pg_ctl"), data_folder(ran, tmp_path))
+    assert ran == commands_of_today(str(newest / "initdb"), str(newest / "pg_ctl"), data_folder(ran, tmp_path),
+                                    socket_folder(ran, tmp_path))
 
 
 def test_server_off_path_runs_the_binaries_in_pg_configs_bindir(ran, tmp_path):
@@ -88,7 +98,8 @@ def test_server_off_path_runs_the_binaries_in_pg_configs_bindir(ran, tmp_path):
     programs(tmp_path / "postgresql" / "16" / "bin", "initdb", "pg_ctl")
     with throwaway_store.server():
         pass
-    assert ran == commands_of_today(str(bindir / "initdb"), str(bindir / "pg_ctl"), data_folder(ran, tmp_path))
+    assert ran == commands_of_today(str(bindir / "initdb"), str(bindir / "pg_ctl"), data_folder(ran, tmp_path),
+                                    socket_folder(ran, tmp_path))
 
 
 def test_server_without_the_binaries_names_every_place_it_looked(ran, tmp_path):
@@ -103,7 +114,7 @@ def test_server_without_the_binaries_names_every_place_it_looked(ran, tmp_path):
     assert str(raised.value) == (f"the throwaway Postgres server needs initdb, pg_ctl, not found together on PATH, in "
                                  f"{empty}, {tmp_path / 'postgresql' / '*' / 'bin'}: install Postgres or put its bin "
                                  "folder on PATH")
-    assert (ran, list((tmp_path / "temp").iterdir())) == ([], [])
+    assert (ran, list((tmp_path / "temp").iterdir()), list((tmp_path / "sockets").iterdir())) == ([], [], [])
 
 
 def test_server_without_both_binaries_in_the_packaged_folder_names_it(ran, tmp_path):
@@ -130,15 +141,15 @@ def root(ran, monkeypatch, tmp_path):
 
 def test_server_as_root_runs_initdb_and_pg_ctl_as_the_server_user(ran, root, tmp_path):
     """Should run each command of today as SERVER_USER, postgres, by the runuser in SBIN, and give the server's folder
-    to that user, when the process is root: a Claude Code cloud session, with the binaries packaged and runuser both
-    off PATH."""
+    and its socket's to that user, when the process is root: a Claude Code cloud session, with the binaries packaged
+    and runuser both off PATH."""
     packaged = programs(tmp_path / "postgresql" / "16" / "bin", "initdb", "pg_ctl")
     with throwaway_store.server():
         pass
-    data = data_folder(ran, tmp_path)
+    data, sockets = data_folder(ran, tmp_path), socket_folder(ran, tmp_path)
     assert ran == [[str(tmp_path / "sbin" / "runuser"), "-u", "postgres", "--", *command]
-                   for command in commands_of_today(str(packaged / "initdb"), str(packaged / "pg_ctl"), data)]
-    assert root == [(data.parent, 102, 104)]
+                   for command in commands_of_today(str(packaged / "initdb"), str(packaged / "pg_ctl"), data, sockets)]
+    assert root == [(data.parent, 102, 104), (sockets, 102, 104)]
 
 
 def test_server_as_root_without_the_server_user_fails_naming_it(ran, root, tmp_path, monkeypatch):
@@ -151,4 +162,4 @@ def test_server_as_root_without_the_server_user_fails_naming_it(ran, root, tmp_p
     with pytest.raises(RuntimeError, match="as the user postgres, which this machine does not have"):
         with throwaway_store.server():
             pass
-    assert (ran, root, list((tmp_path / "temp").iterdir())) == ([], [], [])
+    assert (ran, root, list((tmp_path / "temp").iterdir()), list((tmp_path / "sockets").iterdir())) == ([], [], [], [])

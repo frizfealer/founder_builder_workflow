@@ -4,6 +4,7 @@ reference agent and no LLM call: every scenario run does so (tasks 129 to 131 ra
 import json
 import subprocess
 import sys
+from contextlib import closing
 from datetime import timedelta
 
 import psycopg
@@ -12,8 +13,9 @@ import pytest
 from harness.agents import AGENTS
 from harness.data import HERE, data, render, scenario, tool, tool_kind, values, world_scenarios
 from harness.fake import Outcome
-from harness.real import ANOTHER_VISITOR, NO_ANSWER, RealBookingSystem
+from harness.real import ANOTHER_VISITOR, NO_ANSWER, RealBookingSystem, clock_now
 from harness.slot import Driver, world_line
+from cafe_agent.booking_system import BookingSystem  # noqa: I001  importable once harness.real is imported
 from cafe_agent.booking_tools import Answered  # noqa: I001  importable once harness.real is imported
 
 GATING = ["SC-08", "SC-04", "SC-10", "SC-26"]  # task 129's: every call answered, the table free
@@ -228,3 +230,43 @@ def test_hold_the_world_says_is_taken_meets_another_visitors_bookings(booking_sy
     system.force_next(Outcome("hold", "taken", False))
     assert hold(system, party_size=6) == "taken"
     assert [hold(system, party_size=6), hold(system, party_size=4)] == ["taken", "held"]
+
+
+# ---------------------------------------------------------------------- each test's own store (task 148)
+
+
+def book_as(system, name):
+    """Hold and book the scenarios' sitting for name through system, a RealBookingSystem; returns the confirmation id
+    the booking system gave."""
+    held = system.call(tool("hold")["name"], hold_args() | {"name": name})
+    assert held["answer"] == "held", f"{name}'s hold, in a store that should start empty: {held['payload']}"
+    return system.call(tool("book")["name"], {"hold_id": held["ids"]["hold_id"]})["ids"]["confirmation_id"]
+
+
+def bookings(store):
+    """Every hold and reservation in the store, as (name, confirmation id)."""
+    with psycopg.connect(store) as conn:
+        return conn.execute("SELECT name, confirmation_id FROM table_sitting ORDER BY hold_id").fetchall()
+
+
+@pytest.mark.parametrize("name", ["First Visitor", "Second Visitor"])
+def test_booking_of_one_test_is_the_only_record_in_its_store(name, system, store):
+    """Should find only this test's booking in its store, numbered SUN-1, when two tests, one for each name, each
+    make a booking: neither sees the other's, whichever of them runs first and on whichever worker."""
+    assert book_as(system, name) == "SUN-1"
+    assert bookings(store) == [(name, "SUN-1")]
+
+
+def test_two_stores_open_at_once_do_not_see_each_others_bookings(postgres):
+    """Should keep the bookings in two stores of one server apart while both are open, as two tests on two workers of
+    a run with -n have them, since the workers share the run's server: each store holds only its own booking, both
+    numbered SUN-1, and once one store is dropped its tables are gone and the other's booking is still there."""
+    first_clock, second_clock = clock_now(), clock_now()
+    with postgres.store() as first, closing(BookingSystem(first, clock=first_clock)) as first_system:
+        with postgres.store() as second, closing(BookingSystem(second, clock=second_clock)) as second_system:
+            assert book_as(RealBookingSystem(first_system, first_clock), "First Visitor") == "SUN-1"
+            assert book_as(RealBookingSystem(second_system, second_clock), "Second Visitor") == "SUN-1"
+            assert (bookings(first), bookings(second)) == ([("First Visitor", "SUN-1")], [("Second Visitor", "SUN-1")])
+        with pytest.raises(psycopg.errors.UndefinedTable):
+            bookings(second)
+        assert bookings(first) == [("First Visitor", "SUN-1")]

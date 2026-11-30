@@ -1,17 +1,24 @@
 """A Postgres server of its own holding the café's booking store, thrown away afterwards (architecture notes, AD-4).
 
-    with server() as postgres:          # a new server, with the café's store in its template database
-        with postgres.store() as conninfo:   # a database copied from the template, dropped afterwards
+    with server() as postgres:          # a new server, with the database STORES
+        with postgres.store() as conninfo:   # a schema of STORES holding a new store, dropped afterwards
             BookingSystem(conninfo, clock)
 
-`server()` makes the server in a temporary folder from the installed binaries (BINARIES), on a free port of
-127.0.0.1 and no Unix socket, so it shares nothing with another Postgres on the machine, such as one on port 5432,
-and needs no daemon. It puts booking_system.create_store's store in the template database: the schema and the
-café's tables, no holds or reservations. When its `with` ends it stops the server and deletes the folder. It runs
+`server()` makes the server in a temporary folder from the installed binaries (BINARIES). It listens on no TCP port,
+only on a Unix socket in a second folder of its own under SOCKETS, so it shares nothing with another Postgres on the
+machine, such as one on port 5432, and needs no daemon. A socket, not a port of 127.0.0.1: every TCP connection a
+process closes keeps its local port for about 30 seconds on macOS (TIME_WAIT), and the café's suite on 4 workers,
+at a few milliseconds a store, used up the ports a connection can be made from ("Can't assign requested address";
+task 148). It makes the database STORES, which holds each store as a schema of its own: a store is
+booking_system.create_store's, the schema and the café's tables, no holds or reservations, and its conninfo's
+search_path is that schema alone, so what connects by it sees no other store's tables or ids. A schema, not a
+database copied from a template: on Postgres 14 copying and dropping a database takes about 45 ms, a schema a few
+ms, and a test run of the café's suite makes thousands of stores (task 148). When its `with` ends it stops the
+server and deletes both folders. It runs
 the binaries from PATH when they are there, else from where a Debian or Ubuntu package puts them, off PATH (task
 149), and raises MissingBinaries, naming every place it looked, when they are in none. When this process runs as
 root, as in a Claude Code cloud session, it runs them as SERVER_USER, since both refuse root. Starting takes about 1
-to 2 seconds; a copy of the template is quick, so a test run starts one server and gives each test its own store.
+to 2 seconds; a store is quick, so a test run starts one server and gives each test its own store.
 
 It also holds the two switches the tests force a failure with (AD-4). They only force a failure; every answer still
 comes from the booking system:
@@ -28,23 +35,27 @@ import os
 import pwd
 import re
 import shutil
-import socket
 import subprocess
 import tempfile
 import uuid
 from contextlib import contextmanager
-from dataclasses import dataclass
 from pathlib import Path
 
 import psycopg
 from psycopg import sql
+from psycopg.conninfo import make_conninfo
 
 from cafe_agent.booking_system import create_store
 from cafe_agent.booking_tools import Unanswered
 
 BINARIES = ("initdb", "pg_ctl")  # pg_ctl starts the postgres binary installed beside it
 PACKAGED = Path("/usr/lib/postgresql")  # a Debian or Ubuntu package puts each version's binaries in <version>/bin
-TEMPLATE = "cafe_template"
+STORES = "cafe_stores"  # the database that holds every store of the server, each a schema of its own
+# Where the folder of the server's socket is made: a short path, since a Unix socket's path must fit in 103 bytes on
+# macOS, where tempfile's folder takes 48 of them before the folders a test makes in it (tests/conftest.py
+# server_temp).
+SOCKETS = Path("/tmp")
+PORT = 5432  # names the server's socket file, in a folder of the server's own, so no other server has it
 USER = "postgres"  # the database's superuser, the one every conninfo connects as
 # The machine's user initdb and pg_ctl run as when this process runs as root, which both refuse: the user a Debian or
 # Ubuntu Postgres package makes to run the server.
@@ -56,49 +67,68 @@ class MissingBinaries(RuntimeError):
     """The Postgres binaries the throwaway server needs are not on PATH, nor where a package puts them."""
 
 
-@dataclass(frozen=True)
 class Server:
-    port: int
+    """A server server() started: conninfo names one of its databases, store makes a store."""
+
+    def __init__(self, sockets):
+        self.sockets = sockets  # the folder of the server's Unix socket
+        # The connection to STORES that makes and drops every store, opened by the first store and closed by
+        # server(): one for all the stores, since a connection costs the server a process of its own to start, about
+        # 1 ms, and a test run makes thousands of stores.
+        self._stores = None
 
     def conninfo(self, dbname):
-        return f"host=127.0.0.1 port={self.port} user={USER} dbname={dbname}"
+        return f"host={self.sockets} port={PORT} user={USER} dbname={dbname}"
 
     @contextmanager
     def store(self):
-        """A new database copied from the template, so it holds the café's tables and no holds or reservations;
-        yields its conninfo, and drops it afterwards, closing any connection still open to it."""
+        """A new schema of STORES holding the café's store, its tables and no holds or reservations; yields a
+        conninfo whose search_path is that schema alone, and drops the schema afterwards, closing any connection
+        still open by that conninfo, which it names as its application_name."""
         name = f"store_{uuid.uuid4().hex}"
-        self._admin(sql.SQL("CREATE DATABASE {} TEMPLATE {}").format(sql.Identifier(name), sql.Identifier(TEMPLATE)))
+        conninfo = make_conninfo(self.conninfo(STORES), options=f"-c search_path={name}", application_name=name)
+        if self._stores is None:
+            self._stores = psycopg.connect(self.conninfo(STORES), autocommit=True)
+        self._stores.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(name)))
         try:
-            yield self.conninfo(name)
+            create_store(conninfo)
+            yield conninfo
         finally:
-            self._admin(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name)))
+            # DROP SCHEMA waits for a terminated connection's locks, which it lets go of as it ends
+            self._stores.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = %s",
+                                 (name,))
+            self._stores.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(name)))
 
     def _admin(self, statement):
         with psycopg.connect(self.conninfo("postgres"), autocommit=True) as conn:
             conn.execute(statement)
+
+    def _close(self):
+        if self._stores is not None:
+            self._stores.close()
 
 
 @contextmanager
 def server():
     initdb, pg_ctl = _binaries()
     folder = Path(tempfile.mkdtemp(prefix="cafe-postgres-"))
+    sockets = Path(tempfile.mkdtemp(prefix="cafe-pg-", dir=SOCKETS))
     data, log = folder / "data", folder / "server.log"
     try:
-        as_user = _unprivileged(folder)
+        as_user = _unprivileged(folder, sockets)
         _run([*as_user, initdb, "-D", str(data), "-U", USER, "-A", "trust", "-E", "UTF8", "--no-locale"])
-        port = _free_port()
         _run([*as_user, pg_ctl, "-D", str(data), "-l", str(log), "-w", "-o",
-              f"-p {port} -c listen_addresses=127.0.0.1 -c unix_socket_directories=''", "start"], log)
+              f"-p {PORT} -c listen_addresses='' -c unix_socket_directories={sockets}", "start"], log)
+        postgres = Server(sockets)
         try:
-            postgres = Server(port)
-            postgres._admin(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(TEMPLATE)))
-            create_store(postgres.conninfo(TEMPLATE))
+            postgres._admin(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(STORES)))
             yield postgres
         finally:
+            postgres._close()
             _run([*as_user, pg_ctl, "-D", str(data), "-m", "immediate", "-w", "stop"])
     finally:
         shutil.rmtree(folder, ignore_errors=True)
+        shutil.rmtree(sockets, ignore_errors=True)
 
 
 def _binaries():
@@ -121,10 +151,10 @@ def _binaries():
                           f"in {', '.join(map(str, folders))}: install Postgres or put its bin folder on PATH")
 
 
-def _unprivileged(folder):
+def _unprivileged(*folders):
     """The words to put before initdb's and pg_ctl's commands: none, unless this process runs as root, which both
-    refuse; then folder is given to SERVER_USER and they run as that user, by runuser (util-linux, on every Debian
-    and Ubuntu), found on PATH or in SBIN, so folder's parents must let that user through, as /tmp does."""
+    refuse; then each of folders is given to SERVER_USER and they run as that user, by runuser (util-linux, on every
+    Debian and Ubuntu), found on PATH or in SBIN, so the folders' parents must let that user through, as /tmp does."""
     if os.getuid() != 0:
         return []
     try:
@@ -136,7 +166,8 @@ def _unprivileged(folder):
     if not runuser:
         raise RuntimeError(f"running as root, the throwaway Postgres server runs initdb and pg_ctl by runuser, not "
                            f"found on PATH nor in {', '.join(SBIN)}")
-    os.chown(folder, user.pw_uid, user.pw_gid)
+    for folder in folders:
+        os.chown(folder, user.pw_uid, user.pw_gid)
     return [runuser, "-u", SERVER_USER, "--"]
 
 
@@ -161,14 +192,6 @@ def withhold(booking_system, system_call, did_work):
     if did_work:
         booking_system.call(system_call)
     return Unanswered()
-
-
-def _free_port():
-    """A port of 127.0.0.1 that is free now. Another program could take it before the server does; the start then
-    fails, naming the port in the server's log."""
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
 
 
 def _run(command, log=None):

@@ -32,12 +32,17 @@ verdict; the store is left as the booking system left it, unchanged. A World lin
 is not forced either: the agent gets "refused", or no answer when the World line withholds the call's answer.
 
 `fresh()` gives a RealBookingSystem on a store of its own, for a run outside pytest's fixtures (harness/datacheck.py,
-variant_results.py, the tests' run_scenario). Every store of one process is a database of one throwaway Postgres
-server (`postgres()`), started by the first store asked for and removed when the process exits.
+variant_results.py, the tests' run_scenario). Every store of one process is a schema of one throwaway Postgres
+server (`postgres()`), started by the first store asked for and removed when the process exits. A process this one
+starts, such as a test's run of pytest or of variant_results.py, makes its stores on that server too, which SERVER
+names to it, rather than start one of its own: starting one takes about 0.6 s, and the suite starts more than 40
+such processes (task 148). Its stores are its own all the same, a schema each.
 """
 import atexit
+import os
 from contextlib import ExitStack, contextmanager
 from functools import cache
+from pathlib import Path
 
 from harness import cafe  # noqa: F401  puts examples/cafe_reservation_agent on the import path
 import throwaway_store  # noqa: E402, I001
@@ -47,6 +52,8 @@ from harness import window  # noqa: E402
 from harness.data import data, render, tool_kind, values  # noqa: E402
 
 IDS = ("hold_id", "confirmation_id")  # the ids an answer carries, which the checkers read from a result's ids
+# The environment variable that names, to the processes this one starts, the socket folder of its server (postgres())
+SERVER = "CAFE_POSTGRES_SOCKETS"
 ONE_TABLE = max(FIRST_TABLES, key=lambda table: table[1])  # (number, seats): the café's table for 8, when taken
 ANOTHER_VISITOR = "Another Visitor"  # the name on the bookings that take a table, not the agent's visitor's
 NO_ANSWER = "no answer"  # the World's answer of a call that gets none (harness/fake.py Outcome)
@@ -123,11 +130,15 @@ class RealBookingSystem:
 
 @cache
 def postgres():
-    """The throwaway Postgres server of this process (throwaway_store.Server), holding the café's store in its
-    template: started on the first call, stopped and deleted when the process exits."""
+    """The throwaway Postgres server of this process (throwaway_store.Server), which makes each store: the one SERVER
+    names, a process's that started this one, or else one started on the first call, stopped and deleted when the
+    process exits, and named in SERVER to the processes this one starts."""
+    if SERVER in os.environ:
+        return throwaway_store.Server(Path(os.environ[SERVER]))
     stack = ExitStack()
     server = stack.enter_context(throwaway_store.server())
     atexit.register(stack.close)
+    os.environ[SERVER] = str(server.sockets)
     return server
 
 

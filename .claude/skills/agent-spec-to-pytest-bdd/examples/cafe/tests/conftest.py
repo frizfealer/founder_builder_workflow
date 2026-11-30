@@ -1,6 +1,7 @@
 """pytest options, the drift check, and the fixtures the step functions share.
 
-  uv run pytest                                    every test, reference agent, no LLM call
+  uv run pytest -q -n 4                            every test on 4 workers (pytest-xdist), reference agent, no LLM
+                                                   call: the skill's verify.txt runs it so
   uv run pytest tests/test_scenarios.py --agent break-R-03
   uv run pytest tests/test_scenarios.py --agent break-R-11 --from M5 --out runs/x --run-id run-01
   CAFE_USAGE_LEDGER=runs/task-<id>-usage.jsonl uv run pytest tests/test_scenarios.py --agent cafe --judge-llm
@@ -94,9 +95,10 @@ def stub_calls_ledger(request, tmp_path_factory, monkeypatch):
 
 @pytest.fixture(scope="session")
 def postgres():
-    """The throwaway Postgres server of this run, holding the café's store in its template
+    """The throwaway Postgres server of this run, which makes each store
     (examples/cafe_reservation_agent/throwaway_store.py): harness/real.py's, started by the drift check or the first
-    test that asks for a store, and removed when the run ends."""
+    test that asks for a store, and removed when the run ends. On a run with -n the workers, and every process a test
+    starts, make their stores on it too (harness/real.py SERVER)."""
     from harness.real import postgres
     return postgres()
 
