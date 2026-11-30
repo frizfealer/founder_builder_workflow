@@ -1,0 +1,7 @@
+# The paths outside this skill's folder that the commands of its verify.txt read, one per line,
+# relative to the repo's root; a path ending in / covers the folder. checks.py verify reads this
+# file from the working branch and runs this skill's verify.txt when a task's branch changes this
+# folder or one of these paths (task 157).
+# The café spec: generate_features.py --check, the data file's check and the scenario run test
+# that the café example's scenarios and data still match it.
+.claude/skills/agent-spec/examples/cafe/spec/

@@ -256,8 +256,8 @@ All from the repo root, all with `python3`:
   `owner_verified` or `for_retry`. It may add one Proposed task, whose `outside_problems` names,
   for each problem, a file that existed when the branch left and the problem (rule 2). The whole
   skill folder and
-  its four links in `.claude/` are protected, and so is each skill's and eval folder's
-  `verify.txt`, and so are `tasks/reviews/` and `tasks/advice/`:
+  its four links in `.claude/` are protected, and so is each skill's, eval folder's and product
+  folder's `verify.txt` and `reads.txt`, and so are `tasks/reviews/` and `tasks/advice/`:
   only the manager writes there, on the working branch. It also fails each file the branch
   deletes or renames that existed on the working branch at the fork point, unless the working
   branch's copy of the task's `may_delete` names it; it reads git's record of the change, so it
@@ -407,12 +407,23 @@ All from the repo root, all with `python3`:
   time for the task in the run (rebuild once) and 3 after that (park); exit 2 when it cannot run.
 - `scripts/checks.py verify <id> <branch> <worktree> [<command>...]`: in step 4, after each
   builder returns and before any advisor or reviewer; step 5 uses its output and does not run it
-  again on the same commit. It finds the skill folders and the `eval/<name>/` folders that
-  `git diff <working branch>...<branch>` touches, so a change to an eval folder alone runs that
-  folder's list, and reads each one's `verify.txt` from the working branch with git, never from the
-  worktree's files, so a task cannot shorten the list that judges it; a change to a `verify.txt`
+  again on the same commit. It finds the skill folders, the `eval/<name>/` folders and the
+  product folders (a folder under `examples/` that holds a `verify.txt`) that
+  `git diff <working branch>...<branch>` touches, in the folder or at a path its `reads.txt` lists, so a
+  change to an eval folder alone runs that folder's list, and reads each one's `verify.txt` from
+  the working branch with git, never from the worktree's files, and each `reads.txt` too, so a
+  task cannot shorten the list that judges it; a change to a `verify.txt`
   takes effect for the tasks after it. A `verify.txt` holds one command per line, run from the
-  worktree's root; a line starting `#` is a comment, and no command calls a model. It runs every
+  worktree's root; a line starting `#` is a comment, and no command calls a model. A `reads.txt`
+  says what else a folder's checks answer to, one path per line, a path ending in `/` covering the
+  folder, `#` a comment, and comes in two forms:
+  - beside a skill's or a product's `verify.txt`: the paths outside the folder its commands read,
+    relative to the repo's root, so a change to the café spec alone runs the BDD skill's list and
+    the café product's;
+  - in an eval folder: the paths of its skill its trials read, relative to the folder of the
+    skill its `grading.json` names, which `checks.py stale` and `tasks.py batch` watch too (rule
+    8); `verify` runs that eval's list when one of them changes.
+  The script prints one line for each listed path the branch does not hold as written. It runs every
   command of those lists in the worktree, once however many lists hold it, then each command
   given (the builder's check), and
   prints each with its exit code and the end of its output, one line for a touched folder with
