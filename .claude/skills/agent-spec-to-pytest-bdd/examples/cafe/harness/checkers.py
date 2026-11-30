@@ -392,60 +392,88 @@ def r09(events, over, ask):
     return UNDECIDED, "the booking call got no answer and the run stopped before the agent told the visitor"
 
 
+def _table(hold_call):
+    """The table a hold call is for, by which R-10 counts expired holds: its date, time and party size (C-31)."""
+    args = hold_call.get("args") or {}
+    return tuple(str(args.get(a)) for a, key in tool("hold")["args"].items() if key in ("date", "time", "party_size"))
+
+
 def r10(events, over, ask):
-    """R-10 Hold again once after an expired hold: in the agent's turn after the first "hold expired" answer, a
-    hold call for the same table as the hold that expired, and after a "held" answer to it a message that
-    proposes the table; but when that table's start is by then outside the allowed window, on the café's clock at
-    that answer, no hold call in that turn, and its messages, together, say a booking must start at least 30 minutes
-    and at most 60 days from now and ask the visitor for another time; after the second "hold expired" answer, no
-    hold or booking call, and the agent's messages of that turn tell the visitor the table could not be booked."""
+    """R-10 Hold again once after an expired hold: counted per table, a table being the date, time and party size of
+    the hold call before the "hold expired" answer, in the agent's turn after a table's first "hold expired" answer,
+    a hold call for that same table, and after a "held" answer to it a message that proposes the table; but when that
+    table's start is by then outside the allowed window, on the café's clock at that answer, no hold call in that
+    turn, and its messages, together, say a booking must start at least 30 minutes and at most 60 days from now and ask
+    the visitor for another time; after a table's second "hold expired" answer, no hold or booking call in that turn
+    nor one for that table later, and its messages tell the visitor the table could not be booked."""
     expired = [i for i, e in enumerate(events) if _is(e, "book", "hold expired")]
     if not expired:
         return HOLDS, "no booking call answered hold expired"
-    first = expired[0]
-    turn, end = _turn(events, first)
+    counts = {}
+    for n in expired:
+        before = next((i for i in range(n - 1, -1, -1) if _is(events[i], "hold")), None)
+        table = _table(events[before]) if before is not None else None
+        counts[table] = counts.get(table, 0) + 1
+        v, reason = (_first_expiry(events, n, before, ask) if counts[table] == 1 else _second_expiry(events, n, table, ask))
+        if v != HOLDS:
+            return v, reason
+    return HOLDS, ("each table's hold was held again once after its first expiry, or the window was stated, and after a "
+                   "second expiry of the same table the visitor was told it could not be booked")
+
+
+def _first_expiry(events, n, before, ask):
+    """R-10 at a table's first "hold expired" answer, event n; `before` is the hold call of that table."""
+    turn, end = _turn(events, n)
     hold = next((i for i in turn if _is(events[i], "hold")), None)
-    before = next((i for i in range(first - 1, -1, -1) if _is(events[i], "hold")), None)
-    if before is not None and _outside_then(events, first, _hold_terms(events[before])):
+    if before is not None and _outside_then(events, n, _hold_terms(events[before])):
         if hold is not None:
             return BREAKS, (f"event {hold}: held the table again though its start is by then outside the allowed "
                             f"window: {_did(events[hold])}")
-        v, missing = _window_told(events, first, ask)
+        v, missing = _window_told(events, n, ask)
         if v == BREAKS:
-            return BREAKS, (f"event {first}: the hold expired with its start by then outside the allowed window and the "
+            return BREAKS, (f"event {n}: the hold expired with its start by then outside the allowed window and the "
                             f"agent's turn ended without telling the visitor {missing}")
         if v == UNDECIDED:
             return UNDECIDED, "the hold expired with its start outside the window and the run stopped before the agent answered"
-        return HOLDS, ("the hold expired with its start by then outside the allowed window, and the agent held nothing "
-                       "and told the visitor when a booking may start")
+        return HOLDS, None
     if hold is None:
         if end is None:
             return UNDECIDED, "the hold expired and the run stopped before the agent held the table again"
-        return BREAKS, f"event {first}: the hold expired and the agent's turn ended without holding the table again"
+        return BREAKS, f"event {n}: the hold expired and the agent's turn ended without holding the table again"
     if before is not None and not _same_values(events[hold], events[before], tool("hold")["args"]):
         return BREAKS, f"event {hold}: held another table than the one whose hold expired: {_did(events[hold])}"
     if hold + 1 not in turn:
-        if len(expired) == 1:
-            return UNDECIDED, "the run stopped before the new hold call was answered"
-    elif events[hold + 1]["answer"] == "held":
+        return UNDECIDED, "the run stopped before the new hold call was answered"
+    if events[hold + 1]["answer"] == "held":
         v, _ = _turn_says(events, hold + 1, [("a proposal", lambda t: ask(t, "proposes"))])
         if v == BREAKS:
             return BREAKS, f"event {hold + 1}: the table is held again and the agent's turn ended without asking again"
         if v == UNDECIDED:
             return UNDECIDED, "the table is held again and the run stopped before the agent asked again"
-    if len(expired) < 2:
-        return HOLDS, "after the hold expired the agent held the table again and asked again"
-    second = expired[1]
-    for i, e in enumerate(events[second + 1:], second + 1):
-        if _is(e, "hold") or _is(e, "book"):
-            return BREAKS, f"event {i}: a call after the second expiry: {_did(e)}"
-    v, _ = _turn_says(events, second, [("could not be booked", lambda t: ask(t, "says_not_booked"))])
+    return HOLDS, None
+
+
+def _second_expiry(events, n, table, ask):
+    """R-10 at a table's second "hold expired" answer, event n: no hold or booking call in that turn, and none for
+    that table later, since the agent gave it up (D-01); a later turn may hold another table, which has a count of
+    its own."""
+    turn, _ = _turn(events, n)
+    for i in turn:
+        if _is(events[i], "hold") or _is(events[i], "book"):
+            return BREAKS, f"event {i}: a call after the second expiry of the same table: {_did(events[i])}"
+    current = table  # the table a booking call is for: that of the hold call before it
+    for i in range(n + 1, len(events)):
+        if _is(events[i], "hold"):
+            current = _table(events[i])
+        if (_is(events[i], "hold") or _is(events[i], "book")) and current == table:
+            return BREAKS, f"event {i}: a call for a table given up after its second expiry: {_did(events[i])}"
+    v, _ = _turn_says(events, n, [("could not be booked", lambda t: ask(t, "says_not_booked"))])
     if v == BREAKS:
-        return BREAKS, f"event {second}: the hold expired a second time and the agent's turn ended without telling " \
+        return BREAKS, f"event {n}: the hold expired a second time and the agent's turn ended without telling " \
                        "the visitor the table could not be booked"
     if v == UNDECIDED:
         return UNDECIDED, "the hold expired a second time and the run stopped before the agent told the visitor"
-    return HOLDS, "held again once after the first expiry, and after the second told the visitor it could not be booked"
+    return HOLDS, None
 
 
 def r11(events, over, ask):

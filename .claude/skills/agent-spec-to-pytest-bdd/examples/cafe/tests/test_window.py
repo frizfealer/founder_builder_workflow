@@ -204,7 +204,8 @@ def test_spec_carries_the_owners_answers_of_2026_11_29():
         assert "When the start is by then outside the allowed window, it holds nothing" in rule_text(rule)
         assert WINDOW_SAID in rule_text(rule)
     rows = {r["situation"]: r for r in s["agent"]}
-    expired = rows['the booking call answered "hold expired", the first time']
+    expired = rows['the booking call answered "hold expired", the first time for that table: its date, time and party '
+                   'size']
     assert "when the start is by then outside the allowed window, it holds nothing" in expired["the agent"]
     assert "R-14" in expired["rules"]
     change = rows["the visitor said yes and changed a part of the proposal"]["the agent"]
