@@ -119,7 +119,8 @@ branch name exists from an earlier run, add `-2`, `-3`, to the worktree's name t
   `DECISIONS.md` as the direction. It commits on the branch, in `<worktree>`, and returns what
   it changed, the check it wrote or ran for `done_means`, its decisions, at most one Proposed
   task, only for a problem that existed before its branch and lies outside its change
-  (SKILL.md rule 2), what it noticed outside the task, and each helper agent it started
+  (SKILL.md rule 2), the slices it wrote with to-tickets when the task's `adds_tasks` is true,
+  what it noticed outside the task, and each helper agent it started
   (`agents/builder.md`, Helpers). When it stops on a fact about the
   owner's product or an outside system, park (reason `owner-fact`) with its question. When it
   stops because a helper it needs cannot be started, park (reason `your-action`) with its question:
@@ -337,8 +338,9 @@ Before each merge after the first of the run: `checks.py try-merge <id> <worktre
 with the task's check commands: every command `checks.py verify` ran in step 4, each skill's list
 and the builder's check, and the ones step 5 ran for `script`, a corrected command in place of
 the one it corrects. It
-merges the updated working branch into the worktree without committing, runs each command
-there, and undoes the merge. On exit 1 the task goes back to its builder once: cut
+merges the updated working branch into the worktree without committing, gives the task files
+the branch adds the ids `checks.py new-tasks` will give them below, runs each command there, and
+undoes the merge. On exit 1 the task goes back to its builder once: cut
 `task/<id>-<n>` from the working branch in a new worktree (step 3's names), dispatch a fresh
 `manager-builder` with the failed branch as the earlier branch whose work it brings over and
 the script's output quoted as the fault to fix, then steps 4 to 7 for it again. On exit 3, or
@@ -382,7 +384,16 @@ with that
 output, under the reason for the check its output names: `permission` for `checks.py protected`,
 `your-action` for `checks.py owner` or `checks.py merge-limit`, `failed` for `checks.py review` or
 `checks.py advice`, `failed` for a verify record that says failed, and `failed` when its output
-says the merge checks could not run. Then set
+says the merge checks could not run.
+
+Once the merge is open, even when `git merge` stopped on a conflict, run `checks.py new-tasks
+<branch>`, alone in its command. It gives each task file the branch adds (a slicing task's
+slices, a builder's Proposed task) the next free id on the working branch, in the order of their
+ids, rewrites each `depends_on` among them to match, gives each path it leaves the working
+branch's own file back, and stages it all, so a branch whose ids another merge took meanwhile
+merges all the same. It prints each move; from then on use the new ids. On exit 1 a conflict is
+left in another file, and on exit 2 no merge of the branch is open: `git merge --abort` when one
+is open, and park the task (reason `failed`) with its output. Then set
 the task file's `status` to Done, `finished` to today, `tokens` (its `agents` so far plus this run's count from `checks.py tokens`), and
 `decided_for_you` with each advisor ruling and each command recheck, remove its `for_retry`, add
 the Proposed task from step 5, and commit all of it with the subject `Merge task <id>: <title>`.
@@ -618,7 +629,11 @@ owner) holds, each with the reason named. An item for which none holds is not th
 it, and it sits under Decided for you. A problem a new task would fix is no reason: it is a
 Proposed task. A Proposed task is shown by its
 `summary`, in the order What, Outcome, Scope, Risk, Cost,
-with What as a list, and no pass line. Every other item has five parts, each a sub-bullet of the
+with What as a list, and no pass line. The slices a task whose `adds_tasks` is true added are
+each shown so, every one of them, under the ids `checks.py new-tasks` gave them, blockers first;
+the first of them carries one more sub-bullet, `- Slicing:`, with the builder's **Slices** line
+(the to-tickets quiz's questions, the slices that need new judge cases, the spec findings), its
+ids changed to the new ones. Every other item has five parts, each a sub-bullet of the
 item as in the template:
 - `Question:` the question, in one sentence he can answer with yes or no, ending in `?`;
 - `Recommended:` one answer, never two joined by or;

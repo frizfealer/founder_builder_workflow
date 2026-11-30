@@ -180,13 +180,13 @@ def test_protected_new_proposed_task_without_earlier_file_and_problem(repo, outs
 
 
 def test_protected_two_new_proposed_tasks(repo):
-    """Should fail a branch that adds two Proposed tasks, since a task run adds at most one."""
+    """Should fail a branch that adds two Proposed tasks, since a task run adds at most one unless its task's adds_tasks is true (task 158)."""
     b = on_branch(repo)
     repo.write_task(task(3, status="Proposed") | {"outside_problems": EARLIER})
     repo.write_task(task(4, status="Proposed") | {"outside_problems": EARLIER})
     repo.commit("propose two")
     assert protected(repo, b) == ["tasks/003.json, tasks/004.json: a task run adds at most one Proposed "
-                                  "task; the branch adds 2"]
+                                  "task, unless the task's adds_tasks is true; the branch adds 2"]
 
 
 def test_protected_own_task_read_against_fork_point(repo):
@@ -500,8 +500,8 @@ def test_skills_cli_prints_one_name_per_line(repo, monkeypatch, capsys):
 
 
 def test_skills_of_the_managers_own_agent_files():
-    """Should name, for the manager's own agent files, the two preloaded skills and the one the builder invokes with the Skill tool."""
-    assert checks.agent_skills(SKILL.parents[2]) == ["coding-principles", "reviewing-code", "writing-for-agents"]
+    """Should name, for the manager's own agent files, the two preloaded skills and the two the builder invokes with the Skill tool."""
+    assert checks.agent_skills(SKILL.parents[2]) == ["coding-principles", "reviewing-code", "to-tickets", "writing-for-agents"]
 
 
 def test_skills_in_repo_passes_when_each_named_skill_has_its_skill_md(repo, monkeypatch, capsys):
@@ -544,7 +544,7 @@ def test_skills_in_repo_passes_on_the_real_repo(monkeypatch, capsys):
     """Should exit 0 at the repo's root: each skill the manager's agent files name is copied into .claude/skills/."""
     monkeypatch.chdir(SKILL.parents[2])
     assert checks.main(["skills-in-repo"]) == 0
-    assert "coding-principles, reviewing-code, writing-for-agents" in capsys.readouterr().out
+    assert "coding-principles, reviewing-code, to-tickets, writing-for-agents" in capsys.readouterr().out
 
 
 # --- findings on unmerged work ---------------------------------------------------------------

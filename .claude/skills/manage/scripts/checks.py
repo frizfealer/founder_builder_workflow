@@ -3,9 +3,12 @@
 
   checks.py protected <task-id> <branch>   files <branch> changes against the working branch,
                                            checked against protected-paths.txt, and each file it
-                                           deletes or renames against the task's may_delete; exit 1
-                                           on a failure
-  checks.py merge-limit                    task merges on the working branch since the latest
+                                           deletes or renames against the task's may_delete, and the
+                                           task files it adds: one Proposed task naming its
+                                           outside_problems, or, when the task's adds_tasks is
+                                           true, any number of Proposed tasks that pass lint;
+                                           exit 1 on a failure
+  checks.py merge-limit                   task merges on the working branch since the latest
                                            review tag, against limits.json; exit 1 at the limit
   checks.py review <task-id>               the task's latest saved review reply in the working
                                            tree; exit 1 when none exists or its first line is
@@ -90,11 +93,20 @@
                                            manager's
   checks.py try-merge <task-id> <worktree> [<command>...]
                                            during a run: merge the working branch into the task's
-                                           worktree without committing, run each command there, undo
-                                           the merge. Exit 0 when it merges and every command passes;
+                                           worktree without committing, give the task files the
+                                           branch adds their ids as new-tasks does, run each command
+                                           there, undo the merge. Exit 0 when it merges and every
+                                           command passes;
                                            on a conflict or a failing command, exit 1 the first time
                                            in this run (rebuild once) and 3 after that (park); exit 2
                                            when it cannot run (no active run, uncommitted changes)
+  checks.py new-tasks <branch>             step 7, in the main folder's open merge of <branch>: give
+                                           each task file the branch adds the next free id on the
+                                           working branch, in the order of their ids, rewrite each
+                                           depends_on among them to match, give a path it leaves
+                                           the working branch's file back, and stage it all; prints
+                                           each move. Exit 0, 1 when a conflict is left in another
+                                           file, 2 when no merge of <branch> is open
   checks.py verify <task-id> <branch> <worktree> [<command>...]
                                            after each builder, before any advisor or reviewer: for
                                            each skill folder, eval/<name>/ folder and product
@@ -155,7 +167,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from tasks import TRIAL_READS, line_verifiers, load_all, watched_paths, written_lines
+from tasks import TAGS_FILE, TRIAL_READS, line_verifiers, lint, load_all, parse_tags, watched_paths, written_lines
+from tasks import write as write_task
 
 WORKING_BRANCH = "re-create-from-scratch"
 SKILL_DIR = ".claude/skills/manage"
@@ -243,8 +256,10 @@ def check_protected(repo, task_id, branch, base=WORKING_BRANCH):
     task_text = show(repo, base, own)
     if task_text is None:
         return [f"{own} does not exist on {base}"]
-    may_edit = json.loads(task_text)["may_edit"]
-    may_delete = json.loads(task_text).get("may_delete", [])
+    the_task = json.loads(task_text)
+    may_edit = the_task["may_edit"]
+    may_delete = the_task.get("may_delete", [])
+    adds_tasks = the_task.get("adds_tasks") is True
     list_text = show(repo, base, PROTECTED_LIST)
     if list_text is None:
         return [f"{PROTECTED_LIST} does not exist on {base}"]
@@ -288,6 +303,8 @@ def check_protected(repo, task_id, branch, base=WORKING_BRANCH):
                     fails.append(f"{path}: a new task file must have status Proposed")
                     continue
                 proposed.append(path)
+                if adds_tasks:  # a slicing task's slices: linted together after the loop
+                    continue
                 why = outside_problem_fails(repo, fork, new.get("outside_problems"))
                 if why:
                     fails.append(f"{path}: a task branch adds a Proposed task only for a problem that "
@@ -296,7 +313,7 @@ def check_protected(repo, task_id, branch, base=WORKING_BRANCH):
                                  f"{'; '.join(why)}")
                 continue
             fails.append(f"{path}: a task branch changes only its own task file ({own}) "
-                         f"and adds one Proposed task")
+                         f"and adds Proposed tasks")
             continue
         hit = [rule for rule, pat in rules if matches(pat, path)]
         if "append-only" in hit:
@@ -307,10 +324,95 @@ def check_protected(repo, task_id, branch, base=WORKING_BRANCH):
             fails.append(f"{path}: history is append-only; an existing file was changed or removed")
         elif "named" in hit and not any(matches(e, path) for e in may_edit):
             fails.append(f"{path}: protected, and the task's may edit does not name it")
-    if len(proposed) > 1:
-        fails.append(f"{', '.join(proposed)}: a task run adds at most one Proposed task; "
-                     f"the branch adds {len(proposed)}")
+    if adds_tasks:
+        fails += new_tasks_lint_fails(repo, base, branch, proposed)
+    elif len(proposed) > 1:
+        fails.append(f"{', '.join(proposed)}: a task run adds at most one Proposed task, unless the "
+                     f"task's adds_tasks is true; the branch adds {len(proposed)}")
     return fails
+
+
+def new_tasks_lint_fails(repo, base, branch, paths):
+    """tasks.py lint's problems in the task files at <paths> on <branch>, each with its path: their
+    tags against <base>'s tasks/tags.txt, a depends_on against the tasks <base> holds and these."""
+    tags = parse_tags(show(repo, base, f"{TASKS_DIR}/{TAGS_FILE}") or "")
+    added = {Path(p).name: json.loads(show(repo, branch, p)) for p in paths}
+    return [f"{TASKS_DIR}/{e}" for e in lint(added, tags, task_ids(repo, base))]
+
+
+# --- the ids of the task files a branch adds --------------------------------------------------
+
+TASK_FILE = re.compile(rf"^{TASKS_DIR}/(\d+)\.json$")
+
+
+def task_ids(repo, rev):
+    """The id of each task file in tasks/ at rev."""
+    out = git(repo, "ls-tree", "--name-only", rev, f"{TASKS_DIR}/").stdout.splitlines()
+    return {int(m[1]) for p in out if (m := TASK_FILE.match(p))}
+
+
+def new_task_ids(repo, branch, base):
+    """{old path: (new path, task)} for each task file <branch> adds since it left <base>, taken in
+    the order of their ids: the next free ids on <base>, in that order, each task's id and each
+    depends_on that names one of these tasks rewritten to the new ids. Another branch merged
+    meanwhile may have taken the ids the builder wrote."""
+    fork = git(repo, "merge-base", base, branch).stdout.strip()
+    out = git(repo, "diff", "--name-only", "--no-renames", "--diff-filter=A", "-z", fork, branch,
+              "--", f"{TASKS_DIR}/").stdout
+    added = sorted((int(m[1]), p) for p in out.split("\0") if (m := TASK_FILE.match(p)))
+    free = max(task_ids(repo, base), default=0) + 1
+    ids = {old: free + n for n, (old, _) in enumerate(added)}
+    placed = {}
+    for old, path in added:
+        t = json.loads(show(repo, branch, path))
+        t["id"] = ids[old]
+        if isinstance(t.get("depends_on"), list):  # a malformed one is left for lint to name
+            t["depends_on"] = [d | {"id": ids[d["id"]]} if isinstance(d, dict) and isinstance(d.get("id"), int) and d["id"] in ids else d
+                               for d in t["depends_on"]]
+        placed[path] = (f"{TASKS_DIR}/{ids[old]:03d}.json", t)
+    return placed
+
+
+def place_new_tasks(folder, branch, base):
+    """In <folder>'s open merge of <branch> with <base>, whichever side is checked out: move each
+    task file <branch> adds to its id from new_task_ids, with its depends_on rewritten, and give
+    the path it leaves <base>'s file back, or remove it when <base> has none; stage every change, so
+    a clash of ids is no longer a conflict. Safe to rerun in the same merge: it reads only the two
+    commits. Returns [(old path, new path)] for each task file that changed."""
+    placed = new_task_ids(folder, branch, base)
+    changed = {old: (new, t) for old, (new, t) in placed.items()
+               if new != old or t != json.loads(show(folder, branch, old))}
+    for old in changed:
+        theirs = show(folder, base, old)
+        if theirs is None:
+            git(folder, "rm", "-q", "-f", "--", old)
+        else:
+            (Path(folder) / old).write_text(theirs)
+            git(folder, "add", "--", old)
+    for new, t in changed.values():
+        write_task(folder, t)
+        git(folder, "add", "--", new)
+    return [(old, new) for old, (new, _) in changed.items()]
+
+
+def merge_open_of(folder, branch):
+    """Whether <folder> holds an open merge whose other side is <branch>'s last commit."""
+    head = git(folder, "rev-parse", "-q", "--verify", "MERGE_HEAD", check=False).stdout.strip()
+    return bool(head) and head == git(folder, "rev-parse", branch).stdout.strip()
+
+
+def check_new_tasks(repo, branch, base=WORKING_BRANCH):
+    """(code, message) for step 7, in the main folder's open merge of <branch>: place_new_tasks, then
+    0 when no conflict is left, 1 naming the files still in conflict, 2 when no merge of <branch>
+    is open."""
+    if not merge_open_of(repo, branch):
+        return 2, f"no merge of {branch} is open here; run it right after git merge --no-ff --no-commit {branch}"
+    moved = place_new_tasks(repo, branch, base)
+    lines = [f"{old} -> {new}" for old, new in moved] or [f"the task files {branch} adds keep their ids"]
+    left = git(repo, "diff", "--name-only", "--diff-filter=U").stdout.split()
+    if left:
+        return 1, "\n".join(lines + [f"FAIL the merge still conflicts in {', '.join(left)}"])
+    return 0, "\n".join(lines)
 
 
 # --- outside needs --------------------------------------------------------------------------
@@ -1201,18 +1303,23 @@ def check_try_merge(repo, task_id, worktree, commands, base=WORKING_BRANCH):
         raise ValueError(f"{worktree} has uncommitted changes to tracked files; its builder commits everything")
     fail = None
     r = git(worktree, "merge", "--no-ff", "--no-commit", base, check=False)
-    if r.returncode != 0:
+    merging = git(worktree, "rev-parse", "-q", "--verify", "MERGE_HEAD", check=False).returncode == 0
+    try:
+        if merging:  # the task files the branch adds take the ids step 7's checks.py new-tasks gives them
+            place_new_tasks(worktree, "HEAD", base)
         files = git(worktree, "diff", "--name-only", "--diff-filter=U", check=False).stdout.split()
-        fail = f"merging {base} conflicts in {', '.join(files) or '(git: ' + r.stderr.strip() + ')'}"
-    else:
-        for cmd in commands:
-            c = subprocess.run(cmd, shell=True, cwd=worktree, capture_output=True, text=True)
-            if c.returncode != 0:
-                tail = "\n".join((c.stdout + c.stderr).strip().splitlines()[-20:])
-                fail = f"on the merge with {base}, {cmd!r} exits {c.returncode}:\n{tail}"
-                break
-    if git(worktree, "rev-parse", "-q", "--verify", "MERGE_HEAD", check=False).returncode == 0:
-        git(worktree, "merge", "--abort")
+        if files or (r.returncode != 0 and not merging):
+            fail = f"merging {base} conflicts in {', '.join(files) or '(git: ' + r.stderr.strip() + ')'}"
+        else:
+            for cmd in commands:
+                c = subprocess.run(cmd, shell=True, cwd=worktree, capture_output=True, text=True)
+                if c.returncode != 0:
+                    tail = "\n".join((c.stdout + c.stderr).strip().splitlines()[-20:])
+                    fail = f"on the merge with {base}, {cmd!r} exits {c.returncode}:\n{tail}"
+                    break
+    finally:
+        if merging:
+            git(worktree, "merge", "--abort")
     if fail is None:
         return 0, f"task {task_id}: merges with {base} and every check passes ({len(commands)} command(s))"
     first = ("merge-failed", str(task_id)) not in state
@@ -1843,10 +1950,14 @@ def main(argv):
             return 2
     elif cmd == "run-start":
         ok, msg = run_start(".", base)
-    elif cmd in {"main-folder", "try-merge", "verify", "stale", "tokens"}:
+    elif cmd in {"main-folder", "try-merge", "new-tasks", "verify", "stale", "tokens"}:
         try:
             if cmd == "main-folder" and len(argv) == 1:
                 ok, msg = check_main_folder(".", base)
+            elif cmd == "new-tasks" and len(argv) == 2:
+                code, msg = check_new_tasks(".", argv[1], base)
+                print(msg)
+                return code
             elif cmd == "verify" and len(argv) >= 4:
                 code, msg = check_verify(".", int(argv[1]), argv[2], argv[3], argv[4:], base)
                 print(msg)

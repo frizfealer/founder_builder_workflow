@@ -1,0 +1,9 @@
+# The paths outside this skill's folder that the commands of its verify.txt read, one per line,
+# relative to the repo's root; a path ending in / covers the folder. checks.py verify reads this
+# file from the working branch and runs this skill's verify.txt when a task's branch changes this
+# folder or one of these paths (task 157).
+# The to-tickets copy the builder starts, which tests/test_adds_tasks.py checks against its source
+# at the commit its SOURCE names, and the tracker note it reads, whose slicing rules that test
+# checks (task 158).
+.claude/skills/to-tickets/
+docs/agents/issue-tracker.md
