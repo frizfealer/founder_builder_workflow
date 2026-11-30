@@ -1,5 +1,56 @@
 # Manager runs
 
+## Run 2026-11-30 15:40
+
+Stopped because: start check failed: skill coding-agent-skills:coding-principles is not installed (nor coding-agent-skills:reviewing-code, mattpocock-skills:writing-for-agents). The manager skipped this step 1 check and found it only after the builders of tasks 152 and 150 had run; it then dispatched no reviewer and merged nothing.
+
+### Done
+none
+
+### Tokens
+- task 152: 53747
+- task 150: 86355
+- total: 140102
+- run report advisor (job e): 56569, not in the total
+
+### Decided for you
+- run: chose to stop after the two builders, with no review, merge or park, over reviewing and merging, because step 1 ends a run when a skill the agents name is not installed, and the reviewer's skills are missing; would change once the plugins are installed in this environment.
+- task 152: built on task/152 (f21fc54): builder.md gains the rule on apps and Docker for builders and helpers, and test_helpers.py pins its six sentences. `checks.py verify` passed: 780 manager tests, lint, glossary, and reviewer.md unchanged. The builder went on after writing-for-agents came back "Unknown skill", matching builder.md's existing style. Not reviewed.
+- task 150: built on task/150 (5f2f3c3): both refusals of a party over 8 now say only what is known, and a change after an unanswered booking no longer sets withdrawn. Six new tests with no model; `checks.py verify` passed, café suite 117 passed. The builder also covered the "may be held" states (after an unanswered hold or release) with the same sentence. Not reviewed.
+- tasks 152 and 150: chose no advisor job (c) on the builders' decisions, because none changes what a done_means line measures, its inputs or its threshold.
+- run: drafted Proposed task 153 for a script that makes step 1's skill check, under SKILL.md rule 2's last sentence, on the advisor's note (tasks/advice/run-2026-11-30-1540.md).
+
+### Parked
+none
+
+### Needs you
+- start check failed: skill coding-agent-skills:coding-principles is not installed (nor coding-agent-skills:reviewing-code, mattpocock-skills:writing-for-agents), in this cloud session; the check ran only after two tasks were built.
+  - Question: Will you install the coding-agent-skills and mattpocock-skills plugins in this cloud environment, so the next run's builders and reviewers load them?
+  - Recommended: yes
+  - Leaves open: the repo declares neither plugin and names no source, so you choose where the install lives: this environment's setup only, or `.claude/settings.json`, a protected path that makes every session of the repo load them. Follow-up: declare the two plugins in `.claude/settings.json` and not only in this environment? Recommended: no, install them in this environment only, since a settings.json declaration binds every session of the repo and is harder to take back.
+  - If you say no: every run here stops at step 1 with this reason, and tasks 152 and 150 cannot be reviewed here.
+  - Reason: your-action, only you can do the next step. Why: the cloud environment's plugins are yours to install and the repo names no source an agent could install them from.
+- task 152 left In progress: built on task/152 (f21fc54) and passed `checks.py verify`, not reviewed.
+  - Question: Set task 152 to Ready again once the skills are installed?
+  - Recommended: yes
+  - Leaves open: the next run's run-start removes its worktree (the branch stays), and the next builder brings the branch's work over, so the review sees text written without writing-for-agents. Follow-up: should the next builder write the builder.md rule again under that skill, not only carry it over? Recommended: yes, since builder.md requires that skill before a skill's file is written; it costs a second builder run.
+  - If you say no: it stays In progress and no run takes it.
+  - Reason: permission, it sets a task to Ready. Why: only you set a task Ready.
+- task 150 left In progress: built on task/150 (5f2f3c3) and passed `checks.py verify`, not reviewed.
+  - Question: Set task 150 to Ready again once the skills are installed?
+  - Recommended: yes
+  - Leaves open: the next run's run-start removes its worktree (the branch stays), and the next builder brings the branch's work over, built without coding-principles; that costs a second builder run beyond the summary's cost.
+  - If you say no: it stays In progress and no run takes it.
+  - Reason: permission, it sets a task to Ready. Why: only you set a task Ready.
+- task 153 (Proposed): Manager: step 1 stops by script when a skill the agents name is not installed. Ready, change or drop.
+  - What:
+    - A manager check names each skill the builder or reviewer needs that is not installed, and fails when one is missing.
+    - Step 1 of a run uses that check, so a run with a missing skill stops before any builder starts.
+  - Outcome: A run can no longer build tasks without the skills its builders and reviewers rely on, as the run of 2026-11-30 did.
+  - Scope: Changes the manager's check script, step 1 of its command, SKILL.md's list of scripts, and the manager's tests. Installs no plugin.
+  - Risk: Medium. Where Claude Code records installed skills is not settled in this repo; a check that reads the wrong place would stop every run, though reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. About 200,000 to 350,000 agent tokens, near task 152's size plus a script.
+
 ## Run 2026-11-29 08:47
 
 Stopped because: no task to take (no task is Ready).
