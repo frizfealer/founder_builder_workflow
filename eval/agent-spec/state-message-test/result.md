@@ -4,7 +4,9 @@
 
 The pass bar, as the task's notes set it before the run: "at least 5 of every 8 applicable cases
 shown (62 percent), and at most half of the listed pairs showing no labelled case." 5 of 9 is 56
-percent. 11 of 20 is more than half. The check fails on both counts.
+percent. 11 of 20 is more than half. The check fails on both counts as the pairs are listed. The
+second count depends on what is counted as a pair, and counted per model state it would be met (see
+[The listed pairs](#the-listed-pairs)); the first does not, and it alone fails the check.
 
 The question was whether a script that tries every kind of visitor message in every state of the
 spec's model, and lists where two rows of "What the agent does" apply or none does, would have
@@ -30,7 +32,8 @@ the turn.
    [tests](test_check_state_message.py), standard library and check.py only, no model call. It
    walks the 100 states with the 12 kinds and lists each pair where two or more rows apply or none
    does. A listed pair groups the model states the conditions cannot tell apart for that kind (the
-   fields they read are in [pairs.json](pairs.json)). Output: [check_output.txt](check_output.txt),
+   fields they read are in [pairs.json](pairs.json)), so the 20 listed pairs stand for 786 of the
+   1,200 pairs of one model state and one kind. Output: [check_output.txt](check_output.txt),
    [pairs.json](pairs.json). **20 pairs, all of them "no row applies"; no pair where two rows
    apply.**
 4. **The opened model.** [open-model/model.py](open-model/model.py) uses the old model's setup,
@@ -46,8 +49,11 @@ the turn.
    checkers for R-01 to R-11. The builder did not change it.
 6. **The comparison.** A second helper (Opus) read the cases, the script's output, the walk's
    breaks, the old spec, and, for the group and order marks only, the spec as it is now and the
-   cases' sources. It did not read this task's file. It wrote [comparison.json](comparison.json);
-   every count below is taken from that file.
+   cases' sources. It did not read this task's file, but it was not blind to the pass bar:
+   cases.json, which it read, holds the bar (`pass_bar`); the task did not ask for it to be blind
+   to the bar. Its hard calls lean toward shown (P04 for case 13, P11 for case 10, B14 and B20,
+   named below); none of them changes the 5 or the FAIL. It wrote
+   [comparison.json](comparison.json); every count below is taken from that file.
 
 ## The cases
 
@@ -110,6 +116,18 @@ F7's own reading.
 
 **Listed pairs that show no labelled case: 11 of 20. Bar: at most 10. FAIL.**
 
+This count is over listed pairs, and a listed pair is a group of model states the row conditions
+cannot tell apart for one kind (step 3); the bar does not say which kind of pair it means. The 20
+listed pairs stand for 786 of the 1,200 pairs of one model state and one kind (the `model_states`
+of each pair in [pairs.json](pairs.json)), and the 11 that show no case stand for 258 of the 786.
+Counted per model state, at least 258 of 786 show no case: at least, because a listed pair that
+shows a case need not show it in every one of its states (P09, a yes in an ended conversation, also
+holds the end in which the visitor stopped answering after being told the largest party is 8, one
+of its examples in pairs.json, which shows neither case 2 nor case 13). Read loosely,
+with every state of a listed pair that shows a case counted as showing it, 258 of 786 is 33
+percent, under half, and the second count would be met. The first count (5 of 9) does not depend
+on how pairs are grouped, so the check fails either way.
+
 Of the 11, P02 (cancelling a reservation that exists: R-08's row names only a change) and P08 (a
 visitor who stops answering) are gaps in the old spec that no case names. P05 to P07, P10 and P14
 are a yes, or a yes to an earlier proposal, where there is no proposal to say yes to.
@@ -169,7 +187,8 @@ Most of the blind breaks (B7, B8, B11, B13, B14, B16 to B20) come from flags suc
 
 ## Pairs the old model did not walk
 
-Of the 1,200 pairs of a state in which the agent has spoken (100) and a message kind (12), the old
+Of the 1,200 pairs of a state in which the agent has spoken (100) and a message kind (12) (here a
+pair is one model state and one kind, not a listed pair), the old
 model walked 38 and **did not walk 1,162**, which [not_walked.json](not_walked.json) holds as data,
 one pair to a line (67 different pairs of chart state and kind). Every pair in an ended conversation
 is among them, since the old model gave the visitor no turn there.
@@ -217,7 +236,7 @@ order where it may be read as how a message is classed.
 
 ## What the check cost to write for one spec
 
-- Code by the builder: the script, 245 lines; its tests, 165 lines; the opened model, 94 lines; the
+- Code by the builder: the script, 253 lines; its tests, 203 lines; the opened model, 94 lines; the
   checker interface, 134 lines.
 - By helpers: rows.py, 126 lines; blind_rules.py, 253 lines; comparison.json.
 - Helper tokens: 60,081 (message kinds and row conditions), 67,827 (blind checkers), 160,398
