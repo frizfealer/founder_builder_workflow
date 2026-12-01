@@ -148,6 +148,41 @@ def test_open_model_keeps_the_old_agent_and_checkers():
     assert all(opened.successors(s) == old.successors(s) for s in others)
 
 
+def test_result_counts_match_comparison():
+    """Should find in result.md the counts comparison.json gives, and in comparison.json every case and listed pair once."""
+    comparison = json.loads((HERE / "comparison.json").read_text())
+    cases = json.loads((HERE / "cases.json").read_text())["cases"]
+    assert [(c["id"], c["applicable"]) for c in comparison["cases"]] == [(c["id"], c["applicable"]) for c in cases]
+    pairs = json.loads((HERE / "pairs.json").read_text())["pairs"]
+    assert [p["id"] for p in comparison["pairs"]] == [p["id"] for p in pairs]
+    applicable = [c for c in comparison["cases"] if c["applicable"]]
+    n = len(applicable)
+    shown = sum(c["shown_by_pairs"] for c in applicable)
+    need = -(-5 * n // 8)  # at least 5 of every 8, rounded up
+    no_case = sum(not p["cases"] for p in comparison["pairs"])
+    allowed = len(pairs) // 2
+    passed = shown >= need and no_case <= allowed
+    text = (HERE / "result.md").read_text()
+    assert f"**Shown by the listed pairs: {shown} of {n}. Bar: {need} of {n}. {'PASS' if shown >= need else 'FAIL'}.**" in text
+    assert (f"**Listed pairs that show no labelled case: {no_case} of {len(pairs)}. Bar: at most {allowed}. "
+            f"{'PASS' if no_case <= allowed else 'FAIL'}.**") in text
+    assert text.splitlines()[2].startswith(f"**Result: {'PASS' if passed else 'FAIL'}. Shown: {shown} of {n}")
+    walk = json.loads((HERE / "open_walk.json").read_text())
+    for key, name, phrase in (("shown_by_own_checkers", "own", "With the model's own checkers"),
+                              ("shown_by_blind_checkers", "blind", "With the blind checkers")):
+        assert f"{phrase}: {len(walk[name])} breaks; cases shown: {sum(c[key] for c in applicable)} of {n}" in text
+    groups = sum(c["group_rule"] for c in applicable)
+    orders = sum(c["order"] for c in applicable)
+    assert f"**one rule on a group of states would have answered {groups}**" in text
+    assert f"**one stated order between two rules would have answered {orders}**" in text
+    for g in comparison["groups"]:
+        assert f"| {g['group']} |" in text
+    for o in comparison["orders"]:
+        assert f"| {o['order']} |" in text
+    walked_not = json.loads((HERE / "not_walked.json").read_text())["not_walked"]
+    assert f"**did not walk {walked_not:,}**" in text
+
+
 def test_saved_files_match_a_fresh_run():
     """Should find pairs.json, not_walked.json and open_walk.json equal to what the script computes today."""
     old = check.load_model(csm.OLD_SPEC)
