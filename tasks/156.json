@@ -34,7 +34,7 @@
     "bdd",
     "implementation"
   ],
-  "status": "Ready",
+  "status": "In progress",
   "summary": {
     "what": [
       "The café agent is told today's date, weekday and time on every turn, from the café's clock in the café's time zone.",
