@@ -1,5 +1,57 @@
 # Manager runs
 
+## Run 2026-12-01 15:20
+
+Stopped because: no task to take.
+
+### Done
+- task 162: Café spec: one group rule for every request after a call that got no answer, and daylight saving on the wall clock; merge e8b92a0; tokens 970179 (task total 970179; main session: not recorded)
+- branch task/162 deleted, last commit 9ffe8441e8eb95309859998d2f0e6eacc0411664
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 162's group rule took 1 new rule (R-16), 1 new row, 0 changed request rows and 1 decision (D-22), plus 5 new scenarios (SC-40 to SC-44). SC-45 was added because the change needed it, and 5 older scenarios each gained a closing line. The café check: 45 scenarios, 0 breaks, 0 steps no scenario takes; café tests 2327 passed. The chart now has 40 arrows (35 before), against agent-spec's guide of about 20. What follows: architecture pass needed, no; the build, one slice, task 159.
+
+### Tokens
+- task 162: 970179, including the spec update's two helpers (145976 and 144911)
+- total: 970179
+- run report advisor (job e): 102380, not in the total
+
+### Decided for you
+- task 162: RULING: HOLDS on line (4) (tasks/advice/162-2.md): the builder's model simplifications (a start outside the window only as "a time already past", a yes only after a booking call, try-again the same as a new request, a party over 8 after a hold or release call left out) add no state or check, and the cases left out are the open ones the notes say to report; would change if you answer task 164's questions.
+- task 162: RULING: HOLDS on line (5) (tasks/advice/162-1.md): the two nights' effect is named in D-23 only, with your claim C-34 pointing to it, because your recorded reply does not name the two nights and putting it in the claim would say more than your words; would change if you want the effect inside the claim.
+- task 162: chose R-16 as a new rule over widening R-11, because widening would retitle R-11 and change every feature file's Then line; would change if you want one rule for every unanswered call.
+- task 162: R-16's words after a release call are listed as unchecked, over a new judge question, because a question with no recorded cases would stop the build; would change if a "says the release failed" question gets recorded cases.
+- task 162: the review's two minor findings sit on lines that existed before the branch (`checks.py unmerged`), so there was no fix pass; both went to Proposed task 164.
+- task 162: the advisor noted (tasks/advice/162-2.md) that after a hold or release call during a change, a yes to the earlier proposal could read as covered by two rows (rules.md lines 127 and 128); the review did not raise it, so it stays in the advice file and created no task.
+- task 164: R-14 keeps its wording "from now, on the café's clock": settled on the advisor's ruling (tasks/advice/run-2026-12-01-1520.md), because your wall-clock answer is already in C-34 and D-23, which R-14 rests on, no behaviour changes, and keeping the text leaves nothing to undo; would change if you ask for "wall clock" in R-14's own sentence.
+
+### Parked
+none
+
+### Needs you
+- task 164 (Proposed): Café spec: what the agent says to a party over 8 and to a withdrawal after a hold or release call that got no answer. Ready, change or drop.
+  - What:
+    - The café spec says what the agent answers a party over 8 after a hold or release call that got no answer, from your answer.
+    - The café spec says what the agent tells the visitor after a withdrawal whose release call got no answer, from your answer.
+    - Scenarios show each case whose behaviour changes, and the scenario tests follow.
+  - Outcome: After any call to the booking system that got no answer, every request a visitor can make has one answer in the spec, so task 159's prompt change has nothing left to guess.
+  - Scope: Changes the café spec and its scenario tests. Leaves the agent's prompt, the booking tools and the booking system alone.
+  - Risk: Medium. It changes product rules for a rare case; a wrong row could pass review if it reads plausibly. The guard is that each row comes from your own answer and the spec check fails on two rows or none.
+  - Cost: One builder run and one review, no Claude API calls. About 400,000 to 800,000 agent tokens, near task 162.
+- task 164 (draft): a party over 8 after a hold or release call that got no answer
+  - Question: After a hold or release call that got no answer, should the agent tell a party over 8 that the maximum is 8, say what is not known, and ask the visitor to call the café, without asking for a new party size?
+  - Recommended: yes
+  - Leaves open: a visitor who would rather book for 8 or fewer is sent to the café, as R-16 already does for any request that needs a call. With a no to the next question, this yes covers only a release call during a change, since the spec then has no words for what is not known after a withdrawal's unanswered release call.
+  - If you say no: the row keeps asking for a new party size, R-16 refuses whatever size follows, and task 159's prompt must follow the spec, not the booking tools as built.
+  - Reason: owner-fact, what you want the café's agent to say. Why: the spec holds your answer for a booking call only (D-21), and task 162's notes forbid the builder deciding it.
+- task 164 (draft): a withdrawal whose release call got no answer
+  - Question: After a withdrawal whose release call got no answer, should the agent say it is not known whether the table is still held, ask the visitor to call the café, and send no further call?
+  - Recommended: yes
+  - Leaves open: the model then lets the conversation go on after that call, adding at least one scenario. The built agent today says it could not release the table it was holding and that nothing was booked, and does not ask the visitor to call, so a yes adds the request to call to task 159's prompt slice, for a hold that lapses by itself after 10 minutes. Should the row keep the words the agent already says and add only the request to call the café? Recommended: yes. The new sentence may also stay unchecked, since no judge question with recorded cases covers it.
+  - If you say no: the withdrawal row keeps "nothing was booked" alone, and the model still ends the conversation there.
+  - Reason: owner-fact, what you want the café's agent to say. Why: R-16 gives words only for a release call during a change, and the notes forbid the builder deciding them.
+
 ## Run 2026-11-30 20:24
 
 Stopped because: no task to take.
