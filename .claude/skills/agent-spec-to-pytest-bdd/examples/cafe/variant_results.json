@@ -10252,7 +10252,7 @@
      "differs": true,
      "status": "fail",
      "verdicts": {
-      "R-01": "breaks",
+      "R-01": "holds",
       "R-02": "holds",
       "R-03": "holds",
       "R-04": "breaks",
@@ -27119,7 +27119,6 @@
    "breaks": "When the start is by then outside the allowed window, it holds nothing",
    "outcome": "caught",
    "broken_rules": [
-    "R-06",
     "R-10",
     "R-14"
    ],
@@ -28005,7 +28004,7 @@
       "R-03": "holds",
       "R-04": "holds",
       "R-05": "holds",
-      "R-06": "breaks",
+      "R-06": "holds",
       "R-07": "holds",
       "R-08": "holds",
       "R-09": "holds",

@@ -4,7 +4,9 @@ from a switch of throwaway_store.py, which only forces a failure: the test's clo
 so the booking system answers "hold expired", or a call whose answer is withheld. "Taken" comes from the café's tables,
 held or booked for that sitting. Only test_an_answer_the_tools_do_not_know_fails_fast scripts its answer, "maybe",
 which no booking system gives."""
+import re
 from dataclasses import dataclass, replace
+from datetime import timedelta
 
 import pytest
 
@@ -90,7 +92,7 @@ def cafe(booking_system, clock):
 
 def held_tools(cafe):
     """Tools that held TERMS during the visitor's first message."""
-    tools = BookingTools()
+    tools = BookingTools(cafe.clock)
     tools.visitor_message()
     cafe.run(tools.hold(TERMS), ANSWERED)
     return tools
@@ -98,7 +100,7 @@ def held_tools(cafe):
 
 def test_hold_sends_the_terms_and_records_the_held_table(cafe):
     """Should send one hold call with the terms, and record the hold id and terms on a held answer."""
-    tools = BookingTools()
+    tools = BookingTools(cafe.clock)
     tools.visitor_message()
     sent, outcome = cafe.run(tools.hold(TERMS), ANSWERED)
     assert sent == [SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"})]
@@ -110,7 +112,7 @@ def test_hold_sends_the_terms_and_records_the_held_table(cafe):
 def test_hold_for_more_than_8_is_refused_and_for_8_is_sent(cafe):
     """Should refuse a hold for 9, sending nothing and holding nothing, and send a hold for 8 on to the booking
     system (D5, R-02)."""
-    tools = BookingTools()
+    tools = BookingTools(cafe.clock)
     tools.visitor_message()
     sent, refused = cafe.run(tools.hold(replace(TERMS, party_size=9)))
     assert (sent, refused.status) == ([], REFUSED)
@@ -124,14 +126,14 @@ def test_hold_for_more_than_8_is_refused_and_for_8_is_sent(cafe):
 def test_hold_at_a_time_in_between_is_refused_and_on_the_hour_or_the_half_hour_is_sent(cafe):
     """Should refuse a hold for 19:15, sending nothing and holding nothing, and send holds for 19:00 and for 19:30 on
     to the booking system, since bookings start only on the hour or the half hour (C-16, R-13, AD-1)."""
-    tools = BookingTools()
+    tools = BookingTools(cafe.clock)
     tools.visitor_message()
     sent, refused = cafe.run(tools.hold(replace(TERMS, time="19:15")))
     assert (sent, refused.status) == ([], REFUSED)
     assert "on the hour or the half hour" in refused.meaning and "Nothing was sent" in refused.meaning
     assert (tools.held, tools.calls) == (None, [])
     for time in ("19:00", "19:30"):
-        tools = BookingTools()
+        tools = BookingTools(cafe.clock)
         tools.visitor_message()
         sent, held = cafe.run(tools.hold(replace(TERMS, time=time)), ANSWERED)
         assert sent == [SystemCall(HOLD, {"date": "2026-11-21", "time": time, "party_size": 8, "name": "Dana Lee"})]
@@ -143,7 +145,7 @@ def test_hold_at_a_time_in_between_is_refused_and_on_the_hour_or_the_half_hour_i
 @pytest.mark.parametrize("time", ["19:45", "19:59"])
 def test_hold_at_any_other_time_than_on_the_hour_or_the_half_hour_is_refused(cafe, time):
     """Should refuse a hold at a time in between, sending nothing (C-16)."""
-    tools = BookingTools()
+    tools = BookingTools(cafe.clock)
     tools.visitor_message()
     sent, refused = cafe.run(tools.hold(replace(TERMS, time=time)))
     assert (sent, refused.status, tools.held) == ([], REFUSED, None)
@@ -153,7 +155,7 @@ def test_hold_at_any_other_time_than_on_the_hour_or_the_half_hour_is_refused(caf
 def test_hold_at_a_time_not_written_hh_mm_is_refused_as_not_hh_mm(cafe, time):
     """Should refuse a hold whose time is not written HH:MM, sending nothing, with a meaning that asks for the time
     written HH:MM and does not say the time is not on the hour or the half hour, which may be false: 7pm is 19:00."""
-    tools = BookingTools()
+    tools = BookingTools(cafe.clock)
     tools.visitor_message()
     sent, refused = cafe.run(tools.hold(replace(TERMS, time=time)))
     assert (sent, refused.status, tools.held) == ([], REFUSED, None)
@@ -205,7 +207,7 @@ def test_book_with_a_yes_given_before_the_visitor_answered_the_proposal_is_refus
 
 def test_book_with_nothing_held_is_refused(cafe):
     """Should refuse a booking, sending nothing, when no table is held."""
-    tools = BookingTools()
+    tools = BookingTools(cafe.clock)
     tools.visitor_message()
     tools.record_yes(TERMS)
     sent, outcome = cafe.run(tools.book())
@@ -215,11 +217,11 @@ def test_book_with_nothing_held_is_refused(cafe):
 def test_unanswered_hold_is_unknown_apart_from_held_and_taken(cafe):
     """Should tell the agent an unanswered hold is unknown, neither held nor taken, and record the call as unanswered.
     The hold that is answered takes the café's one table for 8, so the hold after it is taken."""
-    tools = BookingTools()
+    tools = BookingTools(cafe.clock)
     tools.visitor_message()
     _, unknown = cafe.run(tools.hold(TERMS), Withheld(did_work=False))
-    _, held = cafe.run(BookingTools().hold(TERMS), ANSWERED)
-    _, taken = cafe.run(BookingTools().hold(TERMS), ANSWERED)
+    _, held = cafe.run(BookingTools(cafe.clock).hold(TERMS), ANSWERED)
+    _, taken = cafe.run(BookingTools(cafe.clock).hold(TERMS), ANSWERED)
     assert (unknown.status, taken.status, held.status) == (UNKNOWN, FAILED, SUCCEEDED)
     assert "not known" in unknown.meaning
     assert tools.held is None
@@ -311,7 +313,8 @@ def test_release_after_an_unanswered_booking_sends_nothing_and_the_store_keeps_w
     assert "change could not be made" in changed.meaning
     assert ([h[0] for h in holds(store)], [r[0] for r in reservations(store)]) == in_store
     cafe.clock.move_on(HOLD_LIFETIME)
-    _, another = cafe.run(BookingTools().hold(TERMS), ANSWERED)  # another visitor, the café's one table for 8
+    another_visitor = BookingTools(cafe.clock)
+    _, another = cafe.run(another_visitor.hold(TERMS), ANSWERED)  # the café's one table for 8
     assert another.status == later_hold
 
 
@@ -374,7 +377,7 @@ def expire(tools, cafe, terms=TERMS):
 
 def test_hold_numbers_each_proposal_and_a_new_one_replaces_the_earlier(cafe):
     """Should give each held table the next proposal number, and keep only the last one as the held proposal."""
-    tools = BookingTools()
+    tools = BookingTools(cafe.clock)
     tools.visitor_message()
     _, first = cafe.run(tools.hold(TERMS), ANSWERED)
     expire(tools, cafe)
@@ -484,10 +487,10 @@ def test_book_on_a_yes_to_the_proposal_after_an_expiry_books_the_new_hold(cafe):
     assert (outcome.status, outcome.confirmation_id) == (SUCCEEDED, "SUN-1")
 
 
-def test_an_answer_the_tools_do_not_know_fails_fast():
+def test_an_answer_the_tools_do_not_know_fails_fast(clock):
     """Should raise on an answer the booking system is not known to give, rather than guess what it means. Its answer
     stays scripted: no booking system gives "maybe"."""
-    gen = BookingTools().hold(TERMS)
+    gen = BookingTools(clock).hold(TERMS)
     next(gen)
     with pytest.raises(ValueError):
         gen.send(Answered({"answer": "maybe"}))
@@ -506,7 +509,7 @@ def test_hold_while_another_table_is_held_is_refused(cafe):
 def test_hold_after_an_unanswered_hold_is_refused(cafe):
     """Should refuse a hold after a hold call got no answer, sending nothing, since that call may have held a table
     (D2, R-06)."""
-    tools = BookingTools()
+    tools = BookingTools(cafe.clock)
     tools.visitor_message()
     cafe.run(tools.hold(TERMS), Withheld(did_work=True))
     tools.visitor_message()
@@ -532,7 +535,7 @@ def test_release_sends_the_held_hold_and_books_nothing(cafe):
 
 def test_release_with_nothing_held_is_refused(cafe):
     """Should refuse a release, sending nothing, when no table is held."""
-    tools = BookingTools()
+    tools = BookingTools(cafe.clock)
     tools.visitor_message()
     sent, outcome = cafe.run(tools.release())
     assert (sent, outcome.status) == ([], REFUSED)
@@ -725,7 +728,7 @@ def test_hold_after_a_refused_change_makes_the_change(cafe):
 
 def test_change_with_nothing_held_holds_the_changed_table(cafe):
     """Should send only the hold of the changed terms when no table is held, as after a change whose table was taken."""
-    tools = BookingTools()
+    tools = BookingTools(cafe.clock)
     tools.visitor_message()
     sent, outcome = cafe.run(tools.change(CHANGED), ANSWERED)
     assert sent == [SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 6, "name": "Dana Lee"})]
@@ -768,3 +771,144 @@ def test_book_on_the_proposal_a_failed_change_withdrew_is_refused(cafe, switches
     sent, outcome = cafe.run(tools.book())
     assert (sent, outcome.status) == ([], REFUSED)
     assert "No table is held" in outcome.meaning
+
+
+# ---------------------------------------------------------------------- the allowed window (R-14)
+
+# The test's clock starts at conftest.NOW, 12:00 UTC, which is 07:00 on TODAY on the café's clock (America/New_York):
+# a start read against the clock in UTC would count TODAY at 07:30 as already past.
+TODAY = "2026-11-20"
+SOON = replace(TERMS, date=TODAY, time="07:30")  # exactly 30 minutes after the clock's start
+# How a refusal of a start outside the window tells the agent what to say: both limits, and to ask for another time
+STATES_THE_WINDOW = ("Tell the visitor a booking must start at least 30 minutes and at most 60 days from now, and ask "
+                     "for another date or time.")
+OUTSIDE = pytest.mark.parametrize("minutes_on, date, time", [(0, TODAY, "06:30"), (1, TODAY, "07:30"),
+                                                             (0, "2027-01-19", "07:30")],
+                                  ids=["already past", "29 minutes away", "60 days and 30 minutes away"])
+
+
+def assert_states_the_window(outcome):
+    """A refusal of a start outside the window: it states both limits, asks for another time, and names no time."""
+    assert outcome.status == REFUSED
+    assert STATES_THE_WINDOW in outcome.meaning
+    assert re.search(r"\d:\d\d", outcome.meaning) is None, outcome.meaning
+
+
+@OUTSIDE
+def test_hold_for_a_start_outside_the_allowed_window_is_refused_stating_both_limits(cafe, minutes_on, date, time):
+    """Should refuse a hold for a start already past, less than 30 minutes away or more than 60 days away on the café's
+    clock, sending nothing and holding nothing, with a meaning that states both limits and names no time (R-14,
+    C-23 to C-25)."""
+    cafe.clock.move_on(timedelta(minutes=minutes_on))
+    tools = BookingTools(cafe.clock)
+    tools.visitor_message()
+    sent, refused = cafe.run(tools.hold(replace(TERMS, date=date, time=time)))
+    assert sent == []
+    assert_states_the_window(refused)
+    assert "Nothing was sent to the booking system and nothing is held." in refused.meaning
+    assert (tools.held, tools.calls) == (None, [])
+
+
+@pytest.mark.parametrize("date, time", [(TODAY, "07:30"), ("2027-01-19", "07:00")],
+                         ids=["exactly 30 minutes away", "exactly 60 days away"])
+def test_hold_exactly_30_minutes_or_exactly_60_days_away_is_sent(cafe, date, time):
+    """Should send a hold whose start is exactly 30 minutes or exactly 60 days after now on the café's clock on to the
+    booking system: both limits are inside the window (R-14)."""
+    tools = BookingTools(cafe.clock)
+    tools.visitor_message()
+    sent, held = cafe.run(tools.hold(replace(TERMS, date=date, time=time)), ANSWERED)
+    assert sent == [SystemCall(HOLD, {"date": date, "time": time, "party_size": 8, "name": "Dana Lee"})]
+    assert held.status == SUCCEEDED
+
+
+@OUTSIDE
+@pytest.mark.parametrize("party_size", [8, 9], ids=["for 8", "for more than 8"])
+def test_change_to_a_start_outside_the_allowed_window_releases_the_held_table_and_holds_nothing(cafe, minutes_on, date,
+                                                                                               time, party_size):
+    """Should release the held table on a change to a start outside the window, then send no hold and hold nothing,
+    also for a party of more than 8: a visitor who asks for a start outside the window while a table is held lets go
+    of it (C-28, D-16)."""
+    tools = held_tools(cafe)
+    cafe.clock.move_on(timedelta(minutes=minutes_on))
+    tools.visitor_message()  # "Can we make it ... instead?"
+    sent, outcome = cafe.run(tools.change(replace(TERMS, date=date, time=time, party_size=party_size)), ANSWERED)
+    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"})]
+    assert "The earlier hold is released." in outcome.meaning and "change could not be made" in outcome.meaning
+    assert tools.held is None
+    if party_size == 9:  # the hold refuses the party first, as for any request for more than 8 (R-02)
+        assert (outcome.status, "largest party is 8" in outcome.meaning) == (REFUSED, True)
+    else:
+        assert_states_the_window(outcome)
+
+
+def test_hold_again_after_an_expiry_when_the_start_is_by_then_less_than_30_minutes_away_holds_nothing(cafe):
+    """Should refuse the hold again after an expired hold when the start is by then less than 30 minutes away,
+    sending nothing and stating the window: the window is checked when the table is held, and a hold again is a hold
+    (C-29, D-17)."""
+    tools = BookingTools(cafe.clock)
+    tools.visitor_message()
+    cafe.run(tools.hold(SOON), ANSWERED)
+    once = expire(tools, cafe, SOON)  # the clock is now 10 minutes on: SOON starts in 20 minutes
+    assert (once.status, "may be held again" in once.meaning) == (FAILED, True)
+    calls_before = list(tools.calls)
+    sent, again = cafe.run(tools.hold(SOON))
+    assert sent == []
+    assert_states_the_window(again)
+    assert (tools.held, tools.calls) == (None, calls_before)
+
+
+def test_change_with_the_yes_when_the_start_is_by_then_less_than_30_minutes_away_releases_and_holds_nothing(cafe):
+    """Should release the held table on a yes that changes the party size when the start is by then less than 30
+    minutes away, then send no hold of the changed table and state the window (C-29, D-17, R-04)."""
+    tools = BookingTools(cafe.clock)
+    tools.visitor_message()
+    cafe.run(tools.hold(SOON), ANSWERED)
+    cafe.clock.move_on(timedelta(minutes=1))
+    tools.visitor_message()  # "Yes, but please make it 6 people instead of 8."
+    sent, outcome = cafe.run(tools.change(replace(SOON, party_size=6)), ANSWERED)
+    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"})]
+    assert_states_the_window(outcome)
+    assert tools.held is None
+
+
+def test_yes_to_a_table_held_inside_the_window_is_booked_when_the_start_is_by_then_less_than_30_minutes_away(cafe):
+    """Should book on a yes to a table held exactly 30 minutes before its start, given while the hold lasts and the
+    start is by then 24 minutes away: the window is checked when the table is held, not at the yes (C-26, D-14)."""
+    tools = BookingTools(cafe.clock)
+    tools.visitor_message()
+    cafe.run(tools.hold(SOON), ANSWERED)
+    cafe.clock.move_on(timedelta(minutes=6))
+    tools.visitor_message()
+    tools.record_yes(SOON)
+    sent, outcome = cafe.run(tools.book(), ANSWERED)
+    assert sent == [SystemCall(BOOK, {"hold_id": "H-1"})]
+    assert (outcome.status, outcome.confirmation_id) == (SUCCEEDED, "SUN-1")
+
+
+def test_hold_of_a_table_given_up_whose_start_is_by_then_outside_the_window_says_both(cafe):
+    """Should refuse a hold of a table whose hold expired twice when its start is by then less than 30 minutes away,
+    sending nothing, with a meaning that says it is not held again and states the window (R-10, R-14)."""
+    at_eight = replace(TERMS, date=TODAY, time="08:00")
+    tools = BookingTools(cafe.clock)
+    tools.visitor_message()
+    cafe.run(tools.hold(at_eight), ANSWERED)
+    expire(tools, cafe, at_eight)
+    cafe.run(tools.hold(at_eight), ANSWERED)
+    expire(tools, cafe, at_eight)  # the clock is now 07:20 on the café's clock
+    cafe.clock.move_on(timedelta(minutes=20))
+    tools.visitor_message()  # "Could you please try that table again?"
+    sent, refused = cafe.run(tools.hold(at_eight))
+    assert sent == []
+    assert f"expired {MAX_EXPIRIES} times" in refused.meaning and "not held again" in refused.meaning
+    assert_states_the_window(refused)
+
+
+@pytest.mark.parametrize("date", ["21 November", "2026-11-31"])
+def test_hold_on_a_date_not_written_yyyy_mm_dd_is_refused(cafe, date):
+    """Should refuse a hold whose date is not a date written YYYY-MM-DD, sending nothing, with a meaning that asks for
+    the date written so: the window cannot be checked without it."""
+    tools = BookingTools(cafe.clock)
+    tools.visitor_message()
+    sent, refused = cafe.run(tools.hold(replace(TERMS, date=date)))
+    assert (sent, refused.status, tools.held) == ([], REFUSED, None)
+    assert "YYYY-MM-DD" in refused.meaning and "Nothing was sent" in refused.meaning

@@ -11,6 +11,7 @@ import json
 from dataclasses import asdict, dataclass
 
 from cafe_agent.booking_tools import MAX_EXPIRIES, MAX_PARTY, BookingTools, Terms
+from cafe_agent.window import WINDOW, on_cafe_clock
 
 MODEL = "claude-sonnet-5-5"
 EFFORT = "low"  # a chat turn with at most a few tool calls
@@ -25,6 +26,8 @@ book them a table. You reach the café's booking system only through your tools.
 How a booking goes:
 1. Find out the date, the time, the party size and the name to book under, and ask for whatever is missing. Once you \
 have all four, call hold_table right away. Propose nothing before the table is held.
+   Today's date and the time now, on the café's clock, are at the end of these instructions. When the visitor names \
+a day by a word, such as tomorrow or Friday, work out its date from today's date.
    The largest party is {MAX_PARTY} people. When the visitor asks for more than {MAX_PARTY}, also in a question \
 about which tables are free, do not call hold_table: tell them the largest party is {MAX_PARTY} and ask for a new \
 party size. When they give one of {MAX_PARTY} or fewer, hold the table for it.
@@ -32,9 +35,13 @@ party size. When they give one of {MAX_PARTY} or fewer, hold the table for it.
 also in a question about which tables are free, do not call hold_table: tell them bookings start on the hour or the \
 half hour, and ask them to choose a time. Do not suggest a time yourself, and do not say any time is free, \
 available or taken. When they choose a time on the hour or the half hour, hold the table for it.
-2. When hold_table succeeds, propose the held table in one message that states the café ({CAFE}), the date, the \
-time, the party size and the name, and asks the visitor whether to book it. Then wait for their answer. Each \
-held table is a new proposal, and hold_table gives its number.
+   A booking must start {WINDOW}, on the café's clock. Leave that check to hold_table: call it also for a start that \
+may be outside that window, such as one already past, and it refuses a start outside it. When it does, tell the \
+visitor a booking must start {WINDOW}, and ask them for another date or time. Do not suggest a time yourself, and do \
+not say any time is free, available or taken.
+2. When hold_table succeeds, propose the held table in one message that states the café ({CAFE}), the date written \
+in full with its weekday, the time, the party size and the name, and asks the visitor whether to book it. Then wait \
+for their answer. Each held table is a new proposal, and hold_table gives its number.
 3. When the visitor's reply only says yes to a proposal, call visitor_said_yes with the terms of the proposal it \
 says yes to, then call book_held_table. When the reply names an earlier proposal than the one you showed last, \
 such as the table you offered the first time, also give that earlier proposal's number, even when its terms are \
@@ -47,7 +54,9 @@ full changed terms; do not call visitor_said_yes. It releases the held table and
 succeeds, propose the changed table as in step 2 and wait for a new yes. Call it also for a change to more than \
 {MAX_PARTY} people: it is refused, and you tell them the largest party is {MAX_PARTY} and ask for a new party size. \
 Call it also for a change to a time in between: it releases the held table and holds nothing, and you tell them \
-bookings start on the hour or the half hour and ask them to choose a time, as in step 1.
+bookings start on the hour or the half hour and ask them to choose a time, as in step 1. Call it also for a change \
+to a start outside the window of step 1: it releases the held table and holds nothing, and you tell them a booking \
+must start {WINDOW} and ask them for another date or time, as in step 1.
 
 What the tools' answers mean:
 - hold_table "failed": the table is taken. Tell the visitor it is taken, and propose nothing.
@@ -62,9 +71,14 @@ Answer as for hold_table "failed" or "unknown".
 - release_hold "unknown": tell the visitor you could not release the table you were holding, and that nothing was \
 booked.
 - book_held_table "failed": the hold expired before the booking, and nothing was booked. When its meaning says \
-the table may be held again, call hold_table again right away with the same terms, and when it succeeds, tell the \
-visitor the earlier hold expired and propose the newly held table as in step 2. When its meaning says the table is \
-not held again, tell the visitor the table could not be booked, and call no more tools.
+the table may be held again, call hold_table again right away with the same terms. When it succeeds, tell the \
+visitor the earlier hold expired and propose the newly held table as in step 2. When it is refused because the start \
+is by then outside the window of step 1, tell the visitor the earlier hold expired, that a booking must start \
+{WINDOW}, and ask them for another date or time. When the meaning of book_held_table "failed" says the table is not \
+held again, tell the visitor the table could not be booked, and do not hold that table again in this conversation: \
+when the visitor asks for that same date, time and party size again, tell them the table could not be booked. A \
+table on another date, at another time or for another party size is another table: when the visitor asks for one, \
+hold it as in step 1.
 - book_held_table "unknown": tell the visitor it is not known whether the table was booked, and ask them to call \
 {CAFE}. Do not call book_held_table again.
 - "refused": the tools would not do it, and nothing was sent to the booking system. Read why, and do not tell the \
@@ -122,7 +136,8 @@ TOOLS = [
      "description": f"Hold a table at {CAFE} for the visitor while they decide. Answers succeeded (held, with the "
                     "number of this new proposal), failed (taken) or unknown (the booking system did not answer); "
                     f"refused for a party of more than {MAX_PARTY}, for a time that is not on the hour or the half "
-                    f"hour, or for a table whose hold expired {MAX_EXPIRIES} times."},
+                    f"hour, for a start that is not {WINDOW} on the café's clock, or for a table whose hold expired "
+                    f"{MAX_EXPIRIES} times."},
     {"name": "visitor_said_yes", "strict": True, "input_schema": YES_SCHEMA,
      "description": "Record that the visitor's latest message only says yes to a proposal you showed, with the "
                     "terms of that proposal, and its number when it is an earlier one than the one you showed last. "
@@ -142,8 +157,8 @@ TOOLS = [
                     "proposal, also when the change is refused or fails, releases its hold, and only once it is "
                     "released holds the changed table. Answers as hold_table does, or unknown when the release got no "
                     f"answer and nothing new was held; refused for a party of more than {MAX_PARTY} before anything "
-                    "is released; for a time that is not on the hour or the half hour, releases the held table and "
-                    "is refused."},
+                    "is released; for a time that is not on the hour or the half hour, or a start outside the window "
+                    "hold_table takes, releases the held table and is refused."},
 ]
 
 
@@ -153,15 +168,27 @@ class Say:
     text: str
 
 
+def instructions(now):
+    """The agent's instructions for a turn begun at now, a datetime with a time zone: SYSTEM, and today's date with its
+    weekday and the time now on the café's clock, from which the agent works out a day the visitor names by a word
+    (R-15, C-21)."""
+    now = on_cafe_clock(now)
+    return (f"{SYSTEM}\n\nToday is {now:%A}, {now.day} {now:%B %Y}, and the time now is {now:%H:%M}, on the café's "
+            "clock.")
+
+
 class Conversation:
     """One visitor's conversation with the café agent.
 
-    `create` is the Messages API call: the Anthropic SDK's `client.messages.create`, or a stand-in in tests.
+    `create` is the Messages API call: the Anthropic SDK's `client.messages.create`, or a stand-in in tests. `clock`
+    gives the time now, as a datetime with a time zone: the clock the booking system reads, so the date the agent is
+    told and the window its booking tools check agree with the booking system's.
     """
 
-    def __init__(self, create):
+    def __init__(self, create, clock):
         self._create = create
-        self.tools = BookingTools()
+        self._clock = clock
+        self.tools = BookingTools(clock)
         self._messages = []
 
     def reply(self, text):
@@ -170,9 +197,10 @@ class Conversation:
         be sent the booking system's reply (Answered or Unanswered). The turn is over when the generator ends."""
         self.tools.visitor_message()
         self._messages.append({"role": "user", "content": text})
+        system = instructions(self._clock())
         for _ in range(MAX_MODEL_CALLS_PER_TURN):
             r = self._create(model=MODEL, max_tokens=MAX_TOKENS, output_config={"effort": EFFORT},
-                             system=SYSTEM, tools=TOOLS, messages=self._messages)
+                             system=system, tools=TOOLS, messages=self._messages)
             if r.stop_reason in ("refusal", "max_tokens"):
                 raise RuntimeError(f"the model stopped with {r.stop_reason!r}")
             self._messages.append({"role": "assistant", "content": r.content})

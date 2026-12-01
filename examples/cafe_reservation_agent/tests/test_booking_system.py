@@ -318,6 +318,30 @@ def test_hold_at_a_time_in_between_is_rejected_as_an_input_error_and_stores_noth
     assert [booking_system.call(hold(2, time=t)).payload["answer"] for t in ("19:00", "19:30")] == ["held", "held"]
 
 
+# The test's clock starts at conftest.NOW, 12:00 UTC: 07:00 on 2026-11-20 on the café's clock (America/New_York).
+@pytest.mark.parametrize("minutes_on, date, time", [(0, "2026-11-20", "06:30"), (1, "2026-11-20", "07:30"),
+                                                    (0, "2027-01-19", "07:30")],
+                         ids=["already past", "29 minutes away", "60 days and 30 minutes away"])
+def test_hold_outside_the_allowed_window_is_rejected_as_an_input_error_and_stores_nothing(booking_system, store, clock,
+                                                                                        minutes_on, date, time):
+    """Should reject a hold whose start is already past, less than 30 minutes away or more than 60 days away on the
+    café's clock as an input error, raising ValueError, so it is answered neither "held" nor "taken" nor left with no
+    answer, and store no hold or reservation; so the window does not rest on the booking tools alone (R-14; AD-3)."""
+    clock.move_on(timedelta(minutes=minutes_on))
+    with pytest.raises(ValueError, match="at least 30 minutes and at most 60 days from now"):
+        booking_system.call(SystemCall(HOLD, {"date": date, "time": time, "party_size": 2, "name": "Dana Lee"}))
+    assert (holds(store), reservations(store)) == ([], [])
+
+
+@pytest.mark.parametrize("date, time", [("2026-11-20", "07:30"), ("2027-01-19", "07:00")],
+                         ids=["exactly 30 minutes away", "exactly 60 days away"])
+def test_hold_exactly_30_minutes_or_exactly_60_days_away_is_held(booking_system, date, time):
+    """Should hold a table whose start is exactly 30 minutes or exactly 60 days after now on the café's clock: both
+    limits are inside the window (R-14)."""
+    call = SystemCall(HOLD, {"date": date, "time": time, "party_size": 2, "name": "Dana Lee"})
+    assert booking_system.call(call).payload["answer"] == "held"
+
+
 # ---------------------------------------------------------------------- a hold lapses on the clock
 
 

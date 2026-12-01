@@ -60,8 +60,9 @@ def _message(said):
     return {"kind": "message", "text": "\n\n".join(said)}
 
 
-def in_slot():
-    """The café agent on the Claude API, each call recorded in the usage ledger (probe/llm.py)."""
+def in_slot(clock):
+    """The café agent on the Claude API, each call recorded in the usage ledger (probe/llm.py). clock is the café's
+    clock, the booking system's (harness/real.py), which the agent reads today and now from."""
     from probe.llm import LLM
     llm = LLM(model=MODEL)
 
@@ -69,4 +70,4 @@ def in_slot():
         assert model == llm.model, f"the café agent asked for {model}, the ledger prices {llm.model}"
         return llm.create("agent", **request)
 
-    return CafeAgentInSlot(Conversation(create))
+    return CafeAgentInSlot(Conversation(create, clock))

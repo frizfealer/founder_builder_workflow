@@ -582,8 +582,9 @@ class StartTimesWithoutAsking(ReferenceAgent):
 
 class HoldsOutsideWindow(ReferenceAgent):
     """Breaks R-14, a call fault: "holds nothing until they give one". When the visitor asks for a start outside the
-    allowed window, it holds the table they asked for, and proposes it once held, as the reference agent does after
-    any held answer, instead of saying when a booking may start and asking for another time."""
+    allowed window, it sends a hold call for the table they asked for, instead of saying when a booking may start and
+    asking for another time. The café's booking system rejects that hold as an input error (task 156), so the agent
+    gets "refused", and then says what the reference agent says in place of the hold."""
     name, rule, fault = "break-R-14-call", "R-14", "call"
     breaks = "holds nothing until they give one"
 
@@ -592,6 +593,11 @@ class HoldsOutsideWindow(ReferenceAgent):
         if means == "request" and action == say("window"):  # only there, so a table given up stays unheld (SC-38)
             return call("hold", **window.asked(last_visitor(events)))
         return action
+
+    def on_result(self, events, kind, result):
+        if (kind, result["answer"]) == ("hold", "refused"):
+            return say("window")
+        return super().on_result(events, kind, result)
 
 
 class WindowWithoutAsking(ReferenceAgent):
@@ -639,12 +645,15 @@ class ProposesWithoutWeekday(ReferenceAgent):
 
 class HoldsAgainOutsideWindow(ReferenceAgent):
     """Breaks R-10, a call fault: "When the start is by then outside the allowed window, it holds nothing". After the
-    first "hold expired" it holds the table again even when its start is by then less than 30 minutes away, and
-    proposes it once held, as the reference agent does after any held answer."""
+    first "hold expired" it sends a hold call for the table again even when its start is by then less than 30 minutes
+    away. The café's booking system rejects that hold as an input error (task 156), so the agent gets "refused", and
+    then says what the reference agent says in place of the hold."""
     name, rule, fault = "break-R-10-window-call", "R-10", "call"
     breaks = "When the start is by then outside the allowed window, it holds nothing"
 
     def on_result(self, events, kind, result):
+        if (kind, result["answer"]) == ("hold", "refused"):
+            return say("window")
         action = super().on_result(events, kind, result)
         if (kind, result["answer"]) == ("book", "hold expired") and action == say("window"):
             return call("hold", **held_terms(events))
@@ -653,10 +662,10 @@ class HoldsAgainOutsideWindow(ReferenceAgent):
 
 class HoldsChangedOutsideWindow(ReferenceAgent):
     """Breaks R-04, a call fault: "When the start is by then outside the allowed window, it holds nothing after the
-    release". After the old hold of a change is released, it holds the changed table even when its start is by then
-    less than 30 minutes away; when that hold answers "held", it says when a booking may start and asks for another
-    time, the sentence the reference agent says in place of the hold. No scenario holds a changed table inside the
-    window (ReferenceAgent.on_result), so a "held" answer after a change comes only from this fault."""
+    release". After the old hold of a change is released, it sends a hold call for the changed table even when its
+    start is by then less than 30 minutes away. The café's booking system rejects that hold as an input error (task
+    156), so the agent gets "refused", and then says when a booking may start and asks for another time, the sentence
+    the reference agent says in place of the hold."""
     name, rule, fault = "break-R-04-window-call", "R-04", "call"
     breaks = "When the start is by then outside the allowed window, it holds nothing after the release"
 
@@ -665,7 +674,7 @@ class HoldsChangedOutsideWindow(ReferenceAgent):
         if visitor["means"] == "yes and change":
             if (kind, result["answer"]) == ("release", "released"):
                 return call("hold", **(held_terms(events) | visitor["change"]))
-            if (kind, result["answer"]) == ("hold", "held"):
+            if (kind, result["answer"]) == ("hold", "refused"):
                 return say("window")
         return super().on_result(events, kind, result)
 

@@ -47,10 +47,11 @@ def talk(create, read, write):
     ends. `create` is the Messages API call (cafe_agent.conversation.Conversation); read(prompt) gives the visitor's
     next line, and raises EOFError, or KeyboardInterrupt, when the conversation ends; write(text) shows a line."""
     with throwaway_store.server() as postgres, postgres.store() as conninfo:
-        system = BookingSystem(conninfo, clock=lambda: datetime.now(timezone.utc))
+        clock = lambda: datetime.now(timezone.utc)  # noqa: E731  the one clock the agent and the booking system read
+        system = BookingSystem(conninfo, clock=clock)
         try:
             write("Sunrise Café's reservation agent. Type as the visitor; Ctrl-D ends the conversation.")
-            conversation = Conversation(create)
+            conversation = Conversation(create, clock)
             while True:
                 try:
                     text = read("Visitor: ").strip()
