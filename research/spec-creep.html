@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spec creep in the café build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one reading column of about 68 characters; figures and tables may run wider,
+   each in its own scroller. Two semantic colors carry meaning all the way down:
+   gap = amber, collision = rose. The accent (blue) marks our own fixes. */
+:root {
+  --paper: #f3f5f8;
+  --panel: #ffffff;
+  --ink: #17212e;
+  --ink-soft: #55627a;
+  --line: #d5dbe6;
+  --accent: #1d4fc4;
+  --accent-soft: #e4ebfb;
+  --gap: #a35a00;
+  --gap-soft: #fbeedb;
+  --clash: #b0224e;
+  --clash-soft: #fbe3ea;
+  --ok: #1f7a55;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #121823;
+    --panel: #1a2230;
+    --ink: #e6ebf3;
+    --ink-soft: #9aa7bd;
+    --line: #2e394b;
+    --accent: #8fb0ff;
+    --accent-soft: #1f2c4a;
+    --gap: #f0b35a;
+    --gap-soft: #3a2c14;
+    --clash: #ff8fae;
+    --clash-soft: #3d1a27;
+    --ok: #6fd3a6;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121823;
+  --panel: #1a2230;
+  --ink: #e6ebf3;
+  --ink-soft: #9aa7bd;
+  --line: #2e394b;
+  --accent: #8fb0ff;
+  --accent-soft: #1f2c4a;
+  --gap: #f0b35a;
+  --gap-soft: #3a2c14;
+  --clash: #ff8fae;
+  --clash-soft: #3d1a27;
+  --ok: #6fd3a6;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+}
+main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+header.top { border-bottom: 2px solid var(--ink); padding-bottom: 1.5rem; margin-bottom: 2rem; }
+.kicker { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.04em; color: var(--ink-soft); margin: 0 0 0.75rem; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 5vw, 2.7rem); line-height: 1.12; margin: 0 0 1rem; text-wrap: balance; }
+.lede { font-size: 1.14rem; margin: 0; color: var(--ink); }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.55rem; line-height: 1.2; margin: 3rem 0 0.75rem; text-wrap: balance; }
+h3 { font-size: 1.02rem; font-weight: 600; margin: 1.75rem 0 0.4rem; }
+p { margin: 0 0 1rem; }
+ul, ol { margin: 0 0 1rem; padding-left: 1.3rem; }
+li { margin-bottom: 0.4rem; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+code, .id { font-family: var(--font-mono); font-size: 0.88em; background: var(--accent-soft); padding: 0.05em 0.35em; border-radius: 3px; white-space: nowrap; }
+.note { color: var(--ink-soft); font-size: 0.92rem; }
+
+.tag { display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; padding: 0.1em 0.5em; border-radius: 3px; white-space: nowrap; }
+.tag.gap { background: var(--gap-soft); color: var(--gap); }
+.tag.clash { background: var(--clash-soft); color: var(--clash); }
+
+.kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+.kind { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--gap); border-radius: 4px; padding: 1rem 1.1rem; }
+.kind.clash { border-top-color: var(--clash); }
+.kind h3 { margin: 0 0 0.4rem; }
+.kind p { margin: 0; font-size: 0.95rem; }
+
+.growth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 1.25rem 0 0.5rem; }
+.growth div { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0.8rem 0.9rem; }
+.growth .n { font-family: var(--font-mono); font-size: 1.35rem; font-variant-numeric: tabular-nums; display: block; }
+.growth .n small { color: var(--ink-soft); font-size: 0.8em; }
+.growth .l { font-size: 0.85rem; color: var(--ink-soft); }
+
+.scroll { overflow-x: auto; margin: 1.25rem 0; }
+table { border-collapse: collapse; width: 100%; min-width: 34rem; font-size: 0.92rem; background: var(--panel); }
+th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; font-size: 0.8rem; color: var(--ink-soft); border-bottom: 2px solid var(--ink); }
+td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td .id { background: none; padding: 0; }
+
+.path { list-style: none; padding: 0; margin: 1.25rem 0; border-left: 2px solid var(--line); }
+.path li { position: relative; padding: 0.35rem 0 0.35rem 1.4rem; margin: 0; }
+.path li::before { content: ""; position: absolute; left: -6px; top: 0.95rem; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-soft); }
+.path .who { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-soft); display: block; }
+.path li.stop { background: var(--gap-soft); border-radius: 0 4px 4px 0; }
+.path li.stop::before { background: var(--gap); }
+.path li.unseen { background: var(--clash-soft); border-radius: 0 4px 4px 0; }
+.path li.unseen::before { background: var(--clash); }
+.path .mark { font-family: var(--font-mono); font-size: 0.74rem; }
+.path li.stop .mark { color: var(--gap); }
+.path li.unseen .mark { color: var(--clash); }
+
+figure { margin: 1.5rem 0; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1.1rem 1.1rem 0.9rem; }
+figcaption { font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.8rem; }
+.bars { display: grid; gap: 0.7rem; }
+.bar-row { display: grid; grid-template-columns: minmax(9rem, 15rem) 1fr 3.2rem; gap: 0.75rem; align-items: center; font-size: 0.9rem; }
+.track { position: relative; height: 1.15rem; background: var(--paper); border: 1px solid var(--line); border-radius: 2px; }
+.fill { position: absolute; inset: 0 auto 0 0; background: var(--ink-soft); border-radius: 1px; }
+.fill.fix { background: var(--accent); }
+.bar-row .v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.barline { position: absolute; top: -5px; bottom: -5px; left: 66.67%; border-left: 2px dashed var(--clash); }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.8rem; color: var(--ink-soft); margin-top: 0.9rem; }
+.legend i { display: inline-block; width: 0.8rem; height: 0.8rem; vertical-align: -1px; margin-right: 0.35rem; border-radius: 1px; }
+
+.fixes { counter-reset: fix; list-style: none; padding: 0; margin: 1.25rem 0; display: grid; gap: 0.75rem; }
+.fixes li { counter-increment: fix; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 4px; padding: 0.85rem 1rem; margin: 0; }
+.fixes li strong { display: block; }
+.fixes li span { font-size: 0.94rem; }
+.fixes .st { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-soft); display: block; margin-top: 0.3rem; }
+
+footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.88rem; color: var(--ink-soft); }
+footer ul { padding-left: 1.1rem; }
+
+@media (max-width: 30rem) {
+  body { font-size: 16px; }
+  .growth { grid-template-columns: 1fr; }
+  .bar-row { grid-template-columns: 1fr 3.2rem; }
+  .bar-row .lab { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<header class="top">
+  <p class="kicker">founder_and_builder · written 2026-12-01 · café reservation agent</p>
+  <h1>Spec creep in the café build</h1>
+  <p class="lede">The café agent's spec was accepted on 25 November. Six days later it had five more rules and more than twice as many scenarios, most of them added one correction at a time. This page says what that problem is, what we hit, what we do about it now, and how older fields handle the same thing.</p>
+</header>
+
+<h2>What the problem is</h2>
+<p>An agent spec is a behavior contract: a list of rules, and a table that says what the agent does in each situation. <strong>Spec creep</strong> here means the spec keeps growing after it was accepted, without any new feature being asked for. Each addition is small and reasonable. Together they mean the spec is never finished, and each one costs a builder run, a review and a decision from the owner.</p>
+<p>The additions come in two kinds.</p>
+<div class="kinds">
+  <div class="kind">
+    <h3><span class="tag gap">gap</span> No rule covers the case</h3>
+    <p>A situation nobody wrote down. Example: a visitor asks which tables are free. No row said what the agent replies.</p>
+  </div>
+  <div class="kind clash">
+    <h3><span class="tag clash">collision</span> Two rules answer it differently</h3>
+    <p>Two existing rules both fit one situation and disagree. Example: a party of 10 after a booking call that got no answer.</p>
+  </div>
+</div>
+<p>Both have one cause. Rules are written one situation at a time, and situations combine. "A booking call got no answer" is a state the conversation can be in, and every kind of visitor message can arrive in it. The café's model has 12 kinds of visitor message and 100 states in which the visitor can speak. That is 1,200 pairs, against a table of about two dozen rows.</p>
+
+<h2>What we hit</h2>
+<div class="growth">
+  <div><span class="n">11 <small>→</small> 16</span><span class="l">rules</span></div>
+  <div><span class="n">18 <small>→</small> 45</span><span class="l">scenarios</span></div>
+  <div><span class="n">13 <small>→</small> 34</span><span class="l">claims</span></div>
+</div>
+<p class="note">Counts of the café spec on 2026-11-25 and on the evening of 2026-12-01, after task 162. Part of the growth is wanted new behavior: the booking system with its tables and start times, and the café's date, time and booking window. The corrections below are the rest.</p>
+
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th>Date</th><th>Task</th><th>The case</th><th>Kind</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="num">Nov 25</td><td class="num">110</td><td>A visitor asks which tables are free</td><td><span class="tag gap">gap</span></td></tr>
+    <tr><td class="num">Nov 25</td><td class="num">110</td><td>A yes after a change the agent could not carry out</td><td><span class="tag gap">gap</span></td></tr>
+    <tr><td class="num">Nov 25</td><td class="num">114</td><td>A free-tables question that already gives date, time and party size</td><td><span class="tag gap">gap</span></td></tr>
+    <tr><td class="num">Nov 27</td><td class="num">128</td><td>A time in between (19:15) asked while a table is held</td><td><span class="tag gap">gap</span></td></tr>
+    <tr><td class="num">Nov 29</td><td class="num">144</td><td>A start outside the booking window asked while a table is held</td><td><span class="tag gap">gap</span></td></tr>
+    <tr><td class="num">Nov 29</td><td class="num">144</td><td>The agent must hold again, and the start is by then outside the window</td><td><span class="tag gap">gap</span></td></tr>
+    <tr><td class="num">Nov 30</td><td class="num">151</td><td>A new time after an expired hold: does the count of expiries start again?</td><td><span class="tag gap">gap</span></td></tr>
+    <tr><td class="num">Nov 30</td><td class="num">155</td><td>Asking again for a table whose hold expired twice</td><td><span class="tag clash">collision</span></td></tr>
+    <tr><td class="num">Nov 30</td><td class="num">160</td><td>More than 8 people after a booking call that got no answer</td><td><span class="tag clash">collision</span></td></tr>
+    <tr><td class="num">Dec 1</td><td class="num">162</td><td>Five more requests after such a call: a new request, a free-tables question, a withdrawal, a second yes, a time in between</td><td><span class="tag gap">gap</span> <span class="tag clash">collision</span></td></tr>
+  </tbody>
+</table>
+</div>
+<p>That is 14 cases in six days. None was found by a script before the build. Each was found later by a builder, a reviewer, the owner or Claude in chat, and each went through the same loop: a question to the owner, a spec task, updated tests, and sometimes a build task.</p>
+
+<h3>The collision, step by step</h3>
+<ol class="path">
+  <li><span class="who">visitor</span>Asks for 4 people on Friday at 18:00.</li>
+  <li><span class="who">agent</span>Holds a table and proposes it.</li>
+  <li><span class="who">visitor</span>Says yes.</li>
+  <li><span class="who">booking system</span>The booking call gets no answer. The table may be booked, or not.</li>
+  <li class="stop"><span class="who">agent</span>"It is not known whether the table was booked. Please call the café." <span class="mark">The spec's model ended the conversation here.</span></li>
+  <li class="unseen"><span class="who">visitor</span>"Make it 10 people." <span class="mark">Never walked by any check.</span></li>
+</ol>
+<p>At the last step, rule <span class="id">R-02</span> says: for more than 8, state the maximum and ask for a new party size. Rule <span class="id">R-11</span> says: after a call with no answer, send the visitor to the café. The spec did not say which wins.</p>
+
+<h2>Why every case was found late</h2>
+<p>Checks neither cause spec creep nor cure it. They decide <em>when</em> a correction is found: before the build, in one list, or after it, one at a time. All 14 cases were found the second way, and that is what made each one expensive: a stopped run, a question to the owner, a spec task, sometimes a rebuild. So this section asks why nothing found them early. Whether the spec could have been shorter is a separate question, taken up in the two sections after it.</p>
+<p>The spec comes with a small state model and a script that walks every reachable state. Four things let the cases through.</p>
+<ul>
+  <li><strong>The model ended conversations early.</strong> After "please call the café" it gave the visitor no further moves, so nothing after that point was ever tried.</li>
+  <li><strong>The table has two kinds of row, and they never meet.</strong> Some rows are about what the visitor says. Others are about what the booking system answers. <span class="id">R-11</span> lives only in the second kind, which describes the one reply right after the call. The table never says "and from now on".</li>
+  <li><strong>The rule checkers only test what a rule forbids.</strong> Each rule has a small function that fires on something that must never happen. That can be a forbidden call: <span class="id">R-02</span>'s fired on "held a table for more than 8", <span class="id">R-11</span>'s on "sent a second booking call". It can also be a false statement: <span class="id">R-09</span>'s fires on "told the visitor the table is booked without a booked answer". In the collision, both possible replies made no call and said nothing false. Nothing forbidden happened, so no checker fired, whichever reply the model held. Task 160 has since added a check for this one case.</li>
+  <li><strong>The fallback row hides gaps.</strong> The last row says: for any case no row covers, ask the visitor to call the café. A missing case is then never an error.</li>
+</ul>
+<p>Fixing all four would move the finds earlier. It would not make the spec shorter: a check that had found all 14 cases on the first day would have produced 14 questions on the first day.</p>
+
+<h2>What we measured</h2>
+<p>Before changing the spec-writing skill, we ran a side experiment (task 161). The skill itself was not touched. We copied the spec as it stood on 25 November into a test folder, tried five ideas on that copy, and counted how many of the later corrections each one would have brought up. Nine of the 14 cases could arise on that older spec; the other five depend on features added later.</p>
+<p>The five ideas are of two sorts:</p>
+<ul>
+  <li><strong>Three ways to detect a problem.</strong> A detector is a script that reads a finished spec and lists suspect spots. The main one tries every kind of visitor message in every state and lists each pair where two rows apply or none does. It ran once on the old spec, and that single run is the "one pass", as opposed to six days of finding cases one at a time. Its pass bar was set before the run: 6 of 9.</li>
+  <li><strong>Two ways to write the spec so the problem does not arise.</strong> These were not run as scripts. A helper agent read each case and judged whether one wider rule would have answered it.</li>
+</ul>
+
+<figure>
+  <div class="bars" role="img" aria-label="Cases shown out of nine: baseline 0, detector script 5, the same rule checkers with the visitor speaking in every state 0, checkers written by a second agent 3, one rule on a group of states 7, one stated order between two rules 7.">
+    <div class="bar-row"><span class="lab">Baseline: the check as it ran on 25 November</span><div class="track"><div class="fill" style="width:0%"></div><div class="barline"></div></div><span class="v">0 / 9</span></div>
+    <div class="bar-row"><span class="lab">Script: every message kind in every state</span><div class="track"><div class="fill" style="width:55.56%"></div><div class="barline"></div></div><span class="v">5 / 9</span></div>
+    <div class="bar-row"><span class="lab">The same rule checkers, visitor allowed to speak in every state</span><div class="track"><div class="fill" style="width:0%"></div><div class="barline"></div></div><span class="v">0 / 9</span></div>
+    <div class="bar-row"><span class="lab">Checkers written by a second agent</span><div class="track"><div class="fill" style="width:33.33%"></div><div class="barline"></div></div><span class="v">3 / 9</span></div>
+    <div class="bar-row"><span class="lab">One rule on a group of states</span><div class="track"><div class="fill fix" style="width:77.78%"></div><div class="barline"></div></div><span class="v">7 / 9</span></div>
+    <div class="bar-row"><span class="lab">One stated order between two rules</span><div class="track"><div class="fill fix" style="width:77.78%"></div><div class="barline"></div></div><span class="v">7 / 9</span></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--ink-soft)"></i>Ways to detect a problem (scripts, run once)</span>
+    <span><i style="background:var(--accent)"></i>Ways to write the spec so the problem does not arise (a helper's judgment)</span>
+    <span><i style="border-left:2px dashed var(--clash);width:0;border-radius:0"></i>Pass bar, 6 of 9</span>
+  </div>
+  <figcaption>Cases shown or answered, out of the 9 that could arise on the spec of 2026-11-25. Source: <code>eval/agent-spec/state-message-test/result.md</code>.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>The detection script beat the baseline and still failed its bar.</strong> The existing check showed none of the 9, since all were found later. The script showed 5, and 4 of those 5 came from one simple move: letting the visitor speak after the model had ended the conversation. It missed both collisions. It also listed 20 suspect spots, of which 11 matched no known case. That is noise someone would have to read.</li>
+  <li><strong>Writing the spec differently looks better.</strong> A rule on a group of states, or a stated order between two rules, would each have answered 7 of 9. Together, 8.</li>
+  <li><strong>The 7 is weaker evidence than the 5,</strong> for three reasons.
+    <ul>
+      <li>It is a judgment, not a script's output. A helper agent that already knew how each case ended was asked "would one wider rule have answered this?". With hindsight, yes comes easily.</li>
+      <li>The 9 cases are not 9 separate problems. Five of them are one problem seen five times: different requests after a booking call that got no answer. One rule covers all five at once, so most of the 7 comes from that one family. Counted by family, a group rule answers 3 of 5.</li>
+      <li>Nobody had written the spec that way yet. Task 162 does, on the real spec, and reports how many rows the one rule replaced.</li>
+    </ul>
+  </li>
+</ul>
+
+<h2>How we deal with it now</h2>
+<ol class="fixes">
+  <li><strong>One rule for a whole group of states.</strong><span>After a booking, hold or release call that got no answer, the agent sends no further such call. Any request that needs one gets "it is not known, please call the café". One rule replaces five separate answers.</span><span class="st">task 162, merged 2026-12-01. It took 1 new rule, 1 new row and 0 changed request rows, plus 6 new scenarios.</span></li>
+  <li><strong>An order between rules, said once.</strong><span>The group rule outranks the rows for visitor requests. Two rules fitting one situation is then no longer a collision.</span><span class="st">part of task 162</span></li>
+  <li><strong>Collisions come in a batch.</strong><span>When one is found, the builder lists every other request in that state where two rows apply or none. The owner answers them together.</span><span class="st">done in task 160; the list became task 162</span></li>
+  <li><strong>The fallback is always an option on the table.</strong><span>When a gap is put to the owner, "leave it to the fallback row" is listed with what it would cause. A new row has to earn its place.</span><span class="st">practice in chat since 2026-11-30</span></li>
+  <li><strong>A spec change names what follows it.</strong><span>The spec task updates the scenario tests itself, then states whether an architecture pass is needed and whether the build is nothing, one slice or several. A script now runs the scenario tests whenever the spec changes.</span><span class="st">DECISIONS.md and task 157, 2026-11-30</span></li>
+  <li><strong>Remove the state that breeds the cases.</strong><span>Most of the family comes from one state: "not known whether it was booked". If the booking system answers a repeated booking call for the same hold with the same result, the agent can safely ask again, and that state becomes rare.</span><span class="st">task 163, in the backlog; starts with an architecture pass</span></li>
+  <li><strong>Merge and remove rules on a routine.</strong><span>Everything above adds rules, scenarios and checks. Nothing removes them. When a wider rule arrives, the rows it now covers should be deleted, and the spec read through for rows that say the same thing twice. The group rule of task 162 is the first merge of this kind.</span><span class="st">planned; part of task 165, a proposed change to the spec-writing skill</span></li>
+</ol>
+<p>None of this stops the spec from growing when the product learns new behavior. The aim is narrower: corrections arrive as one list before the build, and one rule covers a family of cases.</p>
+
+<h2>How others deal with it</h2>
+
+<h3>State machines: nest the states</h3>
+<p>State machines meet the same wall and call it state explosion: many states that share the same transitions. Statecharts solve it with parent states. An event a child state does not handle goes to its parent, so one arrow on the parent serves every state inside it. Our group rule is this idea in a spec.</p>
+
+<h3>Decision tables: pick a hit policy, and check the table</h3>
+<p>The decision-table standard (DMN) makes the author declare what happens when rows overlap. "Unique" forbids overlap. "First" reads top to bottom and takes the first match, with a catch-all as the last row. Tooling can then detect overlapping rules and missing rules by script. One warning from practitioners: first-match tables are harder to reason about than they look, so the script matters.</p>
+
+<h3>APIs: make the ambiguous call safe to repeat</h3>
+<p>Payment systems face "the request got no answer" every day. Their answer is an idempotency key: the request carries a key that names the operation, the server stores the first result, and a repeat with the same key returns that result without doing the work twice. The client retries until it has an answer. The uncertain state is closed at its source.</p>
+
+<h3>Model checkers: no silent endings</h3>
+<p>Tools such as TLA+ try every order of steps and report the shortest path to a broken rule. They treat a state with no way out as an error unless the author declares it a valid end. That one habit would have exposed our early endings.</p>
+
+<h3>pstack: four habits for a check you can trust</h3>
+<p>pstack is a public set of agent skills from Cursor. Its statechart skill runs the TLA+ checker and draws the result. We ran it against our own Python checker on 14 November, on the same policy: both found the same broken rules by the same paths, so we kept ours and borrowed only its chart's phase groups and colors. Its skill for building a verification check adds habits that bear on spec creep:</p>
+<ul>
+  <li><strong>A check must be able to fail.</strong> Show each rule failing on a deliberately broken variant. Our checker does this with a self-test rule.</li>
+  <li><strong>Findings stay findings.</strong> When the check breaks, do not weaken the rule or the model until it passes.</li>
+  <li><strong>Be honest about scope.</strong> Say what was checked and what was left out. Our model said this only in a comment, which no script reads.</li>
+  <li><strong>Keep the check in step with what it covers.</strong> Record which files a check covers and when that was last confirmed. Our <code>reads.txt</code> files do the first half.</li>
+</ul>
+
+<h3>The Claude Code team: prune the rules</h3>
+<p>Anthropic's write-up on how the Claude Code team verifies its work makes a point that applies directly. Test suites, verification steps and instruction files only grow unless someone cuts them back, so the team tidies them on a routine. It also turns each miss into a rule only when the miss recurs, and tests its checks against past incidents with a known answer, which is what our replay of history did.</p>
+
+<h3>Agent prompts: principles and examples over long rule lists</h3>
+<p>Anthropic's guidance on context for agents warns against brittle if-then prompts and against listing every edge case. It recommends the smallest set of high-signal instructions and a few varied examples. For us this means the spec may be precise, because tests check against it, while the prompt carries the grouped rules.</p>
+
+<h3>Interfaces: remove inputs that should not arrive</h3>
+<p>A channel with buttons can close the input after "please call the café", so the troublesome message cannot be sent. The program must still refuse safely, since a plain text channel allows anything.</p>
+
+<h2>What is still open</h2>
+<ul>
+  <li>The group rule did not end the questions. The run that merged it raised two more, for hold and release calls that get no answer (task 164).</li>
+  <li>Whether group states, an order between rules, and "no conversation ends while the visitor can still type" go into the spec-writing skill itself. That is task 165, proposed and not started. It needs a fresh baseline and trials; the last measured change to that skill used 7,518,263 agent tokens.</li>
+  <li>The café has no real visitors. Every case so far was reasoned out, not observed. Real conversations will show which cases matter.</li>
+  <li>Four of the 14 cases could not be replayed on the older spec, so the measurement says nothing about them.</li>
+</ul>
+
+<footer>
+  <p>Sources read for "How others deal with it":</p>
+  <ul>
+    <li><a href="https://statecharts.dev/state-machine-state-explosion.html">statecharts.dev: state explosion</a>, and <a href="https://lucywang000.github.io/clj-statecharts/docs/hierarchical-states">clj-statecharts: hierarchical states</a></li>
+    <li><a href="https://camunda.com/best-practices/choosing-the-dmn-hit-policy/">Camunda: choosing the DMN hit policy</a>, and <a href="https://arxiv.org/pdf/1603.07466.pdf">Calvanese et al.: semantics and analysis of DMN decision tables</a></li>
+    <li><a href="https://docs.stripe.com/api/idempotent_requests">Stripe: idempotent requests</a>, and <a href="https://stripe.com/en-cn/blog/idempotency">Stripe: designing robust APIs with idempotency</a></li>
+    <li><a href="https://github.com/cursor/plugins/tree/main/pstack">pstack: the statechart and create-formal-verification-skill skills</a>, and our own comparison in <code>eval/agent-spec/pstack-compare/compare.md</code></li>
+    <li><a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">claude.dev: how the Claude Code team thinks about verification</a></li>
+    <li><a href="https://anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic: effective context engineering for AI agents</a></li>
+  </ul>
+  <p>Project sources: the café spec under <code>.claude/skills/agent-spec/examples/cafe/spec/</code>, <code>tasks/RUNS.md</code>, and the measurement in <code>eval/agent-spec/state-message-test/</code>.</p>
+</footer>
+
+</main>
+</body>
+</html>
