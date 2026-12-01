@@ -233,8 +233,10 @@ def main():
 
     _write_json(HERE / "pairs.json", {"fields_read": read_fields, "model_states": n_states, "kinds": kinds,
                                       "pairs": pairs})
-    _write_json(HERE / "not_walked.json", {"pairs_tried": n_tried, "not_walked": len(walked_not),
-                                           "pairs": walked_not})
+    # One pair to a line: 1,000-odd pairs of full states would run to tens of thousands of lines indented.
+    lines = ",\n".join("  " + json.dumps(p, ensure_ascii=False) for p in walked_not)
+    (HERE / "not_walked.json").write_text(
+        f'{{"pairs_tried": {n_tried}, "not_walked": {len(walked_not)}, "pairs": [\n{lines}\n]}}\n', encoding="utf-8")
     _write_json(HERE / "open_walk.json", walk)
     text = summary(pairs, read_fields, n_states, kinds, walked_not, n_tried, walk)
     (HERE / "check_output.txt").write_text(text, encoding="utf-8")

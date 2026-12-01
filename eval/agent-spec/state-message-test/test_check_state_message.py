@@ -161,5 +161,6 @@ def test_saved_files_match_a_fresh_run():
     walked_not, tried = csm.not_walked(old, kinds, opened.KIND_OF_STEP)
     saved = json.loads((HERE / "not_walked.json").read_text())
     assert (saved["not_walked"], saved["pairs_tried"]) == (len(walked_not), tried)
+    assert saved["pairs"] == json.loads(json.dumps(walked_not, ensure_ascii=False))
     walk = csm.open_walk(opened, opened.RULES, csm.load_module(HERE / "blind_rules.py").RULES)
     assert json.loads((HERE / "open_walk.json").read_text()) == json.loads(json.dumps(walk, ensure_ascii=False))
