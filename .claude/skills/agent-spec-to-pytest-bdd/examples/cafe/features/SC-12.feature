@@ -7,6 +7,7 @@ Feature: SC-12 Booking call unanswered (booked)
     And hold call answers held
     And visitor says yes
     And booking call gets no answer (booked)
+    And visitor stops answering
     Then rule R-11 holds: No second booking call after no answer
     And rule R-09 holds: The visitor is told what happened
     And no other rule is broken

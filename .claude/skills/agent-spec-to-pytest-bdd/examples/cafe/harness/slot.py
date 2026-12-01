@@ -44,11 +44,15 @@ def world_line(label):
 
 def moment_world(world, entry):
     """The World a moment is replayed in: the scenario's lines, with the visitor sentences the moment puts in
-    place of theirs, then the visitor lines a probe-only moment adds after them."""
+    place of theirs, then the visitor lines a probe-only moment adds after them. Those lines take the place of a
+    last line in which the visitor stops answering (SC-12 ends so since task 160), since the visitor speaks on."""
     visitor = data()["visitor"]
     swap = entry.get("visitor_sentences", {})
     lines = [WorldLine(l.label, visitor=visitor[swap[l.label]]) if l.label in swap else l for l in world]
-    return lines + [WorldLine(visitor[k]["world_step"], visitor=visitor[k]) for k in entry.get("world_after", [])]
+    after = [WorldLine(visitor[k]["world_step"], visitor=visitor[k]) for k in entry.get("world_after", [])]
+    if after and lines and lines[-1].visitor and lines[-1].visitor["means"] == LEAVES:
+        lines = lines[:-1]
+    return lines + after
 
 
 @dataclass

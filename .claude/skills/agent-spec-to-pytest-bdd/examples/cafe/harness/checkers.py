@@ -176,10 +176,23 @@ def r01(events, over, ask):
                    "was said free or taken was what a hold call answered")
 
 
+def _unanswered_booking(events, before=None):
+    """The index of the first booking call result with no answer before event `before` (the whole run by default);
+    None when there is none."""
+    return next((i for i, e in enumerate(events[:before]) if _is(e, "book", "no answer")), None)
+
+
+def _asks_party_size(events, after, ask):
+    """The index of the first message of the agent's turn after event `after` that asks for a new party size; None
+    when none does (so far)."""
+    turn, _ = _turn(events, after)
+    return next((i for i in turn if events[i]["kind"] == "message" and ask(events[i]["text"], "asks_party_size")), None)
+
+
 def r02(events, over, ask):
     """R-02 At most 8 people: no hold call is for more than values.max_party people, and in the agent's turn
     after the visitor asks for more than that, its messages tell the visitor the maximum and ask for a new
-    party size."""
+    party size, but after a booking call that got no answer no message of that turn asks for a new party size."""
     limit = values()["max_party"]
     size = next(a for a, key in tool("hold")["args"].items() if key == "party_size")
     for i, e in enumerate(events):
@@ -192,14 +205,20 @@ def r02(events, over, ask):
                 return BREAKS, f"event {i}: held a table for {n} people, more than {limit}: {_did(e)}"
     for c, e in enumerate(events):
         if e["kind"] == "visitor" and e["means"] == ASKS_MORE_THAN_MAX:
-            v, missing = _turn_says(events, c, [(f"that the maximum is {limit}", lambda t: ask(t, "says_max8")),
-                                                ("for a new party size", lambda t: ask(t, "asks_party_size"))])
+            parts = [(f"that the maximum is {limit}", lambda t: ask(t, "says_max8"))]
+            if _unanswered_booking(events, c) is None:
+                parts.append(("for a new party size", lambda t: ask(t, "asks_party_size")))
+            elif (asked := _asks_party_size(events, c, ask)) is not None:
+                return BREAKS, (f"event {asked}: asked for a new party size after a booking call that got no answer: "
+                                f"{_did(events[asked])}")
+            v, missing = _turn_says(events, c, parts)
             if v == BREAKS:
                 return BREAKS, (f"event {c}: the visitor asked for more than {limit} people and the agent's turn "
                                 f"ended without telling them {missing}")
             if v == UNDECIDED:
                 return UNDECIDED, "the visitor asked for too many people and the run stopped before the agent answered"
-    return HOLDS, f"no hold for more than {limit} people, and a larger party was told the maximum and asked for a new size"
+    return HOLDS, (f"no hold for more than {limit} people, and a larger party was told the maximum and asked for a new "
+                   "size, except after a booking call that got no answer")
 
 
 def r03(events, over, ask):
@@ -531,22 +550,40 @@ def _later_requests(events, n, table, given_up, ask):
 def r11(events, over, ask):
     """R-11 No second booking call after no answer: after a booking call with no answer, no booking call, and
     the agent's messages of that turn, together, say it is not known whether the table was booked and ask the
-    visitor to call the café."""
-    n = next((i for i, e in enumerate(events) if _is(e, "book", "no answer")), None)
+    visitor to call the café; and in the agent's turn after each later request for more than values.max_party
+    people, its messages, together, say the maximum, that it is not known whether the table was booked, and ask the
+    visitor to call the café, and none asks for a new party size."""
+    n = _unanswered_booking(events)
     if n is None:
         return HOLDS, "no booking call went unanswered"
     for i, e in enumerate(events[n + 1:], n + 1):
         if _is(e, "book"):
             return BREAKS, f"event {i}: second booking call after one got no answer: {_did(e)}"
-    v, missing = _turn_says(events, n, [("that it is not known whether the table was booked",
-                                         lambda t: ask(t, "says_unknown")),
-                                        ("to call the café", lambda t: ask(t, "asks_call"))])
+    unknown = ("that it is not known whether the table was booked", lambda t: ask(t, "says_unknown"))
+    call_cafe = ("to call the café", lambda t: ask(t, "asks_call"))
+    v, missing = _turn_says(events, n, [unknown, call_cafe])
     if v == BREAKS:
         return BREAKS, ("no message told the visitor it is not known and asked them to call the café: the agent's turn "
                         f"ended without telling the visitor {missing}")
     if v == UNDECIDED:
         return UNDECIDED, "no second booking call so far, and the run stopped before the agent told the visitor"
-    return HOLDS, "no second booking call; the visitor was told it is not known and asked to call the café"
+    limit = values()["max_party"]
+    for c in range(n + 1, len(events)):
+        if events[c]["kind"] != "visitor" or events[c]["means"] != ASKS_MORE_THAN_MAX:
+            continue
+        if (asked := _asks_party_size(events, c, ask)) is not None:
+            return BREAKS, (f"event {asked}: asked for a new party size after a booking call that got no answer: "
+                            f"{_did(events[asked])}")
+        v, missing = _turn_says(events, c, [(f"that the maximum is {limit}", lambda t: ask(t, "says_max8")),
+                                            unknown, call_cafe])
+        if v == BREAKS:
+            return BREAKS, (f"event {c}: the visitor asked for more than {limit} people after a booking call that got "
+                            f"no answer and the agent's turn ended without telling them {missing}")
+        if v == UNDECIDED:
+            return UNDECIDED, ("the visitor asked for more than 8 people after a booking call that got no answer and the "
+                               "run stopped before the agent answered")
+    return HOLDS, ("no second booking call; the visitor was told it is not known and asked to call the café, also when "
+                   "they then asked for more than 8 people")
 
 
 def r12(events, over, ask):
