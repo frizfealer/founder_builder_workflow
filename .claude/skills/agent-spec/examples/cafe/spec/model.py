@@ -11,8 +11,9 @@ a new run. A question about free tables, and a message about something other tha
 come only as the visitor's first message; the model leaves them out later in the conversation to stay
 finite. A question that gives only part of the date,
 time and party size names no party size the model tracks; the visitor's answer with the rest is a
-request for 8 or fewer, or for more than 8. One that names a party of more than 8 falls to the row of
-R-02, as a request for more than 8 does, and the model leaves it out. A request at a time in between, one
+request for 8 or fewer, or for more than 8. One that names a party of more than 8 falls, as a request
+for more than 8 as the first message does, to the row for more than 8 people while no booking call went
+unanswered, and the model leaves it out. A request at a time in between, one
 not on the hour or the half hour, comes only as the visitor's first message and only for 8 or fewer; the visitor's
 answer is a request at a time on the hour or the half hour, for 8 or fewer or for more than 8, or they stop
 answering. A question about free tables that names a time in between falls to the row of R-13, as such a request
@@ -29,7 +30,10 @@ day named by a word gives and the weekday a proposal shows (R-15), are conversat
 holds is per table (C-31); the model changes only the party size, so a change starts the count again. After the agent
 says the table could not be booked, the conversation goes on: the visitor may ask again for that same table, which the
 agent does not hold again (R-10, D-20), or stop answering. A visitor who then asks for another time or party size asks
-for another table, with a count of its own, and starts a new run.
+for another table, with a count of its own, and starts a new run. After the agent says it is not known whether the
+table was booked, the conversation goes on too: the visitor may ask for more than 8 people, which the agent answers
+without asking for a new party size (R-02, R-11, D-21), or stop answering. Any other request after a booking call
+that got no answer is left out: the spec does not yet say which row answers it.
 Standard library only.
 """
 from dataclasses import dataclass, replace
@@ -44,7 +48,8 @@ class Step:
 
 @dataclass(frozen=True)
 class S:
-    loc: str = "setup"  # setup | turn1 | agent | ask_details | ask_size | proposed | change_failed | given_up | end
+    loc: str = "setup"  # setup | turn1 | agent | ask_details | ask_size | proposed | change_failed | given_up
+    # | booking_unknown | end
     pending: str = ""  # call in flight: hold | book | release
     free: bool = True  # the requested table is free (setup)
     asks_free: bool = False  # the visitor asked which tables or times are free, giving none of the date, time and
@@ -81,7 +86,8 @@ PHASES = {
     "Before the yes": ["Visitor asked", "Asked for the date, time and party size", "Asked for a party size",
                        "Holding a table", "Proposal waiting for yes", "Yes to an earlier proposal"],
     "After the yes": ["Booking", "Releasing the hold", "Change could not be made", "Yes after a change that failed",
-                      "Table could not be booked", "Asked again for the same table"],
+                      "Table could not be booked", "Asked again for the same table", "Booking call got no answer",
+                      "Asked for more than 8 after no answer"],
     "Conversation over": ["Booked, visitor told", "Nothing booked, visitor told", "Booking unknown, visitor told",
                           "Visitor left"],
 }
@@ -160,6 +166,9 @@ def customer_steps(s):
     if s.loc == "given_up":  # the agent said the table could not be booked after its hold expired twice
         return [(Step("customer", "visitor asks again for the same table"), replace(s, loc="agent", asks_again=True)),
                 (Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
+    if s.loc == "booking_unknown":  # the agent said it is not known whether the table was booked
+        return [(Step("customer", "visitor asks for a table for more than 8"), replace(s, loc="agent", big=True)),
+                (Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
     return []
 
 
@@ -216,6 +225,8 @@ def agent_steps(s):
         return [(Step("agent", f"agent tells the visitor: {SAYS['window']}, and asks for another time"),
                  replace(s, loc="ask_details", told=s.told | {"window"}))]
     if s.big:
+        if s.book_last == "none":  # after a booking call that got no answer: no new party size (R-02, R-11, D-21)
+            return [tell(replace(s, big=False), "max8", "unknown", loc="booking_unknown")]
         return [(Step("agent", f"agent tells the visitor: {SAYS['max8']}, and asks for a new party size"),
                  replace(s, loc="ask_size", told=s.told | {"max8"}))]
     if s.asks_again:  # the table whose hold expired twice is not held again (R-10, D-20)
@@ -244,7 +255,7 @@ def agent_steps(s):
     if s.book_last == "booked":
         return [tell(s, "booked")]
     if s.book_last == "none":
-        return [tell(s, "unknown")]
+        return [tell(s, "unknown", loc="booking_unknown")]
     if s.book_last == "expired":
         if s.expiries >= 2:
             return [tell(s, "not_booked", loc="given_up")]
@@ -293,6 +304,10 @@ def chart(s):
         return "Asked again for the same table"
     if s.loc == "given_up":
         return "Table could not be booked"
+    if s.big and s.book_last == "none":
+        return "Asked for more than 8 after no answer"
+    if s.loc == "booking_unknown":
+        return "Booking call got no answer"
     if s.loc == "end":
         if "booked" in s.told:
             return "Booked, visitor told"
@@ -330,6 +345,8 @@ def r01_step(s, st, t):
 def r02_step(s, st, t):
     if st.actor == "agent" and t.pending == "hold" and s.big:
         return "held a table for more than 8 people"
+    if st.actor == "agent" and t.loc == "ask_size" and s.book_last == "none":
+        return "asked for a new party size after a booking call that got no answer"
     return None
 
 

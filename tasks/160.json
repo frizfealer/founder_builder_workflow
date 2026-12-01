@@ -24,10 +24,13 @@
     "bdd",
     "examples"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 812416,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-11-30",
-  "finished": "",
+  "finished": "2026-11-30",
   "summary": {
     "what": [
       "The café spec says which rule wins when a booking call got no answer and the visitor then asks for more than 8 people: the visitor is sent to the café and is not asked for a new party size.",
@@ -39,5 +42,13 @@
     "risk": "Low. Only the spec and its tests change, toward what the booking tools already do since task 154. Reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. About 300,000 to 600,000 agent tokens, near task 155; estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-30 on the owner's yes (chat) to the recommended answer. Set Ready on that yes."
+  "draft_note": "Drafted by Claude in chat on 2026-11-30 on the owner's yes (chat) to the recommended answer. Set Ready on that yes.",
+  "decided_for_you": [
+    {
+      "chosen": "the review's two model.py findings (lines 90 and 14-15, which the branch did not change) went on the fix list with the data.json finding",
+      "rejected": "sending them to a Proposed task as earlier problems, as checks.py unmerged's exit 1 alone would",
+      "why": "The review says each is wrong only because of this task's change (one chart state for the new arrows, two rows that now cite R-02), which makes them the task's own under rule 2.",
+      "would_change": "if those lines were wrong before the branch left the working branch"
+    }
+  ]
 }

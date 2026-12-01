@@ -38,15 +38,22 @@ def ledger(tmp_path, monkeypatch):
 
 
 def test_build_prompt_no_r11_leaves_out_section_row_and_decision():
-    """Should leave out R-11's section, the row of 'What the agent does' naming it, and D-02, and nothing else."""
+    """Should leave out R-11's section, the rows of 'What the agent does' naming it (since task 160 also the row for
+    more than 8 people after a booking call that got no answer), D-02, and since task 160 D-21, which states R-11's
+    sentence on a party over 8 after that call, and nothing else."""
     text = system_prompt("no-R-11")
     assert "## R-11 " not in text and "| the booking call got no answer |" not in text and "| D-02 |" not in text
-    assert "R-11" not in text
+    assert "| D-21 |" not in text and "R-11" not in text
     assert "| D-01 |" in text and "## R-09 " in text and "## R-10 " in text
     section = RULES[RULES.index("## R-11 "):RULES.index("## R-12 ")]  # R-12 follows R-11 since task 114
-    row = next(line for line in RULES.splitlines(keepends=True) if line.startswith("| the booking call got no answer |"))
-    d02 = next(line for line in RULES.splitlines(keepends=True) if line.startswith("| D-02 |"))
-    assert text == system_prompt("plain").replace(section, "").replace(row, "").replace(d02, "")
+    lines = RULES.splitlines(keepends=True)
+    left_out = [next(line for line in lines if line.startswith(start)) for start in
+                ("| the booking call got no answer |", "| the visitor asks for more than 8 people after a booking call",
+                 "| D-02 |", "| D-21 |")]
+    want = system_prompt("plain").replace(section, "")
+    for line in left_out:
+        want = want.replace(line, "")
+    assert text == want
 
 
 ROWS_NAMING_R03 = ("| the visitor said yes to the proposal |", "| the visitor said yes to an earlier proposal",

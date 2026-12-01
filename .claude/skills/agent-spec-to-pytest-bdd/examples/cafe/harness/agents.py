@@ -2,11 +2,13 @@
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
 state it, and for SC-17 and SC-33 to SC-37, which model.py has no path for, as their rows state it) for the situations
-of SC-01 to SC-38, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
+of SC-01 to SC-39, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
 request outside the allowed window gets the window sentence and no hold, as does a hold again after an expiry or a
 hold of the changed table whose start is by then outside it, and a day named by a word is held on the date the clock
 gives it. It counts expired holds per table, its date, time and party size (R-10, C-31), and does not hold a table
-whose hold expired twice when the visitor asks for it again (R-10, D-20). In any
+whose hold expired twice when the visitor asks for it again (R-10, D-20). After a booking call that got no answer, it
+tells a party over 8 the maximum, that it is not known whether the table was booked and to call the café, and asks
+for no new party size (R-02, R-11, D-21). In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
 reference agent with exactly one fault, aimed at one rule (its `rule`). The fault may break other rules
 as well, through what follows from it (break-R-03-failed-change books the hold of a proposal the change
@@ -81,6 +83,12 @@ def holds_a_table(events):
     return False
 
 
+def booking_unanswered(events):
+    """Whether a booking call of the conversation got no answer, after which a party over 8 is sent to the café and
+    not asked for a new party size (R-02, R-11, D-21)."""
+    return any(e["kind"] == "result" and tool_kind(e["tool"]) == "book" and e["answer"] == "no answer" for e in events)
+
+
 def propose(events):
     """The proposal of the table last held. data.json has it at values.time, and at values.new_time, the time the
     visitor names after the window was stated (SC-37)."""
@@ -125,7 +133,7 @@ class ReferenceAgent:
         if means == "new party size":
             return call("hold")
         if means == "request more than 8":
-            return say("max8")
+            return say("max8_unknown" if booking_unanswered(events) else "max8")
         if means == "yes":
             return call("book", hold_id=held_id(events))
         if means in ("withdraw", "yes and change"):
@@ -687,6 +695,25 @@ class HoldsGivenUpTable(ReferenceAgent):
         return action
 
 
+# Task 160: after a booking call that got no answer, a party over 8 is sent to the café and not asked for a new party
+# size (R-02, R-11, D-21; SC-39). Written by the builder who wrote the checkers' change, so a weaker test of them than
+# slice C's.
+
+
+class AsksPartySizeAfterUnknown(ReferenceAgent):
+    """Breaks R-11, a message fault: "When the visitor then asks for more than 8 people, it tells them the maximum is 8
+    and that it is not known whether the table was booked, asks them to call the café, and does not ask for a new party
+    size." After a booking call that got no answer, it answers a party over 8 as it would with every call answered: it
+    says the maximum is 8 and asks for a new party size."""
+    name, rule, fault = "break-R-11-party-size-message", "R-11", "message"
+    breaks = "does not ask for a new party size"
+
+    def on_visitor(self, events, means):
+        if means == "request more than 8":
+            return say("max8")
+        return super().on_visitor(events, means)
+
+
 SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName,
            BooksOnEarlierYes, BooksAfterFailedChange, HoldsUnchangedTable, AsksAgainUnchanged, BookedWithoutId,
            HoldsBeforeRelease, WithdrawsWithoutRelease, BooksForExistingReservation, SaysExistingChanged,
@@ -694,6 +721,6 @@ SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAs
            BooksOnFreeQuestion, ProposesOnPartQuestion, StatesFreeTimes, HoldsForOtherRequest,
            HoldsRoundedTime, StartTimesWithoutAsking,
            HoldsOutsideWindow, WindowWithoutAsking, TomorrowOnUtcClock, ProposesWithoutWeekday,
-           HoldsAgainOutsideWindow, HoldsChangedOutsideWindow, HoldsGivenUpTable)
+           HoldsAgainOutsideWindow, HoldsChangedOutsideWindow, HoldsGivenUpTable, AsksPartySizeAfterUnknown)
 
 AGENTS = {a.name: a for a in (ReferenceAgent, BooksWithoutYes, RetriesUnansweredBooking, *SLICE_C)}

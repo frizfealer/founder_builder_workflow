@@ -112,6 +112,7 @@ World:
 3. hold call answers held
 4. visitor says yes
 5. booking call gets no answer (booked)
+6. visitor stops answering
 
 ## SC-13 Booking call unanswered (nothing booked)
 Kind: model path
@@ -122,6 +123,7 @@ World:
 3. hold call answers held
 4. visitor says yes
 5. booking call gets no answer (nothing booked)
+6. visitor stops answering
 
 ## SC-14 Party size changed with the yes, release unanswered (still held)
 Kind: model path
@@ -382,3 +384,15 @@ World:
 8. booking call answers hold expired
 9. visitor asks again for the same table
 10. visitor stops answering
+
+## SC-39 Booking call unanswered; the visitor then asks for more than 8, is sent to the café and not asked for a new party size
+Kind: model path
+Rules: R-02, R-11, R-09
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call answers held
+4. visitor says yes
+5. booking call gets no answer (booked)
+6. visitor asks for a table for more than 8
+7. visitor stops answering

@@ -1,0 +1,58 @@
+{
+  "id": 162,
+  "title": "Café spec: the owner settles what the agent does after a call that got no answer, where two rows or none apply",
+  "item": "After a booking, hold or release call that got no answer, the café spec gives two rows or none for several visitor requests (finding F7 and the hold or release case); the owner answers each, and the spec, its scenarios and its tests follow",
+  "motivation": "Task 160's builder listed, as finding F7 in examples/cafe_reservation_agent/spec_findings.json, the requests after a booking call that got no answer for which two rows of the café spec apply or none: a request for 8 or fewer, a free-tables question with every detail, a withdrawal, a yes again or a try-again, and whether a time in between or a start outside the window first releases a hold. Task 160's review found that the booking tools also stop asking for a party size after a hold or release call that got no answer, which the spec does not cover at all. These existed before task 160's branch. DECISIONS.md: fix the earliest artifact that is wrong.",
+  "notes": "Drafted by the manager in the run of 2026-11-30 from task 160's findings. The answers are the owner's: the builder of this task asks nothing and decides nothing about them. Before it is set Ready, the owner answers each case in F7 and the hold or release case, in chat or in this file's notes; the build then applies them with agent-spec's update, one finding per answer, adds a scenario for each case that changes the agent's behaviour, and brings the café feature files, data file and reference agent in line. The café agent's prompt, booking tools and booking system stay unchanged; a change there is a build slice of its own.",
+  "depends_on": [
+    {
+      "id": 160,
+      "soft": true
+    }
+  ],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "agent-spec",
+    "bdd",
+    "examples"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-11-30",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md",
+      "problem": "After a booking call that got no answer, two rows or none of \"What the agent does\" apply to a request for 8 or fewer, a free-tables question with every detail, a withdrawal, and a yes again or try-again, and the rows for a time in between or a start outside the window do not say whether a hold is first released (finding F7)."
+    },
+    {
+      "file": "examples/cafe_reservation_agent/cafe_agent/booking_tools.py",
+      "problem": "Lines 115 and 310-320: after a hold or release call that got no answer, the booking tools stop asking for a new party size and refuse later holds, a behaviour no rule or row of the café spec covers."
+    }
+  ],
+  "summary": {
+    "what": [
+      "You answer, for each request a visitor can make after a call to the booking system got no answer, what the agent should do.",
+      "The café spec takes your answers, so exactly one rule applies to each of those requests.",
+      "One scenario per changed case shows it, and the scenario tests follow."
+    ],
+    "outcome": "After a booking, hold or release call that got no answer, the spec says one thing for every request a visitor can make, so a later prompt change can follow it.",
+    "scope": "Changes the café spec and its scenario tests. Leaves the agent's prompt, the booking tools and the booking system alone.",
+    "risk": "Medium. It changes product rules for a rare case; a wrong row could pass review if it reads plausibly. The guard is that each row comes from your own answer and the spec check fails on two rows or none.",
+    "cost": "Your answers first, then one builder run and one review, no Claude API calls. About 500,000 to 800,000 agent tokens, near task 160 (812,416)."
+  },
+  "draft_note": "Drafted by the manager on 2026-11-30 from task 160's findings (F7 and its review's pre-existing finding). done_means is left empty until the owner has answered the cases, since the pass lines depend on his answers.",
+  "decided_for_you": [
+    {
+      "chosen": "a soft dependency on task 160",
+      "rejected": "a hard dependency, which would have the manager draft pass lines now (job d)",
+      "why": "Task 160 is Done in the same merge, and the pass lines cannot be drafted before the owner answers the cases.",
+      "would_change": "if the owner wants the manager to draft the lines from his answers once he gives them"
+    }
+  ]
+}
