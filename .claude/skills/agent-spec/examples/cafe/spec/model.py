@@ -11,8 +11,9 @@ a new run. A question about free tables, and a message about something other tha
 come only as the visitor's first message; the model leaves them out later in the conversation to stay
 finite. A question that gives only part of the date,
 time and party size names no party size the model tracks; the visitor's answer with the rest is a
-request for 8 or fewer, or for more than 8. One that names a party of more than 8 falls to the row of
-R-02, as a request for more than 8 does, and the model leaves it out. A request at a time in between, one
+request for 8 or fewer, or for more than 8. One that names a party of more than 8 falls, as a request
+for more than 8 as the first message does, to the row for more than 8 people while no booking call went
+unanswered, and the model leaves it out. A request at a time in between, one
 not on the hour or the half hour, comes only as the visitor's first message and only for 8 or fewer; the visitor's
 answer is a request at a time on the hour or the half hour, for 8 or fewer or for more than 8, or they stop
 answering. A question about free tables that names a time in between falls to the row of R-13, as such a request
@@ -31,9 +32,8 @@ says the table could not be booked, the conversation goes on: the visitor may as
 agent does not hold again (R-10, D-20), or stop answering. A visitor who then asks for another time or party size asks
 for another table, with a count of its own, and starts a new run. After the agent says it is not known whether the
 table was booked, the conversation goes on too: the visitor may ask for more than 8 people, which the agent answers
-without asking for a new party size (R-02, R-11, D-21), or stop answering. The chart keeps that as one state, "Booking
-unknown, visitor told". Any other request after a booking call that got no answer is left out: the spec does not yet
-say which row answers it.
+without asking for a new party size (R-02, R-11, D-21), or stop answering. Any other request after a booking call
+that got no answer is left out: the spec does not yet say which row answers it.
 Standard library only.
 """
 from dataclasses import dataclass, replace
@@ -86,7 +86,8 @@ PHASES = {
     "Before the yes": ["Visitor asked", "Asked for the date, time and party size", "Asked for a party size",
                        "Holding a table", "Proposal waiting for yes", "Yes to an earlier proposal"],
     "After the yes": ["Booking", "Releasing the hold", "Change could not be made", "Yes after a change that failed",
-                      "Table could not be booked", "Asked again for the same table"],
+                      "Table could not be booked", "Asked again for the same table", "Booking call got no answer",
+                      "Asked for more than 8 after no answer"],
     "Conversation over": ["Booked, visitor told", "Nothing booked, visitor told", "Booking unknown, visitor told",
                           "Visitor left"],
 }
@@ -303,8 +304,10 @@ def chart(s):
         return "Asked again for the same table"
     if s.loc == "given_up":
         return "Table could not be booked"
-    if "unknown" in s.told:  # told the visitor, whatever they ask after it
-        return "Booking unknown, visitor told"
+    if s.big and s.book_last == "none":
+        return "Asked for more than 8 after no answer"
+    if s.loc == "booking_unknown":
+        return "Booking call got no answer"
     if s.loc == "end":
         if "booked" in s.told:
             return "Booked, visitor told"
