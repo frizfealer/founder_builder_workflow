@@ -45,7 +45,7 @@ class MessageJudge:
 
     def __call__(self, message, question, **terms):
         """Whether the answer to question about message is yes. terms fill the question's placeholders in place of
-        the data file's values, such as the time of the table a proposal is for; a sentence of the data file is
+        the data file's values, such as the time the visitor asked for; a sentence of the data file is
         answered from its recorded answers whatever they are."""
         key = (message, question, tuple(sorted(terms.items())))
         if key not in self._cache:

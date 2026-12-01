@@ -68,6 +68,19 @@ def test_talk_books_a_table_and_removes_its_server(servers, server_temp):
         psycopg.connect(postgres.conninfo("postgres"), connect_timeout=2)
 
 
+def test_talk_reads_one_time_for_a_turn_so_a_hold_at_the_30_minute_mark_is_not_refused_by_the_booking_system(
+        servers, monkeypatch):
+    """Should give the booking tools and the booking system the same time within a turn, the time the visitor wrote,
+    so a hold the tools pass exactly 30 minutes before its start is held and does not raise, even when the real clock
+    moves on between the tools' check and the booking system's."""
+    start = datetime.strptime(f"{WEEK_AHEAD} 19:00", "%Y-%m-%d %H:%M").replace(tzinfo=TIME_ZONE)
+    reads = iter(start - timedelta(minutes=31) + timedelta(minutes=n) for n in range(100))
+    monkeypatch.setattr(talk, "datetime", SimpleNamespace(now=lambda tz: next(reads)))  # a minute on at each read
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"))
+    talk.talk(model, visitor("A table for 4 a week from today at 19:00, for Dana Lee."), lambda line: None)
+    assert last_tool_result(model)["status"] == "succeeded"
+
+
 def test_talk_shows_an_empty_store_when_nothing_was_held(servers):
     """Should end a conversation with no visitor message, showing a store with no holds or reservations."""
     shown = []

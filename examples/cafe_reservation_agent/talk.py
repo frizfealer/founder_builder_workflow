@@ -7,7 +7,7 @@ Each line you type is a visitor message; Ctrl-D (or Ctrl-C) ends the conversatio
 the booking system (cafe_agent.booking_system) by a direct call, on a Postgres server of the command's own that it
 starts from the installed binaries and removes when the conversation ends (throwaway_store.py, as the tests do,
 AD-4), so nothing booked outlasts the conversation. Before the server is removed, the command shows the holds and
-reservations the store then holds. The booking system's clock is the time now.
+reservations the store then holds. The booking system's clock is the time the visitor wrote their last line.
 
 The agent's model calls are Claude API calls, which cost money: like the café harness's paid test options
 (--agent cafe, --judge-llm), the command refuses to start unless CAFE_USAGE_LEDGER names the ledger they are counted
@@ -47,7 +47,11 @@ def talk(create, read, write):
     ends. `create` is the Messages API call (cafe_agent.conversation.Conversation); read(prompt) gives the visitor's
     next line, and raises EOFError, or KeyboardInterrupt, when the conversation ends; write(text) shows a line."""
     with throwaway_store.server() as postgres, postgres.store() as conninfo:
-        clock = lambda: datetime.now(timezone.utc)  # noqa: E731  the one clock the agent and the booking system read
+        # The one clock the agent and the booking system read: the time the visitor wrote their last line, as in the
+        # scenario tests. Read once a turn, so the booking tools' window check and the booking system's see the same
+        # now and cannot disagree on a start at the 30-minute mark.
+        now = datetime.now(timezone.utc)
+        clock = lambda: now  # noqa: E731
         system = BookingSystem(conninfo, clock=clock)
         try:
             write("Sunrise Café's reservation agent. Type as the visitor; Ctrl-D ends the conversation.")
@@ -58,6 +62,7 @@ def talk(create, read, write):
                 except (EOFError, KeyboardInterrupt):
                     break
                 if text:  # the Messages API refuses an empty message
+                    now = datetime.now(timezone.utc)
                     _turn(conversation, system, text, write)
             write("")
             write(store_state(conninfo))
