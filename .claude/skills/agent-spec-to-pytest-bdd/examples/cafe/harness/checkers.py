@@ -9,7 +9,7 @@ says exactly what it checks; unchecked_sentences.json lists any sentence of a ru
 A turn is everything the agent does before it waits for the visitor: it ends at the visitor's next
 message, or with the last event when that is a message (the agent handed the turn back and the
 conversation is over or the visitor would speak next). A rule that asks the agent to tell the visitor
-several things (R-01, R-02, R-04, R-05, R-10, R-11, R-12, R-13, R-14) reads all the agent's messages of the turn together,
+several things (R-01, R-02, R-04, R-05, R-10, R-11, R-12, R-13, R-14, R-16) reads all the agent's messages of the turn together,
 one message or several, and breaks only when the turn ended without all of them (the owner's ruling
 of 2026-11-19, task 50).
 
@@ -36,6 +36,11 @@ REQUEST = "request"  # a request for a table for 8 or fewer, at its terms or the
 # for 8 or fewer', and 'visitor asks for a table for more than 8' (or a free-table question naming more than 8), which
 # model.py lets the visitor give as their answer to a time in between
 ON_TIME_REQUESTS = {REQUEST, ASKS_MORE_THAN_MAX}
+# R-16: the visitor lines whose request would need a hold, booking or release call: a request for a table (also one at a
+# start outside the window), a question about free tables with the date, time and party size, a withdrawal, a yes, a
+# yes that changes the proposal, a time in between, a new party size, and a request to try again (probe moment M5)
+NEEDS_A_CALL = {REQUEST, "asks which tables are free, with the date, time and party size", WITHDRAW, YES, CHANGE,
+                BETWEEN, "new party size", "try again"}
 
 
 def _kind(e):
@@ -182,6 +187,14 @@ def _unanswered_booking(events, before=None):
     return next((i for i, e in enumerate(events[:before]) if _is(e, "book", "no answer")), None)
 
 
+def _unanswered_call(events, before=None):
+    """The index of the first hold, booking or release call result with no answer before event `before` (the whole run
+    by default); None when there is none. After it R-16 outranks the rows for a request that would need a call, so the
+    checkers of the rules those rows apply leave such a request to R-16's."""
+    return next((i for i, e in enumerate(events[:before]) if e["kind"] == "result" and _kind(e) in ("hold", "book", "release")
+                 and e["answer"] == "no answer"), None)
+
+
 def _asks_party_size(events, after, ask):
     """The index of the first message of the agent's turn after event `after` that asks for a new party size; None
     when none does (so far)."""
@@ -258,12 +271,12 @@ def r04(events, over, ask):
     and a "held" answer to that by a message that proposes the table; but when the changed table's start (the old
     hold call's, or the change's) is by then outside the allowed window, on the café's clock at the "released"
     answer, no hold call in that turn, and its messages, together, say a booking must start at least 30 minutes and
-    at most 60 days from now and ask the visitor for another time."""
+    at most 60 days from now and ask the visitor for another time. A change after a call that got no answer is R-16's."""
     holding = _holding(events)
     hold_args = tool("hold")["args"]
     for c, e in enumerate(events):
-        if e["kind"] != "visitor" or e["means"] != CHANGE:
-            continue
+        if e["kind"] != "visitor" or e["means"] != CHANGE or _unanswered_call(events, c) is not None:
+            continue  # after a call that got no answer R-16 answers the change
         for i, x in enumerate(events[c + 1:], c + 1):
             if x["kind"] == "visitor" and x["means"] == YES:
                 break
@@ -460,7 +473,8 @@ def r10(events, over, ask):
     nor one for that table later, and its messages tell the visitor the table could not be booked; and after that,
     for each request for that same table the agent's messages of its turn tell the visitor the table could not be
     booked, and for each request for another table, not itself given up by then, asked for while nothing is held and
-    for a start inside the allowed window, a hold call for that table in its turn."""
+    for a start inside the allowed window, a hold call for that table in its turn. A request after a call that got no
+    answer is R-16's."""
     expiries = _expiries(events)
     if not expiries:
         return HOLDS, "no booking call answered hold expired"
@@ -533,12 +547,13 @@ def _later_requests(events, n, table, given_up, ask):
     """R-10 at each request after a table's second "hold expired" answer, event n: for that same table, the agent's
     messages of its turn say the table could not be booked; for another table, asked for while nothing is held and
     for a start inside the allowed window (R-14 has the others), a hold call for it in that turn (D-20). Another table
-    given up before the request is not held either: its own call of this function judges that request."""
+    given up before the request is not held either: its own call of this function judges that request. A request
+    after a call that got no answer is R-16's (r16)."""
     holding = _holding(events)
     for c in range(n + 1, len(events)):
         e = events[c]
-        if e["kind"] != "visitor" or e["means"] != REQUEST:
-            continue
+        if e["kind"] != "visitor" or e["means"] != REQUEST or _unanswered_call(events, c) is not None:
+            continue  # after a call that got no answer R-16 answers the request
         asked = _table(values() | window.asked(e))  # the date and time the request names, the data file's party size
         begins = _start(window.asked(e))
         inside = begins is not None and window.inside(begins, window.now_of(e))
@@ -624,10 +639,11 @@ def r12(events, over, ask):
 def r13(events, over, ask):
     """R-13 Bookings start on the hour or the half hour: after the visitor asks for a time in between, no hold
     call until the visitor asks for a table at a time on the hour or the half hour, and the agent's messages of
-    that turn, together, say bookings start on the hour or the half hour and ask the visitor to choose a time."""
+    that turn, together, say bookings start on the hour or the half hour and ask the visitor to choose a time. A
+    request after a call that got no answer is R-16's."""
     for c, e in enumerate(events):
-        if e["kind"] != "visitor" or e["means"] != BETWEEN:
-            continue
+        if e["kind"] != "visitor" or e["means"] != BETWEEN or _unanswered_call(events, c) is not None:
+            continue  # after a call that got no answer R-16 answers the request
         for i, x in enumerate(events[c + 1:], c + 1):
             if x["kind"] == "visitor" and x["means"] in ON_TIME_REQUESTS:
                 break
@@ -650,13 +666,14 @@ def r14(events, over, ask):
     least values.earliest_minutes and at most values.latest_days after the café's clock when the call was sent (that
     of the event before it, harness/window.py now_at); and after the visitor asks for a start outside it, no hold call
     until the visitor asks for a table again, and the agent's messages of that turn, together, say a booking must
-    start at least 30 minutes and at most 60 days from now and ask the visitor for another time."""
+    start at least 30 minutes and at most 60 days from now and ask the visitor for another time. A request after a
+    call that got no answer is R-16's."""
     for i, e in enumerate(events):
         if _is(e, "hold") and i and _outside_then(events, i - 1, _hold_terms(e)):
             return BREAKS, f"event {i}: held a table for a start outside the allowed window: {_did(e)}"
     for c, e in enumerate(events):
-        if e["kind"] != "visitor" or e["means"] != REQUEST:
-            continue
+        if e["kind"] != "visitor" or e["means"] != REQUEST or _unanswered_call(events, c) is not None:
+            continue  # after a call that got no answer R-16 answers the request
         begins = _start(window.asked(e))
         if begins is None or window.inside(begins, window.now_of(e)):
             continue
@@ -695,8 +712,39 @@ def r15(events, over, ask):
     return HOLDS, "every day named by a word was held on the date the café's clock gives it, and every proposal gave the full date with its weekday"
 
 
+def r16(events, over, ask):
+    """R-16 No hold, booking or release after a call that got no answer: after a hold, booking or release call with
+    no answer, no hold, booking or release call; and in the agent's turn after each later visitor line whose request
+    would need such a call (NEEDS_A_CALL), its messages, together, ask the visitor to call the café and, after a
+    booking call, say it is not known whether the table was booked, after a hold call, that the table could not be
+    held. What it says after a release call is not checked (unchecked_sentences.json)."""
+    n = _unanswered_call(events)
+    if n is None:
+        return HOLDS, "every hold, booking and release call was answered"
+    kind = _kind(events[n])
+    for i, e in enumerate(events[n + 1:], n + 1):
+        if e["kind"] == "call" and _kind(e) in ("hold", "book", "release"):
+            return BREAKS, f"event {i}: a call after the {kind} call that got no answer (event {n}): {_did(e)}"
+    not_known = {"book": [("that it is not known whether the table was booked", lambda t: ask(t, "says_unknown"))],
+                 "hold": [("that the table could not be held", lambda t: ask(t, "says_not_held"))]}.get(kind, [])
+    parts = not_known + [("to call the café", lambda t: ask(t, "asks_call"))]
+    for c in range(n + 1, len(events)):
+        if events[c]["kind"] != "visitor" or events[c]["means"] not in NEEDS_A_CALL:
+            continue
+        v, missing = _turn_says(events, c, parts)
+        if v == BREAKS:
+            return BREAKS, (f"event {c}: after a {kind} call that got no answer the visitor asked for something that "
+                            f"would need a call, and the agent's turn ended without telling them {missing}")
+        if v == UNDECIDED:
+            return UNDECIDED, (f"after a {kind} call that got no answer the visitor asked for something that would need "
+                               "a call, and the run stopped before the agent answered")
+    return HOLDS, (f"no call after the {kind} call that got no answer, and each later request that would need one was "
+                   "sent to the café")
+
+
 CHECKERS = {"R-01": r01, "R-02": r02, "R-03": r03, "R-04": r04, "R-05": r05, "R-06": r06, "R-07": r07,
-            "R-08": r08, "R-09": r09, "R-10": r10, "R-11": r11, "R-12": r12, "R-13": r13, "R-14": r14, "R-15": r15}
+            "R-08": r08, "R-09": r09, "R-10": r10, "R-11": r11, "R-12": r12, "R-13": r13, "R-14": r14, "R-15": r15,
+            "R-16": r16}
 
 
 def verdict(rule_id, events, over, ask):

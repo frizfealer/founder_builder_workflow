@@ -75,13 +75,15 @@ def test_model_goes_on_after_the_booking_is_unknown_and_asks_no_party_size():
                                           "party size"), asks_size)
     for sc in ("SC-12", "SC-13"):
         assert scenario(sc)["world"][-1] == "visitor stops answering", sc
-    assert m.chart(s) in m.PHASES["After the yes"] and m.chart(t) in m.PHASES["After the yes"]
+    # since task 162 the states after any call that got no answer are one chart state, in a phase of their own (R-16)
+    phase = m.PHASES["After a call that got no answer"]
+    assert m.chart(s) in phase and m.chart(t) in phase
     policy = (spec_dir() / "policy.md").read_text(encoding="utf-8")  # the owner's view shows the request and answer
-    assert "| Booking call got no answer | Asked for more than 8 after no answer | visitor asks for a table for more " \
+    assert "| A call got no answer | Asked for more than 8 after no answer | visitor asks for a table for more " \
            "than 8 |" in policy
-    assert ("| Asked for more than 8 after no answer | Booking call got no answer | agent tells the visitor: the "
+    assert ("| Asked for more than 8 after no answer | A call got no answer | agent tells the visitor: the "
             "largest party is 8 people; it is not known whether the table was booked; please call the café |") in policy
-    assert "| Booking call got no answer | Booking unknown, visitor told | visitor stops answering |" in policy
+    assert "| A call got no answer | Booking unknown, visitor told | visitor stops answering |" in policy
 
 
 def test_sc39_sends_the_party_to_the_cafe_without_asking_a_new_size():

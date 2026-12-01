@@ -24,10 +24,13 @@
     "bdd",
     "examples"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 970179,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-11-30",
-  "finished": "",
+  "finished": "2026-12-01",
   "outside_problems": [
     {
       "file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md",
@@ -57,6 +60,18 @@
       "rejected": "a hard dependency, which would have the manager draft pass lines now (job d)",
       "why": "Task 160 is Done in the same merge, and the pass lines cannot be drafted before the owner answers the cases.",
       "would_change": "if the owner wants the manager to draft the lines from his answers once he gives them"
+    },
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/162-2.md) on the builder's model simplifications against line 4",
+      "rejected": "RULING: FAILS",
+      "why": "Every request that needs a call leads to the same state and the same checked step, so more labels would add scenario text, not a new state or check, and the cases left out are the open ones the notes say to report, not decide.",
+      "would_change": "if the owner answers open item 1 or 2, or reads line 4 as each request after each of the three calls with its own label"
+    },
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/162-1.md) on naming the two nights' effect in D-23 only, with C-34 pointing to it",
+      "rejected": "RULING: FAILS",
+      "why": "The owner's recorded reply does not name the two nights, so putting the effect inside his claim would say more than his quote and fail agent-spec's check, while D-23 names it and C-34 and R-14 lead to it.",
+      "would_change": "if the owner reads line 5 as needing the effect inside the claim, which would need his own words for it"
     }
   ]
 }

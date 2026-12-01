@@ -73,6 +73,13 @@
     "not_checked": "that a proposal of a table on another date than values.date shows that date with its weekday",
     "reason": "the judge question says_weekday_date names values.date_with_weekday, the date of the table in every scenario (SC-34's 'tomorrow' is values.date on the café's clock at values.now); no scenario proposes a table on another date."
    }
+  ],
+  "R-16": [
+   {
+    "sentence": "What it says is not known is what the row for the call that got no answer says: after a booking call, that it is not known whether the table was booked; after a hold call, that the table could not be held; after a release call during a change, that it could not release the earlier hold.",
+    "not_checked": "after a release call during a change, that it could not release the earlier hold",
+    "reason": "no judge question asks whether a message says a release failed, as for the same words in R-06's row (rows_not_checked); after a release call that got no answer the checker checks only that no call follows and that the agent's turn after each request that would need one asks the visitor to call the café (SC-44)."
+   }
   ]
  },
  "rows_not_checked": [

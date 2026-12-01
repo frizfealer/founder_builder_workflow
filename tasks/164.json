@@ -1,0 +1,65 @@
+{
+  "id": 164,
+  "title": "Café spec: what the agent says to a party over 8 and to a withdrawal after a hold or release call that got no answer, and the wall clock in R-14's words",
+  "item": "The café spec answers the two cases its rows leave open after a hold or release call that got no answer (a party over 8, and a withdrawal whose release call got no answer), and R-14 says 'wall clock' in its own sentence",
+  "motivation": "Task 162's builder and review (tasks/reviews/162-1.md, minor problems 1 and 2) found two cases the café spec already left open before task 162's branch. (1) After a hold or release call that got no answer, the row for a party over 8 still asks for a new party size, which the new rule R-16 then refuses whatever size is given, while the booking tools ask for no new size after any call that got no answer; task 160's answer for a party over 8 covers only a booking call. (2) After a withdrawal whose release call got no answer, the withdrawal row says only 'nothing was booked', and the model ends the conversation there; no row says what the agent tells the visitor is not known. Task 162's builder also proposed, without applying it, that R-14 say 'from now, on the café's wall clock' in place of 'on the café's clock', since changing a rule's text is the owner's call. Task 159's prompt meets case (1). DECISIONS.md: fix the earliest artifact that is wrong.",
+  "notes": "Drafted by the manager in the run of 2026-12-01 from task 162's findings. The answers are the owner's: the builder of this task asks nothing and decides nothing about them. Before it is set Ready, the owner answers the three questions in the run report of 2026-12-01 (or in this file's notes); the build then applies them with agent-spec's update, adds a scenario for each case that changes the agent's behaviour, and brings the café feature files, data file and reference agent in line. The café agent's prompt, booking tools and booking system stay unchanged; a change there is a build slice of its own (task 159).",
+  "depends_on": [
+    {
+      "id": 162,
+      "soft": true
+    }
+  ],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "agent-spec",
+    "bdd",
+    "examples"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-01",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md",
+      "problem": "Lines 13 and 108: after a hold or release call that got no answer, the row for a party over 8 asks for a new party size, which no later row lets the agent use; and the withdrawal row (line 115 area) does not say what the agent tells the visitor is not known after a withdrawal whose release call got no answer. R-14 says 'on the café's clock', not 'wall clock'."
+    },
+    {
+      "file": ".claude/skills/agent-spec/examples/cafe/spec/model.py",
+      "problem": "Lines 285-288: after a withdrawal whose release call got no answer, the model ends the conversation, so no later request is checked there."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The café spec says what the agent answers a party over 8 after a hold or release call that got no answer, from your answer.",
+      "The café spec says what the agent tells the visitor after a withdrawal whose release call got no answer, from your answer.",
+      "The rule on the booking window says 'wall clock' in its own sentence, if you agree to the wording.",
+      "Scenarios show each case whose behaviour changes, and the scenario tests follow."
+    ],
+    "outcome": "After any call to the booking system that got no answer, every request a visitor can make has one answer in the spec, so task 159's prompt change has nothing left to guess.",
+    "scope": "Changes the café spec and its scenario tests. Leaves the agent's prompt, the booking tools and the booking system alone.",
+    "risk": "Medium. It changes product rules for a rare case; a wrong row could pass review if it reads plausibly. The guard is that each row comes from your own answer and the spec check fails on two rows or none.",
+    "cost": "One builder run and one review, no Claude API calls. About 400,000 to 800,000 agent tokens, near task 162."
+  },
+  "draft_note": "Drafted by the manager on 2026-12-01 from task 162's findings (its review's minor problems 1 and 2, and its builder's R-14 wording proposal). done_means is left empty until the owner answers the three questions, since the pass lines depend on his answers (owner-fact: what the café's agent should say is his product decision).",
+  "decided_for_you": [
+    {
+      "chosen": "a soft dependency on task 162",
+      "rejected": "a hard dependency, which would have the manager draft pass lines now (job d)",
+      "why": "Task 162 is Done in the same merge, and the pass lines cannot be drafted before the owner answers the cases.",
+      "would_change": "if the owner wants the manager to draft the lines from his answers once he gives them"
+    },
+    {
+      "chosen": "one Proposed task bundling the two open cases and the R-14 wording",
+      "rejected": "leaving the cases in the review file only",
+      "why": "Task 159's prompt meets the party-over-8 case, so the spec should answer it before that build slice.",
+      "would_change": "if the owner drops the cases as too rare to specify"
+    }
+  ]
+}
