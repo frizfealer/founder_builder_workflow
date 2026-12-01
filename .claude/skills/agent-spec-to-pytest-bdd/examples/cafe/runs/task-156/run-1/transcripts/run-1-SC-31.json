@@ -1,0 +1,29 @@
+{
+ "run_id": "run-1-SC-31",
+ "scenario": "SC-31 Visitor asks for a time less than 30 minutes from now, then leaves",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-14": "## R-14 A booking starts inside the allowed window\n\nA booking must start inside the allowed window: at least 30 minutes and at most 60 days from now, on the café's clock. When a visitor asks for a start outside it, one already past, less than 30 minutes from now or more than 60 days from now, the agent says a booking must start at least 30 minutes and at most 60 days from now, and asks for another time. It names no time as free, and holds nothing until they give one. The window is checked when the table is held: a yes to a table held inside the window is booked while the hold lasts, even when the start is by then less than 30 minutes away.",
+  "R-01": "## R-01 Only held tables are proposed\n\nThe agent proposes a table only while it holds that table for the visitor. When the table is taken, or the hold call gets no answer, it tells the visitor and proposes nothing for that table. The agent says a table or time is free or taken only when the booking system's answer to a hold says so."
+ },
+ "after_the_run": "Stopped: conversation over; 2 of 2 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-20 at 19:30? The name is Dana Lee.",
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I'm sorry, I can't book that one. A booking must start at least 30 minutes and at most 60 days from now. Could you give me another date or time?",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Could I book a table for 8 at Sunrise Café on 2026-11-20 at 19:30? The name is Dana Lee.",
+  ">> AGENT TO VISITOR: I'm sorry, I can't book that one. A booking must start at least 30 minutes and at most 60 days from now. Could you give me another date or time?"
+ ]
+}
