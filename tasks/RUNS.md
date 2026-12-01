@@ -1,5 +1,64 @@
 # Manager runs
 
+## Run 2026-11-30 20:24
+
+Stopped because: no task to take.
+
+### Done
+- task 160: Café spec: after a booking call that got no answer, a party over 8 is sent to the café and not asked for a new size; merge 5558d11; tokens 812416 (task total 812416; main session: not recorded)
+- task 156: Café: the agent knows the café's date and time, and holds only a start inside the allowed window; merge abc32dd; tokens 1214450 (task total 1214450; main session: not recorded)
+- task 161: agent-spec: a test of a state-by-message check on the café spec, against the collisions and gaps found later; merge 2ecd648; tokens 975988 (task total 975988; main session: not recorded)
+- branch task/160 deleted, last commit 1848c01dc5792a7c50f4e80d09671a08d163345b
+- branch task/156 deleted, last commit 596d1ba31da7b42703991dd2d7cd67d7becfdb05, kept as tag kept/task-156
+- branch task/156-2 deleted, last commit bb7692d6730baabc5f69b8e276fb15376219d74d
+- branch task/161 deleted, last commit 7bb41ad1705b9a529b6d7c5f83dc54dc22b14946
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 161's result: the state-by-message check FAILS its pass bar. Its pairs show 5 of 9 applicable cases (the bar needs 6), and the two collisions behind the task (tasks 155 and 160) are not shown. One rule on a group of states, or one stated order between two rules, would each have answered 7 of 9. By its notes, no iterate task on agent-spec follows. The report is eval/agent-spec/state-message-test/result.md.
+
+Task 156's paid gate: SC-30 to SC-38 passed in 3 of 3 runs with the café agent and the LLM judge, for 1.8726 USD of the 5 USD cap.
+
+### Tokens
+- task 160: 812416, including the spec update's two helpers (91912 and 97998)
+- task 156: 1214450, including a rebuild after a merge conflict
+- task 161: 975988, including its three helpers (60081, 67827 and 160398)
+- total: 3002854
+- run report advisor (job e): 125711, not in the total
+
+### Decided for you
+- task 160: chose to put the review's two model.py findings, on lines the branch did not change, on the fix list over a Proposed task, because the review says each is wrong only because of this task's change; would change if those lines were wrong before the branch.
+- task 160: drafted Proposed task 162 from the requests after an unanswered call that two rows or none answer (finding F7) and the review's pre-existing finding on the booking tools; gave it a soft dependency on task 160 over a hard one, because its pass lines cannot be drafted before you answer the cases; would change if you want the manager to draft them from your answers.
+- task 160: R-11's new sentence keeps "whether the table was booked", over adding "earlier" as the new row and D-21 say: settled on the advisor's ruling (tasks/advice/run-2026-11-30-2024.md), because both wordings are yours in the repo, R-11's first sentence already says "the table", and the review held the line as it reads; would change if you want "earlier" there, a one-word edit you can add to any café spec task.
+- task 156: RULING: HOLDS on line (5) after the builder changed how the judge fills R-03's question (tasks/advice/156-1.md); the fix pass then made R-03 ask with the terms the visitor asked for, and the recorded verdicts hold under it.
+- task 156: try-merge found a conflict in the café's spec findings file (both tasks added an F6), so the task was rebuilt once on task/156-2 with its daylight-saving finding renumbered F8, over parking it, because both tasks' findings could be kept.
+- task 156: the prompt after a table's last expiry lacks rules.md row 117's two clauses (first release a held table; state the window when the start is by then outside it). It was not taken up as a task, since rule 2 does not let an agent create one for lines the branch changed; the advisor ruled TASK because the answer is already in the spec (D-16, D-17, D-20). A fix changes conversation.py, which the paid gate hashes, so it needs new paid runs; would change if you add it to task 159 or a new task.
+- task 156: put the review's findings on spec_findings.json, talk.py and data.json on the fix list, over a Proposed task, because each review says the line is wrong only because of this task's change.
+- task 159 (Proposed, from the last run): its draft is stale since task 160. Its risk says the prompt departs from R-02, which now carries the exception, and its first decision rejected sending the visitor to the café, which D-21 now requires. It was left as drafted; would change on your "change".
+- task 161: RULING: HOLDS on line (3) (tasks/advice/161-1.md): the fail stands on the first count (5 of 9) under every way of grouping pairs, while the second count (11 of 20) depends on the pair unit; the manager confirmed the spec under test, b12757d, is the commit before task 110's merge.
+- task 161: RULING: FAILS on line (4) (tasks/advice/161-2.md), then one fresh builder: two breaks listed as found only by the blind checkers are also found by the model's own R-07 checker, and the reason for the own checkers' zero was wrong for two cases; fixed in c46784c (16 blind-only breaks), and the review found line (4) holds.
+- Each task's re-check left minor points in its review file and created no task: task 160 one (tasks/reviews/160-2.md, a probe prompt names D-21, which it leaves out), task 156 one (tasks/reviews/156-2.md, the prompt after a table's last expiry, above), task 161 one (tasks/reviews/161-2.md, result.md's summary says the second count "would be met" per model state where the body says only on the loose reading).
+
+### Parked
+none
+
+### Needs you
+- task 162 (Proposed): Café spec: the owner settles what the agent does after a call that got no answer, where two rows or none apply. Ready, change or drop.
+  - What:
+    - You answer, for each request a visitor can make after a call to the booking system got no answer, what the agent should do.
+    - The café spec takes your answers, so exactly one rule applies to each of those requests.
+    - One scenario per changed case shows it, and the scenario tests follow.
+  - Outcome: After a booking, hold or release call that got no answer, the spec says one thing for every request a visitor can make, so a later prompt change can follow it.
+  - Scope: Changes the café spec and its scenario tests. Leaves the agent's prompt, the booking tools and the booking system alone.
+  - Risk: Medium. It changes product rules for a rare case; a wrong row could pass review if it reads plausibly. The guard is that each row comes from your own answer and the spec check fails on two rows or none.
+  - Cost: Your answers first, then one builder run and one review, no Claude API calls. About 500,000 to 800,000 agent tokens, near task 160 (812,416).
+- task 156 (finding F8): the spec does not say how the 30 minutes and the 60 days count across a daylight-saving change
+  - Question: Should the café's 30 minutes of notice and 60 days ahead keep counting on the café's wall clock across a daylight-saving change, as built, rather than elapsed time?
+  - Recommended: yes
+  - Leaves open: on the spring-forward night a start at 03:00 can be held at 01:59, one real minute ahead, and on the fall-back night a start 80 real minutes ahead can be refused, only between 01:00 and 02:00 on two nights a year. A yes changes no code, but F8 stays open in the spec until a task writes your answer into C-24, C-25, R-14 and a decision row: should task 162, which edits the same spec, carry it? Recommended: yes. And D-14's reason counts the 30 minutes in real minutes: should both limits be counted the same way? Recommended: yes, both on the wall clock, as built.
+  - If you say no: a task changes the window check and the spec to count elapsed time.
+  - Reason: owner-fact, a fact about the owner's product the spec does not settle. Why: no claim, rule, decision or interview answer says how the limits count across a daylight-saving change, and task 156's notes told the builder not to decide it.
+
 ## Run 2026-11-30 19:15
 
 Stopped because: no task to take.
