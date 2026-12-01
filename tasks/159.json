@@ -3,10 +3,14 @@
   "title": "Café: the prompt asks for a new party size only when a table could then be held",
   "item": "The café agent's prompt stops telling the agent to ask for a new party size after a party of more than 8 is refused when a booking, release or hold call got no answer earlier in the conversation, since no table of any size can then be held",
   "motivation": "Found in task 154's review (tasks/reviews/154-1.md, pre-existing problem) and by its builder, 2026-11-30: task 154 made the booking tools' refusal drop the ask in that case, but the prompt in cafe_agent/conversation.py (step 1, lines 28-30, and line 48) still tells the agent to ask for a new party size whenever a party of more than 8 is refused, so the agent may still ask for a size it can never hold. The prompt text was there before task 154's branch.",
-  "notes": "Task 154's summary already said the prompt may still lead the agent to ask. Proposed by the manager in task 154's merge; every field is a draft until the owner sets Ready.",
+  "notes": "Task 154's summary already said the prompt may still lead the agent to ask. Proposed by the manager in task 154's merge; every field is a draft until the owner sets Ready. 2026-11-30 (owner, chat): not Ready as drafted. The spec is fixed first (task 160: after a booking call that got no answer, a party over 8 is sent to the café and not asked for a new size), so this task waits for 160 and then brings the prompt in line with the spec, not against R-02. Before Ready, its pass lines get the new scenario run with the real agent.",
   "depends_on": [
     {
       "id": 154,
+      "soft": false
+    },
+    {
+      "id": 160,
       "soft": false
     }
   ],

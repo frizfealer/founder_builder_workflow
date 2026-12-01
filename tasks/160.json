@@ -1,0 +1,43 @@
+{
+  "id": 160,
+  "title": "Café spec: after a booking call that got no answer, a party over 8 is sent to the café and not asked for a new size",
+  "item": "The café spec says which rule holds when R-02 and R-11 both apply: after a booking call that got no answer, a visitor who asks for more than 8 people is told the maximum is 8 and that it is not known whether the table was booked, is asked to call the café, and is not asked for a new party size",
+  "motivation": "R-02 says that for a party over 8 the agent tells the visitor the maximum is 8 and asks for a new party size. R-11 says that after a booking call that got no answer the agent tells the visitor it is not known whether the table was booked and asks them to call the café; no table can then be held in the conversation. The spec does not say which holds when both apply. Task 154 changed the booking tools' refusal for that case, and the manager's task 159 would change the prompt against R-02 as written, which the spec's own checker would count as a break (run report of 2026-11-30, cloud run). DECISIONS.md: fix the earliest artifact that is wrong.",
+  "notes": "OWNER'S ANSWER, 2026-11-30 (chat), on Claude in chat's recommendation: yes, R-11 wins. After a booking call that got no answer, for a party over 8 the agent says the maximum is 8, says it is not known whether the earlier table was booked, asks the visitor to call the café, and does not ask for a new party size. With every call answered R-02 is unchanged. WHAT CHANGES: by agent-spec's update with a new finding in examples/cafe_reservation_agent/spec_findings.json: a claim in the owner's words, the exception in R-02 or R-11 and in the rows of \"What the agent does\", spec/model.py if it needs the row, and one scenario for the case; then the café feature files, the data file and the reference agent, as far as the new spec needs. The builder also checks the other requests a visitor can make after an unanswered booking call (a new time, a withdrawal, a question about free tables) and reports any where two rows apply or none, as spec findings for the owner, without deciding them. JUDGE CASES: if the new scenario needs a judge question with no recorded cases, the builder stops and reports; no paid call in this task. WHAT FOLLOWS (DECISIONS.md, \"A change to a spec names what follows it\"): architecture pass needed: no, no driver or decision changes. The build: one slice, task 159 (the café prompt), which exists as Proposed and waits for this task; its builder runs the new scenario with the real agent.",
+  "depends_on": [
+    {
+      "id": 155,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) agent-spec's update applies the new finding to the café spec, and its report marks it as applied, or not applied with its reason; agent-spec's check passes on the spec. (2) The spec says, in a claim in the owner's words and in its rules and rows, that after a booking call that got no answer a party over 8 is told the maximum is 8 and that it is not known whether the table was booked, is asked to call the café, and is not asked for a new party size; with every call answered R-02 reads as before. (3) A scenario shows the case, and the full scenario run with the reference agent and no LLM passes, the new scenario included; the drift check and the data file's check pass. (4) The builder's report lists each other request after an unanswered booking call for which two rows apply or none, or says there is none. (5) The café agent's prompt, its booking tools and the booking system are unchanged, and the task makes no paid call. (6) The task's report states: architecture pass needed, no; the build, one slice, task 159. (7) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "agent-spec",
+    "bdd",
+    "examples"
+  ],
+  "tokens": null,
+  "status": "Ready",
+  "added": "2026-11-30",
+  "finished": "",
+  "summary": {
+    "what": [
+      "The café spec says which rule wins when a booking call got no answer and the visitor then asks for more than 8 people: the visitor is sent to the café and is not asked for a new party size.",
+      "One new scenario covers it, and the scenario tests follow.",
+      "The builder also lists any other request after an unanswered call where two rules collide or none applies."
+    ],
+    "outcome": "The spec no longer has two rules that give different answers for this case, so the prompt change in task 159 follows the spec instead of breaking it.",
+    "scope": "Changes the café spec and its scenario tests. Leaves the agent's prompt, the booking tools and the booking system alone.",
+    "risk": "Low. Only the spec and its tests change, toward what the booking tools already do since task 154. Reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. About 300,000 to 600,000 agent tokens, near task 155; estimates by Claude in chat have run low."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-30 on the owner's yes (chat) to the recommended answer. Set Ready on that yes."
+}
