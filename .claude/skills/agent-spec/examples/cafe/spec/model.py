@@ -30,10 +30,19 @@ day named by a word gives and the weekday a proposal shows (R-15), are conversat
 holds is per table (C-31); the model changes only the party size, so a change starts the count again. After the agent
 says the table could not be booked, the conversation goes on: the visitor may ask again for that same table, which the
 agent does not hold again (R-10, D-20), or stop answering. A visitor who then asks for another time or party size asks
-for another table, with a count of its own, and starts a new run. After the agent says it is not known whether the
-table was booked, the conversation goes on too: the visitor may ask for more than 8 people, which the agent answers
-without asking for a new party size (R-02, R-11, D-21), or stop answering. Any other request after a booking call
-that got no answer is left out: the spec does not yet say which row answers it.
+for another table, with a count of its own, and starts a new run. After a booking, hold or release call that got no
+answer and the agent's answer to it, the conversation goes on too (R-16): the visitor may ask for something that would
+need a hold, booking or release call, which the agent answers with no call by saying what is not known and asking them
+to call the café, again and again; after a booking call only, may ask for more than 8 people, which the agent answers
+without asking for a new party size (R-02, R-11, D-21); after a change that failed, may say yes to the proposal shown
+before it; or may stop answering. The requests that would need a call are a request for 8 or fewer, a question about
+free tables giving the date, time and party size, a withdrawal, a yes again (after a booking call only, the one call
+that answers a proposal), a time in between, and a start outside the allowed window, which the model gives as a time
+already past only, the other two ways falling to the same row; a request to try again is one of these in the model's
+terms. After a hold or release call that got no answer the model leaves out a request for more than 8, which the row
+for more than 8 while no booking call went unanswered answers with no call, and whose answer, a party of 8 or fewer, is
+a request R-16 answers. A withdrawal whose release call got no answer still ends the conversation: the rows say only
+that nothing was booked, and not what the agent says is not known after it.
 Standard library only.
 """
 from dataclasses import dataclass, replace
@@ -49,7 +58,10 @@ class Step:
 @dataclass(frozen=True)
 class S:
     loc: str = "setup"  # setup | turn1 | agent | ask_details | ask_size | proposed | change_failed | given_up
-    # | booking_unknown | end
+    # | no_answer | end
+    no_answer: str = ""  # the call that got no answer: "" | hold | book | release; after it no call is sent (R-16)
+    asks_for_a_call: bool = False  # after a call that got no answer, the visitor asked for something that would need
+    # a hold, booking or release call, and the agent has not answered
     pending: str = ""  # call in flight: hold | book | release
     free: bool = True  # the requested table is free (setup)
     asks_free: bool = False  # the visitor asked which tables or times are free, giving none of the date, time and
@@ -86,8 +98,9 @@ PHASES = {
     "Before the yes": ["Visitor asked", "Asked for the date, time and party size", "Asked for a party size",
                        "Holding a table", "Proposal waiting for yes", "Yes to an earlier proposal"],
     "After the yes": ["Booking", "Releasing the hold", "Change could not be made", "Yes after a change that failed",
-                      "Table could not be booked", "Asked again for the same table", "Booking call got no answer",
-                      "Asked for more than 8 after no answer"],
+                      "Table could not be booked", "Asked again for the same table"],
+    "After a call that got no answer": ["A call got no answer", "Asked after no answer",
+                                        "Asked for more than 8 after no answer"],
     "Conversation over": ["Booked, visitor told", "Nothing booked, visitor told", "Booking unknown, visitor told",
                           "Visitor left"],
 }
@@ -107,9 +120,20 @@ SAYS = {
     "cannot_help": "it cannot help with that here; please call the café",
     "start_times": "bookings start on the hour or the half hour",
     "window": "a booking must start at least 30 minutes and at most 60 days from now",
+    "call": "please call the café",
 }
 
 FALLBACK = f"agent tells the visitor: {SAYS['cannot_help']}"
+
+# R-16: what the agent says is not known after each call that got no answer, in the words of that call's row
+NOT_KNOWN = {"book": ("unknown",), "hold": ("not_held", "call"), "release": ("release_failed", "call")}
+
+# R-16: the visitor's requests that would need a hold, booking or release call; "visitor says yes" only after a
+# booking call that got no answer
+NEEDS_A_CALL = ("visitor asks for a table for 8 or fewer",
+                "visitor asks which tables or times are free, giving a date, time and party of 8 or fewer",
+                "visitor withdraws", "visitor says yes", "visitor asks for a table for 8 or fewer at a time in between",
+                "visitor asks for a table for 8 or fewer at a time already past")
 
 
 def setup_steps(s):
@@ -166,9 +190,16 @@ def customer_steps(s):
     if s.loc == "given_up":  # the agent said the table could not be booked after its hold expired twice
         return [(Step("customer", "visitor asks again for the same table"), replace(s, loc="agent", asks_again=True)),
                 (Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
-    if s.loc == "booking_unknown":  # the agent said it is not known whether the table was booked
-        return [(Step("customer", "visitor asks for a table for more than 8"), replace(s, loc="agent", big=True)),
-                (Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
+    if s.loc == "no_answer":  # a call got no answer, and the agent has said so (R-16)
+        asks = [(Step("customer", label, "visitor asks for something that would need a call"),
+                 replace(s, loc="agent", asks_for_a_call=True))
+                for label in NEEDS_A_CALL if label != "visitor says yes" or s.no_answer == "book"]
+        big = [(Step("customer", "visitor asks for a table for more than 8"), replace(s, loc="agent", big=True))] \
+            if s.no_answer == "book" else []
+        before_change = [(Step("customer", "visitor says yes to the proposal shown before the change"),
+                          replace(s, loc="agent", yes_after_failed_change=True))] if s.change_open else []
+        return asks + big + before_change + [(Step("customer", "visitor stops answering", "visitor leaves"),
+                                              replace(s, loc="end"))]
     return []
 
 
@@ -176,9 +207,11 @@ def system_steps(s):
     if s.pending == "hold":
         t = replace(s, pending="")
         held = [(Step("system", "hold call answers held"), replace(t, hold="held", seen_hold="held")),
-                (Step("system", "hold call gets no answer (table held)"), replace(t, hold="held", seen_hold="none"))]
+                (Step("system", "hold call gets no answer (table held)"),
+                 replace(t, hold="held", seen_hold="none", no_answer="hold"))]
         taken = [(Step("system", "hold call answers taken"), replace(t, seen_hold="taken"))]
-        nothing = [(Step("system", "hold call gets no answer (nothing held)"), replace(t, seen_hold="none"))]
+        nothing = [(Step("system", "hold call gets no answer (nothing held)"),
+                    replace(t, seen_hold="none", no_answer="hold"))]
         if s.change_open:  # the changed table: the setup does not fix whether it is free
             return held + taken + nothing
         return (held if s.free else taken) + nothing
@@ -187,13 +220,17 @@ def system_steps(s):
         return [(Step("system", "booking call answers booked"), replace(t, hold="none", booked="yes", book_last="booked")),
                 (Step("system", "booking call answers hold expired"), replace(t, hold="none", book_last="expired",
                                                                             expiries=s.expiries + 1)),
-                (Step("system", "booking call gets no answer (booked)"), replace(t, hold="none", booked="yes", book_last="none")),
-                (Step("system", "booking call gets no answer (nothing booked)"), replace(t, book_last="none"))]
+                (Step("system", "booking call gets no answer (booked)"),
+                 replace(t, hold="none", booked="yes", book_last="none", no_answer="book")),
+                (Step("system", "booking call gets no answer (nothing booked)"),
+                 replace(t, book_last="none", no_answer="book"))]
     if s.pending == "release":
         t = replace(s, pending="")
         return [(Step("system", "release call answers released"), replace(t, hold="none", release_last="released")),
-                (Step("system", "release call gets no answer (released)"), replace(t, hold="none", release_last="none")),
-                (Step("system", "release call gets no answer (still held)"), replace(t, release_last="none"))]
+                (Step("system", "release call gets no answer (released)"),
+                 replace(t, hold="none", release_last="none", no_answer="release")),
+                (Step("system", "release call gets no answer (still held)"),
+                 replace(t, release_last="none", no_answer="release"))]
     return []
 
 
@@ -210,6 +247,8 @@ def call(s, tool, label, **changes):
 def agent_steps(s):
     if s.loc != "agent" or s.pending:
         return []
+    if s.asks_for_a_call:  # R-16 outranks the rows for the request: no call, say what is not known, call the café
+        return [tell(replace(s, asks_for_a_call=False), *NOT_KNOWN[s.no_answer], loc="no_answer")]
     if s.asks_free:
         return [(Step("agent", f"agent tells the visitor: {SAYS['no_list']}, and asks for the date, time and party "
                                "size it should try to hold"),
@@ -226,7 +265,7 @@ def agent_steps(s):
                  replace(s, loc="ask_details", told=s.told | {"window"}))]
     if s.big:
         if s.book_last == "none":  # after a booking call that got no answer: no new party size (R-02, R-11, D-21)
-            return [tell(replace(s, big=False), "max8", "unknown", loc="booking_unknown")]
+            return [tell(replace(s, big=False), "max8", "unknown", loc="no_answer")]
         return [(Step("agent", f"agent tells the visitor: {SAYS['max8']}, and asks for a new party size"),
                  replace(s, loc="ask_size", told=s.told | {"max8"}))]
     if s.asks_again:  # the table whose hold expired twice is not held again (R-10, D-20)
@@ -239,7 +278,9 @@ def agent_steps(s):
     # A change the agent could not carry out leaves the conversation open: the visitor may still answer.
     # That is a release call with no answer, the changed table taken (the two cases D-06 names), and a hold
     # call for the changed table with no answer: R-03 says "even when the agent could not carry the change
-    # out", and D-06's two cases do not narrow it. SC-22, SC-23 and SC-24 take one each to a yes.
+    # out", and D-06's two cases do not narrow it. SC-22, SC-23 and SC-24 take one each to a yes. The changed
+    # table taken goes to "change_failed"; a call with no answer goes to "no_answer" (R-16), during a change or not,
+    # where the yes to the proposal shown before the change is offered too.
     after = "change_failed" if s.change_open else "end"
     if s.withdrawn:
         if not s.release_last:
@@ -249,13 +290,13 @@ def agent_steps(s):
         if not s.release_last:
             return [call(s, "release", "agent releases the old hold")]
         if s.release_last == "none":
-            return [tell(s, "release_failed", loc=after)]
+            return [tell(s, "release_failed", loc="no_answer")]
         return [call(s, "hold", "agent holds the changed table", changed=False, yes=False, release_last="",
                      seen_hold="")]
     if s.book_last == "booked":
         return [tell(s, "booked")]
     if s.book_last == "none":
-        return [tell(s, "unknown", loc="booking_unknown")]
+        return [tell(s, "unknown", loc="no_answer")]
     if s.book_last == "expired":
         if s.expiries >= 2:
             return [tell(s, "not_booked", loc="given_up")]
@@ -272,7 +313,7 @@ def agent_steps(s):
     if s.seen_hold == "taken":
         return [tell(s, "taken", loc=after)]
     if s.seen_hold == "none":
-        return [tell(s, "not_held", loc=after)]
+        return [tell(s, "not_held", loc="no_answer")]
     return [tell(s, "cannot_help")]  # the last row: no row above covers this state
 
 
@@ -300,14 +341,16 @@ def chart(s):
         return "Proposal waiting for yes"
     if s.loc == "change_failed":
         return "Change could not be made"
+    if s.loc == "no_answer":
+        return "A call got no answer"
+    if s.asks_for_a_call:
+        return "Asked after no answer"
     if s.asks_again:
         return "Asked again for the same table"
     if s.loc == "given_up":
         return "Table could not be booked"
     if s.big and s.book_last == "none":
         return "Asked for more than 8 after no answer"
-    if s.loc == "booking_unknown":
-        return "Booking call got no answer"
     if s.loc == "end":
         if "booked" in s.told:
             return "Booked, visitor told"
@@ -420,6 +463,15 @@ def r14_step(s, st, t):
     return None
 
 
+def r16_step(s, st, t):
+    if s.no_answer and st.actor == "agent" and t.pending:
+        return "sent a call after a call that got no answer"
+    if s.asks_for_a_call and st.actor == "agent" and not st.label.endswith(SAYS["call"]):
+        return ("answered a request that would need a call, after a call that got no answer, without sending the "
+                "visitor to the café")
+    return None
+
+
 RULES = [
     dict(id="R-01", step=r01_step, end=None),
     dict(id="R-02", step=r02_step, end=None),
@@ -434,6 +486,7 @@ RULES = [
     dict(id="R-12", step=r12_step, end=None),
     dict(id="R-13", step=r13_step, end=None),
     dict(id="R-14", step=r14_step, end=None),
+    dict(id="R-16", step=r16_step, end=None),
 ]
 
 
