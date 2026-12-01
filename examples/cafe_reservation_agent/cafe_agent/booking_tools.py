@@ -9,6 +9,10 @@ they refuse what the rules forbid, so a rule holds even when the conversation ag
 - a hold is refused for a start time that is not on the hour or the half hour (C-16, R-13). A change to one lets go
   of the held table, as a visitor who asks for a time in between while a table is held does (C-20, D-12): it is
   released, and the changed table is not held, whatever the party size;
+- a hold is refused for a start outside the allowed window, on the clock when the hold would be sent
+  (cafe_agent.window, R-14), and so, like any hold, is a hold again after an expiry and the hold of a changed table
+  (C-29, D-17). A change to such a start lets go of the held table, as for a time in between (C-28, D-16). The window
+  is not checked again at the booking: a yes to a table held inside it is booked while the hold lasts (C-26, D-14);
 - a hold is refused while a table is held, or may be: after a hold call or a release call that got no answer, no
   hold is sent again in the conversation (D3, D2, R-06). A change of the proposal releases the old hold before it
   holds the changed table (`change`, R-04);
@@ -36,8 +40,11 @@ Whoever runs them carries the call to the booking system: the test harness's age
 stand-in or to the product's booking system (cafe_agent.booking_system, whose `call` takes a SystemCall and returns
 its Answered). The calls and answers below are both systems'.
 """
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+
+from cafe_agent import window
 
 # The booking system's calls and the answers this slice reads.
 HOLD, BOOK, RELEASE = "hold_table", "book_held_table", "release_hold"
@@ -58,6 +65,15 @@ def is_start_time(time):
     (claims.md C-16). Text in any other form is not a start time; `is_hh_mm` tells such text apart from a time in
     between, since "7pm" may be 19:00."""
     return is_hh_mm(time) and datetime.strptime(time, "%H:%M").minute in (0, 30)
+
+
+def is_yyyy_mm_dd(date):
+    """Whether `date` is a date written YYYY-MM-DD, the form the booking system takes."""
+    try:
+        datetime.strptime(date, "%Y-%m-%d")
+    except ValueError:
+        return False
+    return True
 
 
 MAX_PARTY = 8  # the largest party the café seats, and so the largest the tools hold a table for (claims.md C-07)
@@ -127,6 +143,12 @@ _BOOKING_UNANSWERED_HOLD_REFUSAL = (
     "A booking call in this conversation got no answer and may have booked the table, so no other table can be held. "
     "It is not known whether the table was booked. This call sent nothing to the booking system.")
 
+# Why a start outside the allowed window is not held, and what the agent then tells the visitor: both limits, and a
+# request for another time that names none, since only a hold's answer may say a time is free (R-14, R-01).
+_OUTSIDE_WINDOW = f"A booking must start {window.WINDOW}, on the café's clock, and the start asked for is not."
+_TELL_THE_WINDOW = (f" Tell the visitor a booking must start {window.WINDOW}, and ask for another date or time. Do not "
+                    "suggest a time, and do not say any time is free, available or taken.")
+
 
 @dataclass(frozen=True)
 class Held:
@@ -152,7 +174,9 @@ class CallEnded:
 
 @dataclass
 class BookingTools:
-    """The booking tools of one conversation, with its booking record."""
+    """The booking tools of one conversation, with its booking record. clock() gives the time now, as a datetime with
+    a time zone: the clock the booking system reads, against which a hold's start is checked (R-14)."""
+    clock: Callable[[], datetime]
     held: Held | None = None
     yes: Yes | None = None
     calls: list[CallEnded] = field(default_factory=list)
@@ -177,7 +201,8 @@ class BookingTools:
 
     def hold(self, terms):
         """Hold the table of these terms for the visitor, if the party is not larger than MAX_PARTY, no table is held
-        or may be, the time is on the hour or the half hour, and the table's hold has not expired MAX_EXPIRIES times.
+        or may be, the time is on the hour or the half hour, the start is inside the allowed window now, and the
+        table's hold has not expired MAX_EXPIRIES times.
         A held table is a new proposal, whose number the Outcome gives. While the held table's proposal is withdrawn,
         after a refused change, a hold is that change asked again with a new party size, and is made as `change`
         makes it: the withdrawn hold is released before the new table is held (R-04, R-06)."""
@@ -200,9 +225,21 @@ class BookingTools:
                                     "of those times. Nothing was sent to the booking system and nothing is held. Tell "
                                     "the visitor bookings start on the hour or the half hour and ask them to choose a "
                                     "time.")
+        if not is_yyyy_mm_dd(terms.date):
+            return Outcome(REFUSED, f"{terms.date} is not a date written YYYY-MM-DD. Nothing was sent to the booking "
+                                    "system and nothing is held. Hold the table again with the date the visitor asked "
+                                    "for written YYYY-MM-DD.")
+        # A table given up whose start is by then outside the window gets both reasons (rules.md, "What the agent does")
+        reasons = []
         if self.expiries.get(terms.table, 0) >= MAX_EXPIRIES:
-            return Outcome(REFUSED, f"This table's hold expired {MAX_EXPIRIES} times before it could be booked, so it "
-                                    "is not held again. Nothing was sent to the booking system and nothing is held.")
+            reasons.append(f"This table's hold expired {MAX_EXPIRIES} times before it could be booked, so it is not "
+                           "held again.")
+        outside = not window.is_inside(terms.date, terms.time, self.clock())
+        if outside:
+            reasons.append(_OUTSIDE_WINDOW)
+        if reasons:
+            return Outcome(REFUSED, f"{' '.join(reasons)} Nothing was sent to the booking system and nothing is held."
+                                    f"{_TELL_THE_WINDOW if outside else ''}")
         answer = yield from self._send(SystemCall(HOLD, {"date": terms.date, "time": terms.time,
                                                          "party_size": terms.party_size, "name": terms.name}))
         if answer is None:
@@ -274,11 +311,14 @@ class BookingTools:
         holds the changed table, as `hold` does. A change to a party of more than MAX_PARTY is refused before
         anything is released, so the table stays held; its proposal is withdrawn all the same (R-03). After a booking
         call that got no answer it is refused too, but nothing is withdrawn and the refusal does not say the table is
-        held, since it may be booked (R-11). A change to a time that is not on the hour or the half hour releases the
-        held table, whatever the party size, and `hold` then refuses the changed one (C-20)."""
+        held, since it may be booked (R-11). A change to a time that is not on the hour or the half hour, or to a start
+        outside the allowed window now, releases the held table, whatever the party size, and `hold` then refuses the
+        changed one (C-20, C-28)."""
         if self.held is None:
             return (yield from self.hold(terms))
-        if is_start_time(terms.time):  # else the table is let go of first, whatever the party (C-20)
+        allowed_start = (is_start_time(terms.time) and is_yyyy_mm_dd(terms.date)
+                         and window.is_inside(terms.date, terms.time, self.clock()))
+        if allowed_start:  # else the table is let go of first, whatever the party (C-20, C-28)
             # After an unanswered booking the table may be booked: it is neither said to be held nor withdrawn (R-11).
             unanswered = self._booking_unanswered()
             too_large = _party_refusal(terms, _BOOKING_UNANSWERED_HOLD_REFUSAL if unanswered else (

@@ -140,13 +140,14 @@ def world():
 
 
 @pytest.fixture
-def agent(request):
+def agent(request, clock):
+    """What fills the agent slot. The café agent reads the test's clock, the booking system's."""
     name = request.config.getoption("agent")
     if name != CAFE:
         return AGENTS[name]()
     from harness import cafe  # puts examples/cafe_reservation_agent on the import path
     assert cafe.NAME == CAFE, f"harness/cafe.py names the café agent {cafe.NAME}, --agent offers {CAFE}"
-    return cafe.in_slot()
+    return cafe.in_slot(clock)
 
 
 @pytest.fixture

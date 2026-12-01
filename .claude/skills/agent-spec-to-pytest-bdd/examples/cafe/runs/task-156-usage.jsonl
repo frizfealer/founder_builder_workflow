@@ -1,0 +1,552 @@
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4193, "output_tokens": 43, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 138, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 124, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 133, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 136, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4193, "output_tokens": 42, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 123, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 127, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 151, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 132, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 135, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 188, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4256, "output_tokens": 35, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 130, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 116, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 120, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 144, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 125, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4181, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4343, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4415, "output_tokens": 64, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 189, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 157, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 149, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 173, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 154, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3924, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4101, "output_tokens": 61, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 182, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 151, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 154, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4186, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4348, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4440, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4705, "output_tokens": 52, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 133, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 189, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 161, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 142, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4191, "output_tokens": 126, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4473, "output_tokens": 116, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 176, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 162, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 166, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 190, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 171, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 174, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4186, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4348, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4440, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4705, "output_tokens": 52, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4808, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4985, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5065, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5227, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5319, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5496, "output_tokens": 84, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 133, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 169, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 161, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 142, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 174, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 189, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 189, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 177, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 205, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4105, "output_tokens": 71, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4193, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4355, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4447, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4624, "output_tokens": 90, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4731, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4893, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4985, "output_tokens": 32, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5069, "output_tokens": 53, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 175, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 120, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 141, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 164, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 183, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 125, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 117, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 138, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 161, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 180, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 141, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 122, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 162, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 143, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 197, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 216, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 192, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 211, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4193, "output_tokens": 55, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 150, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 136, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 164, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4193, "output_tokens": 49, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 144, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 130, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 134, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 158, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 139, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 142, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 217, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4285, "output_tokens": 35, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 130, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 116, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 120, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 144, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 125, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4181, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4343, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4415, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 189, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 151, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 172, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3924, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4101, "output_tokens": 65, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 150, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 186, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 155, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 158, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 62, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4185, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4347, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4439, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4704, "output_tokens": 51, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 132, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 188, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 136, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 160, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 141, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 155, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 144, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 183, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 62, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4190, "output_tokens": 126, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4472, "output_tokens": 90, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 158, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 144, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 172, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 155, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 183, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4186, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4348, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4440, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4705, "output_tokens": 52, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4808, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4985, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5065, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5227, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5319, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5496, "output_tokens": 75, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 133, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 160, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 161, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 142, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 165, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 189, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 189, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 168, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 196, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4105, "output_tokens": 69, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4191, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4353, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4445, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4622, "output_tokens": 78, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4717, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4879, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4971, "output_tokens": 33, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5056, "output_tokens": 53, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 163, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 121, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 141, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 162, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 171, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 126, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 154, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 118, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 138, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 159, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 168, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 142, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 123, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 162, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 143, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 195, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 204, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 190, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 199, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4193, "output_tokens": 53, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 134, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 138, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 162, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 143, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4193, "output_tokens": 42, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 123, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 127, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 151, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 132, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 135, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 188, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4256, "output_tokens": 47, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 142, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 128, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 132, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4181, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4343, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4415, "output_tokens": 64, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 189, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 157, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 149, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 173, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 154, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3924, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4101, "output_tokens": 61, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 182, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 151, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 154, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4186, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4348, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4440, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4705, "output_tokens": 52, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 133, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 189, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 161, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 142, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 61, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4189, "output_tokens": 126, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4471, "output_tokens": 81, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 176, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 162, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 166, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 151, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 190, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 171, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 154, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 174, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 182, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 74, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4197, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4359, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4451, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4716, "output_tokens": 52, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4819, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4996, "output_tokens": 74, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5087, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5249, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5341, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5518, "output_tokens": 90, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 133, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 175, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 159, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 159, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 164, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 161, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 142, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 164, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 180, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 200, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 200, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 167, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 167, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 183, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 195, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 195, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 211, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4105, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4185, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4347, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4439, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4616, "output_tokens": 81, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4714, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4876, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4968, "output_tokens": 58, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5078, "output_tokens": 59, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 166, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 174, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 151, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 152, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 143, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 144, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 171, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 167, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 168, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 149, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 189, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 207, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 202, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4193, "output_tokens": 44, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 139, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 125, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 129, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 134, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4193, "output_tokens": 50, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 131, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 135, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 159, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 140, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 143, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 200, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4268, "output_tokens": 44, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 139, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 125, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 129, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 134, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 66, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4184, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4346, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4418, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 192, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 159, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 151, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 151, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 172, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 187, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3924, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4101, "output_tokens": 75, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 160, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 196, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 165, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 168, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 61, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4184, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4346, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4438, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4703, "output_tokens": 52, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 133, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 187, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 151, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 161, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 142, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 154, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 182, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4191, "output_tokens": 126, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4473, "output_tokens": 123, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 161, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 151, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 175, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 159, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3929, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4106, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4186, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4348, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4440, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4705, "output_tokens": 52, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4808, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4985, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5065, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5227, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5319, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5496, "output_tokens": 82, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 147, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 133, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 167, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 137, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 161, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 142, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 172, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 189, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 189, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 145, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 175, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 203, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 3928, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4105, "output_tokens": 63, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4185, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4347, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4439, "output_tokens": 125, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4616, "output_tokens": 79, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4712, "output_tokens": 129, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4874, "output_tokens": 28, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 4966, "output_tokens": 33, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "agent", "model": "claude-sonnet-5-5", "input_tokens": 5051, "output_tokens": 53, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 164, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 121, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 141, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 156, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 172, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 126, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 146, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 148, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 118, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 138, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 153, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 169, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 142, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 123, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 162, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 143, "output_tokens": 3, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 189, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 205, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 184, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+{"source": "task 156 gate", "purpose": "judge", "model": "claude-sonnet-5-5", "input_tokens": 200, "output_tokens": 5, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}

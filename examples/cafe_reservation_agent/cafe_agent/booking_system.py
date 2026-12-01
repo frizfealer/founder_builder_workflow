@@ -16,9 +16,11 @@ Answered, so the tools do not change. Its answers:
 - a release deletes the hold and answers {"answer": "released"} (C-05), whether or not the hold has expired or
   lapsed.
 A call that names a hold the store does not have, and that did not lapse (below), raises LookupError: the booking
-tools only book or release the hold they hold. A hold whose start time is not on the hour or the half hour (C-16)
-raises ValueError, an input error that stores nothing, not an answer: the booking tools refuse such a hold before
-calling, so this is only a safety net, and C-01 keeps its three answers (AD-3). Every call is answered: a call gets
+tools only book or release the hold they hold. A hold whose start time is not on the hour or the half hour (C-16),
+or whose start is outside the allowed window on the clock (cafe_agent.window, R-14), raises ValueError, an input error
+that stores nothing, not an answer: the booking tools refuse such a hold before calling, so this is only a safety net,
+and C-01 keeps its three answers (AD-3). A booking does not check the window: a hold placed inside it is booked while
+the hold lasts (C-26). Every call is answered: a call gets
 no answer only when a test's switch withholds it (throwaway_store.withhold; AD-4).
 
 A hold expires with no job to remove it (AD-3): its expiry is compared with the clock, in the call's transaction,
@@ -41,6 +43,7 @@ from datetime import datetime, timedelta
 
 import psycopg
 
+from cafe_agent import window
 from cafe_agent.booking_tools import (BOOK, BOOKED, HELD, HOLD, HOLD_EXPIRED, RELEASE, RELEASED, TAKEN, Answered,
                                      is_start_time)
 
@@ -156,6 +159,8 @@ class BookingSystem:
             raise ValueError(f"a hold's start time must be on the hour or the half hour, and {time} is not on the hour "
                              "or the half hour")
         start, now = datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M"), self._clock()
+        if not window.is_inside(date, time, now):
+            raise ValueError(f"a hold's start must be {window.WINDOW} on the café's clock, and {date} {time} is not")
         params = {"start": start, "end": start + SITTING, "party_size": party_size, "name": name, "now": now,
                   "expires_at": now + HOLD_LIFETIME}
         for _ in range(HOLD_TRIES):

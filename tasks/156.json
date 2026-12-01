@@ -1,8 +1,11 @@
 {
   "source_chat": "",
-  "tokens": null,
+  "tokens": {
+    "agents": 1214450,
+    "main_session": "not recorded"
+  },
   "added": "2026-11-30",
-  "finished": "",
+  "finished": "2026-12-01",
   "runs_as": "build",
   "id": 156,
   "title": "Café: the agent knows the café's date and time, and holds only a start inside the allowed window",
@@ -34,7 +37,7 @@
     "bdd",
     "implementation"
   ],
-  "status": "In progress",
+  "status": "Done",
   "summary": {
     "what": [
       "The café agent is told today's date, weekday and time on every turn, from the café's clock in the café's time zone.",
@@ -49,5 +52,31 @@
     "risk": "Medium. It changes what the real agent says and what the booking system accepts, so a wrong window check could refuse good bookings, and a looser prompt after an expiry could let the agent hold a table it should give up. The guards are tests at both limits with the clock set, and nine scenarios run with the real agent.",
     "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls. About 600,000 to 1,000,000 agent tokens, near slice 133 (881,330); estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-30 on the owner's yes (chat) to a build slice for task 144. Proposed: not Ready, because it needs paid runs and so the owner's Mac, while a cloud run is planned first. Waits for task 154, which changes the booking tools' refusals too. On 2026-11-30 the owner said yes to Ready with the two additions (the prompt after the last expiry; SC-37 and SC-38 in the paid runs)."
+  "draft_note": "Drafted by Claude in chat on 2026-11-30 on the owner's yes (chat) to a build slice for task 144. Proposed: not Ready, because it needs paid runs and so the owner's Mac, while a cloud run is planned first. Waits for task 154, which changes the booking tools' refusals too. On 2026-11-30 the owner said yes to Ready with the two additions (the prompt after the last expiry; SC-37 and SC-38 in the paid runs).",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/156-1.md (job c, line 5)",
+      "rejected": "RULING: FAILS",
+      "why": "The builder's change to the R-03 judge question filled it with the held table's terms, which matched the old question everywhere but SC-37's 21:00 proposal, where the old question could not pass for any correct agent, so line (5) still proves the café agent met the rules in 3 of 3 runs.",
+      "would_change": "if gate.py's report failed on the branch's last commit, a run's hold differed from what the visitor asked while R-03 held, or the owner reads R-03 as requiring the proposal to match the visitor's request (since then the fix pass made R-03 ask with the visitor's terms)"
+    },
+    {
+      "chosen": "the review's finding on conversation.py:77-81 (the prompt after a table's last expiry lacks rules.md row 117's two clauses) left open after the fix pass, in tasks/reviews/156-2.md",
+      "rejected": "changing the prompt in the fix pass",
+      "why": "The prompt is a file the recorded paid gate hashes, so changing it would void the 3 paid runs, and a finding still open after the one fix pass stays in the review file and creates no task.",
+      "would_change": "if the owner wants it fixed now, which needs a new paid gate run; task 159 changes the same prompt"
+    },
+    {
+      "chosen": "the review's findings on spec_findings.json:50, talk.py and data.json:232, on lines the branch did not change, went on the fix list",
+      "rejected": "sending them to a Proposed task as earlier problems",
+      "why": "Each review says the line is wrong only because of this task's change (rule 2).",
+      "would_change": "if those lines were wrong before the branch left the working branch"
+    },
+    {
+      "chosen": "rebuilt on task/156-2 after try-merge found a conflict in spec_findings.json, with task 156's daylight-saving finding renumbered F8",
+      "rejected": "parking the task",
+      "why": "A first try-merge failure gets one rebuild, and both tasks' findings could be kept.",
+      "would_change": "nothing; the rebuild passed try-merge"
+    }
+  ]
 }

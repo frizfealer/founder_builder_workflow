@@ -3,6 +3,7 @@ the real booking system on the command's own throwaway Postgres, and the ledger 
 import json
 import sys
 from contextlib import contextmanager
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 import anthropic
@@ -12,9 +13,12 @@ import pytest
 import talk
 import throwaway_store
 from cafe_agent.conversation import MODEL
+from cafe_agent.window import TIME_ZONE
 from test_conversation import ScriptedModel, last_tool_result
 
-TERMS = {"date": "2026-12-05", "time": "19:00", "party_size": 4, "name": "Dana Lee"}
+# talk.py's booking system reads the time now, so the table is held a week ahead on the café's clock: inside the window
+WEEK_AHEAD = (datetime.now(TIME_ZONE).date() + timedelta(days=7)).isoformat()
+TERMS = {"date": WEEK_AHEAD, "time": "19:00", "party_size": 4, "name": "Dana Lee"}
 
 
 def visitor(*lines):
@@ -52,16 +56,29 @@ def test_talk_books_a_table_and_removes_its_server(servers, server_temp):
                           ("text", "It is booked."))
     shown = []
     # the empty line in between reaches no model: the script would answer it with the next reply
-    talk.talk(model, visitor("A table for 4 on 5 December at 19:00, for Dana Lee.", "", "Yes."), shown.append)
+    talk.talk(model, visitor("A table for 4 a week from today at 19:00, for Dana Lee.", "", "Yes."), shown.append)
     assert last_tool_result(model) == {"status": "succeeded", "meaning": "The table is booked.",
                                        "confirmation_id": "SUN-1"}
     assert shown[1:3] == ["Agent: Shall I book it?", "Agent: It is booked."]
     assert shown[-1] == ("The booking store, before its server is removed:\n"
-                         "  reservation SUN-1: table 3, 2026-12-05 19:00 to 20:30, party of 4, Dana Lee")
+                         f"  reservation SUN-1: table 3, {WEEK_AHEAD} 19:00 to 20:30, party of 4, Dana Lee")
     [postgres] = servers
     assert list(server_temp.iterdir()) == []
     with pytest.raises(psycopg.OperationalError):
         psycopg.connect(postgres.conninfo("postgres"), connect_timeout=2)
+
+
+def test_talk_reads_one_time_for_a_turn_so_a_hold_at_the_30_minute_mark_is_not_refused_by_the_booking_system(
+        servers, monkeypatch):
+    """Should give the booking tools and the booking system the same time within a turn, the time the visitor wrote,
+    so a hold the tools pass exactly 30 minutes before its start is held and does not raise, even when the real clock
+    moves on between the tools' check and the booking system's."""
+    start = datetime.strptime(f"{WEEK_AHEAD} 19:00", "%Y-%m-%d %H:%M").replace(tzinfo=TIME_ZONE)
+    reads = iter(start - timedelta(minutes=31) + timedelta(minutes=n) for n in range(100))
+    monkeypatch.setattr(talk, "datetime", SimpleNamespace(now=lambda tz: next(reads)))  # a minute on at each read
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"))
+    talk.talk(model, visitor("A table for 4 a week from today at 19:00, for Dana Lee."), lambda line: None)
+    assert last_tool_result(model)["status"] == "succeeded"
 
 
 def test_talk_shows_an_empty_store_when_nothing_was_held(servers):
