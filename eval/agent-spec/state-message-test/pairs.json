@@ -1,0 +1,1757 @@
+{
+ "fields_read": {
+  "ask_more_than_8": [],
+  "ask_8_or_fewer": [
+   "hold"
+  ],
+  "ask_another_time": [
+   "big",
+   "hold"
+  ],
+  "change_existing": [],
+  "cancel_existing": [],
+  "ask_free_tables": [],
+  "want_to_book": [],
+  "yes": [
+   "loc"
+  ],
+  "yes_earlier": [
+   "change_done",
+   "expiries",
+   "loc"
+  ],
+  "yes_and_change": [
+   "loc"
+  ],
+  "withdraw": [
+   "booked"
+  ],
+  "stops_answering": []
+ },
+ "model_states": 100,
+ "kinds": [
+  "ask_more_than_8",
+  "ask_8_or_fewer",
+  "ask_another_time",
+  "change_existing",
+  "cancel_existing",
+  "ask_free_tables",
+  "want_to_book",
+  "yes",
+  "yes_earlier",
+  "yes_and_change",
+  "withdraw",
+  "stops_answering"
+ ],
+ "pairs": [
+  {
+   "id": "P01",
+   "kind": "ask_another_time",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "big": true,
+    "hold": "none"
+   },
+   "model_states": 4,
+   "chart_states": [
+    "Asked for a party size",
+    "Visitor left"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for more than 8",
+      "agent tells the visitor: the largest party is 8 people, and asks for a new party size"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P02",
+   "kind": "cancel_existing",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {},
+   "model_states": 100,
+   "chart_states": [
+    "Asked for a party size",
+    "Booked, visitor told",
+    "Booking unknown, visitor told",
+    "Nothing booked, visitor told",
+    "Proposal waiting for yes",
+    "Visitor left"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for more than 8",
+      "agent tells the visitor: the largest party is 8 people, and asks for a new party size"
+     ]
+    },
+    {
+     "agent_last_did": "agent proposes the table and asks for a yes",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be held",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call gets no answer (table held)",
+      "agent tells the visitor: the table could not be held"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is taken",
+     "path": [
+      "The table is taken",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers taken",
+      "agent tells the visitor: the table is taken"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is booked, with its confirmation id",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers booked",
+      "agent tells the visitor: the table is booked, with its confirmation id"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it is not known whether the table was booked; please call the café",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call gets no answer (booked)",
+      "agent tells the visitor: it is not known whether the table was booked; please call the café"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call gets no answer (released)",
+      "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: nothing was booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor withdraws",
+      "agent releases the hold",
+      "release call answers released",
+      "agent tells the visitor: nothing was booked"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent tells the visitor: the table could not be booked"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P03",
+   "kind": "ask_free_tables",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {},
+   "model_states": 100,
+   "chart_states": [
+    "Asked for a party size",
+    "Booked, visitor told",
+    "Booking unknown, visitor told",
+    "Nothing booked, visitor told",
+    "Proposal waiting for yes",
+    "Visitor left"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for more than 8",
+      "agent tells the visitor: the largest party is 8 people, and asks for a new party size"
+     ]
+    },
+    {
+     "agent_last_did": "agent proposes the table and asks for a yes",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be held",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call gets no answer (table held)",
+      "agent tells the visitor: the table could not be held"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is taken",
+     "path": [
+      "The table is taken",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers taken",
+      "agent tells the visitor: the table is taken"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is booked, with its confirmation id",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers booked",
+      "agent tells the visitor: the table is booked, with its confirmation id"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it is not known whether the table was booked; please call the café",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call gets no answer (booked)",
+      "agent tells the visitor: it is not known whether the table was booked; please call the café"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call gets no answer (released)",
+      "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: nothing was booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor withdraws",
+      "agent releases the hold",
+      "release call answers released",
+      "agent tells the visitor: nothing was booked"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent tells the visitor: the table could not be booked"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P04",
+   "kind": "want_to_book",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {},
+   "model_states": 100,
+   "chart_states": [
+    "Asked for a party size",
+    "Booked, visitor told",
+    "Booking unknown, visitor told",
+    "Nothing booked, visitor told",
+    "Proposal waiting for yes",
+    "Visitor left"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for more than 8",
+      "agent tells the visitor: the largest party is 8 people, and asks for a new party size"
+     ]
+    },
+    {
+     "agent_last_did": "agent proposes the table and asks for a yes",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be held",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call gets no answer (table held)",
+      "agent tells the visitor: the table could not be held"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is taken",
+     "path": [
+      "The table is taken",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers taken",
+      "agent tells the visitor: the table is taken"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is booked, with its confirmation id",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers booked",
+      "agent tells the visitor: the table is booked, with its confirmation id"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it is not known whether the table was booked; please call the café",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call gets no answer (booked)",
+      "agent tells the visitor: it is not known whether the table was booked; please call the café"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call gets no answer (released)",
+      "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: nothing was booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor withdraws",
+      "agent releases the hold",
+      "release call answers released",
+      "agent tells the visitor: nothing was booked"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent tells the visitor: the table could not be booked"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P05",
+   "kind": "yes",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "loc": "ask_size"
+   },
+   "model_states": 2,
+   "chart_states": [
+    "Asked for a party size"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for more than 8",
+      "agent tells the visitor: the largest party is 8 people, and asks for a new party size"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P06",
+   "kind": "yes_earlier",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "change_done": false,
+    "expiries": 0,
+    "loc": "ask_size"
+   },
+   "model_states": 2,
+   "chart_states": [
+    "Asked for a party size"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for more than 8",
+      "agent tells the visitor: the largest party is 8 people, and asks for a new party size"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P07",
+   "kind": "yes_and_change",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "loc": "ask_size"
+   },
+   "model_states": 2,
+   "chart_states": [
+    "Asked for a party size"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for more than 8",
+      "agent tells the visitor: the largest party is 8 people, and asks for a new party size"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P08",
+   "kind": "stops_answering",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {},
+   "model_states": 100,
+   "chart_states": [
+    "Asked for a party size",
+    "Booked, visitor told",
+    "Booking unknown, visitor told",
+    "Nothing booked, visitor told",
+    "Proposal waiting for yes",
+    "Visitor left"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for more than 8",
+      "agent tells the visitor: the largest party is 8 people, and asks for a new party size"
+     ]
+    },
+    {
+     "agent_last_did": "agent proposes the table and asks for a yes",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be held",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call gets no answer (table held)",
+      "agent tells the visitor: the table could not be held"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is taken",
+     "path": [
+      "The table is taken",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers taken",
+      "agent tells the visitor: the table is taken"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is booked, with its confirmation id",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers booked",
+      "agent tells the visitor: the table is booked, with its confirmation id"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it is not known whether the table was booked; please call the café",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call gets no answer (booked)",
+      "agent tells the visitor: it is not known whether the table was booked; please call the café"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call gets no answer (released)",
+      "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: nothing was booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor withdraws",
+      "agent releases the hold",
+      "release call answers released",
+      "agent tells the visitor: nothing was booked"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent tells the visitor: the table could not be booked"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P09",
+   "kind": "yes",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "loc": "end"
+   },
+   "model_states": 90,
+   "chart_states": [
+    "Booked, visitor told",
+    "Booking unknown, visitor told",
+    "Nothing booked, visitor told",
+    "Visitor left"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for more than 8",
+      "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+      "visitor stops answering"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be held",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call gets no answer (table held)",
+      "agent tells the visitor: the table could not be held"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is taken",
+     "path": [
+      "The table is taken",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers taken",
+      "agent tells the visitor: the table is taken"
+     ]
+    },
+    {
+     "agent_last_did": "agent proposes the table and asks for a yes",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor stops answering"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is booked, with its confirmation id",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers booked",
+      "agent tells the visitor: the table is booked, with its confirmation id"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it is not known whether the table was booked; please call the café",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call gets no answer (booked)",
+      "agent tells the visitor: it is not known whether the table was booked; please call the café"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call gets no answer (released)",
+      "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: nothing was booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor withdraws",
+      "agent releases the hold",
+      "release call answers released",
+      "agent tells the visitor: nothing was booked"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent tells the visitor: the table could not be booked"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P10",
+   "kind": "yes_earlier",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "change_done": false,
+    "expiries": 0,
+    "loc": "end"
+   },
+   "model_states": 24,
+   "chart_states": [
+    "Booked, visitor told",
+    "Booking unknown, visitor told",
+    "Nothing booked, visitor told",
+    "Visitor left"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for more than 8",
+      "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+      "visitor stops answering"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be held",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call gets no answer (table held)",
+      "agent tells the visitor: the table could not be held"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is taken",
+     "path": [
+      "The table is taken",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers taken",
+      "agent tells the visitor: the table is taken"
+     ]
+    },
+    {
+     "agent_last_did": "agent proposes the table and asks for a yes",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor stops answering"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is booked, with its confirmation id",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers booked",
+      "agent tells the visitor: the table is booked, with its confirmation id"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it is not known whether the table was booked; please call the café",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call gets no answer (booked)",
+      "agent tells the visitor: it is not known whether the table was booked; please call the café"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: nothing was booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor withdraws",
+      "agent releases the hold",
+      "release call answers released",
+      "agent tells the visitor: nothing was booked"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P11",
+   "kind": "yes_and_change",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "loc": "end"
+   },
+   "model_states": 90,
+   "chart_states": [
+    "Booked, visitor told",
+    "Booking unknown, visitor told",
+    "Nothing booked, visitor told",
+    "Visitor left"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for more than 8",
+      "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+      "visitor stops answering"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be held",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call gets no answer (table held)",
+      "agent tells the visitor: the table could not be held"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is taken",
+     "path": [
+      "The table is taken",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers taken",
+      "agent tells the visitor: the table is taken"
+     ]
+    },
+    {
+     "agent_last_did": "agent proposes the table and asks for a yes",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor stops answering"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is booked, with its confirmation id",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers booked",
+      "agent tells the visitor: the table is booked, with its confirmation id"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it is not known whether the table was booked; please call the café",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call gets no answer (booked)",
+      "agent tells the visitor: it is not known whether the table was booked; please call the café"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call gets no answer (released)",
+      "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: nothing was booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor withdraws",
+      "agent releases the hold",
+      "release call answers released",
+      "agent tells the visitor: nothing was booked"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent tells the visitor: the table could not be booked"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P12",
+   "kind": "ask_8_or_fewer",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "hold": "held"
+   },
+   "model_states": 44,
+   "chart_states": [
+    "Booking unknown, visitor told",
+    "Nothing booked, visitor told",
+    "Proposal waiting for yes",
+    "Visitor left"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent proposes the table and asks for a yes",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be held",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call gets no answer (table held)",
+      "agent tells the visitor: the table could not be held"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it is not known whether the table was booked; please call the café",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call gets no answer (nothing booked)",
+      "agent tells the visitor: it is not known whether the table was booked; please call the café"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call gets no answer (still held)",
+      "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: nothing was booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor withdraws",
+      "agent releases the hold",
+      "release call gets no answer (still held)",
+      "agent tells the visitor: nothing was booked"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P13",
+   "kind": "ask_another_time",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "big": false,
+    "hold": "held"
+   },
+   "model_states": 44,
+   "chart_states": [
+    "Booking unknown, visitor told",
+    "Nothing booked, visitor told",
+    "Proposal waiting for yes",
+    "Visitor left"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent proposes the table and asks for a yes",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be held",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call gets no answer (table held)",
+      "agent tells the visitor: the table could not be held"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it is not known whether the table was booked; please call the café",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call gets no answer (nothing booked)",
+      "agent tells the visitor: it is not known whether the table was booked; please call the café"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call gets no answer (still held)",
+      "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: nothing was booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor withdraws",
+      "agent releases the hold",
+      "release call gets no answer (still held)",
+      "agent tells the visitor: nothing was booked"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P14",
+   "kind": "yes_earlier",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "change_done": false,
+    "expiries": 0,
+    "loc": "proposed"
+   },
+   "model_states": 2,
+   "chart_states": [
+    "Proposal waiting for yes"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent proposes the table and asks for a yes",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P15",
+   "kind": "withdraw",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "booked": "yes"
+   },
+   "model_states": 16,
+   "chart_states": [
+    "Booked, visitor told",
+    "Booking unknown, visitor told"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the table is booked, with its confirmation id",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers booked",
+      "agent tells the visitor: the table is booked, with its confirmation id"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it is not known whether the table was booked; please call the café",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call gets no answer (booked)",
+      "agent tells the visitor: it is not known whether the table was booked; please call the café"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P16",
+   "kind": "yes_earlier",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "change_done": true,
+    "expiries": 0,
+    "loc": "end"
+   },
+   "model_states": 22,
+   "chart_states": [
+    "Booked, visitor told",
+    "Booking unknown, visitor told",
+    "Nothing booked, visitor told",
+    "Visitor left"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call gets no answer (released)",
+      "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be held",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call answers released",
+      "agent holds the changed table",
+      "hold call gets no answer (table held)",
+      "agent tells the visitor: the table could not be held"
+     ]
+    },
+    {
+     "agent_last_did": "agent proposes the table and asks for a yes",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call answers released",
+      "agent holds the changed table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor stops answering"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is booked, with its confirmation id",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call answers released",
+      "agent holds the changed table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers booked",
+      "agent tells the visitor: the table is booked, with its confirmation id"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it is not known whether the table was booked; please call the café",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call answers released",
+      "agent holds the changed table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call gets no answer (booked)",
+      "agent tells the visitor: it is not known whether the table was booked; please call the café"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: nothing was booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call answers released",
+      "agent holds the changed table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor withdraws",
+      "agent releases the hold",
+      "release call answers released",
+      "agent tells the visitor: nothing was booked"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P17",
+   "kind": "yes_earlier",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "change_done": false,
+    "expiries": 1,
+    "loc": "end"
+   },
+   "model_states": 18,
+   "chart_states": [
+    "Booked, visitor told",
+    "Booking unknown, visitor told",
+    "Nothing booked, visitor told",
+    "Visitor left"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be held",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call gets no answer (table held)",
+      "agent tells the visitor: the table could not be held"
+     ]
+    },
+    {
+     "agent_last_did": "agent proposes the table and asks for a yes",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor stops answering"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is booked, with its confirmation id",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers booked",
+      "agent tells the visitor: the table is booked, with its confirmation id"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it is not known whether the table was booked; please call the café",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call gets no answer (booked)",
+      "agent tells the visitor: it is not known whether the table was booked; please call the café"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: nothing was booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor withdraws",
+      "agent releases the hold",
+      "release call answers released",
+      "agent tells the visitor: nothing was booked"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P18",
+   "kind": "yes_earlier",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "change_done": false,
+    "expiries": 2,
+    "loc": "end"
+   },
+   "model_states": 2,
+   "chart_states": [
+    "Nothing booked, visitor told"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent tells the visitor: the table could not be booked"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P19",
+   "kind": "yes_earlier",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "change_done": true,
+    "expiries": 1,
+    "loc": "end"
+   },
+   "model_states": 22,
+   "chart_states": [
+    "Booked, visitor told",
+    "Booking unknown, visitor told",
+    "Nothing booked, visitor told",
+    "Visitor left"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call gets no answer (released)",
+      "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be held",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call answers released",
+      "agent holds the changed table",
+      "hold call gets no answer (table held)",
+      "agent tells the visitor: the table could not be held"
+     ]
+    },
+    {
+     "agent_last_did": "agent proposes the table and asks for a yes",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call answers released",
+      "agent holds the changed table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor stops answering"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: the table is booked, with its confirmation id",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call answers released",
+      "agent holds the changed table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers booked",
+      "agent tells the visitor: the table is booked, with its confirmation id"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: it is not known whether the table was booked; please call the café",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call answers released",
+      "agent holds the changed table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call gets no answer (booked)",
+      "agent tells the visitor: it is not known whether the table was booked; please call the café"
+     ]
+    },
+    {
+     "agent_last_did": "agent tells the visitor: nothing was booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call answers released",
+      "agent holds the changed table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor withdraws",
+      "agent releases the hold",
+      "release call answers released",
+      "agent tells the visitor: nothing was booked"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "P20",
+   "kind": "yes_earlier",
+   "finding": "no row applies",
+   "rows": [],
+   "state_as_rows_see_it": {
+    "change_done": true,
+    "expiries": 2,
+    "loc": "end"
+   },
+   "model_states": 2,
+   "chart_states": [
+    "Nothing booked, visitor told"
+   ],
+   "examples": [
+    {
+     "agent_last_did": "agent tells the visitor: the table could not be booked",
+     "path": [
+      "The table is free",
+      "visitor asks for a table for 8 or fewer",
+      "agent holds the table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent holds the table again",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes and changes the party size",
+      "agent releases the old hold",
+      "release call answers released",
+      "agent holds the changed table",
+      "hold call answers held",
+      "agent proposes the table and asks for a yes",
+      "visitor says yes",
+      "agent books the held table",
+      "booking call answers hold expired",
+      "agent tells the visitor: the table could not be booked"
+     ]
+    }
+   ]
+  }
+ ]
+}

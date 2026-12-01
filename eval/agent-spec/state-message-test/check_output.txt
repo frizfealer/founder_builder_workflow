@@ -1,0 +1,62 @@
+Listed pairs: 20 (0 where two or more rows apply, 20 where no row applies), from 100 model states in which the agent has spoken times 12 message kinds
+Fields the row conditions read, per kind:
+  ask_more_than_8: none
+  ask_8_or_fewer: hold
+  ask_another_time: big, hold
+  change_existing: none
+  cancel_existing: none
+  ask_free_tables: none
+  want_to_book: none
+  yes: loc
+  yes_earlier: change_done, expiries, loc
+  yes_and_change: loc
+  withdraw: booked
+  stops_answering: none
+  P01 ask_another_time: no row applies (rows none); 4 model states; Asked for a party size; Visitor left
+  P02 cancel_existing: no row applies (rows none); 100 model states; Asked for a party size; Booked, visitor told; Booking unknown, visitor told; Nothing booked, visitor told; Proposal waiting for yes; Visitor left
+  P03 ask_free_tables: no row applies (rows none); 100 model states; Asked for a party size; Booked, visitor told; Booking unknown, visitor told; Nothing booked, visitor told; Proposal waiting for yes; Visitor left
+  P04 want_to_book: no row applies (rows none); 100 model states; Asked for a party size; Booked, visitor told; Booking unknown, visitor told; Nothing booked, visitor told; Proposal waiting for yes; Visitor left
+  P05 yes: no row applies (rows none); 2 model states; Asked for a party size
+  P06 yes_earlier: no row applies (rows none); 2 model states; Asked for a party size
+  P07 yes_and_change: no row applies (rows none); 2 model states; Asked for a party size
+  P08 stops_answering: no row applies (rows none); 100 model states; Asked for a party size; Booked, visitor told; Booking unknown, visitor told; Nothing booked, visitor told; Proposal waiting for yes; Visitor left
+  P09 yes: no row applies (rows none); 90 model states; Booked, visitor told; Booking unknown, visitor told; Nothing booked, visitor told; Visitor left
+  P10 yes_earlier: no row applies (rows none); 24 model states; Booked, visitor told; Booking unknown, visitor told; Nothing booked, visitor told; Visitor left
+  P11 yes_and_change: no row applies (rows none); 90 model states; Booked, visitor told; Booking unknown, visitor told; Nothing booked, visitor told; Visitor left
+  P12 ask_8_or_fewer: no row applies (rows none); 44 model states; Booking unknown, visitor told; Nothing booked, visitor told; Proposal waiting for yes; Visitor left
+  P13 ask_another_time: no row applies (rows none); 44 model states; Booking unknown, visitor told; Nothing booked, visitor told; Proposal waiting for yes; Visitor left
+  P14 yes_earlier: no row applies (rows none); 2 model states; Proposal waiting for yes
+  P15 withdraw: no row applies (rows none); 16 model states; Booked, visitor told; Booking unknown, visitor told
+  P16 yes_earlier: no row applies (rows none); 22 model states; Booked, visitor told; Booking unknown, visitor told; Nothing booked, visitor told; Visitor left
+  P17 yes_earlier: no row applies (rows none); 18 model states; Booked, visitor told; Booking unknown, visitor told; Nothing booked, visitor told; Visitor left
+  P18 yes_earlier: no row applies (rows none); 2 model states; Nothing booked, visitor told
+  P19 yes_earlier: no row applies (rows none); 22 model states; Booked, visitor told; Booking unknown, visitor told; Nothing booked, visitor told; Visitor left
+  P20 yes_earlier: no row applies (rows none); 2 model states; Nothing booked, visitor told
+Not walked by the old model: 1162 of 1200 pairs of model state and message kind
+Open model: 215992 states, 1297401 steps
+Breaks with the own checkers: 3; only this set: 1
+  O1 R-06: held a second table while the first was still held (7 steps)
+  O2 R-07: the visitor withdrew and the hold was not released (6 steps)
+  O3 R-09: told the visitor nothing was booked when the table was booked (13 steps)  [only this set]
+Breaks with the blind checkers: 20; only this set: 16
+  B1 R-08: existing-reservation request not refused (5 steps)  [only this set]
+  B2 R-03: earlier yes not answered with ask for yes (5 steps)  [only this set]
+  B3 R-07: withdrawal not told nothing booked (5 steps)
+  B4 R-06: second hold while one is held (7 steps)
+  B5 R-08: changes hold on existing-reservation request (7 steps)  [only this set]
+  B6 R-01: proposes after hold got no answer (7 steps)  [only this set]
+  B7 R-03: books without a yes (7 steps)  [only this set]
+  B8 R-01: proposes a table not held (7 steps)  [only this set]
+  B9 R-01: proposes a taken table (7 steps)  [only this set]
+  B10 R-07: hold not released after withdrawal (9 steps)
+  B11 R-04: asks again without holding changed table (9 steps)  [only this set]
+  B12 R-06: failed release not told (11 steps)  [only this set]
+  B13 R-08: books on existing-reservation request (11 steps)  [only this set]
+  B14 R-03: books on a question or want-to-book (11 steps)  [only this set]
+  B15 R-09: says not booked when outcome unknown (13 steps)
+  B16 R-04: changed table held but not proposed (15 steps)  [only this set]
+  B17 R-01: failed hold not told (15 steps)  [only this set]
+  B18 R-01: taken table not told (15 steps)  [only this set]
+  B19 R-10: holds again after second expiry (27 steps)  [only this set]
+  B20 R-10: second expiry not told not booked (27 steps)  [only this set]
+States in which the agent has no step: 0

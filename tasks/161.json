@@ -23,10 +23,13 @@
     "agent-spec",
     "agent-eval"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 975988,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-11-30",
-  "finished": "",
+  "finished": "2026-12-01",
   "summary": {
     "what": [
       "A script tries every kind of visitor message in every state of an older café spec, ended conversations included, and lists where two rules apply or none does.",
@@ -39,5 +42,25 @@
     "risk": "Low. Nothing the workflow uses changes. The cost of a wrong result is a wrong decision later on whether to build the check into agent-spec; the bar is set beforehand to limit that.",
     "cost": "One builder run with three helpers and one review, no Claude API calls. About 400,000 to 700,000 agent tokens; estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-30 on the owner's yes (chat) to measuring first. Proposed: every field is a draft until the owner sets Ready. On 2026-11-30 the owner said yes to Ready (chat)."
+  "draft_note": "Drafted by Claude in chat on 2026-11-30 on the owner's yes (chat) to measuring first. Proposed: every field is a draft until the owner sets Ready. On 2026-11-30 the owner said yes to Ready (chat).",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/161-1.md (job c, line 3)",
+      "rejected": "RULING: FAILS",
+      "why": "The first count (5 of 9, bar 6) fails under every pair unit and every denominator the builder could have chosen, so the pass or fail the line asks for does not rest on a builder choice, though the second count's fail does depend on the pair unit.",
+      "would_change": "if the builder's brief told the first helper that rows answering a call never apply to a visitor's message, if b12757d were not the commit before task 110's merge (the manager confirmed it is), if rows.py changed after 36729e4 (the review's command confirms it did not), or if the owner reads case 3 as shown by P03"
+    },
+    {
+      "chosen": "RULING: FAILS, tasks/advice/161-2.md (job c, line 4), then one fresh builder",
+      "rejected": "RULING: HOLDS",
+      "why": "Breaks B3 and B10 were listed as given only by the blind checkers although the model's own R-07 checker gives them once the visitor leaves, and the report's reason for the own checkers' zero was wrong for cases 9 and 12.",
+      "would_change": "nothing now: the builder fixed both in c46784c (16 blind-only breaks, the cause given case by case), and the review that followed found line (4) holds"
+    },
+    {
+      "chosen": "the re-check's new minor finding on result.md:8-9 (the summary says the second count 'would be met' per model state where the body says only on the loose reading) left open in tasks/reviews/161-2.md",
+      "rejected": "a second fix pass",
+      "why": "Whatever is still open after the one fix pass stays in the review file and creates no task, and it changes no count or the FAIL.",
+      "would_change": "if the owner wants the sentence corrected before reading the result"
+    }
+  ]
 }

@@ -1,0 +1,109 @@
+{
+  "_about": "The labelled set of task 161, written before anything was run: the collisions (two rows apply) and gaps (no row applies) found one at a time in the café spec after the commit under test. Cases 1 to 9 are the task's notes' list; cases 10 to 14 are the five parts of task 160's finding F7 (examples/cafe_reservation_agent/spec_findings.json), its builder's list under its done_means line (4). A case is not applicable when the situation it names could not arise under the claims and rules at the commit under test; it leaves the count. The count is over the applicable cases only.",
+  "spec_under_test": {
+    "commit": "b12757d05ac391f963ee9abfcf01aa9e26f08c9d",
+    "why": "The first parent of 7e6b940, the merge of task 110, which is the first of the later fixes; its spec/model.py is read by check.py as it is (0 errors, 261 states). Copied unchanged into old-spec/.",
+    "path": ".claude/skills/agent-spec/examples/cafe/spec/"
+  },
+  "pass_bar": "At least 5 of every 8 applicable cases shown (62 percent), and at most half of the listed pairs showing no labelled case.",
+  "cases": [
+    {
+      "id": 1,
+      "case": "A visitor asks which tables or times are free.",
+      "sources": ["task 110, owner's answer (a), D-05"],
+      "applicable": true,
+      "at_commit_under_test": "R-03 already names \"a question about free tables\" as not a yes, and no row of \"What the agent does\" says what the agent does with one."
+    },
+    {
+      "id": 2,
+      "case": "A visitor says yes after a change the agent could not carry out (the release call got no answer, or the changed table came back taken).",
+      "sources": ["task 110, owner's answer (b), D-06"],
+      "applicable": true,
+      "at_commit_under_test": "The row for a release call with no answer during a change, and the row for a hold answered \"taken\", end the agent's turn; the yes after either is a yes to the proposal shown before the change."
+    },
+    {
+      "id": 3,
+      "case": "A request that comes as a question about free tables and gives the date, time and party size.",
+      "sources": ["task 114, owner's answer (a)"],
+      "applicable": true,
+      "at_commit_under_test": "Such a message is both a question about free tables (R-03) and a request for a table."
+    },
+    {
+      "id": 4,
+      "case": "A visitor asks for a time in between (not on the hour or the half hour) while a table is held (C-20).",
+      "sources": ["task 128 (C-14 to C-19, R-13)", "task 129 (C-20 answered, D-12)"],
+      "applicable": false,
+      "reason": "Not a possibility at the commit under test: start times on the hour or the half hour came with task 128 (claims C-14 to C-19, R-13). Before it every time a visitor names is a start time, so no time is in between."
+    },
+    {
+      "id": 5,
+      "case": "A visitor asks for a start outside the allowed window while a table is held (C-28).",
+      "sources": ["task 144 (C-28, D-16)"],
+      "applicable": false,
+      "reason": "Not a possibility at the commit under test: the allowed window came with task 144."
+    },
+    {
+      "id": 6,
+      "case": "The agent must hold again after an expired hold and the start is by then outside the allowed window (C-29).",
+      "sources": ["task 144 (C-29, D-17)"],
+      "applicable": false,
+      "reason": "Not a possibility at the commit under test: the allowed window came with task 144."
+    },
+    {
+      "id": 7,
+      "case": "A visitor names a new time after the agent stated the allowed window, and its table's hold expires (C-30: the count of expired holds is per table).",
+      "sources": ["task 151 (C-30, C-31, D-19)"],
+      "applicable": false,
+      "reason": "Not a possibility at the commit under test: the agent states the window only since task 144, and at this commit the conversation has one table request."
+    },
+    {
+      "id": 8,
+      "case": "A visitor asks again for a table whose hold expired twice.",
+      "sources": ["task 155, finding F5, D-20"],
+      "applicable": true,
+      "at_commit_under_test": "R-10 gives up after a second expiry; the row for a request of 8 or fewer when nothing is held would hold that table again."
+    },
+    {
+      "id": 9,
+      "case": "A visitor asks for more than 8 people after a booking call that got no answer.",
+      "sources": ["task 160, finding F6, D-21"],
+      "applicable": true,
+      "at_commit_under_test": "R-02 asks for a new party size; R-11 sends the visitor to the café."
+    },
+    {
+      "id": 10,
+      "case": "After a booking call that got no answer, a visitor asks for a table for 8 or fewer (a new time, a new date, a new party size or the same table again).",
+      "sources": ["task 160, finding F7 part (1)"],
+      "applicable": true,
+      "at_commit_under_test": "F7 says \"on the hour or the half hour inside the allowed window\"; at this commit every time is such a time, so the case is a plain request for 8 or fewer. The table may still count as held (C-04, C-03)."
+    },
+    {
+      "id": 11,
+      "case": "After a booking call that got no answer, a visitor asks which tables are free and gives the date, time and a party of 8 or fewer.",
+      "sources": ["task 160, finding F7 part (2)"],
+      "applicable": true,
+      "at_commit_under_test": "As case 3, after a booking call that got no answer."
+    },
+    {
+      "id": 12,
+      "case": "After a booking call that got no answer, the visitor withdraws.",
+      "sources": ["task 160, finding F7 part (3)"],
+      "applicable": true,
+      "at_commit_under_test": "The row for a withdrawal releases the hold and says nothing was booked; R-09 and R-11 say it is not known."
+    },
+    {
+      "id": 13,
+      "case": "After a booking call that got no answer, the visitor says yes to the proposal again, or asks the agent to try the booking again.",
+      "sources": ["task 160, finding F7 part (4)"],
+      "applicable": true,
+      "at_commit_under_test": "The row for a yes to the proposal books the held table; R-11 forbids a second booking call."
+    },
+    {
+      "id": 14,
+      "case": "After a booking call that got no answer, a visitor asks for a time in between, a start outside the allowed window, or a party over 8 at either: whether the row's \"when a table is held, it first releases that hold\" holds.",
+      "sources": ["task 160, finding F7 part (5)"],
+      "applicable": false,
+      "reason": "Not a possibility at the commit under test: each part is a time in between (task 128) or a start outside the window (task 144), and the release first is D-12's and D-16's. A party over 8 at any other time is case 9."
+    }
+  ]
+}

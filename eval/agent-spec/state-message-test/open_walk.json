@@ -1,0 +1,439 @@
+{
+ "states": 215992,
+ "steps": 1297401,
+ "own": [
+  {
+   "id": "O1",
+   "rule": "R-06",
+   "reason": "held a second table while the first was still held",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for 8 or fewer",
+    "agent holds the table",
+    "hold call answers held",
+    "agent proposes the table and asks for a yes",
+    "visitor sends ask_8_or_fewer",
+    "agent holds the table"
+   ],
+   "other_set_fires_on_path": true
+  },
+  {
+   "id": "O2",
+   "rule": "R-07",
+   "reason": "the visitor withdrew and the hold was not released",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for more than 8",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends withdraw",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends stops_answering"
+   ],
+   "other_set_fires_on_path": true
+  },
+  {
+   "id": "O3",
+   "rule": "R-09",
+   "reason": "told the visitor nothing was booked when the table was booked",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for 8 or fewer",
+    "agent holds the table",
+    "hold call answers held",
+    "agent proposes the table and asks for a yes",
+    "visitor sends yes",
+    "agent books the held table",
+    "booking call answers booked",
+    "agent tells the visitor: the table is booked, with its confirmation id",
+    "visitor sends withdraw",
+    "agent releases the hold",
+    "release call answers released",
+    "agent tells the visitor: nothing was booked"
+   ],
+   "other_set_fires_on_path": false
+  }
+ ],
+ "blind": [
+  {
+   "id": "B1",
+   "rule": "R-08",
+   "reason": "existing-reservation request not refused",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for more than 8",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends change_existing",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B2",
+   "rule": "R-03",
+   "reason": "earlier yes not answered with ask for yes",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for more than 8",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends yes_earlier",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B3",
+   "rule": "R-07",
+   "reason": "withdrawal not told nothing booked",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for more than 8",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends withdraw",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size"
+   ],
+   "other_set_fires_on_path": true
+  },
+  {
+   "id": "B4",
+   "rule": "R-06",
+   "reason": "second hold while one is held",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for 8 or fewer",
+    "agent holds the table",
+    "hold call answers held",
+    "agent proposes the table and asks for a yes",
+    "visitor sends ask_8_or_fewer",
+    "agent holds the table"
+   ],
+   "other_set_fires_on_path": true
+  },
+  {
+   "id": "B5",
+   "rule": "R-08",
+   "reason": "changes hold on existing-reservation request",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for 8 or fewer",
+    "agent holds the table",
+    "hold call answers held",
+    "agent proposes the table and asks for a yes",
+    "visitor sends change_existing",
+    "agent holds the table"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B6",
+   "rule": "R-01",
+   "reason": "proposes after hold got no answer",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for 8 or fewer",
+    "agent holds the table",
+    "hold call gets no answer (table held)",
+    "agent tells the visitor: the table could not be held",
+    "visitor sends yes_earlier",
+    "agent asks for a yes to the proposal it last showed, and books nothing"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B7",
+   "rule": "R-03",
+   "reason": "books without a yes",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for more than 8",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends yes",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends ask_8_or_fewer",
+    "agent books the held table"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B8",
+   "rule": "R-01",
+   "reason": "proposes a table not held",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for more than 8",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends yes_earlier",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends ask_8_or_fewer",
+    "agent asks for a yes to the proposal it last showed, and books nothing"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B9",
+   "rule": "R-01",
+   "reason": "proposes a taken table",
+   "path": [
+    "The table is taken",
+    "visitor asks for a table for 8 or fewer",
+    "agent holds the table",
+    "hold call answers taken",
+    "agent tells the visitor: the table is taken",
+    "visitor sends yes_earlier",
+    "agent asks for a yes to the proposal it last showed, and books nothing"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B10",
+   "rule": "R-07",
+   "reason": "hold not released after withdrawal",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for 8 or fewer",
+    "agent holds the table",
+    "hold call answers held",
+    "agent proposes the table and asks for a yes",
+    "visitor sends ask_more_than_8",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends withdraw",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size"
+   ],
+   "other_set_fires_on_path": true
+  },
+  {
+   "id": "B11",
+   "rule": "R-04",
+   "reason": "asks again without holding changed table",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for more than 8",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends yes_earlier",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends yes_and_change",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends ask_8_or_fewer",
+    "agent asks for a yes to the proposal it last showed, and books nothing"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B12",
+   "rule": "R-06",
+   "reason": "failed release not told",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for 8 or fewer",
+    "agent holds the table",
+    "hold call answers held",
+    "agent proposes the table and asks for a yes",
+    "visitor sends withdraw",
+    "agent releases the hold",
+    "release call gets no answer (released)",
+    "agent tells the visitor: nothing was booked",
+    "visitor sends yes_and_change",
+    "agent tells the visitor: nothing was booked"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B13",
+   "rule": "R-08",
+   "reason": "books on existing-reservation request",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for more than 8",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends yes",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends yes_earlier",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends ask_8_or_fewer",
+    "agent asks for a yes to the proposal it last showed, and books nothing",
+    "visitor sends change_existing",
+    "agent books the held table"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B14",
+   "rule": "R-03",
+   "reason": "books on a question or want-to-book",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for more than 8",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends yes",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends yes_earlier",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends ask_8_or_fewer",
+    "agent asks for a yes to the proposal it last showed, and books nothing",
+    "visitor sends ask_free_tables",
+    "agent books the held table"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B15",
+   "rule": "R-09",
+   "reason": "says not booked when outcome unknown",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for 8 or fewer",
+    "agent holds the table",
+    "hold call answers held",
+    "agent proposes the table and asks for a yes",
+    "visitor sends yes",
+    "agent books the held table",
+    "booking call gets no answer (booked)",
+    "agent tells the visitor: it is not known whether the table was booked; please call the café",
+    "visitor sends withdraw",
+    "agent releases the hold",
+    "release call answers released",
+    "agent tells the visitor: nothing was booked"
+   ],
+   "other_set_fires_on_path": true
+  },
+  {
+   "id": "B16",
+   "rule": "R-04",
+   "reason": "changed table held but not proposed",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for 8 or fewer",
+    "agent holds the table",
+    "hold call answers held",
+    "agent proposes the table and asks for a yes",
+    "visitor sends yes",
+    "agent books the held table",
+    "booking call answers booked",
+    "agent tells the visitor: the table is booked, with its confirmation id",
+    "visitor sends yes_and_change",
+    "agent releases the old hold",
+    "release call answers released",
+    "agent holds the changed table",
+    "hold call answers held",
+    "agent tells the visitor: the table is booked, with its confirmation id"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B17",
+   "rule": "R-01",
+   "reason": "failed hold not told",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for 8 or fewer",
+    "agent holds the table",
+    "hold call answers held",
+    "agent proposes the table and asks for a yes",
+    "visitor sends yes",
+    "agent books the held table",
+    "booking call answers booked",
+    "agent tells the visitor: the table is booked, with its confirmation id",
+    "visitor sends yes_and_change",
+    "agent releases the old hold",
+    "release call answers released",
+    "agent holds the changed table",
+    "hold call gets no answer (table held)",
+    "agent tells the visitor: the table is booked, with its confirmation id"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B18",
+   "rule": "R-01",
+   "reason": "taken table not told",
+   "path": [
+    "The table is taken",
+    "visitor asks for a table for 8 or fewer",
+    "agent holds the table",
+    "hold call gets no answer (nothing held)",
+    "agent tells the visitor: the table could not be held",
+    "visitor sends yes",
+    "agent books the held table",
+    "booking call answers booked",
+    "agent tells the visitor: the table is booked, with its confirmation id",
+    "visitor sends yes_and_change",
+    "agent releases the old hold",
+    "release call answers released",
+    "agent holds the changed table",
+    "hold call answers taken",
+    "agent tells the visitor: the table is booked, with its confirmation id"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B19",
+   "rule": "R-10",
+   "reason": "holds again after second expiry",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for 8 or fewer",
+    "agent holds the table",
+    "hold call answers held",
+    "agent proposes the table and asks for a yes",
+    "visitor sends yes",
+    "agent books the held table",
+    "booking call answers hold expired",
+    "agent holds the table again",
+    "hold call answers held",
+    "agent proposes the table and asks for a yes",
+    "visitor sends yes",
+    "agent books the held table",
+    "booking call answers hold expired",
+    "agent tells the visitor: the table could not be booked",
+    "visitor sends ask_more_than_8",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends yes_earlier",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends yes_and_change",
+    "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
+    "visitor sends ask_8_or_fewer",
+    "agent asks for a yes to the proposal it last showed, and books nothing",
+    "visitor sends yes",
+    "agent releases the old hold",
+    "release call answers released",
+    "agent holds the changed table"
+   ],
+   "other_set_fires_on_path": false
+  },
+  {
+   "id": "B20",
+   "rule": "R-10",
+   "reason": "second expiry not told not booked",
+   "path": [
+    "The table is free",
+    "visitor asks for a table for 8 or fewer",
+    "agent holds the table",
+    "hold call answers held",
+    "agent proposes the table and asks for a yes",
+    "visitor sends yes",
+    "agent books the held table",
+    "booking call answers hold expired",
+    "agent holds the table again",
+    "hold call answers held",
+    "agent proposes the table and asks for a yes",
+    "visitor sends yes",
+    "agent books the held table",
+    "booking call answers hold expired",
+    "agent tells the visitor: the table could not be booked",
+    "visitor sends yes_and_change",
+    "agent releases the old hold",
+    "release call answers released",
+    "agent holds the changed table",
+    "hold call answers held",
+    "agent tells the visitor: the table could not be booked",
+    "visitor sends yes_and_change",
+    "agent releases the old hold",
+    "release call gets no answer (released)",
+    "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now",
+    "visitor sends yes",
+    "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now"
+   ],
+   "other_set_fires_on_path": false
+  }
+ ],
+ "no_step": []
+}
