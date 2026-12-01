@@ -229,7 +229,7 @@
     "refused": {
       "value": {"answer": "refused"},
       "source": "free choice",
-      "note": "task 133: what harness/real.py gives the agent for a call the café's booking system raises an input error on, which the booking tools never send (architecture notes, AD-1): a booking or a release of a hold its store does not have, such as one already booked or one never placed, or a hold at a time in between (C-16), which the booking system rejects as a safety net (AD-3). Only a scripted agent sends one. Not an answer of the booking system, which C-01, C-04 and C-05 do not give, so the store is unchanged and the run goes on to its verdict"
+      "note": "task 133: what harness/real.py gives the agent for a call the café's booking system raises an input error on, which the booking tools never send (architecture notes, AD-1): a booking or a release of a hold its store does not have, such as one already booked or one never placed, a hold at a time in between (C-16), or a hold whose start is outside the allowed window on the booking system's clock (R-14, C-24, C-25), which the booking system rejects as a safety net (AD-3). Only a scripted agent sends one. Not an answer of the booking system, which C-01, C-04 and C-05 do not give, so the store is unchanged and the run goes on to its verdict"
     }
   },
   "visitor": {
