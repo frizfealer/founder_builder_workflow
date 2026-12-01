@@ -112,11 +112,13 @@ def test_open_walk_marks_a_break_only_one_set_gives():
 
 
 def test_open_walk_marks_a_break_both_sets_give():
-    """Should mark a break as given by both when the other set's checker of that rule fires on its path, at an end too."""
+    """Should mark a break as given by both when the other set's checker of that rule fires on its path, at an end too,
+    or at the end the visitor's leaving makes from the path's last state."""
     blind = [dict(id="R-1", step=None, end=lambda s: "held at the end" if s.held else None)]
     walk = csm.open_walk(TOY, [dict(id="R-1", step=_hold_break, end=None)], blind)
     assert walk["blind"][0]["other_set_fires_on_path"] is True
-    assert walk["own"][0]["other_set_fires_on_path"] is False  # its path stops at the hold, before the end
+    # Its path stops at the hold, a visitor's turn; the blind end checker fires once the visitor's step ends it.
+    assert walk["own"][0]["other_set_fires_on_path"] is True
 
 
 def test_open_walk_lists_states_with_no_step():

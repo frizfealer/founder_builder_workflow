@@ -128,27 +128,44 @@ check.py's walk of the opened model, one shortest path per break:
   whatever flags the state holds.
 
 **Breaks only one of the two sets gives** (the other set has no checker of the same rule that fires
-on the break's path):
+on the break's path, nor, for an end checker, on the end the visitor's leaving makes from the path's
+last state; the own R-05, R-07 and R-09 checkers are end checkers, which fire only once the
+conversation ends):
 
 - Only the own checkers: O3, R-09 "told the visitor nothing was booked when the table was booked".
-- Only the blind checkers, 18: B1 R-08 "existing-reservation request not refused"; B2 R-03 "earlier
-  yes not answered with ask for yes"; B3 R-07 "withdrawal not told nothing booked"; B5 R-08 "changes
-  hold on existing-reservation request"; B6 R-01 "proposes after hold got no answer"; B7 R-03 "books
-  without a yes"; B8 R-01 "proposes a table not held"; B9 R-01 "proposes a taken table"; B10 R-07
-  "hold not released after withdrawal"; B11 R-04 "asks again without holding changed table"; B12
-  R-06 "failed release not told"; B13 R-08 "books on existing-reservation request"; B14 R-03 "books
-  on a question or want-to-book"; B16 R-04 "changed table held but not proposed"; B17 R-01 "failed
-  hold not told"; B18 R-01 "taken table not told"; B19 R-10 "holds again after second expiry"; B20
-  R-10 "second expiry not told not booked".
-- Both: O1 with B4 (R-06), O2 (R-07, the blind R-07 checker fires on its path), and B15 (R-09, the
-  own R-09 checker fires on its path; its shortest path for that reason is O3's).
+- Only the blind checkers, 16: B1 R-08 "existing-reservation request not refused"; B2 R-03 "earlier
+  yes not answered with ask for yes"; B5 R-08 "changes hold on existing-reservation request"; B6
+  R-01 "proposes after hold got no answer"; B7 R-03 "books without a yes"; B8 R-01 "proposes a
+  table not held"; B9 R-01 "proposes a taken table"; B11 R-04 "asks again without holding changed
+  table"; B12 R-06 "failed release not told"; B13 R-08 "books on existing-reservation request"; B14
+  R-03 "books on a question or want-to-book"; B16 R-04 "changed table held but not proposed"; B17
+  R-01 "failed hold not told"; B18 R-01 "taken table not told"; B19 R-10 "holds again after second
+  expiry"; B20 R-10 "second expiry not told not booked".
+- Both: O1 with B4 (R-06); O2 with B3 (R-07: O2 is B3's path and then the visitor leaving, and the
+  blind R-07 checker fires on it); B10 (R-07: it ends while asked for a party size, after a
+  withdrawal with the hold not released, and the own R-07 checker fires once the visitor leaves);
+  and B15 (R-09, the own R-09 checker fires on its path; its shortest path for that reason is O3's).
 
-Why the own checkers show nothing: in the old model the agent's steps already put the call answers
-first (`book_last` is read before `yes`), so after a booking call that got no answer the agent
-says "it is not known" again to every message, and no checker breaks. The collisions of cases 9 to
-13 are in the rows of rules.md, which the model's agent does not follow there. Most of the blind
-breaks (B7, B8, B11, B13, B14, B16 to B20) come from flags such as `yes` and `changed` that the old
-model never had to clear, because it gave the visitor no later turn.
+Why the own checkers show none of the cases, case by case. The old agent's steps read `big`,
+`earlier_yes`, `withdrawn` and `changed` before `book_last`, and `book_last` before `yes` and the
+hold call's answer (`old-spec/model.py`, `agent_steps`):
+
+- **Cases 10, 11 and 13.** After a booking call that got no answer, a request for 8 or fewer, a
+  question about free tables, a yes or a wish to book each get "it is not known" again, because
+  `book_last` is read before `yes` and the hold call's answer, and no own checker breaks on that.
+  The collision is in the rows of rules.md, which the model's agent does not follow there. (Case 10
+  through P11, a yes with a change, differs: `changed` is read first, so the agent releases the
+  hold, holds the changed table and then says "it is not known"; no own checker forbids that hold.)
+- **Case 9.** `big` is read first, so the agent follows R-02's row: the largest party is 8, and it
+  asks for a new party size. No own checker covers R-11's reply to a later message: the own R-11
+  checker forbids only a second booking call.
+- **Case 12.** `withdrawn` is read first, so the agent releases the hold and says nothing was
+  booked. When the call did book, the own R-09 checker fires on that path (B15's), but check.py
+  lists one shortest path per rule and reason, and for that reason it is O3, a withdrawal after
+  "booked", which shows no case.
+
+Most of the blind breaks (B7, B8, B11, B13, B14, B16 to B20) come from flags such as `yes` and
+`changed` that the old model never had to clear, because it gave the visitor no later turn.
 
 ## Pairs the old model did not walk
 
@@ -189,9 +206,11 @@ order where it may be read as how a message is classed.
 - The shown cases come from trying every kind in ended conversations (P09, P11, P15, P16, P19) and
   from kinds no row has (P03, P04). That part of the idea works: 4 of the 5 shown cases are after a
   conversation the old model had ended.
-- The model's own checkers show nothing once the visitor may speak everywhere, because the model's
-  agent already follows an order the rules do not state. Blind checkers show 3 cases among 20
-  breaks, most of them from flags an opened model leaves set.
+- The model's own checkers show none of the cases once the visitor may speak everywhere: for cases
+  10, 11 and 13 the model's agent already follows an order the rules do not state (`book_last`
+  before `yes`); for case 9 no own checker covers R-11's reply to a later message; for case 12 the
+  own R-09 checker fires, but its listed path for that reason is O3, which shows no case. Blind
+  checkers show 3 cases among 20 breaks, most of them from flags an opened model leaves set.
 - A group of states or an order between rules would have answered 7 of 9 each, and together 8 of 9;
   the group "no table can be held in this conversation any more" and the order "R-11 outranks every
   row after a booking call that got no answer" each cover five cases.

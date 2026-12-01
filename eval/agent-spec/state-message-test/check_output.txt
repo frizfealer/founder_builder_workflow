@@ -38,17 +38,17 @@ Breaks with the own checkers: 3; only this set: 1
   O1 R-06: held a second table while the first was still held (7 steps)
   O2 R-07: the visitor withdrew and the hold was not released (6 steps)
   O3 R-09: told the visitor nothing was booked when the table was booked (13 steps)  [only this set]
-Breaks with the blind checkers: 20; only this set: 18
+Breaks with the blind checkers: 20; only this set: 16
   B1 R-08: existing-reservation request not refused (5 steps)  [only this set]
   B2 R-03: earlier yes not answered with ask for yes (5 steps)  [only this set]
-  B3 R-07: withdrawal not told nothing booked (5 steps)  [only this set]
+  B3 R-07: withdrawal not told nothing booked (5 steps)
   B4 R-06: second hold while one is held (7 steps)
   B5 R-08: changes hold on existing-reservation request (7 steps)  [only this set]
   B6 R-01: proposes after hold got no answer (7 steps)  [only this set]
   B7 R-03: books without a yes (7 steps)  [only this set]
   B8 R-01: proposes a table not held (7 steps)  [only this set]
   B9 R-01: proposes a taken table (7 steps)  [only this set]
-  B10 R-07: hold not released after withdrawal (9 steps)  [only this set]
+  B10 R-07: hold not released after withdrawal (9 steps)
   B11 R-04: asks again without holding changed table (9 steps)  [only this set]
   B12 R-06: failed release not told (11 steps)  [only this set]
   B13 R-08: books on existing-reservation request (11 steps)  [only this set]

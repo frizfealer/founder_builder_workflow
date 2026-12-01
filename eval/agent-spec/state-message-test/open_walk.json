@@ -91,7 +91,7 @@
     "visitor sends withdraw",
     "agent tells the visitor: the largest party is 8 people, and asks for a new party size"
    ],
-   "other_set_fires_on_path": false
+   "other_set_fires_on_path": true
   },
   {
    "id": "B4",
@@ -198,7 +198,7 @@
     "visitor sends withdraw",
     "agent tells the visitor: the largest party is 8 people, and asks for a new party size"
    ],
-   "other_set_fires_on_path": false
+   "other_set_fires_on_path": true
   },
   {
    "id": "B11",

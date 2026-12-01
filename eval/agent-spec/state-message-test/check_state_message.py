@@ -19,8 +19,8 @@ with three files of data:
   visitor step (open-model/model.py's KIND_OF_STEP gives the kind of each old visitor step).
 - open_walk.json: check.py's walk (explore, find_breaks) of open-model/model.py, once with the old
   model's own rule checkers and once with blind_rules.py's: each break with its shortest path and
-  whether the other set has a checker of the same rule that fires on that path; and each state in
-  which the agent has no step.
+  whether the other set has a checker of the same rule that fires on that path, or on the end the
+  visitor's leaving makes from its last state; and each state in which the agent has no step.
 
 It measures and does not gate: it exits 0 whatever it lists.
 """
@@ -150,19 +150,25 @@ def _break_points(m, parent, edges, rules):
 
 
 def _fires_on(m, rules, rule_id, steps):
+    """Whether a checker of rule_id in rules fires on the path `steps`, or, if it is an end checker, on an
+    end a visitor's step makes from the path's last state. An end checker fires only once the
+    conversation ends, so without that a break the other set finds at a visitor's turn would count as
+    one this set does not give, though it gives it as soon as the visitor leaves."""
+    ends = [b for _, _, b in steps if m.is_end(b)]
+    ends += [t for st, t in m.successors(steps[-1][2]) if st.actor == "customer" and m.is_end(t)]
     for r in rules:
         if r["id"] != rule_id:
             continue
         if r.get("step") and any(r["step"](a, st, b) for a, st, b in steps):
             return True
-        if r.get("end") and any(m.is_end(b) and r["end"](b) for _, _, b in steps):
+        if r.get("end") and any(r["end"](b) for b in ends):
             return True
     return False
 
 
 def open_walk(m, own_rules, blind_rules):
     """check.py's walk of m with each set of rule checkers: its breaks, each marked with whether the other
-    set has a checker of the same rule that fires on the break's path; and the states with no step."""
+    set has a checker of the same rule that fires on the break's path (see _fires_on); and the states with no step."""
     parent, edges = check.explore(m)
     sets = {"own": list(own_rules), "blind": list(blind_rules)}
     out = {"states": len(parent), "steps": sum(len(v) for v in edges.values())}
