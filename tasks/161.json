@@ -1,0 +1,42 @@
+{
+  "id": 161,
+  "title": "agent-spec: a test of a state-by-message check on the café spec, against the collisions and gaps found later",
+  "item": "A script walks every pair of a state of the café spec's model and a kind of visitor message, on the spec as it stood before the later fixes, and lists each pair where two rows apply or none; the list is compared with the collisions and gaps found one at a time since 2026-11-25, against a pass bar set beforehand",
+  "motivation": "Two rules of the café spec gave different answers for one situation twice on 2026-11-30 (task 155: a general row against R-10 for a twice-expired table; task 160: R-02 against R-11 after a booking call that got no answer), and earlier fixes added cases no row covered (tasks 110, 114, 144, 151). check.py did not show them: spec/model.py ended the conversation at \"booking unknown, visitor told\" and, until task 155, at \"could not be booked\", so no visitor message was tried there, and what the model leaves out \"to stay finite\" is prose no script reads. The owner asked how to check that for each state and each kind of request exactly one row applies, and agreed to measure before changing the skill (chat, 2026-11-30). Task 105 measured a nearby idea, tables with condition columns, on Harbor Goods and failed (1 of 9 gaps shown, bar 5), because those gaps turned on what happens across turns; a walk over states carries that, which is a reason to test it and not a proof.",
+  "notes": "A MEASUREMENT IN THE FORM OF TASK 105 (eval/agent-spec/decision-table-test/): no skill changes. THE SPEC UNDER TEST: the café spec at the commit before task 110's merge, or the earliest commit that holds a model.py the script can read; the builder names the commit. THE LABELLED SET, written to eval/agent-spec/state-message-test/cases.json with its sources before anything is run: (1) a visitor asks which tables are free (task 110); (2) a yes after a change that could not be carried out (task 110); (3) a request that comes as a question about free tables with all three details (task 114); (4) a time in between asked while a table is held, C-20 (task 128); (5) a start outside the window asked while a table is held, C-28 (task 144); (6) the agent must hold again and the start is by then outside the window, C-29 (task 144); (7) a new time named after the window was stated, C-30 (task 151); (8) a visitor asks again for a twice-expired table (task 155); (9) a party over 8 after a booking call that got no answer (task 160); plus each case task 160's builder lists under its done_means line (4). A case that did not exist as a possibility at the commit under test (the window, before task 144) is marked not applicable, with the reason, and leaves the count. THE CHECK: (a) a helper that has not seen the labelled set writes the list of visitor message kinds from the spec's own rows and, for each row, a condition a script can evaluate on a state and a message kind; (b) a script with no model call walks every state the model reaches in which the agent has spoken, ended conversations included, with every message kind, and lists each pair where two rows apply and each where none but the fallback applies; (c) a second helper marks, for each labelled case, whether a listed pair shows it, and for each listed pair which case it shows or none. PASS BAR, set here before the run: at least 5 of every 8 applicable cases shown (62 percent), and at most half of the listed pairs showing no labelled case. The report says pass or fail by those two counts and what the check cost to write for one spec. NOT IN THIS TASK: any change to agent-spec, to check.py or to the café spec; on a pass the owner decides on an iterate task with trials. Waits for task 160, whose builder's list joins the labelled set.",
+  "depends_on": [
+    {
+      "id": 160,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) eval/agent-spec/state-message-test/cases.json holds the labelled cases with their sources and was committed before the script's output. (2) The folder holds the message kinds and row conditions the first helper wrote, unchanged by the builder, and a script with tests that makes no model call and lists each pair of state and message kind where two rows apply or none applies. (3) A report gives, by the comparison file's counts: the applicable cases shown out of the applicable cases, the listed pairs that show no case out of the listed pairs, and pass or fail by the bar in the notes, which the report quotes. (4) No file of the agent-spec skill and no spec file is changed. (5) tasks.py lint passes and the commands of each skill's and eval folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "agent-spec",
+    "agent-eval"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-11-30",
+  "finished": "",
+  "summary": {
+    "what": [
+      "A script tries every kind of visitor message in every state of an older café spec, ended conversations included, and lists where two rules apply or none does.",
+      "That list is compared with the collisions and gaps that later tasks found one at a time.",
+      "A report gives the count against a pass bar set beforehand."
+    ],
+    "outcome": "We know from a count, not an opinion, whether this check would have shown most of the café spec's later fixes in one pass, before any change to the agent-spec skill.",
+    "scope": "Adds one folder of test material under the agent-spec eval folder: the cases, the script with tests, and a report. Changes no skill and no spec.",
+    "risk": "Low. Nothing the workflow uses changes. The cost of a wrong result is a wrong decision later on whether to build the check into agent-spec; the bar is set beforehand to limit that.",
+    "cost": "One builder run with two helpers and one review, no Claude API calls. About 300,000 to 500,000 agent tokens, near task 105; estimates by Claude in chat have run low."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-30 on the owner's yes (chat) to measuring first. Proposed: every field is a draft until the owner sets Ready."
+}
