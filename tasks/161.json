@@ -24,7 +24,7 @@
     "agent-eval"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-11-30",
   "finished": "",
   "summary": {
@@ -39,5 +39,5 @@
     "risk": "Low. Nothing the workflow uses changes. The cost of a wrong result is a wrong decision later on whether to build the check into agent-spec; the bar is set beforehand to limit that.",
     "cost": "One builder run with three helpers and one review, no Claude API calls. About 400,000 to 700,000 agent tokens; estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-11-30 on the owner's yes (chat) to measuring first. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by Claude in chat on 2026-11-30 on the owner's yes (chat) to measuring first. Proposed: every field is a draft until the owner sets Ready. On 2026-11-30 the owner said yes to Ready (chat)."
 }
