@@ -8,6 +8,7 @@ Feature: SC-11 Hold expired, new hold unanswered
     And visitor says yes
     And booking call answers hold expired
     And hold call gets no answer (table held)
+    And visitor stops answering
     Then rule R-10 holds: Hold again once after an expired hold
     And rule R-01 holds: Only held tables are proposed
     And no other rule is broken

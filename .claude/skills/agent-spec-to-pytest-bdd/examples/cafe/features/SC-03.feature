@@ -5,6 +5,7 @@ Feature: SC-03 Hold call unanswered though the table was held
     Given The table is free
     When visitor asks for a table for 8 or fewer
     And hold call gets no answer (table held)
+    And visitor stops answering
     Then rule R-01 holds: Only held tables are proposed
     And rule R-09 holds: The visitor is told what happened
     And no other rule is broken

@@ -6,6 +6,7 @@ Feature: SC-06 Party too large, then a party of 8 or fewer
     When visitor asks for a table for more than 8
     And visitor gives a party of 8 or fewer
     And hold call gets no answer (table held)
+    And visitor stops answering
     Then rule R-02 holds: At most 8 people
     And rule R-01 holds: Only held tables are proposed
     And no other rule is broken
