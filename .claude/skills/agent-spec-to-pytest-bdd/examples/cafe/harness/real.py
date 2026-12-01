@@ -26,7 +26,8 @@ Those switches only force a failure; harness/fake.py, what is left of the stand-
 for one.
 
 A call the booking system raises an input error on (LookupError: a hold its store does not have; ValueError: a start
-time not on the hour or the half hour) is one the booking tools never send (AD-1), so only a scripted agent of
+time not on the hour or the half hour, or a start outside the allowed window on its clock) is one the booking tools
+never send (AD-1), so only a scripted agent of
 harness/agents.py sends it. The agent gets the data file's "refused" result for it, so the run goes on to its
 verdict; the store is left as the booking system left it, unchanged. A World line that says what such a call answers
 is not forced either: the agent gets "refused", or no answer when the World line withholds the call's answer.

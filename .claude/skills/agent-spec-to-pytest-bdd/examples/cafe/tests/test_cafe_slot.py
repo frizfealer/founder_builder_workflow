@@ -40,8 +40,8 @@ class ScriptedModel:
 def run(sc_id, *replies):
     """The scenario with the café agent in the slot, its model scripted, against the café's own booking system."""
     first, *rest = scenario(sc_id)["world"]
-    agent = CafeAgentInSlot(Conversation(ScriptedModel(*replies)))
     with fresh() as system:
+        agent = CafeAgentInSlot(Conversation(ScriptedModel(*replies), system.now))
         system.start(table_free=first == "The table is free")
         return Driver([world_line(l) for l in rest], system, agent).run()
 
@@ -68,9 +68,9 @@ def test_cafe_agent_books_sc08_through_the_slot():
 
 def test_cafe_agent_hears_an_unanswered_hold_as_an_error_result():
     """Should hand the agent an unanswered hold as unanswered, so its booking tools say unknown, and play SC-03 out."""
-    conversation = Conversation(ScriptedModel(("tool", "hold_table", TERMS), ("say", "not_held", {})))
     first, *rest = scenario("SC-03")["world"]
     with fresh() as system:
+        conversation = Conversation(ScriptedModel(("tool", "hold_table", TERMS), ("say", "not_held", {})), system.now)
         system.start(table_free=True)
         r = Driver([world_line(l) for l in rest], system, CafeAgentInSlot(conversation)).run()
     assert r.over and r.played == r.lines

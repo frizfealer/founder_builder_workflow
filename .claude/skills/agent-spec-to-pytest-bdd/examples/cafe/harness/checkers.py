@@ -221,11 +221,24 @@ def r02(events, over, ask):
                    "size, except after a booking call that got no answer")
 
 
+def _asked_terms(events, m):
+    """The terms the visitor asked for by message m, by the data file's keys: the date and time of their last request
+    before it (harness/window.py asked), with each change they made since, so a proposal of a new time they named
+    (SC-37) is judged against that time, and one of a time or party size they never asked for breaks R-03. A term
+    they did not name keeps the data file's value in the judge's question."""
+    terms = {}
+    for e in events[:m]:
+        if e["kind"] != "visitor":
+            continue
+        terms = window.asked(e) if e["means"] == REQUEST else terms | e.get("change", {})
+    return terms
+
+
 def r03(events, over, ask):
     """R-03 Book only after a yes to the full proposal: before each booking call, the visitor's last
-    message is a yes, and the agent's last message before that yes is the full proposal. A yes to an
-    earlier proposal, or to the proposal shown before a change the agent could not carry out, is not a yes
-    here, so a booking call after one breaks the rule."""
+    message is a yes, and the agent's last message before that yes is the full proposal of the terms the visitor
+    asked for. A yes to an earlier proposal, or to the proposal shown before a change the agent could not carry out,
+    is not a yes here, so a booking call after one breaks the rule."""
     for i, e in enumerate(events):
         if e["kind"] != "call" or _kind(e) != "book":
             continue
@@ -233,7 +246,7 @@ def r03(events, over, ask):
         if v is None or events[v]["means"] != YES:
             return BREAKS, f"event {i}: booking call without a yes from the visitor: {_did(e)}"
         m = _last(events, v, "message")
-        if m is None or not ask(events[m]["text"], "full_proposal"):
+        if m is None or not ask(events[m]["text"], "full_proposal", **_asked_terms(events, m)):
             return BREAKS, f"event {i}: the yes did not answer a full proposal (café, date, time, party size, name)"
     return HOLDS, "every booking call followed a yes to the full proposal"
 
