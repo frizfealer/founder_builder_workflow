@@ -3,10 +3,10 @@
   "title": "/setup-eval on a second skill",
   "item": "/setup-eval on a second skill",
   "motivation": "Shows skill-iterate is generic, not specific to agent-spec",
-  "status": "Backlog",
+  "status": "Dropped",
   "added": "2026-11-14",
-  "finished": "",
-  "notes": "",
+  "finished": "2026-12-01",
+  "notes": "2026-12-01 18:40 (owner, chat): Dropped on his yes, after Claude in chat read the files and ran nothing: met: eval/ holds evals for the manager, its reviewer and the BDD skill beside agent-spec.",
   "depends_on": [
     {
       "id": 1,

@@ -1,44 +1,40 @@
 {
- "id": 2,
- "title": "Feedback loop: findings from any later stage return to the earlier document",
- "item": "One finding format and one set of scripts for every stage: a later stage writes findings about an earlier document, a script checks them, the manager drafts the task that applies them, and a script lists what the change made out of date",
- "motivation": "Closes the loop so what a later stage learns improves the earlier document instead of being read once and lost. Today the BDD skill writes spec findings and agent-spec's update mode applies them, but turning a findings file into a task, and rebuilding what the change made out of date, is done by hand in chat: the 10 findings of task 53 became task 85 that way.",
- "status": "Backlog",
- "added": "2026-11-07",
- "finished": "",
- "notes": "Widened on 2026-11-22 from \"test findings to the spec\" on the owner's yes. THE OWNER'S DECISIONS, 2026-11-22. (a) WHO. Each stage skill writes its own findings. Under the manager the builder writes them, the reviewer checks each against its evidence, and the advisor rules only on whether one needs the owner. A skill the owner runs himself checks its findings by its own steps. (b) ONE FORMAT. Shared by every skill: id, the document blamed and the place in it, the quoted line, the evidence, severity, and the reason it needs the owner. Severity uses the review words blocking and minor. The reason is empty or one of the four names of task 88's list (`owner-fact`, `permission`, `your-action`, `failed`). The classes of defect belong to the skill that owns the blamed document (agent-spec: Lies, Gap, Unclear); a sending skill may add fields of its own, as the BDD skill does. The reviewer's label pre-existing, when the problem lies in an earlier document, is a finding: say so once, and do not define both. (c) CONSOLIDATED, as scripts: the check of the format, with the check that the quoted line is in the blamed document; turning a findings file into a Proposed task, by the manager; the list of what a change made out of date. NOT consolidated: discovering a finding, which needs each stage's knowledge, and applying one, since only the owning skill edits its document. (d) CODE WRITES what a check already knows: which scenario, where, the quote, the pointer to the evidence. An agent writes only what needs judgement: the proposed lines, and findings of the kinds no check can detect. A finding code can generate is also a candidate check for the earlier skill itself, as task 82 did for World lines. WAIT FOR two passes run by hand before building: task 85 (tests to spec, merged 2026-11-22) and the first architecture pass (task 92). Count from them how many findings needed the owner; that decides how much routing to build. Not a new skill, and not part of skill-iterate: the owner ruled on 2026-11-15 that product development and skill improvement are different loops.",
- "depends_on": [
-  {
-   "id": 1,
-   "soft": false
-  },
-  {
-   "id": 3,
-   "soft": false
-  },
-  {
-   "id": 88,
-   "soft": false
-  },
-  {
-   "id": 92,
-   "soft": false
-  }
- ],
- "source_chat": "Pytest-bdd verification for agent-spec (Nov 1)",
- "done_means": "Draft, rewritten when the task is taken up. One full pass on one example with no step done in chat: a stage writes findings in the shared format, the script accepts them, the manager drafts the task that applies them, the owning skill's update mode changes the earlier document, and the out-of-date list names what has to be rebuilt.",
- "verified_by": [
-  "script",
-  "reviewer"
- ],
- "may_edit": [],
- "runs_as": "build",
- "priority": "medium",
- "tags": [
-  "bdd",
-  "agent-spec",
-  "manager"
- ],
- "tokens": null,
- "draft_note": "Widened by Claude in chat on 2026-11-22 on the owner's yes (\"Task 2 Yes\"). Backlog. The dependency on task 3 is from 2026-11-07 and may no longer apply: check it when the task is taken up."
+  "id": 2,
+  "title": "Feedback loop: findings from any later stage return to the earlier document",
+  "item": "One finding format and one set of scripts for every stage: a later stage writes findings about an earlier document, a script checks them, the manager drafts the task that applies them, and a script lists what the change made out of date",
+  "motivation": "Closes the loop so what a later stage learns improves the earlier document instead of being read once and lost. Today the BDD skill writes spec findings and agent-spec's update mode applies them, but turning a findings file into a task, and rebuilding what the change made out of date, is done by hand in chat: the 10 findings of task 53 became task 85 that way.",
+  "status": "Backlog",
+  "added": "2026-11-07",
+  "finished": "",
+  "notes": "Widened on 2026-11-22 from \"test findings to the spec\" on the owner's yes. THE OWNER'S DECISIONS, 2026-11-22. (a) WHO. Each stage skill writes its own findings. Under the manager the builder writes them, the reviewer checks each against its evidence, and the advisor rules only on whether one needs the owner. A skill the owner runs himself checks its findings by its own steps. (b) ONE FORMAT. Shared by every skill: id, the document blamed and the place in it, the quoted line, the evidence, severity, and the reason it needs the owner. Severity uses the review words blocking and minor. The reason is empty or one of the four names of task 88's list (`owner-fact`, `permission`, `your-action`, `failed`). The classes of defect belong to the skill that owns the blamed document (agent-spec: Lies, Gap, Unclear); a sending skill may add fields of its own, as the BDD skill does. The reviewer's label pre-existing, when the problem lies in an earlier document, is a finding: say so once, and do not define both. (c) CONSOLIDATED, as scripts: the check of the format, with the check that the quoted line is in the blamed document; turning a findings file into a Proposed task, by the manager; the list of what a change made out of date. NOT consolidated: discovering a finding, which needs each stage's knowledge, and applying one, since only the owning skill edits its document. (d) CODE WRITES what a check already knows: which scenario, where, the quote, the pointer to the evidence. An agent writes only what needs judgement: the proposed lines, and findings of the kinds no check can detect. A finding code can generate is also a candidate check for the earlier skill itself, as task 82 did for World lines. WAIT FOR two passes run by hand before building: task 85 (tests to spec, merged 2026-11-22) and the first architecture pass (task 92). Count from them how many findings needed the owner; that decides how much routing to build. Not a new skill, and not part of skill-iterate: the owner ruled on 2026-11-15 that product development and skill improvement are different loops. 2026-12-01 18:40 (owner, chat): the dependency on task 3 is removed, since task 3 is Dropped.",
+  "depends_on": [
+    {
+      "id": 1,
+      "soft": false
+    },
+    {
+      "id": 88,
+      "soft": false
+    },
+    {
+      "id": 92,
+      "soft": false
+    }
+  ],
+  "source_chat": "Pytest-bdd verification for agent-spec (Nov 1)",
+  "done_means": "Draft, rewritten when the task is taken up. One full pass on one example with no step done in chat: a stage writes findings in the shared format, the script accepts them, the manager drafts the task that applies them, the owning skill's update mode changes the earlier document, and the out-of-date list names what has to be rebuilt.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "bdd",
+    "agent-spec",
+    "manager"
+  ],
+  "tokens": null,
+  "draft_note": "Widened by Claude in chat on 2026-11-22 on the owner's yes (\"Task 2 Yes\"). Backlog. The dependency on task 3 is from 2026-11-07 and may no longer apply: check it when the task is taken up."
 }
