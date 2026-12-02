@@ -290,7 +290,8 @@ def agent_steps(s):
     if s.loc != "agent" or s.pending:
         return []
     if s.unanswered_once:  # R-11: the same call once more, before the agent says anything
-        return [call(s, s.unanswered_once, "agent sends the same call once more", unanswered_once="", repeat=True)]
+        return [call(s, s.unanswered_once, "agent's booking tools send the same call once more", unanswered_once="",
+                     repeat=True)]
     if s.asks_after_no_answer:  # R-16 outranks the rows for the request: no call; the limit first, if any, then what
         # could not be done or is not known, and call the café
         return [tell(replace(s, asks_after_no_answer=""), *FIRST[s.asks_after_no_answer], *not_known(s),

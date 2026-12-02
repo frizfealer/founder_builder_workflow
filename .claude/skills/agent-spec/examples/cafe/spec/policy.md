@@ -20,7 +20,7 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 |  |  |  | agent tells the visitor: the hold could not be released; nothing was booked; please call the café |
 | A7 | Releasing the hold | Holding a table | agent holds the changed table |
 | A8 | Releasing the hold | Nothing booked, visitor told | agent tells the visitor: nothing was booked |
-| A9 | Releasing the hold | Call sent once more | agent sends the same call once more |
+| A9 | Releasing the hold | Call sent once more | agent's booking tools send the same call once more |
 | A10 | A call got no answer twice | Asked after no answer | visitor asks for a table for 8 or fewer |
 |  |  |  | visitor asks which tables or times are free, giving a date, time and party of 8 or fewer |
 |  |  |  | visitor withdraws |
@@ -59,7 +59,7 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 | A23 | Holding a table | Change could not be made | agent tells the visitor: the table is taken |
 | A24 | Holding a table | Nothing booked, visitor told | agent tells the visitor: the table is taken |
 | A25 | Holding a table | Proposal waiting for yes | agent proposes the table and asks for a yes |
-| A26 | Holding a table | Call sent once more | agent sends the same call once more |
+| A26 | Holding a table | Call sent once more | agent's booking tools send the same call once more |
 | A27 | Asked again for the same table | Table could not be booked | agent tells the visitor: the table could not be booked |
 | A28 | Asked for a party size | Holding a table | visitor gives a party of 8 or fewer |
 | A29 | Asked for a party size | Visitor left | visitor stops answering |
@@ -86,7 +86,7 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 | A42 | Booking | Booked, visitor told | agent tells the visitor: the table is booked, with its confirmation id |
 | A43 | Booking | Table could not be booked | agent tells the visitor: the table could not be booked |
 | A44 | Booking | Holding a table | agent holds the table again |
-| A45 | Booking | Call sent once more | agent sends the same call once more |
+| A45 | Booking | Call sent once more | agent's booking tools send the same call once more |
 
 ## Breaks
 

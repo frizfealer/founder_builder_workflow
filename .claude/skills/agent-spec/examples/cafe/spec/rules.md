@@ -112,7 +112,7 @@ Rests on: C-02, C-04, C-05, C-33, C-35, C-36, D-22, D-24, D-25
 | the visitor asks to change a reservation that exists | says it cannot change a reservation that exists, and books nothing | R-08 |
 | the hold call answered "held" | proposes the table, showing the full date with its weekday, and asks for a yes | R-01, R-15 |
 | the hold call answered "taken" | says the table is taken and proposes nothing | R-01 |
-| a hold, booking or release call got no answer, the first time it was sent | sends the same call once more, in the same turn, before it says anything to the visitor: a hold with the same request key, a booking or a release for the same hold; then does as the row for the repeat's answer says, or, when the repeat also gets no answer, as the row for that call getting no answer twice says | R-11 |
+| a hold, booking or release call got no answer, the first time it was sent | its booking tools send the same call once more, in the same turn, before it says anything to the visitor: a hold with the same request key, a booking or a release for the same hold; then it does as the row for the repeat's answer says, or, when the repeat also gets no answer, as the row for that call getting no answer twice says | R-11 |
 | the hold call got no answer twice, when sent and when sent once more | says the table could not be held, proposes nothing, and asks the visitor to call the café | R-01, R-16 |
 | the visitor said yes to the proposal | books the held table | R-03 |
 | the visitor said yes to an earlier proposal and asked for no change | books nothing, and asks for a yes to the proposal it last showed | R-03 |

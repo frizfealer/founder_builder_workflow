@@ -49,7 +49,7 @@ stateDiagram-v2
     s10 --> s11: A6 - agent tells the visitor what happened
     s10 --> s2: A7 - agent holds the changed table
     s10 --> s5: A8 - agent tells the visitor what happened
-    s10 --> s8: A9 - agent sends the same call once more
+    s10 --> s8: A9 - agent's booking tools send the same call once more
     s11 --> s12: A10 - visitor asks for something that would need a call or breaks a limit
     s11 --> s13: A11 - visitor asks for a table for more than 8
     s11 --> s17: A12 - visitor leaves
@@ -66,7 +66,7 @@ stateDiagram-v2
     s2 --> s15: A23 - agent tells the visitor what happened
     s2 --> s5: A24 - agent tells the visitor what happened
     s2 --> s7: A25 - agent proposes the table and asks for a yes
-    s2 --> s8: A26 - agent sends the same call once more
+    s2 --> s8: A26 - agent's booking tools send the same call once more
     s20 --> s19: A27 - agent tells the visitor what happened
     s3 --> s2: A28 - visitor gives a party of 8 or fewer
     s3 --> s6: A29 - visitor leaves
@@ -85,4 +85,4 @@ stateDiagram-v2
     s9 --> s14: A42 - agent tells the visitor what happened
     s9 --> s19: A43 - agent tells the visitor what happened
     s9 --> s2: A44 - agent holds the table again
-    s9 --> s8: A45 - agent sends the same call once more
+    s9 --> s8: A45 - agent's booking tools send the same call once more
