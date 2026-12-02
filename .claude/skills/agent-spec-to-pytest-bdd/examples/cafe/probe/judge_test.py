@@ -1,7 +1,9 @@
 """Task 56 part 1: the message judge on the 32 messages of judge_cases.json, 3 times each.
 
 Usage:
-  uv run python probe/judge_test.py            put every case to the judge 3 times, write runs/judge-test.json, print the report
+  uv run python probe/judge_test.py --cap <USD>
+                                               put every case to the judge 3 times, write runs/judge-test.json, print
+                                               the report; --cap is the task's spending cap in USD
   uv run python probe/judge_test.py --report   print the report from runs/judge-test.json, no API call;
                                                exit 1, naming the case, when a case there differs from
                                                judge_cases.json or lacks its 3 answers, and exit 1 unless
@@ -10,12 +12,16 @@ Usage:
 Another cases file (task 51: slice B's judge_cases_b.json) is given with its own result file, pass line and
 ledger, so the defaults above keep task 56's files as they are:
   uv run python probe/judge_test.py --cases judge_cases_b.json --out runs/judge-test-b.json --needed 17 \
-      --ledger runs/task-051-usage.jsonl --stop-at 0.45 [--report]
+      --ledger runs/task-051-usage.jsonl --cap <USD> [--report]
 
 Each case goes through the judge call the rule checkers use: harness.judge.MessageJudge over
 probe.agent.judge_llm, with the question data.json holds under the case's question name. A fresh
 MessageJudge per repeat, since one keeps a single answer per message and question. A reply that is
 neither yes nor no is recorded as "unclear" and does not count as the expected answer.
+
+--cap is the spending cap of the task whose ledger the calls are counted in, the whole ledger's, and has no default:
+no case starts whose cost could take the ledger past it, judged from the larger of CASE_BOUND and the most a case of a
+judge test has cost, an earlier test's included, as the ledger tags each case's calls (probe/money.py Cap, task 171).
 """
 import argparse
 import json
@@ -25,13 +31,19 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 
+import judge_check  # noqa: E402
 from harness.judge import MessageJudge, Unclear, known_sentences, question_text  # noqa: E402
 from probe import money  # noqa: E402
 from probe.agent import judge_llm  # noqa: E402
+from probe.llm import LLM  # noqa: E402
 
 CASES = HERE / "judge_cases.json"
 OUT = HERE / "runs" / "judge-test.json"
+SOURCE = "judge test"  # the ledger's tag for the test's calls
 REPEATS = 3
+# USD one case could cost, however little an earlier case cost: its REPEATS judge calls, each the call a case of
+# judge_check.py makes once, which CASE_BOUND there bounds.
+CASE_BOUND = REPEATS * judge_check.CASE_BOUND
 AT_LEAST = 2  # repeats that must give the expected answer
 NEEDED = 28  # of the cases not marked hard, answered as expected in at least 2 of their 3 repeats
 WORD = {True: "yes", False: "no", None: "unclear"}
@@ -107,16 +119,13 @@ def report(res):
     return "\n".join(lines)
 
 
-def run(llm=None, cases_file=None, out=None, needed=NEEDED, ledger=None, stop_at=None):
-    from probe.llm import LLM
-    llm = llm or LLM()
-    cases_file, out, stop_at = cases_file or CASES, out or OUT, money.STOP_AT if stop_at is None else stop_at
+def run(llm, cases_file, out, needed, ledger, cap_usd):
+    """Put each case of cases_file to the judge, write the result to out and return it; but first, exit naming the
+    case when it could take ledger past cap_usd, the task's spending cap in USD."""
     cases = json.loads(cases_file.read_text(encoding="utf-8"))["cases"]
-    answered = {}
+    answered, cap = {}, money.Cap(ledger, cap_usd, CASE_BOUND, SOURCE)
     for c in cases:
-        if money.spent(ledger) >= stop_at:
-            sys.exit(f"stopped before {c['id']}: {money.spent(ledger):.2f} USD spent, the stop is at {stop_at} USD")
-        answered[c["id"]] = ask_case(llm, c)
+        answered[c["id"]] = cap.run(c["id"], lambda: ask_case(llm, c))
     about = "Task 56 part 1: each message of judge_cases.json" if cases_file == CASES else \
         f"Each message of {cases_file.name}"
     res = result(cases, answered, needed, about)
@@ -132,12 +141,15 @@ def main(args):
     p.add_argument("--needed", type=int, default=NEEDED, help="cases not marked hard that must pass the 2 of 3")
     p.add_argument("--ledger", type=Path, help="the usage ledger the calls are counted in (default task 56's, "
                                                "only with the default cases file; required with another)")
-    p.add_argument("--stop-at", type=float, default=money.STOP_AT, help="USD in the ledger at which no case starts")
+    p.add_argument("--cap", type=float, help="the task's spending cap in USD, which no case may take the ledger past "
+                                             "(required without --report)")
     a = p.parse_args(args)
     cases_file, out = (x if x.is_absolute() else HERE / x for x in (a.cases, a.out))
     if a.ledger is None and cases_file != CASES and not a.report:
         p.error("--ledger is required with a cases file other than judge_cases.json, so its calls stay out of "
                 "task 56's ledger")
+    if a.cap is None and not a.report:
+        p.error("--cap is required: the task's spending cap in USD, which has no default")
     ledger = money.LEDGER if a.ledger is None else a.ledger if a.ledger.is_absolute() else HERE / a.ledger
     if a.report:
         res = json.loads(out.read_text(encoding="utf-8"))
@@ -146,8 +158,8 @@ def main(args):
             print("\n".join(bad))
             sys.exit(1)
     else:
-        money.use_ledger("judge test", ledger)
-        res = run(cases_file=cases_file, out=out, needed=a.needed, ledger=ledger, stop_at=a.stop_at)
+        money.use_ledger(SOURCE, ledger)
+        res = run(llm=LLM(), cases_file=cases_file, out=out, needed=a.needed, ledger=ledger, cap_usd=a.cap)
     print(report(res))
     sys.exit(0 if res["pass_line"]["holds"] else 1)
 
