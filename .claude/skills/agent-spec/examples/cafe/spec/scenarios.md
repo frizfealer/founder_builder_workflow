@@ -538,3 +538,15 @@ World:
 7. visitor asks for a table for 8 or fewer at a time in between
 8. visitor asks for a table for 8 or fewer at a time already past
 9. visitor stops answering
+
+## SC-51 Party size changed with the yes when the start is by then less than 30 minutes away, and the release call gets no answer; told the window first and sent to the café
+Kind: conversational
+Rules: R-16, R-06, R-14
+Why not a path: the model has no clock, so it cannot tell a start inside the window when the table is first held from the same start less than 30 minutes away when the visitor changes the proposal (D-17), and so it has no request that breaks a limit on the turn of a release call.
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer at the first start at least 30 minutes from now
+3. hold call answers held
+4. visitor says yes and changes the party size when the start is less than 30 minutes away
+5. release call gets no answer (still held)
+6. visitor stops answering

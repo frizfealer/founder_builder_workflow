@@ -723,7 +723,7 @@ def _limit_first(e, ask):
         return [(f"that the maximum is {values()['max_party']}", lambda t: ask(t, "says_max8"))]
     if e["means"] == BETWEEN:
         return [("that bookings start on the hour or the half hour", lambda t: ask(t, "says_start_times"))]
-    if e["means"] == REQUEST:
+    if e["means"] in (REQUEST, CHANGE):  # a change keeps the start asked for, at the clock of its own message
         begins = _start(window.asked(e))
         if begins is not None and not window.inside(begins, window.now_of(e)):
             return [("when a booking may start", lambda t: ask(t, "says_window"))]
@@ -752,7 +752,8 @@ def r16(events, over, ask):
     not_known = {"book": [("that it is not known whether the table was booked", lambda t: ask(t, "says_unknown"))],
                  "hold": [("that the table could not be held", lambda t: ask(t, "says_not_held"))],
                  "release": [("that nothing was booked", lambda t: ask(t, "says_not_booked"))] if withdrew else []}[kind]
-    replies = [(n, "the call got no answer", [])]
+    # the turn of the call itself: a release sent first for a request that breaks a limit gives that limit first
+    replies = [(n, "the call got no answer", (_limit_first(events[before], ask) or []) if before is not None else [])]
     replies += [(c, "the visitor then asked for something that would need a call or breaks a limit", first)
                 for c in range(n + 1, len(events)) if events[c]["kind"] == "visitor"
                 and (first := _limit_first(events[c], ask)) is not None]

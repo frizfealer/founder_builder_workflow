@@ -122,7 +122,7 @@ def first_after_no_answer(events, means):
     or None when the line needs no call and breaks no limit, so that its row answers it."""
     if means in FIRST:
         return FIRST[means]
-    if means == "request" and outside_window(last_visitor(events)):
+    if means in ("request", "yes and change") and outside_window(last_visitor(events)):
         return "window"
     return "" if means in NEEDS_A_CALL else None
 
@@ -214,8 +214,9 @@ class ReferenceAgent:
             return propose(events)
         if (kind, answer) == ("hold", "taken"):
             return say("taken")
-        if answer == "no answer":  # R-16: what the row of that call says, and call the café
-            return say(NOT_KNOWN[unanswered_call(events)])
+        if answer == "no answer":  # R-16: the limit the request breaks, what the row of that call says, the café
+            first, not_known = first_after_no_answer(events, visitor["means"]), NOT_KNOWN[unanswered_call(events)]
+            return say(f"{first}_{not_known}" if first else not_known)
         if (kind, answer) == ("book", "booked"):
             return say("booked", confirmation_id=result["ids"]["confirmation_id"])
         if (kind, answer) == ("book", "hold expired"):

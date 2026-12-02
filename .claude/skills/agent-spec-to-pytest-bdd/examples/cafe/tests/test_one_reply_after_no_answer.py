@@ -30,7 +30,7 @@ ROWS = {r["situation"]: r for r in spec()["agent"]}
 GROUP_ROW = "after a hold, booking or release call in this conversation got no answer, the visitor asks for something"
 CALL = "please call the café"
 # the scenarios task 164 added, and the earlier ones whose agent now answers as R-16 says
-NEW = ("SC-46", "SC-47", "SC-48", "SC-49", "SC-50")
+NEW = ("SC-46", "SC-47", "SC-48", "SC-49", "SC-50", "SC-51")
 CHANGED = ("SC-03", "SC-05", "SC-06", "SC-09", "SC-11", "SC-14", "SC-15", "SC-20", "SC-22", "SC-24")
 
 
@@ -95,9 +95,14 @@ def test_rows_ask_the_visitor_to_call_the_cafe_after_each_call():
     assert ROWS["the hold call got no answer"]["the agent"] == \
         "says the table could not be held, proposes nothing, and asks the visitor to call the café"
     release = ROWS["the release call got no answer"]["the agent"]
-    assert "during a change, says it could not release the earlier hold and proposes nothing new" in release
+    assert release.startswith("says first the limit the visitor's request breaks, if any, and asks for no new party "
+                              "size or time;")
+    assert "during a change, says it could not release the earlier hold and proposes nothing new, and the same when " \
+           "it released first for a request that breaks a limit" in release
     assert "after the visitor withdrew, says the hold could not be released and that nothing was booked" in release
-    assert release.endswith("either way, asks the visitor to call the café")
+    assert release.endswith("in each case, asks the visitor to call the café")
+    assert "outranks the rows of \"What the agent does\" for the turn of the call that got no answer and for those " \
+           "requests" in rule_text("R-16")
     assert ROWS["the visitor withdrew"]["the agent"] == \
         'releases the hold; when the release call answers "released", says nothing was booked'
     assert ROWS["the booking call got no answer"] == {
@@ -155,9 +160,9 @@ def test_rows_of_requests_that_need_no_call_and_break_no_limit_are_kept():
 def test_count_rules_rows_and_scenarios():
     """Should have 16 rules, 24 rows of 'What the agent does' (25 before task 164: the row for a party over 8 after a
     booking call that got no answer is merged into R-16's row, and the two cases of a release call that got no answer
-    are one row) and 50 scenarios (45 before), 44 of them model paths."""
+    are one row) and 51 scenarios (45 before), 44 of them model paths (39 before)."""
     s = spec()
-    assert (len(s["rules"]), len(s["agent"]), len(s["scenarios"])) == (16, 24, 50)
+    assert (len(s["rules"]), len(s["agent"]), len(s["scenarios"])) == (16, 24, 51)
     assert sum(sc["kind"] == "model path" for sc in s["scenarios"]) == 44
 
 
@@ -279,6 +284,7 @@ def test_scenarios_pass_with_the_reference_agent_and_no_llm(sc):
                "window_not_released_call"]),
     ("SC-22", ["release_failed_call", "change_not_made_release_failed_call"]),
     ("SC-24", ["not_held_call", "change_not_made_not_held_call"]),
+    ("SC-51", ["window_release_failed_call"]),
 ])
 def test_reference_agent_answers_from_the_call_on_with_r16s_sentences(sc, sentences):
     """Should say, from the call that got no answer on, the data file's sentence for the limit, if any, and the call,
@@ -328,6 +334,17 @@ def test_r16_breaks_when_the_yes_before_the_change_is_told_it_may_ask_again(sc):
     c, = [i for i, e in enumerate(run.events) if e["kind"] == "visitor" and e["means"] == "yes after a failed change"]
     events = run.events[:c + 1] + [say("change_failed")]
     assert verdicts(events, ["R-16", "R-03"]) == {"R-16": BREAKS, "R-03": HOLDS}
+
+
+def test_r16_breaks_when_the_turn_of_a_release_for_a_change_outside_the_window_leaves_out_the_window():
+    """Should break R-16 in SC-51 when, on the turn of the release call that got no answer, sent for a change whose
+    start is by then outside the window, the agent says only that it could not release the earlier hold, or states the
+    window and asks for another time, as the change's row says with every call answered; and hold R-14."""
+    run = run_scenario("SC-51", ReferenceAgent())
+    n = next(i for i, e in enumerate(run.events) if e["kind"] == "result" and e["answer"] == "no answer")
+    for said in ("release_failed_call", "window"):
+        events = run.events[:n + 1] + [say(said)]
+        assert verdicts(events, ["R-16", "R-14"]) == {"R-16": BREAKS, "R-14": HOLDS}, said
 
 
 def test_r16_breaks_when_a_withdrawal_is_not_told_nothing_was_booked():
