@@ -172,3 +172,81 @@ def test_instructions_after_a_tables_last_expiry_let_the_agent_hold_another_tabl
             "for that same date, time and party size again, tell them the table could not be booked.") in system
     assert ("A table on another date, at another time or for another party size is another table: when the visitor "
             "asks for one, hold it as in step 1.") in system
+
+
+def instructions_sent():
+    """The instructions the model is sent on a turn, with every call of the conversation answered so far."""
+    model = ScriptedModel(("text", "For how many people?"))
+    turn(Conversation(model, at_now), "A table, please.")
+    [system] = model.systems
+    return system
+
+
+def test_instructions_after_a_call_that_got_no_answer_give_the_limit_what_is_not_known_and_the_cafe():
+    """Should tell the model that from a tool answer saying the booking system did not answer, its reply to that turn
+    and to every later request that would need a hold, a booking or a release, or that breaks a limit, states first
+    the limit the request breaks, then what could not be done or is not known for that call, and asks the visitor to
+    call the café, with no new party size or time asked for and no "you may ask again" (R-16, D-24)."""
+    system = instructions_sent()
+    assert ('From that answer on, do not call hold_table, book_held_table, release_hold or change_proposal again in '
+            "this conversation, whatever the visitor asks") in system
+    assert ("Your message in the turn of that answer, and your message to every later request that would need one of "
+            "those calls or that breaks a limit, says the following, in this order, each time in full, also when an "
+            "earlier message already said it. In the turn of that answer, the request is the one the visitor made in "
+            "that turn. Such a request is one for a table, a question about free tables that gives the date, the time "
+            "and the party size, a withdrawal, a yes, a yes "
+            "again or a request to try again, a change, a yes to the proposal shown before a change, or any request "
+            "for more than 8 people, for a time in between or for a start outside the window of step 1.") in system
+    assert ("a. First the limit the request breaks, if any: that the largest party is 8 people, that bookings start "
+            "only on the hour or the half hour, or that a booking must start at least 30 minutes and at most 60 days "
+            "from now.") in system
+    assert "No tool checks the window now: work it out yourself from today's date and the time now" in system
+    assert ("b. For a yes to the proposal shown before a change that the call stopped: that the change could not be "
+            "made.") in system
+    assert ("c. What could not be done or is not known. It depends only on which call got no answer, never on what "
+            "the visitor asks now, so every later message says it as your message in the turn of that answer did:") \
+        in system
+    for status in ('hold_table "unknown", or change_proposal "unknown" after the earlier hold was released: that the '
+                   "table could not be held",
+                   'book_held_table "unknown": that it is not known whether the table was booked',
+                   'change_proposal "unknown" because the release got no answer: that you could not release the table '
+                   "you were holding",
+                   "but when the change asked for a table whose hold expired twice, that the hold could not be "
+                   "released and that table could not be booked",
+                   'release_hold "unknown", after the visitor withdrew: that you could not release the table you were '
+                   "holding, and that nothing was booked"):
+        assert status in system
+    assert "d. Ask them to call Sunrise Café." in system
+    assert ("Ask for no new party size, date or time, and suggest none, also not as something to settle with the "
+            "café; do not say they may ask again or try again. This holds also where these instructions say elsewhere "
+            "to ask for a party size, a date or a time, or that the visitor may ask again.") in system
+    for tool in ("hold_table", "change_proposal", "release_hold", "book_held_table"):
+        entry = next(line for line in system.splitlines() if line.startswith(f'- {tool} "unknown"'))
+        assert entry.lower().endswith('answer as "after a call that got no answer" says.'), entry
+
+
+def test_instructions_with_every_call_answered_still_ask_for_a_party_size_and_let_the_visitor_ask_again():
+    """Should still tell the model, for a conversation in which every call was answered, to ask for a new party size
+    when a party of more than 8 is refused, and to say the visitor may ask again after a change that could not be made
+    (R-02, D-06)."""
+    system = instructions_sent()
+    assert ("How a booking goes, while every call to the booking system in this conversation was answered (once a "
+            'tool answered "unknown", do as "After a call that got no answer" below says instead):') in system
+    assert ("When the visitor asks for more than 8, also in a question about which tables are free, do not call "
+            "hold_table: tell them the largest party is 8 and ask for a new party size.") in system
+    assert ("When every call to the booking system in this conversation was answered and the visitor then says yes to "
+            "it, book nothing: tell them the change could not be made, that nothing was booked, and that they may ask "
+            "again.") in system
+
+
+def test_instructions_for_a_table_whose_hold_expired_twice_release_a_held_table_first_and_state_the_window():
+    """Should tell the model, for a visitor asking again for a table whose hold expired twice, to release a table it
+    holds first, and to state the allowed window and ask for another time when the start is by then outside it
+    (rules.md, the row for a visitor asking again for such a table; run report of 2026-11-30 20:24)."""
+    system = instructions_sent()
+    assert ("when the visitor asks for that same date, time and party size again, tell them the table could not be "
+            "booked. When another table is held when they ask for it, first release that table: call change_proposal "
+            "with the terms they asked for, which releases the held table and holds nothing for the one that could "
+            "not be booked. When the start they asked for is by then outside the window of step 1, as "
+            "change_proposal's answer says or as you work out from the time now, also tell them a booking must start "
+            "at least 30 minutes and at most 60 days from now, and ask them for another date or time.") in system
