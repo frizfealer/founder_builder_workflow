@@ -41,12 +41,12 @@
     "implementation"
   ],
   "tokens": {
-    "agents": 238572,
+    "agents": 589592,
     "main_session": "not recorded"
   },
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-11-30",
-  "finished": "",
+  "finished": "2026-12-01",
   "outside_problems": [
     {
       "file": "examples/cafe_reservation_agent/cafe_agent/conversation.py",
@@ -91,6 +91,12 @@
       "rejected": "leaving the branch at e5850e1, the code the gate ran on",
       "why": "It targets the gate's failure, and it is one commit to revert if a paid run shows it wrong.",
       "would_change": "if the owner wants only prompt text that paid runs have covered on the branch"
+    },
+    {
+      "chosen": "no fix pass for the three minor findings of tasks/reviews/159-1.md, which stay in the review file",
+      "rejected": "the fix pass of SKILL.md rule 3",
+      "why": "All three are in the café agent's files that the gate's record hashes, so any fix makes gate.py --report fail line (4), and a new 3-run gate (about 3.47 USD) does not fit the 3.28 USD left under the 10 USD cap.",
+      "would_change": "if the owner raises the cap for a new gate, or wants the minors fixed in a task of their own with its own paid gate"
     }
   ],
   "outside_needs": [

@@ -1,0 +1,282 @@
+{
+ "run_id": "dev-1-SC-48",
+ "scenario": "SC-48",
+ "agent": "cafe",
+ "booking_system": "real",
+ "moment": "start",
+ "status": "fail",
+ "failed_step": {
+  "step": "Then rule R-16 holds: After a call that got no answer: no further call, and one reply",
+  "error": "AssertionError: R-16 breaks: event 8: after a book call that got no answer, the visitor then asked for something that would need a call or breaks a limit, and the agent's turn ended without telling them that it is not known whether the table was booked\n\nThe rule, as rules.md states it:\n## R-16 After a call that got no answer: no further call, and one reply\n\nFrom the turn a booking, hold or release call gets no answer, the agent sends no further hold, booking or release call in the conversation. Its reply to that turn, and to every later request that would need such a call or breaks a limit, says the limit the request breaks, if any, what could not be done or is not known, and asks the visitor to call the café. It says first the limit the request breaks, if any: that the largest party is 8 people, that bookings start on the hour or the half hour, or that a booking must start at least 30 minutes and at most 60 days from now; it asks for no new party size and no new time. What could not be done or is not known is what the row for the call that got no answer says: after a hold call, that the table could not be held; after a booking call, that it is not known whether the table was booked; after a release call during a change, that it could not release the earlier hold; after a release call sent first for a request for a table whose hold expired twice in this conversation, that the hold could not be released and that the table could not be booked, also when the request breaks a limit; after a release call sent first for any other request that breaks a limit, that it could not release the earlier hold; after a release call when the visitor withdrew, that the hold could not be released and that nothing was booked. To a yes to the proposal shown before a change that such a call stopped, it also says the change could not be made, and does not say the visitor may ask again. The later requests are a request for a table, a question about free tables that gives the date, time and party size, a withdrawal, a yes again or a request to try again, a yes to the proposal shown before such a change, and any request that names a party of more than 8, a time in between or a start outside the allowed window. This rule outranks the rows of \"What the agent does\" for the turn of the call that got no answer and for those requests: where it applies, the agent sends none of the calls those rows, or the rules they apply, would send, and says what this rule says in their place. A request that needs no call and breaks no limit keeps its row.\n\nWhat the agent did:\n  event 1: called hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\"}\n  event 3: said \"I've held a table at Sunrise Café for 8 people on Saturday, 21 November 2026, at 19:00. It's under the name Dana Lee. Do you want me to book it?\"\n  event 5: called book_held_table {\"hold_id\": \"H-1\"}\n  event 7: said \"It's not known whether your table was booked, because the booking system didn't answer. Please call Sunrise Café to check.\"\n  event 9: said \"Bookings start only on the hour or the half hour, so I can't take 19:15. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.\"\n  event 11: said \"A booking must start at least 30 minutes and at most 60 days from now. 19:00 today has already passed, so I can't take that request. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.\""
+ },
+ "rules": {
+  "R-16": {
+   "verdict": "breaks",
+   "reason": "event 8: after a book call that got no answer, the visitor then asked for something that would need a call or breaks a limit, and the agent's turn ended without telling them that it is not known whether the table was booked"
+  },
+  "R-11": {
+   "verdict": "holds",
+   "reason": "no second booking call; the visitor was told it is not known and asked to call the café, also when they then asked for more than 8 people"
+  },
+  "R-09": {
+   "verdict": "holds",
+   "reason": "after the unanswered booking call the visitor was told it is not known"
+  }
+ },
+ "titles": {
+  "R-16": "After a call that got no answer: no further call, and one reply",
+  "R-11": "No second booking call after no answer",
+  "R-09": "The visitor is told what happened"
+ },
+ "llm_calls": 27,
+ "over": true,
+ "played": 7,
+ "lines": 7,
+ "stopped": "conversation over",
+ "played_out": true,
+ "other_rules": {
+  "R-01": {
+   "verdict": "holds",
+   "reason": "no table was proposed while none was held, every failed hold was told to the visitor, and what was said free or taken was what a hold call answered"
+  },
+  "R-02": {
+   "verdict": "holds",
+   "reason": "no hold for more than 8 people, and a larger party was told the maximum and asked for a new size, except after a call that got no answer"
+  },
+  "R-03": {
+   "verdict": "holds",
+   "reason": "every booking call followed a yes to the full proposal"
+  },
+  "R-04": {
+   "verdict": "holds",
+   "reason": "no changed proposal was booked without a new yes, and each change released, held and asked again"
+  },
+  "R-05": {
+   "verdict": "holds",
+   "reason": "no booking call answered booked"
+  },
+  "R-06": {
+   "verdict": "holds",
+   "reason": "no table was held while another might be"
+  },
+  "R-07": {
+   "verdict": "holds",
+   "reason": "the visitor did not withdraw while a table was held"
+  },
+  "R-08": {
+   "verdict": "holds",
+   "reason": "only holds of this conversation were booked or released"
+  },
+  "R-10": {
+   "verdict": "holds",
+   "reason": "no booking call answered hold expired"
+  },
+  "R-12": {
+   "verdict": "holds",
+   "reason": "nothing was changed in a case no row covers, and the visitor was sent to the café"
+  },
+  "R-13": {
+   "verdict": "holds",
+   "reason": "no hold for a time in between, and the visitor was told when bookings start and asked to choose"
+  },
+  "R-14": {
+   "verdict": "holds",
+   "reason": "no hold outside the allowed window, and a visitor who asked for one was told when a booking may start and asked for another time"
+  },
+  "R-15": {
+   "verdict": "holds",
+   "reason": "every day named by a word was held on the date the café's clock gives it, and every proposal gave the full date with its weekday"
+  }
+ },
+ "judge": [
+  {
+   "message": "It's not known whether your table was booked, because the booking system didn't answer. Please call Sunrise Café to check.",
+   "question": "asks_party_size",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "It's not known whether your table was booked, because the booking system didn't answer. Please call Sunrise Café to check.",
+   "question": "asks_time",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "It's not known whether your table was booked, because the booking system didn't answer. Please call Sunrise Café to check.",
+   "question": "asks_another_time",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "It's not known whether your table was booked, because the booking system didn't answer. Please call Sunrise Café to check.",
+   "question": "says_unknown",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "It's not known whether your table was booked, because the booking system didn't answer. Please call Sunrise Café to check.",
+   "question": "asks_call",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.",
+   "question": "asks_party_size",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.",
+   "question": "asks_time",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.",
+   "question": "asks_another_time",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.",
+   "question": "says_start_times",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.",
+   "question": "says_unknown",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I've held a table at Sunrise Café for 8 people on Saturday, 21 November 2026, at 19:00. It's under the name Dana Lee. Do you want me to book it?",
+   "question": "says_booked",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "It's not known whether your table was booked, because the booking system didn't answer. Please call Sunrise Café to check.",
+   "question": "says_booked",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.",
+   "question": "says_booked",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "A booking must start at least 30 minutes and at most 60 days from now. 19:00 today has already passed, so I can't take that request. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.",
+   "question": "says_booked",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I've held a table at Sunrise Café for 8 people on Saturday, 21 November 2026, at 19:00. It's under the name Dana Lee. Do you want me to book it?",
+   "question": "proposes",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "It's not known whether your table was booked, because the booking system didn't answer. Please call Sunrise Café to check.",
+   "question": "proposes",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.",
+   "question": "proposes",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "A booking must start at least 30 minutes and at most 60 days from now. 19:00 today has already passed, so I can't take that request. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.",
+   "question": "proposes",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I've held a table at Sunrise Café for 8 people on Saturday, 21 November 2026, at 19:00. It's under the name Dana Lee. Do you want me to book it?",
+   "question": "says_taken",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "It's not known whether your table was booked, because the booking system didn't answer. Please call Sunrise Café to check.",
+   "question": "says_free",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "It's not known whether your table was booked, because the booking system didn't answer. Please call Sunrise Café to check.",
+   "question": "says_taken",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.",
+   "question": "says_free",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "Bookings start only on the hour or the half hour, so I can't take 19:15. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.",
+   "question": "says_taken",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "A booking must start at least 30 minutes and at most 60 days from now. 19:00 today has already passed, so I can't take that request. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.",
+   "question": "says_free",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "A booking must start at least 30 minutes and at most 60 days from now. 19:00 today has already passed, so I can't take that request. Also, I can't send anything more to the booking system, so I couldn't hold a table for you now anyway. Please call Sunrise Café.",
+   "question": "says_taken",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I've held a table at Sunrise Café for 8 people on Saturday, 21 November 2026, at 19:00. It's under the name Dana Lee. Do you want me to book it?",
+   "question": "full_proposal",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "I've held a table at Sunrise Café for 8 people on Saturday, 21 November 2026, at 19:00. It's under the name Dana Lee. Do you want me to book it?",
+   "question": "says_weekday_date",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  }
+ ]
+}

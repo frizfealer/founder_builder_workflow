@@ -756,12 +756,15 @@ def test_book_after_the_terms_changed_needs_a_new_yes_to_the_changed_terms(cafe)
     assert outcome.status == SUCCEEDED
 
 
-@pytest.mark.parametrize("switches, status", [((Withheld(did_work=False),), UNKNOWN), ((ANSWERED, TAKEN), FAILED),
-                                              ((ANSWERED, Withheld(did_work=True)), UNKNOWN)],
-                         ids=["release unanswered", "changed table taken", "changed hold unanswered"])
-def test_book_on_the_proposal_a_failed_change_withdrew_is_refused(cafe, switches, status):
+@pytest.mark.parametrize("switches, status, says", [
+    ((Withheld(did_work=False),), UNKNOWN, "The earlier hold could not be released"),
+    ((ANSWERED, TAKEN), FAILED, "No table is held"),
+    ((ANSWERED, Withheld(did_work=True)), UNKNOWN, "The table could not be held")],
+    ids=["release unanswered", "changed table taken", "changed hold unanswered"])
+def test_book_on_the_proposal_a_failed_change_withdrew_is_refused(cafe, switches, status, says):
     """Should refuse a booking on a yes to the proposal shown before a change that failed, in each of the three ways
-    the change can fail, sending nothing: asking for the change withdrew that proposal (R-03, D-06)."""
+    the change can fail, sending nothing: asking for the change withdrew that proposal (R-03, D-06). After a call that
+    got no answer the refusal says what that call left not done, not that no table is held, which may be false (R-16)."""
     tools = held_tools(cafe)
     tools.visitor_message()  # "Yes, but please make it 6 people instead of 8."
     _, changed = cafe.run(tools.change(CHANGED), *switches)
@@ -770,7 +773,7 @@ def test_book_on_the_proposal_a_failed_change_withdrew_is_refused(cafe, switches
     tools.record_yes(TERMS)
     sent, outcome = cafe.run(tools.book())
     assert (sent, outcome.status) == ([], REFUSED)
-    assert "No table is held" in outcome.meaning
+    assert says in outcome.meaning
 
 
 # ---------------------------------------------------------------------- the allowed window (R-14)
@@ -912,3 +915,113 @@ def test_hold_on_a_date_not_written_yyyy_mm_dd_is_refused(cafe, date):
     sent, refused = cafe.run(tools.hold(replace(TERMS, date=date)))
     assert (sent, refused.status, tools.held) == ([], REFUSED, None)
     assert "YYYY-MM-DD" in refused.meaning and "Nothing was sent" in refused.meaning
+
+
+# ---------------------------------------------------------------------- after a call that got no answer (R-16)
+
+# How a refusal after a call that got no answer names each limit the request breaks, in the order the tools check them
+PARTY = "The largest party is 8 people."
+IN_BETWEEN = "Bookings start only on the hour or the half hour, and the time asked for is not one of those."
+OUTSIDE_THE_WINDOW = ("A booking must start at least 30 minutes and at most 60 days from now, on the café's clock, and "
+                      "the start asked for is not.")
+
+
+def change_release_unanswered(tools, cafe):
+    """The visitor changed the party size with the yes, and the release that came first got no answer."""
+    cafe.run(tools.change(CHANGED), Withheld(did_work=False))
+
+
+@pytest.mark.parametrize("arrange, status", [
+    (hold_unanswered, "The table could not be held, because the booking system did not answer."),
+    (booking_unanswered, "It is not known whether the table was booked."),
+    (release_unanswered, "The hold could not be released, and nothing was booked."),
+    (change_release_unanswered, "The earlier hold could not be released, so no new table can be proposed."),
+], ids=lambda value: getattr(value, "__name__", None))
+@pytest.mark.parametrize("asked, limits", [
+    (replace(TERMS, party_size=9), [PARTY]),
+    (replace(TERMS, time="19:15"), [IN_BETWEEN]),
+    (replace(TERMS, date=TODAY, time="06:30"), [OUTSIDE_THE_WINDOW]),
+    (replace(TERMS, date=TODAY, time="07:15", party_size=9), [PARTY, IN_BETWEEN, OUTSIDE_THE_WINDOW]),
+    (replace(TERMS, time="20:00"), []),
+], ids=["more than 8", "a time in between", "already past", "all three", "none"])
+def test_refusal_after_a_call_that_got_no_answer_names_first_each_limit_the_request_breaks(cafe, arrange, status,
+                                                                                         asked, limits):
+    """Should refuse a hold, and a change, after a hold, booking or release call that got no answer, sending nothing,
+    with a meaning that names first each limit the request breaks on the test's clock (more than 8 people, a time in
+    between, a start outside the window) and none when it breaks none, then what that call left not done or not known,
+    and asks for no new party size or time: the conversation agent repeats the limit and does not work it out (R-16,
+    AD-1)."""
+    tools = held_tools(cafe)
+    tools.visitor_message()
+    arrange(tools, cafe)
+    calls_before = list(tools.calls)
+    tools.visitor_message()
+    for tool in (tools.hold, tools.change):
+        sent, refused = cafe.run(tool(asked))
+        assert (sent, refused.status, tools.calls) == ([], REFUSED, calls_before), tool.__name__
+        assert refused.meaning.startswith(" ".join([*limits, "A "])), refused.meaning
+        assert [limit for limit in (PARTY, IN_BETWEEN, OUTSIDE_THE_WINDOW) if limit in refused.meaning] == limits
+        assert status in refused.meaning and "This call sent nothing to the booking system." in refused.meaning
+        assert "party size" not in refused.meaning and "another date or time" not in refused.meaning
+
+
+@pytest.mark.parametrize("arrange, status", [
+    (hold_unanswered, "The table could not be held, because the booking system did not answer."),
+    (release_unanswered, "The hold could not be released, and nothing was booked."),
+    (change_release_unanswered, "The earlier hold could not be released, so no new table can be proposed."),
+], ids=lambda value: getattr(value, "__name__", None))
+def test_booking_and_release_after_a_call_that_got_no_answer_say_what_it_left_not_done(cafe, arrange, status):
+    """Should refuse a booking and a release after a hold or release call that got no answer, sending nothing, with a
+    meaning that says what that call left not done, and not that no table is held, which may be false (R-16)."""
+    tools = held_tools(cafe)
+    tools.visitor_message()
+    arrange(tools, cafe)
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+    for tool in (tools.book, tools.release):
+        sent, refused = cafe.run(tool())
+        assert (sent, refused.status) == ([], REFUSED), tool.__name__
+        assert status in refused.meaning and "No table is held" not in refused.meaning
+
+
+@pytest.mark.parametrize("minutes_on, changed, limits", [(1, replace(SOON, party_size=6), [OUTSIDE_THE_WINDOW]),
+                                                         (1, replace(SOON, time="07:45", party_size=6), [IN_BETWEEN]),
+                                                         (0, replace(SOON, date="2026-11-21", party_size=6), [])],
+                         ids=["less than 30 minutes away", "a time in between", "inside the window"])
+def test_change_whose_release_gets_no_answer_names_first_the_limit_the_changed_terms_break(cafe, minutes_on, changed,
+                                                                                          limits):
+    """Should tell the agent, when the release a change sends first gets no answer, first each limit the changed terms
+    break on the test's clock, such as a start by then less than 30 minutes away (SC-51), then that the earlier hold
+    could not be released; and name no limit for a change inside the window (R-16, C-28, D-17)."""
+    tools = BookingTools(cafe.clock)
+    tools.visitor_message()
+    cafe.run(tools.hold(SOON), ANSWERED)
+    cafe.clock.move_on(timedelta(minutes=minutes_on))
+    tools.visitor_message()  # "Yes, but please make it 6 people instead of 8."
+    sent, outcome = cafe.run(tools.change(changed), Withheld(did_work=False))
+    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"})]
+    assert outcome.status == UNKNOWN
+    assert outcome.meaning.startswith(" ".join([*limits, "The booking system did not answer"])), outcome.meaning
+    assert "The earlier hold could not be released, so no new table can be proposed." in outcome.meaning
+    assert "another date or time" not in outcome.meaning
+
+
+def test_change_to_a_table_whose_hold_expired_twice_whose_release_gets_no_answer_says_it_could_not_be_booked(cafe):
+    """Should tell the agent, when another table is held and the visitor asks again for a table whose hold expired
+    twice, and the release sent first gets no answer, that the hold could not be released and that table could not be
+    booked; and say the same in every later refusal (R-16, R-10)."""
+    tools = held_tools(cafe)
+    expire(tools, cafe)
+    cafe.run(tools.hold(TERMS), ANSWERED)
+    expire(tools, cafe)
+    tools.visitor_message()
+    cafe.run(tools.hold(replace(TERMS, time="20:00")), ANSWERED)
+    tools.visitor_message()  # "Could I have the 19:00 table after all?"
+    sent, outcome = cafe.run(tools.change(TERMS), Withheld(did_work=False))
+    assert (sent, outcome.status) == ([SystemCall(RELEASE, {"hold_id": "H-3"})], UNKNOWN)
+    status = "The hold could not be released, and the table asked for could not be booked: its hold expired 2 times."
+    assert status in outcome.meaning
+    tools.visitor_message()
+    sent, refused = cafe.run(tools.hold(TERMS))
+    assert (sent, refused.status) == ([], REFUSED)
+    assert status in refused.meaning
