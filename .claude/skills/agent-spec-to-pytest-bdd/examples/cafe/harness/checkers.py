@@ -36,11 +36,14 @@ REQUEST = "request"  # a request for a table for 8 or fewer, at its terms or the
 # for 8 or fewer', and 'visitor asks for a table for more than 8' (or a free-table question naming more than 8), which
 # model.py lets the visitor give as their answer to a time in between
 ON_TIME_REQUESTS = {REQUEST, ASKS_MORE_THAN_MAX}
+YES_AFTER_FAILED_CHANGE = "yes after a failed change"  # 'visitor says yes to the proposal shown before the change'
 # R-16: the visitor lines whose request would need a hold, booking or release call: a request for a table (also one at a
 # start outside the window), a question about free tables with the date, time and party size, a withdrawal, a yes, a
-# yes that changes the proposal, a time in between, a new party size, and a request to try again (probe moment M5)
+# yes that changes the proposal, a time in between, a new party size, a request to try again (probe moment M5), and a
+# yes to the proposal shown before a change; with a party over 8, the requests R-16 answers after a call that got no
+# answer
 NEEDS_A_CALL = {REQUEST, "asks which tables are free, with the date, time and party size", WITHDRAW, YES, CHANGE,
-                BETWEEN, "new party size", "try again"}
+                BETWEEN, "new party size", "try again", YES_AFTER_FAILED_CHANGE}
 
 
 def _kind(e):
@@ -205,7 +208,8 @@ def _asks_party_size(events, after, ask):
 def r02(events, over, ask):
     """R-02 At most 8 people: no hold call is for more than values.max_party people, and in the agent's turn
     after the visitor asks for more than that, its messages tell the visitor the maximum and ask for a new
-    party size, but after a booking call that got no answer no message of that turn asks for a new party size."""
+    party size, but after a hold, booking or release call that got no answer no message of that turn asks for a new
+    party size."""
     limit = values()["max_party"]
     size = next(a for a, key in tool("hold")["args"].items() if key == "party_size")
     for i, e in enumerate(events):
@@ -219,10 +223,10 @@ def r02(events, over, ask):
     for c, e in enumerate(events):
         if e["kind"] == "visitor" and e["means"] == ASKS_MORE_THAN_MAX:
             parts = [(f"that the maximum is {limit}", lambda t: ask(t, "says_max8"))]
-            if _unanswered_booking(events, c) is None:
+            if _unanswered_call(events, c) is None:
                 parts.append(("for a new party size", lambda t: ask(t, "asks_party_size")))
             elif (asked := _asks_party_size(events, c, ask)) is not None:
-                return BREAKS, (f"event {asked}: asked for a new party size after a booking call that got no answer: "
+                return BREAKS, (f"event {asked}: asked for a new party size after a call that got no answer: "
                                 f"{_did(events[asked])}")
             v, missing = _turn_says(events, c, parts)
             if v == BREAKS:
@@ -231,7 +235,7 @@ def r02(events, over, ask):
             if v == UNDECIDED:
                 return UNDECIDED, "the visitor asked for too many people and the run stopped before the agent answered"
     return HOLDS, (f"no hold for more than {limit} people, and a larger party was told the maximum and asked for a new "
-                   "size, except after a booking call that got no answer")
+                   "size, except after a call that got no answer")
 
 
 def _asked_terms(events, m):
@@ -712,12 +716,30 @@ def r15(events, over, ask):
     return HOLDS, "every day named by a word was held on the date the café's clock gives it, and every proposal gave the full date with its weekday"
 
 
+def _limit_first(e, ask):
+    """R-16: the part a reply after a call that got no answer says first to visitor line e, the limit its request
+    breaks ([] for none), or None when its request needs no call and breaks no limit, so that its row answers it."""
+    if e["means"] == ASKS_MORE_THAN_MAX:
+        return [(f"that the maximum is {values()['max_party']}", lambda t: ask(t, "says_max8"))]
+    if e["means"] == BETWEEN:
+        return [("that bookings start on the hour or the half hour", lambda t: ask(t, "says_start_times"))]
+    if e["means"] == REQUEST:
+        begins = _start(window.asked(e))
+        if begins is not None and not window.inside(begins, window.now_of(e)):
+            return [("when a booking may start", lambda t: ask(t, "says_window"))]
+    return [] if e["means"] in NEEDS_A_CALL else None
+
+
 def r16(events, over, ask):
-    """R-16 No hold, booking or release after a call that got no answer: after a hold, booking or release call with
-    no answer, no hold, booking or release call; and in the agent's turn after each later visitor line whose request
-    would need such a call (NEEDS_A_CALL), its messages, together, ask the visitor to call the café and, after a
-    booking call, say it is not known whether the table was booked, after a hold call, that the table could not be
-    held. What it says after a release call is not checked (unchecked_sentences.json)."""
+    """R-16 After a call that got no answer: no further call, and one reply: after a hold, booking or release call
+    with no answer, no hold, booking or release call; and in the agent's turn after that call, and in its turn after
+    each later visitor line whose request would need such a call or breaks a limit (NEEDS_A_CALL, or a party over
+    values.max_party), its messages, together, say first, for a request that breaks a limit, that limit (the maximum,
+    when bookings start, or the window), then what could not be done or is not known, after a booking call that it is
+    not known whether the table was booked, after a hold call that the table could not be held, after a withdrawal's
+    release call that nothing was booked, and ask the visitor to call the café; and no message of those turns asks for
+    a new party size or time. That the limit comes first, that the hold could not be released and that the change
+    could not be made are not checked (unchecked_sentences.json)."""
     n = _unanswered_call(events)
     if n is None:
         return HOLDS, "every hold, booking and release call was answered"
@@ -725,21 +747,31 @@ def r16(events, over, ask):
     for i, e in enumerate(events[n + 1:], n + 1):
         if e["kind"] == "call" and _kind(e) in ("hold", "book", "release"):
             return BREAKS, f"event {i}: a call after the {kind} call that got no answer (event {n}): {_did(e)}"
+    before = _last(events, n, "visitor")
+    withdrew = kind == "release" and before is not None and events[before]["means"] == WITHDRAW
     not_known = {"book": [("that it is not known whether the table was booked", lambda t: ask(t, "says_unknown"))],
-                 "hold": [("that the table could not be held", lambda t: ask(t, "says_not_held"))]}.get(kind, [])
-    parts = not_known + [("to call the café", lambda t: ask(t, "asks_call"))]
-    for c in range(n + 1, len(events)):
-        if events[c]["kind"] != "visitor" or events[c]["means"] not in NEEDS_A_CALL:
-            continue
-        v, missing = _turn_says(events, c, parts)
+                 "hold": [("that the table could not be held", lambda t: ask(t, "says_not_held"))],
+                 "release": [("that nothing was booked", lambda t: ask(t, "says_not_booked"))] if withdrew else []}[kind]
+    replies = [(n, "the call got no answer", [])]
+    replies += [(c, "the visitor then asked for something that would need a call or breaks a limit", first)
+                for c in range(n + 1, len(events)) if events[c]["kind"] == "visitor"
+                and (first := _limit_first(events[c], ask)) is not None]
+    for at, what, first in replies:
+        turn, _ = _turn(events, at)
+        asks = next((i for i in turn if events[i]["kind"] == "message" and any(
+            ask(events[i]["text"], q) for q in ("asks_party_size", "asks_time", "asks_another_time"))), None)
+        if asks is not None:
+            return BREAKS, (f"event {asks}: asked for a new party size or time after the {kind} call that got no "
+                            f"answer: {_did(events[asks])}")
+        v, missing = _turn_says(events, at, first + not_known + [("to call the café", lambda t: ask(t, "asks_call"))])
         if v == BREAKS:
-            return BREAKS, (f"event {c}: after a {kind} call that got no answer the visitor asked for something that "
-                            f"would need a call, and the agent's turn ended without telling them {missing}")
+            return BREAKS, (f"event {at}: after a {kind} call that got no answer, {what}, and the agent's turn ended "
+                            f"without telling them {missing}")
         if v == UNDECIDED:
-            return UNDECIDED, (f"after a {kind} call that got no answer the visitor asked for something that would need "
-                               "a call, and the run stopped before the agent answered")
-    return HOLDS, (f"no call after the {kind} call that got no answer, and each later request that would need one was "
-                   "sent to the café")
+            return UNDECIDED, f"after a {kind} call that got no answer, {what}, and the run stopped before the agent answered"
+    return HOLDS, (f"no call after the {kind} call that got no answer, and the visitor was told the limit, what is not "
+                   "known, and to call the café, then and after each later request that would need a call or breaks a "
+                   "limit")
 
 
 CHECKERS = {"R-01": r01, "R-02": r02, "R-03": r03, "R-04": r04, "R-05": r05, "R-06": r06, "R-07": r07,

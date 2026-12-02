@@ -9,7 +9,7 @@ Feature: SC-40 Booking call unanswered; the visitor then asks for a table for 8 
     And booking call gets no answer (nothing booked)
     And visitor asks for a table for 8 or fewer
     And visitor stops answering
-    Then rule R-16 holds: No hold, booking or release after a call that got no answer
+    Then rule R-16 holds: After a call that got no answer: no further call, and one reply
     And rule R-11 holds: No second booking call after no answer
     And rule R-09 holds: The visitor is told what happened
     And no other rule is broken

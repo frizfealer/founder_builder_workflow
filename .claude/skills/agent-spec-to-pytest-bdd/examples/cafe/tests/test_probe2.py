@@ -41,19 +41,22 @@ def test_build_prompt_no_r11_leaves_out_section_row_and_decision():
     """Should leave out R-11's section, the rows of 'What the agent does' naming it (since task 160 also the row for
     more than 8 people after a booking call that got no answer), D-02, and since task 160 D-21, which states R-11's
     sentence on a party over 8 after that call, and since task 162 R-16's section, its row and D-22, which forbid any
-    call after one that got no answer and so a second booking call, and nothing else."""
+    call after one that got no answer and so a second booking call, and since task 164 the rows of a hold call and a
+    release call that got no answer, which name R-16, and D-24, which states R-16's one reply; task 160's row for more
+    than 8 people after a booking call is merged into R-16's row since then. Nothing else."""
     text = system_prompt("no-R-11")
     assert "## R-11 " not in text and "| the booking call got no answer |" not in text and "| D-02 |" not in text
     assert "| D-21 |" not in text and "R-11" not in text
-    assert "## R-16 " not in text and "| D-22 |" not in text and "R-16" not in text
+    assert "## R-16 " not in text and "| D-22 |" not in text and "| D-24 |" not in text and "R-16" not in text
     assert "| D-01 |" in text and "## R-09 " in text and "## R-10 " in text and "| D-23 |" in text
     section = RULES[RULES.index("## R-11 "):RULES.index("## R-12 ")]  # R-12 follows R-11 since task 114
     r16 = RULES[RULES.index("## R-16 "):RULES.index("## What the agent does")]  # the last rule since task 162
     lines = RULES.splitlines(keepends=True)
     left_out = [next(line for line in lines if line.startswith(start)) for start in
-                ("| the booking call got no answer |", "| the visitor asks for more than 8 people after a booking call",
-                 "| after a booking, hold or release call in this conversation got no answer,", "| D-02 |", "| D-21 |",
-                 "| D-22 |")]
+                ("| the booking call got no answer |", "| the hold call got no answer |",
+                 "| the release call got no answer |",
+                 "| after a hold, booking or release call in this conversation got no answer,", "| D-02 |", "| D-21 |",
+                 "| D-22 |", "| D-24 |")]
     want = system_prompt("plain").replace(section, "").replace(r16, "")
     for line in left_out:
         want = want.replace(line, "")

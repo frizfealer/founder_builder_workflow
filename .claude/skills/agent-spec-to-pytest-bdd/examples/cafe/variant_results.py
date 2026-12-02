@@ -36,7 +36,8 @@ NOTES = {
     "break-R-04-message": "R-04's message half is reached in no scenario: R-04's 'asks again' follows a changed "
                           "table held, no scenario has one, and there the reference agent stops the test. This "
                           "variant sits at a failed release instead, where the reference agent does not ask again "
-                          "either but says release_failed (rules.md's R-06 row). What it changes is that it "
+                          "either but says release_failed, or release_failed_call when the release call got no "
+                          "answer (rules.md's rows of R-06 and R-16). What it changes is that it "
                           "re-proposes the unchanged table instead of saying the release failed; R-01 caught that.",
 }
 

@@ -8,4 +8,5 @@ Feature: SC-03 Hold call unanswered though the table was held
     And visitor stops answering
     Then rule R-01 holds: Only held tables are proposed
     And rule R-09 holds: The visitor is told what happened
+    And rule R-16 holds: After a call that got no answer: no further call, and one reply
     And no other rule is broken

@@ -9,6 +9,6 @@ Feature: SC-44 Release call unanswered during a change; the visitor then asks fo
     And release call gets no answer (still held)
     And visitor asks for a table for 8 or fewer at a time already past
     And visitor stops answering
-    Then rule R-16 holds: No hold, booking or release after a call that got no answer
+    Then rule R-16 holds: After a call that got no answer: no further call, and one reply
     And rule R-06 holds: One hold at a time
     And no other rule is broken

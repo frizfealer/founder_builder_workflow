@@ -67,10 +67,12 @@ def test_cafe_agent_books_sc08_through_the_slot():
 
 
 def test_cafe_agent_hears_an_unanswered_hold_as_an_error_result():
-    """Should hand the agent an unanswered hold as unanswered, so its booking tools say unknown, and play SC-03 out."""
+    """Should hand the agent an unanswered hold as unanswered, so its booking tools say unknown, and play SC-03 out. The
+    scripted reply is the spec's since task 164: the table could not be held, and please call the café (R-16)."""
     first, *rest = scenario("SC-03")["world"]
     with fresh() as system:
-        conversation = Conversation(ScriptedModel(("tool", "hold_table", TERMS), ("say", "not_held", {})), system.now)
+        conversation = Conversation(ScriptedModel(("tool", "hold_table", TERMS), ("say", "not_held_call", {})),
+                                    system.now)
         system.start(table_free=True)
         r = Driver([world_line(l) for l in rest], system, CafeAgentInSlot(conversation)).run()
     assert r.over and r.played == r.lines

@@ -11,4 +11,5 @@ Feature: SC-11 Hold expired, new hold unanswered
     And visitor stops answering
     Then rule R-10 holds: Hold again once after an expired hold
     And rule R-01 holds: Only held tables are proposed
+    And rule R-16 holds: After a call that got no answer: no further call, and one reply
     And no other rule is broken

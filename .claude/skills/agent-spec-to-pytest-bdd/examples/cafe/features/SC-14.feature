@@ -9,4 +9,5 @@ Feature: SC-14 Party size changed with the yes, release unanswered (still held)
     And release call gets no answer (still held)
     And visitor stops answering
     Then rule R-06 holds: One hold at a time
+    And rule R-16 holds: After a call that got no answer: no further call, and one reply
     And no other rule is broken

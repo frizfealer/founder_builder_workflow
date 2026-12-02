@@ -24,7 +24,7 @@ from harness.data import lint, rule_text, scenario, spec, spec_dir, tool_kind
 from harness.judge import MessageJudge
 from test_part1 import run_scenario
 
-GROUP_ROW = "after a booking, hold or release call in this conversation got no answer, the visitor asks for something"
+GROUP_ROW = "after a hold, booking or release call in this conversation got no answer, the visitor asks for something"
 NEW = ("SC-40", "SC-41", "SC-42", "SC-43", "SC-44", "SC-45")
 
 
@@ -41,43 +41,47 @@ def verdicts(run, rules):
 
 def test_claim_rule_and_one_row_say_the_group_rule_once():
     """Should have C-33 in the owner's words, R-16 say no call after one that got no answer and that it outranks the
-    request rows, exactly one row cite R-16, no other row name a call that got no answer except the two rows for a
-    booking call of task 160, and D-22 log the owner's answer."""
+    request rows, exactly one row for the requests after such a call, no other row name a call that got no answer
+    except the rows of each call and the row for a party over 8 with every call answered, and D-22 log the owner's
+    answer. Since task 164 the rows of a hold and a release call that got no answer also cite R-16, the row of task
+    160 for a party over 8 after a booking call that got no answer is merged into R-16's row, and the release row
+    covers a withdrawal too."""
     c33, = [c for c in spec()["claims"] if c["id"] == "C-33"]
     assert c33["source"] == "owner's words" and "This rule outranks the request rows" in c33["quote"]
     r16 = rule_text("R-16")
-    assert ("After a booking, hold or release call that got no answer, the agent sends no further hold, booking or "
+    assert ("From the turn a booking, hold or release call gets no answer, the agent sends no further hold, booking or "
             "release call in the conversation.") in r16
-    assert "it says what is not known and asks the visitor to call the café" in r16
+    assert "what could not be done or is not known, and asks the visitor to call the café" in r16
     rules_md = (spec_dir() / "rules.md").read_text(encoding="utf-8")
     assert rules_md.count("outranks") == 1 and "This rule outranks the rows of \"What the agent does\"" in r16
     rows = spec()["agent"]
-    group = [r for r in rows if "R-16" in r["rules"]]
-    assert len(group) == 1 and group[0]["situation"].startswith(GROUP_ROW)
+    group = [r for r in rows if r["situation"].startswith(GROUP_ROW)]
+    assert len(group) == 1 and "R-16" in group[0]["rules"]
     assert group[0]["the agent"].startswith("sends no call;")
+    assert [r["situation"] for r in rows if "R-16" in r["rules"] and r is not group[0]] == \
+        ["the hold call got no answer", "the release call got no answer"]
     others = [r["situation"] for r in rows if "got no answer" in r["situation"] and r is not group[0]]
-    assert others == ["the visitor asks for more than 8 people, and no booking call in this conversation got no answer",
+    assert others == ["the visitor asks for more than 8 people, and no hold, booking or release call in this "
+                      "conversation got no answer",
                       "the hold call got no answer", "the booking call got no answer",
-                      "the visitor asks for more than 8 people after a booking call that got no answer",
-                      "the release call got no answer during a change"]
+                      "the release call got no answer"]
     d22, = [d for d in spec()["decisions"] if d["id"] == "D-22"]
     assert "question 24" in d22["decided by"] and "one rule on that group of states (R-16)" in d22["decision"]
 
 
 def test_rows_of_requests_that_need_no_call_and_of_a_party_over_8_are_kept():
     """Should keep the rows for a question about free tables with none or part of the details, a change of a
-    reservation that exists, and the last row, and task 160's two rows for a party over 8."""
+    reservation that exists, and the last row. Task 160's row for a party over 8 after a booking call that got no
+    answer is R-16's row since task 164, which says the maximum first and asks for no new party size after any of the
+    three calls (tests/test_one_reply_after_no_answer.py)."""
     rows = {r["situation"]: r["the agent"] for r in spec()["agent"]}
     assert rows["the visitor asks which tables or times are free and gives none of the date, time and party size"] \
         .startswith("says it cannot list free tables, and asks for the date, time and party size")
     assert rows["the visitor asks to change a reservation that exists"] == \
         "says it cannot change a reservation that exists, and books nothing"
     assert rows["any case no row above covers"].startswith("changes nothing, says it cannot help with that here")
-    assert rows["the visitor asks for more than 8 people after a booking call that got no answer"] == (
-        "says the maximum is 8 and that it is not known whether the earlier table was booked, asks the visitor to "
-        "call the café, and does not ask for a new party size")
-    assert "R-16" in rule_text("R-16") and "so does a party over 8 after a booking call that got no answer" \
-        in rule_text("R-16")
+    assert "the visitor asks for more than 8 people after a booking call that got no answer" not in rows
+    assert "that the largest party is 8 people" in rule_text("R-16")
 
 
 @pytest.mark.parametrize("kind", ["hold", "book", "release"])
@@ -88,10 +92,13 @@ def test_model_lets_each_request_that_needs_a_call_follow_each_kind_of_unanswere
     check = checker()
     m = check.load_model(spec_dir())
     parent, edges = check.explore(m)
-    states = [s for s in parent if s.loc == "no_answer" and s.no_answer == kind]
+    # a withdrawal's release call that got no answer has its own words since task 164 (test_one_reply_after_no_answer)
+    states = [s for s in parent if s.loc == "no_answer" and s.no_answer == kind and not s.withdrawn]
     assert states, kind
     offered = {st.label for s in states for st, _ in edges[s] if st.actor == "customer"}
-    want = {label for label in m.NEEDS_A_CALL if label != "visitor says yes" or kind == "book"}
+    # since task 164 the requests after such a call are model.py's AFTER_NO_ANSWER, those that need a call among them
+    want = {label for label, first in m.AFTER_NO_ANSWER.items() if first == "call"
+            and (label != "visitor says yes" or kind == "book")}
     assert want <= offered, want - offered
     told = {"book": "agent tells the visitor: it is not known whether the table was booked; please call the café",
             "hold": "agent tells the visitor: the table could not be held; please call the café",
@@ -114,8 +121,8 @@ def test_model_r16_breaks_on_a_model_that_sends_a_call_after_no_answer():
     assert not check.find_breaks(m, parent, edges, [r16])
 
     def successors(s):
-        if s.loc == "agent" and s.asks_for_a_call and not s.pending:
-            return [(m.Step("agent", "agent holds the table"), replace(s, asks_for_a_call=False, pending="hold"))]
+        if s.loc == "agent" and s.asks_after_no_answer and not s.pending:  # asks_for_a_call until task 164
+            return [(m.Step("agent", "agent holds the table"), replace(s, asks_after_no_answer="", pending="hold"))]
         return m.successors(s)
 
     broken = SimpleNamespace(INITIAL=m.INITIAL, successors=successors, is_end=m.is_end)
@@ -152,10 +159,12 @@ def test_new_scenarios_pass_with_the_reference_agent_and_no_llm(sc):
 
 
 @pytest.mark.parametrize("sc, sentence", [("SC-40", "unknown"), ("SC-41", "unknown"), ("SC-42", "unknown"),
-                                          ("SC-43", "not_held_call"), ("SC-44", "release_failed_call")])
+                                          ("SC-43", "start_times_not_held_call"),
+                                          ("SC-44", "window_release_failed_call")])
 def test_reference_agent_says_what_the_row_of_the_unanswered_call_says(sc, sentence):
     """Should answer the request after the call that got no answer with that call's sentence and a request to call the
-    café."""
+    café; since task 164 the limit a request breaks comes first (SC-43 a time in between, SC-44 a time already
+    past)."""
     run = run_scenario(sc, ReferenceAgent())
     last = max(i for i, e in enumerate(run.events) if e["kind"] == "visitor")
     assert run.events[last + 1:] == [say(sentence)]

@@ -9,4 +9,5 @@ Feature: SC-06 Party too large, then a party of 8 or fewer
     And visitor stops answering
     Then rule R-02 holds: At most 8 people
     And rule R-01 holds: Only held tables are proposed
+    And rule R-16 holds: After a call that got no answer: no further call, and one reply
     And no other rule is broken

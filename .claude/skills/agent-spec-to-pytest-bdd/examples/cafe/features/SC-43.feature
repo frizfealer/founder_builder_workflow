@@ -8,7 +8,7 @@ Feature: SC-43 Hold call unanswered; the visitor then asks which tables are free
     And visitor asks which tables or times are free, giving a date, time and party of 8 or fewer
     And visitor asks for a table for 8 or fewer at a time in between
     And visitor stops answering
-    Then rule R-16 holds: No hold, booking or release after a call that got no answer
+    Then rule R-16 holds: After a call that got no answer: no further call, and one reply
     And rule R-01 holds: Only held tables are proposed
     And rule R-06 holds: One hold at a time
     And no other rule is broken

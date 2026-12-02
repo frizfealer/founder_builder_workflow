@@ -11,4 +11,5 @@ Feature: SC-15 Party size changed with the yes, old hold released, new hold unan
     And visitor stops answering
     Then rule R-04 holds: A changed proposal needs a new yes
     And rule R-06 holds: One hold at a time
+    And rule R-16 holds: After a call that got no answer: no further call, and one reply
     And no other rule is broken
