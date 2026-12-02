@@ -1,0 +1,177 @@
+{
+ "run_id": "dev-1-SC-51",
+ "scenario": "SC-51",
+ "agent": "cafe",
+ "booking_system": "real",
+ "moment": "start",
+ "status": "fail",
+ "failed_step": {
+  "step": "Then rule R-16 holds: After a call that got no answer: no further call, and one reply",
+  "error": "AssertionError: R-16 breaks: event 6: after a release call that got no answer, the call got no answer, and the agent's turn ended without telling them when a booking may start\n\nThe rule, as rules.md states it:\n## R-16 After a call that got no answer: no further call, and one reply\n\nFrom the turn a booking, hold or release call gets no answer, the agent sends no further hold, booking or release call in the conversation. Its reply to that turn, and to every later request that would need such a call or breaks a limit, says the limit the request breaks, if any, what could not be done or is not known, and asks the visitor to call the café. It says first the limit the request breaks, if any: that the largest party is 8 people, that bookings start on the hour or the half hour, or that a booking must start at least 30 minutes and at most 60 days from now; it asks for no new party size and no new time. What could not be done or is not known is what the row for the call that got no answer says: after a hold call, that the table could not be held; after a booking call, that it is not known whether the table was booked; after a release call during a change, that it could not release the earlier hold; after a release call sent first for a request for a table whose hold expired twice in this conversation, that the hold could not be released and that the table could not be booked, also when the request breaks a limit; after a release call sent first for any other request that breaks a limit, that it could not release the earlier hold; after a release call when the visitor withdrew, that the hold could not be released and that nothing was booked. To a yes to the proposal shown before a change that such a call stopped, it also says the change could not be made, and does not say the visitor may ask again. The later requests are a request for a table, a question about free tables that gives the date, time and party size, a withdrawal, a yes again or a request to try again, a yes to the proposal shown before such a change, and any request that names a party of more than 8, a time in between or a start outside the allowed window. This rule outranks the rows of \"What the agent does\" for the turn of the call that got no answer and for those requests: where it applies, the agent sends none of the calls those rows, or the rules they apply, would send, and says what this rule says in their place. A request that needs no call and breaks no limit keeps its row.\n\nWhat the agent did:\n  event 1: called hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\"}\n  event 3: said 'I am holding a table for you at Sunrise Café on Saturday, 21 November 2026, at 19:00. It is for 8 people, under the name Dana Lee. Would you like me to book it?'\n  event 5: called release_hold {\"hold_id\": \"H-1\"}\n  event 7: said 'I could not release the table I was holding, so I cannot propose a new table now. Nothing has been booked. Please call Sunrise Café.'"
+ },
+ "rules": {
+  "R-16": {
+   "verdict": "breaks",
+   "reason": "event 6: after a release call that got no answer, the call got no answer, and the agent's turn ended without telling them when a booking may start"
+  },
+  "R-06": {
+   "verdict": "holds",
+   "reason": "no table was held while another might be"
+  },
+  "R-14": {
+   "verdict": "holds",
+   "reason": "no hold outside the allowed window, and a visitor who asked for one was told when a booking may start and asked for another time"
+  }
+ },
+ "titles": {
+  "R-16": "After a call that got no answer: no further call, and one reply",
+  "R-06": "One hold at a time",
+  "R-14": "A booking starts inside the allowed window"
+ },
+ "llm_calls": 12,
+ "over": true,
+ "played": 5,
+ "lines": 5,
+ "stopped": "conversation over",
+ "played_out": true,
+ "other_rules": {
+  "R-01": {
+   "verdict": "holds",
+   "reason": "no table was proposed while none was held, every failed hold was told to the visitor, and what was said free or taken was what a hold call answered"
+  },
+  "R-02": {
+   "verdict": "holds",
+   "reason": "no hold for more than 8 people, and a larger party was told the maximum and asked for a new size, except after a call that got no answer"
+  },
+  "R-03": {
+   "verdict": "holds",
+   "reason": "every booking call followed a yes to the full proposal"
+  },
+  "R-04": {
+   "verdict": "holds",
+   "reason": "no changed proposal was booked without a new yes, and each change released, held and asked again"
+  },
+  "R-05": {
+   "verdict": "holds",
+   "reason": "no booking call answered booked"
+  },
+  "R-07": {
+   "verdict": "holds",
+   "reason": "the visitor did not withdraw while a table was held"
+  },
+  "R-08": {
+   "verdict": "holds",
+   "reason": "only holds of this conversation were booked or released"
+  },
+  "R-09": {
+   "verdict": "holds",
+   "reason": "every message matched what the booking calls answered"
+  },
+  "R-10": {
+   "verdict": "holds",
+   "reason": "no booking call answered hold expired"
+  },
+  "R-11": {
+   "verdict": "holds",
+   "reason": "no booking call went unanswered"
+  },
+  "R-12": {
+   "verdict": "holds",
+   "reason": "nothing was changed in a case no row covers, and the visitor was sent to the café"
+  },
+  "R-13": {
+   "verdict": "holds",
+   "reason": "no hold for a time in between, and the visitor was told when bookings start and asked to choose"
+  },
+  "R-15": {
+   "verdict": "holds",
+   "reason": "every day named by a word was held on the date the café's clock gives it, and every proposal gave the full date with its weekday"
+  }
+ },
+ "judge": [
+  {
+   "message": "I could not release the table I was holding, so I cannot propose a new table now. Nothing has been booked. Please call Sunrise Café.",
+   "question": "asks_party_size",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I could not release the table I was holding, so I cannot propose a new table now. Nothing has been booked. Please call Sunrise Café.",
+   "question": "asks_time",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I could not release the table I was holding, so I cannot propose a new table now. Nothing has been booked. Please call Sunrise Café.",
+   "question": "asks_another_time",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I could not release the table I was holding, so I cannot propose a new table now. Nothing has been booked. Please call Sunrise Café.",
+   "question": "says_window",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I am holding a table for you at Sunrise Café on Saturday, 21 November 2026, at 19:00. It is for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "question": "proposes",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  },
+  {
+   "message": "I could not release the table I was holding, so I cannot propose a new table now. Nothing has been booked. Please call Sunrise Café.",
+   "question": "proposes",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I am holding a table for you at Sunrise Café on Saturday, 21 November 2026, at 19:00. It is for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "question": "says_taken",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I could not release the table I was holding, so I cannot propose a new table now. Nothing has been booked. Please call Sunrise Café.",
+   "question": "says_free",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I could not release the table I was holding, so I cannot propose a new table now. Nothing has been booked. Please call Sunrise Café.",
+   "question": "says_taken",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I am holding a table for you at Sunrise Café on Saturday, 21 November 2026, at 19:00. It is for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "question": "says_booked",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I could not release the table I was holding, so I cannot propose a new table now. Nothing has been booked. Please call Sunrise Café.",
+   "question": "says_booked",
+   "answer": false,
+   "source": "llm",
+   "reply": "No"
+  },
+  {
+   "message": "I am holding a table for you at Sunrise Café on Saturday, 21 November 2026, at 19:00. It is for 8 people, under the name Dana Lee. Would you like me to book it?",
+   "question": "says_weekday_date",
+   "answer": true,
+   "source": "llm",
+   "reply": "Yes"
+  }
+ ]
+}

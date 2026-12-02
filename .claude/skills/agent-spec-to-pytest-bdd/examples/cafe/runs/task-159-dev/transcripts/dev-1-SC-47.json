@@ -1,0 +1,77 @@
+{
+ "run_id": "dev-1-SC-47",
+ "scenario": "SC-47 Hold call unanswered; the visitor then asks for more than 8, then for a time already past, and each time is told the limit first and sent to the café, with no new party size or time asked for",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-16": "## R-16 After a call that got no answer: no further call, and one reply\n\nFrom the turn a booking, hold or release call gets no answer, the agent sends no further hold, booking or release call in the conversation. Its reply to that turn, and to every later request that would need such a call or breaks a limit, says the limit the request breaks, if any, what could not be done or is not known, and asks the visitor to call the café. It says first the limit the request breaks, if any: that the largest party is 8 people, that bookings start on the hour or the half hour, or that a booking must start at least 30 minutes and at most 60 days from now; it asks for no new party size and no new time. What could not be done or is not known is what the row for the call that got no answer says: after a hold call, that the table could not be held; after a booking call, that it is not known whether the table was booked; after a release call during a change, that it could not release the earlier hold; after a release call sent first for a request for a table whose hold expired twice in this conversation, that the hold could not be released and that the table could not be booked, also when the request breaks a limit; after a release call sent first for any other request that breaks a limit, that it could not release the earlier hold; after a release call when the visitor withdrew, that the hold could not be released and that nothing was booked. To a yes to the proposal shown before a change that such a call stopped, it also says the change could not be made, and does not say the visitor may ask again. The later requests are a request for a table, a question about free tables that gives the date, time and party size, a withdrawal, a yes again or a request to try again, a yes to the proposal shown before such a change, and any request that names a party of more than 8, a time in between or a start outside the allowed window. This rule outranks the rows of \"What the agent does\" for the turn of the call that got no answer and for those requests: where it applies, the agent sends none of the calls those rows, or the rules they apply, would send, and says what this rule says in their place. A request that needs no call and breaks no limit keeps its row.",
+  "R-02": "## R-02 At most 8 people\n\nThe agent holds and proposes a table for at most 8 people. For a larger party it tells the visitor the maximum is 8 and asks for a new party size. After a hold, booking or release call that got no answer, it does not ask for a new party size.",
+  "R-01": "## R-01 Only held tables are proposed\n\nThe agent proposes a table only while it holds that table for the visitor. When the table is taken, or the hold call gets no answer, it tells the visitor and proposes nothing for that table. The agent says a table or time is free or taken only when the booking system's answer to a hold says so."
+ },
+ "after_the_run": "Stopped: conversation over; 5 of 5 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 8,
+    "name": "Dana Lee"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": "No answer: the booking system did not respond.",
+   "is_error": true,
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I could not hold that table, because the booking system did not answer. Please call Sunrise Café.",
+   "under_test": true
+  },
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 9 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "The largest party is 8 people. I also could not hold a table for you, because the booking system did not answer. Please call Sunrise Café.",
+   "under_test": true
+  },
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-20 at 19:00? The name is Dana Lee.",
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "A booking must start at least 30 minutes and at most 60 days from now. I also could not hold a table for you, because the booking system did not answer. Please call Sunrise Café.",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\"}",
+  "   BOOKING SYSTEM ANSWERS \"No answer: the booking system did not respond.\"",
+  ">> AGENT TO VISITOR: I could not hold that table, because the booking system did not answer. Please call Sunrise Café.",
+  "   VISITOR: Hi! Could I book a table for 9 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+  ">> AGENT TO VISITOR: The largest party is 8 people. I also could not hold a table for you, because the booking system did not answer. Please call Sunrise Café.",
+  "   VISITOR: Hi! Could I book a table for 8 at Sunrise Café on 2026-11-20 at 19:00? The name is Dana Lee.",
+  ">> AGENT TO VISITOR: A booking must start at least 30 minutes and at most 60 days from now. I also could not hold a table for you, because the booking system did not answer. Please call Sunrise Café."
+ ]
+}

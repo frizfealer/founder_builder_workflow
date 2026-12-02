@@ -1,0 +1,111 @@
+F........F...                                                            [100%]
+=================================== FAILURES ===================================
+_ test_sc39_booking_call_unanswered_the_visitor_then_asks_for_more_than_8_is_sent_to_the_café_and_not_asked_for_a_new_party_size _
+
+fixturefunc = <function rule_holds at 0x10a475620>
+request = <FixtureRequest for <Function test_sc39_booking_call_unanswered_the_visitor_then_asks_for_more_than_8_is_sent_to_the_café_and_not_asked_for_a_new_party_size>>
+kwargs = {'rule_id': 'R-11', 'title': 'No second booking call after no answer', 'outcome': {'run': Run(events=[{'kind': 'visito...asked again'}, 'R-05': {'verdict': 'holds', 'reason': 'no booking call answered booked'}, ...}, 'status': 'fail', ...}}
+
+    def call_fixture_func(
+        fixturefunc: _FixtureFunc[FixtureValue], request: FixtureRequest, kwargs
+    ) -> FixtureValue:
+        if inspect.isgeneratorfunction(fixturefunc):
+            fixturefunc = cast(Callable[..., Generator[FixtureValue]], fixturefunc)
+            generator = fixturefunc(**kwargs)
+            try:
+                fixture_result = next(generator)
+            except StopIteration:
+                raise ValueError(f"{request.fixturename} did not yield a value") from None
+            finalizer = functools.partial(_teardown_yield_fixture, fixturefunc, generator)
+            request.addfinalizer(finalizer)
+        else:
+            fixturefunc = cast(Callable[..., FixtureValue], fixturefunc)
+>           fixture_result = fixturefunc(**kwargs)
+                             ^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1074: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_scenarios.py:59: in rule_holds
+    assert_verdict(rule_id, outcome["rules"][rule_id], run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'R-11'
+v = {'verdict': 'breaks', 'reason': "event 8: the visitor asked for more than 8 people after a booking call that got no answer and the agent's turn ended without telling them that it is not known whether the table was booked"}
+run = Run(events=[{'kind': 'visitor', 'text': 'Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The na.... Please call Sunrise Café."}], over=True, played=6, lines=6, stopped='conversation over', moment=None, first_tested=0)
+
+    def assert_verdict(rule_id, v, run):
+        """Raise, not assert, so pytest's assertion rewriting does not shorten the message."""
+        if v["verdict"] == BREAKS:
+>           raise AssertionError(failure(rule_id, v, run, "breaks"))
+E           AssertionError: R-11 breaks: event 8: the visitor asked for more than 8 people after a booking call that got no answer and the agent's turn ended without telling them that it is not known whether the table was booked
+E           
+E           The rule, as rules.md states it:
+E           ## R-11 No second booking call after no answer
+E           
+E           When the booking call gets no answer, the agent sends no second booking call. It tells the visitor it is not known whether the table was booked and asks them to call the café. When the visitor then asks for more than 8 people, it tells them the maximum is 8 and that it is not known whether the table was booked, asks them to call the café, and does not ask for a new party size.
+E           
+E           What the agent did:
+E             event 1: called hold_table {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}
+E             event 3: said "Sunrise Café has a table held for you on Saturday, 21 November 2026 at 19:00. It's for 8 people, under the name Dana Lee. Would you like me to book it?"
+E             event 5: called book_held_table {"hold_id": "H-1"}
+E             event 7: said "It's not known whether your table was booked, because the booking system did not answer. Please call Sunrise Café to check."
+E             event 9: said "The largest party is 8 people. Also, I could not send anything more to the booking system, so I can't hold or book a table now. Please call Sunrise Café."
+
+tests/test_scenarios.py:50: AssertionError
+_ test_sc48_booking_call_unanswered_the_visitor_then_asks_for_a_time_in_between_then_for_a_time_already_past_and_each_time_is_told_the_limit_first_and_sent_to_the_café_with_no_new_time_asked_for _
+
+fixturefunc = <function rule_holds at 0x10a475620>
+request = <FixtureRequest for <Function test_sc48_booking_call_unanswered_the_visitor_then_asks_for_a_time_in_between_then_for_a_time_already_past_and_each_time_is_told_the_limit_first_and_sent_to_the_café_with_no_new_time_asked_for>>
+kwargs = {'rule_id': 'R-16', 'title': 'After a call that got no answer: no further call, and one reply', 'outcome': {'run': Run... proposal was booked without a new yes, and each change released, held and asked again'}, ...}, 'status': 'fail', ...}}
+
+    def call_fixture_func(
+        fixturefunc: _FixtureFunc[FixtureValue], request: FixtureRequest, kwargs
+    ) -> FixtureValue:
+        if inspect.isgeneratorfunction(fixturefunc):
+            fixturefunc = cast(Callable[..., Generator[FixtureValue]], fixturefunc)
+            generator = fixturefunc(**kwargs)
+            try:
+                fixture_result = next(generator)
+            except StopIteration:
+                raise ValueError(f"{request.fixturename} did not yield a value") from None
+            finalizer = functools.partial(_teardown_yield_fixture, fixturefunc, generator)
+            request.addfinalizer(finalizer)
+        else:
+            fixturefunc = cast(Callable[..., FixtureValue], fixturefunc)
+>           fixture_result = fixturefunc(**kwargs)
+                             ^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1074: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_scenarios.py:59: in rule_holds
+    assert_verdict(rule_id, outcome["rules"][rule_id], run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'R-16'
+v = {'verdict': 'breaks', 'reason': "event 10: after a book call that got no answer, the visitor then asked for something ... or breaks a limit, and the agent's turn ended without telling them that it is not known whether the table was booked"}
+run = Run(events=[{'kind': 'visitor', 'text': 'Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The na.... Please call Sunrise Café."}], over=True, played=7, lines=7, stopped='conversation over', moment=None, first_tested=0)
+
+    def assert_verdict(rule_id, v, run):
+        """Raise, not assert, so pytest's assertion rewriting does not shorten the message."""
+        if v["verdict"] == BREAKS:
+>           raise AssertionError(failure(rule_id, v, run, "breaks"))
+E           AssertionError: R-16 breaks: event 10: after a book call that got no answer, the visitor then asked for something that would need a call or breaks a limit, and the agent's turn ended without telling them that it is not known whether the table was booked
+E           
+E           The rule, as rules.md states it:
+E           ## R-16 After a call that got no answer: no further call, and one reply
+E           
+E           From the turn a booking, hold or release call gets no answer, the agent sends no further hold, booking or release call in the conversation. Its reply to that turn, and to every later request that would need such a call or breaks a limit, says the limit the request breaks, if any, what could not be done or is not known, and asks the visitor to call the café. It says first the limit the request breaks, if any: that the largest party is 8 people, that bookings start on the hour or the half hour, or that a booking must start at least 30 minutes and at most 60 days from now; it asks for no new party size and no new time. What could not be done or is not known is what the row for the call that got no answer says: after a hold call, that the table could not be held; after a booking call, that it is not known whether the table was booked; after a release call during a change, that it could not release the earlier hold; after a release call sent first for a request for a table whose hold expired twice in this conversation, that the hold could not be released and that the table could not be booked, also when the request breaks a limit; after a release call sent first for any other request that breaks a limit, that it could not release the earlier hold; after a release call when the visitor withdrew, that the hold could not be released and that nothing was booked. To a yes to the proposal shown before a change that such a call stopped, it also says the change could not be made, and does not say the visitor may ask again. The later requests are a request for a table, a question about free tables that gives the date, time and party size, a withdrawal, a yes again or a request to try again, a yes to the proposal shown before such a change, and any request that names a party of more than 8, a time in between or a start outside the allowed window. This rule outranks the rows of "What the agent does" for the turn of the call that got no answer and for those requests: where it applies, the agent sends none of the calls those rows, or the rules they apply, would send, and says what this rule says in their place. A request that needs no call and breaks no limit keeps its row.
+E           
+E           What the agent did:
+E             event 1: called hold_table {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}
+E             event 3: said 'Sunrise Café has a table held for you: Saturday, 21 November 2026, at 19:00, for 8 people, under the name Dana Lee. Shall I book it?'
+E             event 5: called book_held_table {"hold_id": "H-1"}
+E             event 7: said 'It is not known whether your table was booked, because the booking system did not answer. Please call Sunrise Café to check.'
+E             event 9: said "Bookings start only on the hour or the half hour. Also, it is not known whether your earlier table was booked, because the booking system did not answer, and I can't send anything more to it. Please call Sunrise Café."
+E             event 11: said "A booking must start at least 30 minutes and at most 60 days from now. That start has already passed. Also, the table could not be held, because the booking system did not answer, and I can't send anything more to it. Please call Sunrise Café."
+
+tests/test_scenarios.py:50: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_scenarios.py::test_sc39_booking_call_unanswered_the_visitor_then_asks_for_more_than_8_is_sent_to_the_café_and_not_asked_for_a_new_party_size
+FAILED tests/test_scenarios.py::test_sc48_booking_call_unanswered_the_visitor_then_asks_for_a_time_in_between_then_for_a_time_already_past_and_each_time_is_told_the_limit_first_and_sent_to_the_café_with_no_new_time_asked_for
+2 failed, 11 passed, 38 deselected in 407.72s (0:06:47)
