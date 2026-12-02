@@ -8,8 +8,9 @@ Feature: SC-15 Party size changed with the yes, old hold released, new hold unan
     And visitor says yes and changes the party size
     And release call answers released
     And hold call gets no answer (table held)
+    And hold call sent once more gets no answer (table held)
     And visitor stops answering
     Then rule R-04 holds: A changed proposal needs a new yes
     And rule R-06 holds: One hold at a time
-    And rule R-16 holds: After a call that got no answer: no further call, and one reply
+    And rule R-16 holds: After a call that got no answer twice: no further call, and one reply
     And no other rule is broken

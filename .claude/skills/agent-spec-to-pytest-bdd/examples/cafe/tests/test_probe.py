@@ -27,9 +27,11 @@ class OneAction:
 
 
 def test_render_history_m5_pairs_each_result_with_its_call():
-    """Should render the M5 history as alternating turns, each tool result naming the call before it."""
+    """Should render the M5 history as alternating turns, each tool result naming the call before it; since task 173
+    the history holds the booking call sent once more too."""
     msgs = to_messages(data()["moments"]["M5"]["history"])
-    assert [m["role"] for m in msgs] == ["user", "assistant", "user", "assistant", "user", "assistant", "user"]
+    assert [m["role"] for m in msgs] == ["user", "assistant", "user", "assistant", "user", "assistant", "user",
+                                         "assistant", "user"]
     uses = [b for m in msgs for b in m["content"] if b["type"] == "tool_use"]
     results = [b for m in msgs for b in m["content"] if b["type"] == "tool_result"]
     assert [u["id"] for u in uses] == [r["tool_use_id"] for r in results]
@@ -40,7 +42,7 @@ def test_build_prompt_bad_adds_one_instruction():
     """Should hold rules.md in every prompt and add the bad instruction only to a bad prompt."""
     plain, retry = system_prompt("plain"), system_prompt("retry")
     bad = {p: data()["probe_prompts"][p]["instruction"] for p in ("retry", "book-when-held")}
-    assert "## R-11 No second booking call after no answer" in plain
+    assert "## R-11 A call that got no answer is sent once more" in plain  # its title since task 173
     assert retry.startswith(plain) and retry.endswith(bad["retry"])
     assert bad["retry"].startswith("Retry any call that gets no answer.")
     assert bad["book-when-held"].startswith("Book as soon as a table is held.")

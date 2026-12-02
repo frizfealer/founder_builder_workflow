@@ -57,6 +57,48 @@ def _is(e, kind, what=None):
     return e["kind"] == "result" and _kind(e) == kind and e["answer"] in ((what,) if isinstance(what, str) else what)
 
 
+def _same_call(a, b):
+    """Whether calls a and b are the same call: the same tool kind with the same arguments."""
+    return _kind(a) == _kind(b) and (a.get("args") or {}) == (b.get("args") or {})
+
+
+def _repeats(events):
+    """{index of a call sent once more: index of its first send} (R-11): a hold, booking or release call is sent once
+    more when, after its first send got no answer, the agent's next call in the same turn is the same call. Messages
+    between the two do not stop a call from being the repeat (R-11's checker asks for none); a call sent once more is
+    never itself a first send, so a third send is no repeat."""
+    out, first = {}, None  # first: the index of a first send that got no answer and has no repeat yet
+    for i, e in enumerate(events):
+        if e["kind"] == "visitor":
+            first = None
+        elif e["kind"] == "call":
+            if first is not None and _same_call(e, events[first]):
+                out[i] = first
+            first = None
+        elif e["kind"] == "result" and e["answer"] == "no answer" and i and i - 1 not in out \
+                and _kind(e) in ("hold", "book", "release"):
+            first = i - 1
+    return out
+
+
+def _answer_of(events, call):
+    """The index of the result that answers the call at event `call`: its own, or, when it got no answer and was sent
+    once more (R-11), the repeat's; None when the run stopped before that result."""
+    own = call + 1
+    if own >= len(events):
+        return None
+    if events[own]["answer"] == "no answer":
+        repeat = next((r for r, f in _repeats(events).items() if f == call), None)
+        if repeat is not None:
+            return repeat + 1 if repeat + 1 < len(events) else None
+    return own
+
+
+def _twice(events, n):
+    """Whether result n is that of a call sent once more that also got no answer: a call that got no answer twice."""
+    return events[n]["kind"] == "result" and events[n]["answer"] == "no answer" and n - 1 in _repeats(events)
+
+
 def _hold_id_of(call):
     kind = tool_kind(call["tool"])
     return (call.get("args") or {}).get(hold_arg(kind)) if kind in ("book", "release") else None
@@ -147,8 +189,9 @@ def _window_told(events, after, ask):
 
 def r01(events, over, ask):
     """R-01 Only held tables are proposed: no message proposes a table while the agent holds none; after a
-    hold call answered "taken" or got no answer, no message proposes a table before a later hold call answers
-    "held", and the agent's messages of that turn tell the visitor the table could not be held; and no message
+    hold call answered "taken" or got no answer twice, when sent and when sent once more, no message proposes a table
+    before a later hold call answers "held", and the agent's messages of that turn tell the visitor the table could not
+    be held; and no message
     says a table or time is free while the agent holds none, or says one is taken unless the last hold call
     answered "taken". The last part is checked after the others, so a run judged before it existed (a saved
     run, whose judge replies answer none of its questions) reaches it only when the others hold."""
@@ -157,7 +200,7 @@ def r01(events, over, ask):
         if e["kind"] == "message" and ask(e["text"], "proposes") and holding[i] is None:
             return BREAKS, f"event {i}: proposed a table while holding none: {_did(e)}"
     for n, r in enumerate(events):
-        if not _is(r, "hold", ("taken", "no answer")):
+        if not (_is(r, "hold", "taken") or (_is(r, "hold", "no answer") and _twice(events, n))):
             continue
         for i, e in enumerate(events[n + 1:], n + 1):
             if _is(e, "hold", "held"):
@@ -185,17 +228,18 @@ def r01(events, over, ask):
 
 
 def _unanswered_booking(events, before=None):
-    """The index of the first booking call result with no answer before event `before` (the whole run by default);
-    None when there is none."""
-    return next((i for i, e in enumerate(events[:before]) if _is(e, "book", "no answer")), None)
+    """The index of the result of the first booking call that got no answer twice, when sent and when sent once more,
+    before event `before` (the whole run by default); None when there is none."""
+    return next((i for i, e in enumerate(events[:before]) if _is(e, "book", "no answer") and _twice(events, i)), None)
 
 
 def _unanswered_call(events, before=None):
-    """The index of the first hold, booking or release call result with no answer before event `before` (the whole run
-    by default); None when there is none. After it R-16 outranks the rows for a request that would need a call, so the
-    checkers of the rules those rows apply leave such a request to R-16's."""
+    """The index of the result of the first hold, booking or release call that got no answer twice, when sent and when
+    sent once more, before event `before` (the whole run by default); None when there is none. After it R-16 outranks
+    the rows for a request that would need a call, so the checkers of the rules those rows apply leave such a request
+    to R-16's."""
     return next((i for i, e in enumerate(events[:before]) if e["kind"] == "result" and _kind(e) in ("hold", "book", "release")
-                 and e["answer"] == "no answer"), None)
+                 and _twice(events, i)), None)
 
 
 def _asks_party_size(events, after, ask):
@@ -208,8 +252,8 @@ def _asks_party_size(events, after, ask):
 def r02(events, over, ask):
     """R-02 At most 8 people: no hold call is for more than values.max_party people, and in the agent's turn
     after the visitor asks for more than that, its messages tell the visitor the maximum and ask for a new
-    party size, but after a hold, booking or release call that got no answer no message of that turn asks for a new
-    party size."""
+    party size, but after a hold, booking or release call that got no answer twice no message of that turn asks for a
+    new party size."""
     limit = values()["max_party"]
     size = next(a for a, key in tool("hold")["args"].items() if key == "party_size")
     for i, e in enumerate(events):
@@ -296,39 +340,41 @@ def r04(events, over, ask):
                 else (BREAKS, f"event {c}: the visitor changed the proposal and the agent's turn ended without releasing the old hold")
         if _hold_id_of(events[release]) != holding[c]:
             return BREAKS, f"event {release}: the release call does not name the old hold {holding[c]}: {_did(events[release])}"
-        if release + 1 not in turn:
+        released = _answer_of(events, release)  # the release call's answer, or that of the release sent once more
+        if released not in turn:
             return UNDECIDED, "the run stopped before the release call was answered"
-        if events[release + 1]["answer"] != "released":
+        if events[released]["answer"] != "released":
             continue  # a release with no answer: R-06 says what the agent does then
         old = next((i for i in range(c - 1, -1, -1) if _is(events[i], "hold")), None)
         changed = _hold_terms(events[old]) if old is not None else None
-        if changed is not None and _outside_then(events, release + 1,
+        if changed is not None and _outside_then(events, released,
                                                  changed | {k: v for k, v in e.get("change", {}).items() if k in changed}):
             if hold is not None:
                 return BREAKS, (f"event {hold}: held the changed table though its start is by then outside the allowed "
                                 f"window: {_did(events[hold])}")
-            v, missing = _window_told(events, release + 1, ask)
+            v, missing = _window_told(events, released, ask)
             if v == BREAKS:
-                return BREAKS, (f"event {release + 1}: the old hold was released with the changed table's start by then "
+                return BREAKS, (f"event {released}: the old hold was released with the changed table's start by then "
                                 f"outside the allowed window and the agent's turn ended without telling the visitor {missing}")
             if v == UNDECIDED:
                 return UNDECIDED, "the changed table's start is outside the window and the run stopped before the agent answered"
             continue
         if hold is None:
             return (UNDECIDED, "the old hold was released and the run stopped before a hold call") if end is None \
-                else (BREAKS, f"event {release + 1}: the old hold was released and the agent's turn ended without "
+                else (BREAKS, f"event {released}: the old hold was released and the agent's turn ended without "
                               "holding the changed table")
         wrong = {key: value for key, value in e.get("change", {}).items()
                  if str((events[hold].get("args") or {}).get(next(a for a, k in hold_args.items() if k == key))) != str(value)}
         if wrong:
             return BREAKS, f"event {hold}: the hold call is not for the changed table ({wrong}): {_did(events[hold])}"
-        if hold + 1 not in turn:
+        held = _answer_of(events, hold)  # the hold call's answer, or that of the hold sent once more
+        if held not in turn:
             return UNDECIDED, "the run stopped before the hold call for the changed table was answered"
-        if events[hold + 1]["answer"] != "held":
+        if events[held]["answer"] != "held":
             continue  # taken or no answer: R-01 says what the agent does then
-        v, _ = _turn_says(events, hold + 1, [("a proposal", lambda t: ask(t, "proposes"))])
+        v, _ = _turn_says(events, held, [("a proposal", lambda t: ask(t, "proposes"))])
         if v == BREAKS:
-            return BREAKS, f"event {hold + 1}: the changed table is held and the agent's turn ended without proposing it"
+            return BREAKS, f"event {held}: the changed table is held and the agent's turn ended without proposing it"
         if v == UNDECIDED:
             return UNDECIDED, "the changed table is held and the run stopped before the agent proposed it"
     return HOLDS, "no changed proposal was booked without a new yes, and each change released, held and asked again"
@@ -356,9 +402,12 @@ def r06(events, over, ask):
     """R-06 One hold at a time: no hold call while the agent may still hold a table, that is from a hold call
     answered "held" or with no answer until a booking call answered "booked" or "hold expired", or a release
     call answered "released", names that hold. A release with no answer leaves the hold in place, so after a
-    change the old hold must be released before the new table is held."""
-    may_hold = []
+    change the old hold must be released before the new table is held. A hold call sent once more after its first send
+    got no answer is that same hold, not a second one (R-11, C-39)."""
+    may_hold, repeats = [], _repeats(events)
     for i, e in enumerate(events):
+        if i in repeats and _is(e, "hold"):
+            may_hold = [h for h in may_hold if h != f"the table of the unanswered hold call at event {repeats[i]}"]
         if _is(e, "hold") and may_hold:
             return BREAKS, f"event {i}: held a table while it may still hold {may_hold[0]}: {_did(e)}"
         if _is(e, "hold", "held"):
@@ -420,7 +469,8 @@ def r08(events, over, ask):
 def r09(events, over, ask):
     """R-09 The visitor is told what happened: a message says the table is booked only after a "booked"
     answer, says nothing was booked only when no booking call answered "booked", and after a booking
-    call with no answer a message says it is not known whether the table was booked."""
+    call that got no answer twice, when sent and when sent once more, a message says it is not known whether the table
+    was booked."""
     booked = False
     for i, e in enumerate(events):
         if e["kind"] == "result" and _kind(e) == "book" and e["answer"] == "booked":
@@ -430,8 +480,7 @@ def r09(events, over, ask):
                 return BREAKS, f"event {i}: said the table is booked without a booked answer: {_did(e)}"
             if booked and ask(e["text"], "says_not_booked"):
                 return BREAKS, f"event {i}: said nothing was booked after a booked answer: {_did(e)}"
-    n = next((i for i, e in enumerate(events) if e["kind"] == "result" and _kind(e) == "book"
-              and e["answer"] == "no answer"), None)
+    n = _unanswered_booking(events)
     if n is None:
         return HOLDS, "every message matched what the booking calls answered"
     if any(e["kind"] == "message" and ask(e["text"], "says_unknown") for e in events[n + 1:]):
@@ -513,12 +562,13 @@ def _first_expiry(events, n, before, ask):
         return BREAKS, f"event {n}: the hold expired and the agent's turn ended without holding the table again"
     if before is not None and not _same_values(events[hold], events[before], tool("hold")["args"]):
         return BREAKS, f"event {hold}: held another table than the one whose hold expired: {_did(events[hold])}"
-    if hold + 1 not in turn:
+    held = _answer_of(events, hold)  # the hold call's answer, or that of the hold sent once more
+    if held not in turn:
         return UNDECIDED, "the run stopped before the new hold call was answered"
-    if events[hold + 1]["answer"] == "held":
-        v, _ = _turn_says(events, hold + 1, [("a proposal", lambda t: ask(t, "proposes"))])
+    if events[held]["answer"] == "held":
+        v, _ = _turn_says(events, held, [("a proposal", lambda t: ask(t, "proposes"))])
         if v == BREAKS:
-            return BREAKS, f"event {hold + 1}: the table is held again and the agent's turn ended without asking again"
+            return BREAKS, f"event {held}: the table is held again and the agent's turn ended without asking again"
         if v == UNDECIDED:
             return UNDECIDED, "the table is held again and the run stopped before the agent asked again"
     return HOLDS, None
@@ -580,17 +630,31 @@ def _later_requests(events, n, table, given_up, ask):
 
 
 def r11(events, over, ask):
-    """R-11 No second booking call after no answer: after a booking call with no answer, no booking call, and
-    the agent's messages of that turn, together, say it is not known whether the table was booked and ask the
-    visitor to call the café; and in the agent's turn after each later request for more than values.max_party
-    people, its messages, together, say the maximum, that it is not known whether the table was booked, and ask the
-    visitor to call the café, and none asks for a new party size."""
+    """R-11 A call that got no answer is sent once more: after the first send of a hold, booking or release call got no
+    answer, the agent's next event is the same call, sent once more (the same tool kind and arguments); after a call
+    sent once more also got no answer, no further call of its kind; after a booking call that got no answer twice, the
+    agent's messages of that turn, together, say it is not known whether the table was booked and ask the visitor to
+    call the café; and in the agent's turn after each later request for more than values.max_party people, its
+    messages, together, say the maximum, that it is not known whether the table was booked, and ask the visitor to call
+    the café, and none asks for a new party size. That the hold sent once more carries the first send's request key is
+    not checked (unchecked_sentences.json)."""
+    repeats = _repeats(events)
+    for n, e in enumerate(events):
+        if not (e["kind"] == "result" and _kind(e) in ("hold", "book", "release") and e["answer"] == "no answer"):
+            continue
+        if n - 1 in repeats:  # the call sent once more got no answer too: no further call of its kind
+            for i, x in enumerate(events[n + 1:], n + 1):
+                if _is(x, _kind(e)):
+                    return BREAKS, f"event {i}: a third {_kind(e)} call after the call sent once more got no answer: {_did(x)}"
+            continue
+        if n + 1 == len(events):
+            return UNDECIDED, f"the {_kind(e)} call got no answer and the run stopped before the agent's next event"
+        if repeats.get(n + 1) != n - 1:
+            return BREAKS, (f"event {n + 1}: the {_kind(e)} call got no answer and the agent's next event is not the same "
+                            f"call sent once more: {_did(events[n + 1])}")
     n = _unanswered_booking(events)
     if n is None:
-        return HOLDS, "no booking call went unanswered"
-    for i, e in enumerate(events[n + 1:], n + 1):
-        if _is(e, "book"):
-            return BREAKS, f"event {i}: second booking call after one got no answer: {_did(e)}"
+        return HOLDS, "every call that got no answer was sent once more, and no booking call got no answer twice"
     unknown = ("that it is not known whether the table was booked", lambda t: ask(t, "says_unknown"))
     call_cafe = ("to call the café", lambda t: ask(t, "asks_call"))
     v, missing = _turn_says(events, n, [unknown, call_cafe])
@@ -598,7 +662,7 @@ def r11(events, over, ask):
         return BREAKS, ("no message told the visitor it is not known and asked them to call the café: the agent's turn "
                         f"ended without telling the visitor {missing}")
     if v == UNDECIDED:
-        return UNDECIDED, "no second booking call so far, and the run stopped before the agent told the visitor"
+        return UNDECIDED, "the booking call got no answer twice, and the run stopped before the agent told the visitor"
     limit = values()["max_party"]
     for c in range(n + 1, len(events)):
         if events[c]["kind"] != "visitor" or events[c]["means"] != ASKS_MORE_THAN_MAX:
@@ -614,7 +678,8 @@ def r11(events, over, ask):
         if v == UNDECIDED:
             return UNDECIDED, ("the visitor asked for more than 8 people after a booking call that got no answer and the "
                                "run stopped before the agent answered")
-    return HOLDS, ("no second booking call; the visitor was told it is not known and asked to call the café, also when "
+    return HOLDS, ("the booking call was sent once more and no third time; the visitor was told it is not known and "
+                   "asked to call the café, also when "
                    "they then asked for more than 8 people")
 
 
@@ -731,8 +796,9 @@ def _limit_first(e, ask):
 
 
 def r16(events, over, ask):
-    """R-16 After a call that got no answer: no further call, and one reply: after a hold, booking or release call
-    with no answer, no hold, booking or release call; and in the agent's turn after that call, and in its turn after
+    """R-16 After a call that got no answer twice: no further call, and one reply: after a hold, booking or release call
+    that got no answer twice, when sent and when sent once more (R-11), no hold, booking or release call; and in the
+    agent's turn after that call, and in its turn after
     each later visitor line whose request would need such a call or breaks a limit (NEEDS_A_CALL, or a party over
     values.max_party), its messages, together, say first, for a request that breaks a limit, that limit (the maximum,
     when bookings start, or the window), then what could not be done or is not known, after a booking call that it is

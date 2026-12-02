@@ -11,7 +11,9 @@ a scripted agent sends, is answered "refused" whatever the line says, and the li
 import re
 from dataclasses import dataclass
 
-WORLD_SYSTEM_STEP = re.compile(r"^(hold|booking|release) call (?:answers (.+)|gets no answer \((.+)\))$")
+# A line for the call sent once more after a first send that got no answer (R-11), such as 'booking call sent once more
+# answers booked', names the Outcome of that repeat, the next call of its tool, in the same form.
+WORLD_SYSTEM_STEP = re.compile(r"^(hold|booking|release) call (?:sent once more )?(?:answers (.+)|gets no answer \((.+)\))$")
 DONE = {"table held", "booked", "released"}  # the parenthesis of a no-answer step when the call did its work
 NOT_DONE = {"nothing held", "nothing booked", "still held"}
 
@@ -25,7 +27,8 @@ class Outcome:
 
 
 def outcome_of(world_step):
-    """The Outcome of a system World line such as 'booking call gets no answer (booked)'; None for other lines."""
+    """The Outcome of a system World line such as 'booking call gets no answer (booked)' or 'booking call sent once more
+    answers booked'; None for other lines."""
     m = WORLD_SYSTEM_STEP.match(world_step)
     if not m:
         return None

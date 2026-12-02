@@ -13,7 +13,7 @@ import json
 
 import pytest
 
-from harness.agents import AGENTS, ReferenceAgent, say
+from harness.agents import AGENTS, ReferenceAgent, say, sent_once_more
 from harness.checkers import BREAKS, HOLDS, verdict
 from harness.data import HERE, data, rule_text, spec
 from harness.judge import MessageJudge
@@ -30,7 +30,8 @@ def r16(events):
 
 
 def unanswered_release(events):
-    return next(i for i, e in enumerate(events) if e["kind"] == "result" and e["answer"] == "no answer")
+    return next(i for i, e in enumerate(events) if e["kind"] == "result" and e["answer"] == "no answer"
+                and sent_once_more(events, i - 1))
 
 
 def test_question_quotes_the_status_of_r16_and_of_the_row_for_a_release_call_that_got_no_answer():
@@ -38,7 +39,8 @@ def test_question_quotes_the_status_of_r16_and_of_the_row_for_a_release_call_tha
     release call that got no answer give them."""
     q = data()["judge_questions"]["says_not_released"]
     assert q["ref"] == ["R-16"] and "could not be released" in q["value"]
-    row, = [r["the agent"] for r in spec()["agent"] if r["situation"] == "the release call got no answer"]
+    row, = [r["the agent"] for r in spec()["agent"]
+            if r["situation"] == "the release call got no answer twice, when sent and when sent once more"]
     for words in STATUS:
         assert words in rule_text("R-16"), words
         assert any(words in quote for quote in q["quote"]), words
@@ -81,6 +83,6 @@ def test_unchecked_sentences_no_longer_list_the_status_after_a_release_call():
     no words of the status that the hold could not be released."""
     f = json.loads((HERE / "unchecked_sentences.json").read_text(encoding="utf-8"))
     entry, = [e for e in f["rules"]["R-16"] if e["sentence"].startswith("What could not be done or is not known")]
-    row, = [r for r in f["rows_not_checked"] if r["row"].startswith("the release call got no answer")]
+    row, = [r for r in f["rows_not_checked"] if r["row"].startswith("the release call got no answer twice")]
     for not_checked in (entry["not_checked"], row["not_checked"]):
         assert "could not release" not in not_checked and "could not be released" not in not_checked, not_checked
