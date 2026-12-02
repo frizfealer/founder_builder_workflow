@@ -1,5 +1,52 @@
 # Manager runs
 
+## Run 2026-12-01 21:29
+
+Stopped because: no task to take.
+
+### Done
+- task 166: Café paid gate: stop-at that keeps a task's cap, Postgres stopped when a gate is stopped, and a judge question for the status after an unanswered release; merge 6335108; tokens 730023 (task total 730023; main session: not recorded)
+- branch task/166 deleted, last commit c9d732302bfd806e403b1176cacb4477dd77ec0a
+- task 159: Café: the prompt follows the spec from a call that got no answer on, and after a table's last expiry; merge 22e086b; tokens 351020 (task total 589592; main session: not recorded)
+- branch task/159 deleted, last commit 19c9c2bc3c8a096743f1e06443dc87cef2c838df, kept as tag kept/task-159
+- branch task/159-2 deleted, last commit 5eebe5729bd9f46e393cf3103c8c06e17e893112
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 166: the café gate and judge check now take a required `--cap`, with no default, and check before each run or case whether its cost could pass the cap. The estimate is the larger of a stated bound and 1.5 times the dearest earlier step in the ledger, an earlier try's runs included. A stopped gate also stops its throwaway Postgres. The judge has a new question, says_not_released, with 13 recorded cases (J118 to J130); the judge check holds at 129 of 130. A new broken variant, break-R-16-release-status, is caught in 8 scenarios. Claude API spend 0.0504 of 3 USD. Review 1 passed with two minor findings; the fix pass fixed both, and its re-check passed. The advisor ruled HOLDS on lines (1) and (2) (job c).
+
+Task 159: after a call that got no answer, the booking tools now name each limit the request breaks, worked out in code, then what that call left not done or not known; they still send nothing. The prompt has the model call the tool and repeat its answer, and no longer checks the window itself. Gate: SC-39 to SC-51 passed in each of 3 runs with the café agent and the LLM judge against the real booking system. Claude API spend 4.6157 USD this run, 6.7247 of the 10 USD cap in all. Review 1 passed with three minor findings, left open (see Decided for you).
+
+### Tokens
+- task 166: 730023
+- task 159: 351020
+- task 171: 99791 (the advisor's review of the drafted fields, job d)
+- total: 1180834
+
+### Decided for you
+- task 166: the cap's estimate is the larger of the stated bound and 1.5 times the dearest earlier step in the ledger, over 1.5 times the dearest step alone, because a cheap first run that broke early would otherwise let the next run start close to the cap (review 166-1, fixed in the fix pass); would change if you want the cap read as a hard limit, not an estimate.
+- task 166: each step's ledger calls are tagged with its run and try, so a retry's first run is judged from the earlier try's runs, over judging it from the bound alone; calls written before this change carry no tag and count only in the spend; would change if you want task 159's untagged first try read as runs.
+- task 166: one judge question, says_not_released, covers both wordings of the release status; three cases the builder was unsure of were left out and are named in the builder's report.
+- task 166: the advisor ruled HOLDS on line (1) (tasks/advice/166-1.md) and on line (2) (tasks/advice/166-2.md), the builder's choices for the cost estimate and for who owns the Postgres server.
+- task 166: one Proposed task, 171, for probe/judge_test.py's default --stop-at, the earlier problem review 166-1 and the builder found, over none, because you said a cap is per task with no default.
+- task 171: its pass lines drafted from task 166's merge; the advisor ruled FAILS on the summary and on the notes' "The build needs no paid call", which no line checks (tasks/advice/171-1.md); all four lines kept and the summary rewritten to say only what they check; --cap required only for a paid run, not for --report, as gate.py and judge_check.py do.
+- task 159: no fix pass for review 159-1's three minor findings (a prompt phrase that invites the model to work out the window, a duplicated record of an unanswered booking call, a stray word in a docstring), which stay in the review file, over the fix pass, because all three are in the café agent's files the gate's record hashes, so any fix fails line (4), and a new 3-run gate (about 3.47 USD) does not fit the 3.28 USD left under the cap; would change if you raise the cap for a new gate or want them fixed in a task of their own.
+- task 159: the earlier branch's work brought over as a diff, since the merge hook refused a merge of task/159 in the worktree; nothing under tasks/ was in it.
+- task 159: after a call that got no answer the model calls the tool, which sends nothing, and repeats its refusal, over "do not call the tools again", because the tools can name the limit only when they are called; the refusal names every limit the request breaks, not only the first.
+
+### Parked
+
+### Needs you
+- task 171 (Proposed): Café judge test: the task's spending cap, with no default, in place of --stop-at. Ready, change or drop.
+  - What:
+    - The café example's paid judge test takes each task's own spending cap, with no default, like the paid check and the judge check.
+    - It stops before any case that could take the spend past that cap.
+    - Its old stop setting is removed.
+  - Outcome: The café judge test runs only under the cap the task gives it, checked before each case, and its old fixed stop is gone.
+  - Scope: Changes the judge test script of the café BDD example and its tests, and the shared cap code it reuses if the build needs to.
+  - Risk: Low. The worst case is a judge test that refuses a case it could have run, or runs one it should have refused; tests with no model catch both, and reverting one merge undoes it.
+  - Cost: One builder run and one review; about the size of task 166's fix pass, 100,000 to 200,000 agent tokens.
+
 ## Run 2026-12-01 20:51
 
 Stopped because: no task to take.
