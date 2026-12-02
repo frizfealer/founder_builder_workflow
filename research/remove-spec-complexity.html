@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove spec complexity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Same layout as spec-creep.html: one reading column of about 68 characters; figures and tables
+   may run wider, each in its own scroller. Two semantic colors carry meaning all the way down:
+   size = amber, creep = rose. The accent (blue) marks what is done or measured. */
+:root {
+  --paper: #f3f5f8;
+  --panel: #ffffff;
+  --ink: #17212e;
+  --ink-soft: #55627a;
+  --line: #d5dbe6;
+  --accent: #1d4fc4;
+  --accent-soft: #e4ebfb;
+  --size: #a35a00;
+  --size-soft: #fbeedb;
+  --creep: #b0224e;
+  --creep-soft: #fbe3ea;
+  --ok: #1f7a55;
+  --ok-soft: #dff3ea;
+  --font-display: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #121823;
+    --panel: #1a2230;
+    --ink: #e6ebf3;
+    --ink-soft: #9aa7bd;
+    --line: #2e394b;
+    --accent: #8fb0ff;
+    --accent-soft: #1f2c4a;
+    --size: #f0b35a;
+    --size-soft: #3a2c14;
+    --creep: #ff8fae;
+    --creep-soft: #3d1a27;
+    --ok: #6fd3a6;
+    --ok-soft: #17332a;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121823;
+  --panel: #1a2230;
+  --ink: #e6ebf3;
+  --ink-soft: #9aa7bd;
+  --line: #2e394b;
+  --accent: #8fb0ff;
+  --accent-soft: #1f2c4a;
+  --size: #f0b35a;
+  --size-soft: #3a2c14;
+  --creep: #ff8fae;
+  --creep-soft: #3d1a27;
+  --ok: #6fd3a6;
+  --ok-soft: #17332a;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+}
+main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+header.top { border-bottom: 2px solid var(--ink); padding-bottom: 1.5rem; margin-bottom: 2rem; }
+.kicker { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.04em; color: var(--ink-soft); margin: 0 0 0.75rem; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: clamp(2rem, 5vw, 2.7rem); line-height: 1.12; margin: 0 0 1rem; text-wrap: balance; }
+.lede { font-size: 1.14rem; margin: 0; color: var(--ink); }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.55rem; line-height: 1.2; margin: 3rem 0 0.75rem; text-wrap: balance; }
+h3 { font-size: 1.02rem; font-weight: 600; margin: 1.75rem 0 0.4rem; }
+p { margin: 0 0 1rem; }
+ul, ol { margin: 0 0 1rem; padding-left: 1.3rem; }
+li { margin-bottom: 0.4rem; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+code, .id { font-family: var(--font-mono); font-size: 0.88em; background: var(--accent-soft); padding: 0.05em 0.35em; border-radius: 3px; white-space: nowrap; }
+.note { color: var(--ink-soft); font-size: 0.92rem; }
+
+.tag { display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; padding: 0.1em 0.5em; border-radius: 3px; white-space: nowrap; }
+.tag.size { background: var(--size-soft); color: var(--size); }
+.tag.creep { background: var(--creep-soft); color: var(--creep); }
+.tag.done { background: var(--ok-soft); color: var(--ok); }
+.tag.part { background: var(--accent-soft); color: var(--accent); }
+.tag.todo { background: var(--paper); color: var(--ink-soft); border: 1px solid var(--line); }
+
+.kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin: 1.25rem 0; }
+.kind { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--size); border-radius: 4px; padding: 1rem 1.1rem; }
+.kind.creep { border-top-color: var(--creep); }
+.kind h3 { margin: 0 0 0.4rem; }
+.kind p { margin: 0 0 0.5rem; font-size: 0.95rem; }
+.kind p:last-child { margin-bottom: 0; }
+
+.growth { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 1.25rem 0 0.5rem; }
+.growth div { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 0.8rem 0.9rem; }
+.growth .n { font-family: var(--font-mono); font-size: 1.35rem; font-variant-numeric: tabular-nums; display: block; }
+.growth .n small { color: var(--ink-soft); font-size: 0.8em; }
+.growth .l { font-size: 0.85rem; color: var(--ink-soft); }
+
+.scroll { overflow-x: auto; margin: 1.25rem 0; }
+table { border-collapse: collapse; width: 100%; min-width: 34rem; font-size: 0.92rem; background: var(--panel); }
+th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; font-size: 0.8rem; color: var(--ink-soft); border-bottom: 2px solid var(--ink); }
+td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+figure { margin: 1.5rem 0; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1.1rem 1.1rem 0.9rem; }
+figcaption { font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.8rem; }
+.bars { display: grid; gap: 0.7rem; }
+.bar-row { display: grid; grid-template-columns: minmax(9rem, 15rem) 1fr 4.6rem; gap: 0.75rem; align-items: center; font-size: 0.9rem; }
+.track { position: relative; height: 1.15rem; background: var(--paper); border: 1px solid var(--line); border-radius: 2px; }
+.fill { position: absolute; inset: 0 auto 0 0; background: var(--ink-soft); border-radius: 1px; }
+.fill.fix { background: var(--accent); }
+.bar-row .v { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.8rem; color: var(--ink-soft); margin-top: 0.9rem; }
+.legend i { display: inline-block; width: 0.8rem; height: 0.8rem; vertical-align: -1px; margin-right: 0.35rem; border-radius: 1px; }
+
+.steps { counter-reset: step; list-style: none; padding: 0; margin: 1.25rem 0; display: grid; gap: 0.75rem; }
+.steps li { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 4px; padding: 0.85rem 1rem; margin: 0; }
+.steps li strong { display: block; }
+.steps li span { font-size: 0.94rem; }
+.steps .st { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-soft); display: block; margin-top: 0.3rem; }
+
+footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.88rem; color: var(--ink-soft); }
+footer ul { padding-left: 1.1rem; }
+
+@media (max-width: 30rem) {
+  body { font-size: 16px; }
+  .growth { grid-template-columns: 1fr; }
+  .bar-row { grid-template-columns: 1fr 4.6rem; }
+  .bar-row .lab { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<header class="top">
+  <p class="kicker">founder_and_builder · written 2026-12-02 · café reservation agent</p>
+  <h1>Remove spec complexity</h1>
+  <p class="lede">The café agent's spec is now about 10,000 words in the two files its owner is meant to read. He said it is too long to read. This page says where the length comes from, lists every idea we have for removing it, shows which are done, and names the task that holds each one.</p>
+</header>
+
+<h2>Two problems that look like one</h2>
+<p>A spec can be hard to live with in two ways. They have different causes, different fixes and different measures, so this page keeps them apart.</p>
+<div class="kinds">
+  <div class="kind">
+    <h3><span class="tag size">size</span> The spec says things more than once</h3>
+    <p>Each answer of the owner's is written as a claim, again as a rule, and again as a decision. Nothing is ever removed.</p>
+    <p><strong>Measure:</strong> the rows and words the owner has to read.</p>
+  </div>
+  <div class="kind creep">
+    <h3><span class="tag creep">creep</span> The spec keeps growing</h3>
+    <p>One correction at a time: a case no row covers, or two rules that answer one situation differently.</p>
+    <p><strong>Measure:</strong> how many later corrections a change would have avoided.</p>
+  </div>
+</div>
+<p>Creep has its own page, <a href="https://github.com/frizfealer/founder_builder_workflow/blob/re-create-from-scratch/research/spec-creep.html">Spec creep in the café build</a>. This page is about size, and it marks each idea with the problem it addresses, because several ideas touch both.</p>
+<p>The two can pull against each other. A fix for creep adds a rule that covers a family of cases; if the rows it replaces stay, the spec gets longer. Both ideas that are applied so far are creep fixes, and neither made the spec shorter.</p>
+
+<h2>How big the spec is</h2>
+<div class="growth">
+  <div><span class="n">10,105</span><span class="l">words in the two files the owner reads</span></div>
+  <div><span class="n">about 50 <small>min</small></span><span class="l">to read them once</span></div>
+  <div><span class="n">16 <small>/</small> 45</span><span class="l">rules, and arrows on the chart</span></div>
+</div>
+<p class="note">The café spec on the evening of 2026-12-02, after task 173. The two files are <code>claims.md</code> and <code>rules.md</code>. The reading time assumes 200 words a minute, which is an assumption and not a measurement of the owner.</p>
+
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th>What</th><th class="num">Dec 1, evening</th><th class="num">Dec 2, evening</th><th>The skill's own guide</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Rules</td><td class="num">16</td><td class="num">16</td><td>3 to 12</td></tr>
+    <tr><td>Rows of "What the agent does"</td><td class="num">24</td><td class="num">25</td><td>none</td></tr>
+    <tr><td>Claims</td><td class="num">35</td><td class="num">39</td><td>none</td></tr>
+    <tr><td>Decisions</td><td class="num">24</td><td class="num">25</td><td>none</td></tr>
+    <tr><td>Scenarios</td><td class="num">51</td><td class="num">59</td><td>none (the owner does not read them)</td></tr>
+    <tr><td>Arrows on the policy chart</td><td class="num">40</td><td class="num">45</td><td>about 20</td></tr>
+    <tr><td>Words in the two files</td><td class="num">8,953</td><td class="num">10,105</td><td>none</td></tr>
+  </tbody>
+</table>
+</div>
+<p>One task separates the two columns: task 173, which wrote "a call that got no answer is sent once more" into the spec. That one change added 1,152 words, 13% of the two files.</p>
+
+<h3>Where the length comes from</h3>
+<p>Measured by hand on the spec of Dec 1 (<code>research/spec-size/README.md</code>):</p>
+<ul>
+  <li><strong>The owner's answers are written three times.</strong> 24 of the 35 claims are his own answers. Each is also a rule, and 18 of them are also a decision row. Only 11 claims are facts about the booking system, and those are said nowhere else.</li>
+  <li><strong>The decision log restates the rules.</strong> Of its 2,830 words, 1,375 repeat what a rule already says. The reasons, which are the point of a decision log, are 1,045 words.</li>
+  <li><strong>A rule and its row say the same thing.</strong> Rule R-16 was 432 words, and its row in the table another 301.</li>
+  <li><strong>Nothing was ever removed.</strong> A claim stayed after a later claim replaced it; two decisions stayed after a third replaced both.</li>
+  <li><strong>One rule carries most of the weight.</strong> Today R-16 is 443 words. The median rule is 52.</li>
+</ul>
+
+<h2>What a rewrite by hand showed</h2>
+<p>To test the idea "write each answer once", the spec of Dec 1 was rewritten by hand twice, without changing what the agent does.</p>
+<figure>
+  <div class="bars" role="img" aria-label="Words in claims.md and rules.md together: as it was 8,953; each answer written once 5,336; the same plus an order between rules 5,226.">
+    <div class="bar-row"><span class="lab">As it was on Dec 1</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="v">8,953</span></div>
+    <div class="bar-row"><span class="lab">Each answer written once</span><div class="track"><div class="fill fix" style="width:59.6%"></div></div><span class="v">5,336</span></div>
+    <div class="bar-row"><span class="lab">The same, plus an order between rules</span><div class="track"><div class="fill fix" style="width:58.4%"></div></div><span class="v">5,226</span></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--ink-soft)"></i>The spec in the repo</span>
+    <span><i style="background:var(--accent)"></i>A rewrite by hand, in <code>research/spec-size/</code></span>
+  </div>
+  <figcaption>Words in <code>claims.md</code> and <code>rules.md</code> together. The first rewrite is 40% shorter and changes no rule's text. Claims go from 35 rows to 11.</figcaption>
+</figure>
+<ul>
+  <li><strong>Removing repetition is the large gain:</strong> 3,617 words gone, with every rule's text unchanged.</li>
+  <li><strong>An order between rules is a small gain in size:</strong> 110 more words. Its case rests on the creep it prevents, not on length.</li>
+  <li><strong>What the check does not show:</strong> the checker reads ids and structure, not wording. That the shorter text says the same as before was checked by one reader, by hand.</li>
+</ul>
+
+<h2>The ideas, and where each stands</h2>
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th>Idea</th><th>Addresses</th><th>Status</th><th class="num">Task</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Each answer of the owner's is written once: claims keep only facts about systems</td><td><span class="tag size">size</span></td><td><span class="tag todo">drafted</span> measured by hand, not built</td><td class="num">172</td></tr>
+    <tr><td>One capability per spec folder: look up, cancel and change each get their own spec</td><td><span class="tag size">size</span> <span class="tag creep">creep</span></td><td><span class="tag todo">agreed</span> for the three new capabilities</td><td class="num">168–170</td></tr>
+    <tr><td>Remove the rows that a wider rule now covers</td><td><span class="tag size">size</span> <span class="tag creep">creep</span></td><td><span class="tag todo">not built</span></td><td class="num">165</td></tr>
+    <tr><td>Say what to do when a spec passes its size guides, and warn by program</td><td><span class="tag size">size</span></td><td><span class="tag todo">not built</span></td><td class="num">184</td></tr>
+    <tr><td>One rule for a whole group of states</td><td><span class="tag creep">creep</span></td><td><span class="tag done">done</span> in the café spec; not in the skill</td><td class="num">162, 165</td></tr>
+    <tr><td>One reply for everything after a call that got no answer</td><td><span class="tag creep">creep</span></td><td><span class="tag done">done</span> in the café spec</td><td class="num">164</td></tr>
+    <tr><td>No conversation ends while the visitor can still speak</td><td><span class="tag creep">creep</span></td><td><span class="tag part">partly</span> done for one case</td><td class="num">164, 165</td></tr>
+    <tr><td>A list of rule sentences that no check covers</td><td><span class="tag creep">creep</span></td><td><span class="tag part">partly</span> exists in the test example only</td><td class="num">165</td></tr>
+    <tr><td>An order between rules that can both apply</td><td><span class="tag creep">creep</span></td><td><span class="tag todo">not built</span> a hand rewrite exists as evidence</td><td class="num">165</td></tr>
+    <tr><td>A case no row covers goes to the fallback row, and the run report counts them</td><td><span class="tag creep">creep</span></td><td><span class="tag part">partly</span> the fallback row exists; the count is ready to build</td><td class="num">106, 183</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>The count.</strong> Ten ideas. Two are applied to the café spec, three are partly there, five are not built. None is built into the spec-writing skill itself, so the next spec would be written the old way.</p>
+<p><strong>What that means for size.</strong> The four ideas that address size are all unbuilt. The spec has not become shorter by any of this work.</p>
+
+<h2>The tasks that hold the ideas</h2>
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th class="num">Task</th><th>What it is</th><th>Status on Dec 2</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="num">172</td><td>The spec skill writes each of the owner's answers once, and the café spec is rewritten that way with no rule's text changed</td><td>Proposed, high priority</td></tr>
+    <tr><td class="num">165</td><td>The spec skill gains group states, an order between rules, no silent endings, a list of unchecked sentences, and pruning; each part kept only if a measurement supports it</td><td>Backlog</td></tr>
+    <tr><td class="num">184</td><td>The spec skill says what to do past its size guides, and its checker warns</td><td>Backlog</td></tr>
+    <tr><td class="num">183</td><td>The run report counts the cases a spec leaves to its fallback row</td><td>Ready, high priority</td></tr>
+    <tr><td class="num">168, 169, 170</td><td>Look up, cancel and change a booking, each as its own capability with its own spec folder</td><td>Backlog, until real conversations show which is asked for</td></tr>
+    <tr><td class="num">164</td><td>One reply from a call that got no answer on</td><td>Done</td></tr>
+    <tr><td class="num">162</td><td>One group rule for every request after such a call</td><td>Done</td></tr>
+    <tr><td class="num">161</td><td>A replay of nine past corrections against five ideas</td><td>Done; the evidence for task 165</td></tr>
+    <tr><td class="num">106</td><td>Every spec has a fallback rule for a case no row covers</td><td>Done</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Where the size guides come from</h2>
+<p>The skill has two size guides. Neither is measured, and nothing checks them.</p>
+<ul>
+  <li><strong>3 to 12 rules in one capability.</strong> This is the skill's own adaptation of Alistair Cockburn's <em>Writing Effective Use Cases</em>. Cockburn counts steps, not rules: most well-written use cases have 3 to 9 steps in the main scenario. He adds that he doubts there is "anything magical about those numbers".</li>
+  <li><strong>About 20 arrows on the chart.</strong> An arrow is one line on the policy chart from one state of the conversation to another, labelled with the one action that causes the move. The number was written into <code>DECISIONS.md</code> on 2026-11-14 as a guide for a chart that fits one page. It has no source.</li>
+</ul>
+<h3>What the book says to do when there are too many</h3>
+<ul>
+  <li>Show what the actor intends, not how they work the interface.</li>
+  <li>Ask "why is the actor doing this?". The answer is the goal one level up, and several steps can merge under it.</li>
+  <li>Merge where one actor acts several steps in a row, or where two actors go back and forth for one higher purpose.</li>
+  <li>When the level is too high, ask "how" to go one level down.</li>
+</ul>
+<p>The skill's checklist already has "raise with why, lower with how", but only for choosing the capability. It names the rule guide and one cause, and gives no remedy. Two of our own ideas are this remedy found by hand: a rule on a group of states, and one reply for a whole situation, both merge several answers under one higher purpose.</p>
+
+<h2>What a program could measure</h2>
+<p>A fixed threshold is a weak guide. A program can report more, and report how it changes with each task. These are proposals for task 184; none is built. The café's values were counted on 2026-12-02.</p>
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th>Measure</th><th class="num">Café today</th><th>What it signals</th><th>Needs</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Rules in one capability</td><td class="num">16</td><td>Past 12: rules at step level, or two capabilities in one spec</td><td>A count</td></tr>
+    <tr><td>Arrows on the chart</td><td class="num">45</td><td>Past about 20: the chart no longer fits one page</td><td>The checker has it</td></tr>
+    <tr><td>Words the owner reads, and minutes to read them</td><td class="num">10,105 · 50 min</td><td>Whether the spec can be read in one sitting</td><td>A count</td></tr>
+    <tr><td>Change in those words by one task</td><td class="num">+1,152</td><td>A task that adds much and removes nothing</td><td>Two commits</td></tr>
+    <tr><td>Longest rule against the median rule</td><td class="num">443 · 52</td><td>One rule that has become a spec of its own</td><td>A count</td></tr>
+    <tr><td>Longest row of "What the agent does"</td><td class="num">302 words</td><td>A row that repeats its rule</td><td>A count</td></tr>
+    <tr><td>Rows that cite four or more rules</td><td class="num">3 of 25</td><td>A situation where many rules meet, so collisions are likely</td><td>A count</td></tr>
+    <tr><td>Rows with three or more "when" or "unless"</td><td class="num">2 of 25</td><td>A row that is several rows in one</td><td>A count</td></tr>
+    <tr><td>Claims that repeat an answer of the owner's</td><td class="num">24 of 35 <span class="note">(Dec 1)</span></td><td>The same thing said in two places</td><td>A "kind" field on each claim</td></tr>
+    <tr><td>Items replaced by a later one and still present</td><td class="num">3 <span class="note">(Dec 1)</span></td><td>Nothing is being removed</td><td>A "replaces" field</td></tr>
+    <tr><td>States answered only by the fallback row</td><td class="num">2</td><td>How much the spec leans on the fallback</td><td>The checker has it (task 183)</td></tr>
+  </tbody>
+</table>
+</div>
+<p>The shape this suggests: one script that prints this table for a spec, and the change since the last commit. The run report shows the change. Every line is a warning and none is a failure, because the café would fail today. A guide becomes a hard limit only after it has been tried on a second spec.</p>
+<p>One measure a program cannot give: whether two capabilities are hiding in one spec. A program can show the sign of it, such as rules that never apply in the same states, and a person decides.</p>
+
+<h2>How the ideas will be measured</h2>
+<p>Changing the spec-writing skill is expensive to measure. One trial is one complete run of the skill, about 500,000 agent tokens. Three trials show the spread between runs, and three more are needed when the baseline is out of date. One measured change therefore costs about 3 million tokens, and five ideas tested one by one would cost five times that.</p>
+<ol class="steps">
+  <li><strong>Replay each idea by itself.</strong><span>Take the spec as it was on 25 November, apply the idea, and count how many later corrections it would have avoided. For a size idea, count the words and rows instead.</span><span class="st">cheap: task 161 did this for several ideas at once for 975,988 agent tokens</span></li>
+  <li><strong>Drop what shows nothing.</strong><span>Two parts of task 165, the unchecked list and pruning, have no measurement at all today.</span><span class="st">no cost</span></li>
+  <li><strong>Run the expensive trials once, on the survivors together.</strong><span>The question there is only whether the skill got worse at anything else. A bundle can answer that.</span><span class="st">about 3 million agent tokens</span></li>
+  <li><strong>Split only if the bundle fails.</strong><span>Then test halves to find the part that hurts.</span><span class="st">only when needed</span></li>
+</ol>
+<p>Size and creep are measured apart. Task 172 changes no rule's text, so its effect is words and rows alone. The rewrite with an order between rules changes seven rules, so it stays evidence and is not applied with it.</p>
+
+<h2>What is still open</h2>
+<ul>
+  <li><strong>Nothing has made the spec shorter yet.</strong> The largest measured gain, 40% fewer words, is a hand rewrite. Task 172 would build it.</li>
+  <li><strong>The spec grew 13% on the day this was written.</strong> One feature added 1,152 words. Removing repetition once does not stop that; the skill has to write the next feature the shorter way.</li>
+  <li><strong>The booking spec is past its own guide,</strong> at 16 rules against 12. Whether it should be split is undecided. The plan is to judge after task 172 and the first new capability.</li>
+  <li><strong>Reading time is assumed, not measured.</strong> The real test is whether the owner reads the spec and finds what he looks for.</li>
+  <li><strong>The guides are guesses.</strong> 12 rules and 20 arrows come from a book about use cases and from one afternoon's judgment. One spec has been measured against them.</li>
+  <li><strong>The café has no real visitors.</strong> Which rows matter will show once conversations are recorded (task 177, done) and testers use the agent (task 178).</li>
+</ul>
+
+<footer>
+  <p>Sources:</p>
+  <ul>
+    <li>Alistair Cockburn, <em>Writing Effective Use Cases</em> (2001): section 5.5 on raising and lowering goal levels, Guideline 4, and Reminder 6.</li>
+    <li><a href="https://github.com/frizfealer/founder_builder_workflow/blob/re-create-from-scratch/research/spec-creep.html">Spec creep in the café build</a>, the companion page, with how other fields deal with growing rule sets.</li>
+  </ul>
+  <p>Project sources: the café spec under <code>.claude/skills/agent-spec/examples/cafe/spec/</code>; the hand rewrites and their counts in <code>research/spec-size/</code>; the replay in <code>eval/agent-spec/state-message-test/</code>; trial costs in <code>eval/agent-spec/EXPERIMENTS.md</code>; the tasks in <code>tasks/</code>.</p>
+</footer>
+
+</main>
+</body>
+</html>
