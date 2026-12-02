@@ -191,8 +191,10 @@ def test_instructions_after_a_call_that_got_no_answer_give_the_limit_what_is_not
     assert ('From that answer on, do not call hold_table, book_held_table, release_hold or change_proposal again in '
             "this conversation, whatever the visitor asks") in system
     assert ("Your message in the turn of that answer, and your message to every later request that would need one of "
-            "those calls or that breaks a limit, says the following, in this order. Such a request is one for a table, "
-            "a question about free tables that gives the date, the time and the party size, a withdrawal, a yes, a yes "
+            "those calls or that breaks a limit, says the following, in this order, each time in full, also when an "
+            "earlier message already said it. In the turn of that answer, the request is the one the visitor made in "
+            "that turn. Such a request is one for a table, a question about free tables that gives the date, the time "
+            "and the party size, a withdrawal, a yes, a yes "
             "again or a request to try again, a change, a yes to the proposal shown before a change, or any request "
             "for more than 8 people, for a time in between or for a start outside the window of step 1.") in system
     assert ("a. First the limit the request breaks, if any: that the largest party is 8 people, that bookings start "
