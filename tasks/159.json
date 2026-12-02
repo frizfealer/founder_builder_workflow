@@ -36,8 +36,11 @@
     "bdd",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 238572,
+    "main_session": "not recorded"
+  },
+  "status": "Needs you",
   "added": "2026-11-30",
   "finished": "",
   "outside_problems": [
@@ -71,9 +74,33 @@
       "rejected": "only task 164's new scenarios",
       "why": "SC-39 to SC-45 (tasks 160 and 162) have run only with the reference agent.",
       "would_change": "if the spend would pass 5 US dollars; then the builder parks and the owner chooses which scenarios to keep"
+    },
+    {
+      "chosen": "the builder stopped gate try 1 after run 1 had failed (SC-39, SC-48)",
+      "rejected": "running runs 2 and 3 of a gate that had already failed, about 1.9 USD",
+      "why": "A gate needs 3 of 3 passing runs, so the later runs could not change its result and would only spend the cap.",
+      "would_change": "if the owner wants pass rates over 3 runs for the record"
+    },
+    {
+      "chosen": "commit 7249e11 (the status depends only on the call that got no answer) kept on task/159 without a paid run, so a retry starts from it",
+      "rejected": "leaving the branch at e5850e1, the code the gate ran on",
+      "why": "It targets the gate's failure, and it is one commit to revert if a paid run shows it wrong.",
+      "would_change": "if the owner wants only prompt text that paid runs have covered on the branch"
+    },
+    {
+      "chosen": "no booking tool text reworded",
+      "rejected": "letting the tools' refusals name the limit after a call that got no answer",
+      "why": "No tool text tells the agent something the spec now forbids, and the notes allow a rewording only in that case.",
+      "would_change": "if the owner allows the tools to name the limit (the follow-up question in needs_you)"
     }
   ],
   "outside_needs": [
     "claude-api"
-  ]
+  ],
+  "needs_you": {
+    "question": "checks.py consult 159 permission: the task wants something it is not allowed. The builder stopped at the 5 US dollar cap in the notes: the prompt meets lines 1 to 3 (no-model tests pass), but gate try 1 failed in run 1 (SC-39 failed R-11 and SC-48 failed R-16: a later reply gave the wrong status instead of 'it is not known whether the table was booked'), 2.109 USD is spent, and a second gate of 3 runs costs about 2.85 USD, which leaves no room under 5 USD for a check of the fix in commit 7249e11. Raise task 159's spending cap from 5 to 7 US dollars?",
+    "recommendation": "Yes: raise the cap to 7 USD in the notes and set the task Ready. The retry starts from branch task/159, runs one dev run of SC-39 to SC-51 on commit 7249e11 (about 1 USD), then the gate of 3 runs (about 2.9 USD), about 6 USD in all.",
+    "leaves_open": "A yes commits about 4 USD more, and the gate can still fail on the model's own wording of the status or its window arithmetic; then the task parks again. That raises one question: if the gate fails again, let the booking tools' refusal after a call that got no answer name the limit the request breaks (a scope change, since today the task may reword a tool text only where it says what the spec forbids)? Recommended: no for now; decide it only if the second gate fails on a limit.",
+    "if_vetoed": "With the cap kept at 5 USD the task cannot reach line 4's 3 of 3 runs: you either drop line 4 to fewer runs or scenarios, or let the tools name the limit so fewer prompt edits need paid checks, or leave the prompt change unmerged on task/159."
+  }
 }
