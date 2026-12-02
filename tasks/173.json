@@ -1,0 +1,48 @@
+{
+  "id": 173,
+  "title": "Café spec: a call that got no answer is sent once more, and only a second silence gives the reply of R-16",
+  "item": "agent-spec's update applies findings F9 to F12 of the owner's architecture pass (task 163, AD-5) to the café spec, with its scenario tests: a hold, booking or release call that got no answer is sent once more by the booking tools, and the reply of R-16 follows only when the repeat also gets no answer",
+  "motivation": "On 2026-12-01 the owner asked for a second try before the reply of task 164 ('We should try one more time and if that is not working fallback'); on 2026-12-02 his architecture pass accepted AD-5 and left four findings, none needing him (examples/cafe_reservation_agent/spec_findings.json): F9, R-11, C-06, D-02 and their row still forbid a second booking call; F10, R-01, R-16, C-33, C-35, D-22, D-24 and the rows for a hold or release call that got no answer still treat one unanswered call as final; F11, no claim says what the booking system answers to a repeated call; F12, model.py and the scenarios have no step for the repeat. DECISIONS.md: fix the earliest artifact that is wrong; a change to a spec names what follows it.",
+  "notes": "Written by Claude in chat on 2026-12-02 on the owner's yes, as Proposed. The decisions are the owner's and are in the architecture notes (D2, AD-1, AD-5) and in task 163's notes: the booking tools, in code, send the call once more in the same turn and give the AI model one outcome; the model is not told a repeat happened and is still told not to call again; a repeat does the call's work at most once. The builder asks nothing and decides nothing about them; a case the findings leave with two rows or none is reported, not decided. WHAT THE VISITOR SEES: nothing new while the repeat is answered; when both get no answer, the reply of R-16 as task 164 wrote it. KNOWN RISK, the order of spec and build: the scenario tests run against the café's own booking system (since task 133), which cannot yet answer a repeat and whose test switch withholds a call, not each send (AD-4 as reworded names the change). If a scenario for 'the repeat is answered' cannot pass before the first build slice exists, the builder stops and reports it, and the owner chooses between building slice 1 first and marking those scenarios as not yet run; DECISIONS.md lets a stand-in lead the real system by one slice and no more. The café agent's prompt, booking tools and booking system are not changed here. TASK 172 (Proposed, agent-spec: each answer written once) rewrites the same café spec files and moves claim ids: the two must not run at the same time, and whichever merges second is rebuilt on the first; this task's findings cite today's ids, so it should go first. No paid call.",
+  "depends_on": [
+    {
+      "id": 163,
+      "soft": false
+    },
+    {
+      "id": 164,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) agent-spec's update applies F9 to F12 to the café spec, and its report marks each as applied, or not applied with its reason; agent-spec's check passes on the spec. (2) The spec says, in a claim, a rule and the rows of \"What the agent does\", that a hold, booking or release call that got no answer is sent once more, and that the reply of R-16 and the end of further calls begin only when the repeat also gets no answer; R-11's title and text no longer forbid the repeat. (3) A claim says what the booking system answers to each repeated call, as AD-5 has it: a booking of a hold that is already a reservation, 'booked' with the same confirmation id; a release of a hold already released, 'released'; a hold with the same request key, the same hold. (4) spec/model.py has the repeat as a step for each of the three calls, answered and not answered, and scenarios show at least: a booking call whose repeat is answered 'booked', a hold call whose repeat is answered 'held', a release call whose repeat is answered, and each of the three with both sends unanswered followed by the reply of R-16; no situation is answered by two rows or by none. (5) The full scenario run with the reference agent and no LLM passes, and the drift check and the data file's check pass; or the builder stops as the notes say and reports which scenarios cannot pass before slice 1. (6) The café agent's prompt, its booking tools and the booking system are unchanged, and the task makes no paid call; a new sentence with no judge question is listed in unchecked_sentences.json and named in the report. (7) The builder's report gives the number of rules, rows, claims and scenarios before and after, and states what follows: architecture pass needed, no (it was task 163); the build, several slices cut by to-tickets, two as the owner decided. (8) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "agent-spec",
+    "bdd",
+    "examples"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-02",
+  "finished": "",
+  "summary": {
+    "what": [
+      "The café spec says a call to the booking system that got no answer is sent once more, by the booking tools.",
+      "Only when the repeat also gets no answer does the agent give the 'not known, please call the café' reply of task 164.",
+      "A new claim says what the booking system answers to a repeated call.",
+      "Scenarios show the repeat answered and not answered for each of the three calls, and the scenario tests follow."
+    ],
+    "outcome": "The spec says what you decided in the architecture pass, so the build slices have something to be built against.",
+    "scope": "Changes the café spec and its scenario tests. Leaves the agent's prompt, the booking tools and the booking system alone; those change in the slices.",
+    "risk": "Medium. Every scenario with an unanswered call changes, and the scenario tests run against the real booking system, which cannot answer a repeat yet, so the builder may have to stop and ask whether slice 1 is built first. The guard is the spec check, which fails on two rows or none, and the count of rows before and after.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 900,000 to 1,400,000 agent tokens: task 164, the last spec task of this size, used 990,916."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-02 on the owner's yes. Proposed: every field is a draft until the owner sets Ready."
+}
