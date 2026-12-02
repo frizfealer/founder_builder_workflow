@@ -283,7 +283,12 @@ All from the repo root, all with `python3`:
 - `scripts/checks.py merge-limit`: task merges since the latest review tag, against
   `limits.json`. `tasks.py batch` takes no more tasks than the merges left, and none at the
   limit, so nothing is built that cannot merge; a limit reached at a merge all the same parks the
-  task as `your-action`.
+  task as `your-action`. Both exit 2, cannot count, never 1, when the review tags are missing in
+  this clone: it holds none while origin does (or origin cannot be reached to tell), or it is
+  shallow and its history stops before them; a count there would start at the clone's cut. The
+  line names the fetch: `git fetch origin 'refs/tags/review/*:refs/tags/review/*'`, or `git fetch
+  --unshallow origin` for the history. The run then runs that fetch and counts again; a repo with
+  no review tag anywhere counts every task merge.
 - `scripts/checks.py review <id>`: the task's highest-numbered reply in
   `tasks/reviews/<id>-<n>.md`, in the working tree during the merge. It refuses the merge when
   no reply is saved or the latest's first line is not `VERDICT: PASS`. A task verified by

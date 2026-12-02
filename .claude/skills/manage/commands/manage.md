@@ -71,6 +71,11 @@ including one the builder added, which you complete in the merge or park commit.
 
 On the working branch, with no uncommitted changes to tracked files. Run `tasks.py lint` and
 `checks.py merge-limit`; if either fails, end the run with its output as the one-line reason.
+`checks.py merge-limit` exits 2 when it cannot count because the review tags are missing in this
+clone: run the git fetch its line names (`git fetch origin 'refs/tags/review/*:refs/tags/review/*'`,
+or `git fetch --unshallow origin` in a shallow clone), then count again. A shallow clone may need
+both, one after the other. When it names a fetch it has already named, or the fetch fails, end
+the run with its output as the reason.
 Then `checks.py skills-in-repo`: it exits 1 naming each skill the agent files name that has no
 `SKILL.md` under `.claude/skills/<name>/`, a name with a plugin prefix included; on exit 1, end
 the run with its output as the reason. Claude Code starts an agent without a missing skill and
@@ -85,7 +90,9 @@ under Needs you in the run report as it is, in the five parts of step 9.
 ## 2. Take
 
 `tasks.py batch`: up to `tasks_at_once` tasks (`limits.json`) that are independent of each other
-(SKILL.md rule 8). If it prints no task, or `checks.py merge-limit` now fails, go to step 9.
+(SKILL.md rule 8). On exit 2 for review tags missing in this clone, fetch and run it again, as
+step 1 does for `checks.py merge-limit`. If it prints no task, or `checks.py merge-limit` now
+fails, go to step 9.
 
 Steps 3 to 6 run for every task of the batch side by side: for each step, dispatch the agents of
 all the batch's tasks that are at it in one message, so they run at the same time, and take each

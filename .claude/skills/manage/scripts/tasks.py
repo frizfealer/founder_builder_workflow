@@ -11,7 +11,8 @@ Usage, from the repo root:
                    review tag; never a task that may edit a path checks.py stale watches for an
                    iterate task that is Ready, In progress, or Needs you with an unmerged
                    iterate/<skill>/<set> branch; exit 1 when there is none, 2 when tasks_at_once
-                   is missing or not 1 or more, git cannot count the task merges or list the
+                   is missing or not 1 or more, git cannot count the task merges (the review
+                   tags missing in this clone included, as checks.py merge-limit says) or list the
                    iterate branches, or a skill or eval folder's watched paths cannot be told
   tasks.py board [--open]   write build/task-board.html and print the number of tasks per status;
                             --open opens it in the browser
@@ -480,7 +481,8 @@ def pick_batch(tasks, n, skills, room, kept, watched=None):
 def merges_left(root, base=None):
     """task_merges_per_review in limits.json minus the task merges on base (the working branch when
     None) since the latest review tag, counted as checks.py merge-limit counts them. Raises
-    RuntimeError when git cannot count, and ValueError, with one line naming the key and the file,
+    RuntimeError when git cannot count or the review tags are missing here (the message names the
+    git fetch to run), and ValueError, with one line naming the key and the file,
     when the file cannot be read or the key is missing or not an integer."""
     import checks  # checks imports this module, so it cannot be imported at the top
     try:

@@ -9,7 +9,11 @@
                                            true, any number of Proposed tasks that pass lint;
                                            exit 1 on a failure
   checks.py merge-limit                    task merges on the working branch since the latest
-                                           review tag, against limits.json; exit 1 at the limit
+                                           review tag, against limits.json; exit 1 at the limit;
+                                           exit 2 when it cannot count: the clone holds no review
+                                           tag while origin holds one, or origin cannot be reached
+                                           to tell, or a shallow clone's history stops before its
+                                           review tags; the line names the git fetch to run first
   checks.py review <task-id>               the task's latest saved review reply in the working
                                            tree; exit 1 when none exists or its first line is
                                            not "VERDICT: PASS" (only for a task verified by
@@ -180,6 +184,9 @@ TASKS_DIR = "tasks"
 # (the manager writes it on the working branch when it parks the task).
 MANAGER_FIELDS = {"status", "finished", "tokens", "needs_you", "decided_for_you"}
 REVIEW_TAG_GLOB = "review/*"
+# The fetches that bring a clone the owner's review tags, and a shallow clone the history they mark.
+FETCH_REVIEW_TAGS = "git fetch origin 'refs/tags/review/*:refs/tags/review/*'"
+UNSHALLOW = "git fetch --unshallow origin"
 TASK_MERGE = re.compile(r"^Merge task \d+:")
 REVIEWS_DIR = f"{TASKS_DIR}/reviews"  # <id>-<n>.md, one per reviewer reply, n from 1
 REVIEW_PASS = "VERDICT: PASS"
@@ -794,17 +801,55 @@ def drafts(repo, task_id):
 
 # --- merge limit -----------------------------------------------------------------------------
 
+def review_tags_missing(repo, base):
+    """Why the task merges cannot be counted when no review tag reaches base, or None when no
+    review tag exists anywhere, so that every task merge base shows counts. A clone that fetched
+    branches only, as a cloud session's does, holds none of the owner's review tags, and a shallow
+    one's history may stop before the tags it holds: counting there would count from the clone's
+    cut. Asks origin only when the repo holds no review tag."""
+    here = git(repo, "tag", "--list", REVIEW_TAG_GLOB).stdout.split()
+    if here:
+        if git(repo, "rev-parse", "--is-shallow-repository").stdout.strip() == "true":
+            return (f"cannot count the task merges: this clone is shallow, and its history stops before "
+                    f"its review tags ({', '.join(here)}), so none reaches {base}. Fetch the history "
+                    f"with {UNSHALLOW}, then count again.")
+        return None  # the review tags are on other lines than base's
+    if git(repo, "config", "--get", "remote.origin.url", check=False).returncode != 0:
+        return None
+    # GIT_TERMINAL_PROMPT=0: a login origin asks for fails at once instead of waiting for an answer.
+    r = subprocess.run(["git", "-C", str(repo), "ls-remote", "--refs", "origin", f"refs/tags/{REVIEW_TAG_GLOB}"],
+                       capture_output=True, text=True, env=os.environ | {"GIT_TERMINAL_PROMPT": "0"})
+    if r.returncode != 0:
+        return (f"cannot count the task merges: this clone holds no review tag, and origin cannot be "
+                f"reached to tell whether it holds one ({' '.join(r.stderr.split())}). Fetch them with "
+                f"{FETCH_REVIEW_TAGS} once origin answers, then count again.")
+    there = r.stdout.splitlines()
+    if there:
+        return (f"cannot count the task merges: this clone holds no review tag, and origin holds "
+                f"{len(there)}, so a count here would start at the clone's cut, not at the latest "
+                f"review. Fetch them with {FETCH_REVIEW_TAGS}, then count again.")
+    return None
+
+
 def task_merges_since_review(repo, base=WORKING_BRANCH):
-    """(count, tag or None): task merges on base's first-parent line since the nearest review tag."""
+    """(count, tag or None): task merges on base's first-parent line since the nearest review tag;
+    every task merge base shows when no review tag exists anywhere. Raises RuntimeError, saying
+    which git fetch to run, when review tags exist that this repo lacks or whose history it lacks
+    (review_tags_missing), or when git cannot count."""
     r = git(repo, "describe", "--tags", "--abbrev=0", "--match", REVIEW_TAG_GLOB, base, check=False)
     tag = r.stdout.strip() if r.returncode == 0 else None
+    if tag is None:
+        missing = review_tags_missing(repo, base)
+        if missing:
+            raise RuntimeError(missing)
     rng = f"{tag}..{base}" if tag else base
     subjects = git(repo, "log", "--merges", "--first-parent", "--format=%s", rng).stdout.splitlines()
     return sum(1 for s in subjects if TASK_MERGE.match(s)), tag
 
 
 def check_merge_limit(repo, base=WORKING_BRANCH):
-    """(ok, message). ok is False when the count has reached the limit."""
+    """(ok, message). ok is False when the count has reached the limit. Raises RuntimeError when it
+    cannot count (task_merges_since_review)."""
     limit = json.loads((Path(repo) / LIMITS).read_text())["task_merges_per_review"]
     count, tag = task_merges_since_review(repo, base)
     since = f"since {tag}" if tag else "with no review tag yet (all of them)"
@@ -1886,7 +1931,11 @@ def main(argv):
         print(f"protected paths: {'FAIL' if fails else 'pass'} ({len(fails)} failure(s))")
         return 1 if fails else 0
     if cmd == "merge-limit":
-        ok, msg = check_merge_limit(".", base)
+        try:
+            ok, msg = check_merge_limit(".", base)
+        except RuntimeError as e:  # cannot count: exit 2, never 1, which says the limit is reached
+            print(f"FAIL {e}")
+            return 2
     elif cmd == "review" and len(argv) == 2:
         ok, msg = check_review(".", int(argv[1]))
     elif cmd == "needs" and len(argv) == 2:
