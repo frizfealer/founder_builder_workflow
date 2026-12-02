@@ -1,0 +1,35 @@
+Task 177: one conversation through talk.py, on 2026-12-02, with the café agent on the Claude API, the real booking
+system on the command's own throwaway Postgres, and tracing on, recorded to a local MLflow 3.18 server. Its 5 model
+calls are in runs/task-177-usage.jsonl: 26,704 input and 363 output tokens, 0.057 US dollars at the rates of
+eval/agent-spec/grading.json.
+
+The server was started from examples/cafe_reservation_agent as
+  mkdir -p build && MLFLOW_DISABLE_TELEMETRY=true uvx --from 'mlflow==3.18.0' mlflow server --host 127.0.0.1 \
+      --port 5050 --backend-store-uri sqlite:///build/mlflow.db --artifacts-destination build/mlartifacts
+and the conversation run from the same folder as
+  printf '<line 1>\n<line 2>\n' | MLFLOW_DISABLE_TELEMETRY=true CAFE_TRACING_URI=http://127.0.0.1:5050 \
+      CAFE_USAGE_LEDGER=runs/task-177-usage.jsonl uv run python -u talk.py > <output>
+
+The visitor's lines, in the order they were given at the prompts:
+  1. Hi, I'd like a table for 2 on Thursday 3 December 2026 at 19:00, under Dana Lee.
+  2. Yes, please book it.
+
+The command's output, as it printed it. Its input was a pipe, so the visitor's lines do not show after the prompts:
+
+Sunrise Café's reservation agent. Type as the visitor; Ctrl-D ends the conversation.
+Visitor: Agent: Sunrise Café has a table held for you: Thursday, 3 December 2026, at 19:00, for 2 people, under Dana Lee. Would you like me to book it?
+Visitor: Agent: Your table is booked. Your confirmation id is SUN-1.
+Visitor:
+The booking store, before its server is removed:
+  reservation SUN-1: table 1, 2026-12-03 19:00 to 20:30, party of 2, Dana Lee
+Recorded in MLflow as conversation e2fff42935af40f2919e8c1ee3e09e10, one trace for each turn: tr-a6a8f19f1b49393a509c62a76a0df282, tr-42d050c9a92e59e581292e3ee9ccd34a
+
+The two traces, read back from the server (mlflow.search_traces on the session), their spans in order:
+  tr-a6a8f19f1b49393a509c62a76a0df282, turn 1, 10,333 input and 183 output tokens:
+    turn 7915 ms; model call 5967 ms (tool_use hold_table); hold_table 12 ms (succeeded, proposal 1);
+    model call 1927 ms (text: the proposal)
+  tr-42d050c9a92e59e581292e3ee9ccd34a, turn 2, 16,371 input and 180 output tokens:
+    turn 2766 ms; model call 1268 ms (tool_use visitor_said_yes); visitor_said_yes 1 ms (succeeded);
+    model call 741 ms (tool_use book_held_table); book_held_table 2 ms (succeeded, SUN-1);
+    model call 744 ms (text: the confirmation)
+No response held a thinking block.

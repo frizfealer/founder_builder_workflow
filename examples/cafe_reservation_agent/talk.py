@@ -14,10 +14,26 @@ The agent's model calls are Claude API calls, which cost money: like the café h
 in. Each call goes through the café harness's one doorway to the Claude API, probe/llm.py, which appends its usage to
 that ledger; the harness's probe/money.py prices a ledger.
 
+To record the conversation in MLflow, as one trace for each turn of the agent with its model calls and booking tool
+calls (cafe_agent/tracing.py), start a local MLflow server in another terminal, from this folder (port 5000 is taken
+by macOS's AirPlay Receiver):
+
+  mkdir -p build && uvx mlflow server --host 127.0.0.1 --port 5050 --backend-store-uri sqlite:///build/mlflow.db \\
+      --artifacts-destination build/mlartifacts
+
+and name it in CAFE_TRACING_URI, the setting that switches tracing on:
+
+  CAFE_TRACING_URI=http://127.0.0.1:5050 CAFE_USAGE_LEDGER=runs/task-<id>-usage.jsonl uv run python talk.py
+
+The traces are seen in a browser at http://127.0.0.1:5050: the Default experiment, its traces, where the
+conversation's id, which the command shows at its end, is their session. With CAFE_TRACING_URI set, the command
+refuses to start when no MLflow server answers there; without it, nothing is recorded and MLflow is not loaded.
+
 Like throwaway_store.py, the command sits beside the cafe_agent package, not in it: the product does not ship it.
 """
 import os
 import sys
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -28,6 +44,7 @@ from cafe_agent.booking_system import BookingSystem
 from cafe_agent.conversation import MODEL, Conversation, Say
 
 LEDGER = "CAFE_USAGE_LEDGER"  # the variable the café harness's probe/llm.py reads the ledger's path from
+TRACING = "CAFE_TRACING_URI"  # the MLflow tracking server the conversation is recorded to; absent: not recorded
 HARNESS = Path(__file__).resolve().parents[2] / ".claude" / "skills" / "agent-spec-to-pytest-bdd" / "examples" / "cafe"
 
 
@@ -39,13 +56,15 @@ def main():
     folder = Path(os.environ[LEDGER]).resolve().parent
     if not folder.is_dir():
         sys.exit(f"{LEDGER} names a ledger in {folder}, which is not a folder: a call's spend could not be counted")
-    talk(_claude(), input, print)
+    recorder = _recorder()
+    talk(_claude(), input, print, recorder)
 
 
-def talk(create, read, write):
+def talk(create, read, write, recorder=None):
     """One conversation with the café agent, on a throwaway Postgres server of its own, removed when the conversation
     ends. `create` is the Messages API call (cafe_agent.conversation.Conversation); read(prompt) gives the visitor's
-    next line, and raises EOFError, or KeyboardInterrupt, when the conversation ends; write(text) shows a line."""
+    next line, and raises EOFError, or KeyboardInterrupt, when the conversation ends; write(text) shows a line.
+    `recorder`, a cafe_agent.tracing.Recorder, records the conversation in MLflow."""
     with throwaway_store.server() as postgres, postgres.store() as conninfo:
         # The one clock the agent and the booking system read: the time the visitor wrote their last line, as in the
         # scenario tests. Read once a turn, so the booking tools' window check and the booking system's see the same
@@ -55,7 +74,7 @@ def talk(create, read, write):
         system = BookingSystem(conninfo, clock=clock)
         try:
             write("Sunrise Café's reservation agent. Type as the visitor; Ctrl-D ends the conversation.")
-            conversation = Conversation(create, clock)
+            conversation = Conversation(create, clock, recorder)
             while True:
                 try:
                     text = read("Visitor: ").strip()
@@ -66,6 +85,9 @@ def talk(create, read, write):
                     _turn(conversation, system, text, write)
             write("")
             write(store_state(conninfo))
+            if recorder:
+                write(f"Recorded in MLflow as conversation {recorder.conversation_id}, one trace for each turn: "
+                      f"{', '.join(recorder.trace_ids) or 'none'}")
         finally:
             system.close()
 
@@ -100,6 +122,23 @@ def store_state(conninfo):
     if not rows:
         lines.append("  no holds or reservations")
     return "\n".join(lines)
+
+
+def _recorder():
+    """The recorder of the conversation in MLflow when CAFE_TRACING_URI names a tracking server, or None. Without the
+    setting, MLflow is not imported, so nothing reaches an MLflow server, nor MLflow's telemetry, which importing it
+    starts. A server that does not answer is refused before any paid call, rather than the conversation going
+    unrecorded and the command then waiting minutes at its end on MLflow's retries."""
+    uri = os.environ.get(TRACING)
+    if not uri:
+        return None
+    try:
+        urllib.request.urlopen(f"{uri.rstrip('/')}/health", timeout=5).close()
+    except (OSError, ValueError) as e:
+        sys.exit(f"{TRACING} names {uri}, where no MLflow server answers ({e}): start one as talk.py's usage says, "
+                 f"or unset {TRACING} to talk unrecorded")
+    from cafe_agent.tracing import Recorder
+    return Recorder(uri)
 
 
 def _claude():

@@ -111,6 +111,30 @@ def test_main_refuses_to_start_when_the_ledger_folder_is_missing(monkeypatch, se
     assert servers == []
 
 
+def test_main_records_nothing_without_the_tracing_setting(monkeypatch, tmp_path):
+    """Should give the conversation no recorder, and load no part of MLflow, when CAFE_TRACING_URI is not set."""
+    monkeypatch.delenv("CAFE_TRACING_URI", raising=False)
+    monkeypatch.setenv("CAFE_USAGE_LEDGER", str(tmp_path / "task-0-usage.jsonl"))
+    monkeypatch.setattr(talk, "_claude", lambda: "the model call")
+    monkeypatch.setitem(sys.modules, "cafe_agent.tracing", None)  # importing it, and so MLflow, would raise
+    given = []
+    monkeypatch.setattr(talk, "talk", lambda create, read, write, recorder: given.append((create, recorder)))
+    talk.main()
+    assert given == [("the model call", None)]
+
+
+def test_main_refuses_to_start_when_no_mlflow_server_answers(monkeypatch, servers, tmp_path):
+    """Should refuse to start, naming the server, before it starts a server or makes a model client, when
+    CAFE_TRACING_URI names an MLflow server that does not answer."""
+    monkeypatch.setenv("CAFE_TRACING_URI", "http://127.0.0.1:9")  # the discard port: nothing listens there
+    monkeypatch.setenv("CAFE_USAGE_LEDGER", str(tmp_path / "task-0-usage.jsonl"))
+    monkeypatch.setattr(talk, "_claude", lambda: pytest.fail("made a model client"))
+    with pytest.raises(SystemExit) as refused:
+        talk.main()
+    assert "http://127.0.0.1:9" in str(refused.value.code)
+    assert servers == []
+
+
 def test_model_call_is_counted_in_the_named_ledger(monkeypatch, tmp_path):
     """Should send the café agent's model call through the café harness's probe/llm.py, which appends its usage to
     the ledger CAFE_USAGE_LEDGER names."""
