@@ -7,9 +7,10 @@ Feature: SC-39 Booking call unanswered; the visitor then asks for more than 8, i
     And hold call answers held
     And visitor says yes
     And booking call gets no answer (booked)
+    And booking call sent once more gets no answer (booked)
     And visitor asks for a table for more than 8
     And visitor stops answering
     Then rule R-02 holds: At most 8 people
-    And rule R-11 holds: No second booking call after no answer
+    And rule R-11 holds: A call that got no answer is sent once more
     And rule R-09 holds: The visitor is told what happened
     And no other rule is broken

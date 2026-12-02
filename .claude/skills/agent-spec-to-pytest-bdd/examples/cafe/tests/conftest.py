@@ -36,6 +36,7 @@ from harness.agents import AGENTS
 from harness.checkers import BREAKS, CHECKERS, UNDECIDED, verdict
 from harness.data import data, moment as moment_entry, moment_names, rule_text, rule_titles
 from harness.judge import MessageJudge
+from harness.not_yet_built import NOT_YET_BUILT
 from harness.slot import Driver
 
 CITED = pytest.StashKey[list]()
@@ -73,6 +74,17 @@ def pytest_sessionstart(session):
     stale = datacheck.problems()
     if stale:
         pytest.exit("data.json no longer agrees with the spec:\n  " + "\n  ".join(stale), returncode=3)
+
+
+def pytest_collection_modifyitems(items):
+    """Mark the test of each scenario the café's booking system cannot play yet a strict expected failure, naming the
+    slice that un-marks it (harness/not_yet_built.py). pytest-bdd names a scenario's test after its title, which
+    starts with its id: SC-52's test is test_sc52_...."""
+    for item in items:
+        m = re.match(r"test_sc(\d+)_", item.name)
+        sc_id = m and f"SC-{m.group(1)}"
+        if item.path.name == "test_scenarios.py" and sc_id in NOT_YET_BUILT:
+            item.add_marker(pytest.mark.xfail(strict=True, reason=NOT_YET_BUILT[sc_id]))
 
 
 # ---------------------------------------------------------------------- fixtures

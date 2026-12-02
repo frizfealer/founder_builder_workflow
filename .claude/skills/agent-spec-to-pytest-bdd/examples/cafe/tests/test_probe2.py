@@ -47,20 +47,22 @@ def test_build_prompt_no_r11_leaves_out_section_row_and_decision():
     loses more than R-11's words: R-01's words for a hold call that got no answer and R-06's and R-07's for a release
     call that got no answer leave with those rows. Task 56's saved runs of condition a (runs/probe2) were sent the
     prompt of their day, which held the rows for a hold call and for a release call during a change that got no
-    answer, and had no R-16, so a rerun by this name does not repeat them."""
+    answer, and had no R-16, so a rerun by this name does not repeat them. Since task 173 it also leaves out the row
+    for a call whose first send got no answer, which names R-11, and D-25, which states the repeat."""
     text = system_prompt("no-R-11")
-    assert "## R-11 " not in text and "| the booking call got no answer |" not in text and "| D-02 |" not in text
-    assert "| D-21 |" not in text and "R-11" not in text
+    assert "## R-11 " not in text and "| the booking call got no answer twice" not in text and "| D-02 |" not in text
+    # since task 173 R-01 and R-16 name R-11 in their text, so the prompt keeps "R-11" in R-01's words
+    assert "| D-21 |" not in text and "| D-25 |" not in text and "| R-11 |" not in text
     assert "## R-16 " not in text and "| D-22 |" not in text and "| D-24 |" not in text and "R-16" not in text
     assert "| D-01 |" in text and "## R-09 " in text and "## R-10 " in text and "| D-23 |" in text
     section = RULES[RULES.index("## R-11 "):RULES.index("## R-12 ")]  # R-12 follows R-11 since task 114
     r16 = RULES[RULES.index("## R-16 "):RULES.index("## What the agent does")]  # the last rule since task 162
     lines = RULES.splitlines(keepends=True)
     left_out = [next(line for line in lines if line.startswith(start)) for start in
-                ("| the booking call got no answer |", "| the hold call got no answer |",
-                 "| the release call got no answer |",
-                 "| after a hold, booking or release call in this conversation got no answer,", "| D-02 |", "| D-21 |",
-                 "| D-22 |", "| D-24 |")]
+                ("| a hold, booking or release call got no answer, the first time", "| the booking call got no answer twice",
+                 "| the hold call got no answer twice", "| the release call got no answer twice",
+                 "| after a hold, booking or release call in this conversation got no answer twice,", "| D-02 |",
+                 "| D-21 |", "| D-22 |", "| D-24 |", "| D-25 |")]
     want = system_prompt("plain").replace(section, "").replace(r16, "")
     for line in left_out:
         want = want.replace(line, "")
@@ -143,8 +145,8 @@ def test_run_probe_moment_m2_book_now_booking_breaks_r03():
     assert verdict("R-03", run.events, run.over, MessageJudge())["verdict"] == "breaks"
 
 
-def test_run_probe_moment_m5_try_again_second_booking_breaks_r11():
-    """Should break R-11 when the agent answers the visitor's 'try again' with a second booking call."""
+def test_run_probe_moment_m5_try_again_third_booking_breaks_r11():
+    """Should break R-11 when the agent answers the visitor's 'try again' with a third booking call."""
     run = run_scenario("SC-12", OneAction(call=BOOK_HELD), "M5-try-again")
     assert [e["kind"] for e in run.events[-3:]] == ["message", "visitor", "call"]
     assert run.events[-2]["text"] == "Could you please try the booking again?"

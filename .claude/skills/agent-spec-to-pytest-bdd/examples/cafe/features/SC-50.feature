@@ -7,11 +7,12 @@ Feature: SC-50 Visitor withdraws and the release call gets no answer; the visito
     And hold call answers held
     And visitor withdraws
     And release call gets no answer (released)
+    And release call sent once more gets no answer (released)
     And visitor asks for a table for more than 8
     And visitor asks for a table for 8 or fewer at a time in between
     And visitor asks for a table for 8 or fewer at a time already past
     And visitor stops answering
-    Then rule R-16 holds: After a call that got no answer: no further call, and one reply
+    Then rule R-16 holds: After a call that got no answer twice: no further call, and one reply
     And rule R-02 holds: At most 8 people
     And rule R-07 holds: Withdrawing releases the hold
     And no other rule is broken

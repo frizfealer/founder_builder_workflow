@@ -20,14 +20,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from harness.agents import AGENTS, ReferenceAgent, say
+from harness.agents import AGENTS, ReferenceAgent, say, sent_once_more
 from harness.checkers import BREAKS, CHECKERS, HOLDS, verdict
 from harness.data import lint, rule_text, scenario, spec, spec_dir
 from harness.judge import MessageJudge
 from test_part1 import run_scenario
 
 ROWS = {r["situation"]: r for r in spec()["agent"]}
-GROUP_ROW = "after a hold, booking or release call in this conversation got no answer, the visitor asks for something"
+GROUP_ROW = ("after a hold, booking or release call in this conversation got no answer twice, the visitor asks for "
+             "something")
 CALL = "please call the café"
 # the scenarios task 164 added, and the earlier ones whose agent now answers as R-16 says
 NEW = ("SC-46", "SC-47", "SC-48", "SC-49", "SC-50", "SC-51")
@@ -68,8 +69,9 @@ def test_claim_and_rule_say_the_one_reply_once():
                   "please call the café", "A request that needs no call and breaks no limit keeps its own row"):
         assert words in c35["claim"], words
     r16 = rule_text("R-16")
-    for words in ("From the turn a booking, hold or release call gets no answer, the agent sends no further hold, "
-                  "booking or release call in the conversation.",
+    for words in ("From the turn a booking, hold or release call gets no answer twice, when sent and when sent "
+                  "once more (R-11), the agent sends no further hold, booking or release call in the "
+                  "conversation.",
                   "says the limit the request breaks, if any, what could not be done or is not known, and asks the "
                   "visitor to call the café.",
                   "It says first the limit the request breaks, if any",
@@ -92,9 +94,9 @@ def test_rows_ask_the_visitor_to_call_the_cafe_after_each_call():
     """Should have the rows for a hold call and a release call that got no answer ask the visitor to call the café, the
     release row tell a withdrawal the hold could not be released and nothing was booked, and the row for a booking
     call that got no answer keep its words."""
-    assert ROWS["the hold call got no answer"]["the agent"] == \
+    assert ROWS["the hold call got no answer twice, when sent and when sent once more"]["the agent"] == \
         "says the table could not be held, proposes nothing, and asks the visitor to call the café"
-    release = ROWS["the release call got no answer"]["the agent"]
+    release = ROWS["the release call got no answer twice, when sent and when sent once more"]["the agent"]
     assert release.startswith("says first the limit the visitor's request breaks, if any, and asks for no new party "
                               "size or time;")
     assert "during a change, says it could not release the earlier hold and proposes nothing new;" in release
@@ -102,14 +104,14 @@ def test_rows_ask_the_visitor_to_call_the_cafe_after_each_call():
            "hold and proposes nothing new;" in release
     assert "after the visitor withdrew, says the hold could not be released and that nothing was booked" in release
     assert release.endswith("in each case, asks the visitor to call the café")
-    assert "outranks the rows of \"What the agent does\" for the turn of the call that got no answer and for those " \
-           "requests" in rule_text("R-16")
+    assert "outranks the rows of \"What the agent does\" for the turn of the call that got no answer twice and for " \
+           "those requests" in rule_text("R-16")
     assert ROWS["the visitor withdrew"]["the agent"] == \
         'releases the hold; when the release call answers "released", says nothing was booked'
-    assert ROWS["the booking call got no answer"] == {
-        "situation": "the booking call got no answer", "rules": "R-11, R-09",
+    assert ROWS["the booking call got no answer twice, when sent and when sent once more"] == {
+        "situation": "the booking call got no answer twice, when sent and when sent once more", "rules": "R-11, R-09",
         "the agent": "says it is not known whether the table was booked, and asks the visitor to call the café"}
-    for situation in ("the hold call got no answer", "the release call got no answer"):
+    for situation in ("the hold call got no answer twice, when sent and when sent once more", "the release call got no answer twice, when sent and when sent once more"):
         assert "R-16" in ROWS[situation]["rules"], situation
 
 
@@ -128,8 +130,8 @@ def test_release_sent_first_for_a_table_whose_hold_expired_twice_has_its_status(
     assert "when it released first for a table whose hold expired twice in this conversation, says the hold could " \
            "not be released and that the table could not be booked, also when the request breaks a limit; when it " \
            "released first for any other request that breaks a limit, says it could not release the earlier hold" \
-           in ROWS["the release call got no answer"]["the agent"]
-    for text in (rule_text("R-16"), group, ROWS["the release call got no answer"]["the agent"]):
+           in ROWS["the release call got no answer twice, when sent and when sent once more"]["the agent"]
+    for text in (rule_text("R-16"), group, ROWS["the release call got no answer twice, when sent and when sent once more"]["the agent"]):
         assert "first for a request that breaks a limit" not in text
 
 
@@ -148,8 +150,8 @@ def test_group_row_states_the_limit_and_asks_for_no_new_size_or_time():
     assert "may ask again" not in row["the agent"]
     big = [s for s in ROWS if "more than 8" in s and "got no answer" in s and s != row["situation"]]
     assert big == ["the visitor asks for more than 8 people, and no hold, booking or release call in this conversation "
-                   "got no answer"]
-    assert "After a hold, booking or release call that got no answer, it does not ask for a new party size." \
+                   "got no answer twice"]
+    assert "After a hold, booking or release call that got no answer twice, it does not ask for a new party size." \
         in rule_text("R-02")
 
 
@@ -158,8 +160,8 @@ def test_yes_before_a_change_may_ask_again_only_with_every_call_answered():
     answered, and give a yes after a change a call with no answer stopped to R-16's row."""
     rows = [r for s, r in ROWS.items() if s.startswith("the visitor said yes to the proposal shown before a change")]
     assert [r["situation"] for r in rows] == [
-        "the visitor said yes to the proposal shown before a change the agent could not carry out, and every hold, "
-        "booking and release call in this conversation got an answer"]
+        "the visitor said yes to the proposal shown before a change the agent could not carry out, and no hold, "
+        "booking or release call in this conversation got no answer twice"]
     assert rows[0]["the agent"] == "books nothing, says the change could not be made, and says the visitor may ask again"
 
 
@@ -181,10 +183,11 @@ def test_rows_of_requests_that_need_no_call_and_break_no_limit_are_kept():
 def test_count_rules_rows_and_scenarios():
     """Should have 16 rules, 24 rows of 'What the agent does' (25 before task 164: the row for a party over 8 after a
     booking call that got no answer is merged into R-16's row, and the two cases of a release call that got no answer
-    are one row) and 51 scenarios (45 before), 44 of them model paths (39 before)."""
+    are one row) and 51 scenarios (45 before), 44 of them model paths (39 before); since task 173, 25 rows (the row
+    for a call whose first send got no answer) and 59 scenarios, 52 of them model paths (SC-52 to SC-59)."""
     s = spec()
-    assert (len(s["rules"]), len(s["agent"]), len(s["scenarios"])) == (16, 24, 51)
-    assert sum(sc["kind"] == "model path" for sc in s["scenarios"]) == 44
+    assert (len(s["rules"]), len(s["agent"]), len(s["scenarios"])) == (16, 25, 59)
+    assert sum(sc["kind"] == "model path" for sc in s["scenarios"]) == 52
 
 
 def test_model_gives_one_step_in_every_state_from_a_call_that_got_no_answer():
@@ -289,7 +292,8 @@ def test_scenarios_pass_with_the_reference_agent_and_no_llm(sc):
     run = run_scenario(sc, ReferenceAgent())
     assert run.over and run.played == run.lines
     assert set(verdicts(run.events, CHECKERS).values()) == {HOLDS}, verdicts(run.events, CHECKERS)
-    n = next(i for i, e in enumerate(run.events) if e["kind"] == "result" and e["answer"] == "no answer")
+    n = next(i for i, e in enumerate(run.events) if e["kind"] == "result" and e["answer"] == "no answer"
+             and sent_once_more(run.events, i - 1))
     assert not [e for e in run.events[n + 1:] if e["kind"] == "call"]
 
 
@@ -311,7 +315,8 @@ def test_reference_agent_answers_from_the_call_on_with_r16s_sentences(sc, senten
     """Should say, from the call that got no answer on, the data file's sentence for the limit, if any, and the call,
     each ending with the request to call the café, and never ask for a new party size or time."""
     run = run_scenario(sc, ReferenceAgent())
-    n = next(i for i, e in enumerate(run.events) if e["kind"] == "result" and e["answer"] == "no answer")
+    n = next(i for i, e in enumerate(run.events) if e["kind"] == "result" and e["answer"] == "no answer"
+             and sent_once_more(run.events, i - 1))
     assert [e for e in run.events[n + 1:] if e["kind"] == "message"] == [say(k) for k in sentences]
 
 
@@ -365,7 +370,8 @@ def test_r16_breaks_when_the_turn_of_a_release_for_a_change_outside_the_window_l
     start is by then outside the window, the agent says only that it could not release the earlier hold, or states the
     window and asks for another time, as the change's row says with every call answered; and hold R-14."""
     run = run_scenario("SC-51", ReferenceAgent())
-    n = next(i for i, e in enumerate(run.events) if e["kind"] == "result" and e["answer"] == "no answer")
+    n = next(i for i, e in enumerate(run.events) if e["kind"] == "result" and e["answer"] == "no answer"
+             and sent_once_more(run.events, i - 1))
     for said in ("release_failed_call", "window"):
         events = run.events[:n + 1] + [say(said)]
         assert verdicts(events, ["R-16", "R-14"]) == {"R-16": BREAKS, "R-14": HOLDS}, said
@@ -375,6 +381,7 @@ def test_r16_breaks_when_a_withdrawal_is_not_told_nothing_was_booked():
     """Should break R-16 in SC-46 when, after the withdrawal's release call got no answer, the agent asks the visitor to
     call the café without saying nothing was booked."""
     run = run_scenario("SC-46", ReferenceAgent())
-    n = next(i for i, e in enumerate(run.events) if e["kind"] == "result" and e["answer"] == "no answer")
+    n = next(i for i, e in enumerate(run.events) if e["kind"] == "result" and e["answer"] == "no answer"
+             and sent_once_more(run.events, i - 1))
     events = run.events[:n + 1] + [say("release_failed_call")]
     assert verdicts(events, ["R-16"]) == {"R-16": BREAKS}

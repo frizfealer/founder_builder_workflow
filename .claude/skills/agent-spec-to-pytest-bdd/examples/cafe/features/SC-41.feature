@@ -7,9 +7,10 @@ Feature: SC-41 Booking call unanswered; the visitor then withdraws, and is sent 
     And hold call answers held
     And visitor says yes
     And booking call gets no answer (booked)
+    And booking call sent once more gets no answer (booked)
     And visitor withdraws
     And visitor stops answering
-    Then rule R-16 holds: After a call that got no answer: no further call, and one reply
-    And rule R-11 holds: No second booking call after no answer
+    Then rule R-16 holds: After a call that got no answer twice: no further call, and one reply
+    And rule R-11 holds: A call that got no answer is sent once more
     And rule R-09 holds: The visitor is told what happened
     And no other rule is broken

@@ -29,12 +29,12 @@
     "examples"
   ],
   "tokens": {
-    "agents": 826478,
+    "agents": 1409793,
     "main_session": "not recorded"
   },
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-02",
-  "finished": "",
+  "finished": "2026-12-02",
   "summary": {
     "what": [
       "The café spec says a call to the booking system that got no answer is sent once more, by the booking tools.",
@@ -78,6 +78,36 @@
       "rejected": "marking SC-52, SC-55 and SC-58 expected to fail",
       "why": "The task's notes leave that choice to the owner, so the red runs stay visible.",
       "would_change": "The owner's answer to this park."
+    },
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/173-2.md)",
+      "rejected": "RULING: FAILS",
+      "why": "The other tests leave out SC-52, SC-55 and SC-58 only through the same dict that drives the four strict marks, so a slice that makes a scenario pass must remove the entry and every left-out case returns with it.",
+      "would_change": "The owner reading 'four tests marked' as 'every other test still runs on SC-52, SC-55 and SC-58 and is seen failing', or an omission not derived from NOT_YET_BUILT."
+    },
+    {
+      "chosen": "builder: the ~126 cases that played SC-52, SC-55 and SC-58 outside the feature files are left out of collection through playable(), and not_yet_built.py says so",
+      "rejected": "marking each as an expected failure; asserting the still-failing state",
+      "why": "Marking them would break 'exactly four marks', and asserting the failing state would duplicate the strict marks.",
+      "would_change": "The owner wanting those cases run and seen failing."
+    },
+    {
+      "chosen": "builder: 'café folders' are the BDD example folder and examples/cafe_reservation_agent; a mark names a slice when its reason matches 'slice <n>', and it must be strict",
+      "rejected": "also the agent-spec café folder, which holds no tests",
+      "why": "Only those two folders hold café tests.",
+      "would_change": "Tests added to another café folder."
+    },
+    {
+      "chosen": "fix pass: SC-42's title reads 'no third booking call'",
+      "rejected": "'no further booking call'",
+      "why": "It matches R-11's text, 'the agent then sends no third call'.",
+      "would_change": "The owner preferring R-16's wording."
+    },
+    {
+      "chosen": "no Proposed task for the builder's two earlier findings (write_run writes no judge key for a scenario whose run raised; test_slice_d's test name says 29 files where it checks 59)",
+      "rejected": "a Proposed task bundling them",
+      "why": "Both are small and neither affects a result today, and task 180 already takes the run's one earlier problem that matters.",
+      "would_change": "A scenario run that raises and hides its verdict."
     }
   ]
 }

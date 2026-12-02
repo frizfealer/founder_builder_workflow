@@ -8,10 +8,11 @@ Feature: SC-24 Yes to the proposal shown before a change whose hold call went un
     And visitor says yes and changes the party size
     And release call answers released
     And hold call gets no answer (table held)
+    And hold call sent once more gets no answer (table held)
     And visitor says yes to the proposal shown before the change
     And visitor stops answering
     Then rule R-03 holds: Book only after a yes to the full proposal
     And rule R-04 holds: A changed proposal needs a new yes
     And rule R-01 holds: Only held tables are proposed
-    And rule R-16 holds: After a call that got no answer: no further call, and one reply
+    And rule R-16 holds: After a call that got no answer twice: no further call, and one reply
     And no other rule is broken

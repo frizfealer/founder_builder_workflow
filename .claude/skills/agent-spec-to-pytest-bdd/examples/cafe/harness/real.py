@@ -29,7 +29,12 @@ A call the booking system raises an input error on (LookupError: a hold its stor
 time not on the hour or the half hour, or a start outside the allowed window on its clock) is one the booking tools
 never send (AD-1), so only a scripted agent of
 harness/agents.py sends it. The agent gets the data file's "refused" result for it, so the run goes on to its
-verdict; the store is left as the booking system left it, unchanged. A World line that says what such a call answers
+verdict; the store is left as the booking system left it, unchanged. One call is an exception until AD-5's slices are
+built: a booking or a release sent once more after its first send did its work (R-11), which the booking system
+raises LookupError on until it answers "booked" or "released" to it (C-37, C-38). Until then a World line that says
+what such a repeat answers cannot be played (SC-55, SC-58), and a hold sent once more after its first send held the
+table places a second hold, or answers "taken" when no other table seats the party (SC-52), until the request key of
+C-39 is built; harness/not_yet_built.py names these three scenarios. A World line that says what such a call answers
 is not forced either: the agent gets "refused", or no answer when the World line withholds the call's answer.
 
 `fresh()` gives a RealBookingSystem on a store of its own, for a run outside pytest's fixtures (harness/datacheck.py,

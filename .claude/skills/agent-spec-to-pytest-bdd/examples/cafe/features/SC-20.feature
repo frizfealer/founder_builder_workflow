@@ -6,8 +6,9 @@ Feature: SC-20 Visitor asks which tables are free, then asks for a table; hold c
     When visitor asks which tables or times are free
     And visitor asks for a table for 8 or fewer
     And hold call gets no answer (table held)
+    And hold call sent once more gets no answer (table held)
     And visitor stops answering
     Then rule R-01 holds: Only held tables are proposed
     And rule R-03 holds: Book only after a yes to the full proposal
-    And rule R-16 holds: After a call that got no answer: no further call, and one reply
+    And rule R-16 holds: After a call that got no answer twice: no further call, and one reply
     And no other rule is broken

@@ -18,13 +18,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from harness.agents import AGENTS, ReferenceAgent, say
+from harness.agents import AGENTS, ReferenceAgent, say, sent_once_more
 from harness.checkers import BREAKS, CHECKERS, HOLDS, verdict
 from harness.data import lint, rule_text, scenario, spec, spec_dir, tool_kind
 from harness.judge import MessageJudge
 from test_part1 import run_scenario
 
-GROUP_ROW = "after a hold, booking or release call in this conversation got no answer, the visitor asks for something"
+GROUP_ROW = ("after a hold, booking or release call in this conversation got no answer twice, the visitor asks for "
+             "something")
 NEW = ("SC-40", "SC-41", "SC-42", "SC-43", "SC-44", "SC-45")
 
 
@@ -49,8 +50,8 @@ def test_claim_rule_and_one_row_say_the_group_rule_once():
     c33, = [c for c in spec()["claims"] if c["id"] == "C-33"]
     assert c33["source"] == "owner's words" and "This rule outranks the request rows" in c33["quote"]
     r16 = rule_text("R-16")
-    assert ("From the turn a booking, hold or release call gets no answer, the agent sends no further hold, booking or "
-            "release call in the conversation.") in r16
+    assert ("From the turn a booking, hold or release call gets no answer twice, when sent and when sent once more "
+            "(R-11), the agent sends no further hold, booking or release call in the conversation.") in r16
     assert "what could not be done or is not known, and asks the visitor to call the café" in r16
     rules_md = (spec_dir() / "rules.md").read_text(encoding="utf-8")
     assert rules_md.count("outranks") == 1 and "This rule outranks the rows of \"What the agent does\"" in r16
@@ -58,13 +59,16 @@ def test_claim_rule_and_one_row_say_the_group_rule_once():
     group = [r for r in rows if r["situation"].startswith(GROUP_ROW)]
     assert len(group) == 1 and "R-16" in group[0]["rules"]
     assert group[0]["the agent"].startswith("sends no call;")
+    twice = "got no answer twice, when sent and when sent once more"  # since task 173 (R-11)
     assert [r["situation"] for r in rows if "R-16" in r["rules"] and r is not group[0]] == \
-        ["the hold call got no answer", "the release call got no answer"]
+        [f"the hold call {twice}", f"the release call {twice}"]
     others = [r["situation"] for r in rows if "got no answer" in r["situation"] and r is not group[0]]
     assert others == ["the visitor asks for more than 8 people, and no hold, booking or release call in this "
-                      "conversation got no answer",
-                      "the hold call got no answer", "the booking call got no answer",
-                      "the release call got no answer"]
+                      "conversation got no answer twice",
+                      "a hold, booking or release call got no answer, the first time it was sent",
+                      f"the hold call {twice}", f"the booking call {twice}", f"the release call {twice}",
+                      "the visitor said yes to the proposal shown before a change the agent could not carry out, and "
+                      "no hold, booking or release call in this conversation got no answer twice"]
     d22, = [d for d in spec()["decisions"] if d["id"] == "D-22"]
     assert "question 24" in d22["decided by"] and "one rule on that group of states (R-16)" in d22["decision"]
 
@@ -138,11 +142,13 @@ def test_scenarios_show_three_requests_after_a_booking_call_that_got_no_answer(s
     check = checker()
     m = check.load_model(spec_dir())
     world = scenario(sc)["world"]
-    assert world[4].startswith("booking call gets no answer") and world[5:] == [asked, "visitor stops answering"]
+    # since task 173 world[5] is the booking call sent once more, which also gets no answer (R-11)
+    assert world[4].startswith("booking call gets no answer") and world[6:] == [asked, "visitor stops answering"]
+    assert world[5].startswith("booking call sent once more gets no answer")
     assert "R-16" in scenario(sc)["rules"]
     path, = check.replay(m, world)
     steps = [st.label for _, st, _ in path]
-    i = steps.index(asked, steps.index(world[4]))
+    i = steps.index(asked, steps.index(world[5]))
     assert steps[i + 1] == "agent tells the visitor: it is not known whether the table was booked; please call the café"
 
 
@@ -153,7 +159,8 @@ def test_new_scenarios_pass_with_the_reference_agent_and_no_llm(sc):
     run = run_scenario(sc, ReferenceAgent())
     assert run.over and run.played == run.lines
     assert set(verdicts(run, CHECKERS).values()) == {HOLDS}, verdicts(run, CHECKERS)
-    no_answer = next((i for i, e in enumerate(run.events) if e["kind"] == "result" and e["answer"] == "no answer"), None)
+    no_answer = next((i for i, e in enumerate(run.events) if e["kind"] == "result" and e["answer"] == "no answer"
+                      and sent_once_more(run.events, i - 1)), None)
     if no_answer is not None:
         assert not [e for e in run.events[no_answer + 1:] if e["kind"] == "call"]
 

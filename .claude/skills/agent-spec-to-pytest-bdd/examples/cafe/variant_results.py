@@ -4,8 +4,8 @@ Usage:
   uv run python variant_results.py           write variant_results.json
   uv run python variant_results.py --check   exit 1 when a rerun of the variants differs from the file
 
-For each slice C variant and each scenario with World lines (SC-01 to SC-51) it runs the scenario as the
-feature file does, against the café's own booking system, with no LLM (a message the data file lacks raises), and
+For each slice C variant and each scenario with World lines (SC-01 to SC-59) that the café's booking system can play
+today (all but those of harness/not_yet_built.py) it runs the scenario as the feature file does, against the café's own booking system, with no LLM (a message the data file lacks raises), and
 records whether the variant's events differ from the reference agent's, the verdict of every rule that has a
 checker, and the status the scenario's test would get. Each variant then gets one outcome:
   caught                          its own rule's verdict is a break in at least one scenario
@@ -25,12 +25,13 @@ from harness.agents import SLICE_C, ReferenceAgent
 from harness.checkers import BREAKS, CHECKERS, UNDECIDED, verdict
 from harness.data import HERE, scenario, world_scenarios
 from harness.judge import MessageJudge, known_sentences
+from harness.not_yet_built import playable
 from harness.real import fresh
 from harness.slot import Driver, world_line
 
 RESULTS = HERE / "variant_results.json"
 UNCHECKED = HERE / "unchecked_sentences.json"
-SCENARIOS = world_scenarios()
+SCENARIOS = playable(world_scenarios())
 OUTCOMES = ("caught", "caught only by another rule", "survived")
 NOTES = {
     "break-R-04-message": "R-04's message half is reached in no scenario: R-04's 'asks again' follows a changed "

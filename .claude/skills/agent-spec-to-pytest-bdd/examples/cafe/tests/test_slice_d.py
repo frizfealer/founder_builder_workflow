@@ -2,7 +2,7 @@
 
 The lines of task 52's done_means each test serves:
 1. SKILL.md's verify step names, in this order, generate_features.py --check (the drift check and the data-file
-   checks), the reference agent over all the feature files (51 since task 164), and variant_results.py --check
+   checks), the reference agent over all the feature files (59 since task 173), and variant_results.py --check
    (the mutation test);
 2. each command it names, run in the café folder, exits 0; its last, the whole suite, is the run these tests are in;
 3. the class ProbeAgent and the --agent probe choice are gone, and the commands of line 2 pass without them.
@@ -14,6 +14,7 @@ import sys
 import pytest
 
 from harness.data import HERE
+from harness.not_yet_built import NOT_YET_BUILT
 
 SKILL = HERE.parents[1] / "SKILL.md"
 WHOLE_SUITE = "uv run pytest"
@@ -52,10 +53,12 @@ def test_run_skill_verify_command_in_cafe_exits_0(verify_runs, cmd):
 
 
 def test_run_reference_agent_passes_all_29_feature_files(verify_runs):
-    """Should pass each of the 51 feature files with the reference agent, the default of --agent."""
-    assert len(list((HERE / "features").glob("*.feature"))) == 51
+    """Should pass each of the 59 feature files with the reference agent, the default of --agent, but those the
+    booking system cannot play yet, which fail as their strict marks expect (harness/not_yet_built.py)."""
+    assert len(list((HERE / "features").glob("*.feature"))) == 59
     proc = verify_runs["uv run pytest tests/test_scenarios.py"]
-    assert proc.returncode == 0 and re.search(r"\b51 passed\b", proc.stdout), proc.stdout
+    n = len(NOT_YET_BUILT)
+    assert proc.returncode == 0 and re.search(rf"\b{59 - n} passed, {n} xfailed\b", proc.stdout), proc.stdout
 
 
 def test_check_probe_agent_deleted():
