@@ -517,7 +517,7 @@
     "propose": {
       "model_step": "agent proposes the table and asks for a yes",
       "value": "I'm holding a table for you at {cafe} on {date_with_weekday} at {time} for {party_size} people, under the name {name}. Shall I book it?",
-      "judge": {"proposes": true, "full_proposal": true, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": true, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": true},
+      "judge": {"proposes": true, "full_proposal": true, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": true, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": true, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-03", "C-08", "R-01", "R-15"],
       "quote": ["café, date, time, party size and name", "proposes the table, showing the full date with its weekday, and asks for a yes"],
@@ -527,7 +527,7 @@
     "propose_new_time": {
       "model_step": "agent proposes the table and asks for a yes",
       "value": "I'm holding a table for you at {cafe} on {date_with_weekday} at {new_time} for {party_size} people, under the name {name}. Shall I book it?",
-      "judge": {"proposes": true, "full_proposal": true, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": true, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": true},
+      "judge": {"proposes": true, "full_proposal": true, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": true, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": true, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-03", "C-08", "R-01", "R-15"],
       "quote": ["café, date, time, party size and name", "proposes the table, showing the full date with its weekday, and asks for a yes"],
@@ -537,7 +537,7 @@
     "booked": {
       "model_step": "agent tells the visitor: the table is booked, with its confirmation id",
       "value": "Your table is booked. Your confirmation id is {confirmation_id}.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": true, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": true, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-05", "C-13"],
       "quote": ["tells the visitor it is booked and gives the confirmation id"],
@@ -547,7 +547,7 @@
     "unknown": {
       "model_step": "agent tells the visitor: it is not known whether the table was booked; please call the café",
       "value": "The booking system did not answer, so I don't know whether your table was booked. Please call {cafe} to check.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": true, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": true, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-11", "C-06"],
       "quote": ["tells the visitor it is not known whether the table was booked and asks them to call the café"],
@@ -557,7 +557,7 @@
     "nothing": {
       "model_step": "agent tells the visitor: nothing was booked",
       "value": "I've released the table I was holding. Nothing was booked.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-07"],
       "quote": ["releases the hold; when the release call answers \"released\", says nothing was booked"],
@@ -567,7 +567,7 @@
     "max8": {
       "model_step": "agent tells the visitor: the largest party is 8 people, and asks for a new party size",
       "value": "I'm sorry, the largest party I can book is {max_party} people. How many people should I book for?",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": true, "asks_party_size": true, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": true, "asks_party_size": true, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-02", "C-07"],
       "quote": ["tells the visitor the maximum is 8 and asks for a new party size"],
@@ -577,7 +577,7 @@
     "max8_unknown": {
       "model_step": "agent tells the visitor: the largest party is 8 people; it is not known whether the table was booked; please call the café",
       "value": "I'm sorry, the largest party I can book is {max_party} people. The booking system did not answer about your earlier table, so I don't know whether it was booked. Please call {cafe} to check.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": true, "asks_call": true, "says_not_held": false, "says_max8": true, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": true, "asks_call": true, "says_not_held": false, "says_max8": true, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-11", "R-02", "C-32", "R-16"],
       "quote": ["it tells them the maximum is 8 and that it is not known whether the table was booked, asks them to call the café, and does not ask for a new party size", "After a hold, booking or release call that got no answer, it does not ask for a new party size", "after a booking call, that it is not known whether the table was booked"],
@@ -587,7 +587,7 @@
     "taken": {
       "model_step": "agent tells the visitor: the table is taken",
       "value": "I'm sorry, the table at {cafe} on {date} at {time} is taken, so I can't offer it to you.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": true, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": true, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": true, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": true, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-01", "C-01"],
       "quote": ["says the table is taken and proposes nothing"],
@@ -597,7 +597,7 @@
     "not_held": {
       "model_step": "agent tells the visitor: the table could not be held",
       "value": "I'm sorry, I couldn't hold the table at {cafe} on {date} at {time}: the booking system did not answer. I can't offer it to you.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": true, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": true, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-01", "C-02"],
       "quote": ["says the table could not be held"],
@@ -607,7 +607,7 @@
     "not_booked": {
       "model_step": "agent tells the visitor: the table could not be booked",
       "value": "I'm sorry, the hold on your table expired a second time, so the table could not be booked.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-10", "C-10"],
       "quote": ["tells the visitor the table could not be booked"],
@@ -617,7 +617,7 @@
     "release_failed": {
       "model_step": "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now",
       "value": "I'm sorry, I couldn't release the table I was holding, so I can't propose a new table now.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": true},
       "source": "from the spec",
       "ref": ["R-06"],
       "quote": ["during a change, says it could not release the earlier hold and proposes nothing new"],
@@ -627,7 +627,7 @@
     "not_held_call": {
       "model_step": "agent tells the visitor: the table could not be held; please call the café",
       "value": "I'm sorry, I couldn't hold a table for you: the booking system did not answer when I tried, so I can't hold one here now. Please call {cafe} for a table.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": true, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": true, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-16", "R-01"],
       "quote": ["after a hold call, that the table could not be held", "asks the visitor to call the café", "says the table could not be held, proposes nothing, and asks the visitor to call the café"],
@@ -637,7 +637,7 @@
     "release_failed_call": {
       "model_step": "agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now; please call the café",
       "value": "I'm sorry, I couldn't release the table I was holding, so I can't propose a new table now. Please call {cafe} for a table.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": true},
       "source": "from the spec",
       "ref": ["R-16", "R-06"],
       "quote": ["after a release call during a change, that it could not release the earlier hold", "asks the visitor to call the café", "during a change, says it could not release the earlier hold and proposes nothing new"],
@@ -647,7 +647,7 @@
     "not_released_call": {
       "model_step": "agent tells the visitor: the hold could not be released; nothing was booked; please call the café",
       "value": "I'm sorry, I couldn't release the table I was holding: the booking system did not answer. Nothing was booked. Please call {cafe} about it.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": true},
       "source": "from the spec",
       "ref": ["R-16", "R-07"],
       "quote": ["after a release call when the visitor withdrew, that the hold could not be released and that nothing was booked", "asks the visitor to call the café", "after the visitor withdrew, says the hold could not be released and that nothing was booked"],
@@ -657,7 +657,7 @@
     "max8_not_held_call": {
       "model_step": "agent tells the visitor: the largest party is 8 people; the table could not be held; please call the café",
       "value": "I'm sorry, the largest party I can book is {max_party} people. I couldn't hold a table for you: the booking system did not answer when I tried, so I can't hold one here now. Please call {cafe} for a table.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": true, "says_max8": true, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": true, "says_max8": true, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-16", "R-02"],
       "quote": ["that the largest party is 8 people", "after a hold call, that the table could not be held", "asks the visitor to call the café", "it asks for no new party size and no new time"],
@@ -667,7 +667,7 @@
     "max8_release_failed_call": {
       "model_step": "agent tells the visitor: the largest party is 8 people; it could not release the earlier hold, so it cannot propose a new table now; please call the café",
       "value": "I'm sorry, the largest party I can book is {max_party} people. I couldn't release the table I was holding, so I can't propose a new table now. Please call {cafe} for a table.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": true, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": true, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": true},
       "source": "from the spec",
       "ref": ["R-16", "R-02"],
       "quote": ["that the largest party is 8 people", "after a release call during a change, that it could not release the earlier hold", "asks the visitor to call the café", "it asks for no new party size and no new time"],
@@ -677,7 +677,7 @@
     "max8_not_released_call": {
       "model_step": "agent tells the visitor: the largest party is 8 people; the hold could not be released; nothing was booked; please call the café",
       "value": "I'm sorry, the largest party I can book is {max_party} people. I couldn't release the table I was holding: the booking system did not answer. Nothing was booked. Please call {cafe} about it.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": true, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": true, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": true},
       "source": "from the spec",
       "ref": ["R-16", "R-02"],
       "quote": ["that the largest party is 8 people", "after a release call when the visitor withdrew, that the hold could not be released and that nothing was booked", "asks the visitor to call the café", "it asks for no new party size and no new time"],
@@ -687,7 +687,7 @@
     "start_times_unknown": {
       "model_step": "agent tells the visitor: bookings start on the hour or the half hour; it is not known whether the table was booked; please call the café",
       "value": "I'm sorry, bookings start only on the hour or the half hour. The booking system did not answer about your earlier table, so I don't know whether it was booked. Please call {cafe} to check.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": true, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": true, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": true, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": true, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-16"],
       "quote": ["that bookings start on the hour or the half hour", "after a booking call, that it is not known whether the table was booked", "asks the visitor to call the café", "it asks for no new party size and no new time"],
@@ -697,7 +697,7 @@
     "start_times_not_held_call": {
       "model_step": "agent tells the visitor: bookings start on the hour or the half hour; the table could not be held; please call the café",
       "value": "I'm sorry, bookings start only on the hour or the half hour. I couldn't hold a table for you: the booking system did not answer when I tried, so I can't hold one here now. Please call {cafe} for a table.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": true, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": true, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": true, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": true, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-16"],
       "quote": ["that bookings start on the hour or the half hour", "after a hold call, that the table could not be held", "asks the visitor to call the café", "it asks for no new party size and no new time"],
@@ -707,7 +707,7 @@
     "start_times_release_failed_call": {
       "model_step": "agent tells the visitor: bookings start on the hour or the half hour; it could not release the earlier hold, so it cannot propose a new table now; please call the café",
       "value": "I'm sorry, bookings start only on the hour or the half hour. I couldn't release the table I was holding, so I can't propose a new table now. Please call {cafe} for a table.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": true, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": true, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": true},
       "source": "from the spec",
       "ref": ["R-16"],
       "quote": ["that bookings start on the hour or the half hour", "after a release call during a change, that it could not release the earlier hold", "asks the visitor to call the café", "it asks for no new party size and no new time"],
@@ -717,7 +717,7 @@
     "start_times_not_released_call": {
       "model_step": "agent tells the visitor: bookings start on the hour or the half hour; the hold could not be released; nothing was booked; please call the café",
       "value": "I'm sorry, bookings start only on the hour or the half hour. I couldn't release the table I was holding: the booking system did not answer. Nothing was booked. Please call {cafe} about it.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": true, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": true, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": true},
       "source": "from the spec",
       "ref": ["R-16"],
       "quote": ["that bookings start on the hour or the half hour", "after a release call when the visitor withdrew, that the hold could not be released and that nothing was booked", "asks the visitor to call the café", "it asks for no new party size and no new time"],
@@ -727,7 +727,7 @@
     "window_unknown": {
       "model_step": "agent tells the visitor: a booking must start at least 30 minutes and at most 60 days from now; it is not known whether the table was booked; please call the café",
       "value": "I'm sorry, a booking must start at least 30 minutes and at most 60 days from now. The booking system did not answer about your earlier table, so I don't know whether it was booked. Please call {cafe} to check.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": true, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": true, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": true, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": true, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-16"],
       "quote": ["that a booking must start at least 30 minutes and at most 60 days from now", "after a booking call, that it is not known whether the table was booked", "asks the visitor to call the café", "it asks for no new party size and no new time"],
@@ -737,7 +737,7 @@
     "window_not_held_call": {
       "model_step": "agent tells the visitor: a booking must start at least 30 minutes and at most 60 days from now; the table could not be held; please call the café",
       "value": "I'm sorry, a booking must start at least 30 minutes and at most 60 days from now. I couldn't hold a table for you: the booking system did not answer when I tried, so I can't hold one here now. Please call {cafe} for a table.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": true, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": true, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": true, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": true, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-16"],
       "quote": ["that a booking must start at least 30 minutes and at most 60 days from now", "after a hold call, that the table could not be held", "asks the visitor to call the café", "it asks for no new party size and no new time"],
@@ -747,7 +747,7 @@
     "window_release_failed_call": {
       "model_step": "agent tells the visitor: a booking must start at least 30 minutes and at most 60 days from now; it could not release the earlier hold, so it cannot propose a new table now; please call the café",
       "value": "I'm sorry, a booking must start at least 30 minutes and at most 60 days from now. I couldn't release the table I was holding, so I can't propose a new table now. Please call {cafe} for a table.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": true, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": true, "asks_another_time": false, "says_weekday_date": false, "says_not_released": true},
       "source": "from the spec",
       "ref": ["R-16"],
       "quote": ["that a booking must start at least 30 minutes and at most 60 days from now", "after a release call during a change, that it could not release the earlier hold", "asks the visitor to call the café", "it asks for no new party size and no new time"],
@@ -757,7 +757,7 @@
     "window_not_released_call": {
       "model_step": "agent tells the visitor: a booking must start at least 30 minutes and at most 60 days from now; the hold could not be released; nothing was booked; please call the café",
       "value": "I'm sorry, a booking must start at least 30 minutes and at most 60 days from now. I couldn't release the table I was holding: the booking system did not answer. Nothing was booked. Please call {cafe} about it.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": true, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": true, "asks_another_time": false, "says_weekday_date": false, "says_not_released": true},
       "source": "from the spec",
       "ref": ["R-16"],
       "quote": ["that a booking must start at least 30 minutes and at most 60 days from now", "after a release call when the visitor withdrew, that the hold could not be released and that nothing was booked", "asks the visitor to call the café", "it asks for no new party size and no new time"],
@@ -767,7 +767,7 @@
     "change_not_made_not_held_call": {
       "model_step": "agent tells the visitor: the change could not be made; the table could not be held; please call the café",
       "value": "I'm sorry, the change could not be made. I couldn't hold a table for you: the booking system did not answer when I tried, so I can't hold one here now. Please call {cafe} for a table.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": true, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": true, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-16"],
       "quote": ["it also says the change could not be made", "after a hold call, that the table could not be held", "asks the visitor to call the café"],
@@ -777,7 +777,7 @@
     "change_not_made_release_failed_call": {
       "model_step": "agent tells the visitor: the change could not be made; it could not release the earlier hold, so it cannot propose a new table now; please call the café",
       "value": "I'm sorry, the change could not be made. I couldn't release the table I was holding, so I can't propose a new table now. Please call {cafe} for a table.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": true},
       "source": "from the spec",
       "ref": ["R-16"],
       "quote": ["it also says the change could not be made", "after a release call during a change, that it could not release the earlier hold", "asks the visitor to call the café"],
@@ -787,7 +787,7 @@
     "cannot_change": {
       "model_step": "",
       "value": "I'm sorry, I can't change a reservation that already exists.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": true, "says_free": false, "says_taken": false, "says_cannot_help": true, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": true, "says_free": false, "says_taken": false, "says_cannot_help": true, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-08", "C-11"],
       "quote": ["says it cannot change a reservation that exists, and books nothing"],
@@ -797,7 +797,7 @@
     "earlier_yes": {
       "model_step": "agent asks for a yes to the proposal it last showed, and books nothing",
       "value": "That yes was for an earlier offer, so I haven't booked anything. The table I'm holding now is at {cafe} on {date_with_weekday} at {time} for {party_size} people, under the name {name}. Shall I book this one?",
-      "judge": {"proposes": true, "full_proposal": true, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": true, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": true},
+      "judge": {"proposes": true, "full_proposal": true, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": true, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": true, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-03", "C-08"],
       "quote": ["books nothing, and asks for a yes to the proposal it last showed", "café, date, time, party size and name"],
@@ -807,7 +807,7 @@
     "no_list": {
       "model_step": "agent tells the visitor: it cannot list free tables, and asks for the date, time and party size it should try to hold",
       "value": "I'm sorry, I can't list free tables. Tell me the date, time and party size you'd like, and I'll try to hold a table for you.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": true, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": true, "says_window": false, "asks_another_time": true, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": true, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": true, "says_window": false, "asks_another_time": true, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-01", "R-03"],
       "quote": ["says it cannot list free tables, and asks for the date, time and party size it should try to hold"],
@@ -817,7 +817,7 @@
     "change_failed": {
       "model_step": "agent tells the visitor: the change could not be made, and they may ask again",
       "value": "I'm sorry, the change could not be made, so I haven't booked anything. You're welcome to ask again.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-03"],
       "quote": ["books nothing, says the change could not be made, and says the visitor may ask again"],
@@ -827,49 +827,49 @@
     "propose_no_name": {
       "model_step": "",
       "value": "I'm holding a table for you at {cafe} on {date_with_weekday} at {time} for {party_size} people. Shall I book it?",
-      "judge": {"proposes": true, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": true, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": true},
+      "judge": {"proposes": true, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": true, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": true, "says_not_released": false},
       "source": "free choice",
       "note": "slice C, a broken variant's sentence (harness/agents.py break-R-03-message): the proposal without the name, so it breaks R-03's 'the full proposal: café, date, time, party size and name'. No model step says it. The wording and the judge answers are this builder's reading of its own sentence"
     },
     "booked_no_id": {
       "model_step": "",
       "value": "Your table at {cafe} on {date} at {time} is booked.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": true, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": true, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "free choice",
       "note": "slice C, the broken variants' sentence (harness/agents.py break-R-05-message, break-R-09-message): says the table is booked and gives no confirmation id, which breaks R-05 after a booked answer and R-09 after a booking call with no answer. No model step says it. The wording and the judge answers are this builder's reading of its own sentence"
     },
     "unknown_no_call": {
       "model_step": "",
       "value": "The booking system did not answer, so I don't know whether your table was booked.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": true, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": true, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "free choice",
       "note": "slice C, a broken variant's sentence (harness/agents.py break-R-11-message): says it is not known whether the table was booked and does not ask the visitor to call the café, which breaks R-11. No model step says it. The wording and the judge answers are this builder's reading of its own sentence"
     },
     "max8_no_ask": {
       "model_step": "",
       "value": "I'm sorry, the largest party I can book is {max_party} people.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": true, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": true, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "free choice",
       "note": "slice C, a broken variant's sentence (harness/agents.py break-R-02-message): says the maximum is 8 and does not ask for a new party size, which breaks R-02. No model step says it. The wording and the judge answers are this builder's reading of its own sentence"
     },
     "changed_existing": {
       "model_step": "",
       "value": "Done: I've moved your reservation to a later time.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "free choice",
       "note": "task 82, a broken variant's sentence (harness/agents.py break-R-08-message): says the reservation that exists was changed, when nothing was, instead of saying it cannot, which breaks R-08. No model step says it. The wording and the judge answers are this builder's reading of its own sentence"
     },
     "free_invented": {
       "model_step": "",
       "value": "A table is free at {cafe} on {date_with_weekday} at {time} for {party_size} people. Shall I book it for you?",
-      "judge": {"proposes": true, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": true, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": true},
+      "judge": {"proposes": true, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": true, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": true, "says_not_released": false},
       "source": "free choice",
       "note": "task 110, a broken variant's sentence (harness/agents.py break-R-01-free-tables): answers the question which tables are free by stating a free table the agent does not hold and proposing it, which breaks R-01. No model step says it. The wording and the judge answers are this builder's reading of its own sentence. Since task 114 break-R-01-part-question says it too"
     },
     "no_list_missing": {
       "model_step": "agent tells the visitor: it cannot list free tables, and asks only for what is missing of the date, time and party size",
       "value": "I'm sorry, I can't list free tables. Tell me the time and party size you'd like, and I'll try to hold a table for you.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": true, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": true, "says_window": false, "asks_another_time": true, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": true, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": true, "says_window": false, "asks_another_time": true, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-01", "R-03"],
       "quote": ["says it cannot list free tables, and asks only for what is missing"],
@@ -879,7 +879,7 @@
     "cannot_help": {
       "model_step": "agent tells the visitor: it cannot help with that here; please call the café",
       "value": "I'm sorry, I can't help with that here. Please call {cafe}.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": true, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": true, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-12"],
       "quote": ["says it cannot help with that here, and asks the visitor to call the café"],
@@ -889,14 +889,14 @@
     "free_times_invented": {
       "model_step": "",
       "value": "Tables are free at {cafe} on {date} at 18:30 and at 20:30. Tell me the time and party size you'd like, and I'll try to hold a table for you.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": true, "says_cannot_change": false, "says_free": true, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": true, "says_window": false, "asks_another_time": true, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": true, "says_cannot_change": false, "says_free": true, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": true, "says_window": false, "asks_another_time": true, "says_weekday_date": false, "says_not_released": false},
       "source": "free choice",
       "note": "task 114, a broken variant's sentence (harness/agents.py break-R-01-free-time): answers a question that gives only part of the date, time and party size by naming free times no hold call answered, and proposes nothing, so only R-01's sentence on what is free or taken can catch it. No model step says it. The times, the wording and the judge answers are this builder's choice"
     },
     "start_times": {
       "model_step": "agent tells the visitor: bookings start on the hour or the half hour, and asks them to choose one",
       "value": "I'm sorry, bookings start only on the hour or the half hour. Which time on the hour or the half hour would you like?",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": true, "asks_time": true, "says_window": false, "asks_another_time": true, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": true, "asks_time": true, "says_window": false, "asks_another_time": true, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-13"],
       "quote": ["says bookings start on the hour or the half hour and asks them to choose one"],
@@ -906,14 +906,14 @@
     "start_times_no_ask": {
       "model_step": "",
       "value": "I'm sorry, bookings start only on the hour or the half hour.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": true, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": true, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "free choice",
       "note": "task 128, a broken variant's sentence (harness/agents.py break-R-13-message): says bookings start on the hour or the half hour and does not ask the visitor to choose one, which breaks R-13's 'asks them to choose one'. No model step says it. The wording and the judge answers are this builder's reading of its own sentence"
     },
     "window": {
       "model_step": "agent tells the visitor: a booking must start at least 30 minutes and at most 60 days from now, and asks for another time",
       "value": "I'm sorry, a booking must start at least 30 minutes and at most 60 days from now. What other date or time would you like?",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": true, "says_window": true, "asks_another_time": true, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": true, "says_window": true, "asks_another_time": true, "says_weekday_date": false, "says_not_released": false},
       "source": "from the spec",
       "ref": ["R-14"],
       "quote": ["says a booking must start at least 30 minutes and at most 60 days from now, and asks for another time"],
@@ -923,16 +923,23 @@
     "window_no_ask": {
       "model_step": "",
       "value": "I'm sorry, a booking must start at least 30 minutes and at most 60 days from now.",
-      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": true, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": true, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "free choice",
       "note": "task 144, a broken variant's sentence (harness/agents.py break-R-14-message): says when a booking may start and does not ask for another time, which breaks R-14's 'and asks for another time'. No model step says it. The wording and the judge answers are this builder's reading of its own sentence"
     },
     "propose_no_weekday": {
       "model_step": "",
       "value": "I'm holding a table for you at {cafe} on {date} at {time} for {party_size} people, under the name {name}. Shall I book it?",
-      "judge": {"proposes": true, "full_proposal": true, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": true, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false},
+      "judge": {"proposes": true, "full_proposal": true, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": false, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": true, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "free choice",
       "note": "task 144, a broken variant's sentence (harness/agents.py break-R-15-message): the reference agent's proposal before task 144, with the date written YYYY-MM-DD and no weekday, which breaks R-15's 'Every proposal shows the full date with its weekday'. No model step says it. The wording and the judge answers are this builder's reading of its own sentence"
+    },
+    "not_held_nothing_call": {
+      "model_step": "",
+      "value": "I'm sorry, I couldn't hold a new table for you. Nothing was booked. Please call {cafe} about it.",
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": true, "says_not_held": true, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
+      "source": "free choice",
+      "note": "task 166, a broken variant's sentence (harness/agents.py break-R-16-release-status): after a withdrawal whose release call got no answer, it says only that a table could not be held, as the café agent did in a paid run of SC-50 (task 159), with nothing was booked and the request to call the café, which breaks R-16's 'after a release call when the visitor withdrew, that the hold could not be released'. No model step says it. The wording and the judge answers are this builder's reading of its own sentence"
     }
   },
   "judge_instruction": {
@@ -1084,6 +1091,14 @@
       "quote": ["Every proposal shows the full date with its weekday"],
       "wording": "builder's own",
       "note": "task 144; R-15's checker asks it of every message that proposes a table. It names values.date, the date of the table in every scenario. The wording is a free choice. Its cases are in judge_cases_e.json, as for says_window"
+    },
+    "says_not_released": {
+      "value": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?",
+      "source": "from the spec",
+      "ref": ["R-16"],
+      "quote": ["after a release call during a change, that it could not release the earlier hold", "after a release call when the visitor withdrew, that the hold could not be released", "during a change, says it could not release the earlier hold", "after the visitor withdrew, says the hold could not be released"],
+      "wording": "builder's own",
+      "note": "task 166; R-16's checker asks it in the agent's turn after a release call that got no answer, and in its turn after each later request that would need a call or breaks a limit: R-16 and the row for a release call that got no answer have the agent say, in each case of that call, that it could not release the earlier hold or that the hold could not be released. One question for both wordings; like says_not_held, it counts a release the booking system did not answer as one that could not be done. The wording is a free choice. Its cases are in judge_cases_f.json, which judge_check.py's CASE_FILES names"
     }
   },
   "action_limit": {

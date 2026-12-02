@@ -1,7 +1,9 @@
 """The gating runs of a café slice: its scenarios with the café agent in the slot and the LLM message judge (task 119).
 
 Usage:
-  uv run python gate.py --task 119 SC-08 SC-04 SC-03 SC-05 SC-07   Claude API calls: 3 runs of the scenarios
+  uv run python gate.py --task 119 --cap 5 SC-08 SC-04 SC-03 SC-05 SC-07
+                                                                   Claude API calls: 3 runs of the scenarios, within
+                                                                   the task's spending cap of 5 USD
   uv run python gate.py --task 119 --report SC-08 SC-04 SC-03 SC-05 SC-07
                                                                    the report from the saved runs, no API call
 
@@ -11,8 +13,11 @@ is since task 133, written to runs/task-<id>/run-<k>/ (transcripts/, verdicts/ a
 report names the booking system the runs' verdicts record, which tells runs saved on the stand-in from later ones and
 checks nothing: every verdict since task 133 records the real one (tests/conftest.py). No run starts while
 runs/task-<id>/ exists: saved runs are never overwritten, so a run that failed cannot be replaced by running the gate
-again. Every Claude API call is counted in runs/task-<id>-usage.jsonl, and no run starts once the spend there
-reaches --stop-at. A run counts only when its verdicts show the café agent and an LLM judge (`collect`), and every question it put to the LLM judge has a
+again. Every Claude API call is counted in runs/task-<id>-usage.jsonl, and --cap, the task's spending cap in USD,
+which has no default, is the whole ledger's: no run starts whose cost could take the ledger past it, judged from the
+most a run of this gate has cost, or RUN_BOUND per scenario before the first (probe/money.py Cap). The runs make
+their stores on one throwaway Postgres server that the gate starts and stops, also when it is stopped by SIGTERM or
+Ctrl-C (`own_postgres`). A run counts only when its verdicts show the café agent and an LLM judge (`collect`), and every question it put to the LLM judge has a
 recorded judge case. runs/task-<id>/gate.json holds the result: each scenario's status in each run, the questions
 asked with no recorded case, the runs that do not count, the spend, and the code the runs used: the commit checked
 out and a hash of each file of the café agent, its package's files that git tracks and the files a run uses beyond
@@ -34,6 +39,7 @@ did record.
 import argparse
 import hashlib
 import json
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -42,10 +48,12 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import judge_check  # noqa: E402
-from harness import cafe  # noqa: E402
+from harness import cafe, real  # noqa: E402
 from probe import money  # noqa: E402
 
-CAP = 5.0  # USD a slice may spend on the Claude API, the agent's and the judge's together
+# USD one scenario of a run could cost, the agent's calls and the judge's, before any run of the gate has cost
+# something: about twice the most one scenario cost per run in the saved gates of tasks 119 to 156 (0.083 USD, task 129).
+RUN_BOUND = 0.15
 # What decides the café agent's behaviour: its package, which holds its instructions and tool definitions
 # (conversation.py) and its booking tools (booking_tools.py).
 AGENT_CODE = cafe.CAFE_AGENT / "cafe_agent"
@@ -97,6 +105,15 @@ def test_name(sc_id):
     return f"test_{sc_id.lower().replace('-', '')}_"
 
 
+def own_postgres():
+    """Start the throwaway Postgres server every run's pytest makes its stores on (harness/real.py postgres), so this
+    process owns it rather than a run's pytest, which is killed when the gate is stopped and would leave a server of
+    its own running. The server is stopped when this process exits; SIGTERM, which by default ends a process with no
+    exit handler run, is made to end it as sys.exit does, and Ctrl-C does so by KeyboardInterrupt."""
+    signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(128 + signum))
+    real.postgres()
+
+
 def run_once(out, k, scenarios):
     """One pytest over the scenarios, written to out/run-<k>/."""
     folder = out / f"run-{k}"
@@ -107,12 +124,13 @@ def run_once(out, k, scenarios):
     (folder / "pytest.txt").write_text(proc.stdout + proc.stderr, encoding="utf-8")
 
 
-def collect(out, scenarios, runs, ledger, code):
+def collect(out, scenarios, runs, ledger, code, cap_usd):
     """The result of the saved runs, from their verdict files. A run counts only when it was made as run_once makes
     it, with the café agent and an LLM judge, and asked the judge no question without a recorded case. A judge with
     no LLM makes no LLM call, so a run whose judge made one had --judge-llm; one whose judge made none is not shown
     to have had it, and does not count. code is the code the runs used, one of code_now(), or None for runs that
-    recorded none; the result holds only while the café agent's files are still those of code."""
+    recorded none; the result holds only while the café agent's files are still those of code, and the ledger's
+    spend is within cap_usd, the task's spending cap."""
     recorded = judge_check.recorded_questions()
     ks = range(1, runs + 1)
     table, unrecorded = {}, []
@@ -145,10 +163,10 @@ def collect(out, scenarios, runs, ledger, code):
                       "a run uses beyond it (harness/cafe.py, harness/real.py and throwaway_store.py), with the "
                       "files that differed from it when this result was made.",
             "scenarios": scenarios, "runs": runs, "status": table, "unrecorded_questions": unrecorded,
-            "not_gating_runs": not_gating, "runs_that_count": counted, "usd": round(spent, 4), "cap_usd": CAP,
+            "not_gating_runs": not_gating, "runs_that_count": counted, "usd": round(spent, 4), "cap_usd": cap_usd,
             "ledger": f"runs/{ledger.name}", "booking_systems": sorted(booking_systems), "code": code, "code_changed": changed,
-            "holds": all(s == "pass" for row in table.values() for s in row) and len(counted) == runs and spent <= CAP
-            and not changed}
+            "holds": all(s == "pass" for row in table.values() for s in row) and len(counted) == runs
+            and spent <= cap_usd and not changed}
 
 
 def report(res):
@@ -179,7 +197,8 @@ def main(args):
                                                 "task's, each of which the saved runs must hold; needed unless the "
                                                 "runs record no code")
     p.add_argument("--runs", type=int, default=3)
-    p.add_argument("--stop-at", type=float, default=4.5, help="USD in the ledger at which no run starts")
+    p.add_argument("--cap", type=float, help="the task's spending cap in USD, which no run may take the ledger past "
+                                             "(required without --report, which reads the cap gate.json saved)")
     p.add_argument("--report", action="store_true", help="report from the saved runs, no API call")
     a = p.parse_args(args)
     out, ledger = HERE / "runs" / f"task-{a.task:03d}", HERE / "runs" / f"task-{a.task:03d}-usage.jsonl"
@@ -189,12 +208,14 @@ def main(args):
             p.error("name the task's gating scenarios: the saved runs are checked against them, so a scenario they "
                     "dropped does not report as holding")
         scenarios = saved["scenarios"] + [sc for sc in a.scenarios if sc not in saved["scenarios"]]
-        res = collect(out, scenarios, saved["runs"], ledger, saved.get("code"))
+        res = collect(out, scenarios, saved["runs"], ledger, saved.get("code"), saved["cap_usd"])
         if not a.scenarios:
             print("no scenarios named: the saved runs are checked against the scenarios their gate.json names")
     else:
         if not a.scenarios:
             p.error("name the slice's gating scenarios")
+        if a.cap is None:
+            p.error("--cap is required: the task's spending cap in USD, which has no default")
         if out.exists():
             sys.exit(f"no gating run: runs/{out.name}/ holds earlier gating runs, and gate.py never overwrites them, "
                      f"so a run that failed stays on record. Rename the folder, as runs/{out.name}-try-1/, keep it in "
@@ -205,11 +226,11 @@ def main(args):
                      "run judge_check.py first")
         money.use_ledger(f"task {a.task} gate", ledger)
         code = code_now()
+        cap = money.Cap(ledger, a.cap, RUN_BOUND * len(a.scenarios))
+        own_postgres()
         for k in range(1, a.runs + 1):
-            if money.spent(ledger) >= a.stop_at:
-                sys.exit(f"stopped before run {k}: {money.spent(ledger):.2f} USD spent, the stop is at {a.stop_at} USD")
-            run_once(out, k, a.scenarios)
-        res = collect(out, a.scenarios, a.runs, ledger, code)
+            cap.run(f"run {k}", lambda: run_once(out, k, a.scenarios))
+        res = collect(out, a.scenarios, a.runs, ledger, code, a.cap)
         (out / "gate.json").write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(report(res))
     sys.exit(0 if res["holds"] else 1)

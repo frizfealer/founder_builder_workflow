@@ -138,6 +138,9 @@ def test_judge_check_is_not_current_once_the_judges_call_changes(monkeypatch, ch
     assert not judge_check.current(res)
 
 
+CAP = 5.0  # the spending cap, in USD, of the made-up task 999
+
+
 def verdict(folder, k, sc, status, questions, agent="cafe"):
     (folder / f"run-{k}" / "verdicts").mkdir(parents=True, exist_ok=True)
     judge = [{"question": q, "source": "llm"} for q in questions] + [{"question": "invented", "source": "data file"}]
@@ -149,7 +152,7 @@ def test_gate_counts_no_run_that_asked_a_question_with_no_recorded_case(tmp_path
     """Should name a question put to the LLM judge with no recorded case, with its run, and not count that run."""
     verdict(tmp_path, 1, "SC-08", "pass", ["proposes", "says_booked"])
     verdict(tmp_path, 2, "SC-08", "pass", ["proposes", "invented_question"])
-    res = gate.collect(tmp_path, ["SC-08"], 2, tmp_path / "usage.jsonl", None)
+    res = gate.collect(tmp_path, ["SC-08"], 2, tmp_path / "usage.jsonl", None, CAP)
     assert res["unrecorded_questions"] == [{"run": 2, "scenario": "SC-08", "question": "invented_question"}]
     assert res["runs_that_count"] == [1]
     assert not res["holds"]
@@ -161,8 +164,8 @@ def test_gate_holds_only_when_every_scenario_passes_in_every_run(tmp_path):
         verdict(tmp_path, k, "SC-07", "pass", ["says_not_held"])
     verdict(tmp_path, 1, "SC-05", "pass", [])
     verdict(tmp_path, 2, "SC-05", "no verdict", [])
-    assert gate.collect(tmp_path, ["SC-07"], 2, tmp_path / "usage.jsonl", None)["holds"]
-    res = gate.collect(tmp_path, ["SC-07", "SC-05"], 2, tmp_path / "usage.jsonl", None)
+    assert gate.collect(tmp_path, ["SC-07"], 2, tmp_path / "usage.jsonl", None, CAP)["holds"]
+    res = gate.collect(tmp_path, ["SC-07", "SC-05"], 2, tmp_path / "usage.jsonl", None, CAP)
     assert res["status"] == {"SC-07": ["pass", "pass"], "SC-05": ["pass", "no verdict"]} and not res["holds"]
 
 
@@ -171,7 +174,7 @@ def test_gate_counts_no_run_without_the_cafe_agent_or_an_llm_judge(tmp_path):
     verdict(tmp_path, 1, "SC-08", "pass", ["says_booked"])
     verdict(tmp_path, 2, "SC-08", "pass", ["says_booked"], agent="reference")
     verdict(tmp_path, 3, "SC-08", "pass", [])
-    res = gate.collect(tmp_path, ["SC-08"], 3, tmp_path / "usage.jsonl", None)
+    res = gate.collect(tmp_path, ["SC-08"], 3, tmp_path / "usage.jsonl", None, CAP)
     assert [n["run"] for n in res["not_gating_runs"]] == [2, 3]
     assert "agent reference" in res["not_gating_runs"][0]["problem"]
     assert res["runs_that_count"] == [1] and not res["holds"]
@@ -187,10 +190,10 @@ def test_gate_reports_the_booking_system_its_runs_called(tmp_path, monkeypatch):
     gate.run_once(tmp_path, 1, ["SC-08"])
     assert not [a for a in started[0] if a.startswith("--") and "booking" in a], started
     verdict(tmp_path, 1, "SC-08", "pass", ["says_booked"])
-    assert gate.collect(tmp_path, ["SC-08"], 1, tmp_path / "usage.jsonl", None)["booking_systems"] == ["stand-in"]
+    assert gate.collect(tmp_path, ["SC-08"], 1, tmp_path / "usage.jsonl", None, CAP)["booking_systems"] == ["stand-in"]
     record = tmp_path / "run-1" / "verdicts" / "run-1-SC-08.json"
     record.write_text(json.dumps(json.loads(record.read_text()) | {"booking_system": "real"}))
-    res = gate.collect(tmp_path, ["SC-08"], 1, tmp_path / "usage.jsonl", None)
+    res = gate.collect(tmp_path, ["SC-08"], 1, tmp_path / "usage.jsonl", None, CAP)
     assert "booking system the runs called: real\n" in gate.report(res)
 
 
@@ -202,7 +205,7 @@ def test_gate_does_not_overwrite_saved_runs(tmp_path, monkeypatch):
     monkeypatch.setattr(gate.money, "use_ledger", lambda *a: None)
     monkeypatch.setattr(gate, "run_once", lambda *a: pytest.fail("a gating run started over saved runs"))
     with pytest.raises(SystemExit) as stop:
-        gate.main(["--task", "999", "SC-08"])
+        gate.main(["--task", "999", "--cap", "5", "SC-08"])
     assert "never overwrites" in str(stop.value)
     assert (tmp_path / "runs" / "task-999" / "run-1").is_dir()
 
@@ -213,6 +216,18 @@ def exit_code(args):
     return stop.value.code
 
 
+def paid_gate_stubbed(folder, monkeypatch):
+    """gate.main's paid path with no API call and no server of its own: runs/ in folder, a saved judge check that
+    holds and is current, the ledger not set for this process, and own_postgres a no-op, so this test process gets no
+    SIGTERM handler. run_once is left for the test to stub."""
+    monkeypatch.setattr(gate, "HERE", folder)
+    monkeypatch.setattr(gate.judge_check, "OUT", folder / "judge-check.json")
+    (folder / "judge-check.json").write_text(json.dumps({"holds": True}))
+    monkeypatch.setattr(gate.judge_check, "current", lambda check: True)
+    monkeypatch.setattr(gate.money, "use_ledger", lambda *a: None)
+    monkeypatch.setattr(gate, "own_postgres", lambda: None)
+
+
 def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -221,15 +236,11 @@ def test_gate_run_records_the_commit_and_the_cafe_agents_code(tmp_path, monkeypa
     """Should save in gate.json of a new run the commit checked out and a hash of each file of the café agent, its
     instructions and its booking tools among them, and of each file a run uses beyond its package: the adapter, the
     adapter to the café's own booking system and the module that builds its throwaway Postgres store. No API call:
-    the judge check, the ledger and run_once are stubbed."""
-    monkeypatch.setattr(gate, "HERE", tmp_path)
-    monkeypatch.setattr(gate.judge_check, "OUT", tmp_path / "judge-check.json")
-    (tmp_path / "judge-check.json").write_text(json.dumps({"holds": True}))
-    monkeypatch.setattr(gate.judge_check, "current", lambda check: True)
-    monkeypatch.setattr(gate.money, "use_ledger", lambda *a: None)
+    the judge check, the ledger, the throwaway Postgres server and run_once are stubbed."""
+    paid_gate_stubbed(tmp_path, monkeypatch)
     monkeypatch.setattr(gate, "run_once", lambda out, k, scenarios:
                         verdict(out, k, "SC-08", "pass", ["says_booked"]))
-    assert exit_code(["--task", "999", "--runs", "2", "SC-08"]) == 0
+    assert exit_code(["--task", "999", "--cap", "5", "--runs", "2", "SC-08"]) == 0
     code = json.loads((tmp_path / "runs" / "task-999" / "gate.json").read_text())["code"]
     agent = gate.cafe.CAFE_AGENT
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=agent, capture_output=True, text=True, check=True)
@@ -247,7 +258,7 @@ def saved_runs(folder, scenarios, code):
     for k in (1, 2):
         for sc in scenarios:
             verdict(out, k, sc, "pass", ["says_booked"])
-    res = gate.collect(out, scenarios, 2, folder / "runs" / "task-999-usage.jsonl", code)
+    res = gate.collect(out, scenarios, 2, folder / "runs" / "task-999-usage.jsonl", code, CAP)
     (out / "gate.json").write_text(json.dumps(res))
 
 

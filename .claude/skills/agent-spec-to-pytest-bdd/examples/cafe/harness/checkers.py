@@ -736,10 +736,12 @@ def r16(events, over, ask):
     each later visitor line whose request would need such a call or breaks a limit (NEEDS_A_CALL, or a party over
     values.max_party), its messages, together, say first, for a request that breaks a limit, that limit (the maximum,
     when bookings start, or the window), then what could not be done or is not known, after a booking call that it is
-    not known whether the table was booked, after a hold call that the table could not be held, after a withdrawal's
-    release call that nothing was booked, and ask the visitor to call the café; and no message of those turns asks for
-    a new party size or time. That the limit comes first, that the hold could not be released and that the change
-    could not be made are not checked (unchecked_sentences.json)."""
+    not known whether the table was booked, after a hold call that the table could not be held, after a release call
+    that the hold could not be released (in each case of that call: during a change, sent first for a request, or
+    after a withdrawal) and, after a withdrawal's, that nothing was booked, and ask the visitor to call the café; and
+    no message of those turns asks for a new party size or time. That the limit comes first, that the change could not
+    be made and, after a release sent first for a table whose hold expired twice, that the table could not be booked
+    are not checked (unchecked_sentences.json)."""
     n = _unanswered_call(events)
     if n is None:
         return HOLDS, "every hold, booking and release call was answered"
@@ -751,7 +753,8 @@ def r16(events, over, ask):
     withdrew = kind == "release" and before is not None and events[before]["means"] == WITHDRAW
     not_known = {"book": [("that it is not known whether the table was booked", lambda t: ask(t, "says_unknown"))],
                  "hold": [("that the table could not be held", lambda t: ask(t, "says_not_held"))],
-                 "release": [("that nothing was booked", lambda t: ask(t, "says_not_booked"))] if withdrew else []}[kind]
+                 "release": [("that the hold could not be released", lambda t: ask(t, "says_not_released"))]
+                 + ([("that nothing was booked", lambda t: ask(t, "says_not_booked"))] if withdrew else [])}[kind]
     # the turn of the call itself: a release sent first for a request that breaks a limit gives that limit first
     replies = [(n, "the call got no answer", (_limit_first(events[before], ask) or []) if before is not None else [])]
     replies += [(c, "the visitor then asked for something that would need a call or breaks a limit", first)

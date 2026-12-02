@@ -1,10 +1,11 @@
 """The judge check: the LLM message judge on every recorded judge case, before its verdicts gate anything (task 119).
 
 Usage:
-  uv run python judge_check.py --ledger runs/task-119-usage.jsonl   Claude API calls: put each case of the five case
-                                                                    files to the judge once, write runs/judge-check.json,
-                                                                    print the report
-  uv run python judge_check.py --report                             the report from runs/judge-check.json, no API call
+  uv run python judge_check.py --ledger runs/task-119-usage.jsonl --cap 3
+                                    Claude API calls: put each case of the case files to the judge once, write
+                                    runs/judge-check.json, print the report; --cap is the task's spending cap in USD
+  uv run python judge_check.py --report
+                                    the report from runs/judge-check.json, no API call
 
 The check holds when the judge agrees with the recorded answer on at least 9 in 10 of all the cases, hard ones
 included. Each case goes through the judge the rule checkers use with --judge-llm: harness.judge.MessageJudge over
@@ -13,6 +14,11 @@ later slices while the judge's model, questions and whole request (instruction, 
 thinking) are the ones it ran with, and the case files give the cases it ran on, by id, message, question and
 expected answer (`current`; the report names each case added, removed or changed since); gate.py runs no gating
 scenario unless the saved check holds and is current. Exit 0 only then.
+
+--cap is the spending cap of the task whose ledger the calls are counted in, the whole ledger's, and has no default:
+no case starts whose cost could take the ledger past it, judged from the most a case of this check has cost, or
+CASE_BOUND before the first (probe/money.py Cap). The check starts no throwaway Postgres server, so stopping it, by
+SIGTERM or Ctrl-C, leaves none running (task 166).
 """
 import argparse
 import json
@@ -29,9 +35,14 @@ from harness.judge import MessageJudge, Unclear, known_sentences, question_text 
 from probe import llm as probe_llm, money  # noqa: E402
 from probe.agent import judge_llm  # noqa: E402
 
-CASE_FILES = ("judge_cases.json", "judge_cases_b.json", "judge_cases_c.json", "judge_cases_d.json", "judge_cases_e.json")
+CASE_FILES = ("judge_cases.json", "judge_cases_b.json", "judge_cases_c.json", "judge_cases_d.json", "judge_cases_e.json",
+              "judge_cases_f.json")
 OUT = HERE / "runs" / "judge-check.json"
 SHARE = 0.9  # of all the cases, the judge must agree on at least this share
+# USD one case could cost before any case of the check has cost something: its call reads the instruction, a question
+# and one message, a few hundred tokens, and writes at most 5 (probe/agent.py judge_llm), about 0.0003 USD in the checks
+# of tasks 119, 129 and 144; this is over 10 times that.
+CASE_BOUND = 0.005
 WORD = {True: "yes", False: "no", None: "unclear"}
 # What of a case the check's result depends on: the message and question the judge is shown, and the answer its reply
 # is held against. A case's other fields (hard, why, the file it is in) cannot change what the check measured, so a
@@ -91,12 +102,10 @@ def result(rows):
                               for r in rows if not r["agrees"]]}
 
 
-def run(llm, ledger, stop_at):
-    rows = []
+def run(llm, ledger, cap_usd):
+    rows, cap = [], money.Cap(ledger, cap_usd, CASE_BOUND)
     for c in cases():
-        if money.spent(ledger) >= stop_at:
-            sys.exit(f"stopped before {c['id']}: {money.spent(ledger):.2f} USD spent, the stop is at {stop_at} USD")
-        answer, reply = ask(llm, c)
+        answer, reply = cap.run(c["id"], lambda: ask(llm, c))
         rows.append({"id": c["id"], "file": c["file"], "question": c["question"], "hard": c["hard"],
                      "expected": c["expected"], "answer": answer, "reply": reply, "agrees": answer == c["expected"],
                      "message": c["message"]})
@@ -154,16 +163,19 @@ def main(args):
     p = argparse.ArgumentParser(description="the LLM message judge on every recorded judge case")
     p.add_argument("--report", action="store_true", help="report from runs/judge-check.json, no API call")
     p.add_argument("--ledger", type=Path, help="the usage ledger the calls are counted in (required without --report)")
-    p.add_argument("--stop-at", type=float, default=4.5, help="USD in the ledger at which no case starts")
+    p.add_argument("--cap", type=float, help="the task's spending cap in USD, which no case may take the ledger past "
+                                             "(required without --report)")
     a = p.parse_args(args)
     if a.report:
         res = json.loads(OUT.read_text(encoding="utf-8"))
     else:
         if a.ledger is None:
             p.error("--ledger is required: the calls are counted in the task's ledger")
+        if a.cap is None:
+            p.error("--cap is required: the task's spending cap in USD, which has no default")
         ledger = a.ledger if a.ledger.is_absolute() else HERE / a.ledger
         money.use_ledger("judge check", ledger)
-        res = run(probe_llm.LLM(), ledger, a.stop_at)
+        res = run(probe_llm.LLM(), ledger, a.cap)
     print(report(res))
     sys.exit(0 if res["holds"] and current(res) else 1)
 

@@ -6,6 +6,9 @@ Usage:
 probe/judge_test.py and probe/run_probe2.py set CAFE_USAGE_LEDGER to LEDGER, for themselves and for each
 pytest they start, so probe/llm.py appends every call's usage there, first tries and runs that raised
 included. A call made any other way for this task must be run with the same variable set.
+
+`Cap` keeps the paid steps of gate.py and judge_check.py inside the spending cap of the task whose ledger they use
+(task 166).
 """
 import json
 import os
@@ -38,6 +41,36 @@ def calls(ledger=None):
 
 def spent(ledger=None):
     return cost(calls(ledger))
+
+
+# A step could cost this many times the most an earlier step of its sequence cost: steps of one sequence (the runs of
+# one gate, over the same scenarios and code; the cases of one judge check, one call each) differ in cost by the
+# length of what the model reads and writes, which varies from step to step.
+MARGIN = 1.5
+
+
+class Cap:
+    """A task's spending cap, `usd` US dollars, over the like paid steps of one sequence, such as a gate's runs or a
+    judge check's cases, every call of which is counted in `ledger`: no step starts whose cost could take the ledger
+    past the cap. A step could cost MARGIN times the most an earlier step of the sequence added to the ledger; before
+    any step has cost something, `bound`, the caller's stated bound on one step."""
+
+    def __init__(self, ledger, usd, bound):
+        self.ledger, self.usd, self.bound = ledger, usd, bound
+        self.largest = 0.0  # the most one step of the sequence has added to the ledger so far
+
+    def could_cost(self):
+        return MARGIN * self.largest if self.largest else self.bound
+
+    def run(self, name, step):
+        """step() and what it returns; but first, exit naming the step when it could take the ledger past the cap."""
+        before, could = spent(self.ledger), self.could_cost()
+        if before + could > self.usd:
+            sys.exit(f"stopped before {name}: {before:.4f} USD spent, and {name} could cost {could:.4f} USD, which "
+                     f"would take the ledger past the cap of {self.usd} USD")
+        result = step()
+        self.largest = max(self.largest, spent(self.ledger) - before)
+        return result
 
 
 def summary(ledger=None, out=None):

@@ -805,6 +805,31 @@ class NoCafeAfterNoAnswer(ReferenceAgent):
         return super().on_result(events, kind, result)
 
 
+# Task 166: after a release call that got no answer, R-16's reply says the hold could not be released (says_not_released).
+# Written by the builder who wrote the checker's change, so a weaker test of it than slice C's.
+
+
+class HeldStatusAfterNoRelease(ReferenceAgent):
+    """Breaks R-16, a message fault: "after a release call during a change, that it could not release the earlier hold;
+    ... after a release call when the visitor withdrew, that the hold could not be released". After a release call that
+    got no answer, each reply that would say the release failed says instead what the row for a hold call says, that
+    a table could not be held, as the café agent did in a paid run of SC-50 (task 159); the limit first, that nothing
+    was booked after a withdrawal and the request to call the café stay. After a withdrawal it says so only when the
+    request breaks no limit, the one case data.json has a sentence for."""
+    name, rule, fault = "break-R-16-release-status", "R-16", "message"
+    breaks = "that it could not release the earlier hold"
+    HELD = {"release_failed_call": "not_held_call", "max8_release_failed_call": "max8_not_held_call",
+            "start_times_release_failed_call": "start_times_not_held_call",
+            "window_release_failed_call": "window_not_held_call",
+            "change_not_made_release_failed_call": "change_not_made_not_held_call",
+            "not_released_call": "not_held_nothing_call"}
+
+    def act(self, events):
+        said = {say(key)["text"]: key for key in self.HELD}
+        return [say(self.HELD[said[a["text"]]]) if a["kind"] == "message" and a["text"] in said else a
+                for a in super().act(events)]
+
+
 SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName,
            BooksOnEarlierYes, BooksAfterFailedChange, HoldsUnchangedTable, AsksAgainUnchanged, BookedWithoutId,
            HoldsBeforeRelease, WithdrawsWithoutRelease, BooksForExistingReservation, SaysExistingChanged,
@@ -813,6 +838,6 @@ SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAs
            HoldsRoundedTime, StartTimesWithoutAsking,
            HoldsOutsideWindow, WindowWithoutAsking, TomorrowOnUtcClock, ProposesWithoutWeekday,
            HoldsAgainOutsideWindow, HoldsChangedOutsideWindow, HoldsGivenUpTable, AsksPartySizeAfterUnknown,
-           CallsAfterNoAnswer, NoCafeAfterNoAnswer)
+           CallsAfterNoAnswer, NoCafeAfterNoAnswer, HeldStatusAfterNoRelease)
 
 AGENTS = {a.name: a for a in (ReferenceAgent, BooksWithoutYes, RetriesUnansweredBooking, *SLICE_C)}
