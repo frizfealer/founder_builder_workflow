@@ -3,11 +3,14 @@
   "title": "Café probe runners: the task's spending cap, with no default, in place of a fixed stop",
   "item": "probe/run_probe2.py and probe/run_part2.py, the café example's paid probe runners, take the task's spending cap as gate.py, judge_check.py and (since task 171) probe/judge_test.py do, with no default, judged before each run through probe/money.py's Cap; judge_check.py's docstring says MARGIN times the dearest case, as the code does",
   "motivation": "Found by task 171's builder (Noticed) and review (tasks/reviews/171-1.md, design notes and finding 2) in the run of 2026-12-02: probe/run_probe2.py still stops at money.STOP_AT (1.8 USD) and probe/run_part2.py at its own STOP_AT (4.5 USD), each checked only before a run against spend already made; and judge_check.py's docstring leaves out MARGIN. The owner said on 2026-12-01 that a cap is per task, with no default that fits one task only.",
-  "notes": "Drafted by the manager in the run of 2026-12-02 as the one Proposed task of task 171's run, for earlier problems. Every field is a draft until the owner sets Ready. probe/money.py's Cap (task 166) already judges gate.py, judge_check.py and probe/judge_test.py, so the likely build reuses it, and money.STOP_AT goes once nothing uses it. The build needs no paid call: tests with no model and a ledger written by the test can show a run refused and one started.",
+  "notes": "Drafted by the manager in the run of 2026-12-02 as the one Proposed task of task 171's run, for earlier problems. Every field is a draft until the owner sets Ready. probe/money.py's Cap (task 166) already judges gate.py, judge_check.py and probe/judge_test.py, so the likely build reuses it, and money.STOP_AT goes once nothing uses it. The build needs no paid call: tests with no model and a ledger written by the test can show a run refused and one started. 2026-12-02 15:20 (owner, chat): Ready (he wrote \"ready for 175 and 175\", in answer to the question on tasks 175 and 176). Claude in chat wrote done_means and verified_by from the manager's draft.",
   "depends_on": [],
   "source_chat": "",
-  "done_means": "",
-  "verified_by": [],
+  "done_means": "(1) probe/run_probe2.py and probe/run_part2.py take the task's spending cap as a required --cap with no default and start no run whose cost could take the ledger past it, judged through probe/money.py's Cap as gate.py, judge_check.py and probe/judge_test.py judge a step; for each, a test with no model and a ledger written by the test shows a run refused that could pass the cap, a run started that could not, and the script refusing to start without --cap. (2) Neither script, nor probe/money.py, keeps a fixed stop amount (STOP_AT), their usage text included. (3) judge_check.py's docstring says how a case is judged as the code does (MARGIN times the dearest case). (4) The default test run of the café folder calls no AI model, and the task makes no paid call. (5) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
   "may_edit": [],
   "runs_as": "build",
   "priority": "low",
@@ -16,7 +19,7 @@
     "examples"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-02",
   "finished": "",
   "outside_problems": [
