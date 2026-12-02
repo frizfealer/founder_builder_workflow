@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
@@ -50,27 +51,41 @@ MARGIN = 1.5
 
 
 class Cap:
-    """A task's spending cap, `usd` US dollars, over the like paid steps of one sequence, such as a gate's runs or a
-    judge check's cases, every call of which is counted in `ledger`: no step starts whose cost could take the ledger
-    past the cap. A step could cost MARGIN times the most an earlier step of the sequence added to the ledger; before
-    any step has cost something, `bound`, the caller's stated bound on one step."""
+    """A task's spending cap, `usd` US dollars, over the like paid steps of a sequence named `source`, such as a task's
+    gate runs or a judge check's cases, every call of which is counted in `ledger`: no step starts whose cost could
+    take the ledger past the cap. A step could cost the larger of `bound`, the caller's stated bound on one step, and
+    MARGIN times the most one step of the sequence has cost in the ledger, those of an earlier try of it included, as
+    a gate's first try whose folder was renamed before the gate ran again. The ledger tells the steps apart because
+    each step's calls are tagged `<source>, <step>, <when this Cap was made>`; calls recorded before steps were tagged
+    (task 166) count in the spend but as no step."""
 
-    def __init__(self, ledger, usd, bound):
-        self.ledger, self.usd, self.bound = ledger, usd, bound
-        self.largest = 0.0  # the most one step of the sequence has added to the ledger so far
+    def __init__(self, ledger, usd, bound, source):
+        self.ledger, self.usd, self.bound, self.source = ledger, usd, bound, source
+        self.made = datetime.now().isoformat()
 
     def could_cost(self):
-        return MARGIN * self.largest if self.largest else self.bound
+        steps = {}
+        for c in calls(self.ledger):
+            if c["source"].startswith(f"{self.source}, "):
+                steps.setdefault(c["source"], []).append(c)
+        return max([self.bound] + [MARGIN * cost(s) for s in steps.values()])
 
     def run(self, name, step):
-        """step() and what it returns; but first, exit naming the step when it could take the ledger past the cap."""
+        """step() and what it returns, its calls tagged as the step's; but first, exit naming the step when it could
+        take the ledger past the cap."""
         before, could = spent(self.ledger), self.could_cost()
         if before + could > self.usd:
             sys.exit(f"stopped before {name}: {before:.4f} USD spent, and {name} could cost {could:.4f} USD, which "
                      f"would take the ledger past the cap of {self.usd} USD")
-        result = step()
-        self.largest = max(self.largest, spent(self.ledger) - before)
-        return result
+        outside = os.environ.get("CAFE_USAGE_SOURCE")
+        os.environ["CAFE_USAGE_SOURCE"] = f"{self.source}, {name}, {self.made}"
+        try:
+            return step()
+        finally:
+            if outside is None:
+                del os.environ["CAFE_USAGE_SOURCE"]
+            else:
+                os.environ["CAFE_USAGE_SOURCE"] = outside
 
 
 def summary(ledger=None, out=None):

@@ -29,13 +29,13 @@ from test_gate import paid_gate_stubbed, verdict
 HERE = gate.HERE
 
 
-def ledger_with(path, *usd):
-    """Write the ledger at path with one call costing each of usd, at the judge's model's input rate."""
+def ledger_with(path, *usd, source="written by the test"):
+    """Write the ledger at path with one call costing each of usd, at the judge's model's input rate, tagged source."""
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a", encoding="utf-8") as f:
         for cost in usd:
             tokens = round(cost / probe_llm.rates()["in"] * 1e6)
-            f.write(json.dumps({"source": "written by the test", "purpose": "agent", "model": probe_llm.MODEL,
+            f.write(json.dumps({"source": source, "purpose": "agent", "model": probe_llm.MODEL,
                                 "input_tokens": tokens, "output_tokens": 0, "cache_read_input_tokens": 0,
                                 "cache_creation_input_tokens": 0}) + "\n")
 
@@ -47,6 +47,14 @@ def paid_gate(folder, monkeypatch, runs):
     monkeypatch.setattr(gate, "run_once", lambda out, k, scenarios: (runs.append(k),
                                                                      verdict(out, k, "SC-08", "pass", ["says_booked"])))
     return folder / "runs" / "task-999-usage.jsonl"
+
+
+def costing(ledger, monkeypatch, *usd):
+    """Make each run of the stubbed gate, as it starts, record in the ledger a call costing the next of usd, tagged
+    as probe/llm.py tags a run's calls: with CAFE_USAGE_SOURCE as the gate set it for the run."""
+    started, costs = gate.run_once, list(usd)
+    monkeypatch.setattr(gate, "run_once", lambda out, k, scenarios: (
+        started(out, k, scenarios), ledger_with(ledger, costs.pop(0), source=os.environ["CAFE_USAGE_SOURCE"])))
 
 
 def gate_exit(args):
@@ -85,14 +93,37 @@ def test_gate_judges_a_later_run_from_the_cost_of_the_runs_already_in_the_ledger
     cap, and refuse the third when it would not, though the ledger's spend is under the cap."""
     runs = []
     ledger = paid_gate(tmp_path, monkeypatch, runs)
-    started = gate.run_once
-    monkeypatch.setattr(gate, "run_once", lambda out, k, scenarios: (started(out, k, scenarios),
-                                                                     ledger_with(ledger, 0.4)))
+    costing(ledger, monkeypatch, 0.4, 0.4)
     cap = 0.4 + MARGIN * 0.4  # the ledger after run 1, and what run 2 could cost
     code = gate_exit(["--task", "999", "--cap", str(cap), "SC-08"])
     assert runs == [1, 2]
     assert code.startswith("stopped before run 3: 0.8000 USD spent, and run 3 could cost 0.6000 USD")
     assert not (tmp_path / "runs" / "task-999" / "gate.json").exists()
+
+
+def test_gate_judges_a_run_after_a_cheap_one_from_its_stated_bound(tmp_path, monkeypatch):
+    """Should refuse the second run when the first ended cheap, as one that stopped partway would, and the stated bound
+    for a run would pass the cap, though MARGIN times the first run's cost would not."""
+    runs = []
+    ledger = paid_gate(tmp_path, monkeypatch, runs)
+    costing(ledger, monkeypatch, 0.01)
+    code = gate_exit(["--task", "999", "--cap", str(gate.RUN_BOUND + 0.005), "SC-08"])
+    assert runs == [1]
+    assert code.startswith(f"stopped before run 2: 0.0100 USD spent, and run 2 could cost {gate.RUN_BOUND:.4f} USD")
+
+
+def test_gate_judges_the_first_run_of_a_retry_from_the_runs_of_the_earlier_try(tmp_path, monkeypatch):
+    """Should refuse the first run of a gate run again, after the folder of its first try was renamed, when MARGIN
+    times the dearest run of the first try, as the ledger shows it, would pass the cap, though the stated bound for a
+    run would not."""
+    runs = []
+    ledger = paid_gate(tmp_path, monkeypatch, runs)
+    costing(ledger, monkeypatch, 0.3, 0.4, 0.3)
+    assert gate_exit(["--task", "999", "--cap", "5", "SC-08"]) == 0 and runs == [1, 2, 3]
+    (tmp_path / "runs" / "task-999").rename(tmp_path / "runs" / "task-999-try-1")
+    code = gate_exit(["--task", "999", "--cap", str(1.0 + gate.RUN_BOUND + 0.1), "SC-08"])
+    assert runs == [1, 2, 3]
+    assert code.startswith(f"stopped before run 1: 1.0000 USD spent, and run 1 could cost {MARGIN * 0.4:.4f} USD")
 
 
 def judge_cases(n):
@@ -102,12 +133,15 @@ def judge_cases(n):
 
 def test_judge_check_refuses_a_case_that_could_pass_the_cap(tmp_path, monkeypatch):
     """Should refuse the first case when the ledger's spend and CASE_BOUND would pass the cap, sending no call; and,
-    given room for the first, refuse the second when MARGIN times the first case's cost would pass it."""
+    given room for the first, refuse the second when MARGIN times the first case's cost, above CASE_BOUND, would pass
+    it."""
     ledger = tmp_path / "usage.jsonl"
     ledger_with(ledger, 1.0)
     monkeypatch.setenv("CAFE_USAGE_LEDGER", str(ledger))
     monkeypatch.setattr(judge_check, "OUT", tmp_path / "judge-check.json")
     monkeypatch.setattr(judge_check, "cases", lambda: judge_cases(2))
+    # under the stub call's cost, 0.003 USD, so the second case is judged from that cost and not from the bound
+    monkeypatch.setattr(judge_check, "CASE_BOUND", 0.002)
     client = StubClient([("text", "Yes")] * 2)
     with pytest.raises(SystemExit) as stop:
         judge_check.run(probe_llm.LLM(client), ledger, 1.0 + judge_check.CASE_BOUND - 0.0001)

@@ -15,7 +15,8 @@ checks nothing: every verdict since task 133 records the real one (tests/conftes
 runs/task-<id>/ exists: saved runs are never overwritten, so a run that failed cannot be replaced by running the gate
 again. Every Claude API call is counted in runs/task-<id>-usage.jsonl, and --cap, the task's spending cap in USD,
 which has no default, is the whole ledger's: no run starts whose cost could take the ledger past it, judged from the
-most a run of this gate has cost, or RUN_BOUND per scenario before the first (probe/money.py Cap). The runs make
+larger of RUN_BOUND per scenario and the most a run of the task's gate has cost, an earlier try's included, as the
+ledger tags each run's calls (probe/money.py Cap). The runs make
 their stores on one throwaway Postgres server that the gate starts and stops, also when it is stopped by SIGTERM or
 Ctrl-C (`own_postgres`). A run counts only when its verdicts show the café agent and an LLM judge (`collect`), and every question it put to the LLM judge has a
 recorded judge case. runs/task-<id>/gate.json holds the result: each scenario's status in each run, the questions
@@ -51,8 +52,9 @@ import judge_check  # noqa: E402
 from harness import cafe, real  # noqa: E402
 from probe import money  # noqa: E402
 
-# USD one scenario of a run could cost, the agent's calls and the judge's, before any run of the gate has cost
-# something: about twice the most one scenario cost per run in the saved gates of tasks 119 to 156 (0.083 USD, task 129).
+# USD one scenario of a run could cost, the agent's calls and the judge's, however little an earlier run of the gate
+# cost, as one that stopped partway: about twice the most one scenario cost per run in the saved gates of tasks 119
+# to 156 (0.083 USD, task 129).
 RUN_BOUND = 0.15
 # What decides the café agent's behaviour: its package, which holds its instructions and tool definitions
 # (conversation.py) and its booking tools (booking_tools.py).
@@ -224,9 +226,10 @@ def main(args):
         if not (check and check["holds"] and judge_check.current(check)):
             sys.exit("no gating run: runs/judge-check.json is missing, does not hold, or is not current; "
                      "run judge_check.py first")
-        money.use_ledger(f"task {a.task} gate", ledger)
+        source = f"task {a.task} gate"
+        money.use_ledger(source, ledger)
         code = code_now()
-        cap = money.Cap(ledger, a.cap, RUN_BOUND * len(a.scenarios))
+        cap = money.Cap(ledger, a.cap, RUN_BOUND * len(a.scenarios), source)
         own_postgres()
         for k in range(1, a.runs + 1):
             cap.run(f"run {k}", lambda: run_once(out, k, a.scenarios))
