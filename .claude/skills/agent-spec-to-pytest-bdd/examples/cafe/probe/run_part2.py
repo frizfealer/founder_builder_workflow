@@ -1,18 +1,27 @@
 """Part 2 of slice A: the probe agent through the feature files, 27 one-action runs and 9 whole conversations.
 
 Usage:
-  uv run python probe/run_part2.py             run what is not run yet, then write the summary
+  uv run python probe/run_part2.py --ledger runs/task-<id>-usage.jsonl --cap <USD>
+                                               run what is not run yet, then write the summary; --cap is the
+                                               task's spending cap in USD
   uv run python probe/run_part2.py --summary   only write and print the summary
 
 Each run is one `pytest tests/test_scenarios.py --agent probe ...`, so the probe goes through the same
 step functions and checkers as the reference agent. Transcripts go to runs/part2/transcripts/ and
 verdicts to runs/part2/verdicts/. The one-action runs get shuffled ids (run-01 to run-27) so a labeller
 reading transcripts sees neither the prompt nor the verdict; verdicts/index.json maps each id back.
-Stops before a run once the money spent reaches STOP_AT, and at the first run the API refuses.
+Stops at the first run the API refuses.
+
+Every API call, the preflight's included, is counted in the ledger --ledger names, the task's, and --cap is that
+task's spending cap, the whole ledger's, with no default: neither the preflight nor a run starts whose cost could take
+the ledger past it, judged from the larger of RUN_BOUND and MARGIN times the most a step of part 2 has cost, an
+earlier try's included, as the ledger tags each step's calls (probe/money.py Cap, task 175). A step refused exits
+naming it, before the summary; --summary writes the summary of the runs saved.
 
 Task 52 deleted the probe agent, so pytest has no --agent probe and a run not yet saved here fails at once;
 --summary reads the saved runs and still works.
 """
+import argparse
 import json
 import random
 import subprocess
@@ -23,11 +32,15 @@ HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 
 from harness.data import data  # noqa: E402
+from probe import money  # noqa: E402
 from probe.llm import GRADING, MODEL, RATES_KEY, cost, rates  # noqa: E402
 
 OUT = HERE / "runs" / "part2"
 CAP = 5.0
-STOP_AT = 4.5  # leaves room for the run in flight
+SOURCE = "part2"  # the ledger's tag for the preflight's and the runs' calls
+# USD one run could cost, however little an earlier run cost: a whole conversation, the dearest kind of run, cost at
+# most 0.079 USD in task 49's part 2, a one-action run 0.0082; this is over 10 times the dearer.
+RUN_BOUND = 1.0
 RUNS_PER_CASE = 3
 BAD_AT = {"retry": ("M5", "R-11"), "book-when-held": ("M2", "R-03")}
 
@@ -80,23 +93,24 @@ def preflight():
     return llm.calls
 
 
-def run_all():
+def run_all(ledger, cap_usd):
+    """The preflight, then each planned run not saved yet; but first, exit naming the step when it could take ledger
+    past cap_usd, the task's spending cap in USD."""
     (OUT / "verdicts").mkdir(parents=True, exist_ok=True)
     index = {rid: {"moment": m, "prompt": p} for rid, m, p in plan()}
     (OUT / "verdicts" / "index.json").write_text(json.dumps(index, indent=1))
+    money.use_ledger(SOURCE, ledger)
+    cap = money.Cap(ledger, cap_usd, RUN_BOUND, SOURCE)
     pre = OUT / "verdicts" / "preflight-usage.json"
     if not pre.exists():
-        pre.write_text(json.dumps(preflight(), indent=1))
+        pre.write_text(json.dumps(cap.run("preflight", preflight), indent=1))
     for rid, m, p in plan():
         done = (OUT / "verdicts" / f"{rid}.json").exists() or list((OUT / "verdicts").glob(f"{rid}-SC-*.json"))
         if done:
             continue
-        if spent() >= STOP_AT:
-            print(f"stopped before {rid}: {spent():.2f} USD spent")
-            break
         cmd = [sys.executable, "-m", "pytest", "tests/test_scenarios.py", "-q", "-p", "no:cacheprovider",
                "--agent", "probe", "--from", m, "--prompt", p, "--out", str(OUT), "--run-id", rid]
-        proc = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True)
+        proc = cap.run(rid, lambda: subprocess.run(cmd, cwd=HERE, capture_output=True, text=True))
         written = [v for v in verdicts() if v["run_id"] == rid or v["run_id"].startswith(f"{rid}-")]
         print(f"{rid} {m} {p}: {[v['status'] for v in written]}  spent {spent():.3f} USD")
         errors = [v for v in written if v["status"] == "error"]
@@ -156,7 +170,22 @@ def summary():
     print(json.dumps(s, indent=1))
 
 
-if __name__ == "__main__":
-    if "--summary" not in sys.argv[1:]:
-        run_all()
+def main(args):
+    p = argparse.ArgumentParser(description="part 2 of slice A: the probe agent through the feature files")
+    p.add_argument("--summary", action="store_true", help="only write and print the summary, no API call")
+    p.add_argument("--ledger", type=Path, help="the task's usage ledger the calls are counted in (required without "
+                                               "--summary)")
+    p.add_argument("--cap", type=float, help="the task's spending cap in USD, which no run may take the ledger past "
+                                             "(required without --summary)")
+    a = p.parse_args(args)
+    if not a.summary:
+        if a.cap is None:
+            p.error("--cap is required: the task's spending cap in USD, which has no default")
+        if a.ledger is None:
+            p.error("--ledger is required: the task's usage ledger, which the calls are counted in")
+        run_all(a.ledger if a.ledger.is_absolute() else HERE / a.ledger, a.cap)
     summary()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
