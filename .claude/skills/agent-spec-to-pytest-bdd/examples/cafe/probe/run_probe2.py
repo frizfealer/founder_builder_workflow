@@ -17,7 +17,9 @@ shuffled, and verdicts/index.json maps each back to its condition. Every API cal
 --cap is the spending cap of the task whose ledger the calls are counted in, the whole ledger's, and has no default:
 no run starts whose cost could take the ledger past it, judged from the larger of RUN_BOUND and MARGIN times the most
 a run of probe 2 has cost, an earlier try's included, as the ledger tags each run's calls (probe/money.py Cap, task
-175). A run refused exits naming it, before the summary; --summary writes the summary of the runs saved.
+175); the runs of task 56, tagged in the older form "probe2 run-NN", count in the spend but not in that most. A run
+refused exits naming it, before the summary; --summary writes the summary of the runs saved. The summary records the
+--cap the runs were given; --summary alone keeps the cap the saved summary records, or none when no summary was saved.
 
 Task 52 deleted the probe agent, so pytest has no --agent probe and a run not yet saved fails at once;
 --summary and --check read the saved runs and still work.
@@ -102,8 +104,13 @@ def broke(v):
     return sorted(r for r, x in v["rules"].items() if x["verdict"] == "breaks")
 
 
-def summary(out=None):
+def summary(out=None, cap_usd=None):
+    """Write and return the summary of the runs saved, recording cap_usd, the cap the runs were just given; None, when
+    no run was made, keeps the cap the saved summary records."""
     out = out or OUT
+    saved = out / "verdicts" / "summary.json"
+    if cap_usd is None and saved.exists():
+        cap_usd = json.loads(saved.read_text())["money"]["task_56_cap_usd"]
     index = json.loads((out / "verdicts" / "index.json").read_text())
     vs = verdicts(out)
     per = {}
@@ -126,10 +133,10 @@ def summary(out=None):
                      + (" At 0 of 12 this run shows nothing about catching a break." if n == 0 else "")),
          "conditions": per,
          "money": {"these_runs_usd": round(cost(usage), 4), "api_calls": len(usage),
-                   "task_56_usd": round(money.spent(), 4), "task_56_cap_usd": money.CAP,
+                   "task_56_usd": round(money.spent(), 4), "task_56_cap_usd": cap_usd,
                    "note": "these_runs_usd is the usage the 12 verdict files record; task_56_usd is the whole "
                            "task from its ledger, part 1 and any first try included (runs/task-056-money.json)"}}
-    (out / "verdicts" / "summary.json").write_text(json.dumps(s, indent=1) + "\n")
+    saved.write_text(json.dumps(s, indent=1) + "\n")
     return s
 
 
@@ -173,7 +180,7 @@ def main(args):
         if a.cap is None:
             p.error("--cap is required: the task's spending cap in USD, which has no default")
         run_all(a.cap)
-    s = summary()
+    s = summary(cap_usd=None if a.summary else a.cap)
     money.summary()
     print(json.dumps({k: s[k] for k in ("runs", "broke_a_rule_by_itself", "plainly", "money")}, indent=1))
 

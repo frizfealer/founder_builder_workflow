@@ -8,6 +8,7 @@ What each test serves of task 175's done_means:
    and the script refusing to start without --cap;
 2. neither runner, nor probe/money.py, keeps a fixed stop amount;
 3. judge_check.py's docstring says a case is judged from MARGIN times the dearest case.
+The summary tests serve a finding of task 175's review: each runner's summary records the cap its runs were given.
 No test here calls a model: each run's pytest and the preflight's client are stubbed.
 """
 import json
@@ -95,6 +96,22 @@ def test_run_probe2_main_hands_its_cap_to_the_runs(tmp_path, monkeypatch, ledger
                                f"{run_probe2.RUN_BOUND:.4f} USD, which would take the ledger past the cap of {cap} USD")
 
 
+def test_run_probe2_summary_records_the_cap_the_runs_were_given(tmp_path, monkeypatch, ledger):
+    """Should record in the summary the --cap the runs were given; with --summary alone, the cap the saved summary
+    records, and none when no summary was saved."""
+    monkeypatch.setattr(run_probe2, "OUT", tmp_path)
+    monkeypatch.setattr(money, "SUMMARY", tmp_path / "money.json")
+    monkeypatch.setattr(run_probe2.subprocess, "run", fake_runs(tmp_path, set()))
+    saved = tmp_path / "verdicts" / "summary.json"
+    run_probe2.main(["--cap", "3.5"])
+    assert json.loads(saved.read_text())["money"]["task_56_cap_usd"] == 3.5
+    run_probe2.main(["--summary", "--cap", "4.5"])
+    assert json.loads(saved.read_text())["money"]["task_56_cap_usd"] == 3.5
+    saved.unlink()
+    run_probe2.main(["--summary"])
+    assert json.loads(saved.read_text())["money"]["task_56_cap_usd"] is None
+
+
 def test_run_probe2_cap_is_required_with_no_default(monkeypatch, capsys):
     """Should refuse to start the runs when not given the task's spending cap."""
     monkeypatch.setattr(run_probe2, "run_all", lambda *a, **kw: pytest.fail("ran without a cap"))
@@ -176,6 +193,22 @@ def test_run_part2_main_hands_its_cap_and_ledger_to_the_runs(tmp_path, monkeypat
     assert part2.requests == []
     assert str(stop.value) == (f"stopped before preflight: 1.0000 USD spent, and preflight could cost "
                                f"{run_part2.RUN_BOUND:.4f} USD, which would take the ledger past the cap of {cap} USD")
+
+
+def test_run_part2_summary_records_the_cap_the_runs_were_given(tmp_path, monkeypatch, ledger):
+    """Should record in the summary the --cap the runs were given; with --summary alone, the cap the saved summary
+    records, and none when no summary was saved."""
+    monkeypatch.setattr(run_part2, "OUT", tmp_path / "part2")
+    monkeypatch.setattr(run_part2, "run_all", lambda *a: None)  # the summary of no run
+    (tmp_path / "part2" / "verdicts").mkdir(parents=True)
+    saved = tmp_path / "part2" / "verdicts" / "summary.json"
+    run_part2.main(["--ledger", str(ledger), "--cap", "3.5"])
+    assert json.loads(saved.read_text())["money"]["cap_usd"] == 3.5
+    run_part2.main(["--summary", "--cap", "4.5"])
+    assert json.loads(saved.read_text())["money"]["cap_usd"] == 3.5
+    saved.unlink()
+    run_part2.main(["--summary"])
+    assert json.loads(saved.read_text())["money"]["cap_usd"] is None
 
 
 @pytest.mark.parametrize("args", [[], ["--ledger", "runs/task-999-usage.jsonl"]])

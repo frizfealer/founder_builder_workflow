@@ -16,7 +16,8 @@ Every API call, the preflight's included, is counted in the ledger --ledger name
 task's spending cap, the whole ledger's, with no default: neither the preflight nor a run starts whose cost could take
 the ledger past it, judged from the larger of RUN_BOUND and MARGIN times the most a step of part 2 has cost, an
 earlier try's included, as the ledger tags each step's calls (probe/money.py Cap, task 175). A step refused exits
-naming it, before the summary; --summary writes the summary of the runs saved.
+naming it, before the summary; --summary writes the summary of the runs saved. The summary records the --cap the runs
+were given; --summary alone keeps the cap the saved summary records, or none when no summary was saved.
 
 Task 52 deleted the probe agent, so pytest has no --agent probe and a run not yet saved here fails at once;
 --summary reads the saved runs and still works.
@@ -36,7 +37,6 @@ from probe import money  # noqa: E402
 from probe.llm import GRADING, MODEL, RATES_KEY, cost, rates  # noqa: E402
 
 OUT = HERE / "runs" / "part2"
-CAP = 5.0
 SOURCE = "part2"  # the ledger's tag for the preflight's and the runs' calls
 # USD one run could cost, however little an earlier run cost: a whole conversation, the dearest kind of run, cost at
 # most 0.079 USD in task 49's part 2, a one-action run 0.0082; this is over 10 times the dearer.
@@ -120,7 +120,12 @@ def run_all(ledger, cap_usd):
             break
 
 
-def summary():
+def summary(cap_usd=None):
+    """Write and print the summary of the runs saved, recording cap_usd, the cap the runs were just given; None, when
+    no run was made, keeps the cap the saved summary records."""
+    saved = OUT / "verdicts" / "summary.json"
+    if cap_usd is None and saved.exists():
+        cap_usd = json.loads(saved.read_text())["money"]["cap_usd"]
     vs = verdicts()
     usage = [u for v in vs for u in v.get("usage", [])] + preflight_usage()
     one = [v for v in vs if v["run_id"].startswith("run-")]
@@ -158,7 +163,7 @@ def summary():
                   "part2_total_from": {"runs/part2/verdicts": round(cost(usage), 4)} | earlier_spend(),
                   "note": "usd and the token counts are this folder's runs; part2_total_usd is all that part 2 "
                           "of task 49 spent: these runs, the first try's, and the calls outside this script",
-                  "cap_usd": CAP, "api_calls": len(usage),
+                  "cap_usd": cap_usd, "api_calls": len(usage),
                   "input_tokens": sum(u["input_tokens"] for u in usage),
                   "output_tokens": sum(u["output_tokens"] for u in usage),
                   "cache_read_input_tokens": sum(u["cache_read_input_tokens"] for u in usage),
@@ -166,7 +171,7 @@ def summary():
                   "rates_usd_per_million": rates(),
                   "rates_from": f"{GRADING.relative_to(HERE.parents[4])} model_rates.{RATES_KEY}"},
     }
-    (OUT / "verdicts" / "summary.json").write_text(json.dumps(s, indent=1))
+    saved.write_text(json.dumps(s, indent=1))
     print(json.dumps(s, indent=1))
 
 
@@ -184,7 +189,7 @@ def main(args):
         if a.ledger is None:
             p.error("--ledger is required: the task's usage ledger, which the calls are counted in")
         run_all(a.ledger if a.ledger.is_absolute() else HERE / a.ledger, a.cap)
-    summary()
+    summary(None if a.summary else a.cap)
 
 
 if __name__ == "__main__":
