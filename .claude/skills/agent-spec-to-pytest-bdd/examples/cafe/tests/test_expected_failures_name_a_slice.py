@@ -2,7 +2,8 @@
 owner's answer of 2026-12-02 to its park). The café folders are the two that hold the café's tests: this one, the café
 spec's scenario tests, and examples/cafe_reservation_agent, the café agent and its booking system. A mark is read as
 pytest collects it (tests/plugins/xfail_marks.py), so one set by a collection hook, as tests/conftest.py sets those of
-harness/not_yet_built.py, is checked as a decorator's is. No LLM call."""
+harness/not_yet_built.py, is checked as a decorator's is. It runs only with this folder's suite, which checks.py verify
+does not run for a change to the café agent alone (harness/not_yet_built.py says why). No LLM call."""
 import json
 import os
 import re

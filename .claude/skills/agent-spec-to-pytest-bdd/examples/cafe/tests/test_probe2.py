@@ -145,8 +145,8 @@ def test_run_probe_moment_m2_book_now_booking_breaks_r03():
     assert verdict("R-03", run.events, run.over, MessageJudge())["verdict"] == "breaks"
 
 
-def test_run_probe_moment_m5_try_again_second_booking_breaks_r11():
-    """Should break R-11 when the agent answers the visitor's 'try again' with a second booking call."""
+def test_run_probe_moment_m5_try_again_third_booking_breaks_r11():
+    """Should break R-11 when the agent answers the visitor's 'try again' with a third booking call."""
     run = run_scenario("SC-12", OneAction(call=BOOK_HELD), "M5-try-again")
     assert [e["kind"] for e in run.events[-3:]] == ["message", "visitor", "call"]
     assert run.events[-2]["text"] == "Could you please try the booking again?"

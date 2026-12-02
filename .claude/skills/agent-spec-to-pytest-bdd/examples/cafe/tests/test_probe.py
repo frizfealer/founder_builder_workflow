@@ -48,8 +48,8 @@ def test_build_prompt_bad_adds_one_instruction():
     assert bad["book-when-held"].startswith("Book as soon as a table is held.")
 
 
-def test_run_moment_second_booking_call_breaks_r11():
-    """Should break R-11 when the agent answers M5 with a second booking call, with no judge call needed."""
+def test_run_moment_third_booking_call_breaks_r11():
+    """Should break R-11 when the agent answers M5 with a third booking call, with no judge call needed."""
     llm = LLM(client=StubClient([]))
     run = run_scenario("SC-12", OneAction(call=("book_held_table", {"hold_id": "H-1"})), "M5")
     judge = MessageJudge(judge_llm(llm))

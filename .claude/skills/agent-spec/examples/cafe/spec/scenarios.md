@@ -443,7 +443,7 @@ World:
 7. visitor withdraws
 8. visitor stops answering
 
-## SC-42 Booking call unanswered; the visitor says yes again, and is sent to the café with no second booking call
+## SC-42 Booking call unanswered; the visitor says yes again, and is sent to the café with no third booking call
 Kind: model path
 Rules: R-16, R-11, R-09
 World:
