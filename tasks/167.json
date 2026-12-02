@@ -1,0 +1,38 @@
+{
+  "id": 167,
+  "title": "Manager: each skill lists its driver files, and a changed driver makes the manager draft the next step",
+  "item": "Every skill lists the files that drive it; when a task changes one, the manager checks whether that skill's output is still up to date and, when it is not or cannot be told, drafts a Proposed task for the next step, or prepares and parks it when the step is the owner's",
+  "motivation": "After a step the owner runs himself (an agent-spec run for a new capability, an architecture pass) nothing names what follows; the hand-over depends on Claude in chat or on him remembering. Task 144 changed the café spec and no task existed to build it. Today reads.txt (task 157) makes a changed path run a folder's checks, not its skill, and skills without checks (develop-architecture-notes, to-tickets) list nothing. The owner, 2026-12-01: 'for each skill we should list the driver files, and manager should check if any driver files change we should run the respective skill'.",
+  "notes": "BACKLOG. The owner's reading of a task, 2026-12-01: a task is named for its main change and may invoke several skills, because the change ripples into later steps; a spec task is 'spec' because its main change is the spec. FIRST STEP, A COUNT, before anything is built: over the spec tasks 144, 151, 155, 160, 162 and 164, how often a following step was missed, and how often a trigger at file level would have fired for nothing (a spec task already updates the scenario tests itself, so the BDD trigger should fire only when the skill's check fails or it has none). The count decides whether file level is enough. KNOWN LIMIT: architecture notes have no staleness check, and at file level every spec change would call for an architecture pass, while DECISIONS.md says a pass is needed only when a driver or decision changes; that needs the rule-level index of task 7, which this task waits for. SHAPE: the manager does not run the skill inside the current task; it drafts a Proposed task ('run skill X because driver Y changed'), as its rule for a problem a new task would fix says; for a runs_as you step it prepares the files, the options and a recommendation and parks. WHAT IT CHANGES: a driver list in each skill's folder (reads.txt extended), a new check in checks.py, a step in SKILL.md and commands/manage.md, a line in the run report, the manager's tests. It changes the manager's instructions, so it runs as iterate with trials on eval/manage. Not a rule in DECISIONS.md until it is tried.",
+  "depends_on": [
+    {
+      "id": 7,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "iterate",
+  "priority": "high",
+  "tags": [
+    "manager"
+  ],
+  "tokens": null,
+  "status": "Backlog",
+  "added": "2026-12-01",
+  "finished": "",
+  "summary": {
+    "what": [
+      "Each skill lists the files that drive it.",
+      "When a task changes one of them, the manager drafts the next step as a Proposed task, or prepares and parks it when the step is yours.",
+      "It starts with a count over six past spec tasks of misses and false triggers."
+    ],
+    "outcome": "After any step, yours included, the next step is named without anyone having to remember it.",
+    "scope": "Would change the manager's scripts, instructions, tests and run report, and add a driver list to each skill. Nothing changes until it leaves Backlog.",
+    "risk": "Medium. A trigger that fires too often fills your inbox with Proposed tasks; one that fires too seldom hides a missed step behind a check that looks complete. The guard is the count before building and trials on the manager's eval.",
+    "cost": "Not estimated yet: an iterate task on the manager with trials. The count itself is one small measurement task."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-01 on the owner's word, as Backlog: nothing is built from this file as it stands, and done_means is left empty until it is taken up."
+}

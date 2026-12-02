@@ -1,0 +1,38 @@
+{
+  "id": 169,
+  "title": "Café: a visitor can cancel a booking they have",
+  "item": "A new capability of the café agent, with its own spec folder: the visitor cancels a reservation that exists.",
+  "motivation": "On 2026-12-01 the owner asked whether he can cancel, look up or modify a booking he already has. The agent can only make a new booking: R-08 has it say it cannot change a reservation that exists, and the booking system has only hold, book and release. He asked for three follow-up stories. Real booking systems offer all three (general knowledge, not checked against a source).",
+  "notes": "BACKLOG. A NEW CAPABILITY, NOT A CHANGE TO THE BOOKING SPEC: agent-spec's checklist says a spec folder holds one capability, one goal the visitor can finish and go home happy, with 3 to 12 rules; the booking spec has 16. THE CHAIN, agreed with the owner on 2026-12-01; this file is step 1 and names the rest without drafting them. (1) One full agent-spec run by the owner (runs_as you): collect, interview, claims and rules, model, check, decision turn, scenarios, verify, report; he answers in the interview and the decision turn. (2) A builder task turns the scenarios into scenario tests (his yes to this as a separate task, a departure from 'same task' in DECISIONS.md, which was written for a builder updating a spec). (3) His architecture pass: the booking system needs new calls. (4) A slicing task, in which a builder runs to-tickets and adds the slices as Proposed tasks. (5) The slices, each set Ready by him. WHAT THE INTERVIEW WILL ASK, so he can think ahead: whether there is a cut-off for cancelling, such as 2 hours before; whether the agent asks for a yes before it cancels; what it says when the cancel call gets no answer (the reply of task 164 is the model). R-08 and driver D6 of the booking capability change when this is built, which is a spec finding for the booking spec.",
+  "depends_on": [
+    {
+      "id": 168,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "you",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "agent-spec"
+  ],
+  "tokens": null,
+  "status": "Backlog",
+  "added": "2026-12-01",
+  "finished": "",
+  "summary": {
+    "what": [
+      "The café agent gains a new capability: the visitor cancels a reservation that exists.",
+      "It starts with one agent-spec run of yours, then scenario tests by a builder, your architecture pass, slicing by the manager, and the slices."
+    ],
+    "outcome": "A visitor can cancel a booking they have in a conversation with the agent.",
+    "scope": "A new spec folder, new calls in the booking system, new tools, prompt and scenarios. The booking capability's R-08 changes. Nothing changes until it leaves Backlog.",
+    "risk": "Medium. It acts on a reservation that exists, so a mistake could show, cancel or change someone else's booking. The guard is the rule for how a visitor proves a booking is theirs, decided in the interview.",
+    "cost": "Your agent-spec run and architecture pass, then several tasks. Not estimated yet."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-01 on the owner's word, as Backlog: nothing is built from this file as it stands, and done_means is left empty until it is taken up."
+}

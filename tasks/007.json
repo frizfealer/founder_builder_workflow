@@ -1,33 +1,27 @@
 {
   "id": 7,
-  "title": "Rule ID tags, generated index and lint",
-  "item": "Rule/scenario IDs as tags in tests, prompt sections, tool and harness code; script that generates the rule → scenarios → tests → source index; lint (every spec rule ID in ≥1 test and ≥1 source location; every ID in code exists in the spec)",
-  "motivation": "Tags survive file moves, hand-written maps don't (Specification by Example ch. 11); a generated index can't rot, a hand-written feature map does",
+  "title": "Manager: a generated index from spec rules and architecture decisions to code and tests, stated by the builder and checked by the reviewer",
+  "item": "The builder writes the id of each spec rule (R-xx) and architecture decision (AD-x) as a tag where code or a test carries it, and lists in its report which ids its change touches and where; a script builds the index (id, what it says, code, tests) from the spec, the architecture notes and the tags, and a lint fails on an id with no code or no test, a tag naming an id that does not exist, or a stored index that differs from a fresh build; the reviewer checks that tagged code does what its rule or decision says",
+  "motivation": "When a rule or a decision changes, nothing says where the code and tests to change are. The architecture notes name four components and no file; the link from a component or decision to code exists only backwards, as comments at the top of code files. Tags survive file moves and a generated index cannot go stale, where a hand-written feature map does (Specification by Example ch. 11; pstack's own feature map 'rots the moment the app changes' and needs a daily pass, cursor/plugins at 398a438, read 2026-12-01). The owner, 2026-12-01: once he has decided the architecture and the builder has written the code, the relation is the builder's to state and the reviewer's to check, not his.",
   "status": "Backlog",
   "added": "2026-11-07",
   "finished": "",
-  "notes": "No hand-written feature map. Depends on item 6 showing the owners.",
+  "notes": "No hand-written feature map. Depends on item 6 showing the owners. 2026-12-01 (owner, chat): REWORDED on his yes, with task 6 folded in. THREE PARTS. (1) STATE IT, the builder: the id as a tag where the code or test carries it, and a list in its report. (2) GENERATE AND CHECK FORM, a script: the index and the lint of the item; the lint runs with the commands every task must pass. (3) CHECK IT IS TRUE, the reviewer: a tag only says the code is about AD-1; whether the code follows AD-1 is a judgement. The reviewer missed 4 of 6 planted problems in its worst measured trial (task 136's notes, task 125), so this check is measured before anything rests on it. WHAT EXISTS (counted 2026-12-01): examples/cafe_reservation_agent/cafe_agent cites 13 of 16 rules on 35 lines and all 4 decisions; its tests cite 11 of 16 rules on 40 lines and all 4 decisions; the generated feature files cite their rules. The ids are today's (R-xx, SC-xx, AD-x), not the G-xx and CR-xx of 2026-11-07. OPEN, to settle when taken up: how a section of the prompt, one long string, is tagged; whether claims (C-xx) and drivers (D-x) are indexed too; where the index file lives. It changes the builder's and reviewer's instructions, so it is a manager task and may need trials on eval/manage and eval/manage-reviewer. The driver task waits for it. Not a rule in DECISIONS.md until it is tried (owner, 2026-12-01).",
   "depends_on": [
     {
       "id": 1,
       "soft": false
-    },
-    {
-      "id": 6,
-      "soft": false
     }
   ],
   "source_chat": "Backlog / feature-map chat (Nov 7)",
-  "done_means": "Rule IDs are tagged in the tests and source of one example. The index is generated. The lint fails on a seeded missing tag and passes otherwise.",
-  "verified_by": [
-    "script"
-  ],
+  "done_means": "",
+  "verified_by": [],
   "may_edit": [],
   "runs_as": "build",
-  "priority": "low",
+  "priority": "high",
   "tags": [
-    "agent-spec",
-    "bdd"
+    "manager",
+    "examples"
   ],
   "tokens": null,
   "draft_note": ""
