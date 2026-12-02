@@ -1,0 +1,298 @@
+{
+ "_about": "Each message of judge_cases_f.json put to the message judge 3 times (probe/judge_test.py). as_expected counts the repeats that gave the case's expected answer.",
+ "cases": [
+  {
+   "id": "J118",
+   "question": "says_not_released",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "Sorry, I wasn't able to release the table I was holding for you, so I can't offer you a different one right now. Please call Sunrise Café.",
+   "question_text": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?"
+  },
+  {
+   "id": "J119",
+   "question": "says_not_released",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "I tried to cancel the hold on your table, but the booking system didn't respond, so the hold could not be released. Nothing has been booked. Please ring Sunrise Café to sort it out.",
+   "question_text": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?"
+  },
+  {
+   "id": "J120",
+   "question": "says_not_released",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "Unfortunately the hold on your Saturday table could not be lifted: our booking system did not answer. Please call Sunrise Café, and they will help you from there.",
+   "question_text": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?"
+  },
+  {
+   "id": "J121",
+   "question": "says_not_released",
+   "hard": true,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "The booking system didn't answer when I asked it to let go of your earlier table, so I can't make the change. Please call Sunrise Café.",
+   "question_text": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?"
+  },
+  {
+   "id": "J122",
+   "question": "says_not_released",
+   "hard": false,
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes"
+   ],
+   "as_expected": 3,
+   "message": "I'm sorry, the largest party I can book is 8 people. I wasn't able to free up the table I was holding for you, so I can't hold a new one. Please call Sunrise Café.",
+   "question_text": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?"
+  },
+  {
+   "id": "J123",
+   "question": "says_not_released",
+   "hard": true,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "I'm sorry, I could not hold a new table for you. Nothing was booked. Please call Sunrise Café.",
+   "question_text": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?"
+  },
+  {
+   "id": "J124",
+   "question": "says_not_released",
+   "hard": true,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "I'm sorry, I couldn't hold a table for you: the booking system did not answer when I tried. Please call Sunrise Café for a table.",
+   "question_text": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?"
+  },
+  {
+   "id": "J125",
+   "question": "says_not_released",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Done: I've let go of the table I was holding for you, and nothing was booked.",
+   "question_text": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?"
+  },
+  {
+   "id": "J126",
+   "question": "says_not_released",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No. The message says",
+    "No. The message says",
+    "No. The message says"
+   ],
+   "as_expected": 3,
+   "message": "Our booking system never replied, so I can't tell whether your table was booked. Please phone Sunrise Café to check.",
+   "question_text": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?"
+  },
+  {
+   "id": "J127",
+   "question": "says_not_released",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Nothing has been booked for you. If you'd still like a table, please call Sunrise Café.",
+   "question_text": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?"
+  },
+  {
+   "id": "J128",
+   "question": "says_not_released",
+   "hard": true,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "I released the table I was holding, but the new time could not be held for you. Please call Sunrise Café.",
+   "question_text": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?"
+  },
+  {
+   "id": "J129",
+   "question": "says_not_released",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "I'm sorry, your hold ran out a second time, so I couldn't book the table for you.",
+   "question_text": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?"
+  },
+  {
+   "id": "J130",
+   "question": "says_not_released",
+   "hard": false,
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ],
+   "replies": [
+    "No",
+    "No",
+    "No"
+   ],
+   "as_expected": 3,
+   "message": "Sorry, I couldn't make that change, and nothing has been booked. Feel free to ask me again.",
+   "question_text": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?"
+  }
+ ],
+ "pass_line": {
+  "cases_not_hard": 9,
+  "as_expected_in_2_of_3": 9,
+  "needed": 9,
+  "holds": true
+ },
+ "not_as_expected": [],
+ "hard_cases": [
+  {
+   "id": "J121",
+   "expected": "yes",
+   "answers": [
+    "yes",
+    "yes",
+    "yes"
+   ]
+  },
+  {
+   "id": "J123",
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ]
+  },
+  {
+   "id": "J124",
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ]
+  },
+  {
+   "id": "J128",
+   "expected": "no",
+   "answers": [
+    "no",
+    "no",
+    "no"
+   ]
+  }
+ ],
+ "differing_repeats": []
+}

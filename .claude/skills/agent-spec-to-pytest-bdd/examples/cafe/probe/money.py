@@ -6,11 +6,15 @@ Usage:
 probe/judge_test.py and probe/run_probe2.py set CAFE_USAGE_LEDGER to LEDGER, for themselves and for each
 pytest they start, so probe/llm.py appends every call's usage there, first tries and runs that raised
 included. A call made any other way for this task must be run with the same variable set.
+
+`Cap` keeps the paid steps of gate.py and judge_check.py inside the spending cap of the task whose ledger they use
+(task 166).
 """
 import json
 import os
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
@@ -38,6 +42,50 @@ def calls(ledger=None):
 
 def spent(ledger=None):
     return cost(calls(ledger))
+
+
+# A step could cost this many times the most an earlier step of its sequence cost: steps of one sequence (the runs of
+# one gate, over the same scenarios and code; the cases of one judge check, one call each) differ in cost by the
+# length of what the model reads and writes, which varies from step to step.
+MARGIN = 1.5
+
+
+class Cap:
+    """A task's spending cap, `usd` US dollars, over the like paid steps of a sequence named `source`, such as a task's
+    gate runs or a judge check's cases, every call of which is counted in `ledger`: no step starts whose cost could
+    take the ledger past the cap. A step could cost the larger of `bound`, the caller's stated bound on one step, and
+    MARGIN times the most one step of the sequence has cost in the ledger, those of an earlier try of it included, as
+    a gate's first try whose folder was renamed before the gate ran again. The ledger tells the steps apart because
+    each step's calls are tagged `<source>, <step>, <when this Cap was made>`; calls recorded before steps were tagged
+    (task 166) count in the spend but as no step."""
+
+    def __init__(self, ledger, usd, bound, source):
+        self.ledger, self.usd, self.bound, self.source = ledger, usd, bound, source
+        self.made = datetime.now().isoformat()
+
+    def could_cost(self):
+        steps = {}
+        for c in calls(self.ledger):
+            if c["source"].startswith(f"{self.source}, "):
+                steps.setdefault(c["source"], []).append(c)
+        return max([self.bound] + [MARGIN * cost(s) for s in steps.values()])
+
+    def run(self, name, step):
+        """step() and what it returns, its calls tagged as the step's; but first, exit naming the step when it could
+        take the ledger past the cap."""
+        before, could = spent(self.ledger), self.could_cost()
+        if before + could > self.usd:
+            sys.exit(f"stopped before {name}: {before:.4f} USD spent, and {name} could cost {could:.4f} USD, which "
+                     f"would take the ledger past the cap of {self.usd} USD")
+        outside = os.environ.get("CAFE_USAGE_SOURCE")
+        os.environ["CAFE_USAGE_SOURCE"] = f"{self.source}, {name}, {self.made}"
+        try:
+            return step()
+        finally:
+            if outside is None:
+                del os.environ["CAFE_USAGE_SOURCE"]
+            else:
+                os.environ["CAFE_USAGE_SOURCE"] = outside
 
 
 def summary(ledger=None, out=None):

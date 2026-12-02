@@ -486,6 +486,8 @@ ADDED_CASES = {  # cases file: (the judge questions it holds cases for, its numb
     "judge_cases_d.json": ({"says_start_times", "asks_time"}, 21),
     # task 144's cases, approved by the owner with J99 recorded no and not hard (2026-11-29)
     "judge_cases_e.json": ({"says_window", "asks_another_time", "says_weekday_date"}, 21),
+    # task 166's cases for R-16's status after a release call that got no answer
+    "judge_cases_f.json": ({"says_not_released"}, 13),
 }
 
 

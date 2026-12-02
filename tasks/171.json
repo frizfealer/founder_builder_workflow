@@ -1,0 +1,52 @@
+{
+  "id": 171,
+  "title": "Café judge test: the task's spending cap, with no default, in place of --stop-at",
+  "item": "probe/judge_test.py, the café example's paid judge test, takes the task's spending cap as gate.py and judge_check.py now do, with no default, and starts no case whose cost could take the ledger past it",
+  "motivation": "Found by task 166's review (tasks/reviews/166-1.md, pre-existing) and its builder's Noticed, in the run of 2026-12-01: task 166 gave gate.py and judge_check.py a required cap judged before each step, but probe/judge_test.py still has a default --stop-at of 1.8 USD (task 56's) checked only before each case. The owner said on 2026-12-01 that a cap is per task, with no default that fits one task only.",
+  "notes": "Drafted by the manager in the run of 2026-12-01 as the one Proposed task of task 166's run, for an earlier problem. Every field is a draft until the owner sets Ready. probe/money.py's Cap (task 166) already does the judging for gate.py and judge_check.py, so the likely build reuses it. The build needs no paid call: tests with no model and a ledger written by the test can show a case refused and one started.",
+  "depends_on": [
+    {
+      "id": 166,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "bdd",
+    "examples"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-01",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/probe/judge_test.py",
+      "problem": "Lines 113-118 and 135: a default --stop-at of 1.8 USD, checked only before each case, so the script runs with no cap the task set and can end past one; gate.py and judge_check.py now take a required cap instead."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The café example's paid judge test takes each task's own spending cap, with no default, like the paid check and the judge check.",
+      "It stops before any case that could take the spend past that cap."
+    ],
+    "outcome": "No paid café script runs without the cap the task set, and none starts a step that could pass it.",
+    "scope": "Changes only the judge test script of the café BDD example and its tests. Leaves the paid check, the judge check, the judge questions and the agent alone.",
+    "risk": "Low. The worst case is a judge test that refuses a case it could have run, or runs one it should have refused; tests with no model catch both, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, with no Claude API calls; about the size of task 166's fix pass, 100,000 to 200,000 agent tokens."
+  },
+  "draft_note": "Drafted by the manager on 2026-12-01 from task 166's review (tasks/reviews/166-1.md) and its builder's Noticed. done_means, verified_by and may_edit are left for the owner when he sets it Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "remove the default and require the cap, as task 166 did for the other two scripts",
+      "rejected": "keep --stop-at with a lower default",
+      "why": "The owner said on 2026-12-01 that a cap is per task, with no default that fits one task only.",
+      "would_change": "if the owner wants judge_test.py kept as task 56 left it"
+    }
+  ]
+}

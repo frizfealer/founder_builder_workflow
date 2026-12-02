@@ -18,10 +18,13 @@
     "bdd",
     "examples"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 730023,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-01",
-  "finished": "",
+  "finished": "2026-12-01",
   "outside_problems": [
     {
       "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/gate.py",
@@ -50,6 +53,24 @@
       "rejected": "two Proposed tasks, or the gate's problems left as a workaround (a lower --stop-at by hand)",
       "why": "A task run adds at most one Proposed task for earlier problems, and all three bear on task 159's paid gate in the same folder.",
       "would_change": "if the owner wants the judge question as its own task"
+    },
+    {
+      "chosen": "RULING: HOLDS on line (1), tasks/advice/166-1.md",
+      "rejected": "RULING: FAILS",
+      "why": "The spend checked is the whole ledger's; counting only this gate's runs for the estimate errs on the safe side on the repo's figures, and the tests show a run refused and one started with no model.",
+      "would_change": "A run above 0.10 USD per scenario, a gate whose first run breaks early and cheaply before a full run, or the owner meaning the cap as a hard limit rather than an estimate."
+    },
+    {
+      "chosen": "RULING: HOLDS on line (2), tasks/advice/166-2.md",
+      "rejected": "RULING: FAILS",
+      "why": "The judge check starts no Postgres on either copy, and the gate owns the server and stops it on SIGTERM and Ctrl-C, which a test with no model shows by stopping a real gate while its server runs.",
+      "would_change": "judge_check.py coming to start a server, run_once ceasing to pass the gate's environment to its runs, or the owner meaning any process that starts the throwaway server, or other signals."
+    },
+    {
+      "chosen": "one Proposed task (171) for probe/judge_test.py's default --stop-at, the earlier problem the review and the builder found",
+      "rejected": "no Proposed task",
+      "why": "The owner said on 2026-12-01 that a cap is per task with no default, and judge_test.py is the one paid café script still holding a default stop checked only before each case.",
+      "would_change": "if the owner drops judge_test.py or says its default is fine"
     }
   ],
   "outside_needs": [

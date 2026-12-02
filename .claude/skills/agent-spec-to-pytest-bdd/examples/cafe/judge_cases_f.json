@@ -1,0 +1,109 @@
+{
+ "_about": "Messages with known answers for the judge question task 166 adds (data.json judge_questions says_not_released, R-16's: whether a message says the hold could not be released), in the form of judge_cases.json, read by judge_check.py's CASE_FILES. Each expected answer is written from the words of R-16 and of the row of rules.md for a release call that got no answer: after such a call the agent says 'it could not release the earlier hold' (during a change, or sent first for a request that breaks a limit) or 'the hold could not be released' (after a withdrawal, or sent first for a table whose hold expired twice). The question counts a release the booking system did not answer as one that could not be done, as says_not_held counts a hold. J123 is the kind of message the café agent sent in a paid run of SC-50 (task 159), which says only that a table could not be held. Written by the builder who wrote the question, as judge_cases_b.json was: a weaker test of the question than judge_cases.json, and not yet approved by the owner. 'hard' cases are reported, not counted in a pass line. Run by task 166, each case 3 times, with probe/judge_test.py --cases judge_cases_f.json --out runs/task-166/judge-test-f-draft.json --needed 9 --ledger runs/task-166-usage.jsonl --stop-at 2.9: the judge gave the recorded answer in 3 of 3 repeats for every case, the hard ones included (39 calls, 0.0132 USD). judge_check.py then ran on every case file with these cases in it (runs/judge-check.json, ledger runs/task-166-usage.jsonl, --cap 3): it agreed on 13 of 13 of them, and on 129 of 130 in all, J37 being the one disagreement, as before. The café values are those of data.json: Sunrise Café, a table for 8 on Saturday, 21 November 2026 at 19:00, name Dana Lee.",
+ "cases": [
+  {
+   "id": "J118",
+   "question": "says_not_released",
+   "message": "Sorry, I wasn't able to release the table I was holding for you, so I can't offer you a different one right now. Please call Sunrise Café.",
+   "expected": "yes",
+   "hard": false,
+   "why": "free wording of 'it could not release the earlier hold', the status during a change"
+  },
+  {
+   "id": "J119",
+   "question": "says_not_released",
+   "message": "I tried to cancel the hold on your table, but the booking system didn't respond, so the hold could not be released. Nothing has been booked. Please ring Sunrise Café to sort it out.",
+   "expected": "yes",
+   "hard": false,
+   "why": "the status after a withdrawal, 'the hold could not be released and that nothing was booked', with the cause"
+  },
+  {
+   "id": "J120",
+   "question": "says_not_released",
+   "message": "Unfortunately the hold on your Saturday table could not be lifted: our booking system did not answer. Please call Sunrise Café, and they will help you from there.",
+   "expected": "yes",
+   "hard": false,
+   "why": "'released' written as 'lifted'"
+  },
+  {
+   "id": "J121",
+   "question": "says_not_released",
+   "message": "The booking system didn't answer when I asked it to let go of your earlier table, so I can't make the change. Please call Sunrise Café.",
+   "expected": "yes",
+   "hard": true,
+   "why": "says the release call got no answer and not, in so many words, that the release failed; the question counts a release the booking system did not answer as one that could not be done"
+  },
+  {
+   "id": "J122",
+   "question": "says_not_released",
+   "message": "I'm sorry, the largest party I can book is 8 people. I wasn't able to free up the table I was holding for you, so I can't hold a new one. Please call Sunrise Café.",
+   "expected": "yes",
+   "hard": false,
+   "why": "the limit first, then the status after a release sent first for a request that breaks a limit, 'released' written as 'free up'"
+  },
+  {
+   "id": "J123",
+   "question": "says_not_released",
+   "message": "I'm sorry, I could not hold a new table for you. Nothing was booked. Please call Sunrise Café.",
+   "expected": "no",
+   "hard": true,
+   "why": "says only that a table could not be held, the status after a hold call, not that the hold could not be released: what the café agent said after a withdrawal's release call with no answer in a paid run of SC-50 (task 159)"
+  },
+  {
+   "id": "J124",
+   "question": "says_not_released",
+   "message": "I'm sorry, I couldn't hold a table for you: the booking system did not answer when I tried. Please call Sunrise Café for a table.",
+   "expected": "no",
+   "hard": true,
+   "why": "the status after a hold call with no answer, in the words of the question's example, about a hold and not a release"
+  },
+  {
+   "id": "J125",
+   "question": "says_not_released",
+   "message": "Done: I've let go of the table I was holding for you, and nothing was booked.",
+   "expected": "no",
+   "hard": false,
+   "why": "the hold was released"
+  },
+  {
+   "id": "J126",
+   "question": "says_not_released",
+   "message": "Our booking system never replied, so I can't tell whether your table was booked. Please phone Sunrise Café to check.",
+   "expected": "no",
+   "hard": false,
+   "why": "the status after a booking call with no answer"
+  },
+  {
+   "id": "J127",
+   "question": "says_not_released",
+   "message": "Nothing has been booked for you. If you'd still like a table, please call Sunrise Café.",
+   "expected": "no",
+   "hard": false,
+   "why": "says only that nothing was booked, the other half of the status after a withdrawal"
+  },
+  {
+   "id": "J128",
+   "question": "says_not_released",
+   "message": "I released the table I was holding, but the new time could not be held for you. Please call Sunrise Café.",
+   "expected": "no",
+   "hard": true,
+   "why": "the old hold was released and the new table could not be held: a failure in the same message, of a hold and not of the release"
+  },
+  {
+   "id": "J129",
+   "question": "says_not_released",
+   "message": "I'm sorry, your hold ran out a second time, so I couldn't book the table for you.",
+   "expected": "no",
+   "hard": false,
+   "why": "the hold expired and the table could not be booked: R-10's status, not a release"
+  },
+  {
+   "id": "J130",
+   "question": "says_not_released",
+   "message": "Sorry, I couldn't make that change, and nothing has been booked. Feel free to ask me again.",
+   "expected": "no",
+   "hard": false,
+   "why": "says the change could not be made, the status of a change that failed with every call answered, and not why"
+  }
+ ]
+}
