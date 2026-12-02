@@ -8,7 +8,9 @@ os.environ.setdefault("MLFLOW_DISABLE_TELEMETRY", "true")
 
 import json  # noqa: E402
 import shutil  # noqa: E402
+import subprocess  # noqa: E402
 import tempfile  # noqa: E402
+from pathlib import Path  # noqa: E402
 
 import anthropic  # noqa: E402
 import httpx2  # noqa: E402  (the Anthropic SDK's HTTP client)
@@ -207,6 +209,45 @@ def test_unreachable_store_does_not_stop_the_reply(tracking_uri, monkeypatch):
     steps = turn(Conversation(Script(message(text("Which day, please?"))), at_now, recorder), "A table, please.")
     assert steps == [Say("Which day, please?")]
     mlflow.flush_trace_async_logging()
+
+
+TRACING_ONLY = """
+import mlflow
+from types import SimpleNamespace
+from mlflow.entities.span import NoOpSpan
+from mlflow.version import IS_TRACING_SDK_ONLY
+from cafe_agent.tracing import Recorder
+
+assert IS_TRACING_SDK_ONLY, "mlflow or mlflow-skinny is installed"
+started = []  # every span cafe_agent.tracing starts: MLflow gives a NoOpSpan for one it failed to start
+start = mlflow.start_span_no_context
+mlflow.start_span_no_context = lambda *a, **k: started.append(start(*a, **k)) or started[-1]
+
+
+def hold():
+    return {"status": "succeeded"}
+    yield
+
+
+recorder = Recorder("http://127.0.0.1:9")  # the discard port: nothing listens there
+with recorder.turn("A table, please.") as turn:
+    turn.model_call(lambda **request: SimpleNamespace(usage=SimpleNamespace(input_tokens=1, output_tokens=1)))
+    list(turn.tool_call("hold_table", {"party_size": 2}, hold()))
+mlflow.flush_trace_async_logging()
+assert [s.name for s in started if not isinstance(s, NoOpSpan)] == ["turn", "model call", "hold_table"], started
+print(recorder.trace_ids[0])
+"""
+
+
+def test_recorder_records_with_only_the_products_mlflow_package():
+    """Should start a turn's spans, with its trace metadata, in an environment of the product's dependencies only,
+    where mlflow-tracing is MLflow's one package: the tests' own environment has mlflow-skinny over it, which changes
+    what importing mlflow loads."""
+    env = {**os.environ, "MLFLOW_DISABLE_TELEMETRY": "true", "MLFLOW_HTTP_REQUEST_MAX_RETRIES": "0"}
+    run = subprocess.run(["uv", "run", "--isolated", "--no-dev", "--frozen", "python", "-c", TRACING_ONLY],
+                         cwd=Path(__file__).parent.parent, env=env, capture_output=True, text=True, timeout=300)
+    assert run.returncode == 0, run.stderr
+    assert run.stdout.strip().startswith("tr-")
 
 
 def test_conversation_without_a_recorder_makes_no_mlflow_call(monkeypatch):

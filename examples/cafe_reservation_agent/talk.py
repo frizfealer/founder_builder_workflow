@@ -16,14 +16,16 @@ that ledger; the harness's probe/money.py prices a ledger.
 
 To record the conversation in MLflow, as one trace for each turn of the agent with its model calls and booking tool
 calls (cafe_agent/tracing.py), start a local MLflow server in another terminal, from this folder (port 5000 is taken
-by macOS's AirPlay Receiver):
+by macOS's AirPlay Receiver), at the MLflow version this folder's uv.lock pins. MLFLOW_DISABLE_TELEMETRY=true keeps
+the server and the command from sending MLflow's usage telemetry:
 
-  mkdir -p build && uvx mlflow server --host 127.0.0.1 --port 5050 --backend-store-uri sqlite:///build/mlflow.db \\
-      --artifacts-destination build/mlartifacts
+  mkdir -p build && MLFLOW_DISABLE_TELEMETRY=true uvx --from 'mlflow==3.18.0' mlflow server --host 127.0.0.1 \\
+      --port 5050 --backend-store-uri sqlite:///build/mlflow.db --artifacts-destination build/mlartifacts
 
 and name it in CAFE_TRACING_URI, the setting that switches tracing on:
 
-  CAFE_TRACING_URI=http://127.0.0.1:5050 CAFE_USAGE_LEDGER=runs/task-<id>-usage.jsonl uv run python talk.py
+  MLFLOW_DISABLE_TELEMETRY=true CAFE_TRACING_URI=http://127.0.0.1:5050 \\
+      CAFE_USAGE_LEDGER=runs/task-<id>-usage.jsonl uv run python talk.py
 
 The traces are seen in a browser at http://127.0.0.1:5050: the Default experiment, its traces, where the
 conversation's id, which the command shows at its end, is their session. With CAFE_TRACING_URI set, the command
