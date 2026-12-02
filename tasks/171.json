@@ -3,7 +3,7 @@
   "title": "Café judge test: the task's spending cap, with no default, in place of --stop-at",
   "item": "probe/judge_test.py, the café example's paid judge test, takes the task's spending cap as gate.py and judge_check.py now do, with no default, and starts no case whose cost could take the ledger past it",
   "motivation": "Found by task 166's review (tasks/reviews/166-1.md, pre-existing) and its builder's Noticed, in the run of 2026-12-01: task 166 gave gate.py and judge_check.py a required cap judged before each step, but probe/judge_test.py still has a default --stop-at of 1.8 USD (task 56's) checked only before each case. The owner said on 2026-12-01 that a cap is per task, with no default that fits one task only.",
-  "notes": "Drafted by the manager in the run of 2026-12-01 as the one Proposed task of task 166's run, for an earlier problem. Every field is a draft until the owner sets Ready. probe/money.py's Cap (task 166) already does the judging for gate.py and judge_check.py, so the likely build reuses it. The build needs no paid call: tests with no model and a ledger written by the test can show a case refused and one started.",
+  "notes": "Drafted by the manager in the run of 2026-12-01 as the one Proposed task of task 166's run, for an earlier problem. Every field is a draft until the owner sets Ready. probe/money.py's Cap (task 166) already does the judging for gate.py and judge_check.py, so the likely build reuses it. The build needs no paid call: tests with no model and a ledger written by the test can show a case refused and one started. 2026-12-02 07:15 (owner, chat): \"ready\". Set Ready. No paid call, so it can run in a cloud session.",
   "depends_on": [
     {
       "id": 166,
@@ -24,7 +24,7 @@
     "examples"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-01",
   "finished": "",
   "outside_problems": [
