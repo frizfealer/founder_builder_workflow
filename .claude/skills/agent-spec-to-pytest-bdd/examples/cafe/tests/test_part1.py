@@ -19,7 +19,7 @@ import pytest
 import conftest
 import generate_features
 from harness import datacheck
-from harness.agents import AGENTS, ReferenceAgent
+from harness.agents import AGENTS, ReferenceAgent, sent_once_more
 from harness.checkers import CHECKERS, HOLDS, verdict
 from harness.data import HERE, data, lint, render, scenario, spec_dir, tool, tool_kind, values
 from harness.judge import MessageJudge
@@ -305,7 +305,9 @@ def test_run_ids_the_booking_system_issues_up_to_the_action_limit_are_the_data_f
 
 
 def test_list_moments_covers_every_agent_turn():
-    """Should find the 12 agent turns of the 3 scenarios starting from 7 distinct histories, the 7 moments."""
+    """Should find the 12 agent turns of the 3 scenarios starting from 7 distinct histories, the 7 moments. Since task
+    173 the booking call sent once more in SC-12 is an action of the booking tools, not of the AI model, which is given
+    one outcome (R-11, C-36), so no moment starts there."""
     def key(events):
         return json.dumps([{k: e.get(k) for k in ("kind", "text", "tool", "args", "payload", "is_error")}
                            for e in events], sort_keys=True)
@@ -313,7 +315,8 @@ def test_list_moments_covers_every_agent_turn():
     turns = []
     for sc_id in SCENARIOS:
         run = run_scenario(sc_id, ReferenceAgent())
-        turns += [key(run.events[:i]) for i, e in enumerate(run.events) if e["kind"] in ("message", "call")]
+        turns += [key(run.events[:i]) for i, e in enumerate(run.events) if e["kind"] in ("message", "call")
+                  and not sent_once_more(run.events, i)]
     assert len(turns) == 12
     assert set(turns) == {key(data()["moments"][m]["history"]) for m in MOMENTS}
     assert len(set(turns)) == 7
@@ -346,8 +349,15 @@ def model_steps(events):
     for e in data()["agent"].values():
         for c in values()["confirmation_ids"]:
             by_text[render(e["value"], confirmation_id=c)] = e["model_step"]
-    return [tool(tool_kind(e["tool"]))["model_step"] if e["kind"] == "call" else by_text[e["text"]]
-            for e in events if e["kind"] in ("call", "message")]
+    def step(i, e):
+        if e["kind"] == "message":
+            return by_text[e["text"]]
+        return REPEAT_STEP if sent_once_more(events, i) else tool(tool_kind(e["tool"]))["model_step"]
+
+    return [step(i, e) for i, e in enumerate(events) if e["kind"] in ("call", "message")]
+
+
+REPEAT_STEP = "agent's booking tools send the same call once more"  # model.py's step for R-11's repeat, since task 173
 
 
 @pytest.mark.parametrize("sc_id", SCENARIOS)

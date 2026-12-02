@@ -135,11 +135,15 @@ def test_gating_run_answers_come_from_the_booking_system_and_a_withheld_call_did
     assert None not in marks and len(set(marks)) == len(marks), marks
     assert all(e["ids"] == {k: e["payload"][k] for k in ("hold_id", "confirmation_id") if k in e["payload"]}
                for e in answered)
-    said = [line.outcome for line in world if line.outcome and line.outcome.answer == NO_ANSWER]
-    assert [kind for kind, _, _ in system.withheld] == [o.kind for o in said]
-    for (kind, before, after), outcome in zip(system.withheld, said):
-        work = WORK[kind] if outcome.done else (0, 0)
-        assert (after[0] - before[0], after[1] - before[1]) == work, (kind, outcome, before, after)
+    said = [line for line in world if line.outcome and line.outcome.answer == NO_ANSWER]
+    assert [kind for kind, _, _ in system.withheld] == [line.outcome.kind for line in said]
+    done_before = False  # whether the first send of the call sent once more did its work (R-11)
+    for (kind, before, after), line in zip(system.withheld, said):
+        # since task 173 a call sent once more after its first send did its work does that work no second time
+        repeat = " sent once more " in line.label
+        work = WORK[kind] if line.outcome.done and not (repeat and done_before) else (0, 0)
+        done_before = line.outcome.done
+        assert (after[0] - before[0], after[1] - before[1]) == work, (kind, line.label, before, after)
 
 
 def hold_args():

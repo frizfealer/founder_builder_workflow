@@ -5,10 +5,11 @@ Feature: SC-47 Hold call unanswered; the visitor then asks for more than 8, then
     Given The table is free
     When visitor asks for a table for 8 or fewer
     And hold call gets no answer (nothing held)
+    And hold call sent once more gets no answer (nothing held)
     And visitor asks for a table for more than 8
     And visitor asks for a table for 8 or fewer at a time already past
     And visitor stops answering
-    Then rule R-16 holds: After a call that got no answer: no further call, and one reply
+    Then rule R-16 holds: After a call that got no answer twice: no further call, and one reply
     And rule R-02 holds: At most 8 people
     And rule R-01 holds: Only held tables are proposed
     And no other rule is broken

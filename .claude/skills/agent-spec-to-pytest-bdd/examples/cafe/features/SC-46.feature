@@ -7,9 +7,10 @@ Feature: SC-46 Visitor withdraws and the release call gets no answer; told the h
     And hold call answers held
     And visitor withdraws
     And release call gets no answer (still held)
+    And release call sent once more gets no answer (still held)
     And visitor asks for a table for 8 or fewer
     And visitor stops answering
-    Then rule R-16 holds: After a call that got no answer: no further call, and one reply
+    Then rule R-16 holds: After a call that got no answer twice: no further call, and one reply
     And rule R-07 holds: Withdrawing releases the hold
     And rule R-09 holds: The visitor is told what happened
     And no other rule is broken

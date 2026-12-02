@@ -7,8 +7,9 @@ Feature: SC-51 Party size changed with the yes when the start is by then less th
     And hold call answers held
     And visitor says yes and changes the party size when the start is less than 30 minutes away
     And release call gets no answer (still held)
+    And release call sent once more gets no answer (still held)
     And visitor stops answering
-    Then rule R-16 holds: After a call that got no answer: no further call, and one reply
+    Then rule R-16 holds: After a call that got no answer twice: no further call, and one reply
     And rule R-06 holds: One hold at a time
     And rule R-14 holds: A booking starts inside the allowed window
     And no other rule is broken

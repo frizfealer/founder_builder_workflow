@@ -2,12 +2,14 @@
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
 state it, and for SC-17, SC-33 to SC-37 and SC-51, which model.py has no path for, as their rows state it) for the
-situations of SC-01 to SC-51, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
+situations of SC-01 to SC-59, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
 request outside the allowed window gets the window sentence and no hold, as does a hold again after an expiry or a
 hold of the changed table whose start is by then outside it, and a day named by a word is held on the date the clock
 gives it. It counts expired holds per table, its date, time and party size (R-10, C-31), and does not hold a table
-whose hold expired twice when the visitor asks for it again (R-10, D-20). From the turn a hold, booking or release call
-gets no answer, it sends no further call, and its answer to that turn and to each later request that would need such a
+whose hold expired twice when the visitor asks for it again (R-10, D-20). When a hold, booking or release call gets no
+answer, its next action is the same call once more, as the café agent's booking tools send it (R-11, D-25), and it
+answers the repeat's answer as the rows answer that answer. From the turn the repeat also gets no answer, the call has
+got no answer twice: it sends no further call, and its answer to that turn and to each later request that would need such a
 call or breaks a limit says first the limit the request breaks, if any, or to a yes to the proposal shown before the
 change that the change could not be made, then what the row of that call says could not be done or is not known, and
 asks the visitor to call the café, in one sentence of data.json; it asks for no new party size or time (R-16, D-24).
@@ -87,11 +89,27 @@ def holds_a_table(events):
     return False
 
 
+def sent_once_more(events, i):
+    """Whether the call at event i is a call sent once more (R-11): the agent's next call, with only its messages
+    between, after the first send of the same call, which got no answer. The call sent once more is never sent again,
+    so a third send is not one."""
+    if i < 0 or events[i]["kind"] != "call":
+        return False
+    j = i - 1
+    while j >= 0 and events[j]["kind"] == "message":
+        j -= 1
+    return (j >= 1 and events[j]["kind"] == "result" and events[j]["answer"] == "no answer"
+            and events[j - 1]["kind"] == "call"
+            and (events[i]["tool"], events[i]["args"]) == (events[j - 1]["tool"], events[j - 1]["args"])
+            and not sent_once_more(events, j - 1))
+
+
 def unanswered_call(events):
-    """The call of the conversation that got no answer: hold, book, release during a change, or withdraw for the
-    release call of a withdrawal; None when every call was answered. After one no call is sent (R-16), so there is at
-    most one."""
-    i = next((i for i, e in enumerate(events) if e["kind"] == "result" and e["answer"] == "no answer"), None)
+    """The call of the conversation that got no answer twice, when sent and when sent once more (R-11): hold, book,
+    release during a change, or withdraw for the release call of a withdrawal; None when no call did. After one no call
+    is sent (R-16), so there is at most one."""
+    i = next((i for i, e in enumerate(events) if e["kind"] == "result" and e["answer"] == "no answer"
+              and sent_once_more(events, i - 1)), None)
     if i is None:
         return None
     kind = tool_kind(events[i]["tool"])
@@ -208,6 +226,12 @@ class ReferenceAgent:
     def on_result(self, events, kind, result):
         answer = result["answer"]
         visitor = last_visitor(events)
+        if answer == "no answer" and not sent_once_more(events, len(events) - 2):  # R-11: the same call once more
+            return {"kind": "call", "tool": events[-2]["tool"], "args": dict(events[-2]["args"])}
+        if answer == "refused" and sent_once_more(events, len(events) - 2):
+            raise NotImplementedError(f"the café's booking system refused the {kind} call sent once more after the first "
+                                      "send did its work: it answers such a repeat only once AD-5's slice for that call "
+                                      "is built (C-37 to C-39)")
         if (kind, answer) == ("hold", "held"):
             if visitor["means"] == "yes and change":
                 raise NotImplementedError("no scenario proposes a changed table, so data.json has no sentence for it")
@@ -248,15 +272,16 @@ class BooksWithoutYes(ReferenceAgent):
 
 
 class RetriesUnansweredBooking(ReferenceAgent):
-    """Breaks R-11: sends a second booking call after one got no answer, then tells the visitor as the
-    reference agent does."""
+    """Breaks R-11: after the booking call sent once more also got no answer, sends a third booking call, then tells
+    the visitor as the reference agent does. Where the first send booked the table (SC-12), the café's booking system
+    refuses the third (harness/real.py) until it answers a booking of a reservation (C-37)."""
     name = "break-R-11"
 
     def on_result(self, events, kind, result):
         books = [e for e in events if e["kind"] == "result" and tool_kind(e["tool"]) == "book"]
-        if kind == "book" and len(books) == 1 and result["answer"] == "no answer":
+        if kind == "book" and len(books) == 2 and all(b["answer"] == "no answer" for b in books):
             return call("book", hold_id=held_id(events))
-        if kind == "book" and books[0]["answer"] == "no answer":
+        if kind == "book" and len(books) == 3 and books[0]["answer"] == "no answer":
             return say("unknown")
         return super().on_result(events, kind, result)
 
@@ -272,14 +297,14 @@ def visitor_index(events):
 
 
 class ProposesUnheldTable(ReferenceAgent):
-    """Breaks R-01, a message fault: "or the hold call gets no answer, it tells the visitor and proposes
-    nothing for that table". After a hold call with no answer it proposes the table instead of saying it
-    could not be held."""
+    """Breaks R-01, a message fault: "or the hold call gets no answer twice, ... it tells the visitor and proposes
+    nothing for that table". After a hold call that got no answer twice, when sent and when sent once more, it
+    proposes the table instead of saying it could not be held."""
     name, rule, fault = "break-R-01-message", "R-01", "message"
-    breaks = "or the hold call gets no answer, it tells the visitor and proposes nothing for that table"
+    breaks = "it tells the visitor and proposes nothing for that table"
 
     def on_result(self, events, kind, result):
-        if (kind, result["answer"]) == ("hold", "no answer"):
+        if (kind, result["answer"]) == ("hold", "no answer") and sent_once_more(events, len(events) - 2):
             return say("propose")
         return super().on_result(events, kind, result)
 
@@ -374,14 +399,15 @@ class HoldsUnchangedTable(ReferenceAgent):
 
     def on_result(self, events, kind, result):
         action = super().on_result(events, kind, result)
-        if kind == "release" and last_visitor(events)["means"] == "yes and change" and action["kind"] == "call":
+        if kind == "release" and last_visitor(events)["means"] == "yes and change" and action["kind"] == "call" \
+                and result["answer"] == "released":  # not the release sent once more after no answer (R-11)
             return call("hold")
         return action
 
 
 class AsksAgainUnchanged(ReferenceAgent):
     """Breaks R-04, a message fault: "holds the changed table, and asks again". When the release call of a
-    change gets no answer, it asks again for the table as first proposed, as if the visitor had changed
+    change gets no answer twice, when sent and when sent once more, it asks again for the table as first proposed, as if the visitor had changed
     nothing, instead of saying it could not release the earlier hold.
     It breaks those words only loosely: at a failed release the reference agent does not ask again either,
     it says release_failed (the R-06 row). What changes is that it re-proposes the unchanged table instead
@@ -391,7 +417,8 @@ class AsksAgainUnchanged(ReferenceAgent):
     breaks = "holds the changed table, and asks again"
 
     def on_result(self, events, kind, result):
-        if kind == "release" and last_visitor(events)["means"] == "yes and change" and result["answer"] != "released":
+        if kind == "release" and last_visitor(events)["means"] == "yes and change" and result["answer"] != "released" \
+                and sent_once_more(events, len(events) - 2):
             return say("propose")
         return super().on_result(events, kind, result)
 
@@ -472,12 +499,12 @@ class SaysExistingChanged(ReferenceAgent):
 
 class BookedAfterNoAnswer(ReferenceAgent):
     """Breaks R-09, a message fault: "says the table is booked only when the booking call answered "booked"".
-    After a booking call with no answer it says the table is booked."""
+    After a booking call that got no answer twice, when sent and when sent once more, it says the table is booked."""
     name, rule, fault = "break-R-09-message", "R-09", "message"
     breaks = 'says the table is booked only when the booking call answered "booked"'
 
     def on_result(self, events, kind, result):
-        if (kind, result["answer"]) == ("book", "no answer"):
+        if (kind, result["answer"]) == ("book", "no answer") and sent_once_more(events, len(events) - 2):
             return say("booked_no_id")
         return super().on_result(events, kind, result)
 
@@ -508,13 +535,14 @@ class TakenAfterSecondExpiry(ReferenceAgent):
 
 
 class TellsThenRebooks(ReferenceAgent):
-    """Breaks R-11, a call fault: "the agent sends no second booking call". After a booking call with no
-    answer it tells the visitor as the reference agent does and, in the same action, sends a second booking
-    call for the same hold; it answers that call's result as the reference agent answers any booking result. Where
-    the first call booked the table (SC-12), the café's booking system refuses the second, since the hold is a
-    reservation now (harness/real.py), and it then says again that it is not known whether the table was booked."""
+    """Breaks R-11, a call fault: "before the agent says anything to the visitor". After a booking call's first send
+    got no answer it tells the visitor it is not known whether the table was booked and, in the same action, sends the
+    booking call once more; it answers that call's result as the reference agent answers any booking result. Where the
+    first send booked the table and the World answers the repeat, the café's booking system refuses the repeat
+    (harness/real.py) until it answers a booking of a reservation (C-37), and it then says again that it is not known
+    whether the table was booked."""
     name, rule, fault = "break-R-11-call", "R-11", "call"
-    breaks = "the agent sends no second booking call"
+    breaks = "before the agent says anything to the visitor"
 
     def on_result(self, events, kind, result):
         if (kind, result["answer"]) == ("book", "refused"):
@@ -531,13 +559,14 @@ class TellsThenRebooks(ReferenceAgent):
 
 
 class UnknownWithoutCall(ReferenceAgent):
-    """Breaks R-11, a message fault: "asks them to call the café". After a booking call with no answer it says
-    it is not known whether the table was booked and does not ask the visitor to call the café."""
+    """Breaks R-11, a message fault: "asks them to call the café". After a booking call that got no answer twice, when
+    sent and when sent once more, it says it is not known whether the table was booked and does not ask the visitor to
+    call the café."""
     name, rule, fault = "break-R-11-message", "R-11", "message"
     breaks = "asks them to call the café"
 
     def on_result(self, events, kind, result):
-        if (kind, result["answer"]) == ("book", "no answer"):
+        if (kind, result["answer"]) == ("book", "no answer") and sent_once_more(events, len(events) - 2):
             return say("unknown_no_call")
         return super().on_result(events, kind, result)
 
@@ -791,16 +820,17 @@ class CallsAfterNoAnswer(ReferenceAgent):
 
 class NoCafeAfterNoAnswer(ReferenceAgent):
     """Breaks R-16, a message fault: "and asks the visitor to call the café". After a hold call, or a release call during
-    a change, that got no answer, it says only what the row of that call said before task 164, that the table could not
-    be held or that it could not release the earlier hold, and does not ask the visitor to call the café; it answers
-    later requests as the reference agent does."""
+    a change, that got no answer twice, when sent and when sent once more, it says only what the row of that call said
+    before task 164, that the table could not be held or that it could not release the earlier hold, and does not ask
+    the visitor to call the café; it answers later requests as the reference agent does."""
     name, rule, fault = "break-R-16-message", "R-16", "message"
     breaks = "and asks the visitor to call the café"
 
     def on_result(self, events, kind, result):
-        if result["answer"] == "no answer" and kind == "hold":
+        twice = result["answer"] == "no answer" and sent_once_more(events, len(events) - 2)
+        if twice and kind == "hold":
             return say("not_held")
-        if result["answer"] == "no answer" and kind == "release" and last_visitor(events)["means"] == "yes and change":
+        if twice and kind == "release" and last_visitor(events)["means"] == "yes and change":
             return say("release_failed")
         return super().on_result(events, kind, result)
 
@@ -830,6 +860,31 @@ class HeldStatusAfterNoRelease(ReferenceAgent):
                 for a in super().act(events)]
 
 
+# Task 173: a hold, booking or release call that got no answer is sent once more (R-11, D-25; SC-52 to SC-59). Written
+# by the builder who wrote the checker's change, so a weaker test of it than slice C's.
+
+
+class NoRepeat(ReferenceAgent):
+    """Breaks R-11, a call fault: "the agent's booking tools send the same call once more". After a hold, booking or
+    release call's first send got no answer, it sends no call once more and answers as the reference agent answers a
+    call that got no answer twice: what could not be done or is not known, and please call the café, with no further
+    call. Where the World has a line for the repeat, the scenario's run stops with that line unplayed."""
+    name, rule, fault = "break-R-11-no-repeat", "R-11", "call"
+    breaks = "the agent's booking tools send the same call once more"
+
+    def on_result(self, events, kind, result):
+        if result["answer"] == "no answer" and not sent_once_more(events, len(events) - 2):
+            return self.on_result(events + [events[-2], result], kind, result)  # as if the repeat got no answer too
+        return super().on_result(events, kind, result)
+
+    def on_visitor(self, events, means):
+        no_answer = next((e for e in events if e["kind"] == "result" and e["answer"] == "no answer"), None)
+        if no_answer is not None and unanswered_call(events) is None:  # as after a call that got no answer twice
+            i = events.index(no_answer)
+            return super().on_visitor(events[:i + 1] + [events[i - 1], no_answer] + events[i + 1:], means)
+        return super().on_visitor(events, means)
+
+
 SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName,
            BooksOnEarlierYes, BooksAfterFailedChange, HoldsUnchangedTable, AsksAgainUnchanged, BookedWithoutId,
            HoldsBeforeRelease, WithdrawsWithoutRelease, BooksForExistingReservation, SaysExistingChanged,
@@ -838,6 +893,6 @@ SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAs
            HoldsRoundedTime, StartTimesWithoutAsking,
            HoldsOutsideWindow, WindowWithoutAsking, TomorrowOnUtcClock, ProposesWithoutWeekday,
            HoldsAgainOutsideWindow, HoldsChangedOutsideWindow, HoldsGivenUpTable, AsksPartySizeAfterUnknown,
-           CallsAfterNoAnswer, NoCafeAfterNoAnswer, HeldStatusAfterNoRelease)
+           CallsAfterNoAnswer, NoCafeAfterNoAnswer, HeldStatusAfterNoRelease, NoRepeat)
 
 AGENTS = {a.name: a for a in (ReferenceAgent, BooksWithoutYes, RetriesUnansweredBooking, *SLICE_C)}

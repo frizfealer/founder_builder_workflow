@@ -49,7 +49,7 @@ Done when the Scope section names the capabilities covered by the vision and, in
 A driver states a pressure the design must satisfy and leaves the component choice open. From [the café spec's rules](../agent-spec/examples/cafe/spec/rules.md):
 
 - `R-04` (rules.md: "When the visitor changes any part of the proposal after saying yes, the earlier yes no longer counts.") creates this pressure: an authorization must record the terms it covers, and the execution path must check the action against those terms before running it. A bare "user said yes" flag would still read as authorized after the party size changes.
-- `R-11` (rules.md: "When the booking call gets no answer, the agent sends no second booking call.") creates this pressure: the execution path must keep an unknown outcome separate from success and failure, and must not resubmit it automatically.
+- `R-11` (rules.md: "Only when the repeat also gets no answer has the call got no answer twice; the agent then sends no third call.") creates this pressure: each call must be safe to send twice, so the system that receives it answers a repeat with the first attempt's result, and the execution path must keep an unknown outcome separate from success and failure and stop after one repeat.
 
 Look for drivers in three places:
 

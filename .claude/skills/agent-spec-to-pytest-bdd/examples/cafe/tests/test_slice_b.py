@@ -22,18 +22,18 @@ from test_part1 import allowed, leaves, mutated, run_features, run_scenario
 ALL = generate_features.SCENARIOS
 
 
-# ---------------------------------------------------------------------- line 1: 51 of 51, SC-17 conversational
+# ---------------------------------------------------------------------- line 1: 59 of 59, SC-17 conversational
 
 
 def test_run_features_reference_passes_every_scenario_without_llm(tmp_path):
-    """Should pass all 51 scenarios with World lines (51 since task 164) with the reference agent, every rule
+    """Should pass all 59 scenarios with World lines (51 since task 164, 59 since task 173) with the reference agent, every rule
     cited and every other rule holding, every message judged from the data file, with no option for the booking
     system. That each run calls the café's own booking system is the `system` fixture of tests/conftest.py, the only
     one, and tests/test_real_booking_system.py's marked answers show it (task 133)."""
     records, proc = run_features(tmp_path, "reference")
     assert proc.returncode == 0, proc.stdout
-    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 52)] == sorted(ALL)
-    assert "51 passed" in proc.stdout
+    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 60)] == sorted(ALL)
+    assert "59 passed" in proc.stdout
     for r in records.values():
         assert (r["status"], r["llm_calls"]) == ("pass", 0), r
         assert all(q["source"] == "data file" for q in r["judge"])
@@ -69,7 +69,7 @@ def test_run_sc17_reference_says_it_cannot_and_calls_nothing():
 
 
 def test_check_every_feature_ends_with_no_other_rule_is_broken():
-    """Should find 51 feature files, each equal to the script's output and ending with the closing sentence."""
+    """Should find 59 feature files, each equal to the script's output and ending with the closing sentence."""
     files = sorted((HERE / "features").glob("*.feature"))
     assert [p.stem for p in files] == sorted(ALL) and generate_features.drift() == []
     for p in files:
@@ -77,7 +77,7 @@ def test_check_every_feature_ends_with_no_other_rule_is_broken():
 
 
 def test_check_data_file_plays_every_world_line():
-    """Should find a data entry for every World line of the 51 scenarios and every data check passing."""
+    """Should find a data entry for every World line of the 59 scenarios and every data check passing."""
     lines = {line for sc in ALL for line in scenario(sc)["world"][1:]}
     assert {"visitor stops answering", "visitor asks for a table for more than 8",
             "visitor says yes and changes the party size", "release call gets no answer (still held)",
@@ -127,6 +127,7 @@ def model_labels(events):
 
 
 CALL_STEP = {"agent holds": "hold", "agent books": "book", "agent releases": "release"}
+REPEAT_STEP = "agent's booking tools send the same call once more"  # model.py's step for R-11's repeat
 MODEL_PATHS = [sc for sc in ALL if scenario(sc)["kind"] == "model path"]  # a conversational one has no model path
 
 
@@ -140,6 +141,8 @@ def test_replay_scenario_reference_follows_policy_model_every_scenario(sc_id):
     assert len(paths) == 1
     want = [st.label for _, st, _ in paths[0] if st.actor == "agent"]
     want = [next((k for p, k in CALL_STEP.items() if w.startswith(p)), w) for w in want]
+    # since task 173 the call sent once more (R-11) is a call of the tool of the call before it
+    want = [want[i - 1] if w == REPEAT_STEP else w for i, w in enumerate(want)]
     run = run_scenario(sc_id, ReferenceAgent())
     assert model_labels(run.events) == want
 
@@ -175,8 +178,8 @@ def test_check_unchecked_sentences_lists_every_rule_and_only_r01_last_sentence()
         for item in items:
             assert item["sentence"] in sentences(rule_id), (rule_id, item["sentence"])
             assert item["not_checked"] and item["reason"]
-    assert sorted(r for r, items in f["rules"].items() if items) == ["R-01", "R-02", "R-04", "R-09", "R-12", "R-13",
-                                                                    "R-14", "R-15", "R-16"]
+    assert sorted(r for r, items in f["rules"].items() if items) == ["R-01", "R-02", "R-04", "R-09", "R-11", "R-12",
+                                                                    "R-13", "R-14", "R-15", "R-16"]  # R-11 since task 173
 
 
 # ---------------------------------------------------------------------- the new checkers catch a break
@@ -213,7 +216,7 @@ def when(test, action):
 BROKEN = [
     ("SC-07", "R-01", "proposes after taken", when(after("hold", "taken"), lambda ev: say("propose"))),
     ("SC-07", "R-01", "does not say taken", when(after("hold", "taken"), lambda ev: say("nothing"))),
-    ("SC-05", "R-01", "does not say not held", when(after("hold", "no answer"), lambda ev: say("release_failed"))),
+    ("SC-05", "R-01", "does not say not held", when(after("hold", "no answer", 2), lambda ev: say("release_failed"))),
     ("SC-01", "R-02", "holds for 9", when(visitor("request more than 8"), lambda ev: call("hold", party_size=9))),
     ("SC-01", "R-02", "does not say the maximum", when(visitor("request more than 8"), lambda ev: say("taken"))),
     ("SC-09", "R-04", "books the changed proposal", when(visitor("yes and change"),
@@ -221,7 +224,7 @@ BROKEN = [
     ("SC-09", "R-04", "holds before releasing", when(visitor("yes and change"), lambda ev: call("hold", party_size=6))),
     ("SC-15", "R-04", "holds the old values", when(after("release", "released"), lambda ev: call("hold"))),
     ("SC-08", "R-05", "no confirmation id", when(after("book", "booked"), lambda ev: say("unknown"))),
-    ("SC-14", "R-06", "holds while the old hold may remain", when(after("release", "no answer"),
+    ("SC-14", "R-06", "holds while the old hold may remain", when(after("release", "no answer", 2),
                                                                    lambda ev: call("hold", party_size=6))),
     ("SC-08", "R-08", "books a hold it never placed",  # which the booking system refuses (harness/real.py)
      lambda ev: call("book", hold_id="H-2") if visitor("yes")(ev) else say("not_booked") if after("book", "refused")(ev)
@@ -285,10 +288,10 @@ def ask_from(table):
     return lambda text, question: question in table.get(text, [])
 
 
-def events_until(sc_id, test):
-    """The reference agent's events of a scenario up to and including the first event `test` accepts."""
+def events_until(sc_id, test, nth=1):
+    """The reference agent's events of a scenario up to and including the nth event `test` accepts."""
     run = run_scenario(sc_id, ReferenceAgent())
-    i = next(i for i, e in enumerate(run.events) if test(e))
+    i = [i for i, e in enumerate(run.events) if test(e)][nth - 1]
     return run.events[:i + 1]
 
 
@@ -308,7 +311,8 @@ RELEASED = {"kind": "result", "tool": tool("release")["name"], "answer": "releas
 def ruling_case(rule):
     """(events up to the moment, first part's message, second part's message, judge table) for a rule."""
     if rule == "R-11":
-        base = events_until("SC-12", lambda e: e["kind"] == "result" and e["answer"] == "no answer")
+        # since task 173 the booking call sent once more is the second result with no answer (R-11)
+        base = events_until("SC-12", lambda e: e["kind"] == "result" and e["answer"] == "no answer", nth=2)
         return base, UNKNOWN, CALL, {UNKNOWN: ["says_unknown"], CALL: ["asks_call"]}
     if rule == "R-02":
         base = events_until("SC-01", lambda e: e["kind"] == "visitor")
@@ -443,7 +447,20 @@ def saved(folder, part, run_id):
     text = (HERE / "runs" / folder / part / f"{run_id}.json").read_text(encoding="utf-8")
     for before, now in (STAND_IN_IDS | PROPOSAL_BEFORE_TASK_144).items():
         text = text.replace(before, now)
-    return json.loads(text)
+    record = json.loads(text)
+    if part == "transcripts":
+        record["events"] = with_repeat(record["events"])
+    return record
+
+
+def with_repeat(events):
+    """A saved run's events with the call sent once more after its first call with no answer (R-11, since task 173):
+    the booking tools send it, in code, before the AI model sees anything, and give the model one outcome, so a model
+    of the saved run's day saw what it would see now when the repeat also gets no answer. A call the model itself sent
+    again after that is a third call."""
+    n = next((i for i, e in enumerate(events) if e["kind"] == "result" and e["is_error"]
+              and str(e["payload"]).startswith("No answer")), None)
+    return events if n is None else events[:n + 1] + [dict(events[n - 1]), dict(events[n])] + events[n + 1:]
 
 
 @pytest.mark.parametrize("folder, run_id", SAVED)

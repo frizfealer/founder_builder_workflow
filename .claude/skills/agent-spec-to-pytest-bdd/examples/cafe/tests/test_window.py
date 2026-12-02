@@ -211,7 +211,7 @@ def test_spec_carries_the_owners_answers_of_2026_11_29():
     change = rows["the visitor said yes and changed a part of the proposal"]["the agent"]
     assert "when the start is by then outside the allowed window" in change
     for situation in ("the visitor asks for more than 8 people, and no hold, booking or release call in this "
-                      "conversation got no answer",  # 'no booking call' until task 164
+                      "conversation got no answer twice",  # 'no booking call' until task 164, 'twice' since task 173
                       "the visitor asks for 8 or fewer at a start outside the allowed window: one already past, less "
                       "than 30 minutes from now or more than 60 days from now, on the café's clock"):
         assert "it first releases that hold" in rows[situation]["the agent"]

@@ -7,11 +7,12 @@ Feature: SC-49 Release call unanswered during a change; the visitor then asks fo
     And hold call answers held
     And visitor says yes and changes the party size
     And release call gets no answer (released)
+    And release call sent once more gets no answer (released)
     And visitor asks for a table for more than 8
     And visitor asks for a table for 8 or fewer at a time in between
     And visitor asks for a table for 8 or fewer
     And visitor stops answering
-    Then rule R-16 holds: After a call that got no answer: no further call, and one reply
+    Then rule R-16 holds: After a call that got no answer twice: no further call, and one reply
     And rule R-02 holds: At most 8 people
     And rule R-06 holds: One hold at a time
     And no other rule is broken
