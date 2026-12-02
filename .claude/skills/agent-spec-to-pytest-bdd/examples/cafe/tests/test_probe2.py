@@ -43,7 +43,11 @@ def test_build_prompt_no_r11_leaves_out_section_row_and_decision():
     sentence on a party over 8 after that call, and since task 162 R-16's section, its row and D-22, which forbid any
     call after one that got no answer and so a second booking call, and since task 164 the rows of a hold call and a
     release call that got no answer, which name R-16, and D-24, which states R-16's one reply; task 160's row for more
-    than 8 people after a booking call is merged into R-16's row since then. Nothing else."""
+    than 8 people after a booking call is merged into R-16's row since then. Nothing else. So since task 164 the prompt
+    loses more than R-11's words: R-01's words for a hold call that got no answer and R-06's and R-07's for a release
+    call that got no answer leave with those rows. Task 56's saved runs of condition a (runs/probe2) were sent the
+    prompt of their day, which held the rows for a hold call and for a release call during a change that got no
+    answer, and had no R-16, so a rerun by this name does not repeat them."""
     text = system_prompt("no-R-11")
     assert "## R-11 " not in text and "| the booking call got no answer |" not in text and "| D-02 |" not in text
     assert "| D-21 |" not in text and "R-11" not in text

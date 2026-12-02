@@ -97,8 +97,9 @@ def test_rows_ask_the_visitor_to_call_the_cafe_after_each_call():
     release = ROWS["the release call got no answer"]["the agent"]
     assert release.startswith("says first the limit the visitor's request breaks, if any, and asks for no new party "
                               "size or time;")
-    assert "during a change, says it could not release the earlier hold and proposes nothing new, and the same when " \
-           "it released first for a request that breaks a limit" in release
+    assert "during a change, says it could not release the earlier hold and proposes nothing new;" in release
+    assert "when it released first for any other request that breaks a limit, says it could not release the earlier " \
+           "hold and proposes nothing new;" in release
     assert "after the visitor withdrew, says the hold could not be released and that nothing was booked" in release
     assert release.endswith("in each case, asks the visitor to call the café")
     assert "outranks the rows of \"What the agent does\" for the turn of the call that got no answer and for those " \
@@ -115,14 +116,21 @@ def test_rows_ask_the_visitor_to_call_the_cafe_after_each_call():
 def test_release_sent_first_for_a_table_whose_hold_expired_twice_has_its_status():
     """Should give, in R-16, in the row for a release call that got no answer and in R-16's row, the status of a release
     call sent first when the visitor asks again for a table whose hold expired twice and another table is held: the
-    hold could not be released and the table could not be booked (task 164's review, finding 1)."""
-    status =("after a release call sent first for a request for a table whose hold expired twice in this conversation, "
-              "that the hold could not be released and that the table could not be booked;")
+    hold could not be released and the table could not be booked (task 164's review, finding 1); and that status alone
+    when that request also breaks a limit, the words for a release sent first for a request that breaks a limit being
+    for any other such request (the second review, finding 1)."""
+    status = ("after a release call sent first for a request for a table whose hold expired twice in this conversation, "
+              "that the hold could not be released and that the table could not be booked, also when the request "
+              "breaks a limit; after a release call sent first for any other request that breaks a limit, that it could "
+              "not release the earlier hold;")
     group, = [r["the agent"] for s, r in ROWS.items() if s.startswith(GROUP_ROW)]
     assert status in rule_text("R-16") and status in group
     assert "when it released first for a table whose hold expired twice in this conversation, says the hold could " \
-           "not be released and that the table could not be booked;" in ROWS["the release call got no answer"][
-               "the agent"]
+           "not be released and that the table could not be booked, also when the request breaks a limit; when it " \
+           "released first for any other request that breaks a limit, says it could not release the earlier hold" \
+           in ROWS["the release call got no answer"]["the agent"]
+    for text in (rule_text("R-16"), group, ROWS["the release call got no answer"]["the agent"]):
+        assert "first for a request that breaks a limit" not in text
 
 
 def test_group_row_states_the_limit_and_asks_for_no_new_size_or_time():
@@ -340,9 +348,12 @@ def test_r16_breaks_on_a_new_time_asked_after_a_call_with_no_answer(sc, means, s
 
 
 @pytest.mark.parametrize("sc", ["SC-22", "SC-24"])
-def test_r16_breaks_when_the_yes_before_the_change_is_told_it_may_ask_again(sc):
-    """Should break R-16 when the yes to the proposal shown before a change that a call with no answer stopped is told
-    the change could not be made and that the visitor may ask again, as the row said before task 164, and hold R-03."""
+def test_r16_breaks_when_the_yes_before_the_change_gets_the_answer_of_a_change_failed_with_every_call_answered(sc):
+    """Should break R-16 when the yes to the proposal shown before a change that a call with no answer stopped gets the
+    answer of the row for a change that failed with every call answered, as the row said before task 164: the change
+    could not be made and the visitor may ask again; and hold R-03. R-16 breaks on what that answer leaves out of
+    R-16's reply, the request to call the café, and in SC-24 also that the table could not be held, and not on 'may
+    ask again': its words 'does not say the visitor may ask again' are listed unchecked in unchecked_sentences.json."""
     run = run_scenario(sc, ReferenceAgent())
     c, = [i for i, e in enumerate(run.events) if e["kind"] == "visitor" and e["means"] == "yes after a failed change"]
     events = run.events[:c + 1] + [say("change_failed")]

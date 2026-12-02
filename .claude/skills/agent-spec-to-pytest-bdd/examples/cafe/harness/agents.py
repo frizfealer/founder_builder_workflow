@@ -1,8 +1,8 @@
 """The reference agent and its broken variants: plain Python that fills the agent slot, no LLM.
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
-state it, and for SC-17 and SC-33 to SC-37, which model.py has no path for, as their rows state it) for the situations
-of SC-01 to SC-45, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
+state it, and for SC-17, SC-33 to SC-37 and SC-51, which model.py has no path for, as their rows state it) for the
+situations of SC-01 to SC-51, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
 request outside the allowed window gets the window sentence and no hold, as does a hold again after an expiry or a
 hold of the changed table whose start is by then outside it, and a day named by a word is held on the date the clock
 gives it. It counts expired holds per table, its date, time and party size (R-10, C-31), and does not hold a table
