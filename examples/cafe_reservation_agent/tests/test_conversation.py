@@ -77,6 +77,25 @@ def test_unanswered_booking_reaches_the_model_as_unknown():
                                                   "table was booked."}
 
 
+def test_hold_after_an_unanswered_booking_reaches_no_booking_system_and_tells_the_model_the_limit_and_the_status():
+    """Should send no call when the model holds a table for 9 after a booking call that got no answer, and tell it
+    first the limit the request breaks, then that it is not known whether the table was booked (R-16)."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
+                          ("tool", "visitor_said_yes", TERMS), ("tool", "book_held_table", {}),
+                          ("text", "It is not known whether it was booked."),
+                          ("tool", "hold_table", TERMS | {"party_size": 9}), ("text", "Please call the café."))
+    conversation = Conversation(model, at_now)
+    turn(conversation, "A table for 8, please.", Answered({"answer": "held", "hold_id": "H-1001"}))
+    turn(conversation, "Yes.", Unanswered())
+    steps = turn(conversation, "Make it a table for 9.")
+    assert steps == [Say("Please call the café.")]
+    assert last_tool_result(model) == {
+        "status": "refused",
+        "meaning": "The largest party is 8 people. A booking call in this conversation got no answer and may have "
+                   "booked the table, so no other table can be held. It is not known whether the table was booked. "
+                   "This call sent nothing to the booking system."}
+
+
 def test_hold_for_more_than_8_reaches_no_booking_system():
     """Should refuse a model that holds a table for 9, sending no hold call, and tell it the largest party is 8."""
     model = ScriptedModel(("tool", "hold_table", TERMS | {"party_size": 9}),
@@ -188,24 +207,27 @@ def test_instructions_after_a_call_that_got_no_answer_give_the_limit_what_is_not
     the limit the request breaks, then what could not be done or is not known for that call, and asks the visitor to
     call the café, with no new party size or time asked for and no "you may ask again" (R-16, D-24)."""
     system = instructions_sent()
-    assert ('From that answer on, do not call hold_table, book_held_table, release_hold or change_proposal again in '
-            "this conversation, whatever the visitor asks") in system
-    assert ("Your message in the turn of that answer, and your message to every later request that would need one of "
-            "those calls or that breaks a limit, says the following, in this order, each time in full, also when an "
-            "earlier message already said it. In the turn of that answer, the request is the one the visitor made in "
-            "that turn. Such a request is one for a table, a question about free tables that gives the date, the time "
-            "and the party size, a withdrawal, a yes, a yes "
-            "again or a request to try again, a change, a yes to the proposal shown before a change, or any request "
-            "for more than 8 people, for a time in between or for a start outside the window of step 1.") in system
-    assert ("a. First the limit the request breaks, if any: that the largest party is 8 people, that bookings start "
-            "only on the hour or the half hour, or that a booking must start at least 30 minutes and at most 60 days "
-            "from now.") in system
-    assert "No tool checks the window now: work it out yourself from today's date and the time now" in system
+    assert ("From that answer on, the tools send nothing more to the booking system in this conversation: they refuse "
+            'every hold, booking, release and change. Their answer, "unknown" in the turn of that call and "refused" '
+            "after it, names first each limit the request breaks, if any: that the largest party is 8 people, that "
+            "bookings start only on the hour or the half hour, or that a booking must start at least 30 minutes and at "
+            "most 60 days from now. Then it says what could not be done or is not known. The tools check the limits on "
+            "the café's clock; do not check them yourself.") in system
+    assert ("So to every later request that would need a call or that breaks a limit, still call the tool it would "
+            "need, with the terms the visitor asked for, and read its answer; it sends nothing. Such a request is one "
+            "for a table, also for more than 8 people, for a time in between or for a start outside the window of step "
+            "1, or a question about free tables that gives the date, the time and the party size: call hold_table. A "
+            "change: call change_proposal. A withdrawal: call release_hold. A yes, a yes again, a request to try again "
+            "or a yes to the proposal shown before a change: call visitor_said_yes, then book_held_table.") in system
+    assert ("Your message in the turn of that answer, and your message to every such later request, says the "
+            "following, in this order, each time in full, also when an earlier message already said it:") in system
+    assert "a. First each limit the tool's answer names, if any." in system
     assert ("b. For a yes to the proposal shown before a change that the call stopped: that the change could not be "
             "made.") in system
-    assert ("c. What could not be done or is not known. It depends only on which call got no answer, never on what "
-            "the visitor asks now, so every later message says it as your message in the turn of that answer did:") \
-        in system
+    assert ("c. What could not be done or is not known, as the tool's answer says it. It depends only on which call got "
+            "no answer, never on what the visitor asks now, so every later message says it as your message in the "
+            "turn of that answer did:") in system
+    assert "work it out yourself" not in system and "count the minutes" not in system
     for status in ('hold_table "unknown", or change_proposal "unknown" after the earlier hold was released: that the '
                    "table could not be held",
                    'book_held_table "unknown": that it is not known whether the table was booked',

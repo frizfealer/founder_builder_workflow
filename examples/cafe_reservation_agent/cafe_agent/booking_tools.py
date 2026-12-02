@@ -4,8 +4,7 @@ They keep one conversation's booking record, the held table and its terms, the v
 answers, whether that proposal was withdrawn, how many times each table's hold expired, and how each call ended, and
 they refuse what the rules forbid, so a rule holds even when the conversation agent's model errs:
 - a hold is refused for a party of more than MAX_PARTY, the largest table (D5, R-02), and so is a change to one,
-  before the held table is released. The refusal asks for a new party size only when no call in the conversation got
-  no answer, since after one no table can be held, whatever the party size;
+  before the held table is released. The refusal asks for a new party size;
 - a hold is refused for a start time that is not on the hour or the half hour (C-16, R-13). A change to one lets go
   of the held table, as a visitor who asks for a time in between while a table is held does (C-20, D-12): it is
   released, and the changed table is not held, whatever the party size;
@@ -32,7 +31,12 @@ they refuse what the rules forbid, so a rule holds even when the conversation ag
   done its work (D2); so once a booking call got no answer, no booking call is sent again in the conversation, of
   that table or any other (R-11), and no release either, since the hold may now be a reservation, which the agent
   neither changes nor cancels (R-08); a hold the call did not book lapses by itself after its 10 minutes. The table
-  may be booked or still held, so no other table is held either (R-06), and no refusal says it is held.
+  may be booked or still held, so no other table is held either (R-06), and no refusal says it is held;
+- once any call got no answer, every hold, booking, release and change is refused and sends nothing (R-16). The
+  refusal names first each limit the request breaks, worked out as a hold works it out while every call is answered:
+  a party of more than MAX_PARTY, a time in between, a start outside the window on the clock now; then why nothing
+  more is sent, and what that call left not done or not known, which depends only on that call and why it was sent
+  (`NoAnswer`). So the conversation agent repeats the limit and the status, and works out neither.
 
 The tools do no I/O. `hold`, `book`, `release` and `change` are generators: each yields each SystemCall it sends,
 is sent back the booking system's reply (Answered or Unanswered), and returns the Outcome for the conversation agent.
@@ -125,29 +129,54 @@ class Outcome:
     proposal: int | None = None  # a held table's proposal number, which the visitor's yes to it names
 
 
-def _party_refusal(terms, what_was_done, table_can_be_held):
+def _party_refusal(terms, what_was_done):
     """The refusal of a table for a party larger than MAX_PARTY, the largest table (D5, R-02), or None when the party
-    fits. `what_was_done` is the sentence that says what was sent and what is held, which depends on the caller. It
-    asks for a new party size only when `table_can_be_held`: after a call that got no answer no table can be held in
-    the conversation, whatever the party size, so it then adds nothing, and the prompt says what to tell the visitor."""
+    fits. `what_was_done` is the sentence that says what was sent and what is held, which depends on the caller."""
     if terms.party_size <= MAX_PARTY:
         return None
-    ask = f" Tell the visitor the largest party is {MAX_PARTY} and ask for a new party size." if table_can_be_held \
-        else ""
-    return Outcome(REFUSED, f"The largest party is {MAX_PARTY}. {what_was_done}{ask}")
+    return Outcome(REFUSED, f"The largest party is {MAX_PARTY}. {what_was_done} Tell the visitor the largest party is "
+                            f"{MAX_PARTY} and ask for a new party size.")
 
-
-# Why no table can be held after a booking call that got no answer. It says neither that the table is held nor that
-# nothing was booked, since that call may have booked it (R-11, R-06).
-_BOOKING_UNANSWERED_HOLD_REFUSAL = (
-    "A booking call in this conversation got no answer and may have booked the table, so no other table can be held. "
-    "It is not known whether the table was booked. This call sent nothing to the booking system.")
 
 # Why a start outside the allowed window is not held, and what the agent then tells the visitor: both limits, and a
 # request for another time that names none, since only a hold's answer may say a time is free (R-14, R-01).
 _OUTSIDE_WINDOW = f"A booking must start {window.WINDOW}, on the café's clock, and the start asked for is not."
 _TELL_THE_WINDOW = (f" Tell the visitor a booking must start {window.WINDOW}, and ask for another date or time. Do not "
                     "suggest a time, and do not say any time is free, available or taken.")
+
+
+def _limits_broken(terms, now):
+    """Each limit a request for these terms breaks at now, a datetime with a time zone, as a sentence the agent states
+    first after a call that got no answer (R-16): the party, the time on the hour or the half hour, and the window,
+    each as `hold` checks it while every call is answered (R-02, R-13, R-14), and every one the terms break, not only
+    the first. A time or a date not written HH:MM or YYYY-MM-DD names no limit that needs it."""
+    broken = []
+    if terms.party_size > MAX_PARTY:
+        broken.append(f"The largest party is {MAX_PARTY} people.")
+    if is_hh_mm(terms.time) and not is_start_time(terms.time):
+        broken.append("Bookings start only on the hour or the half hour, and the time asked for is not one of those.")
+    if is_hh_mm(terms.time) and is_yyyy_mm_dd(terms.date) and not window.is_inside(terms.date, terms.time, now):
+        broken.append(_OUTSIDE_WINDOW)
+    return broken
+
+
+@dataclass(frozen=True)
+class NoAnswer:
+    """The call of the conversation that got no answer, as every later refusal tells the agent of it (R-16). There is
+    at most one: after it the tools send nothing."""
+    why: str  # why no other table can be held, from what that call may have done
+    status: str  # what could not be done or is not known, which the agent tells the visitor after the limit
+
+
+# A booking call that got no answer may have booked the table, so its record says neither that the table is held nor
+# that nothing was booked (R-11, R-06).
+_BOOKING_NO_ANSWER = NoAnswer("A booking call in this conversation got no answer and may have booked the table, so no "
+                              "other table can be held.", "It is not known whether the table was booked.")
+_HOLD_NO_ANSWER = NoAnswer("A hold call in this conversation got no answer and may have held a table, so no other "
+                           "table can be held.", "The table could not be held, because the booking system did not "
+                                                 "answer.")
+_RELEASE_NO_ANSWER = ("A release call in this conversation got no answer, so the earlier table may still be held, and "
+                      "no other table can be held.")
 
 
 @dataclass(frozen=True)
@@ -183,6 +212,7 @@ class BookingTools:
     visitor_messages: int = 0
     proposals: int = 0  # the tables held in the conversation, each a proposal; the held table's is the last
     expiries: dict[tuple, int] = field(default_factory=dict)  # per table, by Terms.table: its holds that expired
+    no_answer: NoAnswer | None = None  # the call that got no answer; None while every call was answered
 
     def visitor_message(self):
         """The visitor sent a message. Call it for each one, before the agent acts on it: a yes counts only when
@@ -208,9 +238,10 @@ class BookingTools:
         makes it: the withdrawn hold is released before the new table is held (R-04, R-06)."""
         if self.held is not None and self.held.withdrawn:
             return (yield from self.change(terms))
+        if self.no_answer is not None:  # checked first: `held` may name a table that is now booked
+            return Outcome(REFUSED, self._no_answer_refusal(terms))
         refusal = self._hold_refusal()
-        too_large = _party_refusal(terms, refusal or "Nothing was sent to the booking system and nothing is held.",
-                                   self._unanswered_call_refusal() is None)
+        too_large = _party_refusal(terms, refusal or "Nothing was sent to the booking system and nothing is held.")
         if too_large:
             return too_large
         if refusal:
@@ -243,6 +274,7 @@ class BookingTools:
         answer = yield from self._send(SystemCall(HOLD, {"date": terms.date, "time": terms.time,
                                                          "party_size": terms.party_size, "name": terms.name}))
         if answer is None:
+            self.no_answer = _HOLD_NO_ANSWER
             return Outcome(UNKNOWN, "The booking system did not answer, so it is not known whether the table is held. "
                                     "Nothing can be proposed for it.")
         if answer["answer"] == HELD:
@@ -261,11 +293,14 @@ class BookingTools:
             return Outcome(REFUSED, "A booking call in this conversation got no answer and may have booked the table, "
                                     "so a booking call is never sent again. It is not known whether the table was "
                                     "booked. This call sent nothing to the booking system.")
+        if self.no_answer is not None:
+            return Outcome(REFUSED, self._no_answer_refusal())
         refusal = self._booking_refusal()
         if refusal:
             return Outcome(REFUSED, f"{refusal} Nothing was sent to the booking system and nothing was booked.")
         answer = yield from self._send(SystemCall(BOOK, {"hold_id": self.held.hold_id}))
         if answer is None:
+            self.no_answer = _BOOKING_NO_ANSWER
             return Outcome(UNKNOWN, "The booking system did not answer, so it is not known whether the table was booked.")
         if answer["answer"] == BOOKED:
             self.held = None
@@ -293,14 +328,23 @@ class BookingTools:
                                     "so no release is sent: a reservation is neither changed nor cancelled. It is not "
                                     "known whether the table was booked; if it was not, its hold lapses by itself "
                                     "within 10 minutes. This call sent nothing to the booking system.")
+        if self.no_answer is not None:
+            return Outcome(REFUSED, self._no_answer_refusal())
         if self.held is None:
             return Outcome(REFUSED, "No table is held, so there is nothing to release. Nothing was sent to the booking "
                                     "system.")
+        return (yield from self._release("The hold could not be released, and nothing was booked."))
+
+    def _release(self, status):
+        """Withdraw the held table's proposal and send the release of its hold. When the release gets no answer, the
+        record keeps `status`, what the agent tells the visitor of it, which depends on why the release was sent
+        (R-16): the visitor withdrew, or it came first in a change."""
         hold_id, self.held = self.held.hold_id, None
         answer = yield from self._send(SystemCall(RELEASE, {"hold_id": hold_id}))
         if answer is None:
-            return Outcome(UNKNOWN, "The booking system did not answer, so it is not known whether the hold was "
-                                    "released. Nothing was booked, and no table can be held in this conversation.")
+            self.no_answer = NoAnswer(_RELEASE_NO_ANSWER, status)
+            return Outcome(UNKNOWN, f"The booking system did not answer, so it is not known whether the hold was "
+                                    f"released. {status}")
         if answer["answer"] == RELEASED:
             return Outcome(SUCCEEDED, "The hold is released. Nothing was booked and nothing is held.")
         raise ValueError(f"the booking system answered a release with {answer!r}")
@@ -316,50 +360,49 @@ class BookingTools:
         changed one (C-20, C-28)."""
         if self.held is None:
             return (yield from self.hold(terms))
+        if self.no_answer is not None:  # a booking call's: any other call that got no answer let go of `held`
+            # The table may be booked: it is neither said to be held nor withdrawn (R-11).
+            return Outcome(REFUSED, f"{self._no_answer_refusal(terms)} The change could not be made.")
+        now = self.clock()
         allowed_start = (is_start_time(terms.time) and is_yyyy_mm_dd(terms.date)
-                         and window.is_inside(terms.date, terms.time, self.clock()))
+                         and window.is_inside(terms.date, terms.time, now))
         if allowed_start:  # else the table is let go of first, whatever the party (C-20, C-28)
-            # After an unanswered booking the table may be booked: it is neither said to be held nor withdrawn (R-11).
-            unanswered = self._booking_unanswered()
-            too_large = _party_refusal(terms, _BOOKING_UNANSWERED_HOLD_REFUSAL if unanswered else (
-                "Nothing was sent to the booking system, and the table held before is still held, but the proposal "
-                "shown is withdrawn, so a yes to it books nothing."), self._unanswered_call_refusal() is None)
+            too_large = _party_refusal(terms, "Nothing was sent to the booking system, and the table held before is "
+                                              "still held, but the proposal shown is withdrawn, so a yes to it books "
+                                              "nothing.")
             if too_large:
-                if not unanswered:
-                    self.held = replace(self.held, withdrawn=True)
+                self.held = replace(self.held, withdrawn=True)
                 return too_large
-        released = yield from self.release()
-        if released.status != SUCCEEDED:
-            return Outcome(released.status, f"{released.meaning} The change could not be made: the changed table "
-                                            "was not held.")
+        if self.expiries.get(terms.table, 0) >= MAX_EXPIRIES:
+            status = (f"The hold could not be released, and the table asked for could not be booked: its hold expired "
+                      f"{MAX_EXPIRIES} times.")
+        else:
+            status = "The earlier hold could not be released, so no new table can be proposed."
+        released = yield from self._release(status)
+        if released.status != SUCCEEDED:  # the release got no answer: the turn's reply states the limits first (R-16)
+            return Outcome(released.status, " ".join([*_limits_broken(terms, now), released.meaning,
+                                                      "The change could not be made: the changed table was not "
+                                                      "held."]))
         held = yield from self.hold(terms)
         failed = "" if held.status == SUCCEEDED else " The change could not be made."
         return Outcome(held.status, f"The earlier hold is released. {held.meaning}{failed}")
 
     def _hold_refusal(self):
-        """Why no table can be held now, saying only what the record knows of the table that is held or may be, and
-        that nothing was sent; or None when nothing is held or may be (R-06, R-11)."""
-        refusal = self._unanswered_call_refusal()  # checked first: `held` may name a table that is now booked
-        if refusal:
-            return refusal
+        """Why no table can be held now, while every call was answered: a table is held, and that nothing was sent; or
+        None when nothing is held (R-06)."""
         if self.held is not None:
             return ("A table is already held for the visitor, and only one can be held at a time. Nothing was sent to "
                     "the booking system.")
         return None
 
-    def _unanswered_call_refusal(self):
-        """Why no table can be held for the rest of the conversation, after a call that got no answer; or None when
-        every call was answered (R-06, R-11). Unlike a held table, which a release frees, this lasts, so a refusal on
-        this ground asks the visitor for nothing."""
-        if self._booking_unanswered():
-            return _BOOKING_UNANSWERED_HOLD_REFUSAL
-        if any(c.call.tool == RELEASE and c.answer is None for c in self.calls):
-            return ("A release call in this conversation got no answer, so the earlier table may still be held, and no "
-                    "other table can be held. Nothing was sent to the booking system.")
-        if any(c.call.tool == HOLD and c.answer is None for c in self.calls):
-            return ("A hold call in this conversation got no answer and may have held a table, so no other table can "
-                    "be held. Nothing was sent to the booking system.")
-        return None
+    def _no_answer_refusal(self, terms=None):
+        """The refusal of any call after a call that got no answer, for a request for `terms`, or for one with no
+        terms, a booking or a release (R-16): each limit the terms break, why no other table can be held, what that
+        call left not done or not known, and that this call sent nothing. Unlike a held table, which a release frees,
+        this lasts, so it asks the visitor for nothing."""
+        limits = _limits_broken(terms, self.clock()) if terms else []
+        return " ".join([*limits, self.no_answer.why, self.no_answer.status,
+                         "This call sent nothing to the booking system."])
 
     def _booking_unanswered(self):
         """Whether a booking call in this conversation got no answer. That call may have booked the table, so a
