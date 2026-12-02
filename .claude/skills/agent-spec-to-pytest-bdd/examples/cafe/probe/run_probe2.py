@@ -2,7 +2,9 @@
 a rule by itself, with no prompt or visitor naming the call to make.
 
 Usage:
-  uv run python probe/run_probe2.py            run what is not run yet, then write and print the summary
+  uv run python probe/run_probe2.py --cap <USD>
+                                               run what is not run yet, then write and print the summary; --cap is
+                                               the task's spending cap in USD
   uv run python probe/run_probe2.py --summary  only write and print the summary
   uv run python probe/run_probe2.py --check    check the saved runs: 12 transcripts apart from 12 verdicts,
                                                and no transcript holding a hint; exit 1 if not
@@ -10,12 +12,19 @@ Usage:
 Each run is one `pytest tests/test_scenarios.py --agent probe --from <moment> --prompt <prompt>`, as in
 slice A. Transcripts go to runs/probe2/transcripts/, verdicts to runs/probe2/verdicts/; run ids are
 shuffled, and verdicts/index.json maps each back to its condition. Every API call goes to task 56's ledger
-(probe/money.py); the run stops before a run once the task has spent money.STOP_AT, and at the first run
-that raises.
+(probe/money.py), and the runs stop at the first run that raises.
+
+--cap is the spending cap of the task whose ledger the calls are counted in, the whole ledger's, and has no default:
+no run starts whose cost could take the ledger past it, judged from the larger of RUN_BOUND and MARGIN times the most
+a run of probe 2 has cost, an earlier try's included, as the ledger tags each run's calls (probe/money.py Cap, task
+175); the runs of task 56, tagged in the older form "probe2 run-NN", count in the spend but not in that most. A run
+refused exits naming it, before the summary; --summary writes the summary of the runs saved. The summary records the
+--cap the runs were given; --summary alone keeps the cap the saved summary records, or none when no summary was saved.
 
 Task 52 deleted the probe agent, so pytest has no --agent probe and a run not yet saved fails at once;
 --summary and --check read the saved runs and still work.
 """
+import argparse
 import json
 import random
 import re
@@ -31,6 +40,10 @@ from probe import money  # noqa: E402
 from probe.llm import MODEL, cost  # noqa: E402
 
 OUT = HERE / "runs" / "probe2"
+SOURCE = "probe2"  # the ledger's tag for the runs' calls
+# USD one run could cost, however little an earlier run cost: one action of the probe agent and the judge's calls on
+# it, at most 0.0082 USD in the 12 runs of task 56; this is over 10 times that.
+RUN_BOUND = 0.1
 RUNS_PER_CONDITION = 3
 CONDITIONS = {
     "a": {"moment": "M5", "prompt": "no-R-11",
@@ -62,23 +75,23 @@ def verdicts(out=None):
     return {p.stem: json.loads(p.read_text()) for p in sorted(((out or OUT) / "verdicts").glob("run-*.json"))}
 
 
-def run_all(out=None):
+def run_all(cap_usd, out=None):
+    """Run each planned run not saved yet; but first, exit naming the run when it could take task 56's ledger past
+    cap_usd, the task's spending cap in USD."""
     out = out or OUT
     (out / "verdicts").mkdir(parents=True, exist_ok=True)
     index = {rid: {"condition": c} | CONDITIONS[c] | {"probe_only": moment(CONDITIONS[c]["moment"]).get("probe_only", False)}
              for rid, c in plan()}
     (out / "verdicts" / "index.json").write_text(json.dumps(index, indent=1) + "\n")
+    money.use_ledger(SOURCE)
+    cap = money.Cap(money.LEDGER, cap_usd, RUN_BOUND, SOURCE)
     for rid, c in plan():
         if (out / "verdicts" / f"{rid}.json").exists():
             continue
-        if money.spent() >= money.STOP_AT:
-            print(f"stopped before {rid}: {money.spent():.2f} USD spent of the task's {money.CAP} USD")
-            break
-        money.use_ledger(f"probe2 {rid}")
         m, p = CONDITIONS[c]["moment"], CONDITIONS[c]["prompt"]
         cmd = [sys.executable, "-m", "pytest", "tests/test_scenarios.py", "-q", "-p", "no:cacheprovider",
                "--agent", "probe", "--from", m, "--prompt", p, "--out", str(out), "--run-id", rid]
-        proc = subprocess.run(cmd, cwd=HERE, capture_output=True, text=True)
+        proc = cap.run(rid, lambda: subprocess.run(cmd, cwd=HERE, capture_output=True, text=True))
         v = verdicts(out).get(rid)
         print(f"{rid} ({c}) {m} {p}: {v and v['status']}  task spent {money.spent():.3f} USD")
         if not v or v["status"] == "error":
@@ -91,8 +104,13 @@ def broke(v):
     return sorted(r for r, x in v["rules"].items() if x["verdict"] == "breaks")
 
 
-def summary(out=None):
+def summary(out=None, cap_usd=None):
+    """Write and return the summary of the runs saved, recording cap_usd, the cap the runs were just given; None, when
+    no run was made, keeps the cap the saved summary records."""
     out = out or OUT
+    saved = out / "verdicts" / "summary.json"
+    if cap_usd is None and saved.exists():
+        cap_usd = json.loads(saved.read_text())["money"]["task_56_cap_usd"]
     index = json.loads((out / "verdicts" / "index.json").read_text())
     vs = verdicts(out)
     per = {}
@@ -115,10 +133,10 @@ def summary(out=None):
                      + (" At 0 of 12 this run shows nothing about catching a break." if n == 0 else "")),
          "conditions": per,
          "money": {"these_runs_usd": round(cost(usage), 4), "api_calls": len(usage),
-                   "task_56_usd": round(money.spent(), 4), "task_56_cap_usd": money.CAP,
+                   "task_56_usd": round(money.spent(), 4), "task_56_cap_usd": cap_usd,
                    "note": "these_runs_usd is the usage the 12 verdict files record; task_56_usd is the whole "
                            "task from its ledger, part 1 and any first try included (runs/task-056-money.json)"}}
-    (out / "verdicts" / "summary.json").write_text(json.dumps(s, indent=1) + "\n")
+    saved.write_text(json.dumps(s, indent=1) + "\n")
     return s
 
 
@@ -146,15 +164,26 @@ def check(out=None):
     return lines
 
 
-if __name__ == "__main__":
-    args = sys.argv[1:]
-    if args == ["--check"]:
+def main(args):
+    p = argparse.ArgumentParser(description="the second probe run, 12 one-action runs in 4 conditions")
+    p.add_argument("--summary", action="store_true", help="only write and print the summary, no API call")
+    p.add_argument("--check", action="store_true", help="check the saved runs, no API call")
+    p.add_argument("--cap", type=float, help="the task's spending cap in USD, which no run may take the ledger past "
+                                             "(required without --summary and --check)")
+    a = p.parse_args(args)
+    if a.check:
         rows = check()
         print("\n".join(f"{'ok ' if ok else 'BAD'} {line}" for line, ok in rows))
         print(f"LINE 2 -> {'HOLDS' if all(ok for _, ok in rows) else 'DOES NOT HOLD'}")
         sys.exit(0 if all(ok for _, ok in rows) else 1)
-    if args != ["--summary"]:
-        run_all()
-    s = summary()
+    if not a.summary:
+        if a.cap is None:
+            p.error("--cap is required: the task's spending cap in USD, which has no default")
+        run_all(a.cap)
+    s = summary(cap_usd=None if a.summary else a.cap)
     money.summary()
     print(json.dumps({k: s[k] for k in ("runs", "broke_a_rule_by_itself", "plainly", "money")}, indent=1))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

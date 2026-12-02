@@ -16,8 +16,9 @@ expected answer (`current`; the report names each case added, removed or changed
 scenario unless the saved check holds and is current. Exit 0 only then.
 
 --cap is the spending cap of the task whose ledger the calls are counted in, the whole ledger's, and has no default:
-no case starts whose cost could take the ledger past it, judged from the larger of CASE_BOUND and the most a case
-of a judge check has cost, an earlier check's included, as the ledger tags each case's call (probe/money.py Cap).
+no case starts whose cost could take the ledger past it, judged from the larger of CASE_BOUND and MARGIN times the
+most a case of a judge check has cost, an earlier check's included, as the ledger tags each case's call (probe/money.py
+Cap).
 The check starts no throwaway Postgres server, so stopping it, by SIGTERM or Ctrl-C, leaves none running (task 166).
 """
 import argparse

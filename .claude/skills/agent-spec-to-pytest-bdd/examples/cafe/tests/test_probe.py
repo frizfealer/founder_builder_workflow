@@ -2,6 +2,7 @@
 Claude API: no network, no money. Task 52 deleted the probe agent; OneAction takes its place where a test
 needs an agent to say a sentence the data file does not hold or to make one call."""
 import json
+import os
 from types import SimpleNamespace
 
 import pytest
@@ -97,10 +98,11 @@ def test_judge_reply_first_word_yes_or_no_read_as_before(reply, want):
     assert r05_at_m4_with_reply(reply) == want
 
 
-def test_run_part2_preflight_cost_counts_toward_stop(tmp_path, monkeypatch, capsys):
-    """Should go on to the runs after the preflight call and count its cost toward the stop and the summary."""
+def test_run_part2_preflight_cost_counts_toward_stop(tmp_path, monkeypatch):
+    """Should go on to the runs after the preflight call and count its cost toward the cap and the summary."""
     import probe.llm
     from probe import run_part2
+    from test_cap_and_stop import ledger_with
 
     def stub_llm():
         return LLM(client=StubClient([("text", "ok")]))
@@ -109,23 +111,30 @@ def test_run_part2_preflight_cost_counts_toward_stop(tmp_path, monkeypatch, caps
     sized.create("preflight", max_tokens=1, messages=[])
     one_call = cost(sized.calls)  # what each stubbed call costs, the preflight's included
     preflight_llm = stub_llm()
+    ledger = tmp_path / "usage.jsonl"
+    monkeypatch.setenv("CAFE_USAGE_LEDGER", str(ledger))  # recorded, so run_all's own setting is undone
+    monkeypatch.setenv("CAFE_USAGE_SOURCE", "")
     monkeypatch.setattr(probe.llm, "LLM", lambda: preflight_llm)
     monkeypatch.setattr(run_part2, "OUT", tmp_path)
-    monkeypatch.setattr(run_part2, "STOP_AT", 1.5 * one_call)
+    monkeypatch.setattr(run_part2, "RUN_BOUND", one_call)
 
     def fake_pytest(cmd, **kw):
-        """One run costing one stubbed call: its verdict file only, no pytest, no API."""
+        """One run costing one stubbed call: its verdict file, and the call in the ledger, no pytest, no API."""
         rid, prompt = cmd[cmd.index("--run-id") + 1], cmd[cmd.index("--prompt") + 1]
         (tmp_path / "verdicts" / f"{rid}.json").write_text(json.dumps(
             {"run_id": rid, "prompt": prompt, "status": "pass", "usage": sized.calls,
              "rules": {"R-03": {"verdict": "holds"}, "R-11": {"verdict": "holds"}}}))
+        ledger_with(ledger, one_call, source=os.environ["CAFE_USAGE_SOURCE"])
         return SimpleNamespace(stdout="")
 
     monkeypatch.setattr(run_part2.subprocess, "run", fake_pytest)
-    run_part2.run_all()
+    with pytest.raises(SystemExit) as stop:
+        run_part2.run_all(ledger, 3 * one_call)
     run_part2.summary()
-    # preflight (1 call) < STOP_AT, so run-01 runs; preflight + run-01 (2 calls) >= STOP_AT, so it stops
-    assert "stopped before run-02" in capsys.readouterr().out
+    # the preflight could cost one call (RUN_BOUND), run-01 MARGIN times the preflight's call: 2.5 calls with the
+    # preflight's, within 3; run-02 could cost MARGIN times run-01's call, 3.5 calls with the preflight's and run-01's,
+    # past 3, so it is refused, where without the preflight's call it would make 2.5 and start
+    assert str(stop.value).startswith("stopped before run-02")
     assert sorted(p.name for p in (tmp_path / "verdicts").glob("run-*.json")) == ["run-01.json"]
     s = json.loads((tmp_path / "verdicts" / "summary.json").read_text())
     assert s["one_action_runs"]["run"] == 1

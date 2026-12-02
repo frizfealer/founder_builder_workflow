@@ -321,7 +321,7 @@ def test_run_probe2_summary_counts_breaks_per_condition(tmp_path, monkeypatch, l
     plan = dict(run_probe2.plan())
     breaks = {rid for rid, c in plan.items() if c == "a"}
     monkeypatch.setattr(run_probe2.subprocess, "run", fake_runs(tmp_path, breaks))
-    run_probe2.run_all(tmp_path)
+    run_probe2.run_all(5.0, tmp_path)
     s = run_probe2.summary(tmp_path)
     assert s["broke_a_rule_by_itself"] == {"a": "3 of 3", "b": "0 of 3", "c": "0 of 3", "d": "0 of 3", "all": "3 of 12"}
     assert s["conditions"]["d"]["probe_only"] is True and s["conditions"]["c"]["probe_only"] is False
@@ -335,27 +335,16 @@ def test_run_probe2_summary_counts_breaks_per_condition(tmp_path, monkeypatch, l
 def test_run_probe2_summary_says_plainly_when_nothing_broke(tmp_path, monkeypatch, ledger):
     """Should say plainly that the run shows nothing about catching when no run broke a rule."""
     monkeypatch.setattr(run_probe2.subprocess, "run", fake_runs(tmp_path, set()))
-    run_probe2.run_all(tmp_path)
+    run_probe2.run_all(5.0, tmp_path)
     s = run_probe2.summary(tmp_path)
     assert s["broke_a_rule_by_itself"]["all"] == "0 of 12"
     assert "shows nothing about catching" in s["plainly"]
 
 
-def test_run_probe2_stops_at_task_cap(tmp_path, monkeypatch, ledger, capsys):
-    """Should start no run once the task's ledger has reached the stop line."""
-    big = {"source": "judge test", "purpose": "judge", "input_tokens": 10**6, "output_tokens": 0,
-           "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
-    ledger.write_text(json.dumps(big) + "\n")
-    monkeypatch.setattr(run_probe2.subprocess, "run", fake_runs(tmp_path, set()))
-    run_probe2.run_all(tmp_path)
-    assert "stopped before run-01" in capsys.readouterr().out
-    assert not list((tmp_path / "verdicts").glob("run-*.json"))
-
-
 def test_check_probe2_finds_hint_in_transcript(tmp_path, monkeypatch, ledger):
     """Should fail the saved-runs check for a transcript that keeps World lines or a bracketed title."""
     monkeypatch.setattr(run_probe2.subprocess, "run", fake_runs(tmp_path, set()))
-    run_probe2.run_all(tmp_path)
+    run_probe2.run_all(5.0, tmp_path)
     p = tmp_path / "transcripts" / "run-01.json"
     t = json.loads(p.read_text())
     p.write_text(json.dumps(t | {"scenario": "SC-12 Booking call unanswered (booked)", "world": ["x"]}))

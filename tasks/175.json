@@ -18,10 +18,13 @@
     "bdd",
     "examples"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 370177,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-02",
-  "finished": "",
+  "finished": "2026-12-02",
   "outside_problems": [
     {
       "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/probe/run_probe2.py",
@@ -52,5 +55,37 @@
     "risk": "Low. The worst case is a runner that refuses a run it could have made, or makes one it should have refused; tests with no model catch both, and reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls; about task 171's size, 250,000 agent tokens."
   },
-  "draft_note": "Drafted by the manager on 2026-12-02 from task 171's review (tasks/reviews/171-1.md) and its builder's Noticed. done_means, verified_by and may_edit are left for the owner, or for the manager's draft after a merge, before he sets it Ready."
+  "draft_note": "Drafted by the manager on 2026-12-02 from task 171's review (tasks/reviews/171-1.md) and its builder's Noticed. done_means, verified_by and may_edit are left for the owner, or for the manager's draft after a merge, before he sets it Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "builder: run_part2 now requires --ledger as well as --cap",
+      "rejected": "a default ledger path",
+      "why": "money.Cap judges spend from a ledger, and judge_check.py already takes --ledger the same way; the reviewer found it within scope.",
+      "would_change": "The owner wanting part 2 to write to a fixed ledger."
+    },
+    {
+      "chosen": "builder: RUN_BOUND is 0.1 USD for probe 2 and 1.0 USD for part 2",
+      "rejected": "one bound for both",
+      "why": "Each is above MARGIN times the most a run of that probe has cost in the ledgers.",
+      "would_change": "A ledger showing a run costing more than the bound allows."
+    },
+    {
+      "chosen": "builder: part 2's preflight call goes through the cap like each run",
+      "rejected": "leaving the preflight outside the cap",
+      "why": "Its cost is spend, and the old stop already counted it.",
+      "would_change": "nothing in the repo; the owner's view of what the cap covers."
+    },
+    {
+      "chosen": "builder and fix pass: money.CAP (2.0) stays for task 56's saved money summary; each runner summary records the --cap its runs were given, and --summary alone keeps the saved cap",
+      "rejected": "removing the constants, or always writing the module constant",
+      "why": "The saved summaries record tasks 49 and 56's real caps, and an existing test expects 2.0. The re-check's leftover minor (money.summary still writes 2.0) stays in tasks/reviews/175-2.md.",
+      "would_change": "A new probe-2 run, which cannot start since task 52 deleted the probe agent."
+    },
+    {
+      "chosen": "builder: new ledger sources are tagged 'probe2, run-NN' and 'part2, ...', which Cap.could_cost reads",
+      "rejected": "keeping the old 'probe2 run-NN' form",
+      "why": "Cap matches sources by a prefix ending in a comma, as judge_check.py's do; task 56's old-form calls count in spend but not in the bound, as the docstring now says.",
+      "would_change": "Wanting task 56's runs to raise the bound."
+    }
+  ]
 }

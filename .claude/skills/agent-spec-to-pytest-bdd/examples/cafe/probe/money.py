@@ -7,8 +7,8 @@ probe/judge_test.py and probe/run_probe2.py set CAFE_USAGE_LEDGER to LEDGER, for
 pytest they start, so probe/llm.py appends every call's usage there, first tries and runs that raised
 included. A call made any other way for this task must be run with the same variable set.
 
-`Cap` keeps the paid steps of gate.py, judge_check.py and probe/judge_test.py inside the spending cap of the task whose
-ledger they use (tasks 166 and 171).
+`Cap` keeps the paid steps of gate.py, judge_check.py, probe/judge_test.py, probe/run_probe2.py and probe/run_part2.py
+inside the spending cap of the task whose ledger they use (tasks 166, 171 and 175).
 """
 import json
 import os
@@ -25,7 +25,6 @@ from probe.llm import GRADING, MODEL, RATES_KEY, cost, rates  # noqa: E402
 LEDGER = HERE / "runs" / "task-056-usage.jsonl"
 SUMMARY = HERE / "runs" / "task-056-money.json"
 CAP = 2.0
-STOP_AT = 1.8  # leaves room for the call or run in flight
 
 
 def use_ledger(source, ledger=None):
