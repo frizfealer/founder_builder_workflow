@@ -1,5 +1,54 @@
 # Manager runs
 
+## Run 2026-12-02 16:29
+
+Stopped because: no task to take.
+
+### Done
+- task 171: Café judge test: the task's spending cap, with no default, in place of --stop-at; merge f4af720; tokens 250463 (task total 250463; main session: not recorded)
+- branch task/171 deleted, last commit f717a688293db3fe54bcfbf2f86adfb5727ae797
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 171: probe/judge_test.py now takes a required `--cap` with no default, needed only for a paid run (`--report` works without it), and judges each case (3 judge calls) through probe/money.py's Cap, as gate.py and judge_check.py do. `--stop-at` is gone. New tests/test_judge_test_cap.py: a refused case, a started case, the refusal without `--cap`, and `main` handing its cap and ledger to the run, all with a stub client and no model. Café tests: 2769 passed. Review 1 passed with two minor findings; the fix pass fixed both, and its re-check passed with one new minor finding, left in tasks/reviews/171-2.md. No Claude API call.
+
+### Tokens
+- task 173: 826478, of which the builder's two helpers (faithfulness finder 157666, adversarial verifier 126509) and the park's advisor (job b) 76326
+- task 171: 250463
+- total: 1076941
+- run report advisor (job e): 50081, not in the total
+
+### Decided for you
+- run start: fast-forwarded the working branch from c437a36 to origin's d12a8d8 (your Ready of task 173, Done of 163, Backlog 174) before taking tasks, because origin held commits the clone lacked and none of the clone's own.
+- merge count: fetched your review tags from origin (`git fetch origin 'refs/tags/review/*:refs/tags/review/*'`), because this cloud clone was shallow and held none, so `checks.py merge-limit` had counted every merge it could see, 10 of 10; with review/2026-11-30 it reads 8 of 10, so no review-tag question goes to you. The advisor (job e, tasks/advice/run-2026-12-02-1629.md) had ruled the review-tag item REACHES HIM on the count of 10; with the tags fetched the item no longer holds. Task 176 proposes the fix; would change if you want the run to stop at start instead of fetching.
+- task 173: the builder wrote "got no answer twice, when sent and when sent once more" rather than giving "no answer" a new meaning; three claims C-37 to C-39, one per call, rather than one; R-11 rewritten directly and logged as D-25, decided by you, rather than put to you as a proposal; and no test marked expected to fail, which it left to you (see Parked).
+- task 171: one case's bound is 3 times judge_check's per-call bound (0.015 USD), one Cap step is one case tagged "judge test", and `--ledger` keeps its default (task 56's ledger with the default cases file), because done_means does not ask for more; would change if you want every paid judge test counted in the running task's own ledger.
+- task 171: the re-check's new minor finding (tests/test_judge_test_cap.py:83 leaves CAFE_USAGE_SOURCE set after the test) stays in tasks/reviews/171-2.md, since SKILL.md rule 3 allows one fix pass; would change if a later test fails depending on test order.
+- task 171: `checks.py read 171 task/171`: tasks/reviews/171-2.md read f717a68, the branch's last commit.
+
+### Parked
+- task 173 (owner-fact): The builder stopped as the task's notes foresaw, and checks.py verify failed on task/173 (348ba50): the café BDD run gives 90 failed, 3023 passed, all from SC-52 (a hold repeat answered "held", needs booking-system slice 2), SC-55 and SC-58 (a booking and a release repeat answered, need slice 1) and the existing test tests/test_cafe_slot.py::test_cafe_agent_hears_an_unanswered_hold_as_an_error_result (needs slice 2); the spec itself passes its check (0 errors, 59 scenarios, F9 to F12 applied). Do you want those four marked as not yet run, as strict expected failures, so the spec merges now? Recommended: yes, a fresh builder marks the four tests strict expected-to-fail, then review and merge; the slices are cut by to-tickets from this spec, so the spec has to exist first. Leaves open: it puts the scenario tests two slices ahead of the real booking system, where DECISIONS.md (line 121) allows one; follow-up: do scenarios marked not yet run count under that line? Recommended: no, and slice 1 un-marks SC-55 and SC-58, slice 2 SC-52 and the slot test. Until slice 1, no scenario run shows that a repeat does not hold or book twice, and the real café agent's tools are not checked on SC-03 until slice 2. If you veto: task 173 stays parked and you write the slice-1 and slice-2 tasks yourself from AD-5, without the merged spec; task 172 waits longer. The advisor ruled PARK (tasks/advice/173-1.md).
+
+### Needs you
+- task 175 (Proposed): Café probe runners: the task's spending cap, with no default, in place of a fixed stop. Ready, change or drop.
+  - What:
+    - The café example's two paid probe runners take each task's own spending cap, with no default, like the paid check, the judge check and the judge test.
+    - They stop before any run that could take the spend past that cap.
+    - Their fixed stop amounts are removed.
+    - The judge check's description of how it judges a case says what the code does.
+  - Outcome: Every paid script in the café example runs only under the cap the task gives it, and none keeps a fixed stop.
+  - Scope: Changes the two probe runner scripts of the café BDD example, the shared cap code's old default, the judge check's description, and their tests.
+  - Risk: Low. The worst case is a runner that refuses a run it could have made, or makes one it should have refused; tests with no model catch both, and reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls; about task 171's size, 250,000 agent tokens.
+- task 176 (Proposed): Merge limit: a clone without the owner's review tags is not counted as having none. Ready, change or drop.
+  - What:
+    - The manager's merge count notices when the clone holds none of your review tags and says so, naming the command that fetches them.
+    - It no longer counts every merge it can see as unreviewed in that case.
+  - Outcome: A run in a fresh cloud clone counts merges from your latest review tag, as a run on your Mac does, and never asks you to tag a review you already tagged.
+  - Scope: Changes the manager's merge-count check and the two commands that use it, and their tests.
+  - Risk: Low. The worst case is a run that stops at start with a message about missing tags; tests in temporary repos catch a wrong count, and reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls; about 150,000 to 300,000 agent tokens.
+
 ## Run 2026-12-01 21:29
 
 Stopped because: no task to take.
