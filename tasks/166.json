@@ -3,11 +3,14 @@
   "title": "Café paid gate: stop-at that keeps a task's cap, Postgres stopped when a gate is stopped, and a judge question for the status after an unanswered release",
   "item": "The café BDD example's paid gate keeps within a task's spending cap and stops its throwaway Postgres when the gate is stopped, and the LLM message judge checks the status sentence after a release call that got no answer",
   "motivation": "Found by task 159's builder in the run of 2026-12-01 (task 159 parked on its 5 USD cap): gate.py's default --stop-at of 4.5 USD checks the spend only before each run, so a run of about 1 USD can end over a 5 USD cap; a gate stopped with SIGTERM leaves its throwaway Postgres running; and in a paid run of SC-50 the judge passed 'I could not hold a new table' as the status after a withdrawal whose release call got no answer, because R-16's words 'the hold could not be released' are listed as unchecked (no judge question asks whether a message says a release failed).",
-  "notes": "Drafted by the manager in the run report of 2026-12-01 20:51 on the run advisor's TASK rulings for items 2 and 3 (tasks/advice/run-2026-12-01-2051.md), bundled as the one Proposed task of task 159's run. Every field is a draft until the owner sets Ready. Recording judge cases for a new judge question costs Claude API calls, so a Ready version needs outside_needs claude-api and a cap the owner sets. Until it merges, task 159's gate does not check the status after an unanswered release in SC-46, SC-49 and SC-50.",
+  "notes": "Drafted by the manager in the run report of 2026-12-01 20:51 on the run advisor's TASK rulings for items 2 and 3 (tasks/advice/run-2026-12-01-2051.md), bundled as the one Proposed task of task 159's run. Every field is a draft until the owner sets Ready. Recording judge cases for a new judge question costs Claude API calls, so a Ready version needs outside_needs claude-api and a cap the owner sets. Until it merges, task 159's gate does not check the status after an unanswered release in SC-46, SC-49 and SC-50. 2026-12-01 21:25 (owner, chat): \"Ready for task 166\". Claude in chat wrote done_means, verified_by, outside_needs and the summary and set it Ready. SPENDING CAP, set by the owner: at most 3 US dollars of Claude API calls, for the judge check on the new cases; the builder stops and parks when the next paid step would pass it. RUNS ON THE OWNER'S MAC. A CAP IS PER TASK (owner, 2026-12-01: 'why should we have a fixed cap instead of setting a cap for each task'): the gate takes the task's cap as an argument and has no default that fits only a 5 dollar cap. THE JUDGE CASES: each new case's expected answer is written by the builder from the spec's words (R-16 and the row for a release call that got no answer) and is listed in the report, message, question and expected answer, so the reviewer can check each; a case the builder is unsure of is left out and named. The café agent, its prompt, the spec and the feature files are not changed: if the new judge question makes a scenario fail with the reference agent, that is a finding the builder reports. Task 159 waits for this task, so its paid check covers SC-46, SC-49 and SC-50.",
   "depends_on": [],
   "source_chat": "",
-  "done_means": "",
-  "verified_by": [],
+  "done_means": "(1) gate.py and judge_check.py take the task's spending cap and start no run, and no case, whose cost could take the ledger past it, judged from the cost of the runs already in the ledger or a stated bound when there is none; neither has a default cap; tests with no model and a ledger written by the test show a run refused that could pass the cap and a run started that could not. (2) A gate or judge check stopped by SIGTERM or Ctrl-C stops the throwaway Postgres it started; a test with no model shows no such server left running. (3) The message judge has a question on whether a message says a hold could not be released, with recorded cases, yes and no and hard ones included, among them a message that says only that a table could not be held; the judge check passes with them at its 9 in 10 bar and runs/judge-check.json is current. (4) The rule checkers put that question where R-16 and the row for a release call that got no answer require the status, and unchecked_sentences.json no longer lists those words as unchecked; a broken variant of the reference agent that gives the wrong status after an unanswered release fails. (5) The full scenario run with the reference agent and no LLM passes, the drift check and the data file's check pass, and the default test run calls no AI model. (6) The spec, the feature files, the café agent and its prompt are unchanged. (7) The builder's report gives the Claude API spend, at most 3 US dollars, and lists each new judge case with its expected answer. (8) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
   "may_edit": [],
   "runs_as": "build",
   "priority": "medium",
@@ -16,7 +19,7 @@
     "examples"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-01",
   "finished": "",
   "outside_problems": [
@@ -31,16 +34,16 @@
   ],
   "summary": {
     "what": [
-      "The paid gate stops before a run that could take the spend past the task's cap, not only once the spend has passed a fixed 4.5 US dollars.",
-      "A gate that is stopped also stops the throwaway Postgres it started.",
-      "The LLM message judge gets a question, with recorded cases, on whether a message says a release failed, and R-16's status words after an unanswered release leave the unchecked list."
+      "The paid check takes each task's own spending cap and stops before any run that could pass it; today it compares against a fixed 4.5 US dollars and only before a run starts.",
+      "Stopping a paid check also stops the throwaway Postgres it started.",
+      "The judge gets a question, with recorded cases, on whether a message says a release failed, so that sentence is checked."
     ],
-    "outcome": "A paid task cannot overspend its cap through the gate, leaves no database running when stopped, and its gate fails a reply that gives the wrong status after an unanswered release.",
-    "scope": "Changes the café BDD example's gate, its judge questions and recorded cases, and its unchecked list. Leaves the café spec, the feature files and the café agent alone.",
-    "risk": "Medium. A new judge question decides pass or fail in paid gates, so badly recorded cases could fail a right reply or pass a wrong one; the guard is the judge's check against its recorded cases.",
-    "cost": "One builder run and one review, plus Claude API calls to record the judge cases under a cap you set, likely under 2 US dollars. A guess of 500,000 to 900,000 agent tokens."
+    "outcome": "A paid task cannot overspend its cap through the check, leaves no database running when stopped, and a wrong status after an unanswered release fails.",
+    "scope": "Changes the café BDD example's check scripts, its judge questions and recorded cases, its rule checkers and its unchecked list. Leaves the spec, the feature files, the agent and its prompt alone.",
+    "risk": "Medium. A badly recorded judge case could fail a right reply or pass a wrong one. The guard is that the report lists every new case with its expected answer for the reviewer, and the judge check's 9 in 10 bar.",
+    "cost": "One builder run and one review, plus at most 3 US dollars of Claude API calls. The run's estimate is 500,000 to 900,000 agent tokens."
   },
-  "draft_note": "Drafted by the manager on 2026-12-01 from task 159's builder's Noticed, on the run advisor's TASK rulings (tasks/advice/run-2026-12-01-2051.md). done_means, verified_by and outside_needs are left for the owner when he sets it Ready.",
+  "draft_note": "Drafted by the manager on 2026-12-01 from task 159's builder's Noticed, on the run advisor's TASK rulings (tasks/advice/run-2026-12-01-2051.md). done_means, verified_by and outside_needs are left for the owner when he sets it Ready. 2026-12-01 21:25: set Ready by Claude in chat on the owner's word, with the fields above written from the manager's draft.",
   "decided_for_you": [
     {
       "chosen": "one Proposed task bundling the gate's two problems and the unchecked status",
@@ -48,5 +51,8 @@
       "why": "A task run adds at most one Proposed task for earlier problems, and all three bear on task 159's paid gate in the same folder.",
       "would_change": "if the owner wants the judge question as its own task"
     }
+  ],
+  "outside_needs": [
+    "claude-api"
   ]
 }
