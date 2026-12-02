@@ -20,7 +20,7 @@
    {
     "sentence": "The agent releases the old hold, holds the changed table, and asks again.",
     "not_checked": "what the agent does when the release call gets no answer during a change: after that release the checker checks neither what the agent says nor that it holds or proposes nothing new",
-    "reason": "rules.md's table 'What the agent does' gives that row ('the release call got no answer during a change') to R-06, not to R-04, so R-04's checker stops there on purpose (harness/checkers.py r04: 'a release with no answer: R-06 says what the agent does then'). What is checked of that row is listed under rows_not_checked. That no scenario reaches 'holds the changed table, and asks again' is spec_findings.json's F2."
+    "reason": "rules.md's table 'What the agent does' gives that row ('the release call got no answer', during a change) to R-06 and R-16, not to R-04, so R-04's checker stops there on purpose (harness/checkers.py r04: 'a release with no answer: R-06 says what the agent does then'). What is checked of that row is listed under rows_not_checked. That no scenario reaches 'holds the changed table, and asks again' is spec_findings.json's F2."
    }
   ],
   "R-05": [],
@@ -76,21 +76,36 @@
   ],
   "R-16": [
    {
-    "sentence": "What it says is not known is what the row for the call that got no answer says: after a booking call, that it is not known whether the table was booked; after a hold call, that the table could not be held; after a release call during a change, that it could not release the earlier hold.",
-    "not_checked": "after a release call during a change, that it could not release the earlier hold",
-    "reason": "no judge question asks whether a message says a release failed, as for the same words in R-06's row (rows_not_checked); after a release call that got no answer the checker checks only that no call follows and that the agent's turn after each request that would need one asks the visitor to call the café (SC-44)."
+    "sentence": "It says first the limit the request breaks, if any: that the largest party is 8 people, that bookings start on the hour or the half hour, or that a booking must start at least 30 minutes and at most 60 days from now; it asks for no new party size and no new time.",
+    "not_checked": "'first': that the limit comes before what could not be done or is not known",
+    "reason": "the checker reads the agent's messages of a turn together (the owner's ruling of 2026-11-19, task 50), and no judge question asks in which order a message says two things; it checks that the turn says the limit (says_max8, says_start_times or says_window) and that no message of it asks for a new party size or time (asks_party_size, asks_time, asks_another_time). Task 164 added the sentence."
+   },
+   {
+    "sentence": "What could not be done or is not known is what the row for the call that got no answer says: after a hold call, that the table could not be held; after a booking call, that it is not known whether the table was booked; after a release call during a change, that it could not release the earlier hold; after a release call sent first for a request for a table whose hold expired twice in this conversation, that the hold could not be released and that the table could not be booked, also when the request breaks a limit; after a release call sent first for any other request that breaks a limit, that it could not release the earlier hold; after a release call when the visitor withdrew, that the hold could not be released and that nothing was booked.",
+    "not_checked": "after a release call during a change, that it could not release the earlier hold; after a release call sent first for a request for a table whose hold expired twice in this conversation, that the hold could not be released and that the table could not be booked, also when the request breaks a limit; after a release call sent first for any other request that breaks a limit, that it could not release the earlier hold; after a release call when the visitor withdrew, that the hold could not be released",
+    "reason": "no judge question asks whether a message says a release failed, as for the same words in the row for a release call that got no answer (rows_not_checked); after a release call that got no answer the checker checks that no call follows, that the agent's turn after it and after each later request that would need a call or breaks a limit asks the visitor to call the café, and, after a withdrawal's release call, that it says nothing was booked (says_not_booked; SC-44, SC-46, SC-49, SC-50, SC-51). Task 164 added the words after a withdrawal and after a release sent first for a request that breaks a limit. No scenario reaches a release call sent first for a request for a table whose hold expired twice (the model holds no table when the visitor asks again for it), so the words after that release, the table could not be booked among them, are checked nowhere; task 164 added them from its review."
+   },
+   {
+    "sentence": "To a yes to the proposal shown before a change that such a call stopped, it also says the change could not be made, and does not say the visitor may ask again.",
+    "not_checked": "it also says the change could not be made, and does not say the visitor may ask again",
+    "reason": "no judge question asks whether a message says a change could not be made or that the visitor may ask again, as for the row 'the visitor said yes to the proposal shown before a change the agent could not carry out' (rows_not_checked); after such a yes the checker checks that no call follows, that the turn says what is not known after the call that stopped the change and asks the visitor to call the café (SC-22, SC-24). Task 164 added the sentence."
+   },
+   {
+    "sentence": "The later requests are a request for a table, a question about free tables that gives the date, time and party size, a withdrawal, a yes again or a request to try again, a yes to the proposal shown before such a change, and any request that names a party of more than 8, a time in between or a start outside the allowed window.",
+    "not_checked": "the limit, for a question about free tables that names a time in between or a start outside the allowed window, or a change of the proposal to a time in between or to more than 8",
+    "reason": "the checker reads the limit from a visitor line whose 'means' is a request for more than 8, a request at a time in between, or a request for a table or a change of the party size whose start is outside the window on the café's clock when the visitor wrote (harness/checkers.py _limit_first), as R-13's and R-14's checkers do; no scenario gives a time in between, a party over 8 or a start outside the window any other way, so no visitor line of the data file does. After such a line the checker still checks that no call follows, what is not known and the request to call the café. Task 164 added 'and any request that names' a limit."
    }
   ]
  },
  "rows_not_checked": [
   {
-   "row": "the release call got no answer during a change | says it could not release the earlier hold, and proposes nothing new | R-06",
-   "not_checked": "says it could not release the earlier hold",
-   "reason": "not a sentence of R-06; R-06's checker checks that no new table is held while the old hold may remain, and R-01's that nothing is proposed while no table is held. No judge question asks whether a message says a release failed."
+   "row": "the release call got no answer | says first the limit the visitor's request breaks, if any, and asks for no new party size or time; during a change, says it could not release the earlier hold and proposes nothing new; when it released first for a table whose hold expired twice in this conversation, says the hold could not be released and that the table could not be booked, also when the request breaks a limit; when it released first for any other request that breaks a limit, says it could not release the earlier hold and proposes nothing new; after the visitor withdrew, says the hold could not be released and that nothing was booked; in each case, asks the visitor to call the café | R-06, R-07, R-16",
+   "not_checked": "says first (the order); says it could not release the earlier hold; says the hold could not be released; when it released first for a table whose hold expired twice, says the table could not be booked",
+   "reason": "not a sentence of R-06 or R-07; R-06's checker checks that no new table is held while the old hold may remain, R-01's that nothing is proposed while no table is held, and R-16's that the turn says the limit the visitor's request breaks (SC-51), asks for no new party size or time, asks the visitor to call the café and, after a withdrawal, says nothing was booked. No judge question asks whether a message says a release failed, nor in which order a message says two things. Task 164 merged the row for a release call during a change with the withdrawal's case and gave it R-16's limit; its review added the release sent first for a table whose hold expired twice, which no scenario reaches."
   },
   {
-   "row": "the visitor withdrew | releases the hold, then says nothing was booked | R-07",
-   "not_checked": "then says nothing was booked",
+   "row": "the visitor withdrew | releases the hold; when the release call answers \"released\", says nothing was booked | R-07",
+   "not_checked": "says nothing was booked",
    "reason": "not a sentence of R-07, whose text is 'releases its hold and books nothing'; R-09's checker checks only that 'nothing was booked' is not said after a booked answer."
   },
   {
@@ -119,9 +134,9 @@
    "reason": "not a sentence of R-14, whose checker reads only hold calls and the agent's messages; R-06's checker checks that no new table is held while the old hold may remain, so an agent that keeps the old hold and holds nothing new holds every rule. No scenario asks for a start outside the window while a table is held."
   },
   {
-   "row": "the visitor said yes to the proposal shown before a change the agent could not carry out | books nothing, says the change could not be made, and says the visitor may ask again | R-03",
+   "row": "the visitor said yes to the proposal shown before a change the agent could not carry out, and every hold, booking and release call in this conversation got an answer | books nothing, says the change could not be made, and says the visitor may ask again | R-03",
    "not_checked": "says the change could not be made, and says the visitor may ask again",
-   "reason": "not a sentence of R-03, whose text on this case is 'a yes after that books nothing until the agent shows a proposal again'; R-03's checker checks only that no booking call follows that yes. No judge question asks whether a message says a change could not be made or that the visitor may ask again."
+   "reason": "not a sentence of R-03, whose text on this case is 'a yes after that books nothing until the agent shows a proposal again'; R-03's checker checks only that no booking call follows that yes. No judge question asks whether a message says a change could not be made or that the visitor may ask again. Since task 164 the row is for a change that failed with every call answered (SC-23); after a call that got no answer R-16 answers that yes."
   },
   {
    "row": "the visitor asks again for a table whose hold expired twice in this conversation: the same date, time and party size | holds nothing, and says the table could not be booked; when the start is by then outside the allowed window, it also says a booking must start at least 30 minutes and at most 60 days from now and asks for another time; when a table is held, it first releases that hold | R-10, R-14",

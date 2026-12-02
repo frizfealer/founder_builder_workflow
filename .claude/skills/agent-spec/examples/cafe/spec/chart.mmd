@@ -10,31 +10,31 @@ stateDiagram-v2
         s3: Asked for a party size
         s2: Holding a table
         s7: Proposal waiting for yes
-        s17: Yes to an earlier proposal
+        s16: Yes to an earlier proposal
     }
-    class s1,s4,s3,s2,s7,s17 p0
+    class s1,s4,s3,s2,s7,s16 p0
     state "After the yes" as g1 {
         s9: Booking
         s10: Releasing the hold
-        s16: Change could not be made
-        s15: Yes after a change that failed
+        s15: Change could not be made
+        s17: Yes after a change that failed
         s18: Table could not be booked
         s19: Asked again for the same table
     }
-    class s9,s10,s16,s15,s18,s19 p1
+    class s9,s10,s15,s17,s18,s19 p1
     state "After a call that got no answer" as g2 {
         s8: A call got no answer
         s11: Asked after no answer
-        s13: Asked for more than 8 after no answer
+        s12: Asked for more than 8 after no answer
     }
-    class s8,s11,s13 p2
+    class s8,s11,s12 p2
     state "Conversation over" as g3 {
-        s12: Booked, visitor told
+        s13: Booked, visitor told
         s5: Nothing booked, visitor told
         s14: Booking unknown, visitor told
         s6: Visitor left
     }
-    class s12,s5,s14,s6 p3
+    class s13,s5,s14,s6 p3
     [*] --> s0
     s0 --> s1: A1 - starting situation
     s1 --> s2: A2 - visitor asks for a table for 8 or fewer (+1 more)
@@ -45,15 +45,15 @@ stateDiagram-v2
     s10 --> s5: A7 - agent tells the visitor what happened
     s10 --> s8: A8 - agent tells the visitor what happened
     s11 --> s8: A9 - agent tells the visitor what happened
-    s13 --> s8: A10 - agent tells the visitor what happened
-    s15 --> s5: A11 - agent tells the visitor what happened
-    s16 --> s15: A12 - visitor says yes to the proposal shown before the change
-    s16 --> s5: A13 - visitor leaves
-    s17 --> s7: A14 - agent asks for a yes to the proposal it last showed, and books nothing
+    s12 --> s8: A10 - agent tells the visitor what happened
+    s15 --> s17: A11 - visitor says yes to the proposal shown before the change
+    s15 --> s5: A12 - visitor leaves
+    s16 --> s7: A13 - agent asks for a yes to the proposal it last showed, and books nothing
+    s17 --> s5: A14 - agent tells the visitor what happened
     s18 --> s19: A15 - visitor asks again for the same table
     s18 --> s5: A16 - visitor leaves
     s19 --> s18: A17 - agent tells the visitor what happened
-    s2 --> s16: A18 - agent tells the visitor what happened
+    s2 --> s15: A18 - agent tells the visitor what happened
     s2 --> s5: A19 - agent tells the visitor what happened
     s2 --> s7: A20 - agent proposes the table and asks for a yes
     s2 --> s8: A21 - agent tells the visitor what happened
@@ -64,15 +64,14 @@ stateDiagram-v2
     s4 --> s6: A26 - visitor leaves
     s7 --> s10: A27 - visitor changes the proposal
     s7 --> s10: A28 - visitor withdraws
-    s7 --> s17: A29 - visitor says yes to an earlier proposal
+    s7 --> s16: A29 - visitor says yes to an earlier proposal
     s7 --> s6: A30 - visitor leaves
     s7 --> s9: A31 - visitor says yes
-    s8 --> s11: A32 - visitor asks for something that would need a call
-    s8 --> s13: A33 - visitor asks for a table for more than 8
+    s8 --> s11: A32 - visitor asks for something that would need a call or breaks a limit
+    s8 --> s12: A33 - visitor asks for a table for more than 8
     s8 --> s14: A34 - visitor leaves
-    s8 --> s15: A35 - visitor says yes to the proposal shown before the change
-    s8 --> s5: A36 - visitor leaves
-    s9 --> s12: A37 - agent tells the visitor what happened
-    s9 --> s18: A38 - agent tells the visitor what happened
-    s9 --> s2: A39 - agent holds the table again
-    s9 --> s8: A40 - agent tells the visitor what happened
+    s8 --> s5: A35 - visitor leaves
+    s9 --> s13: A36 - agent tells the visitor what happened
+    s9 --> s18: A37 - agent tells the visitor what happened
+    s9 --> s2: A38 - agent holds the table again
+    s9 --> s8: A39 - agent tells the visitor what happened

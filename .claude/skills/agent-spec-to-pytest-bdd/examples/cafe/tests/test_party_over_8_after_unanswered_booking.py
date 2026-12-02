@@ -18,7 +18,8 @@ from harness.judge import MessageJudge
 from test_part1 import run_scenario
 
 ASKS_BIG = "visitor asks for a table for more than 8"
-ROW_AFTER = "the visitor asks for more than 8 people after a booking call that got no answer"
+# task 160's row for this case; since task 164 R-16's row answers a party over 8 after any of the three calls
+ROW_AFTER = "after a hold, booking or release call in this conversation got no answer, the visitor asks for something"
 
 
 def verdicts(run, rules):
@@ -35,15 +36,17 @@ def test_claim_rules_and_rows_send_a_party_over_8_to_the_cafe_after_an_unanswere
     r02 = rule_text("R-02")
     assert ("The agent holds and proposes a table for at most 8 people. For a larger party it tells the visitor the "
             "maximum is 8 and asks for a new party size.") in r02
-    assert "After a booking call that got no answer, it does not ask for a new party size." in r02
+    # since task 164 after a hold, booking or release call that got no answer
+    assert "After a hold, booking or release call that got no answer, it does not ask for a new party size." in r02
     assert ("When the visitor then asks for more than 8 people, it tells them the maximum is 8 and that it is not known "
             "whether the table was booked, asks them to call the café, and does not ask for a new party size.") \
         in rule_text("R-11")
     rows = {r["situation"]: r for r in spec()["agent"]}
-    after = rows[ROW_AFTER]
-    assert "does not ask for a new party size" in after["the agent"] and "call the café" in after["the agent"]
-    assert {"R-02", "R-11"} <= set(after["rules"].replace(" ", "").split(","))
-    before, = [r for s, r in rows.items() if s.startswith("the visitor asks for more than 8 people, and no booking")]
+    after, = [r for s, r in rows.items() if s.startswith(ROW_AFTER)]
+    assert "asks for no new party size or time" in after["the agent"] and "call the café" in after["the agent"]
+    assert {"R-02", "R-16"} <= set(after["rules"].replace(" ", "").split(","))
+    before, = [r for s, r in rows.items()
+               if s.startswith("the visitor asks for more than 8 people, and no hold, booking or release")]
     assert before["the agent"].startswith("says the maximum is 8 and asks for a new party size")
     d21, = [d for d in spec()["decisions"] if d["id"] == "D-21"]
     assert "question 23" in d21["decided by"]
@@ -68,7 +71,7 @@ def test_model_goes_on_after_the_booking_is_unknown_and_asks_no_party_size():
     assert after == ["agent tells the visitor: the largest party is 8 people; it is not known whether the table was "
                      "booked; please call the café"]
     s, _, t = paths[0][asked]
-    assert not m.is_end(s) and t.big
+    assert not m.is_end(s) and t.asks_after_no_answer == "big"  # t.big until task 164
     asks_size = replace(t, loc="ask_size")
     r02, = [r for r in m.RULES if r["id"] == "R-02"]
     assert r02["step"](t, m.Step("agent", "agent tells the visitor: the largest party is 8 people, and asks for a new "
@@ -81,8 +84,11 @@ def test_model_goes_on_after_the_booking_is_unknown_and_asks_no_party_size():
     policy = (spec_dir() / "policy.md").read_text(encoding="utf-8")  # the owner's view shows the request and answer
     assert "| A call got no answer | Asked for more than 8 after no answer | visitor asks for a table for more " \
            "than 8 |" in policy
-    assert ("| Asked for more than 8 after no answer | A call got no answer | agent tells the visitor: the "
-            "largest party is 8 people; it is not known whether the table was booked; please call the café |") in policy
+    # since task 164 the arrow also stands for the answers after a hold or release call that got no answer
+    assert "| Asked for more than 8 after no answer | A call got no answer | agent tells the visitor: the largest " \
+           "party is 8 people; " in policy
+    assert ("|  |  |  | agent tells the visitor: the largest party is 8 people; it is not known whether the table was "
+            "booked; please call the café |") in policy
     assert "| A call got no answer | Booking unknown, visitor told | visitor stops answering |" in policy
 
 

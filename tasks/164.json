@@ -24,10 +24,13 @@
     "bdd",
     "examples"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 990916,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-01",
-  "finished": "",
+  "finished": "2026-12-01",
   "outside_problems": [
     {
       "file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md",
@@ -75,6 +78,30 @@
       "rejected": "adding one repeat of the unanswered call to this task",
       "why": "A repeat is safe only when the booking system gives the same result for the same call twice, which it does not today for a hold, a booking or a release; that changes the booking system, the booking tools and an architecture decision (AD-1, D2), so it starts with the owner's architecture pass.",
       "would_change": "if the owner wants the reply held back until the repeat is built"
+    },
+    {
+      "chosen": "the builder's reading that R-16 covers the turn of the unanswered call itself, so R-16 outranks the rows on that turn and the release row states the limit first (commit a06a104, its finder's F1)",
+      "rejected": "putting that wider reading of R-16 to the owner as a proposal first",
+      "why": "The rule the owner said yes to in the notes already says 'Its reply to that turn ... (a) the limit', so the wider text follows his words rather than adding to them.",
+      "would_change": "if the owner reads 'that turn' more narrowly than the turn of the unanswered call"
+    },
+    {
+      "chosen": "the status for a release sent first for a table whose hold expired twice is 'the hold could not be released and the table could not be booked', also when the request breaks a limit (commits 2bddfd3 and 29314a4)",
+      "rejected": "'could not release the earlier hold' alone, or both sentences said together",
+      "why": "It is the owner's status for a release call in the notes' (b), plus row 123's own outcome, and it already says the release failed.",
+      "would_change": "if the owner wants R-16's status part to cover only the call itself"
+    },
+    {
+      "chosen": "R-02's and R-11's sentences on a party over 8 kept as they are, though they repeat part of R-16 (review 164-2, minor 3)",
+      "rejected": "replacing them with a cross-reference to R-16",
+      "why": "A cross-reference would change what the no-R-11 probe prompt tells the agent and move the party-over-8 check off R-11's checker and its variant.",
+      "would_change": "if the owner wants R-16 to be the only place that says it"
+    },
+    {
+      "chosen": "no Proposed task for the pre-existing overlap of row 117 and R-16's 'a yes again' (reviews 164-1 and 164-2, pre-existing)",
+      "rejected": "a Proposed task to settle which row answers a yes to an earlier proposal after an unanswered call",
+      "why": "The model never offers that yes, task 162 already had it, and both rows send no call and send the visitor to the café.",
+      "would_change": "if task 159's prompt or a recorded conversation meets that yes"
     }
   ]
 }

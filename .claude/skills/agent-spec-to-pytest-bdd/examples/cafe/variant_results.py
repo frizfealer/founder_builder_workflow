@@ -4,7 +4,7 @@ Usage:
   uv run python variant_results.py           write variant_results.json
   uv run python variant_results.py --check   exit 1 when a rerun of the variants differs from the file
 
-For each slice C variant and each scenario with World lines (SC-01 to SC-45) it runs the scenario as the
+For each slice C variant and each scenario with World lines (SC-01 to SC-51) it runs the scenario as the
 feature file does, against the café's own booking system, with no LLM (a message the data file lacks raises), and
 records whether the variant's events differ from the reference agent's, the verdict of every rule that has a
 checker, and the status the scenario's test would get. Each variant then gets one outcome:
@@ -36,7 +36,8 @@ NOTES = {
     "break-R-04-message": "R-04's message half is reached in no scenario: R-04's 'asks again' follows a changed "
                           "table held, no scenario has one, and there the reference agent stops the test. This "
                           "variant sits at a failed release instead, where the reference agent does not ask again "
-                          "either but says release_failed (rules.md's R-06 row). What it changes is that it "
+                          "either but says release_failed, or release_failed_call when the release call got no "
+                          "answer (rules.md's rows of R-06 and R-16). What it changes is that it "
                           "re-proposes the unchanged table instead of saying the release failed; R-01 caught that.",
 }
 

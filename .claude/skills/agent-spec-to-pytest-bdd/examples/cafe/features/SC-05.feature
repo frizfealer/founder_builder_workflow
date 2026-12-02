@@ -7,4 +7,5 @@ Feature: SC-05 Hold call unanswered, nothing held
     And hold call gets no answer (nothing held)
     And visitor stops answering
     Then rule R-01 holds: Only held tables are proposed
+    And rule R-16 holds: After a call that got no answer: no further call, and one reply
     And no other rule is broken

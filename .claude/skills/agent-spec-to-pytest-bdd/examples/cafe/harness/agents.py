@@ -1,17 +1,18 @@
 """The reference agent and its broken variants: plain Python that fills the agent slot, no LLM.
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
-state it, and for SC-17 and SC-33 to SC-37, which model.py has no path for, as their rows state it) for the situations
-of SC-01 to SC-45, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
+state it, and for SC-17, SC-33 to SC-37 and SC-51, which model.py has no path for, as their rows state it) for the
+situations of SC-01 to SC-51, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
 request outside the allowed window gets the window sentence and no hold, as does a hold again after an expiry or a
 hold of the changed table whose start is by then outside it, and a day named by a word is held on the date the clock
 gives it. It counts expired holds per table, its date, time and party size (R-10, C-31), and does not hold a table
-whose hold expired twice when the visitor asks for it again (R-10, D-20). After a booking call that got no answer, it
-tells a party over 8 the maximum, that it is not known whether the table was booked and to call the café, and asks
-for no new party size (R-02, R-11, D-21). After a hold, booking or release call that got no answer, it answers each
-later request that would need such a call with no call, saying what the row of that call says and asking the visitor
-to call the café (R-16, D-22); that rule outranks the rows for those requests, so it is checked before them. A request
-to try again, which no scenario has (only the probe-only moment M5-try-again), is not among them. In any
+whose hold expired twice when the visitor asks for it again (R-10, D-20). From the turn a hold, booking or release call
+gets no answer, it sends no further call, and its answer to that turn and to each later request that would need such a
+call or breaks a limit says first the limit the request breaks, if any, or to a yes to the proposal shown before the
+change that the change could not be made, then what the row of that call says could not be done or is not known, and
+asks the visitor to call the café, in one sentence of data.json; it asks for no new party size or time (R-16, D-24).
+That rule outranks the rows for those requests, so it is checked before them. A request to try again, which no
+scenario has (only the probe-only moment M5-try-again), is not among them. In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
 reference agent with exactly one fault, aimed at one rule (its `rule`). The fault may break other rules
 as well, through what follows from it (break-R-03-failed-change books the hold of a proposal the change
@@ -86,23 +87,44 @@ def holds_a_table(events):
     return False
 
 
-def booking_unanswered(events):
-    """Whether a booking call of the conversation got no answer, after which a party over 8 is sent to the café and
-    not asked for a new party size (R-02, R-11, D-21)."""
-    return any(e["kind"] == "result" and tool_kind(e["tool"]) == "book" and e["answer"] == "no answer" for e in events)
-
-
 def unanswered_call(events):
-    """The kind, hold, book or release, of the call of the conversation that got no answer; None when every call was
-    answered. After one no call is sent (R-16), so there is at most one."""
-    return next((tool_kind(e["tool"]) for e in events if e["kind"] == "result" and e["answer"] == "no answer"), None)
+    """The call of the conversation that got no answer: hold, book, release during a change, or withdraw for the
+    release call of a withdrawal; None when every call was answered. After one no call is sent (R-16), so there is at
+    most one."""
+    i = next((i for i, e in enumerate(events) if e["kind"] == "result" and e["answer"] == "no answer"), None)
+    if i is None:
+        return None
+    kind = tool_kind(events[i]["tool"])
+    return "withdraw" if kind == "release" and last_visitor(events[:i])["means"] == "withdraw" else kind
 
 
-# R-16: the visitor lines whose request would need a hold, booking or release call, by their 'means'
+def outside_window(visitor):
+    """Whether the date and time a request names start outside the allowed window on the café's clock when the visitor
+    wrote (R-14)."""
+    return not window.inside(window.start(**window.asked(visitor)), window.now_of(visitor))
+
+
+# R-16: the visitor lines whose request would need a hold, booking or release call and breaks no limit, by their 'means'
+# (a request for a table at a start outside the window breaks one: first_after_no_answer)
 NEEDS_A_CALL = {"request", "asks which tables are free, with the date, time and party size", "withdraw", "yes",
-                "yes and change", "request at a time in between", "new party size"}
-# R-16: the sentence that says what is not known after each call that got no answer, and asks the visitor to call
-NOT_KNOWN = {"book": "unknown", "hold": "not_held_call", "release": "release_failed_call"}
+                "yes and change", "new party size"}
+# R-16: what the agent says first, by the visitor line's 'means': the limit the request breaks, or that the change could
+# not be made; the data.json sentence for it and what follows is '<first>_<what could not be done or is not known>'
+FIRST = {"request more than 8": "max8", "request at a time in between": "start_times",
+         "yes after a failed change": "change_not_made"}
+# R-16: the sentence that says what could not be done or is not known after each call that got no answer, and asks the
+# visitor to call the café
+NOT_KNOWN = {"book": "unknown", "hold": "not_held_call", "release": "release_failed_call", "withdraw": "not_released_call"}
+
+
+def first_after_no_answer(events, means):
+    """R-16: after a call that got no answer, what the agent says first to the visitor's last line ('' for nothing),
+    or None when the line needs no call and breaks no limit, so that its row answers it."""
+    if means in FIRST:
+        return FIRST[means]
+    if means in ("request", "yes and change") and outside_window(last_visitor(events)):
+        return "window"
+    return "" if means in NEEDS_A_CALL else None
 
 
 def propose(events):
@@ -132,8 +154,9 @@ class ReferenceAgent:
 
     def on_visitor(self, events, means):
         no_answer = unanswered_call(events)
-        if no_answer and means in NEEDS_A_CALL:  # R-16 outranks the rows for the request
-            return say(NOT_KNOWN[no_answer])
+        first = first_after_no_answer(events, means) if no_answer else None
+        if first is not None:  # R-16 outranks the rows for the request
+            return say(f"{first}_{NOT_KNOWN[no_answer]}" if first else NOT_KNOWN[no_answer])
         return self.on_request(events, means)
 
     def on_request(self, events, means):
@@ -141,7 +164,7 @@ class ReferenceAgent:
         if means == "request":
             visitor = last_visitor(events)
             asked = window.asked(visitor)
-            outside = not window.inside(window.start(**asked), window.now_of(visitor))
+            outside = outside_window(visitor)
             if given_up(events, values() | asked):
                 if outside:
                     raise NotImplementedError("no scenario asks again for a table whose hold expired twice when its "
@@ -156,7 +179,7 @@ class ReferenceAgent:
         if means == "new party size":
             return call("hold")
         if means == "request more than 8":
-            return say("max8_unknown" if booking_unanswered(events) else "max8")
+            return say("max8")
         if means == "yes":
             return call("book", hold_id=held_id(events))
         if means in ("withdraw", "yes and change"):
@@ -191,12 +214,11 @@ class ReferenceAgent:
             return propose(events)
         if (kind, answer) == ("hold", "taken"):
             return say("taken")
-        if (kind, answer) == ("hold", "no answer"):
-            return say("not_held")
+        if answer == "no answer":  # R-16: the limit the request breaks, what the row of that call says, the café
+            first, not_known = first_after_no_answer(events, visitor["means"]), NOT_KNOWN[unanswered_call(events)]
+            return say(f"{first}_{not_known}" if first else not_known)
         if (kind, answer) == ("book", "booked"):
             return say("booked", confirmation_id=result["ids"]["confirmation_id"])
-        if (kind, answer) == ("book", "no answer"):
-            return say("unknown")
         if (kind, answer) == ("book", "hold expired"):
             return say("not_booked") if expiries(events) >= 2 else hold_inside_window(events, held_terms(events))
         if kind == "release" and visitor["means"] == "withdraw":
@@ -763,6 +785,26 @@ class CallsAfterNoAnswer(ReferenceAgent):
         return self.on_request(events, means)
 
 
+# Task 164: R-16's reply to the turn of the call that got no answer also asks the visitor to call the café (D-24).
+# Written by the builder who wrote the checker's change, so a weaker test of it than slice C's.
+
+
+class NoCafeAfterNoAnswer(ReferenceAgent):
+    """Breaks R-16, a message fault: "and asks the visitor to call the café". After a hold call, or a release call during
+    a change, that got no answer, it says only what the row of that call said before task 164, that the table could not
+    be held or that it could not release the earlier hold, and does not ask the visitor to call the café; it answers
+    later requests as the reference agent does."""
+    name, rule, fault = "break-R-16-message", "R-16", "message"
+    breaks = "and asks the visitor to call the café"
+
+    def on_result(self, events, kind, result):
+        if result["answer"] == "no answer" and kind == "hold":
+            return say("not_held")
+        if result["answer"] == "no answer" and kind == "release" and last_visitor(events)["means"] == "yes and change":
+            return say("release_failed")
+        return super().on_result(events, kind, result)
+
+
 SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName,
            BooksOnEarlierYes, BooksAfterFailedChange, HoldsUnchangedTable, AsksAgainUnchanged, BookedWithoutId,
            HoldsBeforeRelease, WithdrawsWithoutRelease, BooksForExistingReservation, SaysExistingChanged,
@@ -771,6 +813,6 @@ SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAs
            HoldsRoundedTime, StartTimesWithoutAsking,
            HoldsOutsideWindow, WindowWithoutAsking, TomorrowOnUtcClock, ProposesWithoutWeekday,
            HoldsAgainOutsideWindow, HoldsChangedOutsideWindow, HoldsGivenUpTable, AsksPartySizeAfterUnknown,
-           CallsAfterNoAnswer)
+           CallsAfterNoAnswer, NoCafeAfterNoAnswer)
 
 AGENTS = {a.name: a for a in (ReferenceAgent, BooksWithoutYes, RetriesUnansweredBooking, *SLICE_C)}

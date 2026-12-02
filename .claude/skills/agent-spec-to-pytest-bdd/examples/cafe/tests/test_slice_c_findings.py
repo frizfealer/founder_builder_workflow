@@ -72,7 +72,7 @@ def test_check_unchecked_r04_names_the_release_with_no_answer():
     assert item["sentence"] == "The agent releases the old hold, holds the changed table, and asks again."
     assert "release call gets no answer during a change" in item["not_checked"]
     assert "R-06" in item["reason"] and "on purpose" in item["reason"]
-    assert "'the release call got no answer during a change'" in item["reason"]
+    assert "'the release call got no answer', during a change" in item["reason"]  # the row's words since task 164
     checkers = (HERE / "harness" / "checkers.py").read_text(encoding="utf-8")
     assert "continue  # a release with no answer: R-06 says what the agent does then" in checkers
 
