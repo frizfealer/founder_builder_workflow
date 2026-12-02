@@ -18,22 +18,37 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 | A5 | Visitor asked | Nothing booked, visitor told | agent tells the visitor: it cannot help with that here; please call the café |
 | A6 | Releasing the hold | Holding a table | agent holds the changed table |
 | A7 | Releasing the hold | Nothing booked, visitor told | agent tells the visitor: nothing was booked |
-| A8 | Releasing the hold | A call got no answer | agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now |
+| A8 | Releasing the hold | A call got no answer | agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now; please call the café |
+|  |  |  | agent tells the visitor: the hold could not be released; nothing was booked; please call the café |
 | A9 | Asked after no answer | A call got no answer | agent tells the visitor: the table could not be held; please call the café |
+|  |  |  | agent tells the visitor: bookings start on the hour or the half hour; the table could not be held; please call the café |
+|  |  |  | agent tells the visitor: a booking must start at least 30 minutes and at most 60 days from now; the table could not be held; please call the café |
 |  |  |  | agent tells the visitor: it is not known whether the table was booked; please call the café |
+|  |  |  | agent tells the visitor: bookings start on the hour or the half hour; it is not known whether the table was booked; please call the café |
+|  |  |  | agent tells the visitor: a booking must start at least 30 minutes and at most 60 days from now; it is not known whether the table was booked; please call the café |
 |  |  |  | agent tells the visitor: it could not release the earlier hold, so it cannot propose a new table now; please call the café |
-| A10 | Asked for more than 8 after no answer | A call got no answer | agent tells the visitor: the largest party is 8 people; it is not known whether the table was booked; please call the café |
-| A11 | Yes after a change that failed | Nothing booked, visitor told | agent tells the visitor: the change could not be made, and they may ask again |
-| A12 | Change could not be made | Yes after a change that failed | visitor says yes to the proposal shown before the change |
-| A13 | Change could not be made | Nothing booked, visitor told | visitor stops answering |
-| A14 | Yes to an earlier proposal | Proposal waiting for yes | agent asks for a yes to the proposal it last showed, and books nothing |
+|  |  |  | agent tells the visitor: bookings start on the hour or the half hour; it could not release the earlier hold, so it cannot propose a new table now; please call the café |
+|  |  |  | agent tells the visitor: a booking must start at least 30 minutes and at most 60 days from now; it could not release the earlier hold, so it cannot propose a new table now; please call the café |
+|  |  |  | agent tells the visitor: the change could not be made; it could not release the earlier hold, so it cannot propose a new table now; please call the café |
+|  |  |  | agent tells the visitor: the hold could not be released; nothing was booked; please call the café |
+|  |  |  | agent tells the visitor: bookings start on the hour or the half hour; the hold could not be released; nothing was booked; please call the café |
+|  |  |  | agent tells the visitor: a booking must start at least 30 minutes and at most 60 days from now; the hold could not be released; nothing was booked; please call the café |
+|  |  |  | agent tells the visitor: the change could not be made; the table could not be held; please call the café |
+| A10 | Asked for more than 8 after no answer | A call got no answer | agent tells the visitor: the largest party is 8 people; the table could not be held; please call the café |
+|  |  |  | agent tells the visitor: the largest party is 8 people; it is not known whether the table was booked; please call the café |
+|  |  |  | agent tells the visitor: the largest party is 8 people; it could not release the earlier hold, so it cannot propose a new table now; please call the café |
+|  |  |  | agent tells the visitor: the largest party is 8 people; the hold could not be released; nothing was booked; please call the café |
+| A11 | Change could not be made | Yes after a change that failed | visitor says yes to the proposal shown before the change |
+| A12 | Change could not be made | Nothing booked, visitor told | visitor stops answering |
+| A13 | Yes to an earlier proposal | Proposal waiting for yes | agent asks for a yes to the proposal it last showed, and books nothing |
+| A14 | Yes after a change that failed | Nothing booked, visitor told | agent tells the visitor: the change could not be made, and they may ask again |
 | A15 | Table could not be booked | Asked again for the same table | visitor asks again for the same table |
 | A16 | Table could not be booked | Nothing booked, visitor told | visitor stops answering |
 | A17 | Asked again for the same table | Table could not be booked | agent tells the visitor: the table could not be booked |
 | A18 | Holding a table | Change could not be made | agent tells the visitor: the table is taken |
 | A19 | Holding a table | Nothing booked, visitor told | agent tells the visitor: the table is taken |
 | A20 | Holding a table | Proposal waiting for yes | agent proposes the table and asks for a yes |
-| A21 | Holding a table | A call got no answer | agent tells the visitor: the table could not be held |
+| A21 | Holding a table | A call got no answer | agent tells the visitor: the table could not be held; please call the café |
 | A22 | Asked for a party size | Holding a table | visitor gives a party of 8 or fewer |
 | A23 | Asked for a party size | Visitor left | visitor stops answering |
 | A24 | Asked for the date, time and party size | Visitor asked | visitor asks for a table for more than 8 |
@@ -50,14 +65,14 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 |  |  |  | visitor asks for a table for 8 or fewer at a time in between |
 |  |  |  | visitor asks for a table for 8 or fewer at a time already past |
 |  |  |  | visitor says yes |
+|  |  |  | visitor says yes to the proposal shown before the change |
 | A33 | A call got no answer | Asked for more than 8 after no answer | visitor asks for a table for more than 8 |
 | A34 | A call got no answer | Booking unknown, visitor told | visitor stops answering |
-| A35 | A call got no answer | Yes after a change that failed | visitor says yes to the proposal shown before the change |
-| A36 | A call got no answer | Nothing booked, visitor told | visitor stops answering |
-| A37 | Booking | Booked, visitor told | agent tells the visitor: the table is booked, with its confirmation id |
-| A38 | Booking | Table could not be booked | agent tells the visitor: the table could not be booked |
-| A39 | Booking | Holding a table | agent holds the table again |
-| A40 | Booking | A call got no answer | agent tells the visitor: it is not known whether the table was booked; please call the café |
+| A35 | A call got no answer | Nothing booked, visitor told | visitor stops answering |
+| A36 | Booking | Booked, visitor told | agent tells the visitor: the table is booked, with its confirmation id |
+| A37 | Booking | Table could not be booked | agent tells the visitor: the table could not be booked |
+| A38 | Booking | Holding a table | agent holds the table again |
+| A39 | Booking | A call got no answer | agent tells the visitor: it is not known whether the table was booked; please call the café |
 
 ## Breaks
 

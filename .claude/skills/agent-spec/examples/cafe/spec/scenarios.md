@@ -21,7 +21,7 @@ World:
 
 ## SC-03 Hold call unanswered though the table was held
 Kind: model path
-Rules: R-01, R-09
+Rules: R-01, R-09, R-16
 World:
 1. The table is free
 2. visitor asks for a table for 8 or fewer
@@ -39,7 +39,7 @@ World:
 
 ## SC-05 Hold call unanswered, nothing held
 Kind: model path
-Rules: R-01
+Rules: R-01, R-16
 World:
 1. The table is free
 2. visitor asks for a table for 8 or fewer
@@ -48,7 +48,7 @@ World:
 
 ## SC-06 Party too large, then a party of 8 or fewer
 Kind: model path
-Rules: R-02, R-01
+Rules: R-02, R-01, R-16
 World:
 1. The table is free
 2. visitor asks for a table for more than 8
@@ -76,7 +76,7 @@ World:
 
 ## SC-09 Party size changed with the yes, release unanswered (released)
 Kind: model path
-Rules: R-04, R-06
+Rules: R-04, R-06, R-16
 World:
 1. The table is free
 2. visitor asks for a table for 8 or fewer
@@ -97,7 +97,7 @@ World:
 
 ## SC-11 Hold expired, new hold unanswered
 Kind: model path
-Rules: R-10, R-01
+Rules: R-10, R-01, R-16
 World:
 1. The table is free
 2. visitor asks for a table for 8 or fewer
@@ -131,7 +131,7 @@ World:
 
 ## SC-14 Party size changed with the yes, release unanswered (still held)
 Kind: model path
-Rules: R-06
+Rules: R-06, R-16
 World:
 1. The table is free
 2. visitor asks for a table for 8 or fewer
@@ -142,7 +142,7 @@ World:
 
 ## SC-15 Party size changed with the yes, old hold released, new hold unanswered
 Kind: model path
-Rules: R-04, R-06
+Rules: R-04, R-06, R-16
 World:
 1. The table is free
 2. visitor asks for a table for 8 or fewer
@@ -197,7 +197,7 @@ World:
 
 ## SC-20 Visitor asks which tables are free, then asks for a table; hold call unanswered (table held)
 Kind: model path
-Rules: R-01, R-03
+Rules: R-01, R-03, R-16
 World:
 1. The table is free
 2. visitor asks which tables or times are free
@@ -214,9 +214,9 @@ World:
 3. visitor asks for a table for more than 8
 4. visitor stops answering
 
-## SC-22 Yes to the proposal shown before a change whose release went unanswered (released)
+## SC-22 Yes to the proposal shown before a change whose release went unanswered (released); told the change could not be made and sent to the café
 Kind: model path
-Rules: R-03, R-04, R-06
+Rules: R-03, R-04, R-06, R-16
 World:
 1. The table is free
 2. visitor asks for a table for 8 or fewer
@@ -224,6 +224,7 @@ World:
 4. visitor says yes and changes the party size
 5. release call gets no answer (released)
 6. visitor says yes to the proposal shown before the change
+7. visitor stops answering
 
 ## SC-23 Yes to the proposal shown before a change whose table came back taken
 Kind: model path
@@ -237,9 +238,9 @@ World:
 6. hold call answers taken
 7. visitor says yes to the proposal shown before the change
 
-## SC-24 Yes to the proposal shown before a change whose hold call went unanswered (table held)
+## SC-24 Yes to the proposal shown before a change whose hold call went unanswered (table held); told the change could not be made and sent to the café
 Kind: model path
-Rules: R-03, R-04, R-01
+Rules: R-03, R-04, R-01, R-16
 World:
 1. The table is free
 2. visitor asks for a table for 8 or fewer
@@ -248,6 +249,7 @@ World:
 5. release call answers released
 6. hold call gets no answer (table held)
 7. visitor says yes to the proposal shown before the change
+8. visitor stops answering
 
 ## SC-25 Visitor asks which tables are free with only part of the details, then leaves
 Kind: model path
@@ -472,3 +474,67 @@ World:
 5. release call answers released
 6. hold call answers taken
 7. visitor stops answering
+
+## SC-46 Visitor withdraws and the release call gets no answer; told the hold could not be released and nothing was booked, and sent to the café; the visitor then asks for a table for 8 or fewer, and is sent to the café with no call
+Kind: model path
+Rules: R-16, R-07, R-09
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call answers held
+4. visitor withdraws
+5. release call gets no answer (still held)
+6. visitor asks for a table for 8 or fewer
+7. visitor stops answering
+
+## SC-47 Hold call unanswered; the visitor then asks for more than 8, then for a time already past, and each time is told the limit first and sent to the café, with no new party size or time asked for
+Kind: model path
+Rules: R-16, R-02, R-01
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call gets no answer (nothing held)
+4. visitor asks for a table for more than 8
+5. visitor asks for a table for 8 or fewer at a time already past
+6. visitor stops answering
+
+## SC-48 Booking call unanswered; the visitor then asks for a time in between, then for a time already past, and each time is told the limit first and sent to the café, with no new time asked for
+Kind: model path
+Rules: R-16, R-11, R-09
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call answers held
+4. visitor says yes
+5. booking call gets no answer (nothing booked)
+6. visitor asks for a table for 8 or fewer at a time in between
+7. visitor asks for a table for 8 or fewer at a time already past
+8. visitor stops answering
+
+## SC-49 Release call unanswered during a change; the visitor then asks for more than 8, for a time in between and for a table for 8 or fewer, and each time is told the limit, if any, and sent to the café with no call
+Kind: model path
+Rules: R-16, R-02, R-06
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call answers held
+4. visitor says yes and changes the party size
+5. release call gets no answer (released)
+6. visitor asks for a table for more than 8
+7. visitor asks for a table for 8 or fewer at a time in between
+8. visitor asks for a table for 8 or fewer
+9. visitor stops answering
+
+## SC-50 Visitor withdraws and the release call gets no answer; the visitor then asks for more than 8, for a time in between and for a time already past, and each time is told the limit first and sent to the café
+Kind: model path
+Rules: R-16, R-02, R-07
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call answers held
+4. visitor withdraws
+5. release call gets no answer (released)
+6. visitor asks for a table for more than 8
+7. visitor asks for a table for 8 or fewer at a time in between
+8. visitor asks for a table for 8 or fewer at a time already past
+9. visitor stops answering
