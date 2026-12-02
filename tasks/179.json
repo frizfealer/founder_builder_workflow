@@ -1,0 +1,43 @@
+{
+  "id": 179,
+  "title": "Café: cut the build of the repeat into slices with to-tickets",
+  "item": "A builder runs to-tickets on the café spec as task 173 leaves it and on the architecture notes' AD-5, and adds the build slices for the repeat as Proposed tasks: two, as the owner decided, book and release first, then hold",
+  "motivation": "DECISIONS.md, 'A change to a spec names what follows it': task 173 changes the café spec so that a call that got no answer is sent once more, and the built agent does not do it yet; the build is several slices, cut by to-tickets run by the manager. On 2026-12-02 the owner chose to build these slices at once after the spec merges, before the deployment, so the four tests task 173 marks as not yet run are un-marked within days.",
+  "notes": "Written by Claude in chat on 2026-12-02 on the owner's word. THE OWNER'S DECISIONS the slices follow (architecture notes AD-5, D2, AD-1, AD-3, AD-4; tasks/163.json): SLICE 1, book and release: the booking system answers a booking call for a hold that is already a reservation with 'booked' and the same confirmation id, and a release of a hold already released with 'released'; the booking tools send a booking or release call that got no answer once more, in the same turn, and give the model one outcome; the test switch withholds each send on its own and says whether it did its work; both cases are tested, the work done and the answer lost, and the work not done; one hold booked twice gives one reservation; it un-marks SC-55 and SC-58. SLICE 2, hold: the booking tools send a request key with each hold call, the booking system stores it with the hold and answers a repeat with the same key with the same hold, and rejects a known key sent with other terms; the tools repeat an unanswered hold call once; it un-marks SC-52 and tests/test_cafe_slot.py::test_cafe_agent_hears_an_unanswered_hold_as_an_error_result. EACH SLICE ALSO: brings the prompt in line where the spec needs it (the model is still told not to call again); runs the scenarios it un-marks with the real agent in a paid gate, with a cap in US dollars written in the slice (the owner sets it at Ready; Claude in chat suggests 5); names the two findings of task 159's review recorded in task 163's notes and fixes the one in the files it changes (the prompt clause that has the model work out the window itself; 'a booking call got no answer' kept twice in the booking tools). The second slice hard-depends on the first. Each slice is a Proposed task with a five-part summary; the owner sets each Ready.",
+  "depends_on": [
+    {
+      "id": 173,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) The branch adds the slices as Proposed task files that together pass tasks.py lint: two, unless the builder's report gives a reason from the spec or the code for another number. (2) Each slice names the spec rules and scenarios it builds, the tests of task 173 it un-marks, its paid gate with a spending cap, and its dependencies; between them the slices un-mark all four marked tests and cover the three calls. (3) Each slice has the five-part summary, and none is set Ready. (4) No file but task files is changed, and the task makes no paid call. (5) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "adds_tasks": true,
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-02",
+  "finished": "",
+  "summary": {
+    "what": [
+      "A builder cuts the build of the second try into slices with to-tickets and adds them as Proposed tasks.",
+      "Two slices are expected: book and release first, then hold.",
+      "You set each slice Ready."
+    ],
+    "outcome": "The slices for the second try exist as tasks, each with its tests, its paid check and its cap, right after the spec merges.",
+    "scope": "Adds task files only. Builds nothing.",
+    "risk": "Low. The worst case is a badly cut slice, which you see in its summary before you set it Ready.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 150,000 to 300,000 agent tokens."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-02 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+}
