@@ -77,6 +77,22 @@ def test_puts_every_case_that_keeps_within_the_cap(tmp_path, ledger):
     assert json.loads((tmp_path / "out.json").read_text()) == res
 
 
+def test_main_hands_its_cap_and_ledger_to_the_run(tmp_path, ledger, monkeypatch):
+    """Should judge the first case, run from the command line, against the --cap and --ledger given: refused, with
+    the ledger's 1 USD as the spend, when that spend and CASE_BOUND would pass the cap."""
+    monkeypatch.delenv("CAFE_USAGE_SOURCE", raising=False)  # main's use_ledger sets it; restored after the test
+    client = StubClient([("text", "Yes")] * 6)
+    monkeypatch.setattr(judge_test, "LLM", lambda: probe_llm.LLM(client))
+    cap = 1.0 + judge_test.CASE_BOUND - 0.0001
+    with pytest.raises(SystemExit) as stop:
+        judge_test.main(["--cases", str(cases_file(tmp_path, 2)), "--out", str(tmp_path / "out.json"),
+                         "--needed", "2", "--ledger", str(ledger), "--cap", str(cap)])
+    assert client.requests == []
+    assert str(stop.value) == (f"stopped before J90: 1.0000 USD spent, and J90 could cost {judge_test.CASE_BOUND:.4f} "
+                               f"USD, which would take the ledger past the cap of {cap} USD")
+    assert not (tmp_path / "out.json").exists()
+
+
 @pytest.mark.parametrize("args", [[], ["--cases", "judge_cases_b.json", "--out", "runs/judge-test-b.json",
                                        "--needed", "17", "--ledger", "runs/task-999-usage.jsonl"]])
 def test_cap_is_required_with_no_default(args, monkeypatch, capsys):

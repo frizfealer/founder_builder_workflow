@@ -20,8 +20,9 @@ MessageJudge per repeat, since one keeps a single answer per message and questio
 neither yes nor no is recorded as "unclear" and does not count as the expected answer.
 
 --cap is the spending cap of the task whose ledger the calls are counted in, the whole ledger's, and has no default:
-no case starts whose cost could take the ledger past it, judged from the larger of CASE_BOUND and the most a case of a
-judge test has cost, an earlier test's included, as the ledger tags each case's calls (probe/money.py Cap, task 171).
+no case starts whose cost could take the ledger past it, judged from the larger of CASE_BOUND and MARGIN times the
+most a case of a judge test has cost, an earlier test's included, as the ledger tags each case's calls
+(probe/money.py Cap, task 171).
 """
 import argparse
 import json
