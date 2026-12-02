@@ -24,10 +24,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 398626,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-02",
-  "finished": "",
+  "finished": "2026-12-02",
   "summary": {
     "what": [
       "A builder cuts the build of the second try into slices with to-tickets and adds them as Proposed tasks.",
@@ -39,5 +42,25 @@
     "risk": "Low. The worst case is a badly cut slice, which you see in its summary before you set it Ready.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 150,000 to 300,000 agent tokens."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-02 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Written by Claude in chat on 2026-12-02 on the owner's word. Proposed: every field is a draft until the owner sets Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "builder: two slices, 181 book and release, 182 hold, 182 hard-depending on 181",
+      "rejected": "another number of slices",
+      "why": "The owner decided two, and neither the spec nor the code gives a reason for another.",
+      "would_change": "The owner's answer to the to-tickets quiz on granularity."
+    },
+    {
+      "chosen": "builder: slice 1 does not repeat the hold call; the hold's repeat waits for slice 2's request key",
+      "rejected": "one generic repeat for all three calls in slice 1",
+      "why": "Without the request key a repeated hold places a second hold.",
+      "would_change": "A booking system that de-duplicates holds without a key."
+    },
+    {
+      "chosen": "builder and fix pass: each slice's paid gate runs a sample (8 and 6 scenarios), and SC-09, SC-11 and SC-13 are left to the no-model suite",
+      "rejected": "gating every scenario where both sends go unanswered (about 24)",
+      "why": "The full set costs more than the 5 USD draft cap, which is the owner's to set.",
+      "would_change": "A higher cap from the owner."
+    }
+  ]
 }
