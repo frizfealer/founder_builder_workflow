@@ -19,10 +19,13 @@
   "tags": [
     "manager"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 337111,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-02",
-  "finished": "",
+  "finished": "2026-12-02",
   "outside_problems": [
     {
       "file": ".claude/skills/manage/scripts/checks.py",
@@ -39,5 +42,31 @@
     "risk": "Low. The worst case is a run that stops at start with a message about missing tags; tests in temporary repos catch a wrong count, and reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls; about 150,000 to 300,000 agent tokens."
   },
-  "draft_note": "Drafted by the manager on 2026-12-02 from the advisor's job (e) reply (tasks/advice/run-2026-12-02-1629.md). done_means, verified_by and may_edit are left for the owner; may_edit must name .claude/skills/manage/."
+  "draft_note": "Drafted by the manager on 2026-12-02 from the advisor's job (e) reply (tasks/advice/run-2026-12-02-1629.md). done_means, verified_by and may_edit are left for the owner; may_edit must name .claude/skills/manage/.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/176-1.md)",
+      "rejected": "RULING: FAILS",
+      "why": "'The run's start check' is step 1's checks.py merge-limit, since run-start counts no merges, and the extra --unshallow and unreachable-origin exits serve line (1) rather than weaken it.",
+      "would_change": "If run-start counted merges or ran before merge-limit, or the owner wanted a refusal in run-start itself as a backstop."
+    },
+    {
+      "chosen": "builder: when the clone holds no review tag, ask origin with git ls-remote; exit 2 naming the tag fetch when origin holds tags or cannot be reached",
+      "rejected": "judging by whether the clone is shallow",
+      "why": "A full clone fetched without tags has the same fault, and nothing local shows what origin holds.",
+      "would_change": "A wish to run offline in a tagless repo, or a cache of origin's answer."
+    },
+    {
+      "chosen": "builder: a shallow clone whose tag lies past its cut also exits 2, naming git fetch --unshallow origin as a second fetch",
+      "rejected": "one combined --unshallow fetch",
+      "why": "Keeps the fetch command done_means names as the one the first message names.",
+      "would_change": "A wish for a single fetch."
+    },
+    {
+      "chosen": "fix pass: a clone holding an older review tag but not the latest is documented as a known limit, not fixed in code",
+      "rejected": "calling ls-remote on every count",
+      "why": "It would add a network call to every merge check for a case that cannot happen today, since cloud clones fetch no tags.",
+      "would_change": "Runs starting in clones that fetch some review tags but not all."
+    }
+  ]
 }

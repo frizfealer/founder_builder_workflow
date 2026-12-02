@@ -71,6 +71,11 @@ including one the builder added, which you complete in the merge or park commit.
 
 On the working branch, with no uncommitted changes to tracked files. Run `tasks.py lint` and
 `checks.py merge-limit`; if either fails, end the run with its output as the one-line reason.
+`checks.py merge-limit` exits 2 when it cannot count because the review tags are missing in this
+clone: run the git fetch its line names (`git fetch origin 'refs/tags/review/*:refs/tags/review/*'`,
+or `git fetch --unshallow origin` in a shallow clone), then count again. A shallow clone may need
+both, one after the other. When it names a fetch it has already named, or the fetch fails, end
+the run with its output as the reason.
 Then `checks.py skills-in-repo`: it exits 1 naming each skill the agent files name that has no
 `SKILL.md` under `.claude/skills/<name>/`, a name with a plugin prefix included; on exit 1, end
 the run with its output as the reason. Claude Code starts an agent without a missing skill and
@@ -85,7 +90,9 @@ under Needs you in the run report as it is, in the five parts of step 9.
 ## 2. Take
 
 `tasks.py batch`: up to `tasks_at_once` tasks (`limits.json`) that are independent of each other
-(SKILL.md rule 8). If it prints no task, or `checks.py merge-limit` now fails, go to step 9.
+(SKILL.md rule 8). On exit 2 for review tags missing in this clone, fetch and run it again, as
+step 1 does for `checks.py merge-limit`. If it prints no task, or `checks.py merge-limit` now
+fails, go to step 9.
 
 Steps 3 to 6 run for every task of the batch side by side: for each step, dispatch the agents of
 all the batch's tasks that are at it in one message, so they run at the same time, and take each
@@ -332,6 +339,7 @@ fails a file the branch deleted or renamed that the task's `may_delete` does not
 One task at a time: start no merge while another task is in this step. `checks.py merge-limit`;
 `tasks.py batch` took no more tasks than the merges left, so it passes, but if the limit is
 reached all the same, park the task (reason `your-action`) with its output; its branch stays.
+On exit 2, cannot count, fetch and run it again, as step 1 does.
 For an iterate task, `checks.py stale <skill> <branch>`; if it fails, park (reason `failed`)
 with its output: the result was measured on an older version of the skill.
 
@@ -383,7 +391,8 @@ removed it when the task parked), first add one: `git worktree add build/worktre
 that verify exits 1 or 2, or the hook refuses a second time. On any other refusal, park the task
 with that
 output, under the reason for the check its output names: `permission` for `checks.py protected`,
-`your-action` for `checks.py owner` or `checks.py merge-limit`, `failed` for `checks.py review` or
+`your-action` for `checks.py owner` or `checks.py merge-limit` (when its line says it cannot count
+the task merges, fetch as step 1 does and run the `git merge` again instead), `failed` for `checks.py review` or
 `checks.py advice`, `failed` for a verify record that says failed, and `failed` when its output
 says the merge checks could not run.
 
