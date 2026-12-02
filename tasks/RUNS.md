@@ -1,5 +1,48 @@
 # Manager runs
 
+## Run 2026-12-01 20:51
+
+Stopped because: no task to take.
+
+### Done
+- task 164: Café spec: one reply from a call that got no answer on: the limit the request breaks, what is not known, and please call the café; merge 9928fa9; tokens 990916 (task total 990916; main session: not recorded)
+- branch task/164 deleted, last commit 29314a40c2d4b6ea2b3e989de50adbc6048b23f1
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 164 took one retry and one fix pass. Review 1 failed on one blocking problem: no status after a release sent first for a table whose hold expired twice. The retry fixed it, and review 2 passed. The fix pass fixed four of six minor findings and left two on purpose; its re-check passed. Rules 16 before and after, rows of "What the agent does" 25 to 24, scenarios 45 to 51 (SC-46 to SC-51 new), claims 34 to 35 (C-35), decisions 23 to 24 (D-24). The café check: 0 errors, 0 breaks, 0 steps no scenario takes; café scenario suite 2675 passed. What follows: architecture pass needed, no; the build, one slice, task 159; the second try, task 163.
+
+### Tokens
+- task 164: 990916, including the spec update's two helpers (83982 and 91572)
+- task 159: 238572
+- total: 1229488
+- run report advisor (job e): 96770, not in the total
+
+### Decided for you
+- task 164: R-16 covers the turn of the unanswered call itself, so it outranks the rows on that turn and the release row states the limit first (builder's finder F1), over putting that wider reading to you first, because the rule you said yes to already says "Its reply to that turn ... (a) the limit"; would change if you read "that turn" more narrowly.
+- task 164: the status for a release sent first for a table whose hold expired twice is "the hold could not be released and the table could not be booked", also when the request breaks a limit, over "could not release the earlier hold", because it is your status for a release call plus row 123's own outcome; would change if you want R-16's status part to cover only the call itself.
+- task 164: R-02's and R-11's sentences on a party over 8 kept, though they repeat part of R-16, over a cross-reference, because a cross-reference would change what the no-R-11 probe prompt tells the agent and move the party-over-8 check off R-11's checker; would change if you want R-16 to be the only place that says it.
+- task 164: no Proposed task for the earlier overlap of row 117 and R-16's "a yes again", because the model never offers that yes and both rows send no call and send the visitor to the café; would change if task 159's prompt or a recorded conversation meets that yes.
+- task 164: a change of the proposal to a table whose hold expired twice, whose release call gets no answer, still matches two status clauses of R-16 (review 164-3, minor); both sit in one row and do not contradict each other, so it stays in the review file and creates no task.
+- a yes to the proposal shown before a change that failed with every call answered, after a later call that got no answer: settled on the advisor's ruling (tasks/advice/run-2026-12-01-2051.md): read as R-16's reply, with rules.md left as merged, because your principle of 2026-12-01 (interview log, question 26) and D-24 cover it, the model does not reach the case, and both readings send no call and send the visitor to the café; would change if a paid run or a recorded conversation meets that yes, or task 163 must word the row.
+- task 159: the builder stopped gate try 1 after run 1 had failed, over spending about 1.9 USD on runs 2 and 3, because a gate needs 3 of 3 passing runs; would change if you want pass rates over 3 runs.
+- task 159: commit 7249e11 (the fix for the gate's failure) kept on task/159 without a paid run, so a retry starts from it; it is one commit to revert.
+- task 159: no booking tool text reworded, because none tells the agent something the spec now forbids; would change if you let the tools name the limit.
+
+### Parked
+- task 159 (permission): checks.py consult 159 permission: the task wants something it is not allowed. The builder stopped at the 5 US dollar cap: the prompt meets lines 1 to 3 (no-model tests pass), but gate try 1 failed in run 1 (SC-39 failed R-11, SC-48 failed R-16: a later reply gave the wrong status instead of "it is not known whether the table was booked"), 2.109 USD is spent, and a second gate of 3 runs costs about 2.85 USD, which leaves no room under 5 USD to check the fix in commit 7249e11. Raise task 159's spending cap from 5 to 7 US dollars? Recommended: yes, raise the cap to 7 USD in the notes and set the task Ready; the retry starts from branch task/159, runs one dev run of SC-39 to SC-51 on commit 7249e11 (about 1 USD), then the gate of 3 runs (about 2.9 USD), about 6 USD in all. Leaves open: about 4 USD more, and the gate can still fail on the model's wording of the status or its window arithmetic, and then the task parks again; if it does, should the booking tools' refusal after a call that got no answer name the limit the request breaks (a scope change)? Recommended: no for now; decide it only if the second gate fails on a limit. If you veto: with the cap kept at 5 USD the task cannot reach line 4's 3 of 3 runs; you drop line 4 to fewer runs or scenarios, let the tools name the limit, or leave the prompt change unmerged on task/159.
+
+### Needs you
+- task 166 (Proposed): Café paid gate: stop-at that keeps a task's cap, Postgres stopped when a gate is stopped, and a judge question for the status after an unanswered release. Ready, change or drop.
+  - What:
+    - The paid gate stops before a run that could take the spend past the task's cap, not only once the spend has passed a fixed 4.5 US dollars.
+    - A gate that is stopped also stops the throwaway Postgres it started.
+    - The LLM message judge gets a question, with recorded cases, on whether a message says a release failed, and R-16's status words after an unanswered release leave the unchecked list.
+  - Outcome: A paid task cannot overspend its cap through the gate, leaves no database running when stopped, and its gate fails a reply that gives the wrong status after an unanswered release.
+  - Scope: Changes the café BDD example's gate, its judge questions and recorded cases, and its unchecked list. Leaves the café spec, the feature files and the café agent alone.
+  - Risk: Medium. A new judge question decides pass or fail in paid gates, so badly recorded cases could fail a right reply or pass a wrong one; the guard is the judge's check against its recorded cases.
+  - Cost: One builder run and one review, plus Claude API calls to record the judge cases under a cap you set, likely under 2 US dollars. A guess of 500,000 to 900,000 agent tokens.
+
 ## Run 2026-12-01 15:20
 
 Stopped because: no task to take.

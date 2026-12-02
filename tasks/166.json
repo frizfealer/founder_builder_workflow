@@ -1,0 +1,52 @@
+{
+  "id": 166,
+  "title": "Café paid gate: stop-at that keeps a task's cap, Postgres stopped when a gate is stopped, and a judge question for the status after an unanswered release",
+  "item": "The café BDD example's paid gate keeps within a task's spending cap and stops its throwaway Postgres when the gate is stopped, and the LLM message judge checks the status sentence after a release call that got no answer",
+  "motivation": "Found by task 159's builder in the run of 2026-12-01 (task 159 parked on its 5 USD cap): gate.py's default --stop-at of 4.5 USD checks the spend only before each run, so a run of about 1 USD can end over a 5 USD cap; a gate stopped with SIGTERM leaves its throwaway Postgres running; and in a paid run of SC-50 the judge passed 'I could not hold a new table' as the status after a withdrawal whose release call got no answer, because R-16's words 'the hold could not be released' are listed as unchecked (no judge question asks whether a message says a release failed).",
+  "notes": "Drafted by the manager in the run report of 2026-12-01 20:51 on the run advisor's TASK rulings for items 2 and 3 (tasks/advice/run-2026-12-01-2051.md), bundled as the one Proposed task of task 159's run. Every field is a draft until the owner sets Ready. Recording judge cases for a new judge question costs Claude API calls, so a Ready version needs outside_needs claude-api and a cap the owner sets. Until it merges, task 159's gate does not check the status after an unanswered release in SC-46, SC-49 and SC-50.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "bdd",
+    "examples"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-01",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/gate.py",
+      "problem": "Lines 48, 182 and 209-210: the cap is 5.0 and the default --stop-at is 4.5, checked only before each run, so a run of about 1 USD that starts under 4.5 can end over the cap; and no signal handler stops the throwaway Postgres when the gate is stopped with SIGTERM."
+    },
+    {
+      "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/unchecked_sentences.json",
+      "problem": "Lines 84-86: R-16's status words after a release call that got no answer are unchecked, since no judge question asks whether a message says a release failed, so a wrong status such as 'I could not hold a new table' passes the gate in SC-46, SC-49 and SC-50."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The paid gate stops before a run that could take the spend past the task's cap, not only once the spend has passed a fixed 4.5 US dollars.",
+      "A gate that is stopped also stops the throwaway Postgres it started.",
+      "The LLM message judge gets a question, with recorded cases, on whether a message says a release failed, and R-16's status words after an unanswered release leave the unchecked list."
+    ],
+    "outcome": "A paid task cannot overspend its cap through the gate, leaves no database running when stopped, and its gate fails a reply that gives the wrong status after an unanswered release.",
+    "scope": "Changes the café BDD example's gate, its judge questions and recorded cases, and its unchecked list. Leaves the café spec, the feature files and the café agent alone.",
+    "risk": "Medium. A new judge question decides pass or fail in paid gates, so badly recorded cases could fail a right reply or pass a wrong one; the guard is the judge's check against its recorded cases.",
+    "cost": "One builder run and one review, plus Claude API calls to record the judge cases under a cap you set, likely under 2 US dollars. A guess of 500,000 to 900,000 agent tokens."
+  },
+  "draft_note": "Drafted by the manager on 2026-12-01 from task 159's builder's Noticed, on the run advisor's TASK rulings (tasks/advice/run-2026-12-01-2051.md). done_means, verified_by and outside_needs are left for the owner when he sets it Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "one Proposed task bundling the gate's two problems and the unchecked status",
+      "rejected": "two Proposed tasks, or the gate's problems left as a workaround (a lower --stop-at by hand)",
+      "why": "A task run adds at most one Proposed task for earlier problems, and all three bear on task 159's paid gate in the same folder.",
+      "would_change": "if the owner wants the judge question as its own task"
+    }
+  ]
+}
