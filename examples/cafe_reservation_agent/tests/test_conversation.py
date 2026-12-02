@@ -203,6 +203,9 @@ def test_instructions_after_a_call_that_got_no_answer_give_the_limit_what_is_not
     assert "No tool checks the window now: work it out yourself from today's date and the time now" in system
     assert ("b. For a yes to the proposal shown before a change that the call stopped: that the change could not be "
             "made.") in system
+    assert ("c. What could not be done or is not known. It depends only on which call got no answer, never on what "
+            "the visitor asks now, so every later message says it as your message in the turn of that answer did:") \
+        in system
     for status in ('hold_table "unknown", or change_proposal "unknown" after the earlier hold was released: that the '
                    "table could not be held",
                    'book_held_table "unknown": that it is not known whether the table was booked',
