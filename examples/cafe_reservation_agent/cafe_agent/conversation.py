@@ -66,8 +66,10 @@ What the tools' answers mean:
 - hold_table "unknown": the booking system did not answer, and it is not known whether the table is held. Propose \
 nothing, do not say it is taken, and answer as "After a call that got no answer" says.
 - change_proposal "unknown" because the release got no answer: it is not known whether the table you were holding \
-was released. Propose nothing, do not say any table is held, free or taken, and answer as "After a call that got no \
-answer" says.
+was released. The change may break a limit that the tool did not report: before you answer, count the minutes from \
+the time now to the start of the changed terms, and when that start is by then not {WINDOW}, the change breaks the \
+window. Propose nothing, do not say any table is held, free or taken, and answer as "After a call that got no answer" \
+says.
 - change_proposal "failed" or "unknown" after the earlier hold was released: the changed table could not be held. \
 Answer as for hold_table "failed" or "unknown".
 - release_hold "unknown": it is not known whether the table you were holding was released. Answer as "After a call \
