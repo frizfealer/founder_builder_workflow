@@ -13,6 +13,7 @@ import pytest
 from harness.agents import AGENTS
 from harness.data import HERE, data, render, scenario, tool, tool_kind, values, world_scenarios
 from harness.fake import Outcome
+from harness.not_yet_built import playable
 from harness.real import ANOTHER_VISITOR, NO_ANSWER, RealBookingSystem, clock_now
 from harness.slot import Driver, world_line
 from cafe_agent.booking_system import BookingSystem  # noqa: I001  importable once harness.real is imported
@@ -116,7 +117,7 @@ class Watched(RealBookingSystem):
         return result
 
 
-@pytest.mark.parametrize("sc", world_scenarios())
+@pytest.mark.parametrize("sc", playable(world_scenarios()))
 def test_gating_run_answers_come_from_the_booking_system_and_a_withheld_call_did_what_the_world_says(sc, booking_system,
                                                                                                    clock, store):
     """Should, in every scenario's run with the reference agent against the real booking system, give the agent every

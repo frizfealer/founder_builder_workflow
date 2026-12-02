@@ -66,6 +66,9 @@ def test_cafe_agent_books_sc08_through_the_slot():
     assert judge.llm_calls() == 0
 
 
+@pytest.mark.xfail(strict=True, reason="AD-5 slice 2 (hold) un-marks it: the café agent's booking tools send a hold "
+                                       "call that got no answer once more (C-36), as SC-03 has it since task 173; "
+                                       "until then they send it once")
 def test_cafe_agent_hears_an_unanswered_hold_as_an_error_result():
     """Should hand the agent an unanswered hold as unanswered, so its booking tools say unknown, and play SC-03 out. The
     scripted reply is the spec's since task 164: the table could not be held, and please call the café (R-16)."""

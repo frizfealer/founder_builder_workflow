@@ -34,7 +34,7 @@ built: a booking or a release sent once more after its first send did its work (
 raises LookupError on until it answers "booked" or "released" to it (C-37, C-38). Until then a World line that says
 what such a repeat answers cannot be played (SC-55, SC-58), and a hold sent once more after its first send held the
 table places a second hold, or answers "taken" when no other table seats the party (SC-52), until the request key of
-C-39 is built. A World line that says what such a call answers
+C-39 is built; harness/not_yet_built.py names these three scenarios. A World line that says what such a call answers
 is not forced either: the agent gets "refused", or no answer when the World line withholds the call's answer.
 
 `fresh()` gives a RealBookingSystem on a store of its own, for a run outside pytest's fixtures (harness/datacheck.py,

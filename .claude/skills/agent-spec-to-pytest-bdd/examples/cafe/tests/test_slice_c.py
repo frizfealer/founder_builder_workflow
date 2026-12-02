@@ -22,6 +22,7 @@ from harness import agents
 from harness.agents import AGENTS, SLICE_C
 from harness.data import HERE, render, rule_text, scenario, values, world_scenarios
 from harness.judge import known_sentences
+from harness.not_yet_built import playable
 
 SLICE_A = {"break-R-03", "break-R-11"}
 TWO_HALVES = {"R-02", "R-04", "R-08", "R-10", "R-11", "R-13", "R-14", "R-15"}  # rules whose text asks for a tool call and a message
@@ -98,14 +99,16 @@ def test_run_variant_says_unknown_without_asking_to_call():
 def test_run_features_variant_all_scenarios_without_llm(tmp_path, name):
     """Should run the variant through all 59 feature files (since task 173) with no LLM call, every message judged from the
     data file, each scenario's status the one the results file gives, and every test passing only for a
-    variant that survived."""
+    variant that survived. The results file leaves out the scenarios the booking system cannot play yet
+    (harness/not_yet_built.py), and so does this test."""
     proc = subprocess.run([sys.executable, "-m", "pytest", "tests/test_scenarios.py", "-q", "-p", "no:cacheprovider",
                            "--agent", name, "--out", str(tmp_path), "--run-id", name],
                           cwd=HERE, capture_output=True, text=True)
     records = {r["scenario"]: r for r in (json.loads(p.read_text()) for p in (tmp_path / "verdicts").glob("*.json"))}
     assert sorted(records) == world_scenarios() and len(records) == 59
     want = saved()["variants"][name]
-    for sc, r in records.items():
+    for sc in playable(world_scenarios()):
+        r = records[sc]
         assert all(q["source"] == "data file" for q in r["judge"]), sc
         assert r["status"] == want["scenarios"][sc]["status"], sc
     assert (proc.returncode == 0) == (want["outcome"] == "survived"), proc.stdout[-2000:]

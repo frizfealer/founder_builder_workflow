@@ -10,7 +10,9 @@ What each test serves of task 173's done_means:
    answered "booked", "held" and "released", and each call with both sends unanswered followed by R-16's reply; no
    situation is answered by two rows or by none (the model checker finds no break and no state without a step);
 5. the scenarios whose repeat the café's booking system can already answer pass with the reference agent; SC-52, SC-55
-   and SC-58 need the booking system of AD-5's slices, and are the builder's report's, not this file's.
+   and SC-58 need the booking system of AD-5's slices, and their tests are strict expected failures naming the slice
+   that un-marks each (harness/not_yet_built.py, tests/conftest.py; tests/test_expected_failures_name_a_slice.py
+   checks the marks).
 """
 import pytest
 

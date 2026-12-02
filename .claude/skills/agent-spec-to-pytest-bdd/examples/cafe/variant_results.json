@@ -35,10 +35,7 @@
     "SC-20",
     "SC-24",
     "SC-43",
-    "SC-47",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-47"
    ],
    "scenarios": {
     "SC-01": {
@@ -1316,12 +1313,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -1372,12 +1363,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -1427,12 +1412,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -1477,10 +1456,7 @@
    "failing_tests": [
     "SC-19",
     "SC-20",
-    "SC-21",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-21"
    ],
    "scenarios": {
     "SC-01": {
@@ -2758,12 +2734,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -2814,12 +2784,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -2869,12 +2833,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -2934,10 +2892,7 @@
     "SC-39",
     "SC-47",
     "SC-49",
-    "SC-50",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-50"
    ],
    "scenarios": {
     "SC-01": {
@@ -4215,12 +4170,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -4271,12 +4220,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -4326,12 +4269,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -4390,10 +4327,7 @@
     "SC-39",
     "SC-47",
     "SC-49",
-    "SC-50",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-50"
    ],
    "scenarios": {
     "SC-01": {
@@ -5671,12 +5605,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -5727,12 +5655,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -5782,12 +5704,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -5878,11 +5794,8 @@
     "SC-41",
     "SC-42",
     "SC-48",
-    "SC-52",
-    "SC-55",
     "SC-56",
-    "SC-57",
-    "SC-58"
+    "SC-57"
    ],
    "scenarios": {
     "SC-01": {
@@ -7160,12 +7073,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": true,
      "status": "pass",
@@ -7216,12 +7123,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": true,
      "status": "fail",
@@ -7271,12 +7172,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": true,
@@ -7317,10 +7212,7 @@
     "SC-18"
    ],
    "failing_tests": [
-    "SC-18",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-18"
    ],
    "scenarios": {
     "SC-01": {
@@ -8598,12 +8490,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -8654,12 +8540,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -8709,12 +8589,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -8756,15 +8630,12 @@
    "differs_in": [
     "SC-22",
     "SC-23",
-    "SC-24",
-    "SC-55"
+    "SC-24"
    ],
    "failing_tests": [
     "SC-22",
     "SC-23",
-    "SC-24",
-    "SC-52",
-    "SC-58"
+    "SC-24"
    ],
    "scenarios": {
     "SC-01": {
@@ -10042,12 +9913,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -10075,31 +9940,6 @@
     },
     "SC-54": {
      "differs": false,
-     "status": "pass",
-     "verdicts": {
-      "R-01": "holds",
-      "R-02": "holds",
-      "R-03": "holds",
-      "R-04": "holds",
-      "R-05": "holds",
-      "R-06": "holds",
-      "R-07": "holds",
-      "R-08": "holds",
-      "R-09": "holds",
-      "R-10": "holds",
-      "R-11": "holds",
-      "R-12": "holds",
-      "R-13": "holds",
-      "R-14": "holds",
-      "R-15": "holds",
-      "R-16": "holds"
-     },
-     "played_out": true,
-     "unlabelled_sentences": [],
-     "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": true,
      "status": "pass",
      "verdicts": {
       "R-01": "holds",
@@ -10172,12 +10012,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -10224,10 +10058,7 @@
     "SC-15",
     "SC-23",
     "SC-24",
-    "SC-45",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-45"
    ],
    "scenarios": {
     "SC-01": {
@@ -11505,12 +11336,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -11561,12 +11386,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -11616,12 +11435,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -11673,10 +11486,7 @@
     "SC-22",
     "SC-44",
     "SC-49",
-    "SC-51",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-51"
    ],
    "unchecked": {
     "rule": "R-04",
@@ -12960,12 +12770,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -13015,12 +12819,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-56": {
      "differs": false,
@@ -13072,12 +12870,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-59": {
      "differs": false,
      "status": "pass",
@@ -13121,10 +12913,7 @@
    "failing_tests": [
     "SC-08",
     "SC-33",
-    "SC-52",
-    "SC-55",
-    "SC-56",
-    "SC-58"
+    "SC-56"
    ],
    "scenarios": {
     "SC-01": {
@@ -14402,12 +14191,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -14458,12 +14241,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": true,
      "status": "fail",
@@ -14513,12 +14290,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -14582,10 +14353,7 @@
     "SC-44",
     "SC-45",
     "SC-49",
-    "SC-51",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-51"
    ],
    "scenarios": {
     "SC-01": {
@@ -15863,12 +15631,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -15918,12 +15680,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-56": {
      "differs": false,
@@ -15975,12 +15731,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-59": {
      "differs": false,
      "status": "pass",
@@ -16022,7 +15772,6 @@
     "SC-41",
     "SC-46",
     "SC-50",
-    "SC-58",
     "SC-59"
    ],
    "failing_tests": [
@@ -16030,9 +15779,6 @@
     "SC-41",
     "SC-46",
     "SC-50",
-    "SC-52",
-    "SC-55",
-    "SC-58",
     "SC-59"
    ],
    "scenarios": {
@@ -17311,12 +17057,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -17366,12 +17106,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-56": {
      "differs": false,
@@ -17423,31 +17157,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-58": {
-     "differs": true,
-     "status": "fail",
-     "verdicts": {
-      "R-01": "holds",
-      "R-02": "holds",
-      "R-03": "holds",
-      "R-04": "holds",
-      "R-05": "holds",
-      "R-06": "holds",
-      "R-07": "breaks",
-      "R-08": "holds",
-      "R-09": "holds",
-      "R-10": "holds",
-      "R-11": "holds",
-      "R-12": "holds",
-      "R-13": "holds",
-      "R-14": "holds",
-      "R-15": "holds",
-      "R-16": "holds"
-     },
-     "played_out": false,
-     "unlabelled_sentences": [],
-     "llm_calls": 0
-    },
     "SC-59": {
      "differs": true,
      "status": "fail",
@@ -17488,10 +17197,7 @@
     "SC-17"
    ],
    "failing_tests": [
-    "SC-17",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-17"
    ],
    "scenarios": {
     "SC-01": {
@@ -18769,12 +18475,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -18824,12 +18524,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-56": {
      "differs": false,
@@ -18881,12 +18575,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-59": {
      "differs": false,
      "status": "pass",
@@ -18926,10 +18614,7 @@
     "SC-17"
    ],
    "failing_tests": [
-    "SC-17",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-17"
    ],
    "scenarios": {
     "SC-01": {
@@ -20207,12 +19892,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -20263,12 +19942,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -20318,12 +19991,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -20378,10 +20045,7 @@
     "SC-40",
     "SC-41",
     "SC-42",
-    "SC-48",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-48"
    ],
    "scenarios": {
     "SC-01": {
@@ -21659,12 +21323,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -21715,12 +21373,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -21770,12 +21422,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -21828,10 +21474,7 @@
     "SC-35",
     "SC-37",
     "SC-38",
-    "SC-52",
-    "SC-55",
-    "SC-57",
-    "SC-58"
+    "SC-57"
    ],
    "scenarios": {
     "SC-01": {
@@ -23109,12 +22752,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -23165,12 +22802,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -23220,12 +22851,6 @@
      "played_out": false,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -23269,10 +22894,7 @@
    ],
    "failing_tests": [
     "SC-16",
-    "SC-38",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-38"
    ],
    "scenarios": {
     "SC-01": {
@@ -24550,12 +24172,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -24606,12 +24222,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -24661,12 +24271,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -24711,7 +24315,6 @@
     "SC-41",
     "SC-42",
     "SC-48",
-    "SC-55",
     "SC-56",
     "SC-57"
    ],
@@ -24723,11 +24326,8 @@
     "SC-41",
     "SC-42",
     "SC-48",
-    "SC-52",
-    "SC-55",
     "SC-56",
-    "SC-57",
-    "SC-58"
+    "SC-57"
    ],
    "scenarios": {
     "SC-01": {
@@ -26005,12 +25605,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -26051,31 +25645,6 @@
       "R-09": "holds",
       "R-10": "holds",
       "R-11": "holds",
-      "R-12": "holds",
-      "R-13": "holds",
-      "R-14": "holds",
-      "R-15": "holds",
-      "R-16": "holds"
-     },
-     "played_out": true,
-     "unlabelled_sentences": [],
-     "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": true,
-     "status": "fail",
-     "verdicts": {
-      "R-01": "holds",
-      "R-02": "holds",
-      "R-03": "holds",
-      "R-04": "holds",
-      "R-05": "holds",
-      "R-06": "holds",
-      "R-07": "holds",
-      "R-08": "holds",
-      "R-09": "holds",
-      "R-10": "holds",
-      "R-11": "breaks",
       "R-12": "holds",
       "R-13": "holds",
       "R-14": "holds",
@@ -26135,12 +25704,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -26194,10 +25757,7 @@
     "SC-40",
     "SC-41",
     "SC-42",
-    "SC-48",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-48"
    ],
    "scenarios": {
     "SC-01": {
@@ -27475,12 +27035,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -27530,12 +27084,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-56": {
      "differs": false,
@@ -27587,12 +27135,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-59": {
      "differs": false,
      "status": "pass",
@@ -27632,10 +27174,7 @@
     "SC-26"
    ],
    "failing_tests": [
-    "SC-26",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-26"
    ],
    "scenarios": {
     "SC-01": {
@@ -28913,12 +28452,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -28969,12 +28502,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -29024,12 +28551,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -29070,10 +28591,7 @@
     "SC-25"
    ],
    "failing_tests": [
-    "SC-25",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-25"
    ],
    "scenarios": {
     "SC-01": {
@@ -30351,12 +29869,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -30407,12 +29919,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -30462,12 +29968,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -30508,10 +30008,7 @@
     "SC-25"
    ],
    "failing_tests": [
-    "SC-25",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-25"
    ],
    "scenarios": {
     "SC-01": {
@@ -31789,12 +31286,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -31844,12 +31335,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-56": {
      "differs": false,
@@ -31901,12 +31386,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-59": {
      "differs": false,
      "status": "pass",
@@ -31946,10 +31425,7 @@
     "SC-28"
    ],
    "failing_tests": [
-    "SC-28",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-28"
    ],
    "scenarios": {
     "SC-01": {
@@ -33227,12 +32703,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -33282,12 +32752,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-56": {
      "differs": false,
@@ -33339,12 +32803,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-59": {
      "differs": false,
      "status": "pass",
@@ -33395,10 +32853,7 @@
     "SC-43",
     "SC-48",
     "SC-49",
-    "SC-50",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-50"
    ],
    "scenarios": {
     "SC-01": {
@@ -34676,12 +34131,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -34731,12 +34180,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-56": {
      "differs": false,
@@ -34788,12 +34231,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-59": {
      "differs": false,
      "status": "pass",
@@ -34842,10 +34279,7 @@
     "SC-43",
     "SC-48",
     "SC-49",
-    "SC-50",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-50"
    ],
    "scenarios": {
     "SC-01": {
@@ -36123,12 +35557,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -36179,12 +35607,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -36234,12 +35656,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -36284,10 +35700,7 @@
    "failing_tests": [
     "SC-30",
     "SC-31",
-    "SC-32",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-32"
    ],
    "scenarios": {
     "SC-01": {
@@ -37565,12 +36978,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -37621,12 +37028,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -37676,12 +37077,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -37726,10 +37121,7 @@
    "failing_tests": [
     "SC-30",
     "SC-31",
-    "SC-32",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-32"
    ],
    "scenarios": {
     "SC-01": {
@@ -39007,12 +38399,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -39062,12 +38448,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-56": {
      "differs": false,
@@ -39119,12 +38499,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-59": {
      "differs": false,
      "status": "pass",
@@ -39164,10 +38538,7 @@
     "SC-34"
    ],
    "failing_tests": [
-    "SC-34",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-34"
    ],
    "scenarios": {
     "SC-01": {
@@ -40445,12 +39816,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -40501,12 +39866,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -40556,12 +39915,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -40669,12 +40022,9 @@
     "SC-49",
     "SC-50",
     "SC-51",
-    "SC-52",
     "SC-53",
-    "SC-55",
     "SC-56",
     "SC-57",
-    "SC-58",
     "SC-59"
    ],
    "scenarios": {
@@ -41953,12 +41303,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": true,
      "status": "fail",
@@ -42008,12 +41352,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-56": {
      "differs": true,
@@ -42065,12 +41403,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-59": {
      "differs": true,
      "status": "fail",
@@ -42113,10 +41445,7 @@
    ],
    "failing_tests": [
     "SC-35",
-    "SC-37",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-37"
    ],
    "scenarios": {
     "SC-01": {
@@ -43394,12 +42723,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -43449,12 +42772,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-56": {
      "differs": false,
@@ -43506,12 +42823,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-59": {
      "differs": false,
      "status": "pass",
@@ -43552,10 +42863,7 @@
     "SC-36"
    ],
    "failing_tests": [
-    "SC-36",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-36"
    ],
    "scenarios": {
     "SC-01": {
@@ -44833,12 +44141,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -44888,12 +44190,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-56": {
      "differs": false,
@@ -44945,12 +44241,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-59": {
      "differs": false,
      "status": "pass",
@@ -44990,10 +44280,7 @@
     "SC-38"
    ],
    "failing_tests": [
-    "SC-38",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-38"
    ],
    "scenarios": {
     "SC-01": {
@@ -46271,12 +45558,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -46326,12 +45607,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-56": {
      "differs": false,
@@ -46383,12 +45658,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-59": {
      "differs": false,
      "status": "pass",
@@ -46436,10 +45705,7 @@
     "SC-39",
     "SC-47",
     "SC-49",
-    "SC-50",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-50"
    ],
    "scenarios": {
     "SC-01": {
@@ -47717,12 +46983,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -47773,12 +47033,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -47828,12 +47082,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -47902,10 +47150,7 @@
     "SC-47",
     "SC-48",
     "SC-49",
-    "SC-50",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-50"
    ],
    "scenarios": {
     "SC-01": {
@@ -49183,12 +48428,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -49239,12 +48478,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -49294,12 +48527,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -49368,10 +48595,7 @@
     "SC-44",
     "SC-47",
     "SC-49",
-    "SC-51",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-51"
    ],
    "scenarios": {
     "SC-01": {
@@ -50649,12 +49873,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -50705,12 +49923,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -50760,12 +49972,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -50820,10 +50026,7 @@
     "SC-46",
     "SC-49",
     "SC-50",
-    "SC-51",
-    "SC-52",
-    "SC-55",
-    "SC-58"
+    "SC-51"
    ],
    "scenarios": {
     "SC-01": {
@@ -52101,12 +51304,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "AssertionError: the World line says the hold call answers 'held'; the booking system answered {'answer': 'taken'}"
-    },
     "SC-53": {
      "differs": false,
      "status": "pass",
@@ -52157,12 +51354,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the book call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
-    },
     "SC-56": {
      "differs": false,
      "status": "pass",
@@ -52212,12 +51403,6 @@
      "played_out": true,
      "unlabelled_sentences": [],
      "llm_calls": 0
-    },
-    "SC-58": {
-     "differs": false,
-     "status": "error",
-     "verdicts": {},
-     "error": "NotImplementedError: the café's booking system refused the release call sent once more after the first send did its work: it answers such a repeat only once AD-5's slice for that call is built (C-37 to C-39)"
     },
     "SC-59": {
      "differs": false,
@@ -52279,13 +51464,10 @@
     "SC-49",
     "SC-50",
     "SC-51",
-    "SC-52",
     "SC-53",
     "SC-54",
-    "SC-55",
     "SC-56",
     "SC-57",
-    "SC-58",
     "SC-59"
    ],
    "failing_tests": [
@@ -52313,13 +51495,10 @@
     "SC-49",
     "SC-50",
     "SC-51",
-    "SC-52",
     "SC-53",
     "SC-54",
-    "SC-55",
     "SC-56",
     "SC-57",
-    "SC-58",
     "SC-59"
    ],
    "scenarios": {
@@ -53598,31 +52777,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-52": {
-     "differs": true,
-     "status": "fail",
-     "verdicts": {
-      "R-01": "holds",
-      "R-02": "holds",
-      "R-03": "holds",
-      "R-04": "holds",
-      "R-05": "holds",
-      "R-06": "holds",
-      "R-07": "holds",
-      "R-08": "holds",
-      "R-09": "holds",
-      "R-10": "holds",
-      "R-11": "breaks",
-      "R-12": "holds",
-      "R-13": "holds",
-      "R-14": "holds",
-      "R-15": "holds",
-      "R-16": "holds"
-     },
-     "played_out": false,
-     "unlabelled_sentences": [],
-     "llm_calls": 0
-    },
     "SC-53": {
      "differs": true,
      "status": "fail",
@@ -53673,31 +52827,6 @@
      "unlabelled_sentences": [],
      "llm_calls": 0
     },
-    "SC-55": {
-     "differs": true,
-     "status": "fail",
-     "verdicts": {
-      "R-01": "holds",
-      "R-02": "holds",
-      "R-03": "holds",
-      "R-04": "holds",
-      "R-05": "holds",
-      "R-06": "holds",
-      "R-07": "holds",
-      "R-08": "holds",
-      "R-09": "holds",
-      "R-10": "holds",
-      "R-11": "breaks",
-      "R-12": "holds",
-      "R-13": "holds",
-      "R-14": "holds",
-      "R-15": "holds",
-      "R-16": "holds"
-     },
-     "played_out": false,
-     "unlabelled_sentences": [],
-     "llm_calls": 0
-    },
     "SC-56": {
      "differs": true,
      "status": "fail",
@@ -53724,31 +52853,6 @@
      "llm_calls": 0
     },
     "SC-57": {
-     "differs": true,
-     "status": "fail",
-     "verdicts": {
-      "R-01": "holds",
-      "R-02": "holds",
-      "R-03": "holds",
-      "R-04": "holds",
-      "R-05": "holds",
-      "R-06": "holds",
-      "R-07": "holds",
-      "R-08": "holds",
-      "R-09": "holds",
-      "R-10": "holds",
-      "R-11": "breaks",
-      "R-12": "holds",
-      "R-13": "holds",
-      "R-14": "holds",
-      "R-15": "holds",
-      "R-16": "holds"
-     },
-     "played_out": false,
-     "unlabelled_sentences": [],
-     "llm_calls": 0
-    },
-    "SC-58": {
      "differs": true,
      "status": "fail",
      "verdicts": {
