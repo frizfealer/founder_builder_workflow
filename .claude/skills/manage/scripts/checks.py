@@ -802,11 +802,14 @@ def drafts(repo, task_id):
 # --- merge limit -----------------------------------------------------------------------------
 
 def review_tags_missing(repo, base):
-    """Why the task merges cannot be counted when no review tag reaches base, or None when no
-    review tag exists anywhere, so that every task merge base shows counts. A clone that fetched
-    branches only, as a cloud session's does, holds none of the owner's review tags, and a shallow
-    one's history may stop before the tags it holds: counting there would count from the clone's
-    cut. Asks origin only when the repo holds no review tag."""
+    """Why the task merges cannot be counted when no review tag reaches base, or None when they can
+    be, so that every task merge base shows counts. None in three cases: the repo holds no review
+    tag and origin answers that it holds none; the repo holds no review tag and has no origin
+    remote; the repo holds review tags, none on base's line, and is not shallow. A clone that
+    fetched branches only, as a cloud session's does, holds none of the owner's review tags, and a
+    shallow one's history may stop before the tags it holds: counting there would count from the
+    clone's cut. Asks origin only when the repo holds no review tag, and gives a reason when origin
+    cannot be reached, since an offline clone without tags cannot tell origin's tags from none."""
     here = git(repo, "tag", "--list", REVIEW_TAG_GLOB).stdout.split()
     if here:
         if git(repo, "rev-parse", "--is-shallow-repository").stdout.strip() == "true":
@@ -834,8 +837,10 @@ def review_tags_missing(repo, base):
 def task_merges_since_review(repo, base=WORKING_BRANCH):
     """(count, tag or None): task merges on base's first-parent line since the nearest review tag;
     every task merge base shows when no review tag exists anywhere. Raises RuntimeError, saying
-    which git fetch to run, when review tags exist that this repo lacks or whose history it lacks
-    (review_tags_missing), or when git cannot count."""
+    which git fetch to run, when review tags exist that this repo lacks or whose history it lacks,
+    or origin cannot be reached to tell (review_tags_missing), or when git cannot count. Origin is
+    asked only when no review tag reaches base: a clone that holds an older review tag but not the
+    latest counts from the older one, too many."""
     r = git(repo, "describe", "--tags", "--abbrev=0", "--match", REVIEW_TAG_GLOB, base, check=False)
     tag = r.stdout.strip() if r.returncode == 0 else None
     if tag is None:

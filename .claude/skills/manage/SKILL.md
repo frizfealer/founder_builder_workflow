@@ -288,7 +288,8 @@ All from the repo root, all with `python3`:
   shallow and its history stops before them; a count there would start at the clone's cut. The
   line names the fetch: `git fetch origin 'refs/tags/review/*:refs/tags/review/*'`, or `git fetch
   --unshallow origin` for the history. The run then runs that fetch and counts again; a repo with
-  no review tag anywhere counts every task merge.
+  no review tag anywhere counts every task merge once origin answers that it holds none, and
+  exits 2 while origin cannot be reached.
 - `scripts/checks.py review <id>`: the task's highest-numbered reply in
   `tasks/reviews/<id>-<n>.md`, in the working tree during the merge. It refuses the merge when
   no reply is saved or the latest's first line is not `VERDICT: PASS`. A task verified by
