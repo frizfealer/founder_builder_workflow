@@ -297,25 +297,29 @@ footer ul { padding-left: 1.1rem; }
 <p>The project already has this boundary as a rule of its own (2026-11-26): the spec holds what the agent does, and how belongs in the architecture notes. Nothing measures whether a spec keeps to it.</p>
 
 <h3>The café shows the cost</h3>
-<p>On Dec 2 the owner decided, in an architecture pass, that a call that got no answer is sent once more. That made R-11 false. Task 173 rewrote R-11, R-16 and R-01, added four claims, and used 1,409,793 agent tokens and 1,152 words. A what rule in R-11's place, such as "a visitor is never booked twice, and is never told a booking exists unless it does", would have survived the change untouched, since the repeat is one way of keeping it.</p>
+<p>On Dec 2 the owner decided, in an architecture pass, that a call that got no answer is sent once more. That made R-11 false. Task 173 rewrote R-11 and R-16, changed R-01 and R-02, added four claims, and used 1,409,793 agent tokens and 1,152 words. A what rule in R-11's place, such as "a visitor is never booked twice, and is never told a booking exists unless it does", would have survived the change untouched, since the repeat is one way of keeping it.</p>
 <p>The rewrite also moved the spec further toward how: R-11 now names the booking tools and a request key, which are parts of the design.</p>
 <p><strong>The owner's reading, 2026-12-02:</strong> an architecture change that forces a spec change is suspicious for the rules it touches. Those rules were probably written at the how level.</p>
 
-<h3>A first labelling of the 16 rules</h3>
-<p class="note">Labelled by Claude in chat on 2026-12-02, by two questions for each sentence of a rule: does it state something the visitor or the café would notice, and could another mechanism keep the same outcome? One reader's judgment, not yet checked by the owner. R-06 moved from how to mixed after the owner asked about it.</p>
+<h3>The 16 rules, labelled sentence by sentence</h3>
+<p class="note">Labelled by Claude in chat on 2026-12-02. The 16 rules hold 48 sentences. Two questions for each: does it state something the visitor or the café would notice, and could another mechanism keep the same outcome? A yes to the second marks it how. One reader's judgment, not yet checked by the owner. This replaces a first labelling by whole rule (8 what, 5 mixed, 3 how), which was too coarse: it called R-07 and R-10 how, and every sentence of both states an outcome.</p>
 <div class="scroll">
 <table>
   <thead>
-    <tr><th>Level</th><th class="num">Rules</th><th>Which</th></tr>
+    <tr><th>Label</th><th class="num">Sentences, of 48</th><th>Which</th></tr>
   </thead>
   <tbody>
-    <tr><td><span class="tag done">what</span></td><td class="num">8</td><td>R-02 at most 8 people · R-03 book only after a yes · R-05 the confirmation id · R-08 no other reservation changes · R-09 the visitor is told what happened · R-12 the fallback · R-13 on the hour or half hour · R-15 dates shown with their weekday</td></tr>
-    <tr><td><span class="tag part">mixed</span></td><td class="num">5</td><td>R-01 only held tables are proposed · R-04 a changed proposal needs a new yes · R-06 one hold at a time · R-14 the booking window · R-16 one reply after two silences. Each opens with an outcome and then describes holds, releases or calls.</td></tr>
-    <tr><td><span class="tag creep">how</span></td><td class="num">3</td><td>R-07 withdrawing releases the hold · R-10 hold again once after an expired hold · R-11 a call is sent once more</td></tr>
+    <tr><td><span class="tag done">what</span></td><td class="num">35</td><td>Every sentence of R-03, R-04, R-05, R-07, R-08, R-09, R-10, R-12, R-13 and R-15, and the other sentences of the six rules below.</td></tr>
+    <tr><td><span class="tag part">what, in mechanism words</span></td><td class="num">7</td><td>An outcome the visitor notices, but stated with a part of the design. Six say "a call that got no answer twice": R-01 sentence 2, R-02 sentence 3, R-11 sentences 4 and 5, R-16 sentences 4 and 8. One says when a check runs: R-14 sentence 4.</td></tr>
+    <tr><td><span class="tag creep">how</span></td><td class="num">5</td><td>R-11 sentences 1 to 3 (the tools send the call once more, the repeat's answer counts, no third call) · R-16 sentence 1 (no further call is sent) · R-06 sentence 2 (release the old hold before holding the new table, which already follows from "at most one hold at any moment").</td></tr>
+    <tr><td><span class="tag todo">neither</span></td><td class="num">1</td><td>R-16 sentence 7 says this rule outranks the rows. It is about the spec, not the agent.</td></tr>
   </tbody>
 </table>
 </div>
-<p>The three rules the architecture pass forced to change (R-01, R-11, R-16) are all in the mixed or how rows. That is three cases, so it is a hint and not a result.</p>
+<p>By rule: 10 of 16 rules are what throughout, 3 are what with mechanism words (R-01, R-02, R-14), and 3 hold a how sentence (R-06, R-11, R-16). No rule is how throughout.</p>
+<p>Task 173, which followed the architecture pass, changed four rules: R-01, R-02, R-11 and R-16. Those four hold 4 of the 5 how sentences and 6 of the 7 sentences in mechanism words. So the how level sits almost only where the architecture change landed. It is one change on one spec, so it is a hint and not a result.</p>
+<p>What a fix would look like: the three sentences of R-11 and the first of R-16 move to the architecture notes, where decision AD-5 already holds the repeat, and "got no answer twice" becomes "got no answer" in the six outcome sentences. That is about 10 sentences of 48, not a rewrite. Not agreed and not in any task.</p>
+<p><strong>The owner's decision, 2026-12-02:</strong> R-06's second sentence stays. The agent releases the old hold before it holds the new table.</p>
 
 <h3>Three ways to measure level</h3>
 <div class="scroll">
@@ -324,9 +328,9 @@ footer ul { padding-left: 1.1rem; }
     <tr><th>Measure</th><th class="num">Café today</th><th>How it is found</th></tr>
   </thead>
   <tbody>
-    <tr><td>Rules that an architecture change forced to change</td><td class="num">3 of 16</td><td>By program, from the findings an architecture pass writes. Needs nothing new.</td></tr>
+    <tr><td>Rules that an architecture change forced to change</td><td class="num">4 of 16</td><td>By program, from the findings an architecture pass writes. Needs nothing new.</td></tr>
     <tr><td>Rules for each interest they protect</td><td class="num">not recorded</td><td>By program, once each rule names its interest, as the skill's checklist already asks. Several rules for one interest are candidates to merge. The café's spec names no interest anywhere.</td></tr>
-    <tr><td>Share of rules at the how level</td><td class="num">3 of 16, or 8 with the mixed ones</td><td>A judge model asks "why" of each rule and labels it. The owner labels the same rules once, to check the judge agrees with him.</td></tr>
+    <tr><td>Share of sentences at the how level</td><td class="num">5 of 48, or 12 with those in mechanism words</td><td>A judge model asks the two questions of each sentence and labels it. The owner labels the same rules once, to check the judge agrees with him.</td></tr>
   </tbody>
 </table>
 </div>
@@ -371,7 +375,7 @@ footer ul { padding-left: 1.1rem; }
   <li><strong>Nothing has made the spec shorter yet.</strong> The largest measured gain, 40% fewer words, is a hand rewrite. Task 172 would build it.</li>
   <li><strong>The spec grew 13% on the day this was written.</strong> One feature added 1,152 words. Removing repetition once does not stop that; the skill has to write the next feature the shorter way.</li>
   <li><strong>The booking spec is past its own guide,</strong> at 16 rules against 12. Whether it should be split is undecided. The plan is to judge after task 172 and the first new capability.</li>
-  <li><strong>Half the rules may be at the wrong level.</strong> A first labelling puts 3 of 16 rules at the how level and 5 more as mixed. The owner has not checked the labels, and rewriting a how rule as a what rule changes rule text, which task 172 deliberately does not.</li>
+  <li><strong>A small part of the spec is at the wrong level.</strong> Labelled by sentence, 5 of 48 sentences state a mechanism and 7 more state an outcome in mechanism words. The owner has not checked the labels. Moving them changes rule text, which task 172 deliberately does not.</li>
   <li><strong>Reading time is assumed, not measured.</strong> The real test is whether the owner reads the spec and finds what he looks for.</li>
   <li><strong>The guides are guesses.</strong> 12 rules and 20 arrows come from a book about use cases and from one afternoon's judgment. One spec has been measured against them.</li>
   <li><strong>The café has no real visitors.</strong> Which rows matter will show once conversations are recorded (task 177, done) and testers use the agent (task 178).</li>
