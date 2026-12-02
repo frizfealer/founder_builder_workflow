@@ -112,6 +112,19 @@ def test_rows_ask_the_visitor_to_call_the_cafe_after_each_call():
         assert "R-16" in ROWS[situation]["rules"], situation
 
 
+def test_release_sent_first_for_a_table_whose_hold_expired_twice_has_its_status():
+    """Should give, in R-16, in the row for a release call that got no answer and in R-16's row, the status of a release
+    call sent first when the visitor asks again for a table whose hold expired twice and another table is held: the
+    hold could not be released and the table could not be booked (task 164's review, finding 1)."""
+    status =("after a release call sent first for a request for a table whose hold expired twice in this conversation, "
+              "that the hold could not be released and that the table could not be booked;")
+    group, = [r["the agent"] for s, r in ROWS.items() if s.startswith(GROUP_ROW)]
+    assert status in rule_text("R-16") and status in group
+    assert "when it released first for a table whose hold expired twice in this conversation, says the hold could " \
+           "not be released and that the table could not be booked;" in ROWS["the release call got no answer"][
+               "the agent"]
+
+
 def test_group_row_states_the_limit_and_asks_for_no_new_size_or_time():
     """Should have R-16's row cover a party over 8, a time in between, a start outside the window and a yes to the
     proposal shown before a change such a call stopped, say the limit first and ask for no new party size or time, and
