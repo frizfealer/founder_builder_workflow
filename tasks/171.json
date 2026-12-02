@@ -11,8 +11,11 @@
     }
   ],
   "source_chat": "",
-  "done_means": "",
-  "verified_by": [],
+  "done_means": "(1) probe/judge_test.py takes the task's spending cap as a required --cap with no default, and starts no case whose cost could take the ledger past it, judged as gate.py and judge_check.py judge a step, through probe/money.py's Cap; a test with no model and a ledger written by the test shows a case refused that could pass the cap and a case started that could not, and the script refusing to start without --cap. (2) probe/judge_test.py names no --stop-at and no stop_at, its usage text included. (3) The default test run of the café folder calls no AI model, and the commands of each skill's, eval folder's and product folder's verify.txt pass. (4) tasks.py lint passes.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
   "may_edit": [],
   "runs_as": "build",
   "priority": "low",
@@ -33,20 +36,33 @@
   "summary": {
     "what": [
       "The café example's paid judge test takes each task's own spending cap, with no default, like the paid check and the judge check.",
-      "It stops before any case that could take the spend past that cap."
+      "It stops before any case that could take the spend past that cap.",
+      "Its old stop setting is removed."
     ],
-    "outcome": "No paid café script runs without the cap the task set, and none starts a step that could pass it.",
-    "scope": "Changes only the judge test script of the café BDD example and its tests. Leaves the paid check, the judge check, the judge questions and the agent alone.",
+    "outcome": "The café judge test runs only under the cap the task gives it, checked before each case, and its old fixed stop is gone.",
+    "scope": "Changes the judge test script of the café BDD example and its tests, and the shared cap code it reuses if the build needs to.",
     "risk": "Low. The worst case is a judge test that refuses a case it could have run, or runs one it should have refused; tests with no model catch both, and reverting one merge undoes it.",
-    "cost": "One builder run and one review, with no Claude API calls; about the size of task 166's fix pass, 100,000 to 200,000 agent tokens."
+    "cost": "One builder run and one review; about the size of task 166's fix pass, 100,000 to 200,000 agent tokens."
   },
-  "draft_note": "Drafted by the manager on 2026-12-01 from task 166's review (tasks/reviews/166-1.md) and its builder's Noticed. done_means, verified_by and may_edit are left for the owner when he sets it Ready.",
+  "draft_note": "Drafted by the manager on 2026-12-01 from task 166's review (tasks/reviews/166-1.md) and its builder's Noticed. done_means, verified_by and may_edit are left for the owner when he sets it Ready. On 2026-12-01 the manager drafted done_means, verified_by, may_edit, runs_as and summary from task 166's merge; the advisor ruled FAILS on the summary and on the notes' 'The build needs no paid call', which no line checks (tasks/advice/171-1.md), so all four lines were kept and the summary rewritten to say what they say.",
   "decided_for_you": [
     {
       "chosen": "remove the default and require the cap, as task 166 did for the other two scripts",
       "rejected": "keep --stop-at with a lower default",
       "why": "The owner said on 2026-12-01 that a cap is per task, with no default that fits one task only.",
       "would_change": "if the owner wants judge_test.py kept as task 56 left it"
+    },
+    {
+      "chosen": "RULING: FAILS, tasks/advice/171-1.md: all four lines kept, the summary's outcome, scope and cost rewritten to say only what the lines check",
+      "rejected": "RULING: HOLDS",
+      "why": "The notes' no-paid-call instruction has no line, and the summary's cost, scope and outcome promised more than the lines check.",
+      "would_change": "A line that fails when the branch spends, or a scope and outcome that promise only what a line holds."
+    },
+    {
+      "chosen": "line (1) requires --cap only for a paid run, not for --report",
+      "rejected": "--cap required for --report too",
+      "why": "gate.py and judge_check.py require it only for a paid run, and the existing tests call --report with no cap.",
+      "would_change": "if the owner wants --report to need the cap too"
     }
   ]
 }
