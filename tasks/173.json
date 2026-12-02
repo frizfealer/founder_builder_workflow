@@ -28,8 +28,11 @@
     "bdd",
     "examples"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 826478,
+    "main_session": "not recorded"
+  },
+  "status": "Needs you",
   "added": "2026-12-02",
   "finished": "",
   "summary": {
@@ -44,5 +47,43 @@
     "risk": "Medium. Every scenario with an unanswered call changes, and the scenario tests run against the real booking system, which cannot answer a repeat yet, so the builder may have to stop and ask whether slice 1 is built first. The guard is the spec check, which fails on two rows or none, and the count of rows before and after.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 900,000 to 1,400,000 agent tokens: task 164, the last spec task of this size, used 990,916."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-02 on the owner's yes. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Written by Claude in chat on 2026-12-02 on the owner's yes. Proposed: every field is a draft until the owner sets Ready.",
+  "needs_you": {
+    "question": "The builder stopped as the task's notes foresaw, and checks.py verify failed on task/173 (348ba50): `uv run pytest -q` in the café BDD example gives 90 failed, 3023 passed. All 90 failures come from SC-52 (a hold repeat answered 'held', needs booking-system slice 2), SC-55 and SC-58 (a booking and a release repeat answered, need slice 1) and the existing café-agent test tests/test_cafe_slot.py::test_cafe_agent_hears_an_unanswered_hold_as_an_error_result (needs slice 2). The spec itself passes its check (0 errors, 59 scenarios, F9 to F12 applied). Do you want SC-52, SC-55, SC-58 and that slot test marked as not yet run, as strict expected failures, so the spec merges now?",
+    "recommendation": "Yes: a fresh builder marks the four tests strict expected-to-fail, then review and merge. The slices are cut by to-tickets from this spec, so the spec has to exist first.",
+    "leaves_open": "It puts the scenario tests two slices ahead of the real booking system, where DECISIONS.md (line 121) allows one; follow-up: do scenarios marked not yet run count under that line? Recommended: no, they count only once un-marked, and slice 1 un-marks SC-55 and SC-58, slice 2 SC-52 and the slot test (a strict mark fails the suite once a slice makes them pass). Until slice 1, no scenario run shows that a repeat does not hold or book twice (the 'work done, answer lost' case AD-5 exists for), the real café agent's tools stop being checked on SC-03 until slice 2, and variant_results.json lists SC-52, SC-55 and SC-58 as failing for every variant, to be rewritten by each slice.",
+    "if_vetoed": "Task 173 stays parked and you write the slice-1 and slice-2 tasks yourself from AD-5, without the merged spec, since a slice that hard-depends on 173 cannot start before 173 is Done; once they merge, task 173 is rebuilt on top, and task 172 waits longer."
+  },
+  "decided_for_you": [
+    {
+      "chosen": "RULING: PARK (tasks/advice/173-1.md)",
+      "rejected": "RULING: NO PARK",
+      "why": "The task's notes reserve the choice between building slice 1 first and marking the scenarios not yet run to the owner, no record holds his answer, and the result needs two slices where DECISIONS.md allows a stand-in one.",
+      "would_change": "A record of the owner's answer to this choice, or any of the 90 failures having a cause other than the three scenarios and the slot test."
+    },
+    {
+      "chosen": "builder: conditions read 'got no answer twice, when sent and when sent once more'",
+      "rejected": "giving 'no answer' a new meaning",
+      "why": "The spec uses words in their everyday sense.",
+      "would_change": "A different wording from the owner."
+    },
+    {
+      "chosen": "builder: three claims C-37 to C-39, one per call",
+      "rejected": "one claim with three passages",
+      "why": "agent-spec wants one source passage per claim, and AD-5 has one per call.",
+      "would_change": "If the owner reads done_means line (3) as one claim."
+    },
+    {
+      "chosen": "builder: R-11 rewritten directly and logged as D-25, decided by the owner",
+      "rejected": "putting the change to the owner as a proposal",
+      "why": "done_means line (2) requires it and AD-5 is the owner's decision.",
+      "would_change": "If the skill's proposal step should apply to a change the owner already decided."
+    },
+    {
+      "chosen": "builder: no test marked expected to fail",
+      "rejected": "marking SC-52, SC-55 and SC-58 expected to fail",
+      "why": "The task's notes leave that choice to the owner, so the red runs stay visible.",
+      "would_change": "The owner's answer to this park."
+    }
+  ]
 }
