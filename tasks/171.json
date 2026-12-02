@@ -23,10 +23,13 @@
     "bdd",
     "examples"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 250463,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-01",
-  "finished": "",
+  "finished": "2026-12-02",
   "outside_problems": [
     {
       "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/probe/judge_test.py",
@@ -63,6 +66,36 @@
       "rejected": "--cap required for --report too",
       "why": "gate.py and judge_check.py require it only for a paid run, and the existing tests call --report with no cap.",
       "would_change": "if the owner wants --report to need the cap too"
+    },
+    {
+      "chosen": "builder: one case's bound is REPEATS * judge_check.CASE_BOUND (0.015 USD)",
+      "rejected": "a separate number in judge_test.py, or moving the bound into probe/agent.py",
+      "why": "It is the same judge call, so one owner keeps what one call could cost.",
+      "would_change": "A later task giving the judge call's bound its own home."
+    },
+    {
+      "chosen": "builder: one Cap step is one case (3 calls), tagged 'judge test'",
+      "rejected": "one call as the step, or sharing judge_check's 'judge check' tag",
+      "why": "Line (1) speaks of cases, and judge_check's cases are 1 call each, so a shared tag would give the wrong scale.",
+      "would_change": "If the owner wants the cap judged per call."
+    },
+    {
+      "chosen": "builder: --ledger left with its default (task 56's ledger with the default cases file)",
+      "rejected": "making --ledger required like judge_check's",
+      "why": "done_means does not ask for it.",
+      "would_change": "If the owner wants every paid judge test counted in the running task's own ledger."
+    },
+    {
+      "chosen": "fix pass: the main test uses a cap just under the ledger's 1 USD plus CASE_BOUND",
+      "rejected": "the review's --cap 0",
+      "why": "--cap 0 refuses whatever ledger is passed, so a wrong ledger argument would go unnoticed.",
+      "would_change": "If only the cap hand-off needed checking."
+    },
+    {
+      "chosen": "the re-check's new minor finding (tests/test_judge_test_cap.py:83, an environment variable left set after the test) stays in tasks/reviews/171-2.md",
+      "rejected": "a second fix pass or a task",
+      "why": "SKILL.md rule 3 allows one fix pass, and what it leaves open stays in the review file.",
+      "would_change": "If a later test fails depending on test order."
     }
   ]
 }

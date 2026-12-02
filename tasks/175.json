@@ -1,0 +1,53 @@
+{
+  "id": 175,
+  "title": "Café probe runners: the task's spending cap, with no default, in place of a fixed stop",
+  "item": "probe/run_probe2.py and probe/run_part2.py, the café example's paid probe runners, take the task's spending cap as gate.py, judge_check.py and (since task 171) probe/judge_test.py do, with no default, judged before each run through probe/money.py's Cap; judge_check.py's docstring says MARGIN times the dearest case, as the code does",
+  "motivation": "Found by task 171's builder (Noticed) and review (tasks/reviews/171-1.md, design notes and finding 2) in the run of 2026-12-02: probe/run_probe2.py still stops at money.STOP_AT (1.8 USD) and probe/run_part2.py at its own STOP_AT (4.5 USD), each checked only before a run against spend already made; and judge_check.py's docstring leaves out MARGIN. The owner said on 2026-12-01 that a cap is per task, with no default that fits one task only.",
+  "notes": "Drafted by the manager in the run of 2026-12-02 as the one Proposed task of task 171's run, for earlier problems. Every field is a draft until the owner sets Ready. probe/money.py's Cap (task 166) already judges gate.py, judge_check.py and probe/judge_test.py, so the likely build reuses it, and money.STOP_AT goes once nothing uses it. The build needs no paid call: tests with no model and a ledger written by the test can show a run refused and one started.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "bdd",
+    "examples"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-02",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/probe/run_probe2.py",
+      "problem": "Lines 13 and 74: the run stops once money.spent() reaches money.STOP_AT, a fixed 1.8 USD default checked only before each run, not the task's own cap judged through probe/money.py's Cap."
+    },
+    {
+      "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/probe/run_part2.py",
+      "problem": "Lines 11, 30 and 94: its own STOP_AT = 4.5, a fixed default checked only before each run, not the task's own cap."
+    },
+    {
+      "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/probe/money.py",
+      "problem": "Line 28: STOP_AT = 1.8, the fixed default the two runners above still read."
+    },
+    {
+      "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/judge_check.py",
+      "problem": "Lines 19-20: the docstring says a case is judged from the larger of CASE_BOUND and the dearest earlier case, where probe/money.py's Cap uses MARGIN times that cost."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The café example's two paid probe runners take each task's own spending cap, with no default, like the paid check, the judge check and the judge test.",
+      "They stop before any run that could take the spend past that cap.",
+      "Their fixed stop amounts are removed.",
+      "The judge check's description of how it judges a case says what the code does."
+    ],
+    "outcome": "Every paid script in the café example runs only under the cap the task gives it, and none keeps a fixed stop.",
+    "scope": "Changes the two probe runner scripts of the café BDD example, the shared cap code's old default, the judge check's description, and their tests.",
+    "risk": "Low. The worst case is a runner that refuses a run it could have made, or makes one it should have refused; tests with no model catch both, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls; about task 171's size, 250,000 agent tokens."
+  },
+  "draft_note": "Drafted by the manager on 2026-12-02 from task 171's review (tasks/reviews/171-1.md) and its builder's Noticed. done_means, verified_by and may_edit are left for the owner, or for the manager's draft after a merge, before he sets it Ready."
+}

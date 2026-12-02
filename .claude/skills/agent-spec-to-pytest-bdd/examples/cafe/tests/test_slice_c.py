@@ -238,15 +238,6 @@ def test_judge_test_b_cases_with_stub_write_given_result_file(tmp_path, monkeypa
     assert "judge_cases_b.json" in res["_about"]
 
 
-def test_judge_test_b_stops_at_the_given_spend(tmp_path, monkeypatch):
-    """Should start no case once the given ledger holds the given stop in USD."""
-    from probe import judge_test
-    ledger = tmp_path / "usage.jsonl"
-    monkeypatch.setattr(judge_test.money, "spent", lambda path=None: 0.45 if path == ledger else 0.0)
-    with pytest.raises(SystemExit, match="stopped before J33"):
-        judge_test.run(object(), HERE / "judge_cases_b.json", tmp_path / "b.json", 17, ledger, 0.45)
-
-
 def test_judge_test_b_without_ledger_refuses(monkeypatch, capsys):
     """Should refuse, before any call, to run a cases file other than judge_cases.json without --ledger, so its
     calls never go to task 56's ledger."""
