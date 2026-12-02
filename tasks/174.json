@@ -1,0 +1,32 @@
+{
+  "id": 174,
+  "title": "develop-architecture-notes: its report recommends an ADR only when one replaces an ADR, and says in plain words what it asks",
+  "item": "The architecture skill recommends a separate ADR only when a decision replaces an accepted ADR, and its report says what an ADR is and what the owner is asked to do, in place of 'an ADR for AD-5'",
+  "motivation": "On 2026-12-02 the skill's report after the owner's pass for task 163 said 'ADR: I recommend one for AD-5', and Claude in chat repeated it. The owner did not know what was asked: 'ADR is for reason, and AD is for what, right? If we put AD with why, then we don't need ADR.' In this skill an AD entry already holds the decision, the why, the trade-off and when to revisit, and is rewritten in place with git keeping earlier versions; an ADR is a permanent copy of the why. The skill's second condition for recommending one (SKILL.md section 6: 'Its reasoning is not visible from the code') holds for almost every decision, and the repo has no ADR.",
+  "notes": "BACKLOG, written by Claude in chat on the owner's yes. To settle when taken up: whether the second condition is dropped or narrowed (for example to a decision that constrains more than one product), and whether the ADR template stays. The skill has evals (.claude/skills/develop-architecture-notes/evals/cases.yaml); a change to its text is checked against them. The owner's standing preference (2026-11-19): when something is raised, say plainly what is wanted from him.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "architecture-notes"
+  ],
+  "tokens": null,
+  "status": "Backlog",
+  "added": "2026-12-02",
+  "finished": "",
+  "summary": {
+    "what": [
+      "The architecture skill stops recommending a separate ADR for nearly every decision.",
+      "When it does recommend one, its report says what an ADR is and what you are asked to do."
+    ],
+    "outcome": "A report from an architecture pass asks you only for what is needed, in words that need no follow-up question.",
+    "scope": "Would change the text of the develop-architecture-notes skill. Nothing changes until it leaves Backlog.",
+    "risk": "Low. A text change to one skill; reverting one merge undoes it.",
+    "cost": "Not estimated yet; a small text change checked against the skill's eval cases."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-02 on the owner's word, as Backlog."
+}
