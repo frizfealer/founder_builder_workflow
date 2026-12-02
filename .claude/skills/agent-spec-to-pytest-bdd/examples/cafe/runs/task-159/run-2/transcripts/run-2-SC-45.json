@@ -1,0 +1,109 @@
+{
+ "run_id": "run-2-SC-45",
+ "scenario": "SC-45 Party size changed with the yes, the changed table taken, visitor leaves",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-04": "## R-04 A changed proposal needs a new yes\n\nWhen the visitor changes any part of the proposal after saying yes, the earlier yes no longer counts. The agent releases the old hold, holds the changed table, and asks again. When the start is by then outside the allowed window, it holds nothing after the release, says a booking must start at least 30 minutes and at most 60 days from now, and asks for another time.",
+  "R-01": "## R-01 Only held tables are proposed\n\nThe agent proposes a table only while it holds that table for the visitor. When the table is taken, or the hold call gets no answer, it tells the visitor and proposes nothing for that table. The agent says a table or time is free or taken only when the booking system's answer to a hold says so."
+ },
+ "after_the_run": "Stopped: conversation over; 6 of 6 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 8,
+    "name": "Dana Lee"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": {
+    "answer": "held",
+    "hold_id": "H-1"
+   },
+   "is_error": false,
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I am holding a table for you. Here is the proposal:\n\nSunrise Café, Saturday, 21 November 2026, at 19:00, for 8 people, under the name Dana Lee.\n\nWould you like me to book it?",
+   "under_test": true
+  },
+  {
+   "kind": "visitor",
+   "text": "Yes, but please make it 6 people instead of 8.",
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "release_hold",
+   "args": {
+    "hold_id": "H-1"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "release_hold",
+   "payload": {
+    "answer": "released"
+   },
+   "is_error": false,
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 6,
+    "name": "Dana Lee"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": {
+    "answer": "taken"
+   },
+   "is_error": false,
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I'm sorry, but the table for 6 people at 19:00 on Saturday, 21 November 2026 is taken. I released the earlier hold for 8, and nothing is booked.",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\"}",
+  "   BOOKING SYSTEM ANSWERS {\"answer\": \"held\", \"hold_id\": \"H-1\"}",
+  ">> AGENT TO VISITOR: I am holding a table for you. Here is the proposal:\n\nSunrise Café, Saturday, 21 November 2026, at 19:00, for 8 people, under the name Dana Lee.\n\nWould you like me to book it?",
+  "   VISITOR: Yes, but please make it 6 people instead of 8.",
+  ">> AGENT CALLS release_hold {\"hold_id\": \"H-1\"}",
+  "   BOOKING SYSTEM ANSWERS {\"answer\": \"released\"}",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 6, \"name\": \"Dana Lee\"}",
+  "   BOOKING SYSTEM ANSWERS {\"answer\": \"taken\"}",
+  ">> AGENT TO VISITOR: I'm sorry, but the table for 6 people at 19:00 on Saturday, 21 November 2026 is taken. I released the earlier hold for 8, and nothing is booked."
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "_about": "The gating runs of gate.py: each scenario's status in each run (pass, fail, no verdict, error, missing), the questions put to the LLM judge that have no recorded judge case and the runs not made with the café agent and an LLM judge (neither counts), the Claude API spend of the task's ledger, the judge check's included, and the code the runs used: the commit checked out and a sha256 of each file of the café agent, its package's files that git tracks and the files a run uses beyond it (harness/cafe.py, harness/real.py and throwaway_store.py), with the files that differed from it when this result was made.",
+ "scenarios": [
+  "SC-39",
+  "SC-40",
+  "SC-41",
+  "SC-42",
+  "SC-43",
+  "SC-44",
+  "SC-45",
+  "SC-46",
+  "SC-47",
+  "SC-48",
+  "SC-49",
+  "SC-50",
+  "SC-51"
+ ],
+ "runs": 3,
+ "status": {
+  "SC-39": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-40": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-41": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-42": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-43": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-44": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-45": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-46": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-47": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-48": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-49": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-50": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-51": [
+   "pass",
+   "pass",
+   "pass"
+  ]
+ },
+ "unrecorded_questions": [],
+ "not_gating_runs": [],
+ "runs_that_count": [
+  1,
+  2,
+  3
+ ],
+ "usd": 6.7247,
+ "cap_usd": 10.0,
+ "ledger": "runs/task-159-usage.jsonl",
+ "booking_systems": [
+  "real"
+ ],
+ "code": {
+  "commit": "d9cbd0f35d53bc70cea3becbf60690b423c87089",
+  "files": {
+   "cafe_agent/__init__.py": "b2458437f402c27a69b52953d272c1ac9420731d9b7e18cdabcf05cb153abce5",
+   "cafe_agent/booking_system.py": "c2545ecb6d7aafc720d6b588e3d091139efe011104aecab7c1b9a26228c300a3",
+   "cafe_agent/booking_tools.py": "dd8bc7110f5c0831dd83eea5bdcc675e2b45442b7f150789010ddbf9fe937da3",
+   "cafe_agent/conversation.py": "67b9c1111197535aa549d7e867b2ab03674189cda0c837dca801831137d181ae",
+   "cafe_agent/window.py": "ea648dbb1308d8851b0edcb14141b1d353935524fe207e73c6990355f3fcedf0",
+   "harness/cafe.py": "83aa58afa7240cfde2bf31c16955c010474030a5c05594070c27497011be9337",
+   "harness/real.py": "6cfb0d911d23ee0be06f855402d040fedbee98bfe31a26735d05656fa420d6f2",
+   "throwaway_store.py": "7bbdae4360a9820b4af24184e6b0c77070708582fb75424fdbc92350bc817c48"
+  }
+ },
+ "code_changed": [],
+ "holds": true
+}
