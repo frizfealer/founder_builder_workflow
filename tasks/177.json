@@ -19,10 +19,13 @@
     "implementation",
     "agent-eval"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 671859,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-02",
-  "finished": "",
+  "finished": "2026-12-02",
   "outside_needs": [
     "claude-api"
   ],
@@ -39,5 +42,49 @@
     "risk": "Low. It adds recording only; the worst case is a recording failure that breaks a conversation, which a pass line tests. Reverting one merge undoes it.",
     "cost": "One builder run and one review, plus at most 1 US dollar of Claude API calls. A guess of 400,000 to 800,000 agent tokens; estimates by Claude in chat have run low."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-02 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Written by Claude in chat on 2026-12-02 on the owner's word. Proposed: every field is a draft until the owner sets Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/177-1.md)",
+      "rejected": "RULING: FAILS",
+      "why": "One trace per turn with each model call a span still records every call's request, response, tokens and duration, and line (2)'s 'a step in its trace' already assumes a trace with several steps.",
+      "would_change": "The owner wanting one MLflow trace per model call, or reading line (1) as requiring the test to go through CAFE_TRACING_URI itself."
+    },
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/177-2.md)",
+      "rejected": "RULING: FAILS",
+      "why": "The streamed test goes through the real SDK's stream and asserts one trace, one model-call span, the joined text and the final token count, and the report says the final message was recorded by hand.",
+      "would_change": "The owner requiring each model call to have a trace of its own, or the agent streaming text to the visitor while the stream is open."
+    },
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/177-3.md)",
+      "rejected": "RULING: FAILS",
+      "why": "talk.py's refusal to start without a server sits only in the terminal demo's start-up; the line's test runs the conversation path a deployment uses, whose export is in the background.",
+      "would_change": "The health check moving into Recorder or Conversation, or trace logging made synchronous where the agent runs."
+    },
+    {
+      "chosen": "RECHECK: COMMAND (tasks/reviews/177-recheck-1.md): reviewer's grep 'uvx mlflow server --host 127.0.0.1 --port 5050' exit 1; corrected grep of the pinned two-line server command exit 0",
+      "rejected": "RECHECK: WORK",
+      "why": "The fix pass reworded and split the server command across two lines; talk.py still says how to start a local MLflow server.",
+      "would_change": "If line (6) meant the exact text of the original command."
+    },
+    {
+      "chosen": "builder: one trace per turn, model and tool calls as spans",
+      "rejected": "one trace per model call",
+      "why": "A turn is what a reader follows, and MLflow's session view groups turns.",
+      "would_change": "The owner wanting a trace per model call."
+    },
+    {
+      "chosen": "builder: a new setting CAFE_TRACING_URI, and talk.py refuses to start when no MLflow server answers",
+      "rejected": "MLflow's own MLFLOW_TRACKING_URI; starting unrecorded",
+      "why": "A variable set for another project never switches tracing on, and a paid conversation is not left unrecorded with a 4-minute hang at exit.",
+      "would_change": "The owner wanting the demo to run while the configured server is down."
+    },
+    {
+      "chosen": "builder: MLflow's usage telemetry left at its default in the product; the usage commands set MLFLOW_DISABLE_TELEMETRY=true",
+      "rejected": "turning telemetry off in the product's code",
+      "why": "Turning it off by default is the owner's call; the documented commands match the recorded run.",
+      "would_change": "The owner asking for telemetry off in the product or the deployment."
+    }
+  ]
 }

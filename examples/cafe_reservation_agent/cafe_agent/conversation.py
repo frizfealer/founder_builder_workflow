@@ -11,6 +11,7 @@ Vision), which have the final say on every rule they check (AD-1). This is the t
 reply that only says yes to the proposal just shown is the yes, and the model reports it with visitor_said_yes.
 """
 import json
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 
 from cafe_agent.booking_tools import MAX_EXPIRIES, MAX_PARTY, BookingTools, Terms
@@ -220,17 +221,37 @@ def instructions(now):
             "clock.")
 
 
+class _Unrecorded:
+    """The recorder of a conversation that is not recorded (cafe_agent.tracing.Recorder): each call made as it is."""
+
+    @contextmanager
+    def turn(self, text):
+        yield self
+
+    def model_call(self, create, **request):
+        return create(**request)
+
+    def tool_call(self, name, args, steps):
+        return (yield from steps)
+
+    def said(self, text):
+        pass
+
+
 class Conversation:
     """One visitor's conversation with the café agent.
 
     `create` is the Messages API call: the Anthropic SDK's `client.messages.create`, or a stand-in in tests. `clock`
     gives the time now, as a datetime with a time zone: the clock the booking system reads, so the date the agent is
-    told and the window its booking tools check agree with the booking system's.
+    told and the window its booking tools check agree with the booking system's. `recorder`, when given, records each
+    turn, its model calls and its booking tool calls: cafe_agent.tracing.Recorder, given rather than imported here, so
+    the agent runs where MLflow is not installed, such as the café BDD harness.
     """
 
-    def __init__(self, create, clock):
+    def __init__(self, create, clock, recorder=None):
         self._create = create
         self._clock = clock
+        self._recorder = recorder or _Unrecorded()
         self.tools = BookingTools(clock)
         self._messages = []
 
@@ -241,26 +262,28 @@ class Conversation:
         self.tools.visitor_message()
         self._messages.append({"role": "user", "content": text})
         system = instructions(self._clock())
-        for _ in range(MAX_MODEL_CALLS_PER_TURN):
-            r = self._create(model=MODEL, max_tokens=MAX_TOKENS, output_config={"effort": EFFORT},
-                             system=system, tools=TOOLS, messages=self._messages)
-            if r.stop_reason in ("refusal", "max_tokens"):
-                raise RuntimeError(f"the model stopped with {r.stop_reason!r}")
-            self._messages.append({"role": "assistant", "content": r.content})
-            for block in r.content:
-                if block.type == "text" and block.text.strip():
-                    yield Say(block.text.strip())
-            uses = [b for b in r.content if b.type == "tool_use"]
-            if not uses:
-                return
-            results = []
-            for use in uses:
-                outcome = yield from self._use(use.name, use.input)
-                results.append({"type": "tool_result", "tool_use_id": use.id,
-                                "content": json.dumps({k: v for k, v in asdict(outcome).items() if v is not None},
-                                                      ensure_ascii=False)})
-            self._messages.append({"role": "user", "content": results})
-        raise RuntimeError(f"the model made {MAX_MODEL_CALLS_PER_TURN} calls in one turn without ending it")
+        with self._recorder.turn(text) as turn:
+            for _ in range(MAX_MODEL_CALLS_PER_TURN):
+                r = turn.model_call(self._create, model=MODEL, max_tokens=MAX_TOKENS, output_config={"effort": EFFORT},
+                                    system=system, tools=TOOLS, messages=self._messages)
+                if r.stop_reason in ("refusal", "max_tokens"):
+                    raise RuntimeError(f"the model stopped with {r.stop_reason!r}")
+                self._messages.append({"role": "assistant", "content": r.content})
+                for block in r.content:
+                    if block.type == "text" and block.text.strip():
+                        turn.said(block.text.strip())
+                        yield Say(block.text.strip())
+                uses = [b for b in r.content if b.type == "tool_use"]
+                if not uses:
+                    return
+                results = []
+                for use in uses:
+                    outcome = yield from turn.tool_call(use.name, use.input, self._use(use.name, use.input))
+                    results.append({"type": "tool_result", "tool_use_id": use.id,
+                                    "content": json.dumps({k: v for k, v in asdict(outcome).items() if v is not None},
+                                                          ensure_ascii=False)})
+                self._messages.append({"role": "user", "content": results})
+            raise RuntimeError(f"the model made {MAX_MODEL_CALLS_PER_TURN} calls in one turn without ending it")
 
     def _use(self, name, args):
         if name == "hold_table":
