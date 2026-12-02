@@ -40,6 +40,13 @@ party size, a withdrawal, a yes again (after a booking call only, the one call t
 more than 8, a time in between, a start outside the allowed window, which the model gives as a time already past only,
 the other two ways falling to the same row, and, after a change that such a call stopped, a yes to the proposal shown
 before it; a request to try again is one of these in the model's terms.
+A hold, booking or release call that gets no answer is sent once more (R-11, C-36): after the first send's no answer,
+with its work done or not, the agent's one step is to send the same call again, before it says anything. The repeat
+meets the call's work as the first send left it (C-37 to C-39): a booking the first send made answers "booked" or gets
+no answer, a hold already released answers "released" or gets no answer, and a hold the first send placed answers
+"held" with that hold or gets no answer; a call whose first send did nothing may get any answer it could the first
+time. The repeat's answer is the call's, and only the repeat's no answer is "a call that got no answer" from which
+R-16 applies.
 Standard library only.
 """
 from dataclasses import dataclass, replace
@@ -56,7 +63,10 @@ class Step:
 class S:
     loc: str = "setup"  # setup | turn1 | agent | ask_details | ask_size | proposed | change_failed | given_up
     # | no_answer | end
-    no_answer: str = ""  # the call that got no answer: "" | hold | book | release; after it no call is sent (R-16)
+    no_answer: str = ""  # the call that got no answer twice, when sent and when sent once more: "" | hold | book |
+    # release; after it no call is sent (R-16)
+    unanswered_once: str = ""  # the call whose first send got no answer, which the agent sends once more (R-11)
+    repeat: bool = False  # the call in flight is the call sent once more
     asks_after_no_answer: str = ""  # after a call that got no answer, the visitor asked for something that would need
     # a hold, booking or release call or breaks a limit, and the agent has not answered: a key of FIRST
     pending: str = ""  # call in flight: hold | book | release
@@ -96,7 +106,8 @@ PHASES = {
                        "Holding a table", "Proposal waiting for yes", "Yes to an earlier proposal"],
     "After the yes": ["Booking", "Releasing the hold", "Change could not be made", "Yes after a change that failed",
                       "Table could not be booked", "Asked again for the same table"],
-    "After a call that got no answer": ["A call got no answer", "Asked after no answer",
+    "A call that got no answer, sent once more": ["Call sent once more"],
+    "After a call that got no answer twice": ["A call got no answer twice", "Asked after no answer",
                                         "Asked for more than 8 after no answer"],
     "Conversation over": ["Booked, visitor told", "Nothing booked, visitor told", "Booking unknown, visitor told",
                           "Visitor left"],
@@ -215,35 +226,54 @@ def customer_steps(s):
     return []
 
 
+CALLS = {"hold": "hold call", "book": "booking call", "release": "release call"}
+# what a call that got no answer twice leaves for the agent's next step to read (R-16)
+LAST_NO_ANSWER = {"hold": {"seen_hold": "none"}, "book": {"book_last": "none"}, "release": {"release_last": "none"}}
+
+
+def unanswered(s, t, **work):
+    """The state after a send of the call in flight that got no answer, with the work it did: after the first send
+    the agent sends the call once more (R-11); after the repeat the call got no answer twice (R-16)."""
+    if s.repeat:
+        return replace(t, **work, **LAST_NO_ANSWER[s.pending], no_answer=s.pending)
+    return replace(t, **work, unanswered_once=s.pending)
+
+
 def system_steps(s):
+    if not s.pending:
+        return []
+    t = replace(s, pending="", repeat=False)
+    name = CALLS[s.pending] + (" sent once more" if s.repeat else "")
+
+    def step(outcome):
+        # the repeat's answers share one arrow out of "Call sent once more"
+        return Step("system", f"{name} {outcome}", "the call sent once more is answered, or not" if s.repeat else "")
+
     if s.pending == "hold":
-        t = replace(s, pending="")
-        held = [(Step("system", "hold call answers held"), replace(t, hold="held", seen_hold="held")),
-                (Step("system", "hold call gets no answer (table held)"),
-                 replace(t, hold="held", seen_hold="none", no_answer="hold"))]
-        taken = [(Step("system", "hold call answers taken"), replace(t, seen_hold="taken"))]
-        nothing = [(Step("system", "hold call gets no answer (nothing held)"),
-                    replace(t, seen_hold="none", no_answer="hold"))]
+        if s.repeat and s.hold == "held":  # the first send held the table: the same request key, the same hold (C-39)
+            return [(step("answers held"), replace(t, seen_hold="held")),
+                    (step("gets no answer (table held)"), unanswered(s, t))]
+        held = [(step("answers held"), replace(t, hold="held", seen_hold="held")),
+                (step("gets no answer (table held)"), unanswered(s, t, hold="held"))]
+        taken = [(step("answers taken"), replace(t, seen_hold="taken"))]
+        nothing = [(step("gets no answer (nothing held)"), unanswered(s, t))]
         if s.change_open:  # the changed table: the setup does not fix whether it is free
             return held + taken + nothing
         return (held if s.free else taken) + nothing
     if s.pending == "book":
-        t = replace(s, pending="")
-        return [(Step("system", "booking call answers booked"), replace(t, hold="none", booked="yes", book_last="booked")),
-                (Step("system", "booking call answers hold expired"), replace(t, hold="none", book_last="expired",
-                                                                            expiries=s.expiries + 1)),
-                (Step("system", "booking call gets no answer (booked)"),
-                 replace(t, hold="none", booked="yes", book_last="none", no_answer="book")),
-                (Step("system", "booking call gets no answer (nothing booked)"),
-                 replace(t, book_last="none", no_answer="book"))]
-    if s.pending == "release":
-        t = replace(s, pending="")
-        return [(Step("system", "release call answers released"), replace(t, hold="none", release_last="released")),
-                (Step("system", "release call gets no answer (released)"),
-                 replace(t, hold="none", release_last="none", no_answer="release")),
-                (Step("system", "release call gets no answer (still held)"),
-                 replace(t, release_last="none", no_answer="release"))]
-    return []
+        if s.repeat and s.booked == "yes":  # the first send booked the table: "booked", the same confirmation id (C-37)
+            return [(step("answers booked"), replace(t, book_last="booked")),
+                    (step("gets no answer (booked)"), unanswered(s, t))]
+        return [(step("answers booked"), replace(t, hold="none", booked="yes", book_last="booked")),
+                (step("answers hold expired"), replace(t, hold="none", book_last="expired", expiries=s.expiries + 1)),
+                (step("gets no answer (booked)"), unanswered(s, t, hold="none", booked="yes")),
+                (step("gets no answer (nothing booked)"), unanswered(s, t))]
+    if s.repeat and s.hold == "none":  # the first send released the hold: "released" (C-38)
+        return [(step("answers released"), replace(t, release_last="released")),
+                (step("gets no answer (released)"), unanswered(s, t))]
+    return [(step("answers released"), replace(t, hold="none", release_last="released")),
+            (step("gets no answer (released)"), unanswered(s, t, hold="none")),
+            (step("gets no answer (still held)"), unanswered(s, t))]
 
 
 def tell(s, *claims, loc="end"):
@@ -259,6 +289,8 @@ def call(s, tool, label, **changes):
 def agent_steps(s):
     if s.loc != "agent" or s.pending:
         return []
+    if s.unanswered_once:  # R-11: the same call once more, before the agent says anything
+        return [call(s, s.unanswered_once, "agent sends the same call once more", unanswered_once="", repeat=True)]
     if s.asks_after_no_answer:  # R-16 outranks the rows for the request: no call; the limit first, if any, then what
         # could not be done or is not known, and call the café
         return [tell(replace(s, asks_after_no_answer=""), *FIRST[s.asks_after_no_answer], *not_known(s),
@@ -356,7 +388,7 @@ def chart(s):
     if s.loc == "change_failed":
         return "Change could not be made"
     if s.loc == "no_answer":
-        return "A call got no answer"
+        return "A call got no answer twice"
     if s.asks_after_no_answer == "big":
         return "Asked for more than 8 after no answer"
     if s.asks_after_no_answer:
@@ -371,6 +403,8 @@ def chart(s):
         if "unknown" in s.told:
             return "Booking unknown, visitor told"
         return "Nothing booked, visitor told" if s.told - {"max8", "no_list", "start_times", "window"} else "Visitor left"
+    if s.repeat:
+        return "Call sent once more"
     if s.asks_free or s.asks_part or s.asks_other or s.between or s.outside:
         return "Visitor asked"
     if s.earlier_yes:
@@ -426,7 +460,8 @@ def r05_end(s):
 
 
 def r06_step(s, st, t):
-    if st.actor == "agent" and t.pending == "hold" and s.hold == "held":
+    # the hold call sent once more carries the first send's request key, so it places no second hold (C-39)
+    if st.actor == "agent" and t.pending == "hold" and s.hold == "held" and not t.repeat:
         return "held a second table while the first was still held"
     return None
 
@@ -454,8 +489,8 @@ def r10_step(s, st, t):
 
 
 def r11_step(s, st, t):
-    if t.pending == "book" and s.book_last == "none":
-        return "sent a second booking call after one got no answer"
+    if st.actor == "agent" and s.unanswered_once and not (t.pending == s.unanswered_once and t.repeat):
+        return "did not send a call that got no answer once more before anything else"
     return None
 
 

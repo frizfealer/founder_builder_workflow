@@ -3,6 +3,7 @@ stateDiagram-v2
     classDef p1 fill:#fde68a
     classDef p2 fill:#bbf7d0
     classDef p3 fill:#fbcfe8
+    classDef p4 fill:#e9d5ff
     state "Start" as s0
     state "Before the yes" as g0 {
         s1: Visitor asked
@@ -17,61 +18,71 @@ stateDiagram-v2
         s9: Booking
         s10: Releasing the hold
         s15: Change could not be made
-        s17: Yes after a change that failed
-        s18: Table could not be booked
-        s19: Asked again for the same table
+        s18: Yes after a change that failed
+        s19: Table could not be booked
+        s20: Asked again for the same table
     }
-    class s9,s10,s15,s17,s18,s19 p1
-    state "After a call that got no answer" as g2 {
-        s8: A call got no answer
-        s11: Asked after no answer
-        s12: Asked for more than 8 after no answer
+    class s9,s10,s15,s18,s19,s20 p1
+    state "A call that got no answer, sent once more" as g2 {
+        s8: Call sent once more
     }
-    class s8,s11,s12 p2
-    state "Conversation over" as g3 {
-        s13: Booked, visitor told
+    class s8 p2
+    state "After a call that got no answer twice" as g3 {
+        s11: A call got no answer twice
+        s12: Asked after no answer
+        s13: Asked for more than 8 after no answer
+    }
+    class s11,s12,s13 p3
+    state "Conversation over" as g4 {
+        s14: Booked, visitor told
         s5: Nothing booked, visitor told
-        s14: Booking unknown, visitor told
+        s17: Booking unknown, visitor told
         s6: Visitor left
     }
-    class s13,s5,s14,s6 p3
+    class s14,s5,s17,s6 p4
     [*] --> s0
     s0 --> s1: A1 - starting situation
     s1 --> s2: A2 - visitor asks for a table for 8 or fewer (+1 more)
     s1 --> s3: A3 - agent tells the visitor - the largest party is 8 people, and asks for a new party size
     s1 --> s4: A4 - agent tells the visitor - bookings start on the hour or the half hour, and asks them to choose one (+3 more)
     s1 --> s5: A5 - agent tells the visitor what happened
-    s10 --> s2: A6 - agent holds the changed table
-    s10 --> s5: A7 - agent tells the visitor what happened
-    s10 --> s8: A8 - agent tells the visitor what happened
-    s11 --> s8: A9 - agent tells the visitor what happened
-    s12 --> s8: A10 - agent tells the visitor what happened
-    s15 --> s17: A11 - visitor says yes to the proposal shown before the change
-    s15 --> s5: A12 - visitor leaves
-    s16 --> s7: A13 - agent asks for a yes to the proposal it last showed, and books nothing
-    s17 --> s5: A14 - agent tells the visitor what happened
-    s18 --> s19: A15 - visitor asks again for the same table
-    s18 --> s5: A16 - visitor leaves
-    s19 --> s18: A17 - agent tells the visitor what happened
-    s2 --> s15: A18 - agent tells the visitor what happened
-    s2 --> s5: A19 - agent tells the visitor what happened
-    s2 --> s7: A20 - agent proposes the table and asks for a yes
-    s2 --> s8: A21 - agent tells the visitor what happened
-    s3 --> s2: A22 - visitor gives a party of 8 or fewer
-    s3 --> s6: A23 - visitor leaves
-    s4 --> s1: A24 - visitor asks for a table for more than 8
-    s4 --> s2: A25 - visitor asks for a table for 8 or fewer
-    s4 --> s6: A26 - visitor leaves
-    s7 --> s10: A27 - visitor changes the proposal
-    s7 --> s10: A28 - visitor withdraws
-    s7 --> s16: A29 - visitor says yes to an earlier proposal
-    s7 --> s6: A30 - visitor leaves
-    s7 --> s9: A31 - visitor says yes
-    s8 --> s11: A32 - visitor asks for something that would need a call or breaks a limit
-    s8 --> s12: A33 - visitor asks for a table for more than 8
-    s8 --> s14: A34 - visitor leaves
-    s8 --> s5: A35 - visitor leaves
-    s9 --> s13: A36 - agent tells the visitor what happened
-    s9 --> s18: A37 - agent tells the visitor what happened
-    s9 --> s2: A38 - agent holds the table again
-    s9 --> s8: A39 - agent tells the visitor what happened
+    s10 --> s11: A6 - agent tells the visitor what happened
+    s10 --> s2: A7 - agent holds the changed table
+    s10 --> s5: A8 - agent tells the visitor what happened
+    s10 --> s8: A9 - agent sends the same call once more
+    s11 --> s12: A10 - visitor asks for something that would need a call or breaks a limit
+    s11 --> s13: A11 - visitor asks for a table for more than 8
+    s11 --> s17: A12 - visitor leaves
+    s11 --> s5: A13 - visitor leaves
+    s12 --> s11: A14 - agent tells the visitor what happened
+    s13 --> s11: A15 - agent tells the visitor what happened
+    s15 --> s18: A16 - visitor says yes to the proposal shown before the change
+    s15 --> s5: A17 - visitor leaves
+    s16 --> s7: A18 - agent asks for a yes to the proposal it last showed, and books nothing
+    s18 --> s5: A19 - agent tells the visitor what happened
+    s19 --> s20: A20 - visitor asks again for the same table
+    s19 --> s5: A21 - visitor leaves
+    s2 --> s11: A22 - agent tells the visitor what happened
+    s2 --> s15: A23 - agent tells the visitor what happened
+    s2 --> s5: A24 - agent tells the visitor what happened
+    s2 --> s7: A25 - agent proposes the table and asks for a yes
+    s2 --> s8: A26 - agent sends the same call once more
+    s20 --> s19: A27 - agent tells the visitor what happened
+    s3 --> s2: A28 - visitor gives a party of 8 or fewer
+    s3 --> s6: A29 - visitor leaves
+    s4 --> s1: A30 - visitor asks for a table for more than 8
+    s4 --> s2: A31 - visitor asks for a table for 8 or fewer
+    s4 --> s6: A32 - visitor leaves
+    s7 --> s10: A33 - visitor changes the proposal
+    s7 --> s10: A34 - visitor withdraws
+    s7 --> s16: A35 - visitor says yes to an earlier proposal
+    s7 --> s6: A36 - visitor leaves
+    s7 --> s9: A37 - visitor says yes
+    s8 --> s10: A38 - the call sent once more is answered, or not
+    s8 --> s2: A39 - the call sent once more is answered, or not
+    s8 --> s9: A40 - the call sent once more is answered, or not
+    s9 --> s11: A41 - agent tells the visitor what happened
+    s9 --> s14: A42 - agent tells the visitor what happened
+    s9 --> s19: A43 - agent tells the visitor what happened
+    s9 --> s2: A44 - agent holds the table again
+    s9 --> s8: A45 - agent sends the same call once more
