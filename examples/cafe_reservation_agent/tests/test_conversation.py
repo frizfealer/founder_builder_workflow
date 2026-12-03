@@ -24,11 +24,12 @@ class ScriptedModel:
     """Answers each Messages API call with the next scripted reply: ('text', str) or ('tool', name, input)."""
 
     def __init__(self, *replies):
-        self.replies, self.requests, self.systems = list(replies), [], []
+        self.replies, self.requests, self.systems, self.tools = list(replies), [], [], []
 
     def __call__(self, **request):
         self.requests.append(json.loads(json.dumps(request["messages"], default=vars)))
         self.systems.append(request["system"])
+        self.tools.append(json.loads(json.dumps(request["tools"])))
         kind, *rest = self.replies.pop(0)
         if kind == "text":
             return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=rest[0])])
@@ -524,6 +525,104 @@ def test_instructions_leave_the_window_to_the_tools():
         f"{[s for s, held in zip(sent, SENTENCES_READ_FOR_THE_WINDOW) if s != held]} stand where the list holds "
         f"{[held for s, held in zip(sent, SENTENCES_READ_FOR_THE_WINDOW) if s != held]}. Read the new order against "
         "R-14 and AD-1 before changing the list.")
+
+
+# Every description the model is sent at conftest.NOW in each tool, the tool's own and those in its input_schema, by
+# tool name and by the keys that lead to it in the tool, word for word, each read against R-14 and AD-1: none has the
+# model work out itself whether a start is inside the window. hold_table's and change_proposal's own descriptions say
+# only that the tool refuses such a start; the other texts do not speak of the window.
+TERMS_DESCRIPTIONS = {
+    "input_schema.properties.date.description": "YYYY-MM-DD",
+    "input_schema.properties.time.description": "HH:MM, 24-hour",
+    "input_schema.properties.name.description": "the name to book under",
+}
+TOOL_DESCRIPTIONS_READ_FOR_THE_WINDOW = {
+    "hold_table": {
+        "description": "Hold a table at Sunrise Café for the visitor while they decide. Answers succeeded (held, with "
+                       "the number of this new proposal), failed (taken) or unknown (the booking system did not "
+                       "answer); refused for a party of more than 8, for a time that is not on the hour or the half "
+                       "hour, for a start that is not at least 30 minutes and at most 60 days from now on the café's "
+                       "clock, or for a table whose hold expired 2 times.",
+        **TERMS_DESCRIPTIONS},
+    "visitor_said_yes": {
+        "description": "Record that the visitor's latest message only says yes to a proposal you showed, with the "
+                       "terms of that proposal, and its number when it is an earlier one than the one you showed "
+                       "last. Call it before book_held_table.",
+        **TERMS_DESCRIPTIONS,
+        "input_schema.properties.proposal.description": "only for a yes to an earlier proposal than the one you "
+                                                        "showed last: the number hold_table gave it"},
+    "book_held_table": {
+        "description": "Book the table you hold. Refused unless the visitor's yes is on record for the held table's "
+                       "proposal, the one you showed last, and for exactly its terms. Answers succeeded (booked, with "
+                       "the confirmation id), failed (the hold expired) or unknown (the booking system did not "
+                       "answer; the table may or may not be booked)."},
+    "release_hold": {
+        "description": "The visitor withdrew: release the table you hold. Books nothing. Answers succeeded (released) "
+                       "or unknown (the booking system did not answer)."},
+    "change_proposal": {
+        "description": "The visitor changed the proposal you showed: give the full changed terms. Withdraws that "
+                       "proposal, also when the change is refused or fails, releases its hold, and only once it is "
+                       "released holds the changed table. Answers as hold_table does, or unknown when the release got "
+                       "no answer and nothing new was held; refused for a party of more than 8 before anything is "
+                       "released; for a time that is not on the hour or the half hour, or a start outside the window "
+                       "hold_table takes, releases the held table and is refused.",
+        **TERMS_DESCRIPTIONS},
+}
+
+
+def descriptions_in(node, keys=()):
+    """Every description in node, a tool as the model is sent it or a part of one, by the keys that lead to it, joined
+    with dots: the tool's own description, and each one in its input_schema, at whatever depth."""
+    found = {}
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "description" and isinstance(value, str):
+                found[".".join((*keys, key))] = value
+            else:
+                found |= descriptions_in(value, (*keys, key))
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            found |= descriptions_in(value, (*keys, str(index)))
+    return found
+
+
+def test_tool_descriptions_leave_the_window_to_the_tools():
+    """Should send the model exactly the tools held in TOOL_DESCRIPTIONS_READ_FOR_THE_WINDOW, each with its
+    descriptions, its own and its parameters', word for word, each read against R-14 and AD-1: no description has the
+    model work out itself whether a start is inside the window, which the tools check on the café's clock (problem 2
+    of task 181's review). A tool added, removed or sent twice fails, and so does a description added, removed or
+    differing from the text held: read the new text against R-14 and AD-1 before changing the held text. No word in a
+    description decides a pass."""
+    model = ScriptedModel(("text", "For how many people?"))
+    turn(Conversation(model, at_now), "A table, please.")
+    [tools] = model.tools
+    sent = [tool["name"] for tool in tools]
+    not_read = [name for name in sent if name not in TOOL_DESCRIPTIONS_READ_FOR_THE_WINDOW]
+    not_sent = [name for name in TOOL_DESCRIPTIONS_READ_FOR_THE_WINDOW if name not in sent]
+    assert not not_read, (
+        f"The model is sent tools this test does not hold: {not_read}. Read each one's description against R-14 and "
+        "AD-1: it must not have the model work out itself whether a start is inside the window. Only then add it to "
+        "TOOL_DESCRIPTIONS_READ_FOR_THE_WINDOW.")
+    assert not not_sent, (
+        f"The model is no longer sent these tools of TOOL_DESCRIPTIONS_READ_FOR_THE_WINDOW: {not_sent}. Read the "
+        "descriptions sent without them against R-14 and AD-1 before removing them from the held text.")
+    assert len(sent) == len(set(sent)), (
+        f"The model is sent a tool name more than once: {sent}. Read the descriptions of each tool sent under that "
+        "name against R-14 and AD-1: they must not have the model work out itself whether a start is inside the "
+        "window. Only then give each tool a name of its own and hold its text in "
+        "TOOL_DESCRIPTIONS_READ_FOR_THE_WINDOW.")
+    changed = {}
+    for tool in tools:
+        sent_texts = descriptions_in(tool)
+        held_texts = TOOL_DESCRIPTIONS_READ_FOR_THE_WINDOW[tool["name"]]
+        if sent_texts != held_texts:
+            changed[tool["name"]] = {keys: sent_texts.get(keys) for keys in sent_texts | held_texts
+                                     if sent_texts.get(keys) != held_texts.get(keys)}
+    assert not changed, (
+        f"The model is sent these tool descriptions, which differ from the text held in "
+        f"TOOL_DESCRIPTIONS_READ_FOR_THE_WINDOW (None where the test holds a text the tool no longer sends): "
+        f"{changed}. Read each new text against R-14 and AD-1: it must not have the model work out itself whether a "
+        "start is inside the window. Only then change the held text.")
 
 
 def test_instructions_give_the_answer_to_a_call_sent_once_more_and_keep_the_model_from_sending_it_again():

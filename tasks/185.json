@@ -18,10 +18,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 264125,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-02",
-  "finished": "",
+  "finished": "2026-12-03",
   "outside_problems": [
     {
       "file": "examples/cafe_reservation_agent/cafe_agent/conversation.py",
@@ -37,5 +40,31 @@
     "risk": "Low. A test-only change; the worst case is a test that must be updated whenever a tool description changes, as the instructions' test already must.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 80,000 to 150,000 agent tokens."
   },
-  "draft_note": "Drafted by the manager on 2026-12-02 from task 181's review (tasks/reviews/181-3.md). done_means is left for the owner. done_means completed by Claude in chat and set Ready by the owner on 2026-12-03."
+  "draft_note": "Drafted by the manager on 2026-12-02 from task 181's review (tasks/reviews/181-3.md). done_means is left for the owner. done_means completed by Claude in chat and set Ready by the owner on 2026-12-03.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/185-1.md (job c, line 1)",
+      "rejected": "RULING: FAILS",
+      "why": "Holding each tool's top-level description, keyed by name and in any order, still proves line (1): the task's problem names the TOOLS descriptions, and order changes no text the model reads about the window.",
+      "would_change": "The owner reading line (1) as every description string in the tools payload, or a description that refers to another tool by its place in the list."
+    },
+    {
+      "chosen": "the test reads the tools from the request the model is sent (ScriptedModel records tools)",
+      "rejected": "importing TOOLS from cafe_agent.conversation",
+      "why": "Line (1) says the descriptions as the model is sent them.",
+      "would_change": "A wish to leave ScriptedModel untouched."
+    },
+    {
+      "chosen": "fix pass: hold every description in each tool, the input_schema parameter descriptions included, by key path, and give every failure the R-14/AD-1 instruction (review 185-1 minor findings 1 and 2)",
+      "rejected": "leaving the parameter descriptions unheld",
+      "why": "Both findings were on lines the branch added (checks.py unmerged exit 0), so they went to the one fix pass; the re-check (tasks/reviews/185-2.md) passed.",
+      "would_change": "The owner wanting the test to hold only the top-level descriptions line (1) names."
+    },
+    {
+      "chosen": "no job (c) advisor on the fix pass's widening",
+      "rejected": "a second job (c) ruling on line (1)",
+      "why": "The fix makes the test check more than line (1) asks without changing what the line measures or what counts as a pass for the descriptions it names.",
+      "would_change": "A reading of line (1) under which holding parameter descriptions changes its pass."
+    }
+  ]
 }
