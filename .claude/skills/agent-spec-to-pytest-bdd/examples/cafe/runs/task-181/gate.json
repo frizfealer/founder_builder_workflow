@@ -1,0 +1,85 @@
+{
+ "_about": "The gating runs of gate.py: each scenario's status in each run (pass, fail, no verdict, error, missing), the questions put to the LLM judge that have no recorded judge case and the runs not made with the café agent and an LLM judge (neither counts), the Claude API spend of the task's ledger, the judge check's included, and the code the runs used: the commit checked out and a sha256 of each file of the café agent, its package's files that git tracks and the files a run uses beyond it (harness/cafe.py, harness/real.py and throwaway_store.py), with the files that differed from it when this result was made.",
+ "scenarios": [
+  "SC-55",
+  "SC-56",
+  "SC-57",
+  "SC-58",
+  "SC-59",
+  "SC-12",
+  "SC-14",
+  "SC-46"
+ ],
+ "runs": 3,
+ "status": {
+  "SC-55": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-56": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-57": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-58": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-59": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-12": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-14": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-46": [
+   "pass",
+   "pass",
+   "pass"
+  ]
+ },
+ "unrecorded_questions": [],
+ "not_gating_runs": [],
+ "runs_that_count": [
+  1,
+  2,
+  3
+ ],
+ "usd": 1.9171,
+ "cap_usd": 10.0,
+ "ledger": "runs/task-181-usage.jsonl",
+ "booking_systems": [
+  "real"
+ ],
+ "code": {
+  "commit": "13bc8ad5e354160083d430482baad5d7dc723cb2",
+  "files": {
+   "cafe_agent/__init__.py": "b2458437f402c27a69b52953d272c1ac9420731d9b7e18cdabcf05cb153abce5",
+   "cafe_agent/booking_system.py": "9936f5d9ac29c654a6e0a74393616ee4e899cc48ae5f99611ee7b25fad394a44",
+   "cafe_agent/booking_tools.py": "fba893fd823c3bab76644f98e3ad967e65aa8556b2d0e70ffb87b0fd570a9fb6",
+   "cafe_agent/conversation.py": "8e4de80e4290befbd29b3b5f63eeb5b6482bf5768e5b74b4115ad9ef4589819f",
+   "cafe_agent/tracing.py": "01d53634d6b30c943f66f9ee618c41521c402a94e23e742b4b05ede9ed520fc8",
+   "cafe_agent/window.py": "ea648dbb1308d8851b0edcb14141b1d353935524fe207e73c6990355f3fcedf0",
+   "harness/cafe.py": "83aa58afa7240cfde2bf31c16955c010474030a5c05594070c27497011be9337",
+   "harness/real.py": "2d74b9cd4b2d7657a9a54e1f46f9c3972b4a1b7f42da5fc69d7bb4f3b28a4043",
+   "throwaway_store.py": "7bbdae4360a9820b4af24184e6b0c77070708582fb75424fdbc92350bc817c48"
+  }
+ },
+ "code_changed": [],
+ "holds": true
+}

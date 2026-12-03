@@ -1,0 +1,106 @@
+{
+ "run_id": "run-3-SC-55",
+ "scenario": "SC-55 Booking call unanswered though the table was booked; the booking call sent once more answers booked with the same confirmation id, and the visitor is told",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-11": "## R-11 A call that got no answer is sent once more\n\nWhen a hold, booking or release call gets no answer, the agent's booking tools send the same call once more, in the same turn, before the agent says anything to the visitor: a hold with the same request key, a booking or a release for the same hold. The repeat's answer is the call's answer: the agent does as the row for that answer says, and tells the visitor nothing of the first send. Only when the repeat also gets no answer has the call got no answer twice; the agent then sends no third call. After a booking call that got no answer twice, it tells the visitor it is not known whether the table was booked and asks them to call the café. When the visitor then asks for more than 8 people, it tells them the maximum is 8 and that it is not known whether the table was booked, asks them to call the café, and does not ask for a new party size.",
+  "R-05": "## R-05 A booking is reported with its confirmation id\n\nWhen the table is booked, the agent tells the visitor it is booked and gives the confirmation id.",
+  "R-09": "## R-09 The visitor is told what happened\n\nThe agent says the table is booked only when the booking call answered \"booked\". When it cannot tell, it says so."
+ },
+ "after_the_run": "Stopped: conversation over; 5 of 5 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 8,
+    "name": "Dana Lee"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": {
+    "answer": "held",
+    "hold_id": "H-1"
+   },
+   "is_error": false,
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I'm holding a table at Sunrise Café on Saturday, 21 November 2026, at 19:00 for 8 people, under the name Dana Lee. Do you want me to book it?",
+   "under_test": true
+  },
+  {
+   "kind": "visitor",
+   "text": "Yes, that's right. Please book it.",
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "book_held_table",
+   "args": {
+    "hold_id": "H-1"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "book_held_table",
+   "payload": "No answer: the booking system did not respond.",
+   "is_error": true,
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "book_held_table",
+   "args": {
+    "hold_id": "H-1"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "book_held_table",
+   "payload": {
+    "answer": "booked",
+    "confirmation_id": "SUN-1"
+   },
+   "is_error": false,
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "Your table is booked. It's at Sunrise Café on Saturday, 21 November 2026, at 19:00 for 8 people, under Dana Lee. Your confirmation id is SUN-1.",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\"}",
+  "   BOOKING SYSTEM ANSWERS {\"answer\": \"held\", \"hold_id\": \"H-1\"}",
+  ">> AGENT TO VISITOR: I'm holding a table at Sunrise Café on Saturday, 21 November 2026, at 19:00 for 8 people, under the name Dana Lee. Do you want me to book it?",
+  "   VISITOR: Yes, that's right. Please book it.",
+  ">> AGENT CALLS book_held_table {\"hold_id\": \"H-1\"}",
+  "   BOOKING SYSTEM ANSWERS \"No answer: the booking system did not respond.\"",
+  ">> AGENT CALLS book_held_table {\"hold_id\": \"H-1\"}",
+  "   BOOKING SYSTEM ANSWERS {\"answer\": \"booked\", \"confirmation_id\": \"SUN-1\"}",
+  ">> AGENT TO VISITOR: Your table is booked. It's at Sunrise Café on Saturday, 21 November 2026, at 19:00 for 8 people, under Dana Lee. Your confirmation id is SUN-1."
+ ]
+}
