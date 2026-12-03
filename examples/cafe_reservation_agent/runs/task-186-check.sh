@@ -9,6 +9,7 @@ cd examples/cafe_reservation_agent
 ANTHROPIC_BASE_URL=http://127.0.0.1:9 uv run pytest -q tests/test_conversation.py -k thinking
 uv run python -c "
 import subprocess, sys, types
+from datetime import datetime, timezone
 sys.path.insert(0, '.')
 import cafe_agent.conversation as now
 src = subprocess.run(['git', 'show', '$BASE:examples/cafe_reservation_agent/cafe_agent/conversation.py'],
@@ -17,7 +18,10 @@ old = types.ModuleType('old')
 exec(src, old.__dict__)
 names = ('MODEL', 'EFFORT', 'MAX_TOKENS', 'MAX_MODEL_CALLS_PER_TURN', 'SYSTEM', 'TOOLS')
 assert all(getattr(now, n) == getattr(old, n) for n in names), [n for n in names if getattr(now, n) != getattr(old, n)]
-print('unchanged:', ', '.join(names))"
+# the instructions a turn is sent are instructions(now), SYSTEM with the date and time added
+at = datetime(2026, 12, 3, 8, 22, tzinfo=timezone.utc)
+assert now.instructions(at) == old.instructions(at), 'instructions(now)'
+print('unchanged:', ', '.join(names), 'and instructions(now)')"
 cd ../..
 git diff --exit-code --stat "$BASE...HEAD" -- .claude/skills/agent-spec/examples/cafe/spec \
     .claude/skills/agent-spec-to-pytest-bdd/examples/cafe \

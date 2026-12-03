@@ -176,7 +176,7 @@ def spent(ledger):
     return cost(calls(ledger))
 
 
-def main(create=None):
+def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cap", type=float, required=True, help="USD the ledger may reach")
     cap = parser.parse_args().cap
@@ -187,7 +187,7 @@ def main(create=None):
     uri = f"sqlite:///{STORE}/mlflow.db"
     # made here with its artifacts in its own folder: MLflow would otherwise put them in ./mlruns
     SqlAlchemyStore(uri, default_artifact_root=f"{STORE}/artifacts").engine.dispose()
-    create = create or talk._claude()
+    create = talk._claude()
     done = []
     for k in range(1, RUNS + 1):
         for setting in (WITH, WITHOUT):

@@ -2,10 +2,14 @@ What it found: at effort low the model did not think in any of the 50 model call
 no response held a thinking block, and the field changed neither the time nor the tokens: a model call's median is
 966 ms with it and 968 ms without, a turn's 2711 ms and 2533 ms (one slow first call, 2607 ms, in conversation 1 with
 the field), a conversation's output tokens 405 and 411, and its spend 0.0583 and 0.0584 USD. The thinking a trace
-would show depends on the model thinking at all; at effort low, on this booking, it does not. Two more single calls,
-the agent's first request of the same booking with the field at effort medium and at effort high (runs/
-task-186-usage.jsonl, sources "task-186 one call at effort ..."), held no thinking block either: each answered with
-the hold_table call alone, 125 output tokens. Whether to raise the effort is not this task's.
+would show depends on the model thinking at all; at effort low, on this booking, it does not. Whether to raise the
+effort is not this task's.
+
+Two more single calls were made while building, outside the measurement: the agent's first request of the same
+booking with the field, once at effort medium and once at effort high. No script or trace on the branch records them;
+their only record is two lines of runs/task-186-usage.jsonl (sources "task-186 one call at effort medium" and "...
+high"), which give their tokens (5163 in, 125 out, each) and nothing of what they returned. This report claims no
+result from them; they count only in the task's spend.
 
 The report below is the output of runs/task-186-thinking.py as it printed it, run from examples/cafe_reservation_agent
 with MLFLOW_DISABLE_TELEMETRY=true CAFE_USAGE_LEDGER=runs/task-186-usage.jsonl and --cap 2. Its MLflow store is in
