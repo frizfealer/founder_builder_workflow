@@ -1,5 +1,64 @@
 # Manager runs
 
+## Run 2026-12-02 18:56
+
+Stopped because: no task to take.
+
+### Done
+- task 183: Manager: the run report counts the cases a spec leaves to its fallback row; merge dedcaa6; tokens 618075 (task total 618075; main session: not recorded)
+- branch task/183 deleted, last commit 25178a6eee1cd343c2a89f16ae694f718a1dae23
+- task 181: Café: a booking or release call that got no answer is sent once more, and the booking system answers the repeat as the first send left it; merge 99e2656; tokens 1186698 (task total 1186698; main session: not recorded)
+- branch task/181 deleted, last commit a24632b63b76a835510e5e7057359ba7aead2780
+- task 182: Café: a hold call carries a request key, and a hold call that got no answer is sent once more; merge 5c42553; tokens 682015 (task total 682015; main session: not recorded)
+- branch task/182 deleted, last commit 2909e8c705f93ae1786168b2f57f8ef58be6f218
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 183: new `checks.py fallback`. For a spec folder and two commits, it gives the number of chart states in which the fallback row is the agent's only step, read from agent-spec's check.py, and the states added. With no argument during a run, it gives one line per product spec changed since run-start. Step 9 puts those lines under the new `### Fallback row` section; report-form and the report commit's hook recompute them and refuse a report that lacks one. SKILL.md says the lines are a report, never a question for you. The review failed once: the explicit form printed a false 0 for a folder outside the product-spec filter; the retry fixed it. Manager tests: 862 passed.
+
+Task 181 (AD-5 slice 1): the café's booking system answers a booking sent again for a hold that is already a reservation with "booked" and the same id, and a release sent again with "released". The booking tools send a booking or release call that got no answer once more, in the same turn. SC-55 and SC-58 pass. Paid gate: 8 scenarios, 3 of 3 runs, 1.92 USD of the 10 USD cap. Reviews 1 and 2 failed on the test guarding the instructions against wording that has the model work out the booking window itself. A word list kept missing new wordings, so on the advisor's NO PARK a fresh builder made the guard hold every sentence of today's instructions word for word and fail on any added, removed or reordered sentence. Review 3 passed.
+
+Task 182 (AD-5 slice 2): each hold call carries a new request key; the booking system answers a hold sent again with the same key with "held" and the same hold, and the tools send an unanswered hold once more. The café scenario suite now has no expected failure left (3208 passed, 7 skipped). Paid gate: 6 scenarios, 3 of 3 runs, 0.70 USD of the 10 USD cap. No review failed.
+
+Each merged task's minor findings got one fix pass, and each re-check passed. The findings left open stay in tasks/reviews/183-3.md, 181-4.md and 182-2.md: two of them sit in examples/cafe_reservation_agent/cafe_agent/, which the paid gate hashes, so a fix there would have voided the gate's saved runs.
+
+### Tokens
+- task 180: 62173
+- task 183: 618075
+- task 181: 1186698
+- task 182: 682015, leaves out the builder's work before Claude's usage limit stopped it: its tokens were not reported
+- total: 2548961
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 180 and task 181: took them in one batch, as `tasks.py batch` chose, over holding 181 until 180 merged, because 181's dependency on 180 is soft and 181's line (4) names the café scenario run itself; would change if you want soft dependencies to order a batch.
+- task 183: counted chart states (check.py's `fallback_states`), and the run report's product specs are the folders holding both model.py and rules.md, outside eval/ and tests/; the advisor ruled HOLDS (tasks/advice/183-1.md); would change if a non-spec folder outside eval/ and tests/ gained both files.
+- task 183: the reviewer's grep for `return res["fallback_states"] or {}` failed after the fix pass dropped `or {}` on purpose; a fresh reviewer ruled the command at fault (tasks/reviews/183-recheck-1.md), and its corrected grep exited 0.
+- task 183: a spec whose model names no FALLBACK now reads "model.py names no FALLBACK" instead of "0 chart states"; the hook's extra check.py runs were measured at about 1 s per spec, well under its 10 s limit, so nothing was changed for it.
+- task 181: 7 runs of the scripted variant break-R-03 are skipped in test_slice_b's values test (and, after the fix pass, only for break-R-03), because the new "booked" answer makes those runs impossible; the advisor ruled HOLDS (tasks/advice/181-1.md); would change if a skip of that kind showed for another agent.
+- task 181: on the advisor's NO PARK (tasks/advice/181-2.md), one more builder rebuilt the window guard as reject-by-default instead of parking; as a result, every later change to the café agent's instructions must also update SENTENCES_READ_FOR_THE_WINDOW in examples/cafe_reservation_agent/tests/test_conversation.py.
+- task 181: a docstring wording at examples/cafe_reservation_agent/cafe_agent/booking_system.py:21 was left open, because changing it would void the paid gate; task 182 later fixed it beside its own change.
+- task 182: the key lookup outside the insert's transaction (booking_system.py:188-212) is left open, because a fix voids the paid gate and the tools never send two holds with one key at once; would change if a caller did.
+- task 182: AD-5's "Today a second hold call places a second hold" sentence in architecture-notes.md stays, read as the state when AD-5 was decided, as slice 1 left the book and release ones; would change if you read the notes as the product's present state.
+- task 182: the hold's request key moved out of data.json's `args` into its own field `request_key_arg`, so no reader of `args` has to skip it.
+- task 183: `checks.py read 183 task/183`: tasks/reviews/183-3.md read 25178a6eee1cd343c2a89f16ae694f718a1dae23, task/183's last commit.
+- task 181: `checks.py read 181 task/181`: tasks/reviews/181-4.md read a24632b63b76a835510e5e7057359ba7aead2780, task/181's last commit.
+- task 182: `checks.py read 182 task/182`: tasks/reviews/182-2.md read 2909e8c705f93ae1786168b2f57f8ef58be6f218, task/182's last commit.
+
+### Parked
+- task 180 (permission): checks.py consult: always park as permission. Listing the café product in the BDD skill's reads.txt (done on task/180, commit 0b99d19) makes two tests in .claude/skills/manage/tests/test_verify_reads.py fail, a protected path the task's may_edit does not name, and line (2)'s test belongs in that file. May task 180 also edit .claude/skills/manage/tests/test_verify_reads.py? Recommended: yes, add it to may_edit and set the task Ready again; the next builder brings over 0b99d19, updates the two tests and adds line (2)'s test. Leaves open: it lets the task change one manager test file, and adds about 4 min 21 s of verify to each café product task. If you veto: verify keeps skipping the café scenario suite on product-only changes, and each later café product task must name that run in its own done_means; branch task/180 stays.
+
+### Needs you
+- task 185 (Proposed): Café: a test reads the booking tools' descriptions for wording that has the model work out the booking window itself. Ready, change or drop.
+  - What:
+    - A test reads each booking tool's description that the café agent sends the AI model, and fails when one tells the model to check the booking window itself.
+  - Outcome: The rule that the tools, not the model, check the booking window is guarded in the tool descriptions too, not only in the instructions.
+  - Scope: Adds or extends one test of the café agent. Changes no product code, no spec and no tool description.
+  - Risk: Low. A test-only change; the worst case is a test that must be updated whenever a tool description changes, as the instructions' test already must.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 80,000 to 150,000 agent tokens.
+
 ## Run 2026-12-02 15:28
 
 Stopped because: no task to take.
