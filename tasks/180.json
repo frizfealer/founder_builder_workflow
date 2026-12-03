@@ -20,7 +20,10 @@
     "bdd",
     "examples"
   ],
-  "tokens": 62173,
+  "tokens": {
+    "agents": 62173,
+    "main_session": "not recorded"
+  },
   "status": "Needs you",
   "added": "2026-12-02",
   "finished": "",
