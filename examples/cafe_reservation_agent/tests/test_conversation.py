@@ -6,9 +6,11 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import ANY
 
+from anthropic.types import Message
+
 import throwaway_store
 from cafe_agent.booking_tools import Answered, SystemCall, Unanswered
-from cafe_agent.conversation import Conversation, Say
+from cafe_agent.conversation import MODEL, Conversation, Say
 from conftest import NOW
 
 TERMS = {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}
@@ -211,6 +213,48 @@ def test_yes_to_the_proposal_before_an_expiry_reaches_no_booking_system():
     assert steps == [Say("Please say yes to the table I offered last.")]
     assert last_tool_result(model)["status"] == "refused"
     assert "proposal 1" in last_tool_result(model)["meaning"]
+
+
+def test_every_model_call_asks_for_a_summary_of_the_models_thinking():
+    """Should ask for adaptive thinking with a summary of it shown, on every model call of a conversation, so a
+    thinking block of a response holds text the conversation's trace shows (task 186)."""
+    model, asked = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
+                                 ("text", "Shall I book it, then?")), []
+
+    def create(**request):
+        asked.append(request.get("thinking"))
+        return model(**request)
+
+    conversation = Conversation(create, at_now)
+    turn(conversation, "A table for 8, please.", HELD)
+    turn(conversation, "Hmm.")
+    assert asked == [{"type": "adaptive", "display": "summarized"}] * 3
+
+
+def test_thinking_block_of_a_response_is_sent_back_unchanged_in_the_turns_next_request():
+    """Should send a response's thinking block, followed in it by a tool call, back as the response gave it in the
+    next request of the same turn, with the tool's result: the Messages API requires it unchanged while tools are
+    used."""
+    thinking = {"type": "thinking", "thinking": "The visitor gave all four, so hold the table.", "signature": "sig-1"}
+    responses = [Message.model_validate({
+        "id": f"msg_{n}", "type": "message", "role": "assistant", "model": MODEL, "content": content,
+        "stop_reason": stop_reason, "stop_sequence": None, "usage": {"input_tokens": 1000, "output_tokens": 40}})
+        for n, (content, stop_reason) in enumerate([
+            ([thinking, {"type": "tool_use", "id": "toolu_1", "name": "hold_table", "input": TERMS}], "tool_use"),
+            ([{"type": "text", "text": "Shall I book it?"}], "end_turn")])]
+    first = responses[0]
+    sent = []
+
+    def create(**request):
+        sent.append(list(request["messages"]))
+        return responses.pop(0)
+
+    steps = turn(Conversation(create, at_now), "A table for 8 on 21 November at 19:00, for Dana Lee.", HELD)
+    assert steps == [hold_call(TERMS), Say("Shall I book it?")]
+    visitor, answer, results = sent[1]
+    assert answer == {"role": "assistant", "content": first.content}
+    assert answer["content"][0].model_dump() == thinking
+    assert [block["type"] for block in results["content"]] == ["tool_result"]
 
 
 def test_instructions_of_each_turn_give_todays_date_with_its_weekday_and_the_time_on_the_cafes_clock():
