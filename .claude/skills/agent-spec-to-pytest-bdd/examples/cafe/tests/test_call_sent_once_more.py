@@ -12,7 +12,8 @@ What each test serves of task 173's done_means:
 5. the scenarios whose repeat the café's booking system can already answer pass with the reference agent; SC-52, SC-55
    and SC-58 need the booking system of AD-5's slices, and their tests are strict expected failures naming the slice
    that un-marks each (harness/not_yet_built.py, tests/conftest.py; tests/test_expected_failures_name_a_slice.py
-   checks the marks).
+   checks the marks). AD-5's first slice (task 181) built the answers SC-55 and SC-58 need, so they joined the
+   scenarios that pass; SC-52 waits for the second.
 """
 import pytest
 
@@ -25,8 +26,9 @@ from test_part1 import run_scenario
 TWICE = "got no answer twice, when sent and when sent once more"
 FIRST_ROW = "a hold, booking or release call got no answer, the first time it was sent"
 REPEAT_STEP = "agent's booking tools send the same call once more"
-# the scenarios whose repeat is answered and which the café's booking system answers today: the first send did nothing
-ANSWERED_NOW = ("SC-53", "SC-54", "SC-56", "SC-57", "SC-59")
+# the scenarios whose repeat is answered and which the café's booking system answers today: the first send did nothing,
+# or it booked or released, which a booking or release sent once more is answered as (C-37, C-38; AD-5's first slice)
+ANSWERED_NOW = ("SC-53", "SC-54", "SC-55", "SC-56", "SC-57", "SC-58", "SC-59")
 # each call with both sends unanswered, followed by R-16's reply
 BOTH_UNANSWERED = {"hold": "SC-03", "book": "SC-12", "release": "SC-46"}
 
@@ -161,8 +163,8 @@ def test_scenarios_show_both_sends_unanswered_then_r16(call, sc):
 
 @pytest.mark.parametrize("sc", ANSWERED_NOW)
 def test_scenarios_whose_repeat_the_booking_system_answers_today_pass(sc):
-    """Should play each scenario whose first send did no work to its end with the reference agent, the call sent once
-    more, every rule holding."""
+    """Should play each scenario whose repeat the café's booking system answers today to its end with the reference
+    agent, the call sent once more, every rule holding."""
     run = run_scenario(sc, ReferenceAgent())
     assert run.over and run.played == run.lines
     assert any(sent_once_more(run.events, i) for i in range(len(run.events)))

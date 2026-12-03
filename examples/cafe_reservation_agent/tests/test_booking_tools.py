@@ -32,6 +32,12 @@ class Withheld:
     did_work: bool
 
 
+def unanswered_twice(did_work):
+    """The switches of a booking or release call whose first send and the send once more both get no answer (R-11),
+    each one doing its work or not as did_work says."""
+    return Withheld(did_work), Withheld(did_work)
+
+
 def drive(gen, reply):
     """Run one tool call of the booking tools, gen, giving each SystemCall it sends reply(call), an Answered or an
     Unanswered: returns ([(each SystemCall, its reply)], the tool call's Outcome). Every runner of these tests runs
@@ -215,11 +221,13 @@ def test_book_with_nothing_held_is_refused(cafe):
 
 
 def test_unanswered_hold_is_unknown_apart_from_held_and_taken(cafe):
-    """Should tell the agent an unanswered hold is unknown, neither held nor taken, and record the call as unanswered.
-    The hold that is answered takes the café's one table for 8, so the hold after it is taken."""
+    """Should tell the agent an unanswered hold is unknown, neither held nor taken, and record the call as unanswered,
+    sending it once: a hold call is not sent once more until it carries a request key (C-39, AD-5's second slice). The
+    hold that is answered takes the café's one table for 8, so the hold after it is taken."""
     tools = BookingTools(cafe.clock)
     tools.visitor_message()
-    _, unknown = cafe.run(tools.hold(TERMS), Withheld(did_work=False))
+    sent, unknown = cafe.run(tools.hold(TERMS), Withheld(did_work=False))
+    assert sent == [SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"})]
     _, held = cafe.run(BookingTools(cafe.clock).hold(TERMS), ANSWERED)
     _, taken = cafe.run(BookingTools(cafe.clock).hold(TERMS), ANSWERED)
     assert (unknown.status, taken.status, held.status) == (UNKNOWN, FAILED, SUCCEEDED)
@@ -228,15 +236,16 @@ def test_unanswered_hold_is_unknown_apart_from_held_and_taken(cafe):
     assert [c.answer for c in tools.calls] == [None]
 
 
-@pytest.mark.parametrize("switch, status", [(Withheld(did_work=True), UNKNOWN), (ANSWERED, SUCCEEDED),
-                                            (EXPIRED, FAILED)], ids=["unanswered", "booked", "hold expired"])
-def test_unanswered_booking_is_unknown_apart_from_booked_and_expired(cafe, switch, status):
-    """Should tell the agent an unanswered booking is unknown, neither booked nor not booked, with no confirmation id.
-    Each booking is of a table held in a store of its own: the café has one table for 8."""
+@pytest.mark.parametrize("switches, status", [(unanswered_twice(did_work=True), UNKNOWN), ((ANSWERED,), SUCCEEDED),
+                                              ((EXPIRED,), FAILED)], ids=["unanswered", "booked", "hold expired"])
+def test_unanswered_booking_is_unknown_apart_from_booked_and_expired(cafe, switches, status):
+    """Should tell the agent a booking unanswered when sent and when sent once more is unknown, neither booked nor not
+    booked, with no confirmation id. Each booking is of a table held in a store of its own: the café has one table for
+    8."""
     tools = held_tools(cafe)
     tools.visitor_message()
     tools.record_yes(TERMS)
-    _, outcome = cafe.run(tools.book(), switch)
+    _, outcome = cafe.run(tools.book(), *switches)
     assert outcome.status == status
     if status == UNKNOWN:
         assert outcome.confirmation_id is None
@@ -249,7 +258,7 @@ def test_book_after_an_unanswered_booking_of_the_held_table_is_refused(cafe):
     tools = held_tools(cafe)
     tools.visitor_message()
     tools.record_yes(TERMS)
-    cafe.run(tools.book(), Withheld(did_work=True))
+    cafe.run(tools.book(), *unanswered_twice(did_work=True))
     sent, outcome = cafe.run(tools.book())
     assert (sent, outcome.status) == ([], REFUSED)
     assert "never sent again" in outcome.meaning
@@ -270,7 +279,7 @@ def test_book_of_another_table_after_an_unanswered_booking_is_refused(cafe):
     tools = held_tools(cafe)
     tools.visitor_message()
     tools.record_yes(TERMS)
-    cafe.run(tools.book(), Withheld(did_work=False))
+    cafe.run(tools.book(), *unanswered_twice(did_work=False))
     later = replace(TERMS, time="20:00")
     tools.visitor_message()  # "Forget it. Can I have 20:00 instead?"
     sent, released = cafe.run(tools.release())
@@ -299,7 +308,7 @@ def test_release_after_an_unanswered_booking_sends_nothing_and_the_store_keeps_w
     tools = held_tools(cafe)
     tools.visitor_message()
     tools.record_yes(TERMS)
-    cafe.run(tools.book(), Withheld(did_work=did_work))
+    cafe.run(tools.book(), *unanswered_twice(did_work=did_work))
     tools.visitor_message()  # "Forget it, then."
     sent, released = cafe.run(tools.release())
     assert (sent, released.status) == ([], REFUSED)
@@ -546,7 +555,7 @@ def test_unanswered_release_is_unknown_and_refuses_every_later_hold(cafe):
     the earlier table may still be held (D2, R-06)."""
     tools = held_tools(cafe)
     tools.visitor_message()
-    _, outcome = cafe.run(tools.release(), Withheld(did_work=False))
+    _, outcome = cafe.run(tools.release(), *unanswered_twice(did_work=False))
     assert outcome.status == UNKNOWN
     assert "not known whether the hold was released" in outcome.meaning
     for terms in (TERMS, CHANGED):
@@ -568,11 +577,12 @@ def test_change_releases_the_old_hold_before_it_holds_the_changed_table(cafe):
 
 
 def test_change_whose_release_is_unanswered_holds_nothing_new(cafe):
-    """Should send only the release when it gets no answer, and tell the agent the change could not be made (R-06)."""
+    """Should send only the release, and it once more, when it gets no answer both times, and tell the agent the
+    change could not be made (R-06, R-11)."""
     tools = held_tools(cafe)
     tools.visitor_message()
-    sent, outcome = cafe.run(tools.change(CHANGED), Withheld(did_work=False))
-    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"})]
+    sent, outcome = cafe.run(tools.change(CHANGED), *unanswered_twice(did_work=False))
+    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"})] * 2
     assert outcome.status == UNKNOWN
     assert "change could not be made" in outcome.meaning
 
@@ -611,7 +621,7 @@ def test_change_to_more_than_8_after_an_unanswered_booking_does_not_say_the_tabl
     tools = held_tools(cafe)
     tools.visitor_message()
     tools.record_yes(TERMS)
-    cafe.run(tools.book(), Withheld(did_work=did_work))
+    cafe.run(tools.book(), *unanswered_twice(did_work=did_work))
     calls_before = list(tools.calls)
     tools.visitor_message()  # "Can we make it 9 people?"
     sent, refused = cafe.run(tools.change(replace(TERMS, party_size=9)))
@@ -636,14 +646,14 @@ def hold_unanswered(tools, cafe):
 
 def release_unanswered(tools, cafe):
     """A release call got no answer, so the table may still be held."""
-    cafe.run(tools.release(), Withheld(did_work=False))
+    cafe.run(tools.release(), *unanswered_twice(did_work=False))
 
 
 def booking_unanswered(tools, cafe):
     """A booking call got no answer, so the table may be booked or still held."""
     tools.visitor_message()
     tools.record_yes(TERMS)
-    cafe.run(tools.book(), Withheld(did_work=True))
+    cafe.run(tools.book(), *unanswered_twice(did_work=True))
 
 
 @pytest.mark.parametrize("arrange, says", [
@@ -757,7 +767,7 @@ def test_book_after_the_terms_changed_needs_a_new_yes_to_the_changed_terms(cafe)
 
 
 @pytest.mark.parametrize("switches, status, says", [
-    ((Withheld(did_work=False),), UNKNOWN, "The earlier hold could not be released"),
+    (unanswered_twice(did_work=False), UNKNOWN, "The earlier hold could not be released"),
     ((ANSWERED, TAKEN), FAILED, "No table is held"),
     ((ANSWERED, Withheld(did_work=True)), UNKNOWN, "The table could not be held")],
     ids=["release unanswered", "changed table taken", "changed hold unanswered"])
@@ -917,6 +927,95 @@ def test_hold_on_a_date_not_written_yyyy_mm_dd_is_refused(cafe, date):
     assert "YYYY-MM-DD" in refused.meaning and "Nothing was sent" in refused.meaning
 
 
+# ---------------------------------------------------------------------- a call sent once more (R-11, AD-5)
+
+# What the send once more meets, after a first send that got no answer: its answer, or none, after it did its work or
+# not. Each send of a call meets a switch of its own (Cafe.run).
+ONCE_MORE = pytest.mark.parametrize("once_more", [ANSWERED, Withheld(did_work=True), Withheld(did_work=False)],
+                                    ids=["sent once more, answered", "sent once more, unanswered, did its work",
+                                         "sent once more, unanswered, did nothing"])
+FIRST_SEND = pytest.mark.parametrize("first_did_work", [True, False],
+                                     ids=["first send did its work", "first send did nothing"])
+
+
+def assert_every_later_call_is_refused(tools, cafe):
+    """After a call that got no answer when sent and when sent once more, every hold, booking, release and change is
+    refused and sends nothing, so no third call is sent (R-11, R-16)."""
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+    for call in (tools.book(), tools.release(), tools.hold(CHANGED), tools.change(CHANGED)):
+        sent, refused = cafe.run(call)
+        assert (sent, refused.status) == ([], REFUSED)
+
+
+@FIRST_SEND
+@ONCE_MORE
+def test_booking_that_got_no_answer_is_sent_once_more_for_the_same_hold_and_books_it_once(cafe, store, first_did_work,
+                                                                                          once_more):
+    """Should send a booking call that got no answer once more, in the same tool call, for the same hold, and tell the
+    agent one outcome: the repeat's answer, booked with the confirmation id of the one reservation the hold became,
+    also when the first send booked it (C-37); or unknown when the repeat got no answer too, after which no call is
+    sent. One hold becomes at most one reservation (R-11, C-36, AD-5)."""
+    tools = held_tools(cafe)
+    tools.visitor_message()
+    tools.record_yes(TERMS)
+    sent, outcome = cafe.run(tools.book(), Withheld(first_did_work), once_more)
+    assert sent == [SystemCall(BOOK, {"hold_id": "H-1"})] * 2
+    booked = first_did_work or once_more != Withheld(did_work=False)
+    assert ([h[0] for h in holds(store)], [r[0] for r in reservations(store)]) == (([], ["SUN-1"]) if booked
+                                                                                  else (["H-1"], []))
+    if once_more == ANSWERED:
+        assert (outcome.status, outcome.confirmation_id) == (SUCCEEDED, "SUN-1")
+        assert outcome.meaning == "The table is booked."
+        assert tools.held is None
+    else:
+        assert (outcome.status, outcome.confirmation_id) == (UNKNOWN, None)
+        assert "not known whether the table was booked" in outcome.meaning
+        assert_every_later_call_is_refused(tools, cafe)
+
+
+@FIRST_SEND
+@ONCE_MORE
+def test_release_that_got_no_answer_is_sent_once_more_for_the_same_hold_and_the_hold_stays_released(cafe, store,
+                                                                                                    first_did_work,
+                                                                                                    once_more):
+    """Should send a release call that got no answer once more, in the same tool call, for the same hold, and tell the
+    agent one outcome: the repeat's answer, released, also when the first send released the hold (C-38), the table
+    then free for the next hold; or unknown when the repeat got no answer too, after which no call is sent (R-11, C-36,
+    AD-5)."""
+    tools = held_tools(cafe)
+    tools.visitor_message()
+    sent, outcome = cafe.run(tools.release(), Withheld(first_did_work), once_more)
+    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"})] * 2
+    released = first_did_work or once_more != Withheld(did_work=False)
+    assert ([h[0] for h in holds(store)], reservations(store)) == (([], []) if released else (["H-1"], []))
+    _, another = cafe.run(BookingTools(cafe.clock).hold(TERMS), ANSWERED)  # the café's one table for 8
+    assert another.status == (SUCCEEDED if released else FAILED)
+    if once_more == ANSWERED:
+        assert (outcome.status, outcome.meaning) == (SUCCEEDED, "The hold is released. Nothing was booked and nothing "
+                                                                "is held.")
+    else:
+        assert outcome.status == UNKNOWN
+        assert "not known whether the hold was released" in outcome.meaning
+        assert_every_later_call_is_refused(tools, cafe)
+
+
+@FIRST_SEND
+def test_change_whose_release_got_no_answer_sends_it_once_more_then_holds_the_changed_table(cafe, store,
+                                                                                            first_did_work):
+    """Should send the release a change sends first once more when it got no answer, and, once the repeat answers
+    released, also after a first send that released the hold, hold the changed table in the same tool call (R-11,
+    R-04, R-06)."""
+    tools = held_tools(cafe)
+    tools.visitor_message()  # "Yes, but please make it 6 people instead of 8."
+    sent, outcome = cafe.run(tools.change(CHANGED), Withheld(first_did_work), ANSWERED, ANSWERED)
+    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"})] * 2 + [
+        SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 6, "name": "Dana Lee"})]
+    assert outcome.status == SUCCEEDED
+    assert (tools.held.hold_id, tools.held.terms) == ("H-2", CHANGED)
+    assert [h[0] for h in holds(store)] == ["H-2"]
+
+
 # ---------------------------------------------------------------------- after a call that got no answer (R-16)
 
 # How a refusal after a call that got no answer names each limit the request breaks, in the order the tools check them
@@ -928,7 +1027,7 @@ OUTSIDE_THE_WINDOW = ("A booking must start at least 30 minutes and at most 60 d
 
 def change_release_unanswered(tools, cafe):
     """The visitor changed the party size with the yes, and the release that came first got no answer."""
-    cafe.run(tools.change(CHANGED), Withheld(did_work=False))
+    cafe.run(tools.change(CHANGED), *unanswered_twice(did_work=False))
 
 
 @pytest.mark.parametrize("arrange, status", [
@@ -998,8 +1097,8 @@ def test_change_whose_release_gets_no_answer_names_first_the_limit_the_changed_t
     cafe.run(tools.hold(SOON), ANSWERED)
     cafe.clock.move_on(timedelta(minutes=minutes_on))
     tools.visitor_message()  # "Yes, but please make it 6 people instead of 8."
-    sent, outcome = cafe.run(tools.change(changed), Withheld(did_work=False))
-    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"})]
+    sent, outcome = cafe.run(tools.change(changed), *unanswered_twice(did_work=False))
+    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"})] * 2
     assert outcome.status == UNKNOWN
     assert outcome.meaning.startswith(" ".join([*limits, "The booking system did not answer"])), outcome.meaning
     assert "The earlier hold could not be released, so no new table can be proposed." in outcome.meaning
@@ -1017,8 +1116,8 @@ def test_change_to_a_table_whose_hold_expired_twice_whose_release_gets_no_answer
     tools.visitor_message()
     cafe.run(tools.hold(replace(TERMS, time="20:00")), ANSWERED)
     tools.visitor_message()  # "Could I have the 19:00 table after all?"
-    sent, outcome = cafe.run(tools.change(TERMS), Withheld(did_work=False))
-    assert (sent, outcome.status) == ([SystemCall(RELEASE, {"hold_id": "H-3"})], UNKNOWN)
+    sent, outcome = cafe.run(tools.change(TERMS), *unanswered_twice(did_work=False))
+    assert (sent, outcome.status) == ([SystemCall(RELEASE, {"hold_id": "H-3"})] * 2, UNKNOWN)
     status = "The hold could not be released, and the table asked for could not be booked: its hold expired 2 times."
     assert status in outcome.meaning
     tools.visitor_message()

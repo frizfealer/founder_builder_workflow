@@ -1,6 +1,7 @@
 """The conversation agent with a scripted stand-in for the model: what reaches the model, and what reaches the
 booking system. No API call."""
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
@@ -64,14 +65,15 @@ def test_unanswered_hold_reaches_the_model_as_unknown():
 
 
 def test_unanswered_booking_reaches_the_model_as_unknown():
-    """Should tell the model an unanswered booking call is unknown, with no confirmation id."""
+    """Should tell the model a booking call unanswered when sent and when sent once more is unknown, with no
+    confirmation id."""
     model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
                           ("tool", "visitor_said_yes", TERMS), ("tool", "book_held_table", {}),
                           ("text", "It is not known whether it was booked."))
     conversation = Conversation(model, at_now)
     turn(conversation, "A table for 8, please.", Answered({"answer": "held", "hold_id": "H-1001"}))
-    steps = turn(conversation, "Yes.", Unanswered())
-    assert steps[0] == SystemCall("book_held_table", {"hold_id": "H-1001"})
+    steps = turn(conversation, "Yes.", Unanswered(), Unanswered())
+    assert steps[:2] == [SystemCall("book_held_table", {"hold_id": "H-1001"})] * 2
     assert last_tool_result(model) == {"status": "unknown",
                                        "meaning": "The booking system did not answer, so it is not known whether the "
                                                   "table was booked."}
@@ -86,7 +88,7 @@ def test_hold_after_an_unanswered_booking_reaches_no_booking_system_and_tells_th
                           ("tool", "hold_table", TERMS | {"party_size": 9}), ("text", "Please call the café."))
     conversation = Conversation(model, at_now)
     turn(conversation, "A table for 8, please.", Answered({"answer": "held", "hold_id": "H-1001"}))
-    turn(conversation, "Yes.", Unanswered())
+    turn(conversation, "Yes.", Unanswered(), Unanswered())
     steps = turn(conversation, "Make it a table for 9.")
     assert steps == [Say("Please call the café.")]
     assert last_tool_result(model) == {
@@ -107,6 +109,33 @@ def test_hold_for_more_than_8_reaches_no_booking_system():
 
 
 HELD = Answered({"answer": "held", "hold_id": "H-1001"})
+
+
+def test_booking_whose_first_send_got_no_answer_reaches_the_model_as_the_answer_to_the_call_sent_once_more():
+    """Should send the booking call once more in the same tool call when its first send got no answer, and tell the
+    model only the repeat's answer, booked with its confirmation id (R-11, C-36)."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
+                          ("tool", "visitor_said_yes", TERMS), ("tool", "book_held_table", {}),
+                          ("text", "Your table is booked: SUN-1."))
+    conversation = Conversation(model, at_now)
+    turn(conversation, "A table for 8, please.", HELD)
+    steps = turn(conversation, "Yes.", Unanswered(), Answered({"answer": "booked", "confirmation_id": "SUN-1"}))
+    assert steps == [SystemCall("book_held_table", {"hold_id": "H-1001"})] * 2 + [Say("Your table is booked: SUN-1.")]
+    assert last_tool_result(model) == {"status": "succeeded", "meaning": "The table is booked.",
+                                       "confirmation_id": "SUN-1"}
+
+
+def test_release_whose_first_send_got_no_answer_reaches_the_model_as_the_answer_to_the_call_sent_once_more():
+    """Should send the release call once more in the same tool call when its first send got no answer, and tell the
+    model only the repeat's answer, released (R-11, C-36)."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
+                          ("tool", "release_hold", {}), ("text", "Nothing was booked."))
+    conversation = Conversation(model, at_now)
+    turn(conversation, "A table for 8, please.", HELD)
+    steps = turn(conversation, "Please don't book it.", Unanswered(), Answered({"answer": "released"}))
+    assert steps == [SystemCall("release_hold", {"hold_id": "H-1001"})] * 2 + [Say("Nothing was booked.")]
+    assert last_tool_result(model) == {"status": "succeeded",
+                                       "meaning": "The hold is released. Nothing was booked and nothing is held."}
 
 
 def test_withdrawal_releases_the_held_table():
@@ -270,5 +299,35 @@ def test_instructions_for_a_table_whose_hold_expired_twice_release_a_held_table_
             "booked. When another table is held when they ask for it, first release that table: call change_proposal "
             "with the terms they asked for, which releases the held table and holds nothing for the one that could "
             "not be booked. When the start they asked for is by then outside the window of step 1, as "
-            "change_proposal's answer says or as you work out from the time now, also tell them a booking must start "
-            "at least 30 minutes and at most 60 days from now, and ask them for another date or time.") in system
+            "change_proposal's answer says, also tell them a booking must start at least 30 minutes and at most 60 "
+            "days from now, and ask them for another date or time.") in system
+
+
+# Words of a sentence about the allowed window, or the limits it is one of
+WINDOW_WORDS = ("window", "30 minutes", "60 days", "limit")
+# Words that have the model work a start's place in the window out itself: from the time now, by counting or otherwise
+WORKS_IT_OUT = ("work out", "work it out", "worked out", "count", "calculat", "comput", "time now", "yourself")
+
+
+def test_instructions_leave_the_window_to_the_tools():
+    """Should have no sentence of the instructions about the allowed window or the limits have the model work out
+    itself whether a start is inside the window: the tools check it on the café's clock and their answers name it
+    (R-14, AD-1; finding 1 of task 159's review). The one such sentence that says "yourself" says not to."""
+    system = instructions_sent()
+    sentences = re.split(r"(?<=[.:;])\s+", " ".join(system.split()))
+    about_the_window = [s for s in sentences if any(w in s for w in WINDOW_WORDS)]
+    assert len(about_the_window) > 10
+    for sentence in about_the_window:
+        told = sentence.lower().replace("do not check them yourself", "")
+        assert not [w for w in WORKS_IT_OUT if w in told], sentence
+
+
+def test_instructions_give_the_answer_to_a_call_sent_once_more_and_keep_the_model_from_sending_it_again():
+    """Should tell the model that a tool may send a call that got no answer once more by itself, that its answer is
+    then the repeat's, which it answers as for that answer, telling the visitor nothing of the first send, and that it
+    does not call a tool again itself to send a call once more (R-11, C-36, AD-5)."""
+    system = " ".join(instructions_sent().split())
+    assert ("A tool whose call to the booking system got no answer may send that call once more by itself, before it "
+            "answers you. Its answer is then the answer to the call sent once more: answer it as this list says for "
+            "that answer, and tell the visitor nothing of the first send. Do not call a tool again yourself to send "
+            "its call once more.") in system

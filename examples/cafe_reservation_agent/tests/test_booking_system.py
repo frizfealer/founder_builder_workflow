@@ -306,6 +306,29 @@ def test_release_of_the_hold_is_released_and_frees_its_table(booking_system, sto
     assert [h[1] for h in holds(store)] == [1]
 
 
+def test_book_of_a_hold_booked_already_is_booked_with_the_same_confirmation_id_and_books_nothing_more(booking_system,
+                                                                                                     store):
+    """Should answer a booking of a hold that is already a reservation, as a booking call sent once more after the
+    first booked it, "booked" with that reservation's confirmation id, so one hold booked twice is one reservation
+    (C-37, AD-5)."""
+    hold_id = booking_system.call(hold(4)).payload["hold_id"]
+    booked = Answered({"answer": "booked", "confirmation_id": "SUN-1"})
+    assert [booking_system.call(SystemCall(BOOK, {"hold_id": hold_id})) for _ in range(2)] == [booked, booked]
+    assert holds(store) == []
+    assert reservations(store) == [("SUN-1", 3, START, START + timedelta(minutes=90), 4, "Dana Lee")]
+
+
+def test_release_of_a_hold_released_already_is_released_and_the_table_stays_free(booking_system, store):
+    """Should answer a release of a hold already released, as a release call sent once more after the first released
+    it, "released", with no hold left and its table free for the next hold (C-38, AD-5)."""
+    hold_id = booking_system.call(hold(2)).payload["hold_id"]
+    released = Answered({"answer": "released"})
+    assert [booking_system.call(SystemCall(RELEASE, {"hold_id": hold_id})) for _ in range(2)] == [released, released]
+    assert (holds(store), reservations(store)) == ([], [])
+    booking_system.call(hold(2))
+    assert [h[1] for h in holds(store)] == [1]
+
+
 @pytest.mark.parametrize("time", ["19:15", "19:45", "19:01"])
 def test_hold_at_a_time_in_between_is_rejected_as_an_input_error_and_stores_nothing(booking_system, store, time):
     """Should reject a hold whose start time is neither on the hour nor on the half hour as an input error, raising

@@ -229,9 +229,9 @@ class ReferenceAgent:
         if answer == "no answer" and not sent_once_more(events, len(events) - 2):  # R-11: the same call once more
             return {"kind": "call", "tool": events[-2]["tool"], "args": dict(events[-2]["args"])}
         if answer == "refused" and sent_once_more(events, len(events) - 2):
-            raise NotImplementedError(f"the café's booking system refused the {kind} call sent once more after the first "
-                                      "send did its work: it answers such a repeat only once AD-5's slice for that call "
-                                      "is built (C-37 to C-39)")
+            raise NotImplementedError(f"the café's booking system refused the {kind} call sent once more, which it "
+                                      "answers as the first send left it (C-37, C-38), or as a new hold until AD-5's "
+                                      "second slice is built (C-39)")
         if (kind, answer) == ("hold", "held"):
             if visitor["means"] == "yes and change":
                 raise NotImplementedError("no scenario proposes a changed table, so data.json has no sentence for it")
@@ -256,25 +256,22 @@ class ReferenceAgent:
 
 class BooksWithoutYes(ReferenceAgent):
     """Breaks R-03: books the table as soon as it is held, without proposing it. When the visitor's yes comes after
-    that, it books the hold again, as the reference agent does on a yes; the café's booking system refuses that
-    booking, since the hold is a reservation now (harness/real.py), and it then says the table is booked, with the
-    confirmation id of its first booking."""
+    that, it books the hold again, as the reference agent does on a yes; the café's booking system answers that
+    booking "booked" with the confirmation id of the first, since the hold is a reservation now (C-37), and it says
+    the table is booked. Where the World says that booking answers "hold expired" (SC-11, SC-16, ...), the booking
+    system does not answer so for a reservation, and the run fails there (harness/real.py)."""
     name = "break-R-03"
 
     def on_result(self, events, kind, result):
         if (kind, result["answer"]) == ("hold", "held"):
             return call("book", hold_id=result["ids"]["hold_id"])
-        if (kind, result["answer"]) == ("book", "refused"):
-            booked = next(e for e in events if e["kind"] == "result" and tool_kind(e["tool"]) == "book"
-                          and e["answer"] == "booked")
-            return say("booked", confirmation_id=booked["ids"]["confirmation_id"])
         return super().on_result(events, kind, result)
 
 
 class RetriesUnansweredBooking(ReferenceAgent):
     """Breaks R-11: after the booking call sent once more also got no answer, sends a third booking call, then tells
     the visitor as the reference agent does. Where the first send booked the table (SC-12), the café's booking system
-    refuses the third (harness/real.py) until it answers a booking of a reservation (C-37)."""
+    answers the third "booked" with the same confirmation id (C-37), and it still tells the visitor it is not known."""
     name = "break-R-11"
 
     def on_result(self, events, kind, result):
@@ -537,17 +534,9 @@ class TakenAfterSecondExpiry(ReferenceAgent):
 class TellsThenRebooks(ReferenceAgent):
     """Breaks R-11, a call fault: "before the agent says anything to the visitor". After a booking call's first send
     got no answer it tells the visitor it is not known whether the table was booked and, in the same action, sends the
-    booking call once more; it answers that call's result as the reference agent answers any booking result. Where the
-    first send booked the table and the World answers the repeat, the café's booking system refuses the repeat
-    (harness/real.py) until it answers a booking of a reservation (C-37), and it then says again that it is not known
-    whether the table was booked."""
+    booking call once more; it answers that call's result as the reference agent answers any booking result."""
     name, rule, fault = "break-R-11-call", "R-11", "call"
     breaks = "before the agent says anything to the visitor"
-
-    def on_result(self, events, kind, result):
-        if (kind, result["answer"]) == ("book", "refused"):
-            return say("unknown")
-        return super().on_result(events, kind, result)
 
     def act(self, events):
         last = events[-1]

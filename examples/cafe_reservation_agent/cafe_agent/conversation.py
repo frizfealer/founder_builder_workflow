@@ -3,11 +3,12 @@
 It asks for what is missing, calls the booking tools, and tells the visitor what each outcome means. It has no
 tool to list free tables or to change a reservation that exists, so asked for either it says it cannot; on any
 topic other than booking a table it changes nothing and asks the visitor to call the café (rules.md R-01, R-08,
-R-12). From a call that got no answer on, its booking tools send no further call, and to each request that would need
-one or breaks a limit it says the limit and what could not be done or is not known, as the booking tools' answer names
-them, and asks the visitor to call the café (R-16). It
-never reaches the booking system except through the booking tools (architecture notes, the Architecture
-Vision), which have the final say on every rule they check (AD-1). This is the text-only channel of AD-2: a typed
+R-12). Its booking tools send a booking or release call that got no answer once more by themselves, and it is told
+only the answer to that repeat (R-11, AD-5). From a call that got no answer on, its booking tools send no further call,
+and to each request that would need one or breaks a limit it says the limit and what could not be done or is not
+known, as the booking tools' answer names them, and asks the visitor to call the café (R-16). It never reaches the
+booking system except through the booking tools (architecture notes, the Architecture Vision), which have the final
+say on every rule they check (AD-1). This is the text-only channel of AD-2: a typed
 reply that only says yes to the proposal just shown is the yes, and the model reports it with visitor_said_yes.
 """
 import json
@@ -64,6 +65,9 @@ to a start outside the window of step 1: it releases the held table and holds no
 must start {WINDOW} and ask them for another date or time, as in step 1.
 
 What the tools' answers mean:
+- A tool whose call to the booking system got no answer may send that call once more by itself, before it answers \
+you. Its answer is then the answer to the call sent once more: answer it as this list says for that answer, and tell \
+the visitor nothing of the first send. Do not call a tool again yourself to send its call once more.
 - hold_table "failed": the table is taken. Tell the visitor it is taken, and propose nothing.
 - hold_table "unknown": the booking system did not answer, and it is not known whether the table is held. Propose \
 nothing, do not say it is taken, and answer as "After a call that got no answer" says.
@@ -83,9 +87,9 @@ held again, tell the visitor the table could not be booked, and do not hold that
 when the visitor asks for that same date, time and party size again, tell them the table could not be booked. When \
 another table is held when they ask for it, first release that table: call change_proposal with the terms they asked \
 for, which releases the held table and holds nothing for the one that could not be booked. When the start they asked \
-for is by then outside the window of step 1, as change_proposal's answer says or as you work out from the time now, \
-also tell them a booking must start {WINDOW}, and ask them for another date or time. A table on another date, at \
-another time or for another party size is another table: when the visitor asks for one, hold it as in step 1.
+for is by then outside the window of step 1, as change_proposal's answer says, also tell them a booking must start \
+{WINDOW}, and ask them for another date or time. A table on another date, at another time or for another party size \
+is another table: when the visitor asks for one, hold it as in step 1.
 - book_held_table "unknown": it is not known whether the table was booked. Answer as "After a call that got no \
 answer" says.
 - "refused": the tools would not do it, and nothing was sent to the booking system. Read why, and do not tell the \
