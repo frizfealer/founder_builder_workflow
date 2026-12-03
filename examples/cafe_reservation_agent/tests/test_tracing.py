@@ -95,8 +95,8 @@ def test_conversation_is_recorded_as_one_trace_per_turn_with_its_model_calls_and
     """Should record each turn as a trace of the conversation, listed in order, holding each model call with its
     request, its response with its tool-use blocks, its token counts and its duration, and each booking tool call with
     its arguments and the outcome the model was told, as one span also when the tool sent its call once more: the
-    change whose release got no answer when first sent, and the booking the booking system did not answer when sent
-    and when sent once more."""
+    hold and the change whose hold and release got no answer when first sent, and the booking the booking system did
+    not answer when sent and when sent once more."""
     model = Script(message(tool("hold_table", TERMS, 1), stop_reason="tool_use", input_tokens=1000, output_tokens=40),
                    message(text("Shall I book it?"), input_tokens=1100, output_tokens=30),
                    message(tool("change_proposal", CHANGED, 2), stop_reason="tool_use"),
@@ -109,9 +109,9 @@ def test_conversation_is_recorded_as_one_trace_per_turn_with_its_model_calls_and
     recorder = Recorder(store)
     conversation = Conversation(model, at_now, recorder)
     turn(conversation, "A table for 8 tomorrow at 19:00, for Dana Lee.",
-         Answered({"answer": "held", "hold_id": "H-1001"}))
+         Unanswered(), Answered({"answer": "held", "hold_id": "H-1001"}))
     turn(conversation, "Make it 19:30.", Unanswered(), Answered({"answer": "released"}),
-         Answered({"answer": "held", "hold_id": "H-1002"}))
+         Unanswered(), Answered({"answer": "held", "hold_id": "H-1002"}))
     turn(conversation, "Yes.", Unanswered(), Unanswered())
     turn(conversation, "Then cancel it.")
 

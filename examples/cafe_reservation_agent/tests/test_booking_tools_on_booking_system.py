@@ -93,13 +93,15 @@ def store_state(store):
 @pytest.mark.parametrize("did_work, in_store", [(True, (["H-1"], [])), (False, ([], []))])
 def test_hold_whose_answer_is_withheld_is_unknown_and_the_store_shows_whether_it_held(booking_system, store,
                                                                                      clock, did_work, in_store):
-    """Should give the booking tools no answer for a withheld hold, which they report as unknown, holding nothing in
-    their record, while the store holds the table only when the call did its work (C-02, D2)."""
+    """Should give the booking tools no answer for a withheld hold, when sent and when sent once more with the same
+    request key, which they report as unknown, holding nothing in their record and never sending again, while the
+    store holds the one table only when the call did its work (C-02, C-39, R-11)."""
     tools = BookingTools(clock)
     tools.visitor_message()
     answers, outcome = run(tools.hold(TERMS), booking_system, withheld=(HOLD, did_work))
-    assert (answers, outcome.status, tools.held) == ([None], UNKNOWN, None)
+    assert (answers, outcome.status, tools.held) == ([None, None], UNKNOWN, None)
     assert store_state(store) == in_store
+    assert run(tools.hold(TERMS), booking_system)[0] == []
 
 
 @pytest.mark.parametrize("did_work, in_store", [(True, ([], ["SUN-1"])), (False, (["H-1"], []))])

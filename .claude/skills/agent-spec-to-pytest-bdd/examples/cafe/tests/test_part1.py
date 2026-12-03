@@ -286,7 +286,8 @@ class HoldsAndBooksEveryTime:
         last = events[-1]
         if last["kind"] == "result" and last["answer"] == "held":
             return [{"kind": "call", "tool": tool("book")["name"], "args": {"hold_id": last["ids"]["hold_id"]}}]
-        args = {a: values()[key] for a, key in tool("hold")["args"].items()}
+        v = values() | {"request_key": values()["request_keys"][len(calls)]}  # a new key for each hold (C-39)
+        args = {a: v[key] for a, key in tool("hold")["args"].items()}
         return [{"kind": "call", "tool": tool("hold")["name"], "args": args | {"time": f"{len(calls):02d}:00"}}]
 
 

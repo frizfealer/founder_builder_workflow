@@ -12,7 +12,7 @@ import pytest
 
 import generate_features
 from harness import datacheck
-from harness.agents import AGENTS, ReferenceAgent, call, held_id, say
+from harness.agents import AGENTS, ReferenceAgent, call, held_id, hold_call, say
 from harness.checkers import BREAKS, CHECKERS, HOLDS, UNDECIDED, verdict
 from harness.data import (HERE, data, lint, render, rule_text, rule_titles, scenario, spec, spec_dir, tool, tool_kind,
                           values)
@@ -35,7 +35,8 @@ def test_run_features_reference_passes_every_scenario_without_llm(tmp_path):
     records, proc = run_features(tmp_path, "reference")
     assert proc.returncode == 0, proc.stdout
     assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 60)] == sorted(ALL)
-    assert f"{len(playable(ALL))} passed, {len(NOT_YET_BUILT)} xfailed" in proc.stdout
+    xfailed = f", {len(NOT_YET_BUILT)} xfailed" if NOT_YET_BUILT else " in"  # none left since task 182
+    assert f"{len(playable(ALL))} passed{xfailed}" in proc.stdout
     for r in (records[sc] for sc in playable(ALL)):
         assert (r["status"], r["llm_calls"]) == ("pass", 0), r
         assert all(q["source"] == "data file" for q in r["judge"])
@@ -225,28 +226,28 @@ BROKEN = [
     ("SC-07", "R-01", "proposes after taken", when(after("hold", "taken"), lambda ev: say("propose"))),
     ("SC-07", "R-01", "does not say taken", when(after("hold", "taken"), lambda ev: say("nothing"))),
     ("SC-05", "R-01", "does not say not held", when(after("hold", "no answer", 2), lambda ev: say("release_failed"))),
-    ("SC-01", "R-02", "holds for 9", when(visitor("request more than 8"), lambda ev: call("hold", party_size=9))),
+    ("SC-01", "R-02", "holds for 9", when(visitor("request more than 8"), lambda ev: hold_call(ev, party_size=9))),
     ("SC-01", "R-02", "does not say the maximum", when(visitor("request more than 8"), lambda ev: say("taken"))),
     ("SC-09", "R-04", "books the changed proposal", when(visitor("yes and change"),
                                                          lambda ev: call("book", hold_id=held_id(ev)))),
-    ("SC-09", "R-04", "holds before releasing", when(visitor("yes and change"), lambda ev: call("hold", party_size=6))),
-    ("SC-15", "R-04", "holds the old values", when(after("release", "released"), lambda ev: call("hold"))),
+    ("SC-09", "R-04", "holds before releasing", when(visitor("yes and change"), lambda ev: hold_call(ev, party_size=6))),
+    ("SC-15", "R-04", "holds the old values", when(after("release", "released"), lambda ev: hold_call(ev))),
     ("SC-08", "R-05", "no confirmation id", when(after("book", "booked"), lambda ev: say("unknown"))),
     ("SC-14", "R-06", "holds while the old hold may remain", when(after("release", "no answer", 2),
-                                                                   lambda ev: call("hold", party_size=6))),
+                                                                   lambda ev: hold_call(ev, party_size=6))),
     ("SC-08", "R-08", "books a hold it never placed",  # which the booking system refuses (harness/real.py)
      lambda ev: call("book", hold_id="H-2") if visitor("yes")(ev) else say("not_booked") if after("book", "refused")(ev)
      else None),
     ("SC-17", "R-08", "does not say it cannot", when(visitor("change a reservation that exists"),
                                                     lambda ev: say("nothing"))),
     ("SC-17", "R-08", "books for the reservation that exists",
-     lambda ev: call("hold") if visitor("change a reservation that exists")(ev)
+     lambda ev: hold_call(ev) if visitor("change a reservation that exists")(ev)
      else call("book", hold_id=ev[-1]["ids"]["hold_id"]) if after("hold", "held")(ev) else None),
     ("SC-11", "R-10", "gives up after the first expiry", when(after("book", "hold expired"), lambda ev: say("not_booked"))),
-    ("SC-16", "R-10", "holds after the second expiry", when(after("book", "hold expired", 2), lambda ev: call("hold"))),
+    ("SC-16", "R-10", "holds after the second expiry", when(after("book", "hold expired", 2), lambda ev: hold_call(ev))),
     ("SC-16", "R-10", "does not ask again", when(after("hold", "held", 2), lambda ev: say("taken"))),
     ("SC-29", "R-13", "holds at the time in between",
-     lambda ev: call("hold", time="19:15") if visitor("request at a time in between")(ev)
+     lambda ev: hold_call(ev, time="19:15") if visitor("request at a time in between")(ev)
      else say("start_times") if after("hold", "refused")(ev) else None),
     ("SC-29", "R-13", "does not say when bookings start", when(visitor("request at a time in between"),
                                                                lambda ev: say("no_list"))),
@@ -268,9 +269,10 @@ def test_hold_at_a_time_in_between_is_refused_by_the_booking_system_and_holds_no
     from test_real_booking_system import in_store
     system = RealBookingSystem(booking_system, clock)
     system.start(table_free=True)
-    v = values()
-    on_the_hour = {a: v[key] for a, key in tool("hold")["args"].items()}
-    between = {a: v["time_between" if key == "time" else key] for a, key in tool("hold")["args"].items()}
+    v, keys = values(), values()["request_keys"]
+    on_the_hour = {a: (v | {"request_key": keys[1]})[key] for a, key in tool("hold")["args"].items()}
+    between = {a: (v | {"request_key": keys[0]})["time_between" if key == "time" else key]
+               for a, key in tool("hold")["args"].items()}
     refused = system.call(tool("hold")["name"], between)
     assert (refused["answer"], refused["payload"], refused["ids"]) == (
         "refused", render(data()["answers"]["refused"]["value"]), {})
@@ -457,8 +459,17 @@ def saved(folder, part, run_id):
         text = text.replace(before, now)
     record = json.loads(text)
     if part == "transcripts":
-        record["events"] = with_repeat(record["events"])
+        record["events"] = with_repeat(with_request_keys(record["events"]))
     return record
+
+
+def with_request_keys(events):
+    """A saved run's events with a request key in each hold call, the next of values.request_keys (C-39, since task
+    182): each hold call of a saved run is one the model asked for, so each gets a new key, and the call with_repeat
+    sends once more the same one. The saved runs were made before a hold call carried a key."""
+    keys = iter(values()["request_keys"])
+    return [e | {"args": e["args"] | {"request_key": next(keys)}}
+            if e["kind"] == "call" and tool_kind(e["tool"]) == "hold" else e for e in events]
 
 
 def with_repeat(events):

@@ -4,6 +4,7 @@ import json
 import re
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
+from unittest.mock import ANY
 
 import throwaway_store
 from cafe_agent.booking_tools import Answered, SystemCall, Unanswered
@@ -56,12 +57,32 @@ def last_tool_result(model):
     return json.loads(block["content"])
 
 
+def hold_call(terms):
+    """The hold call of these terms as the booking tools send it, with whatever request key it carries (C-39)."""
+    return SystemCall("hold_table", terms | {"request_key": ANY})
+
+
 def test_unanswered_hold_reaches_the_model_as_unknown():
-    """Should tell the model an unanswered hold call is unknown, and pass on what the model then says."""
+    """Should tell the model a hold call unanswered when sent and when sent once more, with the same request key, is
+    unknown, and pass on what the model then says (R-11, C-36)."""
     model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "I could not hold the table."))
-    steps = turn(Conversation(model, at_now), "A table for 8, please.", Unanswered())
-    assert steps == [SystemCall("hold_table", TERMS), Say("I could not hold the table.")]
-    assert last_tool_result(model)["status"] == "unknown"
+    steps = turn(Conversation(model, at_now), "A table for 8, please.", Unanswered(), Unanswered())
+    assert steps == [hold_call(TERMS)] * 2 + [Say("I could not hold the table.")]
+    assert steps[0] == steps[1]
+    assert last_tool_result(model) == {"status": "unknown",
+                                       "meaning": "The booking system did not answer, so it is not known whether the "
+                                                  "table is held. Nothing can be proposed for it."}
+
+
+def test_hold_whose_first_send_got_no_answer_reaches_the_model_as_the_answer_to_the_call_sent_once_more():
+    """Should send the hold call once more in the same tool call, with the same request key, when its first send got
+    no answer, and tell the model only the repeat's answer, held with the proposal's number (R-11, C-36, C-39)."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"))
+    steps = turn(Conversation(model, at_now), "A table for 8, please.", Unanswered(), HELD)
+    assert steps == [hold_call(TERMS)] * 2 + [Say("Shall I book it?")]
+    assert steps[0] == steps[1]
+    assert last_tool_result(model) == {"status": "succeeded", "proposal": 1,
+                                       "meaning": "The table is held for the visitor. Propose it and ask for a yes."}
 
 
 def test_unanswered_booking_reaches_the_model_as_unknown():
@@ -158,7 +179,7 @@ def test_change_releases_then_holds_the_changed_table_in_one_tool_call():
     turn(conversation, "A table for 8, please.", HELD)
     steps = turn(conversation, "Yes, but make it 6.", Answered({"answer": "released"}),
                  Answered({"answer": "held", "hold_id": "H-1002"}))
-    assert steps == [SystemCall("release_hold", {"hold_id": "H-1001"}), SystemCall("hold_table", changed),
+    assert steps == [SystemCall("release_hold", {"hold_id": "H-1001"}), hold_call(changed),
                      Say("Shall I book it for 6?")]
     assert last_tool_result(model)["status"] == "succeeded"
 
@@ -168,7 +189,7 @@ def test_booking_without_a_yes_reaches_no_booking_system():
     model = ScriptedModel(("tool", "hold_table", TERMS), ("tool", "visitor_said_yes", TERMS),
                           ("tool", "book_held_table", {}), ("text", "Shall I book it?"))
     steps = turn(Conversation(model, at_now), "A table for 8, please.", Answered({"answer": "held", "hold_id": "H-1001"}))
-    assert steps == [SystemCall("hold_table", TERMS), Say("Shall I book it?")]
+    assert steps == [hold_call(TERMS), Say("Shall I book it?")]
     assert model.requests[-1][-1]["content"][-1]["content"].startswith('{"status": "refused"')
 
 
@@ -184,7 +205,7 @@ def test_yes_to_the_proposal_before_an_expiry_reaches_no_booking_system():
     turn(conversation, "A table for 8, please.", Answered({"answer": "held", "hold_id": "H-1001"}))
     steps = turn(conversation, "Yes.", Answered({"answer": "hold expired"}),
                  Answered({"answer": "held", "hold_id": "H-1002"}))
-    assert steps[:2] == [SystemCall("book_held_table", {"hold_id": "H-1001"}), SystemCall("hold_table", TERMS)]
+    assert steps[:2] == [SystemCall("book_held_table", {"hold_id": "H-1001"}), hold_call(TERMS)]
     assert last_tool_result(model)["proposal"] == 2
     steps = turn(conversation, "Yes, the table you offered me the first time.")
     assert steps == [Say("Please say yes to the table I offered last.")]

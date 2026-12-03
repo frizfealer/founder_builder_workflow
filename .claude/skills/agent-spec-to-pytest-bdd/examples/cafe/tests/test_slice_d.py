@@ -58,7 +58,8 @@ def test_run_reference_agent_passes_all_29_feature_files(verify_runs):
     assert len(list((HERE / "features").glob("*.feature"))) == 59
     proc = verify_runs["uv run pytest tests/test_scenarios.py"]
     n = len(NOT_YET_BUILT)
-    assert proc.returncode == 0 and re.search(rf"\b{59 - n} passed, {n} xfailed\b", proc.stdout), proc.stdout
+    xfailed = f", {n} xfailed" if n else " in"  # none left since task 182
+    assert proc.returncode == 0 and re.search(rf"\b{59 - n} passed{xfailed}\b", proc.stdout), proc.stdout
 
 
 def test_check_probe_agent_deleted():

@@ -14,7 +14,7 @@ from cafe_agent.conversation import Conversation  # noqa: E402
 from harness.checkers import CHECKERS, HOLDS, verdict
 from harness.data import data, render, scenario, tool, values
 from harness.judge import MessageJudge
-from harness.real import fresh
+from harness.real import clock_now, fresh
 from harness.slot import Driver, world_line
 
 TERMS = {k: values()[k] for k in ("date", "time", "party_size", "name")}
@@ -66,12 +66,10 @@ def test_cafe_agent_books_sc08_through_the_slot():
     assert judge.llm_calls() == 0
 
 
-@pytest.mark.xfail(strict=True, reason="AD-5 slice 2 (hold) un-marks it: the café agent's booking tools send a hold "
-                                       "call that got no answer once more (C-36), as SC-03 has it since task 173; "
-                                       "until then they send it once")
 def test_cafe_agent_hears_an_unanswered_hold_as_an_error_result():
-    """Should hand the agent an unanswered hold as unanswered, so its booking tools say unknown, and play SC-03 out. The
-    scripted reply is the spec's since task 164: the table could not be held, and please call the café (R-16)."""
+    """Should hand the agent an unanswered hold as unanswered, so its booking tools send it once more with the same
+    request key, as SC-03 has it since task 173 (C-36), and, that send unanswered too, say unknown, and play SC-03 out.
+    The scripted reply is the spec's since task 164: the table could not be held, and please call the café (R-16)."""
     first, *rest = scenario("SC-03")["world"]
     with fresh() as system:
         conversation = Conversation(ScriptedModel(("tool", "hold_table", TERMS), ("say", "not_held_call", {})),
@@ -79,7 +77,9 @@ def test_cafe_agent_hears_an_unanswered_hold_as_an_error_result():
         system.start(table_free=True)
         r = Driver([world_line(l) for l in rest], system, CafeAgentInSlot(conversation)).run()
     assert r.over and r.played == r.lines
-    assert [c.answer for c in conversation.tools.calls] == [None]
+    assert [c.answer for c in conversation.tools.calls] == [None, None]
+    sends = [e for e in r.events if e["kind"] == "call"]
+    assert [e["tool"] for e in sends] == ["hold_table"] * 2 and sends[0]["args"] == sends[1]["args"]
     assert conversation.tools.held is None
     results, _ = verdicts(r)
     assert set(results.values()) == {HOLDS}
@@ -87,9 +87,10 @@ def test_cafe_agent_hears_an_unanswered_hold_as_an_error_result():
 
 def test_cafe_agent_calls_only_the_data_files_tools():
     """Should name the booking system's calls and arguments as data.json's tools do, so the slot and the checkers
-    read them."""
+    read them: a hold call's arguments are the booking terms and its request key (C-39)."""
     assert (booking_tools.HOLD, booking_tools.BOOK) == (tool("hold")["name"], tool("book")["name"])
-    assert set(tool("hold")["args"]) == set(TERMS)
+    sent = next(booking_tools.BookingTools(clock_now()).hold(booking_tools.Terms(**TERMS)))
+    assert set(tool("hold")["args"]) == set(sent.args) == set(TERMS) | {"request_key"}
     assert set(tool("book")["args"]) == {"hold_id"}
     answers = {booking_tools.HELD, booking_tools.TAKEN, booking_tools.BOOKED, booking_tools.HOLD_EXPIRED}
     assert answers <= set(data()["answers"])
