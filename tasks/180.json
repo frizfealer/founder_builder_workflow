@@ -3,7 +3,7 @@
   "title": "BDD skill: a change to the café product runs the café scenario suite",
   "item": "The agent-spec-to-pytest-bdd skill's reads.txt lists examples/cafe_reservation_agent/cafe_agent/ (and throwaway_store.py, which the harness also runs), so checks.py verify runs the skill's verify.txt, the café scenario suite included, on every branch that changes the café product",
   "motivation": "Found in the run of 2026-12-02 by two reviews. Task 177's review (tasks/reviews/177-1.md) marked it pre-existing: the BDD harness imports cafe_agent.conversation, which task 177 changed, but checks.py verify did not run the harness's suite, so the manager ran it by hand. Task 173's review (tasks/reviews/173-1.md) found that task 173's strict expected-failure marks on SC-52, SC-55 and SC-58 turn red only in a run of the café scenario suite, and the build slices that un-mark them change only the café product, so verify would not run that suite for them.",
-  "notes": "Drafted by the manager in the run of 2026-12-02 for an earlier problem (SKILL.md rule 2). Every field is a draft until the owner sets Ready. reads.txt is protected, so the task's may_edit must name .claude/skills/agent-spec-to-pytest-bdd/reads.txt. reads.txt lines 5-9 record that task 157 left the choice to a later task because listing the product runs the skill's three commands, about 5 minutes for the scenario suite, on every product change. Until this task merges, each slice task of AD-5 must name the café scenario run in its own done_means (harness/not_yet_built.py says so on task 173's branch).\n\nOWNER'S DECISION 2026-12-02 (chat): Ready, with done_means, verified_by and may_edit drafted by Claude in chat. He accepted the cost, about 5 minutes more of verify on every task that changes the café product. It runs before task 181 (soft). This is the driver-file idea for tests, on the mechanism that exists; task 167 is the same idea for which skill runs next.",
+  "notes": "Drafted by the manager in the run of 2026-12-02 for an earlier problem (SKILL.md rule 2). Every field is a draft until the owner sets Ready. reads.txt is protected, so the task's may_edit must name .claude/skills/agent-spec-to-pytest-bdd/reads.txt. reads.txt lines 5-9 record that task 157 left the choice to a later task because listing the product runs the skill's three commands, about 5 minutes for the scenario suite, on every product change. Until this task merges, each slice task of AD-5 must name the café scenario run in its own done_means (harness/not_yet_built.py says so on task 173's branch).\n\nOWNER'S DECISION 2026-12-02 (chat): Ready, with done_means, verified_by and may_edit drafted by Claude in chat. He accepted the cost, about 5 minutes more of verify on every task that changes the café product. It runs before task 181 (soft). This is the driver-file idea for tests, on the mechanism that exists; task 167 is the same idea for which skill runs next.\n\nOWNER'S ANSWER 2026-12-03 (chat): yes, the task may also edit .claude/skills/manage/tests/test_verify_reads.py (the question of the run of 2026-12-02). Set Ready again by Claude in chat on his word. The next builder keeps commit 0b99d19 from branch task/180.",
   "depends_on": [],
   "source_chat": "",
   "done_means": "(1) .claude/skills/agent-spec-to-pytest-bdd/reads.txt lists examples/cafe_reservation_agent/cafe_agent/ and examples/cafe_reservation_agent/throwaway_store.py, and its comment no longer says these are left out. (2) A test of checks.py verify shows that a branch which changes only a file under examples/cafe_reservation_agent/cafe_agent/ gets the BDD skill's verify.txt commands, and a branch that changes neither that skill's folder nor a listed path does not. (3) The builder's report gives the measured time of the three commands of that verify.txt. (4) No other protected file changes; the manager's own tests pass, tasks.py lint passes, and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
@@ -12,7 +12,8 @@
     "reviewer"
   ],
   "may_edit": [
-    ".claude/skills/agent-spec-to-pytest-bdd/reads.txt"
+    ".claude/skills/agent-spec-to-pytest-bdd/reads.txt",
+    ".claude/skills/manage/tests/test_verify_reads.py"
   ],
   "runs_as": "build",
   "priority": "medium",
@@ -24,7 +25,7 @@
     "agents": 62173,
     "main_session": "not recorded"
   },
-  "status": "Needs you",
+  "status": "Ready",
   "added": "2026-12-02",
   "finished": "",
   "outside_problems": [
