@@ -1,5 +1,58 @@
 # Manager runs
 
+## Run 2026-12-03 09:21
+
+Stopped because: no task to take.
+
+### Done
+- task 185: Café: a test reads the booking tools' descriptions for wording that has the model work out the booking window itself; merge 43303b9; tokens 264125 (task total 264125; main session: not recorded)
+- branch task/185 deleted, last commit f0407e19cc90a613533f22b5628179bf622ac274
+- task 180: BDD skill: a change to the café product runs the café scenario suite; merge 504bd73; tokens 166500 (task total 228673; main session: not recorded)
+- branch task/180 deleted, last commit 0b99d19a32510677642952388369f4b8a756b755, kept as tag kept/task-180
+- branch task/180-2 deleted, last commit 7fe364853334946951c0d0760906cce8fd70eab1
+- task 186: Café: the model's thinking is shown in a conversation's traces; merge dfc8602; tokens 495193 (task total 495193; main session: not recorded)
+- branch task/186 deleted, last commit 2b7820adabb68ce3988c7cf6f4f3d8ac58f2f0a1
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 185: a new test in the café agent's tests holds, word for word, every description the model is sent in the tools, each tool's own and, after the fix pass, each parameter's too. Each held text was read against R-14 and AD-1. The test fails on a tool added, removed or sent twice, or on any description changed, and every failure message says to read the new text against R-14 and AD-1 before changing the held text. It rejects the sentence "check that the start is inside the window before calling" added to any tool's description.
+
+Task 180: the BDD skill's reads.txt now lists the café product's cafe_agent/ and throwaway_store.py, so `checks.py verify` runs the café scenario suite on every branch that changes them. Measured cost: about 4 minutes per café product task, 3.5 of them the scenario suite (209 s and 214 s). A new manager test shows a change to cafe_agent/ or throwaway_store.py plans the skill's three commands, and a change to talk.py does not. Manager tests: 865 passed.
+
+Task 186: every model call of the café agent now asks for thinking {type: adaptive, display: summarized}, and a thinking block goes back unchanged in the turn's next request; two no-model tests show both. The paid check (5 conversations with the field, 5 without, tracing on) found the model did not think in any of its 50 model calls at effort low, so today the field shows nothing. Medians with and without: model call 966 and 968 ms, turn 2711 and 2533 ms, output tokens 405 and 411, spend 0.0583 and 0.0584 USD a conversation. The report is examples/cafe_reservation_agent/runs/task-186-thinking.txt, with every trace id. The MLflow store holding those traces was in the task's git-ignored worktree folder and went when the worktree was removed. Paid gate: task 182's six scenarios, 3 of 3 runs on the second try; the first try, kept as runs/task-186-try-1, failed once because the LLM judge read "that table is taken ... Nothing is held" as saying booked. Whole task: 1.65 USD of the 5 USD cap. Raising effort so the model thinks is not this task; it is yours to propose.
+
+Each task's minor findings got one fix pass, and each re-check passed (tasks/reviews/185-2.md, 180-2.md, 186-2.md).
+
+### Tokens
+- task 185: 264125
+- task 180: 166500
+- task 186: 495193
+- total: 925818
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 185: held each description by tool name and key path, not in tool order, because the order of the tools changes no text the model reads about the window; the advisor ruled HOLDS on line (1) (tasks/advice/185-1.md); would change if you read line (1) as needing order checked.
+- task 185: the fix pass widened the test to every parameter description, as review 185-1 asked, with no second advisor ruling, because it checks more than line (1) asks without changing what counts as a pass for the descriptions the line names; would change if you want the test to hold only each tool's own description.
+- task 180: the line (2) test checks which commands checks.py verify plans, not a run of them, so it needs no 4-minute suite; would change if line (2) needs an actual verify run.
+- task 186: ran the paid gate a second time with no code change after the judge's error failed try 1, keeping and reporting try 1, over parking; the advisor ruled HOLDS on line (5) (tasks/advice/186-1.md); would change if a gate retried with no code change should not count, or "3 of 3" means the first try only.
+- task 186: the gate set is task 182's six scenarios, the only saved gate runs this change voided, over also task 181's eight (about 1.9 USD more); would change if "the café paid gate" means both gates of the 2026-12-02 report.
+- task 186: the report claims nothing from two single calls at effort medium and high made while building; nothing records what they returned, only their 0.023 USD in the ledger (fix pass, review 186-1).
+
+### Parked
+- none.
+
+### Needs you
+- task 187 (Proposed): Café: a judge case for a message that says the table is taken and nothing is held, asked whether it says booked. Ready, change or drop.
+  - What:
+    - The judge's recorded examples get a message that says the table is taken and nothing is held, which does not say the table is booked.
+    - The check of the judge against its recorded examples is run again, so the café's paid gates can run.
+  - Outcome: The judge's mistake that failed a right reply in task 186's gate is either shown fixed by the check or shown as a disagreement you can act on.
+  - Scope: Adds recorded judge examples and runs the judge check. Changes no question, no instruction, no scenario and nothing in the café agent.
+  - Risk: Low. If the judge still answers yes, the judge check reports a disagreement and no gate trusts it more than today; reverting one merge removes the cases.
+  - Cost: One builder run and one review, plus the judge check's Claude API calls, about 130 short calls.
+
 ## Run 2026-12-02 18:56
 
 Stopped because: no task to take.
