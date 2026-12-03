@@ -363,7 +363,8 @@ All from the repo root, all with `python3`:
   with no `### Needs you` heading included, or check.py cannot load a spec's model.
 - `scripts/checks.py fallback [<spec> <from> <to>]`: for a spec folder (any folder that holds a
   `model.py`) at two commits, the number of chart states in which the fallback step is the agent's
-  only step at each and the chart states the second adds, or `no change`. The states are
+  only step at each, or, where its `model.py` names no `FALLBACK`, that check.py counts none, and
+  the chart states the second adds, or `no change`. The states are
   agent-spec's `check.py` `fallback_states`, from the script in this checkout; `reads.txt` lists it,
   so a change to it runs the manager's tests. With no argument, during a run: that line for each
   product spec (a folder that holds a `model.py` and a `rules.md`, not under `eval/` or a `tests/`

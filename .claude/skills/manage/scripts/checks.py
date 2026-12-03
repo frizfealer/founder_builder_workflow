@@ -79,19 +79,21 @@
                                            is, the newest run lacks under "### Fallback row"; 0
                                            otherwise, a Needs you with no item included; 2 when it
                                            cannot read the file or a run in it, a newest run with
-                                           no "### Needs you" heading included, or cannot count
+                                           no "### Needs you" heading included, or when check.py
+                                           cannot load a spec's model
   checks.py fallback [<spec> <from> <to>]  for the spec folder <spec> (any folder holding a
                                            model.py) at two commits: the number of chart states in
-                                           which the fallback step is the agent's only step at each
-                                           and the chart states <to> adds, or "no change", from
-                                           agent-spec's check.py (fallback_states). With no
-                                           argument, during a run: that line for each product spec
-                                           (a folder holding a model.py and a rules.md, not under
-                                           eval/ or a tests/ folder) changed since run-start, the
-                                           run report's lines under "### Fallback row". Exit 2 when
-                                           neither commit holds <spec>/model.py, when check.py
-                                           cannot load a model, or with no argument when no run is
-                                           active
+                                           which the fallback step is the agent's only step at each,
+                                           or that its model.py names no FALLBACK, so check.py
+                                           counts none, and the chart states <to> adds, or "no
+                                           change", from agent-spec's check.py (fallback_states).
+                                           With no argument, during a run: that line for each
+                                           product spec (a folder holding a model.py and a
+                                           rules.md, not under eval/ or a tests/ folder) changed
+                                           since run-start, the run report's lines under
+                                           "### Fallback row". Exit 2 when neither commit holds
+                                           <spec>/model.py, when check.py cannot load a model, or
+                                           with no argument when no run is active
   checks.py glossary [<file>]              the glossary, GLOSSARY.md at the repo's root by default:
                                            exit 1 naming each entry that lacks its word, its one
                                            line of meaning or its "defined in: <file>" line (an
@@ -1121,8 +1123,8 @@ def check_report_form(path, repo=".", base=WORKING_BRANCH):
     run, items, fails = report_form(text)
     start = run_start_commit(repo)
     if start is not None:
-        specs = changed_specs(repo, start, base)
-        fails += fallback_faults(repo, text, start, base)
+        specs, faults = fallback_faults(repo, text, start, base)
+        fails += faults
     if fails:
         return False, "\n".join([f"{path}: the newest run, {run}, is not in the form of step 9:"] + fails)
     fallback = (f"no manager run is active, so its '{FALLBACK_HEADING}' lines are not checked" if start is None
@@ -1170,9 +1172,9 @@ def holds_model(repo, spec, rev):
 
 def fallback_states_at(repo, spec, rev):
     """check.py's fallback_states for the spec folder as rev holds it: {chart state: reachable
-    states}, in check.py's order; {} when rev holds no model.py in the folder or its model names no
-    FALLBACK, where check.py lists none. Raises RuntimeError when check.py cannot give it: the model
-    fails to load or to walk, or check.py does not finish."""
+    states}, in check.py's order; {} when rev holds no model.py in the folder; None, as check.py
+    gives it, when the model names no FALLBACK, so no count is made. Raises RuntimeError when
+    check.py cannot give it: the model fails to load or to walk, or check.py does not finish."""
     if not holds_model(repo, spec, rev):
         return {}
     with tempfile.TemporaryDirectory() as tmp:
@@ -1192,24 +1194,29 @@ def fallback_states_at(repo, spec, rev):
         res = json.loads(result.read_text())
     if res["error"]:
         raise RuntimeError(f"check.py cannot read {spec} at {rev}: {res['error']}")
-    return res["fallback_states"] or {}
+    return res["fallback_states"]
 
 
 def fallback_line(repo, spec, start, end):
     """The run report's line for the spec folder between two commits: the number of chart states in
-    which the fallback step is the agent's only step at each and the chart states end adds, or
-    "no change" when the two list the same states. Any folder holding a model.py at either commit
-    counts; the product-spec filter is changed_specs'. Raises ValueError when neither commit holds
-    one, such as for a mistyped path, RuntimeError like fallback_states_at."""
+    which the fallback step is the agent's only step at each, or, at a commit whose model names no
+    FALLBACK, that check.py counts none, and the chart states end adds; or "no change" when the two
+    list the same states. Any folder holding a model.py at either commit counts; the product-spec
+    filter is changed_specs'. Raises ValueError when neither commit holds one, such as for a
+    mistyped path, RuntimeError like fallback_states_at."""
     if not (holds_model(repo, spec, start) or holds_model(repo, spec, end)):
         raise ValueError(f"neither {start} nor {end} holds {spec}/{SPEC_FILES[0]}")
     before, after = fallback_states_at(repo, spec, start), fallback_states_at(repo, spec, end)
     states = lambda s: f"{len(s)} chart state{'' if len(s) == 1 else 's'}"
-    if set(before) == set(after):
-        return f"{spec}: no change; the fallback row is the agent's only step in {states(after)}"
-    added = [s for s in after if s not in before]
+    said = lambda s: ("model.py names no FALLBACK, so check.py counts no chart state for the fallback row"
+                      if s is None else f"the fallback row is the agent's only step in {states(s)}")
+    if (before is None, set(before or {})) == (after is None, set(after or {})):
+        return f"{spec}: no change; {said(after)}"
+    added = ", ".join(s for s in after or {} if s not in (before or {})) or "none"
+    if before is None or after is None:
+        return f"{spec}: before, {said(before)}; after, {said(after)}; added: {added}"
     return (f"{spec}: the fallback row is the agent's only step in {states(before)} before and "
-            f"{states(after)} after; added: {', '.join(added) or 'none'}")
+            f"{states(after)} after; added: {added}")
 
 
 def run_start_commit(repo):
@@ -1219,14 +1226,15 @@ def run_start_commit(repo):
 
 
 def fallback_faults(repo, text, start, end):
-    """One line for each product spec changed between start and end whose fallback_line the newest
-    run of the report's text does not hold, as it is, under FALLBACK_HEADING. Raises ValueError like
-    newest_run, RuntimeError like fallback_states_at."""
+    """(specs, faults): the product specs changed between start and end, as changed_specs gives
+    them, and one line for each whose fallback_line the newest run of the report's text does not
+    hold, as it is, under FALLBACK_HEADING. Raises ValueError like newest_run, RuntimeError like
+    fallback_states_at."""
     _, _, body = newest_run(text)
     held = {i[0] for i in section_items(body, FALLBACK_HEADING) or []}
     lines = {spec: fallback_line(repo, spec, start, end) for spec in changed_specs(repo, start, end)}
-    return [f"lacks under '{FALLBACK_HEADING}' the line for {spec}: {line}"
-            for spec, line in lines.items() if line not in held]
+    return list(lines), [f"lacks under '{FALLBACK_HEADING}' the line for {spec}: {line}"
+                         for spec, line in lines.items() if line not in held]
 
 
 # --- the glossary ------------------------------------------------------------------------------
@@ -1912,7 +1920,7 @@ def report_commit_fails(repo, paths, base=WORKING_BRANCH):
     try:
         text = (Path(repo) / RUNS_FILE).read_text()
         run, items, fails = report_form(text)
-        fails += fallback_faults(repo, text, run_start_commit(repo), base)
+        fails += fallback_faults(repo, text, run_start_commit(repo), base)[1]
     except (OSError, UnicodeDecodeError, ValueError) as e:
         return [f"checks.py report-form cannot read {RUNS_FILE} ({type(e).__name__}: {e})"]
     out = [f"checks.py report-form fails on {RUNS_FILE}: {f}" for f in fails]

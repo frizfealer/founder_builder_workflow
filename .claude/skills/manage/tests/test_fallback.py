@@ -95,8 +95,8 @@ def test_fallback_count_is_the_one_check_py_gives(repo, tmp_path):
     assert cli(repo, "fallback", SPEC, tip, tip)[1] == line(None, len(states))
 
 
-def test_fallback_counts_no_state_for_a_spec_absent_or_without_a_fallback_row(repo):
-    """Should count 0 chart states at a commit that holds no such spec folder, and at one whose model names no FALLBACK, as check.py lists none there."""
+def test_fallback_counts_no_state_for_a_spec_absent_and_says_when_its_model_names_no_fallback(repo):
+    """Should count 0 chart states at a commit that holds no such spec folder, and say, rather than count 0, that the model names no FALLBACK at a commit where check.py counts none for that reason."""
     repo.write("README.md", "no spec yet\n")
     empty = commit(repo, "no spec")
     write_spec(repo, ["hours", "menu"], fallback="")
@@ -104,7 +104,14 @@ def test_fallback_counts_no_state_for_a_spec_absent_or_without_a_fallback_row(re
     write_spec(repo, ["hours", "menu"])
     with_row = commit(repo, "the spec names its fallback row")
     assert cli(repo, "fallback", SPEC, empty, with_row)[1] == line(0, 1, "Asked about menu")
-    assert cli(repo, "fallback", SPEC, no_row, with_row)[1] == line(0, 1, "Asked about menu")
+    no_count = "model.py names no FALLBACK, so check.py counts no chart state for the fallback row"
+    assert cli(repo, "fallback", SPEC, no_row, no_row)[1] == f"{SPEC}: no change; {no_count}"
+    assert cli(repo, "fallback", SPEC, no_row, with_row)[1] == (
+        f"{SPEC}: before, {no_count}; after, the fallback row is the agent's only step in 1 chart state; "
+        f"added: Asked about menu")
+    assert cli(repo, "fallback", SPEC, with_row, no_row)[1] == (
+        f"{SPEC}: before, the fallback row is the agent's only step in 1 chart state; after, {no_count}; "
+        f"added: none")
 
 
 def test_fallback_counts_any_folder_holding_a_model_when_given_one(repo):
