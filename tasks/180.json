@@ -20,8 +20,8 @@
     "bdd",
     "examples"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": 62173,
+  "status": "Needs you",
   "added": "2026-12-02",
   "finished": "",
   "outside_problems": [
@@ -46,6 +46,18 @@
       "rejected": "leave reads.txt as it is and name the scenario run in each slice task's done_means",
       "why": "Listing it is one line, cheapest to undo, and catches the strict marks without relying on each slice's text.",
       "would_change": "The owner judging 5 more minutes per café product task too slow."
+    },
+    {
+      "chosen": "take tasks 180 and 181 in one batch, as tasks.py batch chose",
+      "rejected": "hold task 181 until task 180 merged",
+      "why": "181's dependency on 180 is soft, and 181's done_means line (4) names the café scenario run itself, so it is checked either way.",
+      "would_change": "The owner wanting soft dependencies to order a batch."
     }
-  ]
+  ],
+  "needs_you": {
+    "question": "checks.py consult: task 180: always park, without the advisor, as permission: the task wants something it is not allowed. The builder stopped because done_means lines (2) and (4) need .claude/skills/manage/tests/test_verify_reads.py, a protected path the task's may_edit does not name: once reads.txt lists the café product (done on task/180, commit 0b99d19, line (1)), two existing tests in that file fail (2 failed, 847 passed), since they expect the BDD reads.txt to hold the spec folder alone, and line (2)'s test belongs in the same file. May task 180 also edit .claude/skills/manage/tests/test_verify_reads.py?",
+    "recommendation": "Yes: add .claude/skills/manage/tests/test_verify_reads.py to may_edit and set the task Ready again; the next run's builder brings over commit 0b99d19 from task/180, updates the two tests to the new list (and writes cafe_agent/ and throwaway_store.py into the scratch repo of the second), and adds the line (2) test there.",
+    "leaves_open": "A yes lets this task change a test of the manager itself, limited to that one file; the measured cost it adds is about 4 min 21 s of verify per café product task (generate 3 s, scenario suite 224 s, variant check 34 s). Nothing else.",
+    "if_vetoed": "reads.txt stays without the café product, so verify does not run the café scenario suite on product-only changes, and each AD-5 slice task must keep naming that run in its own done_means; branch task/180 stays for a later decision."
+  }
 }
