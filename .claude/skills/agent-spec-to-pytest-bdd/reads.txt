@@ -2,11 +2,12 @@
 # relative to the repo's root; a path ending in / covers the folder. checks.py verify reads this
 # file from the working branch and runs this skill's verify.txt when a task's branch changes this
 # folder or one of these paths (task 157).
-# The list is partial. The scenario run also runs every scenario against the café product's
-# booking system (examples/cafe_reservation_agent/cafe_agent/ and throwaway_store.py, through
-# examples/cafe/harness/cafe.py and harness/real.py), which is not listed: listing it would run
-# this skill's three commands on every change to the product, a cost task 157 did not put to the
-# owner, so whether to list it is left to a later task.
 # The café spec: generate_features.py --check, the data file's check and the scenario run test
 # that the café example's scenarios and data still match it.
 .claude/skills/agent-spec/examples/cafe/spec/
+# The café product's booking system and agent, which the scenario run runs every scenario against
+# through examples/cafe/harness/cafe.py and harness/real.py. Listing them runs this skill's three
+# commands, about 4 minutes together, 3.5 of them the scenario suite, on every change to the
+# product: the owner accepted that cost on 2026-12-02 (task 180).
+examples/cafe_reservation_agent/cafe_agent/
+examples/cafe_reservation_agent/throwaway_store.py

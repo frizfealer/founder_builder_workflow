@@ -162,20 +162,31 @@ def test_a_listed_path_the_branch_does_not_hold_as_written_gets_a_line(folders, 
     assert "alpha/reads.txt" not in msg
 
 
-# --- (3) the real lists: a change to the café spec ---------------------------------------------
+# --- (3) the real lists: a change to the café spec or the café product ------------------------
 
 REAL_LISTS = [f"{BDD}/verify.txt", f"{BDD}/reads.txt", ".claude/skills/agent-spec/verify.txt",
               f"{CAFE}/verify.txt", f"{CAFE}/reads.txt"]
 
 
-def test_a_change_to_the_cafe_spec_alone_runs_the_bdd_skills_and_the_products_checks(repo, tmp_path):
-    """Should, with the repo's real verify.txt and reads.txt of the BDD skill, agent-spec and the café product, plan for a branch that changes only a file under the café spec the BDD skill's three commands and the café product's test command, besides agent-spec's own."""
+@pytest.fixture
+def real_lists(repo):
+    """The working branch with the repo's real verify.txt and reads.txt of the BDD skill, agent-spec
+    and the café product, and a file at each path those reads.txt list, so none of them gets a line."""
     for rel in REAL_LISTS:
         repo.write(rel, (ROOT / rel).read_text())
     repo.write(f"{SPEC}rules.md", "# rules\n")
     repo.write(f"{BDD}/examples/cafe/probe/__init__.py", "# probe\n")
     repo.write(f"{BDD}/examples/cafe/probe/llm.py", "# llm\n")
+    repo.write(f"{CAFE}/cafe_agent/booking_system.py", "# booking\n")
+    repo.write(f"{CAFE}/throwaway_store.py", "# store\n")
+    repo.write(f"{CAFE}/talk.py", "# talk\n")
     repo.commit("the real lists")
+    return repo
+
+
+def test_a_change_to_the_cafe_spec_alone_runs_the_bdd_skills_and_the_products_checks(real_lists, tmp_path):
+    """Should, with the repo's real verify.txt and reads.txt of the BDD skill, agent-spec and the café product, plan for a branch that changes only a file under the café spec the BDD skill's three commands and the café product's test command, besides agent-spec's own."""
+    repo = real_lists
     name, _ = branch(repo, tmp_path, {f"{SPEC}rules.md": "# rules, changed\n"})
     _, lines, commands = checks.verify_plan(repo.path, name, base=BASE)
     planned = [c for _, c in commands]
@@ -190,11 +201,28 @@ def test_a_change_to_the_cafe_spec_alone_runs_the_bdd_skills_and_the_products_ch
     assert not [line for line in lines if " lists " in line], lines
 
 
+@pytest.mark.parametrize("changed, runs", [(f"{CAFE}/cafe_agent/booking_system.py", True),
+                                           (f"{CAFE}/throwaway_store.py", True),
+                                           (f"{CAFE}/talk.py", False)])
+def test_a_change_to_the_cafe_product_runs_the_bdd_skills_checks_only_for_a_path_its_list_names(real_lists, tmp_path, changed, runs):
+    """Should, with the repo's real lists, plan the BDD skill's three commands for a branch that changes only a file under the café product's cafe_agent/ or its throwaway_store.py, and none of them for a branch that changes another file of the product, which touches neither the skill's folder nor a path its reads.txt lists; the café product's own test command runs either way."""
+    repo = real_lists
+    name, _ = branch(repo, tmp_path, {changed: "# changed\n"})
+    _, lines, commands = checks.verify_plan(repo.path, name, base=BASE)
+    bdd = checks.verify_commands((ROOT / BDD / "verify.txt").read_text())
+    cafe = checks.verify_commands((ROOT / CAFE / "verify.txt").read_text())
+    assert len(bdd) == 3
+    assert [c for label, c in commands if label == "agent-spec-to-pytest-bdd"] == (bdd if runs else [])
+    assert [c for label, c in commands if label == CAFE] == cafe
+    assert "skill folders the diff touches: none" in lines
+    assert not [line for line in lines if " lists " in line], lines
+
+
 def test_the_real_reads_lists_name_paths_the_repo_holds_and_the_product_list_calls_no_model():
-    """Should have the real reads.txt files list the café spec folder, and the product's the harness files talk.py imports and runs, each a path the repo holds as written, and the product's verify.txt name its test run with no paid call."""
+    """Should have the real reads.txt files list the café spec folder, the BDD skill's also the café product's cafe_agent/ and throwaway_store.py, and the product's the harness files talk.py imports and runs, each a path the repo holds as written, and the product's verify.txt name its test run with no paid call."""
     bdd = checks.verify_commands((ROOT / BDD / "reads.txt").read_text())
     cafe = checks.verify_commands((ROOT / CAFE / "reads.txt").read_text())
-    assert bdd == [SPEC]
+    assert bdd == [SPEC, f"{CAFE}/cafe_agent/", f"{CAFE}/throwaway_store.py"]
     assert cafe == [SPEC, f"{BDD}/examples/cafe/probe/__init__.py", f"{BDD}/examples/cafe/probe/llm.py"]
     for p in bdd + cafe:
         assert (ROOT / p).is_dir() if p.endswith("/") else (ROOT / p).is_file(), p

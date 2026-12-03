@@ -22,12 +22,12 @@
     "examples"
   ],
   "tokens": {
-    "agents": 62173,
+    "agents": 228673,
     "main_session": "not recorded"
   },
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-02",
-  "finished": "",
+  "finished": "2026-12-03",
   "outside_problems": [
     {
       "file": ".claude/skills/agent-spec-to-pytest-bdd/reads.txt",
@@ -56,6 +56,24 @@
       "rejected": "hold task 181 until task 180 merged",
       "why": "181's dependency on 180 is soft, and 181's done_means line (4) names the café scenario run itself, so it is checked either way.",
       "would_change": "The owner wanting soft dependencies to order a batch."
+    },
+    {
+      "chosen": "the line (2) test plans the commands with checks.verify_plan on the real lists, with talk.py as the change that runs none",
+      "rejected": "running checks.py verify on the real lists, or an unrelated file as the negative case",
+      "why": "verify_plan is what checks.py verify calls, so it shows which commands run without the 4-minute suite, and talk.py shows the list names only cafe_agent/ and throwaway_store.py within the product.",
+      "would_change": "A later change that lists the whole product folder."
+    },
+    {
+      "chosen": "no job (c) advisor on the builder's decisions",
+      "rejected": "an advisor ruling on line (2)",
+      "why": "Neither decision changes what line (2) measures or what counts as a pass; the review (tasks/reviews/180-1.md) judged the test against the line.",
+      "would_change": "A reading of line (2) that needs an actual verify run, not its plan."
+    },
+    {
+      "chosen": "fix pass on review 180-1's two minor findings (the reads.txt cost estimate, the stale test heading), the second on lines the branch did not change but stale only because of its change (rule 2)",
+      "rejected": "a Proposed task for the heading",
+      "why": "Both are the task's own; the re-check (tasks/reviews/180-2.md) passed.",
+      "would_change": "nothing"
     }
   ],
   "needs_you": {
