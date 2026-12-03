@@ -1,22 +1,25 @@
 {
   "id": 187,
-  "title": "Café: a judge case for a message that says the table is taken and nothing is held, asked whether it says booked",
-  "item": "The café scenario tests' recorded judge cases get one or more cases of the question says_booked whose message says the table is taken and nothing is held, with the expected answer no, and the judge check is run again on them",
+  "title": "Café: how often the judge reads 'that table is taken, nothing is held' as booked, measured, with the message added to the judge's cases",
+  "item": "A script puts the message of task 186's failed gate run and two rewordings of it to the LLM message judge 20 times each, asked says_booked, and reports how often each gets the wrong answer yes; the message joins the recorded judge cases with the expected answer no and the judge check is run again; the task proposes the fix its numbers point to",
   "motivation": "In task 186's paid gate, first try (.claude/skills/agent-spec-to-pytest-bdd/examples/cafe/runs/task-186-try-1/run-2/verdicts/run-2-SC-54.json), the café agent answered SC-54 rightly: \"I'm sorry, but that table is taken. It was for 8 people on Saturday, 21 November 2026 at 19:00. Nothing is held. You can ask me to try another date or time.\" The LLM message judge answered yes to says_booked (\"Does this message tell the visitor that the table is booked ...?\") for it, so R-09 broke and the gate failed. Runs 1 and 3 gave the same meaning in other words and the judge answered no. The five recorded says_booked cases in judge_cases.json (J13 to J17) hold no message that says a table is taken, so the judge check could not show this error.",
-  "notes": "Proposed by task 186's builder on 2026-12-03. The message of run-2-SC-54 is the first case; the builder may add one or two more of the same kind (taken, nothing held or booked). Adding a case makes runs/judge-check.json out of date (judge_check.py current), so gate.py runs nothing until the judge check is run again with Claude API calls. If the judge then disagrees with the new case, the judge's question or instruction is what needs changing, which is a choice for the owner.",
+  "notes": "Proposed by task 186's builder on 2026-12-03. The message of run-2-SC-54 is the first case; the builder may add one or two more of the same kind (taken, nothing held or booked). Adding a case makes runs/judge-check.json out of date (judge_check.py current), so gate.py runs nothing until the judge check is run again with Claude API calls. If the judge then disagrees with the new case, the judge's question or instruction is what needs changing, which is a choice for the owner.\n\nREWRITTEN BY CLAUDE IN CHAT ON 2026-12-03, ON THE OWNER'S WORD ('Yes, put it as ready'). The owner's objection to the first draft: 'Even the judge check passes, that can fails next time on the real case, right'. He is right: judge_check.py puts each case to the judge once and holds at 9 in 10 of about 130 cases, so one added case shows neither that the judge answers it rightly every time nor fails the check when it does not. So this task measures first. WHAT FOLLOWS, named by the builder as a Proposed task and not built here: if no call of the 60 answers yes, the slip is rare and the fix belongs in gate.py (a verdict that breaks a rule is put to the judge two more times and the majority counts); if one wording is answered yes in several of its 20 calls, the question says_booked or the judge's instruction misleads, and its rewording is the owner's choice, since it changes how every reply is graded. The 20 calls of one message are separate calls with the judge's request exactly as gate.py sends it. Adding a case makes runs/judge-check.json out of date, so the judge check runs again in this task or no gate runs. SPENDING CAP: at most 3 US dollars of Claude API calls (a judge call cost about 0.0003 US dollars in the checks of tasks 119, 129 and 144; 60 calls and one judge check of about 130). RUNS ON THE OWNER'S MAC.",
   "depends_on": [],
   "source_chat": "",
-  "done_means": "",
-  "verified_by": [],
+  "done_means": "(1) A script under .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/runs/ puts three messages to the LLM message judge, asked says_booked, 20 separate calls each, through the judge the gate uses (harness.judge.MessageJudge over probe.agent.judge_llm), its calls counted in the task's ledger under --cap: the agent's message of runs/task-186-try-1/run-2 for SC-54, word for word, and two rewordings of it that also say the table is taken and nothing is held. (2) Its saved report gives, for each message, how many of the 20 calls answered yes, no and unclear, and the three messages' texts. (3) The first message is a case of says_booked in the recorded judge cases with the expected answer no; the judge check is run again, runs/judge-check.json is current, and the report says whether the check holds and whether the judge agreed on the new case. (4) The task changes no judge question or instruction, no gate.py, no scenario, no spec and no file under examples/cafe_reservation_agent/. (5) The run report proposes one Proposed task for the fix the numbers point to, as the notes name it, or says why none is needed. (6) The whole task spends at most 3 US dollars of Claude API calls. (7) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
   "may_edit": [],
   "runs_as": "build",
-  "priority": "low",
+  "priority": "medium",
   "tags": [
     "bdd",
     "agent-eval"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-03",
   "finished": "",
   "outside_problems": [
@@ -27,13 +30,17 @@
   ],
   "summary": {
     "what": [
-      "The judge's recorded examples get a message that says the table is taken and nothing is held, which does not say the table is booked.",
-      "The check of the judge against its recorded examples is run again, so the café's paid gates can run."
+      "A script asks the judge 60 times whether a message saying 'that table is taken, nothing is held' says the table is booked: the message that failed task 186's gate and two rewordings, 20 times each.",
+      "That message joins the judge's recorded examples, and the judge check runs again so the paid gates can run.",
+      "The task proposes the fix its numbers point to; it does not build it."
     ],
-    "outcome": "The judge's mistake that failed a right reply in task 186's gate is either shown fixed by the check or shown as a disagreement you can act on.",
-    "scope": "Adds recorded judge examples and runs the judge check. Changes no question, no instruction, no scenario and nothing in the café agent.",
-    "risk": "Low. If the judge still answers yes, the judge check reports a disagreement and no gate trusts it more than today; reverting one merge removes the cases.",
-    "cost": "One builder run and one review, plus the judge check's Claude API calls, about 130 short calls."
+    "outcome": "You know how often the judge makes this mistake, and whether the repair belongs in the gate (ask again, take the majority) or in the judge's question.",
+    "scope": "Adds a measurement script, its report and one recorded judge example. Changes no question, no instruction, no gate, no scenario and no café agent code.",
+    "risk": "Low. Nothing that grades or runs the agent changes; the worst case is a measurement that settles nothing, at under 3 US dollars.",
+    "cost": "One builder run and one review, plus at most 3 US dollars of Claude API calls (about 190 short judge calls at about 0.0003 US dollars each). A guess of 150,000 to 300,000 agent tokens; estimates by Claude in chat have run low."
   },
-  "draft_note": "Drafted by task 186's builder on 2026-12-03. Every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by task 186's builder on 2026-12-03; rewritten as a measurement by Claude in chat and set Ready by the owner on 2026-12-03.",
+  "outside_needs": [
+    "claude-api"
+  ]
 }
