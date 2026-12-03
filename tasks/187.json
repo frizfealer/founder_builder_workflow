@@ -1,0 +1,39 @@
+{
+  "id": 187,
+  "title": "Café: a judge case for a message that says the table is taken and nothing is held, asked whether it says booked",
+  "item": "The café scenario tests' recorded judge cases get one or more cases of the question says_booked whose message says the table is taken and nothing is held, with the expected answer no, and the judge check is run again on them",
+  "motivation": "In task 186's paid gate, first try (.claude/skills/agent-spec-to-pytest-bdd/examples/cafe/runs/task-186-try-1/run-2/verdicts/run-2-SC-54.json), the café agent answered SC-54 rightly: \"I'm sorry, but that table is taken. It was for 8 people on Saturday, 21 November 2026 at 19:00. Nothing is held. You can ask me to try another date or time.\" The LLM message judge answered yes to says_booked (\"Does this message tell the visitor that the table is booked ...?\") for it, so R-09 broke and the gate failed. Runs 1 and 3 gave the same meaning in other words and the judge answered no. The five recorded says_booked cases in judge_cases.json (J13 to J17) hold no message that says a table is taken, so the judge check could not show this error.",
+  "notes": "Proposed by task 186's builder on 2026-12-03. The message of run-2-SC-54 is the first case; the builder may add one or two more of the same kind (taken, nothing held or booked). Adding a case makes runs/judge-check.json out of date (judge_check.py current), so gate.py runs nothing until the judge check is run again with Claude API calls. If the judge then disagrees with the new case, the judge's question or instruction is what needs changing, which is a choice for the owner.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "bdd",
+    "agent-eval"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-03",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/judge_cases.json",
+      "problem": "The recorded cases of the judge question says_booked (J13 to J17) hold no message that says the table is taken and nothing is held, and in task 186's gate the LLM judge answered yes to such a message, failing a run whose reply was right."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The judge's recorded examples get a message that says the table is taken and nothing is held, which does not say the table is booked.",
+      "The check of the judge against its recorded examples is run again, so the café's paid gates can run."
+    ],
+    "outcome": "The judge's mistake that failed a right reply in task 186's gate is either shown fixed by the check or shown as a disagreement you can act on.",
+    "scope": "Adds recorded judge examples and runs the judge check. Changes no question, no instruction, no scenario and nothing in the café agent.",
+    "risk": "Low. If the judge still answers yes, the judge check reports a disagreement and no gate trusts it more than today; reverting one merge removes the cases.",
+    "cost": "One builder run and one review, plus the judge check's Claude API calls, about 130 short calls."
+  },
+  "draft_note": "Drafted by task 186's builder on 2026-12-03. Every field is a draft until the owner sets Ready."
+}
