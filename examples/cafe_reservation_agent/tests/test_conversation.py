@@ -303,22 +303,30 @@ def test_instructions_for_a_table_whose_hold_expired_twice_release_a_held_table_
             "days from now, and ask them for another date or time.") in system
 
 
-# Words of a sentence about the allowed window, or the limits it is one of
+# Words of a sentence about the allowed window, or the limits it is one of, in lower case
 WINDOW_WORDS = ("window", "30 minutes", "60 days", "limit")
-# Words that have the model work a start's place in the window out itself: from the time now, by counting or otherwise
-WORKS_IT_OUT = ("work out", "work it out", "worked out", "count", "calculat", "comput", "time now", "yourself")
+# Words that have the model work a start's place in the window out itself: from the time now, by counting, by
+# checking or otherwise
+WORKS_IT_OUT = ("work out", "work it out", "worked out", "count", "calculat", "comput", "time now", "yourself",
+                "check", "determin", "verif", "decid")
+# The instructions' own words that leave the check to the tools, in lower case
+LEAVES_IT_TO_THE_TOOLS = ("leave that check to hold_table", "the tools check the limits", "do not check them yourself")
 
 
 def test_instructions_leave_the_window_to_the_tools():
     """Should have no sentence of the instructions about the allowed window or the limits have the model work out
     itself whether a start is inside the window: the tools check it on the café's clock and their answers name it
-    (R-14, AD-1; finding 1 of task 159's review). The one such sentence that says "yourself" says not to."""
+    (R-14, AD-1; finding 1 of task 159's review). The sentences that say "check" or "yourself" say to leave it to the
+    tools."""
     system = instructions_sent()
-    sentences = re.split(r"(?<=[.:;])\s+", " ".join(system.split()))
+    # Split at full stops only, so a colon or semicolon does not part a window word from the verb it goes with
+    sentences = re.split(r"(?<=[.!?])\s+", " ".join(system.lower().split()))
     about_the_window = [s for s in sentences if any(w in s for w in WINDOW_WORDS)]
     assert len(about_the_window) > 10
     for sentence in about_the_window:
-        told = sentence.lower().replace("do not check them yourself", "")
+        told = sentence
+        for words in LEAVES_IT_TO_THE_TOOLS:
+            told = told.replace(words, "")
         assert not [w for w in WORKS_IT_OUT if w in told], sentence
 
 
