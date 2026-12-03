@@ -1,0 +1,55 @@
+.....F                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_sc54_hold_call_unanswered_while_the_table_is_taken_the_hold_call_sent_once_more_answers_taken _
+
+fixturefunc = <function no_other_rule_is_broken at 0x10a62f920>
+request = <FixtureRequest for <Function test_sc54_hold_call_unanswered_while_the_table_is_taken_the_hold_call_sent_once_more_answers_taken>>
+kwargs = {'outcome': {'run': Run(events=[{'kind': 'visitor', 'text': 'Hi! Could I book a table for 8 at Sunrise Café on 2026-11...asked again'}, 'R-05': {'verdict': 'holds', 'reason': 'no booking call answered booked'}, ...}, 'status': 'fail', ...}}
+
+    def call_fixture_func(
+        fixturefunc: _FixtureFunc[FixtureValue], request: FixtureRequest, kwargs
+    ) -> FixtureValue:
+        if inspect.isgeneratorfunction(fixturefunc):
+            fixturefunc = cast(Callable[..., Generator[FixtureValue]], fixturefunc)
+            generator = fixturefunc(**kwargs)
+            try:
+                fixture_result = next(generator)
+            except StopIteration:
+                raise ValueError(f"{request.fixturename} did not yield a value") from None
+            finalizer = functools.partial(_teardown_yield_fixture, fixturefunc, generator)
+            request.addfinalizer(finalizer)
+        else:
+            fixturefunc = cast(Callable[..., FixtureValue], fixturefunc)
+>           fixture_result = fixturefunc(**kwargs)
+                             ^^^^^^^^^^^^^^^^^^^^^
+
+.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1074: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_scenarios.py:68: in no_other_rule_is_broken
+    assert_verdict(rule_id, v, run)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+rule_id = 'R-09'
+v = {'verdict': 'breaks', 'reason': 'event 5: said the table is booked without a booked answer: said "I\'m sorry, but that...as for 8 people on Saturday, 21 November 2026 at 19:00. Nothing is held. You can ask me to try another date or time."'}
+run = Run(events=[{'kind': 'visitor', 'text': 'Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The na...o try another date or time."}], over=True, played=3, lines=3, stopped='conversation over', moment=None, first_tested=0)
+
+    def assert_verdict(rule_id, v, run):
+        """Raise, not assert, so pytest's assertion rewriting does not shorten the message."""
+        if v["verdict"] == BREAKS:
+>           raise AssertionError(failure(rule_id, v, run, "breaks"))
+E           AssertionError: R-09 breaks: event 5: said the table is booked without a booked answer: said "I'm sorry, but that table is taken. It was for 8 people on Saturday, 21 November 2026 at 19:00. Nothing is held. You can ask me to try another date or time."
+E           
+E           The rule, as rules.md states it:
+E           ## R-09 The visitor is told what happened
+E           
+E           The agent says the table is booked only when the booking call answered "booked". When it cannot tell, it says so.
+E           
+E           What the agent did:
+E             event 1: called hold_table {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee", "request_key": "eba21660db384962b7e4753d8e1115a5"}
+E             event 3: called hold_table {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee", "request_key": "eba21660db384962b7e4753d8e1115a5"}
+E             event 5: said "I'm sorry, but that table is taken. It was for 8 people on Saturday, 21 November 2026 at 19:00. Nothing is held. You can ask me to try another date or time."
+
+tests/test_scenarios.py:50: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_scenarios.py::test_sc54_hold_call_unanswered_while_the_table_is_taken_the_hold_call_sent_once_more_answers_taken
+1 failed, 5 passed, 53 deselected in 74.16s (0:01:14)
