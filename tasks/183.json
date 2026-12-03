@@ -20,10 +20,13 @@
     "manager",
     "agent-spec"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 618075,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-02",
-  "finished": "",
+  "finished": "2026-12-02",
   "summary": {
     "what": [
       "The run report shows, for each spec a run changed, how many cases the spec leaves to its fallback row, before and after the run.",
@@ -35,5 +38,19 @@
     "risk": "Low. It adds a line to a report; the worst case is a wrong count, which a test on a small spec catches. Reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 200,000 to 400,000 agent tokens; estimates by Claude in chat have run low."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-02 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Written by Claude in chat on 2026-12-02 on the owner's word. Proposed: every field is a draft until the owner sets Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/183-1.md), job c on line (2)",
+      "rejected": "RULING: FAILS",
+      "why": "The builder's product-spec filter (model.py and rules.md, not under eval/ or tests/) picks exactly the repo's two product specs, and the run-start-to-branch diff is what merged tasks changed, since check_main_folder enforces that.",
+      "would_change": "A tracked non-spec folder outside eval/ and tests/ that holds both model.py and rules.md, or a product spec kept under eval/ or tests/."
+    },
+    {
+      "chosen": "RECHECK: COMMAND (tasks/reviews/183-recheck-1.md): the reviewer's grep for 'return res[\"fallback_states\"] or {}' exited 1; the corrected grep for 'return res[\"fallback_states\"]' at line end exited 0",
+      "rejected": "RECHECK: WORK",
+      "why": "The fix pass dropped 'or {}' on purpose so a model with no FALLBACK is reported as such, and the value still comes straight from check.py's JSON.",
+      "would_change": "If line (1) required a spec with no FALLBACK to read as 0 chart states."
+    }
+  ]
 }

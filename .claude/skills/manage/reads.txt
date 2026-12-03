@@ -7,3 +7,7 @@
 # checks (task 158).
 .claude/skills/to-tickets/
 docs/agents/issue-tracker.md
+# agent-spec's checker, whose fallback_states checks.py fallback reads and tests/test_fallback.py
+# runs on a small spec (task 183); lint.py is the module check.py imports.
+.claude/skills/agent-spec/scripts/check.py
+.claude/skills/agent-spec/scripts/lint.py

@@ -74,9 +74,26 @@
                                            (Question, Recommended, Leaves open, If you say no,
                                            Reason naming one of the four reasons, with its Why) or
                                            whose Recommended holds two answers joined by
-                                           " or "; 0 otherwise, a Needs you with no item included;
-                                           2 when it cannot read the file or a run in it, a newest
-                                           run with no "### Needs you" heading included
+                                           " or "; while a run is active, also naming each product
+                                           spec a merged task changed whose fallback line, as it
+                                           is, the newest run lacks under "### Fallback row"; 0
+                                           otherwise, a Needs you with no item included; 2 when it
+                                           cannot read the file or a run in it, a newest run with
+                                           no "### Needs you" heading included, or when check.py
+                                           cannot load a spec's model
+  checks.py fallback [<spec> <from> <to>]  for the spec folder <spec> (any folder holding a
+                                           model.py) at two commits: the number of chart states in
+                                           which the fallback step is the agent's only step at each,
+                                           or that its model.py names no FALLBACK, so check.py
+                                           counts none, and the chart states <to> adds, or "no
+                                           change", from agent-spec's check.py (fallback_states).
+                                           With no argument, during a run: that line for each
+                                           product spec (a folder holding a model.py and a
+                                           rules.md, not under eval/ or a tests/ folder) changed
+                                           since run-start, the run report's lines under
+                                           "### Fallback row". Exit 2 when neither commit holds
+                                           <spec>/model.py, when check.py cannot load a model, or
+                                           with no argument when no run is active
   checks.py glossary [<file>]              the glossary, GLOSSARY.md at the repo's root by default:
                                            exit 1 naming each entry that lacks its word, its one
                                            line of meaning or its "defined in: <file>" line (an
@@ -168,6 +185,7 @@ import re
 import signal
 import subprocess
 import sys
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -1006,14 +1024,12 @@ REASONS = sorted(ALWAYS_PARK | CONSULT)
 REASON_PART = re.compile(rf"^`?(?:{'|'.join(map(re.escape, REASONS))})`?(?![\w-]).*\bWhy: \S")
 
 
-def needs_you_items(text):
-    """(run, items) of the newest run of a run report's text. run is its heading's date and time as
-    "<date>-<HHMM>", the name its advisor reply takes (ADVICE_DIR/run-<run>.md); items holds the
-    lines of each top-level bullet under the run's "### Needs you", stripped, the bullet's own line
-    first, its indented lines after; a bullet that only says none is no item. Raises ValueError
-    when the text holds no run heading, when the first one, the newest run's, holds no date and
-    time, or when the newest run holds no "### Needs you" heading: an older run is never read in its
-    place, and a mistyped section heading is never read as a section with no item."""
+def newest_run(text):
+    """(run, heading, body) of the newest run of a run report's text: run is its heading's date and
+    time as "<date>-<HHMM>", the name its advisor reply takes (ADVICE_DIR/run-<run>.md), heading the
+    heading's line, body the text after it up to the next run. Raises ValueError when the text holds
+    no run heading, or when the first one, the newest run's, holds no date and time: an older run
+    is never read in its place."""
     m = RUN_HEADING.search(text)
     if not m:
         raise ValueError("it holds no '## Run <date> <time>' heading")
@@ -1023,10 +1039,17 @@ def needs_you_items(text):
         raise ValueError(f"its newest run's heading, '{m.group(0)}', is not '## Run <YYYY-MM-DD> <H:MM>'") from None
     rest = text[m.end():]
     end = re.search(r"^## ", rest, re.M)
-    section = re.search(r"^### Needs you[ \t]*$", rest[:end.start()] if end else rest, re.M)
+    return run, m.group(0), rest[:end.start()] if end else rest
+
+
+def section_items(body, heading):
+    """The lines of each top-level bullet under the line `heading` of a run's body, up to the next
+    heading, stripped, the bullet's own line first, its indented lines after; a bullet that only
+    says none is no item. None when the body holds no such line."""
+    section = re.search(rf"^{re.escape(heading)}[ \t]*$", body, re.M)
     if not section:
-        raise ValueError(f"its newest run, '{m.group(0)}', holds no '### Needs you' heading")
-    body = rest[section.end():]
+        return None
+    body = body[section.end():]
     end = re.search(r"^##", body, re.M)
     items = []
     for line in (body[:end.start()] if end else body).splitlines():
@@ -1034,7 +1057,19 @@ def needs_you_items(text):
             items.append([line[2:].strip()])
         elif line[:1] in (" ", "\t") and line.strip() and items:
             items[-1].append(line.strip())
-    return run, [i for i in items if i[0].rstrip(".").strip().lower() != "none"]
+    return [i for i in items if i[0].rstrip(".").strip().lower() != "none"]
+
+
+def needs_you_items(text):
+    """(run, items) of the newest run of a run report's text: run as newest_run gives it, items as
+    section_items gives them under the run's "### Needs you". Raises ValueError like newest_run, and
+    when the newest run holds no "### Needs you" heading: a mistyped section heading is never read
+    as a section with no item."""
+    run, heading, body = newest_run(text)
+    items = section_items(body, "### Needs you")
+    if items is None:
+        raise ValueError(f"its newest run, '{heading}', holds no '### Needs you' heading")
+    return run, items
 
 
 def item_faults(item):
@@ -1080,14 +1115,126 @@ def report_form(text):
     return run, items, fails
 
 
-def check_report_form(path):
-    """(ok, message) for the newest run of the report file at path. Raises OSError or
-    UnicodeDecodeError when the file cannot be read, ValueError like needs_you_items."""
-    run, items, fails = report_form(Path(path).read_text())
+def check_report_form(path, repo=".", base=WORKING_BRANCH):
+    """(ok, message) for the newest run of the report file at path; while a run is active in repo,
+    its fallback lines too (fallback_faults). Raises OSError or UnicodeDecodeError when the file
+    cannot be read, ValueError like needs_you_items, RuntimeError like fallback_states_at."""
+    text = Path(path).read_text()
+    run, items, fails = report_form(text)
+    start = run_start_commit(repo)
+    if start is not None:
+        specs, faults = fallback_faults(repo, text, start, base)
+        fails += faults
     if fails:
         return False, "\n".join([f"{path}: the newest run, {run}, is not in the form of step 9:"] + fails)
+    fallback = (f"no manager run is active, so its '{FALLBACK_HEADING}' lines are not checked" if start is None
+                else f"a line under '{FALLBACK_HEADING}' for each of the {len(specs)} product spec(s) a "
+                     f"merged task changed")
     return True, (f"{path}: the newest run, {run}, holds {len(items)} item(s) under Needs you, each in "
-                  f"the form of step 9")
+                  f"the form of step 9, and {fallback}")
+
+
+# --- the fallback row of a product spec ---------------------------------------------------------
+
+# Every spec has a fallback row, the last row of "What the agent does", which takes a case no other
+# row matches with no question to the owner (owner, 2026-12-02). agent-spec's check.py lists, as
+# fallback_states in its --json output, the chart states in which that row's step is the agent's
+# only step; the run report gives their number for each product spec a merged task changed, so a
+# spec that leans on the fallback more and more is seen (task 183). The number is check.py's, read
+# from that skill's script in this checkout, never counted here a second way; the manager's
+# reads.txt lists the script, so a change to it runs the manager's tests.
+AGENT_SPEC_CHECK = Path(__file__).resolve().parents[2] / "agent-spec/scripts/check.py"
+FALLBACK_HEADING = "### Fallback row"
+# A product spec is a folder that holds a model.py and a rules.md, the policy model check.py walks
+# and the rules it holds to; not one under eval/ (trial output) or a tests/ folder (fixtures).
+SPEC_FILES = ("model.py", "rules.md")
+
+
+def spec_folders(repo, rev):
+    """Every product spec folder rev holds, as paths from the repo's root."""
+    files = set(git(repo, "ls-tree", "-r", "-z", "--name-only", rev).stdout.split("\0"))
+    folders = {os.path.dirname(f) for f in files if os.path.basename(f) == SPEC_FILES[0]}
+    return {d for d in folders if d and all(f"{d}/{n}" in files for n in SPEC_FILES)
+            and not d.startswith(f"{EVAL_DIR}/") and "tests" not in d.split("/")}
+
+
+def changed_specs(repo, start, end):
+    """The product spec folders, at start or at end, holding a file that differs between the two, sorted."""
+    changed = git(repo, "diff", "--name-only", "-z", start, end).stdout.split("\0")
+    return sorted(d for d in spec_folders(repo, start) | spec_folders(repo, end)
+                  if any(p.startswith(f"{d}/") for p in changed))
+
+
+def holds_model(repo, spec, rev):
+    """Whether rev holds a model.py in the folder spec, a path from the repo's root."""
+    return bool(git(repo, "ls-tree", "--name-only", rev, "--", f"{spec}/{SPEC_FILES[0]}").stdout)
+
+
+def fallback_states_at(repo, spec, rev):
+    """check.py's fallback_states for the spec folder as rev holds it: {chart state: reachable
+    states}, in check.py's order; {} when rev holds no model.py in the folder; None, as check.py
+    gives it, when the model names no FALLBACK, so no count is made. Raises RuntimeError when
+    check.py cannot give it: the model fails to load or to walk, or check.py does not finish."""
+    if not holds_model(repo, spec, rev):
+        return {}
+    with tempfile.TemporaryDirectory() as tmp:
+        names = git(repo, "ls-tree", "-r", "-z", "--name-only", rev, "--", f"{spec}/").stdout.split("\0")
+        for name in filter(None, names):
+            out = Path(tmp, name)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(git(repo, "show", f"{rev}:{name}").stdout)
+        result = Path(tmp, "check.json")
+        try:
+            r = subprocess.run([sys.executable, "-B", str(AGENT_SPEC_CHECK), str(Path(tmp, spec)), "--json",
+                                str(result)], capture_output=True, text=True, timeout=VERIFY_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            raise RuntimeError(f"check.py did not finish on {spec} at {rev} in {VERIFY_TIMEOUT} s") from None
+        if not result.is_file():
+            raise RuntimeError(f"check.py wrote no result for {spec} at {rev}: {(r.stderr or r.stdout).strip()[-300:]}")
+        res = json.loads(result.read_text())
+    if res["error"]:
+        raise RuntimeError(f"check.py cannot read {spec} at {rev}: {res['error']}")
+    return res["fallback_states"]
+
+
+def fallback_line(repo, spec, start, end):
+    """The run report's line for the spec folder between two commits: the number of chart states in
+    which the fallback step is the agent's only step at each, or, at a commit whose model names no
+    FALLBACK, that check.py counts none, and the chart states end adds; or "no change" when the two
+    list the same states. Any folder holding a model.py at either commit counts; the product-spec
+    filter is changed_specs'. Raises ValueError when neither commit holds one, such as for a
+    mistyped path, RuntimeError like fallback_states_at."""
+    if not (holds_model(repo, spec, start) or holds_model(repo, spec, end)):
+        raise ValueError(f"neither {start} nor {end} holds {spec}/{SPEC_FILES[0]}")
+    before, after = fallback_states_at(repo, spec, start), fallback_states_at(repo, spec, end)
+    states = lambda s: f"{len(s)} chart state{'' if len(s) == 1 else 's'}"
+    said = lambda s: ("model.py names no FALLBACK, so check.py counts no chart state for the fallback row"
+                      if s is None else f"the fallback row is the agent's only step in {states(s)}")
+    if (before is None, set(before or {})) == (after is None, set(after or {})):
+        return f"{spec}: no change; {said(after)}"
+    added = ", ".join(s for s in after or {} if s not in (before or {})) or "none"
+    if before is None or after is None:
+        return f"{spec}: before, {said(before)}; after, {said(after)}; added: {added}"
+    return (f"{spec}: the fallback row is the agent's only step in {states(before)} before and "
+            f"{states(after)} after; added: {added}")
+
+
+def run_start_commit(repo):
+    """The working branch's commit at run-start, or None when no run is active in repo."""
+    m = marker_path(repo)
+    return dict(run_state(repo)).get("start") if m is not None and m.exists() else None
+
+
+def fallback_faults(repo, text, start, end):
+    """(specs, faults): the product specs changed between start and end, as changed_specs gives
+    them, and one line for each whose fallback_line the newest run of the report's text does not
+    hold, as it is, under FALLBACK_HEADING. Raises ValueError like newest_run, RuntimeError like
+    fallback_states_at."""
+    _, _, body = newest_run(text)
+    held = {i[0] for i in section_items(body, FALLBACK_HEADING) or []}
+    lines = {spec: fallback_line(repo, spec, start, end) for spec in changed_specs(repo, start, end)}
+    return list(lines), [f"lacks under '{FALLBACK_HEADING}' the line for {spec}: {line}"
+                         for spec, line in lines.items() if line not in held]
 
 
 # --- the glossary ------------------------------------------------------------------------------
@@ -1765,13 +1912,15 @@ def report_commit(command):
     return None
 
 
-def report_commit_fails(repo, paths):
+def report_commit_fails(repo, paths, base=WORKING_BRANCH):
     """One line for each reason the run report's commit may not be made, read in the main folder
-    repo: report-form fails on RUNS_FILE, or the newest run's Needs you holds an item of the
-    five-part form and paths, the commit's, name no saved ADVICE_DIR/run-<run>.md; empty when
-    neither holds."""
+    repo during a run: report-form fails on RUNS_FILE, its fallback lines included, or the newest
+    run's Needs you holds an item of the five-part form and paths, the commit's, name no saved
+    ADVICE_DIR/run-<run>.md; empty when neither holds."""
     try:
-        run, items, fails = report_form((Path(repo) / RUNS_FILE).read_text())
+        text = (Path(repo) / RUNS_FILE).read_text()
+        run, items, fails = report_form(text)
+        fails += fallback_faults(repo, text, run_start_commit(repo), base)[1]
     except (OSError, UnicodeDecodeError, ValueError) as e:
         return [f"checks.py report-form cannot read {RUNS_FILE} ({type(e).__name__}: {e})"]
     out = [f"checks.py report-form fails on {RUNS_FILE}: {f}" for f in fails]
@@ -1895,7 +2044,7 @@ def push_hook(event, base=WORKING_BRANCH):
                             + " ".join(why))
     elif reporting is not None:
         try:
-            why = report_commit_fails(main_folder(where), reporting)
+            why = report_commit_fails(main_folder(where), reporting, base)
         except Exception as e:  # the check could not run: refuse, never let the report through unread
             why = [f"the run report's checks could not run ({type(e).__name__}: {e})"]
         if why:
@@ -1991,9 +2140,25 @@ def main(argv):
         ok, msg = True, "\n".join(map(str, ids)) or f"no Proposed task to draft for task {argv[1]}"
     elif cmd == "report-form" and len(argv) == 2:
         try:
-            ok, msg = check_report_form(argv[1])
+            ok, msg = check_report_form(argv[1], ".", base)
         except (OSError, UnicodeDecodeError, ValueError) as e:
             print(f"FAIL report-form cannot read {argv[1]}: {e}")
+            return 2
+        except RuntimeError as e:
+            print(f"FAIL report-form cannot count the fallback states: {e}")
+            return 2
+    elif cmd == "fallback" and len(argv) in (1, 4):
+        try:
+            if len(argv) == 4:
+                ok, msg = True, fallback_line(".", argv[1], argv[2], argv[3])
+            else:
+                start = run_start_commit(".")
+                if start is None:
+                    raise ValueError("no manager run is active; give <spec> <from> <to>")
+                lines = [fallback_line(".", spec, start, base) for spec in changed_specs(".", start, base)]
+                ok, msg = True, "\n".join(lines) or "no product spec changed since run-start"
+        except (ValueError, RuntimeError) as e:
+            print(f"FAIL fallback: {e}")
             return 2
     elif cmd == "glossary" and len(argv) in (1, 2):
         path = argv[1] if len(argv) == 2 else GLOSSARY
