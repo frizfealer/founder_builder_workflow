@@ -4,12 +4,17 @@ store, and it knows nothing of conversations, yeses or re-hold counts: those are
 
 The booking tools reach it by a direct call through the interface they call now: `call` takes one of their
 SystemCalls (cafe_agent.booking_tools: HOLD, BOOK or RELEASE, with the arguments the tools send) and returns its
-Answered, so the tools do not change. Its answers:
+Answered, so the tools did not change but by a hold call's request key (AD-3). Its answers:
 - a hold gets the smallest free table that seats the party, for one sitting: from the start time to the start time
   plus SITTING (claims.md C-14, C-15, C-18). It answers {"answer": "held", "hold_id": ...}, or {"answer": "taken"}
   when no table that seats the party is free for the whole sitting. A table is free when no hold or reservation of
   it overlaps the sitting. Each hold stores its expiry, HOLD_LIFETIME after the clock's time when it was placed
-  (C-03);
+  (C-03), and the request key its call carried, a new one for each hold the booking tools ask for (C-39, AD-5). A
+  hold call whose key the store has answers "held" with that hold's id and places no second hold, so a hold call the
+  booking tools send once more after the first send's answer was lost holds one table once, and is not answered
+  "taken" for the table the first send took. It is answered so before the start time is checked against the window,
+  as the first send left it: also when the hold has since been booked, or has expired and not yet lapsed. A key the
+  store has, sent with other terms, raises ValueError;
 - a booking of a hold turns it into a reservation of the same table and sitting, and answers
   {"answer": "booked", "confirmation_id": ...} (C-04); once the clock has reached the hold's expiry, it books
   nothing, the hold lapses, and it answers {"answer": "hold expired"}. A booking of a hold that is already a
@@ -18,11 +23,12 @@ Answered, so the tools do not change. Its answers:
 - a release deletes the hold and answers {"answer": "released"} (C-05), whether or not the hold has expired or
   lapsed. The store keeps a released hold's id, apart from the holds that keep a table, so a release of a hold
   already released answers "released" too (C-38, AD-5).
-A call that names a hold the store does not have, and that did not lapse or was not released (below), raises
+A call that names a hold the store does not have, and that neither lapsed nor was released (below), raises
 LookupError: the booking tools only book or release the hold they hold, and send no booking of a released hold. A
-hold whose start time is not on the hour or the half hour (C-16), or whose start is outside the allowed window on the
-clock (cafe_agent.window, R-14), raises ValueError, an input error that stores nothing, not an answer: the booking
-tools refuse such a hold before calling, so this is only a safety net, and C-01 keeps its three answers (AD-3). A
+hold whose start time is not on the hour or the half hour (C-16), whose start is outside the allowed window on the
+clock (cafe_agent.window, R-14), or whose request key the store has with other terms, raises ValueError, an input
+error that stores nothing, not an answer: the booking tools refuse such a hold before calling, and send a new key for
+each hold they ask for, so this is only a safety net, and C-01 keeps its three answers (AD-3). A
 booking does not check the window: a hold placed inside it is booked while the hold lasts (C-26). Every call is
 answered: a call gets no answer only when a test's switch withholds it (throwaway_store.withhold; AD-4).
 
@@ -31,7 +37,9 @@ when the hold or its table is used. An expired hold lapses, leaving the store, w
 when a hold whose sitting overlaps its own is placed: that hold first lapses every such expired hold, then picks its
 table and inserts, in one transaction, so the exclusion constraint, which cannot read the clock, counts only live
 holds there. The store keeps a lapsed hold's id, so a later booking of it still answers "hold expired" and a release
-"released", not LookupError: the conversation that held it may still name it.
+"released", not LookupError: the conversation that held it may still name it. A hold that lapses or is released
+takes its request key with it, so a hold call with that key would hold anew; the booking tools send none, since they
+send a hold call once more only in the turn of its first send.
 
 No two holds or reservations of one table have overlapping sittings (D8, C-19): the store itself refuses it, with an
 exclusion constraint, so it holds when two conversations, or two programs, share the store. A hold that loses that
@@ -75,6 +83,7 @@ CREATE TABLE table_sitting (  -- one table kept for one sitting: held, or booked
     sitting tsrange NOT NULL,  -- the café's wall-clock time, from the start time to the end of the sitting
     party_size integer NOT NULL,
     name text NOT NULL,
+    request_key text NOT NULL UNIQUE,  -- the key of the hold call that placed it (C-39)
     expires_at timestamptz,  -- a hold's expiry; none once it is booked
     confirmation_id text UNIQUE,  -- a reservation's; none while it is a hold
     CHECK ((expires_at IS NULL) <> (confirmation_id IS NULL)),
@@ -114,8 +123,8 @@ RELEASED_SQL = "SELECT 1 FROM released_hold WHERE hold_id = %s"
 # the insert when another conversation has taken the table since the statement read the store. Smallest table first,
 # then the lowest number, so which table a hold gets does not depend on the order Postgres reads the rows in.
 HOLD_SQL = """
-INSERT INTO table_sitting (table_number, sitting, party_size, name, expires_at)
-SELECT t.number, tsrange(%(start)s, %(end)s), %(party_size)s, %(name)s, %(expires_at)s
+INSERT INTO table_sitting (table_number, sitting, party_size, name, request_key, expires_at)
+SELECT t.number, tsrange(%(start)s, %(end)s), %(party_size)s, %(name)s, %(request_key)s, %(expires_at)s
 FROM cafe_table t
 WHERE t.seats >= %(party_size)s
   AND NOT EXISTS (SELECT 1 FROM table_sitting s
@@ -124,6 +133,8 @@ ORDER BY t.seats, t.number
 LIMIT 1
 RETURNING hold_id
 """
+# The hold a request key placed, with the terms it was placed for, booked since or not (C-39)
+KEYED_SQL = "SELECT hold_id, lower(sitting), party_size, name FROM table_sitting WHERE request_key = %s"
 
 BOOK_SQL = """
 UPDATE table_sitting SET confirmation_id = 'SUN-' || nextval('confirmation_number'), expires_at = NULL
@@ -169,15 +180,22 @@ class BookingSystem:
             with self._conn.cursor() as cur:
                 cur.executemany(SET_TABLES_SQL, tables)
 
-    def _hold(self, date, time, party_size, name):
+    def _hold(self, date, time, party_size, name, request_key):
         if not is_start_time(time):
             raise ValueError(f"a hold's start time must be on the hour or the half hour, and {time} is not on the hour "
                              "or the half hour")
         start, now = datetime.strptime(f"{date} {time}", "%Y-%m-%d %H:%M"), self._clock()
+        keyed = self._conn.execute(KEYED_SQL, (request_key,)).fetchone()
+        if keyed is not None:  # sent before, as by a first send whose answer was lost (C-39)
+            hold_id, *terms = keyed
+            if terms != [start, party_size, name]:
+                raise ValueError(f"the request key {request_key} placed hold {hold_id} for other terms than {date} "
+                                 f"{time}, {party_size} people, {name}")
+            return {"answer": HELD, "hold_id": hold_id}
         if not window.is_inside(date, time, now):
             raise ValueError(f"a hold's start must be {window.WINDOW} on the café's clock, and {date} {time} is not")
-        params = {"start": start, "end": start + SITTING, "party_size": party_size, "name": name, "now": now,
-                  "expires_at": now + HOLD_LIFETIME}
+        params = {"start": start, "end": start + SITTING, "party_size": party_size, "name": name,
+                  "request_key": request_key, "now": now, "expires_at": now + HOLD_LIFETIME}
         for _ in range(HOLD_TRIES):
             try:
                 with self._conn.transaction():

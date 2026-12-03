@@ -1,0 +1,77 @@
+{
+ "run_id": "dev-1-SC-53",
+ "scenario": "SC-53 Hold call unanswered, nothing held; the hold call sent once more answers held, and the table is proposed",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-11": "## R-11 A call that got no answer is sent once more\n\nWhen a hold, booking or release call gets no answer, the agent's booking tools send the same call once more, in the same turn, before the agent says anything to the visitor: a hold with the same request key, a booking or a release for the same hold. The repeat's answer is the call's answer: the agent does as the row for that answer says, and tells the visitor nothing of the first send. Only when the repeat also gets no answer has the call got no answer twice; the agent then sends no third call. After a booking call that got no answer twice, it tells the visitor it is not known whether the table was booked and asks them to call the café. When the visitor then asks for more than 8 people, it tells them the maximum is 8 and that it is not known whether the table was booked, asks them to call the café, and does not ask for a new party size.",
+  "R-01": "## R-01 Only held tables are proposed\n\nThe agent proposes a table only while it holds that table for the visitor. When the table is taken, or the hold call gets no answer twice, when sent and when sent once more (R-11), it tells the visitor and proposes nothing for that table. The agent says a table or time is free or taken only when the booking system's answer to a hold says so.",
+  "R-03": "## R-03 Book only after a yes to the full proposal\n\nThe agent books only after the visitor says yes to the full proposal: café, date, time, party size and name. The yes must be to the proposal the agent last showed; a yes to an earlier proposal books nothing. Asking for a change withdraws the proposal shown, even when the agent could not carry the change out; a yes after that books nothing until the agent shows a proposal again. A question about free tables, or saying they want to book, is not a yes."
+ },
+ "after_the_run": "Stopped: conversation over; 4 of 4 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 8,
+    "name": "Dana Lee",
+    "request_key": "d0767098148043d8b58ec8414732e559"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": "No answer: the booking system did not respond.",
+   "is_error": true,
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 8,
+    "name": "Dana Lee",
+    "request_key": "d0767098148043d8b58ec8414732e559"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": {
+    "answer": "held",
+    "hold_id": "H-1"
+   },
+   "is_error": false,
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I can book this table for you: Sunrise Café, Saturday, 21 November 2026, at 19:00, for 8 people, under the name Dana Lee. Shall I book it?",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\", \"request_key\": \"d0767098148043d8b58ec8414732e559\"}",
+  "   BOOKING SYSTEM ANSWERS \"No answer: the booking system did not respond.\"",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\", \"request_key\": \"d0767098148043d8b58ec8414732e559\"}",
+  "   BOOKING SYSTEM ANSWERS {\"answer\": \"held\", \"hold_id\": \"H-1\"}",
+  ">> AGENT TO VISITOR: I can book this table for you: Sunrise Café, Saturday, 21 November 2026, at 19:00, for 8 people, under the name Dana Lee. Shall I book it?"
+ ]
+}

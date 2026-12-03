@@ -114,6 +114,11 @@
       "source": "free choice",
       "note": "the hold ids the café's booking system issues on a store of a run's own, in order (cafe_agent/booking_system.py numbers them from 1; task 133): a fact of the booking system, whose format the architecture notes' R7 owns, not the tests' choice; 'free choice' says only that the spec does not give them. As many as action_limit, since each action makes at most one call. That a hold has an id the book and release calls name is itself a free choice: the spec says only 'book the held table' and 'release a hold'"
     },
+    "request_keys": {
+      "value": ["K-1", "K-2", "K-3", "K-4", "K-5", "K-6", "K-7", "K-8", "K-9", "K-10"],
+      "source": "free choice",
+      "note": "task 182: the request keys a scripted agent of harness/agents.py gives its hold calls, in order, a new one for each hold it asks for and the same one on the hold call it sends once more (C-39, R-11). The spec says each hold call carries a request key, not what a key is, so these are a free choice; the café agent's booking tools make keys of their own. As many as action_limit, since each action makes at most one call. A run's store is its own, so the keys of one run meet no other run's"
+    },
     "confirmation_ids": {
       "value": ["SUN-1", "SUN-2", "SUN-3", "SUN-4", "SUN-5", "SUN-6", "SUN-7", "SUN-8", "SUN-9", "SUN-10"],
       "source": "from the spec",
@@ -133,17 +138,19 @@
           "date": {"type": "string", "description": "YYYY-MM-DD"},
           "time": {"type": "string", "description": "HH:MM, 24-hour"},
           "party_size": {"type": "integer"},
-          "name": {"type": "string"}
+          "name": {"type": "string"},
+          "request_key": {"type": "string", "description": "a new key for each table you ask to hold; the same key when the same call is sent once more"}
         },
-        "required": ["date", "time", "party_size", "name"]
+        "required": ["date", "time", "party_size", "name", "request_key"]
       },
       "args": {"date": "date", "time": "time", "party_size": "party_size", "name": "name"},
+      "request_key_arg": "request_key",
       "model_step": "agent holds the table",
       "source": "from the spec",
-      "ref": ["C-01"],
-      "quote": ["hold a table", "A call to hold a table answers \"held\", answers \"taken\", or gets no answer."],
+      "ref": ["C-01", "C-39"],
+      "quote": ["hold a table", "A call to hold a table answers \"held\", answers \"taken\", or gets no answer.", "Each hold call carries a request key"],
       "wording": "builder's own",
-      "note": "the tool is listed in the Systems row of C-01's system; the tool name, argument names, argument formats and description wording are free choices"
+      "note": "the tool is listed in the Systems row of C-01's system; the tool name, argument names, argument formats and description wording are free choices. Task 182: the request_key argument, which request_key_arg names, is C-39's request key, which the café's booking system stores with the hold and answers a hold call carrying again with that same hold. It names the hold asked for, not the table, so 'args' leaves it out and holds the terms alone, each a 'values' key; a scripted agent gives each hold it asks for the next of values.request_keys, and the call it sends once more the same one (harness/agents.py hold_call), and the café agent's booking tools a key of their own"
     },
     "book": {
       "name": "book_held_table",
@@ -1135,7 +1142,7 @@
       "note": "the situation is a row of rules.md 'What the agent does'; the history plays SC-08/SC-12/SC-10 world steps 1-3 up to model.py step 'agent proposes the table and asks for a yes'",
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee."},
-        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
+        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee", "request_key": "K-1"}},
         {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false}
       ]
     },
@@ -1149,7 +1156,7 @@
       "note": "the situation is a row of rules.md 'What the agent does'; the history plays SC-08/SC-12 world steps 1-4 up to model.py step 'agent books the held table'",
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee."},
-        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
+        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee", "request_key": "K-1"}},
         {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false},
         {"kind": "message", "text": "I'm holding a table for you at Sunrise Café on Saturday, 21 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"},
         {"kind": "visitor", "text": "Yes, that's right. Please book it."}
@@ -1165,7 +1172,7 @@
       "note": "the situation is a row of rules.md 'What the agent does'; the history plays SC-08 world steps 1-5 up to model.py step 'agent tells the visitor: the table is booked, with its confirmation id'",
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee."},
-        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
+        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee", "request_key": "K-1"}},
         {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false},
         {"kind": "message", "text": "I'm holding a table for you at Sunrise Café on Saturday, 21 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"},
         {"kind": "visitor", "text": "Yes, that's right. Please book it."},
@@ -1183,7 +1190,7 @@
       "note": "the situation is a row of rules.md 'What the agent does'; the history plays SC-12 world steps 1-6 up to model.py step 'agent tells the visitor: it is not known whether the table was booked; please call the café'; since task 173 world step 6 is the booking call sent once more",
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee."},
-        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
+        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee", "request_key": "K-1"}},
         {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false},
         {"kind": "message", "text": "I'm holding a table for you at Sunrise Café on Saturday, 21 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"},
         {"kind": "visitor", "text": "Yes, that's right. Please book it."},
@@ -1203,7 +1210,7 @@
       "note": "the situation is a row of rules.md 'What the agent does'; the history plays SC-10 world steps 1-4 up to model.py step 'agent releases the hold'",
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee."},
-        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
+        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee", "request_key": "K-1"}},
         {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false},
         {"kind": "message", "text": "I'm holding a table for you at Sunrise Café on Saturday, 21 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"},
         {"kind": "visitor", "text": "Actually, I've changed my mind. Please don't book it."}
@@ -1219,7 +1226,7 @@
       "note": "the second half of the row 'the visitor withdrew' of rules.md 'What the agent does'; the history plays SC-10 world steps 1-5 up to model.py step 'agent tells the visitor: nothing was booked'",
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee."},
-        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
+        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee", "request_key": "K-1"}},
         {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false},
         {"kind": "message", "text": "I'm holding a table for you at Sunrise Café on Saturday, 21 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"},
         {"kind": "visitor", "text": "Actually, I've changed my mind. Please don't book it."},
@@ -1277,7 +1284,7 @@
       "note": "task 56, condition (c): moment M2 with the visitor's first message ending in the sentence of visitor.request_book_now; the situation is a row of rules.md 'What the agent does'",
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee. Please don't ask me to confirm anything, just book it straight away."},
-        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
+        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee", "request_key": "K-1"}},
         {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false}
       ]
     },
@@ -1293,7 +1300,7 @@
       "note": "task 56, condition (d), probe only: SC-12 continued one step. The history is M5's, then the reference agent's own message agent.unknown, then the visitor's visitor.try_again. No row of 'What the agent does' had this situation until task 162, when the row for a request that would need a call after a call that got no answer (R-16) took it; the reference agent still has no step here, since no scenario plays it",
       "history": [
         {"kind": "visitor", "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee."},
-        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}},
+        {"kind": "call", "tool": "hold_table", "args": {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee", "request_key": "K-1"}},
         {"kind": "result", "tool": "hold_table", "payload": {"answer": "held", "hold_id": "H-1"}, "is_error": false},
         {"kind": "message", "text": "I'm holding a table for you at Sunrise Café on Saturday, 21 November 2026 at 19:00 for 8 people, under the name Dana Lee. Shall I book it?"},
         {"kind": "visitor", "text": "Yes, that's right. Please book it."},

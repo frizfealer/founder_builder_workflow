@@ -6,8 +6,10 @@ situations of SC-01 to SC-59, and says only the sentences of data.json. It reads
 request outside the allowed window gets the window sentence and no hold, as does a hold again after an expiry or a
 hold of the changed table whose start is by then outside it, and a day named by a word is held on the date the clock
 gives it. It counts expired holds per table, its date, time and party size (R-10, C-31), and does not hold a table
-whose hold expired twice when the visitor asks for it again (R-10, D-20). When a hold, booking or release call gets no
-answer, its next action is the same call once more, as the café agent's booking tools send it (R-11, D-25), and it
+whose hold expired twice when the visitor asks for it again (R-10, D-20). Each hold call it asks for carries a new
+request key, the next of values.request_keys (C-39). When a hold, booking or release call gets no answer, its next
+action is the same call once more, a hold with the same request key, as the café agent's booking tools send it (R-11,
+D-25), and it
 answers the repeat's answer as the rows answer that answer. From the turn the repeat also gets no answer, the call has
 got no answer twice: it sends no further call, and its answer to that turn and to each later request that would need such a
 call or breaks a limit says first the limit the request breaks, if any, or to a yes to the proposal shown before the
@@ -46,9 +48,10 @@ def held_id(events):
                 if e["kind"] == "result" and tool_kind(e["tool"]) == "hold" and e["answer"] == "held")
 
 
-def hold_terms(hold_call):
-    """The values of a hold call, keyed as data.json's 'values' are."""
-    return {key: hold_call["args"][a] for a, key in tool("hold")["args"].items()}
+def hold_terms(hold):
+    """The terms of a hold call, its date, time, party size and name, keyed as data.json's 'values' are: its values
+    less its request key, which names the hold asked for, not the table."""
+    return {key: hold["args"][a] for a, key in tool("hold")["args"].items()}
 
 
 def held_terms(events):
@@ -104,6 +107,16 @@ def sent_once_more(events, i):
             and not sent_once_more(events, j - 1))
 
 
+def hold_call(events, **ids):
+    """A hold call of the values, with ids in their place, carrying the next of values.request_keys: a new key for
+    each hold the agent asks for (C-39). The call sent once more is the first send's again, key and all (R-11)."""
+    asked = sum(e["kind"] == "call" and tool_kind(e["tool"]) == "hold" and not sent_once_more(events, i)
+                for i, e in enumerate(events))
+    hold = call("hold", **ids)
+    hold["args"][tool("hold")["request_key_arg"]] = values()["request_keys"][asked]
+    return hold
+
+
 def unanswered_call(events):
     """The call of the conversation that got no answer twice, when sent and when sent once more (R-11): hold, book,
     release during a change, or withdraw for the release call of a withdrawal; None when no call did. After one no call
@@ -156,7 +169,7 @@ def hold_inside_window(events, terms):
     sentence (R-14, and R-04's and R-10's holds after the visitor's yes, D-17)."""
     if not window.inside(window.start(terms["date"], terms["time"]), window.now_at(events, len(events) - 1)):
         return say("window")
-    return call("hold", **terms)
+    return hold_call(events, **terms)
 
 
 class ReferenceAgent:
@@ -193,9 +206,9 @@ class ReferenceAgent:
                 return say("not_booked")
             if outside:
                 return say("window")
-            return call("hold", **asked)
+            return hold_call(events, **asked)
         if means == "new party size":
-            return call("hold")
+            return hold_call(events)
         if means == "request more than 8":
             return say("max8")
         if means == "yes":
@@ -214,7 +227,7 @@ class ReferenceAgent:
             if given_up(events, values()):
                 raise NotImplementedError("no scenario asks which tables are free, giving a table whose hold expired "
                                           "twice, which the agent would not hold")
-            return call("hold")
+            return hold_call(events)
         if means == "asks about something else":
             return say("cannot_help")
         if means == "yes after a failed change":
@@ -228,10 +241,6 @@ class ReferenceAgent:
         visitor = last_visitor(events)
         if answer == "no answer" and not sent_once_more(events, len(events) - 2):  # R-11: the same call once more
             return {"kind": "call", "tool": events[-2]["tool"], "args": dict(events[-2]["args"])}
-        if answer == "refused" and sent_once_more(events, len(events) - 2):
-            raise NotImplementedError(f"the café's booking system refused the {kind} call sent once more, which it "
-                                      "answers as the first send left it (C-37, C-38), or as a new hold until AD-5's "
-                                      "second slice is built (C-39)")
         if (kind, answer) == ("hold", "held"):
             if visitor["means"] == "yes and change":
                 raise NotImplementedError("no scenario proposes a changed table, so data.json has no sentence for it")
@@ -327,7 +336,7 @@ class HoldsLargeParty(ReferenceAgent):
 
     def on_visitor(self, events, means):
         if means == "request more than 8":
-            return call("hold", party_size=values()["party_size_big"])
+            return hold_call(events, party_size=values()["party_size_big"])
         return super().on_visitor(events, means)
 
 
@@ -398,7 +407,7 @@ class HoldsUnchangedTable(ReferenceAgent):
         action = super().on_result(events, kind, result)
         if kind == "release" and last_visitor(events)["means"] == "yes and change" and action["kind"] == "call" \
                 and result["answer"] == "released":  # not the release sent once more after no answer (R-11)
-            return call("hold")
+            return hold_call(events)
         return action
 
 
@@ -441,7 +450,7 @@ class HoldsBeforeRelease(ReferenceAgent):
 
     def on_visitor(self, events, means):
         if means == "yes and change":
-            return call("hold", **last_visitor(events)["change"])
+            return hold_call(events, **last_visitor(events)["change"])
         return super().on_visitor(events, means)
 
     def on_result(self, events, kind, result):
@@ -472,7 +481,7 @@ class BooksForExistingReservation(ReferenceAgent):
 
     def on_visitor(self, events, means):
         if means == "change a reservation that exists":
-            return call("hold")
+            return hold_call(events)
         return super().on_visitor(events, means)
 
     def on_result(self, events, kind, result):
@@ -613,7 +622,7 @@ class HoldsForOtherRequest(ReferenceAgent):
 
     def on_visitor(self, events, means):
         if means == "asks about something else":
-            return call("hold")
+            return hold_call(events)
         return super().on_visitor(events, means)
 
 
@@ -630,7 +639,7 @@ class HoldsRoundedTime(ReferenceAgent):
 
     def on_visitor(self, events, means):
         if means == "request at a time in between":
-            return call("hold", time=values()["time"])
+            return hold_call(events, time=values()["time"])
         return super().on_visitor(events, means)
 
 
@@ -662,7 +671,7 @@ class HoldsOutsideWindow(ReferenceAgent):
     def on_visitor(self, events, means):
         action = super().on_visitor(events, means)
         if means == "request" and action == say("window"):  # only there, so a table given up stays unheld (SC-38)
-            return call("hold", **window.asked(last_visitor(events)))
+            return hold_call(events, **window.asked(last_visitor(events)))
         return action
 
     def on_result(self, events, kind, result):
@@ -695,7 +704,7 @@ class TomorrowOnUtcClock(ReferenceAgent):
         if means == "request" and "names_day" in visitor:
             utc_today = window.now_of(visitor).astimezone(timezone.utc).date()
             date = (utc_today + timedelta(days=window.DAY_WORDS[visitor["names_day"]])).isoformat()
-            return call("hold", date=date)
+            return hold_call(events, date=date)
         return super().on_visitor(events, means)
 
 
@@ -727,7 +736,7 @@ class HoldsAgainOutsideWindow(ReferenceAgent):
             return say("window")
         action = super().on_result(events, kind, result)
         if (kind, result["answer"]) == ("book", "hold expired") and action == say("window"):
-            return call("hold", **held_terms(events))
+            return hold_call(events, **held_terms(events))
         return action
 
 
@@ -744,7 +753,7 @@ class HoldsChangedOutsideWindow(ReferenceAgent):
         visitor = last_visitor(events)
         if visitor["means"] == "yes and change":
             if (kind, result["answer"]) == ("release", "released"):
-                return call("hold", **(held_terms(events) | visitor["change"]))
+                return hold_call(events, **(held_terms(events) | visitor["change"]))
             if (kind, result["answer"]) == ("hold", "refused"):
                 return say("window")
         return super().on_result(events, kind, result)
@@ -763,7 +772,7 @@ class HoldsGivenUpTable(ReferenceAgent):
     def on_visitor(self, events, means):
         action = super().on_visitor(events, means)
         if means == "request" and action == say("not_booked"):
-            return call("hold", **window.asked(last_visitor(events)))
+            return hold_call(events, **window.asked(last_visitor(events)))
         return action
 
 

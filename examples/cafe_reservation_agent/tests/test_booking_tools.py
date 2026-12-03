@@ -5,8 +5,10 @@ so the booking system answers "hold expired", or a call whose answer is withheld
 held or booked for that sitting. Only test_an_answer_the_tools_do_not_know_fails_fast scripts its answer, "maybe",
 which no booking system gives."""
 import re
+import uuid
 from dataclasses import dataclass, replace
 from datetime import timedelta
+from unittest.mock import ANY
 
 import pytest
 
@@ -33,9 +35,16 @@ class Withheld:
 
 
 def unanswered_twice(did_work):
-    """The switches of a booking or release call whose first send and the send once more both get no answer (R-11),
-    each one doing its work or not as did_work says."""
+    """The switches of a hold, booking or release call whose first send and the send once more both get no answer
+    (R-11), each one doing its work or not as did_work says."""
     return Withheld(did_work), Withheld(did_work)
+
+
+def hold_call(terms):
+    """The hold call of these terms as the tools send it, with whatever request key it carries: the tests of the key
+    read it from the calls sent (C-39)."""
+    return SystemCall(HOLD, {"date": terms.date, "time": terms.time, "party_size": terms.party_size, "name": terms.name,
+                             "request_key": ANY})
 
 
 def drive(gen, reply):
@@ -84,9 +93,12 @@ class Cafe:
 
     def _another_visitor_books(self, call):
         """Another visitor holds and books every table still free that seats the party of the hold call for its
-        sitting, until the booking system answers their hold "taken"."""
-        hold = SystemCall(HOLD, call.args | {"name": "Another Visitor"})
-        while (held := self.booking_system.call(hold).payload)["answer"] == HELD:
+        sitting, until the booking system answers their hold "taken". Each of their holds has a request key of its
+        own."""
+        def hold():
+            return SystemCall(HOLD, call.args | {"name": "Another Visitor", "request_key": uuid.uuid4().hex})
+
+        while (held := self.booking_system.call(hold()).payload)["answer"] == HELD:
             self.booking_system.call(SystemCall(BOOK, {"hold_id": held["hold_id"]}))
 
 
@@ -109,7 +121,7 @@ def test_hold_sends_the_terms_and_records_the_held_table(cafe):
     tools = BookingTools(cafe.clock)
     tools.visitor_message()
     sent, outcome = cafe.run(tools.hold(TERMS), ANSWERED)
-    assert sent == [SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"})]
+    assert sent == [hold_call(TERMS)]
     assert outcome.status == SUCCEEDED
     assert (tools.held.hold_id, tools.held.terms) == ("H-1", TERMS)
     assert [c.answer for c in tools.calls] == ["held"]
@@ -125,7 +137,7 @@ def test_hold_for_more_than_8_is_refused_and_for_8_is_sent(cafe):
     assert "largest party is 8" in refused.meaning
     assert (tools.held, tools.calls) == (None, [])
     sent, held = cafe.run(tools.hold(TERMS), ANSWERED)
-    assert sent == [SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"})]
+    assert sent == [hold_call(TERMS)]
     assert (held.status, tools.held.terms) == (SUCCEEDED, TERMS)
 
 
@@ -142,7 +154,7 @@ def test_hold_at_a_time_in_between_is_refused_and_on_the_hour_or_the_half_hour_i
         tools = BookingTools(cafe.clock)
         tools.visitor_message()
         sent, held = cafe.run(tools.hold(replace(TERMS, time=time)), ANSWERED)
-        assert sent == [SystemCall(HOLD, {"date": "2026-11-21", "time": time, "party_size": 8, "name": "Dana Lee"})]
+        assert sent == [hold_call(replace(TERMS, time=time))]
         assert (held.status, tools.held.terms.time) == (SUCCEEDED, time)
         tools.visitor_message()
         cafe.run(tools.release(), ANSWERED)  # frees the café's one table for 8 for the next time's hold
@@ -221,19 +233,19 @@ def test_book_with_nothing_held_is_refused(cafe):
 
 
 def test_unanswered_hold_is_unknown_apart_from_held_and_taken(cafe):
-    """Should tell the agent an unanswered hold is unknown, neither held nor taken, and record the call as unanswered,
-    sending it once: a hold call is not sent once more until it carries a request key (C-39, AD-5's second slice). The
-    hold that is answered takes the café's one table for 8, so the hold after it is taken."""
+    """Should tell the agent a hold unanswered when sent and when sent once more is unknown, neither held nor taken,
+    and record both sends as unanswered (R-11). The hold that is answered takes the café's one table for 8, so the hold
+    after it is taken."""
     tools = BookingTools(cafe.clock)
     tools.visitor_message()
-    sent, unknown = cafe.run(tools.hold(TERMS), Withheld(did_work=False))
-    assert sent == [SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"})]
+    sent, unknown = cafe.run(tools.hold(TERMS), *unanswered_twice(did_work=False))
+    assert sent == [hold_call(TERMS)] * 2
     _, held = cafe.run(BookingTools(cafe.clock).hold(TERMS), ANSWERED)
     _, taken = cafe.run(BookingTools(cafe.clock).hold(TERMS), ANSWERED)
     assert (unknown.status, taken.status, held.status) == (UNKNOWN, FAILED, SUCCEEDED)
     assert "not known" in unknown.meaning
     assert tools.held is None
-    assert [c.answer for c in tools.calls] == [None]
+    assert [c.answer for c in tools.calls] == [None, None]
 
 
 @pytest.mark.parametrize("switches, status", [(unanswered_twice(did_work=True), UNKNOWN), ((ANSWERED,), SUCCEEDED),
@@ -402,8 +414,7 @@ def test_hold_after_one_expiry_is_sent_and_a_third_after_two_expiries_is_refused
     once = expire(tools, cafe)
     assert (once.status, "may be held again" in once.meaning, "not held again" in once.meaning) == (FAILED, True, False)
     sent, again = cafe.run(tools.hold(TERMS), ANSWERED)
-    assert (sent, again.status) == ([SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 8,
-                                                        "name": "Dana Lee"})], SUCCEEDED)
+    assert (sent, again.status) == ([hold_call(TERMS)], SUCCEEDED)
     twice = expire(tools, cafe)
     assert (twice.status, "not held again" in twice.meaning, "may be held again" in twice.meaning) == (FAILED, True,
                                                                                                     False)
@@ -438,8 +449,7 @@ def test_hold_of_another_table_again_after_its_first_expiry_is_sent_after_an_ear
     once = expire(tools, cafe, later)
     assert (once.status, "expiry 1 of" in once.meaning, "may be held again" in once.meaning) == (FAILED, True, True)
     sent, again = cafe.run(tools.hold(later), ANSWERED)
-    assert (sent, again.status) == ([SystemCall(HOLD, {"date": "2026-11-21", "time": "21:00", "party_size": 8,
-                                                        "name": "Dana Lee"})], SUCCEEDED)
+    assert (sent, again.status) == ([hold_call(later)], SUCCEEDED)
     assert tools.held.terms == later
 
 
@@ -516,11 +526,11 @@ def test_hold_while_another_table_is_held_is_refused(cafe):
 
 
 def test_hold_after_an_unanswered_hold_is_refused(cafe):
-    """Should refuse a hold after a hold call got no answer, sending nothing, since that call may have held a table
-    (D2, R-06)."""
+    """Should refuse a hold after a hold call got no answer when sent and when sent once more, sending nothing, since
+    that call may have held a table (D2, R-06)."""
     tools = BookingTools(cafe.clock)
     tools.visitor_message()
-    cafe.run(tools.hold(TERMS), Withheld(did_work=True))
+    cafe.run(tools.hold(TERMS), *unanswered_twice(did_work=True))
     tools.visitor_message()
     sent, outcome = cafe.run(tools.hold(CHANGED))
     assert (sent, outcome.status) == ([], REFUSED)
@@ -571,7 +581,7 @@ def test_change_releases_the_old_hold_before_it_holds_the_changed_table(cafe):
     tools.visitor_message()
     sent, outcome = cafe.run(tools.change(CHANGED), ANSWERED, ANSWERED)
     assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"}),
-                    SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 6, "name": "Dana Lee"})]
+                    hold_call(CHANGED)]
     assert outcome.status == SUCCEEDED
     assert (tools.held.hold_id, tools.held.terms) == ("H-2", CHANGED)
 
@@ -606,7 +616,7 @@ def test_change_to_more_than_8_is_refused_keeps_the_held_table_and_withdraws_its
     tools.visitor_message()  # "Make it 6, then."
     sent, changed = cafe.run(tools.change(CHANGED), ANSWERED, ANSWERED)
     assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"}),
-                    SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 6, "name": "Dana Lee"})]
+                    hold_call(CHANGED)]
     assert (changed.status, tools.held.hold_id, tools.held.terms) == (SUCCEEDED, "H-2", CHANGED)
 
 
@@ -639,9 +649,9 @@ def held_before(tools, cafe):
 
 
 def hold_unanswered(tools, cafe):
-    """The held table was released, then a hold call got no answer, and may have held a table."""
+    """The held table was released, then a hold call got no answer twice, and may have held a table."""
     cafe.run(tools.release(), ANSWERED)
-    cafe.run(tools.hold(CHANGED), Withheld(did_work=True))
+    cafe.run(tools.hold(CHANGED), *unanswered_twice(did_work=True))
 
 
 def release_unanswered(tools, cafe):
@@ -732,7 +742,7 @@ def test_hold_after_a_refused_change_makes_the_change(cafe):
     tools.visitor_message()  # "Fine, 6."
     sent, held = cafe.run(tools.hold(CHANGED), ANSWERED, ANSWERED)
     assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"}),
-                    SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 6, "name": "Dana Lee"})]
+                    hold_call(CHANGED)]
     assert (held.status, tools.held.hold_id, tools.held.terms) == (SUCCEEDED, "H-2", CHANGED)
 
 
@@ -741,7 +751,7 @@ def test_change_with_nothing_held_holds_the_changed_table(cafe):
     tools = BookingTools(cafe.clock)
     tools.visitor_message()
     sent, outcome = cafe.run(tools.change(CHANGED), ANSWERED)
-    assert sent == [SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 6, "name": "Dana Lee"})]
+    assert sent == [hold_call(CHANGED)]
     assert (outcome.status, tools.held.terms) == (SUCCEEDED, CHANGED)
 
 
@@ -769,7 +779,7 @@ def test_book_after_the_terms_changed_needs_a_new_yes_to_the_changed_terms(cafe)
 @pytest.mark.parametrize("switches, status, says", [
     (unanswered_twice(did_work=False), UNKNOWN, "The earlier hold could not be released"),
     ((ANSWERED, TAKEN), FAILED, "No table is held"),
-    ((ANSWERED, Withheld(did_work=True)), UNKNOWN, "The table could not be held")],
+    ((ANSWERED, *unanswered_twice(did_work=True)), UNKNOWN, "The table could not be held")],
     ids=["release unanswered", "changed table taken", "changed hold unanswered"])
 def test_book_on_the_proposal_a_failed_change_withdrew_is_refused(cafe, switches, status, says):
     """Should refuse a booking on a yes to the proposal shown before a change that failed, in each of the three ways
@@ -830,7 +840,7 @@ def test_hold_exactly_30_minutes_or_exactly_60_days_away_is_sent(cafe, date, tim
     tools = BookingTools(cafe.clock)
     tools.visitor_message()
     sent, held = cafe.run(tools.hold(replace(TERMS, date=date, time=time)), ANSWERED)
-    assert sent == [SystemCall(HOLD, {"date": date, "time": time, "party_size": 8, "name": "Dana Lee"})]
+    assert sent == [hold_call(replace(TERMS, date=date, time=time))]
     assert held.status == SUCCEEDED
 
 
@@ -1009,11 +1019,69 @@ def test_change_whose_release_got_no_answer_sends_it_once_more_then_holds_the_ch
     tools = held_tools(cafe)
     tools.visitor_message()  # "Yes, but please make it 6 people instead of 8."
     sent, outcome = cafe.run(tools.change(CHANGED), Withheld(first_did_work), ANSWERED, ANSWERED)
-    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"})] * 2 + [
-        SystemCall(HOLD, {"date": "2026-11-21", "time": "19:00", "party_size": 6, "name": "Dana Lee"})]
+    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"})] * 2 + [hold_call(CHANGED)]
     assert outcome.status == SUCCEEDED
     assert (tools.held.hold_id, tools.held.terms) == ("H-2", CHANGED)
     assert [h[0] for h in holds(store)] == ["H-2"]
+
+
+@FIRST_SEND
+@ONCE_MORE
+def test_hold_that_got_no_answer_is_sent_once_more_with_the_same_request_key_and_holds_one_table(cafe, store,
+                                                                                                 first_did_work,
+                                                                                                 once_more):
+    """Should send a hold call that got no answer once more, in the same tool call, with the same request key, and
+    tell the agent one outcome: the repeat's answer, held with the one hold the request placed, also when the first
+    send held the café's one table for 8, which the repeat then does not answer taken (C-39); or unknown when the
+    repeat got no answer too, after which no call is sent. The store holds at most one hold (R-11, C-36, AD-5)."""
+    tools = BookingTools(cafe.clock)
+    tools.visitor_message()
+    sent, outcome = cafe.run(tools.hold(TERMS), Withheld(first_did_work), once_more)
+    assert sent == [hold_call(TERMS)] * 2
+    assert sent[0].args["request_key"] == sent[1].args["request_key"]
+    held = first_did_work or once_more != Withheld(did_work=False)
+    assert ([h[0] for h in holds(store)], reservations(store)) == ((["H-1"] if held else []), [])
+    if once_more == ANSWERED:
+        assert (outcome.status, outcome.proposal, outcome.meaning) == (
+            SUCCEEDED, 1, "The table is held for the visitor. Propose it and ask for a yes.")
+        assert (tools.held.hold_id, tools.held.terms) == ("H-1", TERMS)
+    else:
+        assert (outcome.status, outcome.proposal) == (UNKNOWN, None)
+        assert "not known whether the table is held" in outcome.meaning
+        assert tools.held is None
+        assert_every_later_call_is_refused(tools, cafe)
+
+
+@FIRST_SEND
+def test_change_whose_hold_got_no_answer_sends_it_once_more_with_the_same_request_key(cafe, store, first_did_work):
+    """Should send the hold of a change once more, with the same request key, when it got no answer, and, once the
+    repeat answers held, also after a first send that held the changed table, hold it once and propose it (R-11, R-04,
+    C-39)."""
+    tools = held_tools(cafe)
+    tools.visitor_message()  # "Yes, but please make it 6 people instead of 8."
+    sent, outcome = cafe.run(tools.change(CHANGED), ANSWERED, Withheld(first_did_work), ANSWERED)
+    assert sent == [SystemCall(RELEASE, {"hold_id": "H-1"}), hold_call(CHANGED), hold_call(CHANGED)]
+    assert sent[1].args["request_key"] == sent[2].args["request_key"]
+    assert outcome.status == SUCCEEDED
+    assert (tools.held.hold_id, tools.held.terms, tools.held.proposal) == ("H-2", CHANGED, 2)
+    assert [h[0] for h in holds(store)] == ["H-2"]
+
+
+def test_each_hold_asked_for_carries_a_new_request_key(cafe):
+    """Should send a new request key with each hold the tools ask for, a hold again after an expiry and the hold of a
+    change included, and a key of its own in another conversation, so the booking system never answers a hold asked
+    for anew with an earlier hold (C-39, AD-5)."""
+    tools = held_tools(cafe)
+    expire(tools, cafe)
+    cafe.run(tools.hold(TERMS), ANSWERED)
+    tools.visitor_message()
+    cafe.run(tools.change(CHANGED), ANSWERED, ANSWERED)
+    other = BookingTools(cafe.clock)
+    cafe.run(other.hold(replace(TERMS, time="21:00")), ANSWERED)
+    keys = [c.call.args["request_key"] for t in (tools, other) for c in t.calls if c.call.tool == HOLD]
+    assert len(keys) == 4 == len(set(keys))
+    assert all(isinstance(key, str) and key for key in keys)
+    assert (tools.held.hold_id, other.held.hold_id) == ("H-3", "H-4")
 
 
 # ---------------------------------------------------------------------- after a call that got no answer (R-16)

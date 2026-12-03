@@ -27,12 +27,14 @@ they refuse what the rules forbid, so a rule holds even when the conversation ag
   exactly its terms, and was given in a visitor message after the table was held, that is, after the proposal could
   have been shown, so a yes to an earlier proposal books nothing even when its terms are the same (D1, R-03, D-04).
   A change holds a new table, so it voids the yes given before it (R-04);
-- a booking or release call the booking system does not answer is sent once more, in the same tool call, for the
-  same hold, and the answer to that repeat is the call's (R-11, C-36, AD-5): the booking system answers it as the first
-  send left it, so one hold is booked at most once and a released hold stays released (C-37, C-38). A hold call is
-  sent once: until it carries the request key of C-39 (AD-5's second slice), a repeat could place a second hold. A
-  call that got no answer, the booking or release call when sent and when sent once more, comes back as UNKNOWN, apart
-  from success and failure, since it may have done its work (D2), and no third call is sent; so once a booking call
+- each hold call carries a request key, a new one for each hold the tools ask for, the hold of a change and a hold
+  again after an expiry included (C-39, AD-5);
+- a hold, booking or release call the booking system does not answer is sent once more, in the same tool call, with
+  the same request key or for the same hold, and the answer to that repeat is the call's (R-11, C-36, AD-5): the
+  booking system answers it as the first send left it, so one hold request holds at most one table, one hold is
+  booked at most once and a released hold stays released (C-37 to C-39). A call that got no answer when sent and
+  when sent once more comes back as UNKNOWN, apart from success and failure, since it may have done its work (D2),
+  and no third call is sent; so once a booking call
   got no answer, no booking call is sent again in the conversation, of that table or any other (R-11), and no release
   either, since the hold may now be a reservation, which the agent neither changes nor cancels (R-08); a hold the
   call did not book lapses by itself after its 10 minutes. The table may be booked or still held, so no other table
@@ -49,6 +51,7 @@ Whoever runs them carries the call to the booking system: the test harness's age
 stand-in or to the product's booking system (cafe_agent.booking_system, whose `call` takes a SystemCall and returns
 its Answered). The calls and answers below are both systems'.
 """
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import datetime
@@ -58,9 +61,6 @@ from cafe_agent import window
 # The booking system's calls and the answers this slice reads.
 HOLD, BOOK, RELEASE = "hold_table", "book_held_table", "release_hold"
 HELD, TAKEN, BOOKED, HOLD_EXPIRED, RELEASED = "held", "taken", "booked", "hold expired", "released"
-# The calls sent once more when they get no answer: those the booking system answers as their first send left them
-# (C-37, C-38). The hold joins them once it carries a request key (C-39, AD-5's second slice).
-_SENT_ONCE_MORE = {BOOK, RELEASE}
 
 
 def is_hh_mm(time):
@@ -279,8 +279,11 @@ class BookingTools:
         if reasons:
             return Outcome(REFUSED, f"{' '.join(reasons)} Nothing was sent to the booking system and nothing is held."
                                     f"{_TELL_THE_WINDOW if outside else ''}")
+        # A key of its own for this hold, unlike any other conversation's, since the booking system answers a key it
+        # has, whoever sent it, with the hold that key placed (C-39)
         answer = yield from self._send(SystemCall(HOLD, {"date": terms.date, "time": terms.time,
-                                                         "party_size": terms.party_size, "name": terms.name}))
+                                                         "party_size": terms.party_size, "name": terms.name,
+                                                         "request_key": uuid.uuid4().hex}))
         if answer is None:
             self.no_answer = _HOLD_NO_ANSWER
             return Outcome(UNKNOWN, "The booking system did not answer, so it is not known whether the table is held. "
@@ -428,10 +431,10 @@ class BookingTools:
         return None
 
     def _send(self, call):
-        """Send a call, and send a booking or release call once more when it got no answer (R-11, AD-5), recording how
-        each send ended; returns the answer of the last send, or None when it got no answer."""
+        """Send a call, and send it once more when it got no answer (R-11, AD-5), recording how each send ended;
+        returns the answer of the last send, or None when it got no answer."""
         answer = yield from self._send_once(call)
-        if answer is None and call.tool in _SENT_ONCE_MORE:
+        if answer is None:
             answer = yield from self._send_once(call)
         return answer
 

@@ -38,8 +38,8 @@
   "R-11": [
    {
     "sentence": "When a hold, booking or release call gets no answer, the agent's booking tools send the same call once more, in the same turn, before the agent says anything to the visitor: a hold with the same request key, a booking or a release for the same hold.",
-    "not_checked": "'a hold with the same request key', and that it is the booking tools, not the AI model, that send the call once more",
-    "reason": "the checker reads that the agent's next event after a first send with no answer is the same call, with the same tool kind and arguments; the data file's hold tool has no request key until the booking system takes one (C-39, AD-5's slice 2), and the events do not tell which part of the agent sent a call. Task 173 added the sentence."
+    "not_checked": "that it is the booking tools, not the AI model, that send the call once more",
+    "reason": "the checker reads that the agent's next event after a first send with no answer is the same call, with the same tool kind and arguments, which for a hold include its request key since task 182 (C-39), so 'a hold with the same request key' is checked; the events do not tell which part of the agent sent a call. Task 173 added the sentence."
    },
    {
     "sentence": "The repeat's answer is the call's answer: the agent does as the row for that answer says, and tells the visitor nothing of the first send.",

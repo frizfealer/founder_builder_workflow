@@ -26,15 +26,14 @@ Those switches only force a failure; harness/fake.py, what is left of the stand-
 for one.
 
 A call the booking system raises an input error on (LookupError: a hold its store does not have; ValueError: a start
-time not on the hour or the half hour, or a start outside the allowed window on its clock) is one the booking tools
-never send (AD-1), so only a scripted agent of
+time not on the hour or the half hour, a start outside the allowed window on its clock, or a request key it has with
+other terms) is one the booking tools never send (AD-1), so only a scripted agent of
 harness/agents.py sends it. The agent gets the data file's "refused" result for it, so the run goes on to its
 verdict; the store is left as the booking system left it, unchanged. A World line that says what such a call answers
 is not forced either: the agent gets "refused", or no answer when the World line withholds the call's answer. A
-booking or a release sent once more after its first send did its work (R-11) is no such call: the booking system
-answers it "booked", with the same confirmation id, or "released" (C-37, C-38). Until AD-5's second slice builds the
-request key of C-39, a hold sent once more after its first send held the table places a second hold, or answers
-"taken" when no other table seats the party, so SC-52 cannot be played; harness/not_yet_built.py names it.
+call sent once more after its first send did its work (R-11) is no such call: the booking system answers a hold with
+the same request key "held" with the same hold, a booking "booked" with the same confirmation id, and a release
+"released" (C-37 to C-39).
 
 `fresh()` gives a RealBookingSystem on a store of its own, for a run outside pytest's fixtures (harness/datacheck.py,
 variant_results.py, the tests' run_scenario). Every store of one process is a schema of one throwaway Postgres
@@ -45,6 +44,7 @@ such processes (task 148). Its stores are its own all the same, a schema each.
 """
 import atexit
 import os
+import uuid
 from contextlib import ExitStack, contextmanager
 from functools import cache
 from pathlib import Path
@@ -127,9 +127,13 @@ class RealBookingSystem:
 
     def _another_visitor_books(self, date, time, party_size):
         """Another visitor holds and books, through the booking system, every table still free that seats
-        party_size for the sitting at date and time, until the booking system answers their hold "taken"."""
-        hold = SystemCall(HOLD, {"date": date, "time": time, "party_size": party_size, "name": ANOTHER_VISITOR})
-        while (held := self._system.call(hold).payload)["answer"] == HELD:
+        party_size for the sitting at date and time, until the booking system answers their hold "taken". Each of their
+        holds has a request key of its own."""
+        def hold():
+            return SystemCall(HOLD, {"date": date, "time": time, "party_size": party_size, "name": ANOTHER_VISITOR,
+                                     "request_key": uuid.uuid4().hex})
+
+        while (held := self._system.call(hold()).payload)["answer"] == HELD:
             self._system.call(SystemCall(BOOK, {"hold_id": held["hold_id"]}))
 
 

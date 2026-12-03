@@ -3,13 +3,13 @@
 It asks for what is missing, calls the booking tools, and tells the visitor what each outcome means. It has no
 tool to list free tables or to change a reservation that exists, so asked for either it says it cannot; on any
 topic other than booking a table it changes nothing and asks the visitor to call the café (rules.md R-01, R-08,
-R-12). Its booking tools send a booking or release call that got no answer once more by themselves, and it is told
-only the answer to that repeat (R-11, AD-5). From a call that got no answer on, its booking tools send no further call,
-and to each request that would need one or breaks a limit it says the limit and what could not be done or is not
-known, as the booking tools' answer names them, and asks the visitor to call the café (R-16). It never reaches the
-booking system except through the booking tools (architecture notes, the Architecture Vision), which have the final
-say on every rule they check (AD-1). This is the text-only channel of AD-2: a typed
-reply that only says yes to the proposal just shown is the yes, and the model reports it with visitor_said_yes.
+R-12). Its booking tools send a hold, booking or release call that got no answer once more by themselves, and it is
+told only the answer to that repeat (R-11, AD-5). From a call that got no answer twice on, its booking tools send no
+further call, and to each request that would need one or breaks a limit it says the limit and what could not be
+done or is not known, as the booking tools' answer names them, and asks the visitor to call the café (R-16). It never
+reaches the booking system except through the booking tools (architecture notes, the Architecture Vision), which have
+the final say on every rule they check (AD-1). This is the text-only channel of AD-2: a typed reply that only says
+yes to the proposal just shown is the yes, and the model reports it with visitor_said_yes.
 """
 import json
 from contextlib import contextmanager

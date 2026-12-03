@@ -24,10 +24,13 @@
     "implementation",
     "bdd"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 682015,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-02",
-  "finished": "",
+  "finished": "2026-12-02",
   "outside_needs": [
     "claude-api"
   ],
@@ -45,5 +48,19 @@
     "risk": "Medium. A mistake could hold two tables for one visitor, or answer 'taken' for a table the visitor's own first request held. The guards are tests of both ways a first hold can lose its answer, a test that one key gives one hold, and 3 paid runs with the real agent.",
     "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls (a draft cap you set at Ready): by task 159's spending, about 1.6 for the paid runs at the end and 3.1 to 4.9 in all, so 5 covers both, with little to spare. A guess of 400,000 to 700,000 agent tokens: task 159, a café build with a paid gate, used 589,592."
   },
-  "draft_note": "Drafted by the builder of task 179 on 2026-12-02 with to-tickets, from the owner's decisions in task 179's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit, outside_needs, priority and the 5 US dollar cap included. Set Ready by the owner in chat on 2026-12-02 with a 10 US dollar cap."
+  "draft_note": "Drafted by the builder of task 179 on 2026-12-02 with to-tickets, from the owner's decisions in task 179's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit, outside_needs, priority and the 5 US dollar cap included. Set Ready by the owner in chat on 2026-12-02 with a 10 US dollar cap.",
+  "decided_for_you": [
+    {
+      "chosen": "leave the key lookup outside the insert's transaction in examples/cafe_reservation_agent/cafe_agent/booking_system.py:188-212 open in the review file",
+      "rejected": "fixing it in the fix pass",
+      "why": "Any byte changed under cafe_agent/ makes gate.py --report fail and gate.py starts no new run while runs/task-182/ exists, and today's tools send the repeat only after the first send ends.",
+      "would_change": "A caller that sends two hold calls with one key at the same time, or a later task that changes cafe_agent/ anyway."
+    },
+    {
+      "chosen": "leave AD-5's 'Today a second hold call places a second hold' sentence (architecture-notes.md:136) as it is",
+      "rejected": "rewording it",
+      "why": "AD-5's 'Today' sentences describe the code when AD-5 was decided, as slice 1 left the matching book and release sentences.",
+      "would_change": "The owner reading the architecture notes as the product's present state."
+    }
+  ]
 }

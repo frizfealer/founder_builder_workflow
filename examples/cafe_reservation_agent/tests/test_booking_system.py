@@ -1,8 +1,9 @@
 """The booking system on its throwaway Postgres, with no model: the store each test gets, hold, book and release
-answered as claims.md C-01, C-03, C-04, C-05, C-14, C-15 and C-18 say, the café's table list as data, and no two
-holds or reservations of one table overlapping, even when two connections race (C-19, D8; architecture notes, AD-3,
-AD-4)."""
+answered as claims.md C-01, C-03, C-04, C-05, C-14, C-15, C-18 and C-37 to C-39 say, the café's table list as data,
+and no two holds or reservations of one table overlapping, even when two connections race (C-19, D8; architecture
+notes, AD-3, AD-4)."""
 import threading
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
@@ -19,8 +20,10 @@ DATE, TIME = "2026-11-21", "19:00"
 START = datetime(2026, 11, 21, 19, 0)
 
 
-def hold(party_size, name="Dana Lee", time=TIME):
-    return SystemCall(HOLD, {"date": DATE, "time": time, "party_size": party_size, "name": name})
+def hold(party_size, name="Dana Lee", time=TIME, date=DATE, request_key=None):
+    """A hold call, with a new request key unless one is given, as the booking tools send each hold (C-39)."""
+    return SystemCall(HOLD, {"date": date, "time": time, "party_size": party_size, "name": name,
+                             "request_key": request_key or uuid.uuid4().hex})
 
 
 def rows(store, query):
@@ -220,9 +223,9 @@ def test_store_refuses_a_second_hold_or_reservation_of_a_table_whose_sitting_ove
     booking_system.call(SystemCall(BOOK, {"hold_id": held}))
     for time in ("20:00", "22:00"):  # overlaps the reservation, then the hold
         with pytest.raises(psycopg.errors.ExclusionViolation), psycopg.connect(store) as conn:
-            conn.execute("INSERT INTO table_sitting (table_number, sitting, party_size, name, expires_at) "
-                         "VALUES (5, tsrange(%s, %s), 2, 'Sam Ito', now())",
-                         (f"{DATE} {time}", f"{DATE} 23:59"))
+            conn.execute("INSERT INTO table_sitting (table_number, sitting, party_size, name, request_key, "
+                         "expires_at) VALUES (5, tsrange(%s, %s), 2, 'Sam Ito', %s, now())",
+                         (f"{DATE} {time}", f"{DATE} 23:59", uuid.uuid4().hex))
 
 
 def test_hold_that_loses_the_race_for_its_table_gets_the_next_smallest_one(booking_system, store):
@@ -231,8 +234,9 @@ def test_hold_that_loses_the_race_for_its_table_gets_the_next_smallest_one(booki
     with psycopg.connect(store) as other, psycopg.connect(store, autocommit=True) as watcher, \
             ThreadPoolExecutor(1) as pool:
         # another conversation's hold of table 3, not yet committed: the hold reads table 3 as free and chooses it
-        other.execute("INSERT INTO table_sitting (table_number, sitting, party_size, name, expires_at) "
-                      "VALUES (3, tsrange(%s, %s), 4, 'Sam Ito', now())", (START, START + timedelta(minutes=90)))
+        other.execute("INSERT INTO table_sitting (table_number, sitting, party_size, name, request_key, expires_at) "
+                      "VALUES (3, tsrange(%s, %s), 4, 'Sam Ito', 'k-other', now())",
+                      (START, START + timedelta(minutes=90)))
         answer = pool.submit(booking_system.call, hold(4))
         # the hold's insert of table 3 waits on the exclusion constraint for the other conversation to end
         while not answer.done() and not watcher.execute(
@@ -265,8 +269,7 @@ def test_two_conversations_holding_at_the_same_moment_never_share_a_table(store,
 
     def place(system, date):
         together.wait()
-        return system.call(SystemCall(HOLD, {"date": date, "time": TIME, "party_size": party_size,
-                                             "name": "Dana Lee"})).payload["answer"]
+        return system.call(hold(party_size, date=date)).payload["answer"]
 
     dates = [(START.date() + timedelta(days=day)).isoformat() for day in range(50)]
     try:
@@ -329,6 +332,43 @@ def test_release_of_a_hold_released_already_is_released_and_the_table_stays_free
     assert [h[1] for h in holds(store)] == [1]
 
 
+def test_hold_sent_twice_with_one_request_key_is_held_once_with_the_same_hold(booking_system, store):
+    """Should store a hold's request key with it, and answer a hold call whose key the store has, as a hold call sent
+    once more after the first held the table, "held" with that same hold, placing no second hold: so the café's one
+    table for 8 is not answered "taken" for the visitor whose first send took it (C-39, AD-5)."""
+    call = hold(8, request_key="key-1")
+    held = Answered({"answer": "held", "hold_id": "H-1"})
+    assert [booking_system.call(call) for _ in range(2)] == [held, held]
+    assert [h[0] for h in holds(store)] == ["H-1"]
+    assert rows(store, "SELECT hold_id, request_key FROM table_sitting") == [("H-1", "key-1")]
+    assert booking_system.call(hold(8)) == Answered({"answer": "taken"})  # a new key is a new hold
+
+
+def test_hold_sent_again_with_its_request_key_after_the_booking_is_the_same_hold_and_books_nothing_more(
+        booking_system, store, clock):
+    """Should answer a hold call whose key placed a hold that is now a reservation "held" with that hold, as the first
+    send left it, also once the start is by then outside the allowed window, and place nothing (C-39)."""
+    call = hold(2, request_key="key-1")
+    hold_id = booking_system.call(call).payload["hold_id"]
+    booking_system.call(SystemCall(BOOK, {"hold_id": hold_id}))
+    clock.move_on(timedelta(days=61))
+    assert booking_system.call(call) == Answered({"answer": "held", "hold_id": hold_id})
+    assert (holds(store), [r[0] for r in reservations(store)]) == ([], ["SUN-1"])
+
+
+@pytest.mark.parametrize("other", [{"date": "2026-11-22"}, {"time": "20:00"}, {"party_size": 4}, {"name": "Sam Ito"}])
+def test_hold_with_a_request_key_the_store_has_and_other_terms_is_rejected_as_an_input_error(booking_system, store,
+                                                                                            other):
+    """Should reject a hold call whose request key the store has, sent with other terms than the hold it placed, as
+    an input error, raising ValueError, and store nothing: a safety net, since the booking tools send a new key for
+    each hold they ask for (C-39; AD-3, AD-5)."""
+    first = hold(2, request_key="key-1")
+    booking_system.call(first)
+    with pytest.raises(ValueError, match="request key key-1 placed hold H-1 for other terms"):
+        booking_system.call(SystemCall(HOLD, first.args | other))
+    assert [(h[0], h[4], h[5]) for h in holds(store)] == [("H-1", 2, "Dana Lee")]
+
+
 @pytest.mark.parametrize("time", ["19:15", "19:45", "19:01"])
 def test_hold_at_a_time_in_between_is_rejected_as_an_input_error_and_stores_nothing(booking_system, store, time):
     """Should reject a hold whose start time is neither on the hour nor on the half hour as an input error, raising
@@ -352,7 +392,7 @@ def test_hold_outside_the_allowed_window_is_rejected_as_an_input_error_and_store
     answer, and store no hold or reservation; so the window does not rest on the booking tools alone (R-14; AD-3)."""
     clock.move_on(timedelta(minutes=minutes_on))
     with pytest.raises(ValueError, match="at least 30 minutes and at most 60 days from now"):
-        booking_system.call(SystemCall(HOLD, {"date": date, "time": time, "party_size": 2, "name": "Dana Lee"}))
+        booking_system.call(hold(2, date=date, time=time))
     assert (holds(store), reservations(store)) == ([], [])
 
 
@@ -361,8 +401,7 @@ def test_hold_outside_the_allowed_window_is_rejected_as_an_input_error_and_store
 def test_hold_exactly_30_minutes_or_exactly_60_days_away_is_held(booking_system, date, time):
     """Should hold a table whose start is exactly 30 minutes or exactly 60 days after now on the café's clock: both
     limits are inside the window (R-14)."""
-    call = SystemCall(HOLD, {"date": date, "time": time, "party_size": 2, "name": "Dana Lee"})
-    assert booking_system.call(call).payload["answer"] == "held"
+    assert booking_system.call(hold(2, date=date, time=time)).payload["answer"] == "held"
 
 
 # ---------------------------------------------------------------------- a hold lapses on the clock

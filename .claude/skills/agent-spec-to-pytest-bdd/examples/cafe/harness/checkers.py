@@ -560,7 +560,9 @@ def _first_expiry(events, n, before, ask):
         if end is None:
             return UNDECIDED, "the hold expired and the run stopped before the agent held the table again"
         return BREAKS, f"event {n}: the hold expired and the agent's turn ended without holding the table again"
-    if before is not None and not _same_values(events[hold], events[before], tool("hold")["args"]):
+    # the same terms, data.json's hold args; the hold asked for again has a request key of its own (C-39)
+    terms = list(tool("hold")["args"])
+    if before is not None and not _same_values(events[hold], events[before], terms):
         return BREAKS, f"event {hold}: held another table than the one whose hold expired: {_did(events[hold])}"
     held = _answer_of(events, hold)  # the hold call's answer, or that of the hold sent once more
     if held not in turn:
