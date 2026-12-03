@@ -1,0 +1,41 @@
+{
+  "id": 186,
+  "title": "Café: the model's thinking is shown in a conversation's traces",
+  "item": "The café agent asks the Claude API for a summary of the model's thinking with each model call (thinking: adaptive, display: summarized), so a thinking block in a response holds text and the MLflow trace of task 177 shows it; a paid check measures what that adds",
+  "motivation": "The owner ran a real conversation through talk.py with tracing on (task 177), liked it, and asked to see the agent's thinking in the traces. Today none shows: cafe_agent/conversation.py sends no thinking field, so claude-sonnet-5-5 uses adaptive thinking with display 'omitted' (a thinking block comes back with empty text), and at effort low the model often skips thinking (0 of 5 model calls held a thinking block in runs/task-177-talk.txt). The owner holds that showing it should add little time, since the thinking happens whether or not its text is returned; nobody has measured it.",
+  "notes": "Written by Claude in chat on 2026-12-03 on the owner's yes of 2026-12-02 ('yes, draft a proposed task that adds the summarized display'). Proposed: every field is a draft until the owner sets Ready. FROM ANTHROPIC'S DOCS, read 2026-12-02 (platform.claude.com/docs/en/build-with-claude/thinking and .../effort): on claude-sonnet-5-5 a request with no thinking field uses adaptive thinking; display defaults to 'omitted'; thinking={'type': 'adaptive', 'display': 'summarized'} returns a summary, not the raw reasoning; thinking tokens are billed either way; 'omitted' is said to shorten the time to the first text token, with no figure given; the model rejects thinking 'disabled'. The builder checks these against the docs before relying on them. EFFORT STAYS AT low: raising it is a change to what the agent does and costs, and is not this task. If the paid check shows thinking in few calls, the report says so and the owner decides on a later task for effort medium. THE RECORDER NEEDS NO CHANGE: cafe_agent/tracing.py keeps a response's thinking blocks (tests/test_tracing.py::test_thinking_block_of_a_response_is_recorded). A thinking block must be sent back unchanged in the next request of the same turn when tools are used; the builder checks that the conversation keeps the response's content blocks as they came. A change to cafe_agent/ voids the paid gate's saved runs (run report of 2026-12-02), so the café paid gate runs again in this task. The instructions' sentence list in tests/test_conversation.py is not touched: this changes a request field, not the instructions. SPENDING CAP: at most 5 US dollars of Claude API calls (the gate of task 182 spent 0.70; the measurement is 10 short conversations at about 0.06 each). RUNS ON THE OWNER'S MAC.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) Every model call of a café conversation carries thinking {'type': 'adaptive', 'display': 'summarized'}; a test with no model shows it on the request. (2) A response's thinking block is sent back unchanged in the turn's next request; a test with no model shows it for a scripted response with a thinking block followed by a tool call. (3) Effort, the model, the instructions, the tools, the spec, the scenario files and the booking system are unchanged. (4) A paid check runs one scripted two-turn booking through the real agent 5 times with the field and 5 times without it (the request as it is today), tracing on, and the report gives for each setting: the median duration of a model call and of a turn, the median output tokens of a conversation and its spend from the usage ledger, and how many of its model calls held a thinking block with text; the numbers are read from the MLflow traces and the ledger, and the traces' ids are named. (5) The café paid gate holds in 3 of 3 runs. (6) The whole task spends at most 5 US dollars of Claude API calls. (7) talk.py's usage text says the model's thinking, when it thinks, shows in a model call's response in the trace. (8) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "examples",
+    "implementation",
+    "agent-eval"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-03",
+  "finished": "",
+  "outside_needs": [
+    "claude-api"
+  ],
+  "summary": {
+    "what": [
+      "The café agent asks the AI model for a summary of its thinking with every call.",
+      "When the model thinks, the summary shows in that call's step of the MLflow trace.",
+      "A paid check measures the time and tokens this adds, and how often thinking appears at all."
+    ],
+    "outcome": "You can read why the agent chose a tool or a reply, in the same trace you already open.",
+    "scope": "One request field in the agent's model call, tests, a line of talk.py's usage text. Effort stays at low; nothing the agent is told changes. The spec, scenarios and booking system are left alone.",
+    "risk": "Low. The model already thinks under the same adaptive setting; only what is returned changes. The worst case is slower replies, which the paid check measures before any tester sees it.",
+    "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls (the paid gate again and 10 short conversations). A guess of 300,000 to 600,000 agent tokens; estimates by Claude in chat have run low."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-03 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+}
