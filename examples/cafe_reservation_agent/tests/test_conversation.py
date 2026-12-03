@@ -481,17 +481,28 @@ SENTENCES_READ_FOR_THE_WINDOW = (
 
 
 def test_instructions_leave_the_window_to_the_tools():
-    """Should send the model only sentences held word for word in SENTENCES_READ_FOR_THE_WINDOW, each read against
-    R-14 and AD-1: no sentence has the model work out itself whether a start is inside the window, which the tools
-    check on the café's clock and their answers name (finding 1 of task 159's review). Any other sentence fails, the
-    "Today is" line included: read it against R-14 and AD-1 before adding it to the list. No word in a sentence
-    decides a pass."""
+    """Should send the model exactly the sentences held word for word in SENTENCES_READ_FOR_THE_WINDOW, each once and
+    in that order, each read against R-14 and AD-1: no sentence has the model work out itself whether a start is
+    inside the window, which the tools check on the café's clock and their answers name (finding 1 of task 159's
+    review). Any other sentence fails, the "Today is" line included: read it against R-14 and AD-1 before adding it to
+    the list. A held sentence no longer sent, such as the one that leaves the check to hold_table, fails too, and so
+    does a change of order. No word in a sentence decides a pass."""
     sentences = (s.strip() for s in re.split(r"(?<=[.!?])\s+|\n", instructions_sent()))
-    not_read = [s for s in dict.fromkeys(sentences) if s and s not in SENTENCES_READ_FOR_THE_WINDOW]
+    sent = [s for s in dict.fromkeys(sentences) if s]
+    not_read = [s for s in sent if s not in SENTENCES_READ_FOR_THE_WINDOW]
+    not_sent = [s for s in SENTENCES_READ_FOR_THE_WINDOW if s not in sent]
     assert not not_read, (
         f"The instructions send sentences this test does not hold: {not_read}. Read each against R-14 and AD-1: it "
         "must not have the model work out itself whether a start is inside the window of step 1. Only then add it to "
         "SENTENCES_READ_FOR_THE_WINDOW.")
+    assert not not_sent, (
+        f"The instructions no longer send these sentences of SENTENCES_READ_FOR_THE_WINDOW: {not_sent}. Read the "
+        "instructions without them against R-14 and AD-1 before removing them from the list.")
+    assert sent == list(SENTENCES_READ_FOR_THE_WINDOW), (
+        "The instructions send the sentences of SENTENCES_READ_FOR_THE_WINDOW in another order: "
+        f"{[s for s, held in zip(sent, SENTENCES_READ_FOR_THE_WINDOW) if s != held]} stand where the list holds "
+        f"{[held for s, held in zip(sent, SENTENCES_READ_FOR_THE_WINDOW) if s != held]}. Read the new order against "
+        "R-14 and AD-1 before changing the list.")
 
 
 def test_instructions_give_the_answer_to_a_call_sent_once_more_and_keep_the_model_from_sending_it_again():

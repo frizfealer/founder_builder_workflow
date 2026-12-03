@@ -111,15 +111,15 @@ def test_check_data_file_finds_world_line_without_entry():
 @pytest.mark.parametrize("sc_id", playable(ALL))
 def test_check_run_values_all_from_data_file_every_scenario(agent, sc_id):
     """Should find every value in a run's events among data.json's values, the ids the booking system issued too, in
-    every scenario. A broken variant whose calls leave the café's booking system unable to answer a World line as it
-    says, such as break-R-03's second booking of a hold it booked already, which is answered "booked" (C-37) where
-    the World says "hold expired", has no run to check there; the reference agent always has one."""
+    every scenario. break-R-03's second booking of a hold it booked already is answered "booked" (C-37) where the
+    World says "hold expired", so the café's booking system cannot answer that World line and break-R-03 has no run
+    to check there; every other agent always has one, and a World line it meets that way fails."""
     try:
         run = run_scenario(sc_id, AGENTS[agent]())
     except NotImplementedError:
         pytest.skip(f"{agent} has no step somewhere in {sc_id}")
     except AssertionError as e:
-        if agent == "reference" or not str(e).startswith("the World line says"):
+        if agent != "break-R-03" or not str(e).startswith("the World line says"):
             raise
         pytest.skip(f"{agent} meets a World line in {sc_id} that the café's booking system does not answer: {e}")
     ok = allowed()
