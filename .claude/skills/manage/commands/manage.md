@@ -504,7 +504,12 @@ the batch's other tasks; when every one has merged or parked, go to step 2.
 
 ## 9. End
 
-`checks.py tokens` for the Tokens lines. Then list the items you would put under Needs you, each
+`checks.py tokens` for the Tokens lines. `checks.py fallback` for the Fallback row lines: it prints
+one line for each product spec a merged task changed in this run, and each goes, as it is, under
+`### Fallback row`; when it prints that no product spec changed, that section holds `- none.`. On
+exit 2, check.py cannot load a spec's model: put its output there as it is; report-form cannot pass
+then, so commit nothing and give the report, with that output, in your final message, as on a
+second refusal below. They are a report (SKILL.md, What reaches the owner), never an item under Needs you. Then list the items you would put under Needs you, each
 in its five parts (below the template), and put the list to a second reader before you write the
 report. With an empty list, dispatch no advisor. Otherwise dispatch a fresh `manager-advisor` for
 job (e), described `run report: advisor (job e)`, with the list quoted and SKILL.md's sections
@@ -526,7 +531,7 @@ consequence it names into the item's `Leaves open:`, with the follow-up question
 raises one, and your recommended answer; a returned item goes to no advisor again.
 
 Prepend this run to `tasks/RUNS.md`, with Needs you as it stands after the rulings, and run
-`checks.py report-form tasks/RUNS.md`: fix each item it names. When you dispatched the advisor,
+`checks.py report-form tasks/RUNS.md`: fix each item and each fallback line it names. When you dispatched the advisor,
 save the reply word for word as `tasks/advice/run-<date>-<time>.md`, with the date and time of the
 run's heading and the colon left out (`run-2026-11-21-1612.md`); it read no branch, so it gets no
 `read.json` entry. Then, on the working branch and while the run is still active, `git add` the
@@ -562,6 +567,9 @@ A deleted branch is restored with `git branch <name> <id>` while git still holds
 - task <id>: <n>, leaves out helper <job>: its tokens were not reported
 - total: <n>
 - run report advisor (job e): <n>, not in the total
+
+### Fallback row
+- <checks.py fallback's line, as it is, one per product spec a merged task changed>
 
 ### Decided for you
 - task <id>: chose <x> over <y>, because <why>; would change if <z>

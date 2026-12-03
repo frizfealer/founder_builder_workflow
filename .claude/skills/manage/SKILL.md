@@ -207,6 +207,12 @@ recommended answer what that answer leaves open (`leaves_open`, `Leaves open:`):
 changes or commits him to, with the follow-up question that raises and its own recommended answer,
 or `nothing`.
 
+The run report's lines under `### Fallback row` (step 9 of `commands/manage.md`) are a report, never
+a question for the owner: each gives, for a product spec a merged task changed, the number of chart
+states in which the spec's fallback row is the agent's only step, before and after the run, and the
+states the run added. A case no row matches falls to the fallback row with no question to him
+(owner, 2026-12-02), and no count puts an item under Needs you until he sets a threshold for one.
+
 ## Park, never ask
 
 Park the task when a reason of What needs the owner holds for it, and name that reason. Before
@@ -350,9 +356,18 @@ All from the repo root, all with `python3`:
   of step 9 of `commands/manage.md` (`Question:` ending in `?`, `Recommended:`, `Leaves open:`,
   `If you say no:`, `Reason:` naming a reason of What needs the owner, with its `Why:`), or whose Recommended holds
   two answers joined by ` or `; a
-  Proposed task shown by its five-part summary needs no question. It exits 0 otherwise, a Needs you
-  with no item included, and 2 when it cannot read the file or a run in it, a newest run with no
-  `### Needs you` heading included.
+  Proposed task shown by its five-part summary needs no question. While a run is active it also
+  names each product spec whose line the newest run lacks, as it is, under `### Fallback row`: the
+  line `checks.py fallback` gives for each product spec a merged task changed. It exits 0 otherwise,
+  a Needs you with no item included, and 2 when it cannot read the file or a run in it, a newest run
+  with no `### Needs you` heading included, or check.py cannot load a spec's model.
+- `scripts/checks.py fallback [<spec> <from> <to>]`: for a product spec folder (one that holds a
+  `model.py` and a `rules.md`, not under `eval/` or a `tests/` folder) at two commits, the number of
+  chart states in which the fallback step is the agent's only step at each and the chart states the
+  second adds, or `no change`. The states are agent-spec's `check.py` `fallback_states`, from the
+  script in this checkout; `reads.txt` lists it, so a change to it runs the manager's tests. With no
+  argument, during a run: that line for each product spec changed since `run-start`. Exit 2 when
+  check.py cannot load a model, or with no argument when no run is active.
 - `scripts/checks.py run-start | run-end`: mark a run active with `.git/manage-run-active`.
   While it exists, the `PreToolUse` hook in `.claude/settings.json` (`checks.py push-hook`)
   reads the text of every Bash command, for the main session and every subagent, and refuses
