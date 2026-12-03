@@ -7,7 +7,7 @@
 .claude/skills/agent-spec/examples/cafe/spec/
 # The café product's booking system and agent, which the scenario run runs every scenario against
 # through examples/cafe/harness/cafe.py and harness/real.py. Listing them runs this skill's three
-# commands, about 5 minutes for the scenario suite, on every change to the product: the owner
-# accepted that cost on 2026-12-02 (task 180).
+# commands, about 4 minutes together, 3.5 of them the scenario suite, on every change to the
+# product: the owner accepted that cost on 2026-12-02 (task 180).
 examples/cafe_reservation_agent/cafe_agent/
 examples/cafe_reservation_agent/throwaway_store.py

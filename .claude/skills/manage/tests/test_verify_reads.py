@@ -162,7 +162,7 @@ def test_a_listed_path_the_branch_does_not_hold_as_written_gets_a_line(folders, 
     assert "alpha/reads.txt" not in msg
 
 
-# --- (3) the real lists: a change to the café spec ---------------------------------------------
+# --- (3) the real lists: a change to the café spec or the café product ------------------------
 
 REAL_LISTS = [f"{BDD}/verify.txt", f"{BDD}/reads.txt", ".claude/skills/agent-spec/verify.txt",
               f"{CAFE}/verify.txt", f"{CAFE}/reads.txt"]
