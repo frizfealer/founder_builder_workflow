@@ -28,10 +28,13 @@
     "implementation",
     "bdd"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 1186698,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-02",
-  "finished": "",
+  "finished": "2026-12-02",
   "outside_needs": [
     "claude-api"
   ],
@@ -48,5 +51,31 @@
     "risk": "Medium. It reverses the old 'no second booking call' rule, so a mistake could book a table twice or report a booking that does not exist. The guards are a test that books one hold twice, tests of both ways a first send can lose its answer, and 3 paid runs with the real agent.",
     "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls (a draft cap you set at Ready): by task 159's spending, about 2.1 for the paid runs at the end and 4.1 to 5.4 in all, so 5 covers both only if the builder's earlier runs cost less than task 159's did, and otherwise it stops before the paid runs at the end. A guess of 400,000 to 700,000 agent tokens: task 159, a café build with a paid gate, used 589,592."
   },
-  "draft_note": "Drafted by the builder of task 179 on 2026-12-02 with to-tickets, from the owner's decisions in task 179's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit, outside_needs, priority and the 5 US dollar cap included. Set Ready by the owner in chat on 2026-12-02 with a 10 US dollar cap."
+  "draft_note": "Drafted by the builder of task 179 on 2026-12-02 with to-tickets, from the owner's decisions in task 179's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit, outside_needs, priority and the 5 US dollar cap included. Set Ready by the owner in chat on 2026-12-02 with a 10 US dollar cap.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/181-1.md), job c on line (4): the 7 new skips in test_slice_b.py's values test",
+      "rejected": "RULING: FAILS",
+      "why": "The skipped runs are break-R-03 meeting a 'hold expired' World line that the new 'booked' answer (C-37) makes impossible, and R-03 is still caught by its catch tests and its four slice C variants.",
+      "would_change": "A skip of that kind for another agent or scenario, or a changed verdict in variant_results.json beyond SC-55 and SC-58."
+    },
+    {
+      "chosen": "RULING: NO PARK (tasks/advice/181-2.md), job b after review 2 failed: one more fresh builder rebuilt the window guard to accept only today's exact sentences of the instructions",
+      "rejected": "RULING: PARK, and review 2's longer word list",
+      "why": "Two reviews in a row found new wordings a word list passed, a reject-by-default guard meets line (5) as written, the change is test-only so the paid gate still counts, and no reason of What needs the owner held.",
+      "would_change": "The fix needing a file under cafe_agent/, a protected path or a paid run, or the owner not wanting the instructions pinned sentence by sentence in a test."
+    },
+    {
+      "chosen": "every later change to the café agent's instructions, task 182's included, also updates SENTENCES_READ_FOR_THE_WINDOW in examples/cafe_reservation_agent/tests/test_conversation.py",
+      "rejected": "a guard that reads words, which lets new wordings through",
+      "why": "It is the consequence of the reject-by-default guard the advisor ruled for.",
+      "would_change": "A guard design that judges a new sentence without pinning every sentence."
+    },
+    {
+      "chosen": "leave the docstring wording at examples/cafe_reservation_agent/cafe_agent/booking_system.py:21 ('did not lapse or was not released') open in the review file",
+      "rejected": "fixing it in the fix pass",
+      "why": "Any byte changed under cafe_agent/ makes gate.py --report fail, and gate.py starts no new run while runs/task-181/ exists, so the fix would undo line (7).",
+      "would_change": "A later task that changes cafe_agent/ anyway and can fix the wording beside its own change."
+    }
+  ]
 }

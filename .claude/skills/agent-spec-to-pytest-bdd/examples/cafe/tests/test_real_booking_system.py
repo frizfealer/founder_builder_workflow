@@ -169,17 +169,19 @@ def test_call_gives_the_agent_the_booking_systems_own_ids(booking_system, clock,
 
 def test_call_the_booking_system_raises_an_input_error_on_is_refused_and_changes_nothing(booking_system, clock, store):
     """Should give the agent data.json's refused result, with no ids, for a booking or a release of a hold the store
-    does not have, which the booking tools never send and the booking system raises an input error on, leaving the
-    store as it was."""
+    does not have, and for a release of a hold booked already, which the booking tools never send and the booking
+    system raises an input error on, leaving the store as it was. A booking of a hold booked already is no such call:
+    the booking system answers it "booked" with the same confirmation id (C-37)."""
     system = RealBookingSystem(booking_system, clock)
     held = system.call(tool("hold")["name"], hold_args())["ids"]["hold_id"]
-    assert system.call(tool("book")["name"], {"hold_id": held})["answer"] == "booked"
+    booked = system.call(tool("book")["name"], {"hold_id": held})
+    assert booked["answer"] == "booked"
+    assert system.call(tool("book")["name"], {"hold_id": held})["ids"] == booked["ids"]
     refused = render(data()["answers"]["refused"]["value"])
-    for kind in ("book", "release"):
-        for hold_id in (held, "H-9"):  # a hold booked already, and one never placed
-            result = system.call(tool(kind)["name"], {"hold_id": hold_id})
-            assert (result["answer"], result["payload"], result["ids"], result["is_error"]) == (
-                "refused", refused, {}, False), (kind, hold_id)
+    for kind, hold_id in (("release", held), ("book", "H-9"), ("release", "H-9")):  # H-9: a hold never placed
+        result = system.call(tool(kind)["name"], {"hold_id": hold_id})
+        assert (result["answer"], result["payload"], result["ids"], result["is_error"]) == (
+            "refused", refused, {}, False), (kind, hold_id)
     assert in_store(store) == (0, 1)
 
 

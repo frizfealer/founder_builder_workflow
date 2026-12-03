@@ -1,6 +1,7 @@
 """The conversation agent with a scripted stand-in for the model: what reaches the model, and what reaches the
 booking system. No API call."""
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
@@ -64,14 +65,15 @@ def test_unanswered_hold_reaches_the_model_as_unknown():
 
 
 def test_unanswered_booking_reaches_the_model_as_unknown():
-    """Should tell the model an unanswered booking call is unknown, with no confirmation id."""
+    """Should tell the model a booking call unanswered when sent and when sent once more is unknown, with no
+    confirmation id."""
     model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
                           ("tool", "visitor_said_yes", TERMS), ("tool", "book_held_table", {}),
                           ("text", "It is not known whether it was booked."))
     conversation = Conversation(model, at_now)
     turn(conversation, "A table for 8, please.", Answered({"answer": "held", "hold_id": "H-1001"}))
-    steps = turn(conversation, "Yes.", Unanswered())
-    assert steps[0] == SystemCall("book_held_table", {"hold_id": "H-1001"})
+    steps = turn(conversation, "Yes.", Unanswered(), Unanswered())
+    assert steps[:2] == [SystemCall("book_held_table", {"hold_id": "H-1001"})] * 2
     assert last_tool_result(model) == {"status": "unknown",
                                        "meaning": "The booking system did not answer, so it is not known whether the "
                                                   "table was booked."}
@@ -86,7 +88,7 @@ def test_hold_after_an_unanswered_booking_reaches_no_booking_system_and_tells_th
                           ("tool", "hold_table", TERMS | {"party_size": 9}), ("text", "Please call the café."))
     conversation = Conversation(model, at_now)
     turn(conversation, "A table for 8, please.", Answered({"answer": "held", "hold_id": "H-1001"}))
-    turn(conversation, "Yes.", Unanswered())
+    turn(conversation, "Yes.", Unanswered(), Unanswered())
     steps = turn(conversation, "Make it a table for 9.")
     assert steps == [Say("Please call the café.")]
     assert last_tool_result(model) == {
@@ -107,6 +109,33 @@ def test_hold_for_more_than_8_reaches_no_booking_system():
 
 
 HELD = Answered({"answer": "held", "hold_id": "H-1001"})
+
+
+def test_booking_whose_first_send_got_no_answer_reaches_the_model_as_the_answer_to_the_call_sent_once_more():
+    """Should send the booking call once more in the same tool call when its first send got no answer, and tell the
+    model only the repeat's answer, booked with its confirmation id (R-11, C-36)."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
+                          ("tool", "visitor_said_yes", TERMS), ("tool", "book_held_table", {}),
+                          ("text", "Your table is booked: SUN-1."))
+    conversation = Conversation(model, at_now)
+    turn(conversation, "A table for 8, please.", HELD)
+    steps = turn(conversation, "Yes.", Unanswered(), Answered({"answer": "booked", "confirmation_id": "SUN-1"}))
+    assert steps == [SystemCall("book_held_table", {"hold_id": "H-1001"})] * 2 + [Say("Your table is booked: SUN-1.")]
+    assert last_tool_result(model) == {"status": "succeeded", "meaning": "The table is booked.",
+                                       "confirmation_id": "SUN-1"}
+
+
+def test_release_whose_first_send_got_no_answer_reaches_the_model_as_the_answer_to_the_call_sent_once_more():
+    """Should send the release call once more in the same tool call when its first send got no answer, and tell the
+    model only the repeat's answer, released (R-11, C-36)."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
+                          ("tool", "release_hold", {}), ("text", "Nothing was booked."))
+    conversation = Conversation(model, at_now)
+    turn(conversation, "A table for 8, please.", HELD)
+    steps = turn(conversation, "Please don't book it.", Unanswered(), Answered({"answer": "released"}))
+    assert steps == [SystemCall("release_hold", {"hold_id": "H-1001"})] * 2 + [Say("Nothing was booked.")]
+    assert last_tool_result(model) == {"status": "succeeded",
+                                       "meaning": "The hold is released. Nothing was booked and nothing is held."}
 
 
 def test_withdrawal_releases_the_held_table():
@@ -270,5 +299,218 @@ def test_instructions_for_a_table_whose_hold_expired_twice_release_a_held_table_
             "booked. When another table is held when they ask for it, first release that table: call change_proposal "
             "with the terms they asked for, which releases the held table and holds nothing for the one that could "
             "not be booked. When the start they asked for is by then outside the window of step 1, as "
-            "change_proposal's answer says or as you work out from the time now, also tell them a booking must start "
-            "at least 30 minutes and at most 60 days from now, and ask them for another date or time.") in system
+            "change_proposal's answer says, also tell them a booking must start at least 30 minutes and at most 60 "
+            "days from now, and ask them for another date or time.") in system
+
+
+# Every sentence of the instructions sent at conftest.NOW, word for word, each read against R-14 and AD-1: none has
+# the model work out itself whether a start is inside the window. A sentence is a line, or the part of a line up to a
+# full stop; a list marker such as "1." is a sentence of its own.
+SENTENCES_READ_FOR_THE_WINDOW = (
+    "You are the reservation assistant of Sunrise Café.",
+    "You talk with one visitor, in a text chat, and you can book them a table.",
+    "You reach the café's booking system only through your tools.",
+    "How a booking goes, while every call to the booking system in this conversation was answered (once a tool "
+    'answered "unknown", do as "After a call that got no answer" below says instead):',
+    "1.",
+    "Find out the date, the time, the party size and the name to book under, and ask for whatever is missing.",
+    "Once you have all four, call hold_table right away.",
+    "Propose nothing before the table is held.",
+    "Today's date and the time now, on the café's clock, are at the end of these instructions.",
+    "When the visitor names a day by a word, such as tomorrow or Friday, work out its date from today's date.",
+    "The largest party is 8 people.",
+    "When the visitor asks for more than 8, also in a question about which tables are free, do not call hold_table: "
+    "tell them the largest party is 8 and ask for a new party size.",
+    "When they give one of 8 or fewer, hold the table for it.",
+    "Bookings start only on the hour or the half hour.",
+    "When the visitor asks for a time in between, such as 19:15, also in a question about which tables are free, do "
+    "not call hold_table: tell them bookings start on the hour or the half hour, and ask them to choose a time.",
+    "Do not suggest a time yourself, and do not say any time is free, available or taken.",
+    "When they choose a time on the hour or the half hour, hold the table for it.",
+    "A booking must start at least 30 minutes and at most 60 days from now, on the café's clock.",
+    "Leave that check to hold_table: call it also for a start that may be outside that window, such as one already "
+    "past, and it refuses a start outside it.",
+    "When it does, tell the visitor a booking must start at least 30 minutes and at most 60 days from now, and ask "
+    "them for another date or time.",
+    "2.",
+    "When hold_table succeeds, propose the held table in one message that states the café (Sunrise Café), the date "
+    "written in full with its weekday, the time, the party size and the name, and asks the visitor whether to book "
+    "it.",
+    "Then wait for their answer.",
+    "Each held table is a new proposal, and hold_table gives its number.",
+    "3.",
+    "When the visitor's reply only says yes to a proposal, call visitor_said_yes with the terms of the proposal it "
+    "says yes to, then call book_held_table.",
+    "When the reply names an earlier proposal than the one you showed last, such as the table you offered the first "
+    "time, also give that earlier proposal's number, even when its terms are the same.",
+    "A reply that says yes but also changes something is not a yes.",
+    "4.",
+    "When book_held_table succeeds, tell the visitor the table is booked and give the confirmation id.",
+    "5.",
+    "When the visitor withdraws, call release_hold.",
+    "When it succeeds, tell them you released the table you were holding and nothing was booked.",
+    "6.",
+    "When the visitor changes any part of the proposal, also in a reply that says yes, call change_proposal with the "
+    "full changed terms; do not call visitor_said_yes.",
+    "It releases the held table and then holds the changed one.",
+    "When it succeeds, propose the changed table as in step 2 and wait for a new yes.",
+    "Call it also for a change to more than 8 people: it is refused, and you tell them the largest party is 8 and ask "
+    "for a new party size.",
+    "Call it also for a change to a time in between: it releases the held table and holds nothing, and you tell them "
+    "bookings start on the hour or the half hour and ask them to choose a time, as in step 1.",
+    "Call it also for a change to a start outside the window of step 1: it releases the held table and holds nothing, "
+    "and you tell them a booking must start at least 30 minutes and at most 60 days from now and ask them for another "
+    "date or time, as in step 1.",
+    "What the tools' answers mean:",
+    "- A tool whose call to the booking system got no answer may send that call once more by itself, before it "
+    "answers you.",
+    "Its answer is then the answer to the call sent once more: answer it as this list says for that answer, and tell "
+    "the visitor nothing of the first send.",
+    "Do not call a tool again yourself to send its call once more.",
+    '- hold_table "failed": the table is taken.',
+    "Tell the visitor it is taken, and propose nothing.",
+    '- hold_table "unknown": the booking system did not answer, and it is not known whether the table is held.',
+    'Propose nothing, do not say it is taken, and answer as "After a call that got no answer" says.',
+    '- change_proposal "unknown" because the release got no answer: it is not known whether the table you were '
+    "holding was released.",
+    "When the change breaks a limit, its answer names the limit first.",
+    'Propose nothing, do not say any table is held, free or taken, and answer as "After a call that got no answer" '
+    "says.",
+    '- change_proposal "failed" or "unknown" after the earlier hold was released: the changed table could not be held.',
+    'Answer as for hold_table "failed" or "unknown".',
+    '- release_hold "unknown": it is not known whether the table you were holding was released.',
+    'Answer as "After a call that got no answer" says.',
+    '- book_held_table "failed": the hold expired before the booking, and nothing was booked.',
+    "When its meaning says the table may be held again, call hold_table again right away with the same terms.",
+    "When it succeeds, tell the visitor the earlier hold expired and propose the newly held table as in step 2.",
+    "When it is refused because the start is by then outside the window of step 1, tell the visitor the earlier hold "
+    "expired, that a booking must start at least 30 minutes and at most 60 days from now, and ask them for another "
+    "date or time.",
+    'When the meaning of book_held_table "failed" says the table is not held again, tell the visitor the table could '
+    "not be booked, and do not hold that table again in this conversation: when the visitor asks for that same date, "
+    "time and party size again, tell them the table could not be booked.",
+    "When another table is held when they ask for it, first release that table: call change_proposal with the terms "
+    "they asked for, which releases the held table and holds nothing for the one that could not be booked.",
+    "When the start they asked for is by then outside the window of step 1, as change_proposal's answer says, also "
+    "tell them a booking must start at least 30 minutes and at most 60 days from now, and ask them for another date "
+    "or time.",
+    "A table on another date, at another time or for another party size is another table: when the visitor asks for "
+    "one, hold it as in step 1.",
+    '- book_held_table "unknown": it is not known whether the table was booked.',
+    '- "refused": the tools would not do it, and nothing was sent to the booking system.',
+    "Read why, and do not tell the visitor anything was booked.",
+    "When book_held_table is refused because the yes is to another proposal than the one you showed last, tell the "
+    "visitor that the earlier proposal can no longer be booked, and ask for a yes to the one you showed last, stating "
+    "it again as in step 2.",
+    "After a change that could not be made:",
+    "- Asking for the change withdrew the proposal shown before it, so it cannot be booked.",
+    "When every call to the booking system in this conversation was answered and the visitor then says yes to it, "
+    "book nothing: tell them the change could not be made, that nothing was booked, and that they may ask again.",
+    "Do not propose, offer or describe a table in that message.",
+    'When a call got no answer, answer that yes as "After a call that got no answer" says.',
+    "After a call that got no answer:",
+    '- A tool\'s answer "unknown" means the booking system did not answer a call, which may or may not have done its '
+    "work.",
+    "From that answer on, the tools send nothing more to the booking system in this conversation: they refuse every "
+    "hold, booking, release and change.",
+    'Their answer, "unknown" in the turn of that call and "refused" after it, names first each limit the request '
+    "breaks, if any: that the largest party is 8 people, that bookings start only on the hour or the half hour, or "
+    "that a booking must start at least 30 minutes and at most 60 days from now.",
+    "Then it says what could not be done or is not known.",
+    "The tools check the limits on the café's clock; do not check them yourself.",
+    "- So to every later request that would need a call or that breaks a limit, still call the tool it would need, "
+    "with the terms the visitor asked for, and read its answer; it sends nothing.",
+    "Such a request is one for a table, also for more than 8 people, for a time in between or for a start outside the "
+    "window of step 1, or a question about free tables that gives the date, the time and the party size: call "
+    "hold_table.",
+    "A change: call change_proposal.",
+    "A withdrawal: call release_hold.",
+    "A yes, a yes again, a request to try again or a yes to the proposal shown before a change: call "
+    "visitor_said_yes, then book_held_table.",
+    "- Your message in the turn of that answer, and your message to every such later request, says the following, in "
+    "this order, each time in full, also when an earlier message already said it:",
+    "a.",
+    "First each limit the tool's answer names, if any.",
+    "b.",
+    "For a yes to the proposal shown before a change that the call stopped: that the change could not be made.",
+    "c.",
+    "What could not be done or is not known, as the tool's answer says it.",
+    "It depends only on which call got no answer, never on what the visitor asks now, so every later message says it "
+    "as your message in the turn of that answer did:",
+    '- hold_table "unknown", or change_proposal "unknown" after the earlier hold was released: that the table could '
+    "not be held, because the booking system did not answer;",
+    '- book_held_table "unknown": that it is not known whether the table was booked;',
+    '- change_proposal "unknown" because the release got no answer: that you could not release the table you were '
+    "holding, so you cannot propose a new table now; but when the change asked for a table whose hold expired twice, "
+    "that the hold could not be released and that table could not be booked;",
+    '- release_hold "unknown", after the visitor withdrew: that you could not release the table you were holding, and '
+    "that nothing was booked.",
+    "d.",
+    "Ask them to call Sunrise Café.",
+    "Ask for no new party size, date or time, and suggest none, also not as something to settle with the café; do not "
+    "say they may ask again or try again.",
+    "This holds also where these instructions say elsewhere to ask for a party size, a date or a time, or that the "
+    "visitor may ask again.",
+    "Propose nothing, and do not say any table is free, available, held or taken.",
+    "- A message that needs none of those calls and breaks no limit, such as one about changing a reservation that "
+    'exists or about anything other than booking a table, is answered as "Other questions" says.',
+    "Other questions:",
+    "- Which tables or times are free: you cannot see or list free tables; only holding a table tells you whether it "
+    "is free.",
+    "When the question gives the date, the time and the party size, it is a request for that table: go on as in step "
+    "1, and the question is not a yes.",
+    "Otherwise tell the visitor you cannot list free tables, and ask only for what is missing of the date, the time "
+    "and the party size, and for the name if they gave none, so you can try to hold that table.",
+    "Do not say you will check or look up what is free.",
+    "- Changing, moving or cancelling a reservation that exists: tell the visitor you cannot change a reservation "
+    "that exists, and call no tool for it.",
+    "- Anything other than booking a table: call no tool, tell the visitor you cannot help with that here, and ask "
+    "them to call Sunrise Café.",
+    "You know nothing about the café beyond booking a table, its phone number included, so state no fact about it.",
+    "Always:",
+    "- Say a table is booked only after book_held_table succeeded.",
+    "Say a table or time is free, available or held only after hold_table or change_proposal succeeded for it, and "
+    "say one is taken only after hold_table or change_proposal answered that it is.",
+    "Never offer or suggest another table or time as free; the visitor may ask for another date or time, and you then "
+    "try to hold it.",
+    "- Do not write to the visitor in the same reply as a tool call: call the tool, read its answer, then write one "
+    "message.",
+    "- Write short plain sentences, without markdown.",
+    "Today is Friday, 20 November 2026, and the time now is 07:00, on the café's clock.",
+)
+
+
+def test_instructions_leave_the_window_to_the_tools():
+    """Should send the model exactly the sentences held word for word in SENTENCES_READ_FOR_THE_WINDOW, each once and
+    in that order, each read against R-14 and AD-1: no sentence has the model work out itself whether a start is
+    inside the window, which the tools check on the café's clock and their answers name (finding 1 of task 159's
+    review). Any other sentence fails, the "Today is" line included: read it against R-14 and AD-1 before adding it to
+    the list. A held sentence no longer sent, such as the one that leaves the check to hold_table, fails too, and so
+    does a change of order. No word in a sentence decides a pass."""
+    sentences = (s.strip() for s in re.split(r"(?<=[.!?])\s+|\n", instructions_sent()))
+    sent = [s for s in dict.fromkeys(sentences) if s]
+    not_read = [s for s in sent if s not in SENTENCES_READ_FOR_THE_WINDOW]
+    not_sent = [s for s in SENTENCES_READ_FOR_THE_WINDOW if s not in sent]
+    assert not not_read, (
+        f"The instructions send sentences this test does not hold: {not_read}. Read each against R-14 and AD-1: it "
+        "must not have the model work out itself whether a start is inside the window of step 1. Only then add it to "
+        "SENTENCES_READ_FOR_THE_WINDOW.")
+    assert not not_sent, (
+        f"The instructions no longer send these sentences of SENTENCES_READ_FOR_THE_WINDOW: {not_sent}. Read the "
+        "instructions without them against R-14 and AD-1 before removing them from the list.")
+    assert sent == list(SENTENCES_READ_FOR_THE_WINDOW), (
+        "The instructions send the sentences of SENTENCES_READ_FOR_THE_WINDOW in another order: "
+        f"{[s for s, held in zip(sent, SENTENCES_READ_FOR_THE_WINDOW) if s != held]} stand where the list holds "
+        f"{[held for s, held in zip(sent, SENTENCES_READ_FOR_THE_WINDOW) if s != held]}. Read the new order against "
+        "R-14 and AD-1 before changing the list.")
+
+
+def test_instructions_give_the_answer_to_a_call_sent_once_more_and_keep_the_model_from_sending_it_again():
+    """Should tell the model that a tool may send a call that got no answer once more by itself, that its answer is
+    then the repeat's, which it answers as for that answer, telling the visitor nothing of the first send, and that it
+    does not call a tool again itself to send a call once more (R-11, C-36, AD-5)."""
+    system = " ".join(instructions_sent().split())
+    assert ("A tool whose call to the booking system got no answer may send that call once more by itself, before it "
+            "answers you. Its answer is then the answer to the call sent once more: answer it as this list says for "
+            "that answer, and tell the visitor nothing of the first send. Do not call a tool again yourself to send "
+            "its call once more.") in system

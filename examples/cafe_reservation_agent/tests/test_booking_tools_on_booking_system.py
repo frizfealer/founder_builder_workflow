@@ -17,7 +17,7 @@ CHANGED = replace(TERMS, party_size=4)
 
 
 def run(gen, booking_system, withheld=None):
-    """Run one tool call, each SystemCall it sends answered by the booking system, except that the call of the tool
+    """Run one tool call, each SystemCall it sends answered by the booking system, except that each call of the tool
     `withheld` names, if any, gets no answer: (tool, did_work), as throwaway_store.withhold takes it. Returns (the
     calls' answers, None for one that got no answer; its Outcome)."""
     def reply(call):
@@ -105,11 +105,12 @@ def test_hold_whose_answer_is_withheld_is_unknown_and_the_store_shows_whether_it
 @pytest.mark.parametrize("did_work, in_store", [(True, ([], ["SUN-1"])), (False, (["H-1"], []))])
 def test_booking_whose_answer_is_withheld_is_unknown_and_the_store_shows_whether_it_booked(booking_system, store,
                                                                                           clock, did_work, in_store):
-    """Should give the booking tools no answer for a withheld booking, which they report as unknown and never send
-    again, while the store holds the reservation only when the call did its work (C-04, R-11)."""
+    """Should give the booking tools no answer for a withheld booking, when sent and when sent once more, which they
+    report as unknown and never send again, while the store holds the one reservation only when the call did its work
+    (C-04, C-37, R-11)."""
     tools = said_yes(held(booking_system, clock))
     answers, outcome = run(tools.book(), booking_system, withheld=(BOOK, did_work))
-    assert (answers, outcome.status) == ([None], UNKNOWN)
+    assert (answers, outcome.status) == ([None, None], UNKNOWN)
     assert store_state(store) == in_store
     assert run(tools.book(), booking_system)[0] == []
 
@@ -117,11 +118,12 @@ def test_booking_whose_answer_is_withheld_is_unknown_and_the_store_shows_whether
 @pytest.mark.parametrize("did_work, in_store", [(True, ([], [])), (False, (["H-1"], []))])
 def test_release_whose_answer_is_withheld_is_unknown_and_the_store_shows_whether_it_released(booking_system, store,
                                                                                             clock, did_work, in_store):
-    """Should give the booking tools no answer for a withheld release, which they report as unknown and after which
-    they hold nothing again, while the store keeps the hold only when the call did not do its work (C-05, D2)."""
+    """Should give the booking tools no answer for a withheld release, when sent and when sent once more, which they
+    report as unknown and after which they hold nothing again, while the store keeps the hold only when the call did
+    not do its work (C-05, C-38, D2)."""
     tools = held(booking_system, clock)
     tools.visitor_message()
     answers, outcome = run(tools.release(), booking_system, withheld=(RELEASE, did_work))
-    assert (answers, outcome.status) == ([None], UNKNOWN)
+    assert (answers, outcome.status) == ([None, None], UNKNOWN)
     assert store_state(store) == in_store
     assert run(tools.hold(TERMS), booking_system)[0] == []

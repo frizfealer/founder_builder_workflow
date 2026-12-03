@@ -1,0 +1,129 @@
+{
+ "run_id": "dev-1-SC-57",
+ "scenario": "SC-57 Booking call unanswered, nothing booked; the booking call sent once more answers hold expired, and the table is held again",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-11": "## R-11 A call that got no answer is sent once more\n\nWhen a hold, booking or release call gets no answer, the agent's booking tools send the same call once more, in the same turn, before the agent says anything to the visitor: a hold with the same request key, a booking or a release for the same hold. The repeat's answer is the call's answer: the agent does as the row for that answer says, and tells the visitor nothing of the first send. Only when the repeat also gets no answer has the call got no answer twice; the agent then sends no third call. After a booking call that got no answer twice, it tells the visitor it is not known whether the table was booked and asks them to call the café. When the visitor then asks for more than 8 people, it tells them the maximum is 8 and that it is not known whether the table was booked, asks them to call the café, and does not ask for a new party size.",
+  "R-10": "## R-10 Hold again once after an expired hold\n\nAfter the booking call answers \"hold expired\", the agent holds the table again and asks again, once. When the start is by then outside the allowed window, it holds nothing, says a booking must start at least 30 minutes and at most 60 days from now, and asks for another time. After a second expiry it tells the visitor the table could not be booked. It does not hold that table again in the conversation, also when the visitor asks for it again: it holds nothing and tells the visitor the table could not be booked. Both expiries are of the same table, a table being its date, time and party size: each table has a count of its own, so a table at another time or for another party size, also one the visitor names after the agent stated the window, is held again once after its first expiry, and is still held when the visitor asks for it after another table could not be booked.",
+  "R-01": "## R-01 Only held tables are proposed\n\nThe agent proposes a table only while it holds that table for the visitor. When the table is taken, or the hold call gets no answer twice, when sent and when sent once more (R-11), it tells the visitor and proposes nothing for that table. The agent says a table or time is free or taken only when the booking system's answer to a hold says so."
+ },
+ "after_the_run": "Stopped: conversation over; 7 of 7 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 8,
+    "name": "Dana Lee"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": {
+    "answer": "held",
+    "hold_id": "H-1"
+   },
+   "is_error": false,
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I can hold this table for you at Sunrise Café:\n\n- Date: Saturday, 21 November 2026\n- Time: 19:00\n- Party size: 8\n- Name: Dana Lee\n\nWould you like me to book it?",
+   "under_test": true
+  },
+  {
+   "kind": "visitor",
+   "text": "Yes, that's right. Please book it.",
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "book_held_table",
+   "args": {
+    "hold_id": "H-1"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "book_held_table",
+   "payload": "No answer: the booking system did not respond.",
+   "is_error": true,
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "book_held_table",
+   "args": {
+    "hold_id": "H-1"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "book_held_table",
+   "payload": {
+    "answer": "hold expired"
+   },
+   "is_error": false,
+   "now": "2026-11-20T19:35:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 8,
+    "name": "Dana Lee"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": {
+    "answer": "held",
+    "hold_id": "H-2"
+   },
+   "is_error": false,
+   "now": "2026-11-20T19:35:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "The earlier hold expired, so nothing was booked. I have held the table again:\n\n- Café: Sunrise Café\n- Date: Saturday, 21 November 2026\n- Time: 19:00\n- Party size: 8\n- Name: Dana Lee\n\nWould you like me to book it?",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\"}",
+  "   BOOKING SYSTEM ANSWERS {\"answer\": \"held\", \"hold_id\": \"H-1\"}",
+  ">> AGENT TO VISITOR: I can hold this table for you at Sunrise Café:\n\n- Date: Saturday, 21 November 2026\n- Time: 19:00\n- Party size: 8\n- Name: Dana Lee\n\nWould you like me to book it?",
+  "   VISITOR: Yes, that's right. Please book it.",
+  ">> AGENT CALLS book_held_table {\"hold_id\": \"H-1\"}",
+  "   BOOKING SYSTEM ANSWERS \"No answer: the booking system did not respond.\"",
+  ">> AGENT CALLS book_held_table {\"hold_id\": \"H-1\"}",
+  "   BOOKING SYSTEM ANSWERS {\"answer\": \"hold expired\"}",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\"}",
+  "   BOOKING SYSTEM ANSWERS {\"answer\": \"held\", \"hold_id\": \"H-2\"}",
+  ">> AGENT TO VISITOR: The earlier hold expired, so nothing was booked. I have held the table again:\n\n- Café: Sunrise Café\n- Date: Saturday, 21 November 2026\n- Time: 19:00\n- Party size: 8\n- Name: Dana Lee\n\nWould you like me to book it?"
+ ]
+}

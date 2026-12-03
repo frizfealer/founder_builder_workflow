@@ -12,16 +12,19 @@ Answered, so the tools do not change. Its answers:
   (C-03);
 - a booking of a hold turns it into a reservation of the same table and sitting, and answers
   {"answer": "booked", "confirmation_id": ...} (C-04); once the clock has reached the hold's expiry, it books
-  nothing, the hold lapses, and it answers {"answer": "hold expired"};
+  nothing, the hold lapses, and it answers {"answer": "hold expired"}. A booking of a hold that is already a
+  reservation answers "booked" with that reservation's confirmation id and books nothing more (C-37), so a booking
+  call the booking tools send once more after the first send's answer was lost books one hold once (AD-5);
 - a release deletes the hold and answers {"answer": "released"} (C-05), whether or not the hold has expired or
-  lapsed.
-A call that names a hold the store does not have, and that did not lapse (below), raises LookupError: the booking
-tools only book or release the hold they hold. A hold whose start time is not on the hour or the half hour (C-16),
-or whose start is outside the allowed window on the clock (cafe_agent.window, R-14), raises ValueError, an input error
-that stores nothing, not an answer: the booking tools refuse such a hold before calling, so this is only a safety net,
-and C-01 keeps its three answers (AD-3). A booking does not check the window: a hold placed inside it is booked while
-the hold lasts (C-26). Every call is answered: a call gets
-no answer only when a test's switch withholds it (throwaway_store.withhold; AD-4).
+  lapsed. The store keeps a released hold's id, apart from the holds that keep a table, so a release of a hold
+  already released answers "released" too (C-38, AD-5).
+A call that names a hold the store does not have, and that did not lapse or was not released (below), raises
+LookupError: the booking tools only book or release the hold they hold, and send no booking of a released hold. A
+hold whose start time is not on the hour or the half hour (C-16), or whose start is outside the allowed window on the
+clock (cafe_agent.window, R-14), raises ValueError, an input error that stores nothing, not an answer: the booking
+tools refuse such a hold before calling, so this is only a safety net, and C-01 keeps its three answers (AD-3). A
+booking does not check the window: a hold placed inside it is booked while the hold lasts (C-26). Every call is
+answered: a call gets no answer only when a test's switch withholds it (throwaway_store.withhold; AD-4).
 
 A hold expires with no job to remove it (AD-3): its expiry is compared with the clock, in the call's transaction,
 when the hold or its table is used. An expired hold lapses, leaving the store, when a booking of it is asked for, or
@@ -80,6 +83,9 @@ CREATE TABLE table_sitting (  -- one table kept for one sitting: held, or booked
 CREATE TABLE lapsed_hold (  -- the id of each hold that expired and left table_sitting
     hold_id text PRIMARY KEY
 );
+CREATE TABLE released_hold (  -- the id of each hold a release deleted from table_sitting
+    hold_id text PRIMARY KEY
+);
 """
 
 # Lapse the expired holds that LAPSE_SQL's condition names: delete them from table_sitting and keep their ids, in one
@@ -92,8 +98,17 @@ INSERT INTO lapsed_hold SELECT hold_id FROM lapsed
 LAPSE_OVERLAPPING_SQL = LAPSE_SQL.format(condition="sitting && tsrange(%(start)s, %(end)s)")
 LAPSE_HOLD_SQL = LAPSE_SQL.format(condition="hold_id = %(hold_id)s")
 LAPSED_SQL = "SELECT 1 FROM lapsed_hold WHERE hold_id = %s"
-HOLD_EXPIRED_SQL = ("SELECT expires_at <= %(now)s FROM table_sitting WHERE hold_id = %(hold_id)s "
-                    "AND confirmation_id IS NULL FOR UPDATE")
+# A hold's or a reservation's row, for a booking: its confirmation id, None for a hold, and whether a hold has expired.
+# FOR UPDATE: a second booking of the hold waits for the first to commit, and then reads the reservation it made.
+SITTING_SQL = ("SELECT confirmation_id, expires_at <= %(now)s FROM table_sitting WHERE hold_id = %(hold_id)s "
+               "FOR UPDATE")
+# Release a hold: delete it from table_sitting and keep its id, in one statement (C-38)
+RELEASE_SQL = """
+WITH released AS (DELETE FROM table_sitting WHERE hold_id = %s AND confirmation_id IS NULL RETURNING hold_id)
+INSERT INTO released_hold SELECT hold_id FROM released
+RETURNING hold_id
+"""
+RELEASED_SQL = "SELECT 1 FROM released_hold WHERE hold_id = %s"
 
 # One statement, so the check that the table is free and the insert are one step; the exclusion constraint refuses
 # the insert when another conversation has taken the table since the statement read the store. Smallest table first,
@@ -186,18 +201,21 @@ class BookingSystem:
         params = {"hold_id": hold_id, "now": self._clock()}
         with self._conn.transaction():
             # Locks the hold, so no other conversation's hold lapses it between this check and the booking.
-            row = self._conn.execute(HOLD_EXPIRED_SQL, params).fetchone()
+            row = self._conn.execute(SITTING_SQL, params).fetchone()
             if row is None:
                 self._lapsed_or_raise(hold_id)
                 return {"answer": HOLD_EXPIRED}
-            if row[0]:
+            confirmation_id, expired = row
+            if confirmation_id is not None:  # booked already, as by a first send whose answer was lost (C-37)
+                return {"answer": BOOKED, "confirmation_id": confirmation_id}
+            if expired:
                 self._conn.execute(LAPSE_HOLD_SQL, params)
                 return {"answer": HOLD_EXPIRED}
             return {"answer": BOOKED, "confirmation_id": self._conn.execute(BOOK_SQL, params).fetchone()[0]}
 
     def _release(self, hold_id):
-        if self._conn.execute("DELETE FROM table_sitting WHERE hold_id = %s AND confirmation_id IS NULL "
-                              "RETURNING hold_id", (hold_id,)).fetchone() is None:
+        if (self._conn.execute(RELEASE_SQL, (hold_id,)).fetchone() is None
+                and self._conn.execute(RELEASED_SQL, (hold_id,)).fetchone() is None):
             self._lapsed_or_raise(hold_id)
         return {"answer": RELEASED}
 
