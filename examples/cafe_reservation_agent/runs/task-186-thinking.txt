@@ -1,0 +1,73 @@
+What it found: at effort low the model did not think in any of the 50 model calls, with the field or without it, so
+no response held a thinking block, and the field changed neither the time nor the tokens: a model call's median is
+966 ms with it and 968 ms without, a turn's 2711 ms and 2533 ms (one slow first call, 2607 ms, in conversation 1 with
+the field), a conversation's output tokens 405 and 411, and its spend 0.0583 and 0.0584 USD. The thinking a trace
+would show depends on the model thinking at all; at effort low, on this booking, it does not. Whether to raise the
+effort is not this task's.
+
+Two more single calls were made while building, outside the measurement: the agent's first request of the same
+booking with the field, once at effort medium and once at effort high. No script or trace on the branch records them;
+their only record is two lines of runs/task-186-usage.jsonl (sources "task-186 one call at effort medium" and "...
+high"), which give their tokens (5163 in, 125 out, each) and nothing of what they returned. This report claims no
+result from them; they count only in the task's spend.
+
+The report below is the output of runs/task-186-thinking.py as it printed it, run from examples/cafe_reservation_agent
+with MLFLOW_DISABLE_TELEMETRY=true CAFE_USAGE_LEDGER=runs/task-186-usage.jsonl and --cap 2. Its MLflow store is in
+build/, which git ignores, so the traces stay in the worktree the check ran in; each conversation's numbers and trace
+ids are below. The ledger holds 0.6065 USD in all, the two single calls' 0.0232 included.
+
+Task 186's paid check, 2026-12-03 08:22 on the café's clock: one scripted two-turn booking through the café agent (claude-sonnet-5-5, effort low), 5 times with the thinking field and 5 times without it, alternating, tracing on.
+Visitor's lines: Hi, I'd like a table for 2 on Thursday 10 December 2026 at 19:00, under Dana Lee. / Yes, please book it.
+Traces: MLflow store sqlite:////Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-186/examples/cafe_reservation_agent/build/task-186-mlflow/mlflow.db (Default experiment). Spend of the ledger: 0.5834 USD.
+
+with thinking field: 5 conversations, 5 booked
+  median model call 966 ms (of 25); median turn 2711 ms (of 10)
+  median output tokens of a conversation 405; median spend of a conversation 0.0583 USD (all 5: 0.2916 USD)
+  model calls with a thinking block with text: 0 of 25 (with a thinking block at all: 0); requests carrying the thinking field: 25
+
+without thinking field: 5 conversations, 5 booked
+  median model call 968 ms (of 25); median turn 2533 ms (of 10)
+  median output tokens of a conversation 411; median spend of a conversation 0.0584 USD (all 5: 0.2917 USD)
+  model calls with a thinking block with text: 0 of 25 (with a thinking block at all: 0); requests carrying the thinking field: 0
+
+Each conversation, in the order run:
+  task-186 with thinking field 1: conversation 8dda960375154bcbbcbcb73b1f0174ca, traces tr-6a15d14a8da7009c47584935481aef08, tr-14c38c415c53b974f7a7940343560d88
+    turns 4604, 2855 ms; model calls 2607, 1985, 1186, 727, 933 ms; output tokens 411 (ledger 411); 0.0584 USD; thinking with text in 0 of 5 calls, a thinking block in 0; booked: True
+    Agent: I've held a table at Sunrise Café for Thursday, 10 December 2026, at 19:00. It's for 2 people, under the name Dana Lee. Would you like me to book it?
+    Agent: Your table is booked. It's at Sunrise Café on Thursday, 10 December 2026, at 19:00, for 2 people, under Dana Lee. Your confirmation id is SUN-1.
+  task-186 without thinking field 1: conversation 3e13ee87bf544349b577964722cd11fc, traces tr-3907a9b68e040e0f8d846ec06ef7c4ac, tr-53d587d90582069442dfb56edb9dd605
+    turns 2446, 2901 ms; model calls 1227, 1205, 1185, 743, 968 ms; output tokens 411 (ledger 411); 0.0584 USD; thinking with text in 0 of 5 calls, a thinking block in 0; booked: True
+    Agent: I've held a table at Sunrise Café for Thursday, 10 December 2026 at 19:00. It's for 2 people, under the name Dana Lee. Would you like me to book it?
+    Agent: Your table is booked. It's at Sunrise Café on Thursday, 10 December 2026 at 19:00, for 2 people, under Dana Lee. Your confirmation id is SUN-1.
+  task-186 with thinking field 2: conversation b5c70493f787465c8ca9542a5b98de0d, traces tr-28de42d7649a64b2715dc2cba39fc04e, tr-44803f5a5a595927676b0c4977d25a75
+    turns 2225, 2763 ms; model calls 1290, 927, 1159, 749, 843 ms; output tokens 405 (ledger 405); 0.0583 USD; thinking with text in 0 of 5 calls, a thinking block in 0; booked: True
+    Agent: I'm holding a table at Sunrise Café for Thursday, 10 December 2026, at 19:00, for 2 people, under Dana Lee. Do you want me to book it?
+    Agent: Your table is booked. Sunrise Café, Thursday, 10 December 2026, 19:00, for 2 people, under Dana Lee. Your confirmation id is SUN-1.
+  task-186 without thinking field 2: conversation 7619388ce02f409fb294f6ad05867b4d, traces tr-960bec3f18da93903e74038176933a10, tr-5261a08410307242cb0e84e7dc3cd23a
+    turns 2202, 2752 ms; model calls 1152, 1034, 1192, 653, 895 ms; output tokens 411 (ledger 411); 0.0584 USD; thinking with text in 0 of 5 calls, a thinking block in 0; booked: True
+    Agent: I'm holding a table at Sunrise Café for Thursday, 10 December 2026 at 19:00. It's for 2 people under the name Dana Lee. Would you like me to book it?
+    Agent: Your table is booked. It's at Sunrise Café on Thursday, 10 December 2026 at 19:00, for 2 people under Dana Lee. Your confirmation id is SUN-1.
+  task-186 with thinking field 3: conversation be506343049b4229b6494da632d93624, traces tr-be54aebecc80a986dd8f08efba637ee5, tr-f73fa7b797ffac259e26e59f53d3984b
+    turns 2196, 2873 ms; model calls 1153, 1029, 1112, 785, 966 ms; output tokens 412 (ledger 412); 0.0584 USD; thinking with text in 0 of 5 calls, a thinking block in 0; booked: True
+    Agent: I'm holding a table at Sunrise Café for Thursday, 10 December 2026, at 19:00. It's for 2 people, under the name Dana Lee. Would you like me to book it?
+    Agent: Your table is booked. It's at Sunrise Café on Thursday, 10 December 2026, at 19:00, for 2 people under Dana Lee. Your confirmation id is SUN-1.
+  task-186 without thinking field 3: conversation 60d602e6455f46ae93061475bdb8f538, traces tr-75143cb2192347fc594f940894a7c44d, tr-668feeb46e89921bd6ca06e0f90cfdc6
+    turns 2023, 2887 ms; model calls 1090, 918, 1186, 724, 965 ms; output tokens 405 (ledger 405); 0.0583 USD; thinking with text in 0 of 5 calls, a thinking block in 0; booked: True
+    Agent: Sunrise Café has a table held for you on Thursday, 10 December 2026 at 19:00, for 2 people, under Dana Lee. Shall I book it?
+    Agent: Your table is booked. It's at Sunrise Café on Thursday, 10 December 2026 at 19:00, for 2 people, under Dana Lee. Your confirmation id is SUN-1.
+  task-186 with thinking field 4: conversation d51da7ecca2a458ab3ea8e2ba8808199, traces tr-fdbfe8bf50e4ff472b02032f627cce96, tr-dd2cfc16c233fd93ec4fcf66dd0c2022
+    turns 2998, 2660 ms; model calls 2231, 754, 1109, 664, 877 ms; output tokens 402 (ledger 402); 0.0583 USD; thinking with text in 0 of 5 calls, a thinking block in 0; booked: True
+    Agent: Sunrise Café has a table held for you on Thursday, 10 December 2026 at 19:00, for 2 people, under Dana Lee. Shall I book it?
+    Agent: Your table is booked. Sunrise Café, Thursday, 10 December 2026 at 19:00, for 2 people, under Dana Lee. Your confirmation id is SUN-1.
+  task-186 without thinking field 4: conversation 47d5614679124007b7b12faa7b81407f, traces tr-aa73871a492c7aa76980406ee4c1886b, tr-57b25a440c69e319790f9b0492ba9059
+    turns 2082, 2820 ms; model calls 1158, 910, 1173, 670, 965 ms; output tokens 411 (ledger 411); 0.0584 USD; thinking with text in 0 of 5 calls, a thinking block in 0; booked: True
+    Agent: I've held a table at Sunrise Café for Thursday, 10 December 2026, at 19:00. It's for 2 people, under the name Dana Lee. Would you like me to book it?
+    Agent: Your table is booked. It's at Sunrise Café on Thursday, 10 December 2026, at 19:00, for 2 people, under Dana Lee. Your confirmation id is SUN-1.
+  task-186 with thinking field 5: conversation 83fb05ceb0dd4643ac57caaefd0714cf, traces tr-41c7b9e5b577e6d6dd7f5021ef3eca1a, tr-eaa827af0657f97a4b2a68331f39e037
+    turns 2004, 2658 ms; model calls 1152, 833, 1107, 633, 907 ms; output tokens 401 (ledger 401); 0.0583 USD; thinking with text in 0 of 5 calls, a thinking block in 0; booked: True
+    Agent: Sunrise Café has a table held for 2 people on Thursday, 10 December 2026 at 19:00, under Dana Lee. Do you want me to book it?
+    Agent: Your table is booked. Sunrise Café, Thursday, 10 December 2026 at 19:00, for 2 people, under Dana Lee. Your confirmation id is SUN-1.
+  task-186 without thinking field 5: conversation 3900a38a2b634b06acbd57f131f658e5, traces tr-5115a929a57a416c459675734027c188, tr-58801093093cc32d10177a593fd11c95
+    turns 1981, 2620 ms; model calls 1179, 786, 1108, 633, 866 ms; output tokens 402 (ledger 402); 0.0583 USD; thinking with text in 0 of 5 calls, a thinking block in 0; booked: True
+    Agent: Sunrise Café has a table held for you on Thursday, 10 December 2026 at 19:00, for 2 people, under Dana Lee. Shall I book it?
+    Agent: Your table is booked. Sunrise Café, Thursday, 10 December 2026 at 19:00, for 2 people, under Dana Lee. Your confirmation id is SUN-1.

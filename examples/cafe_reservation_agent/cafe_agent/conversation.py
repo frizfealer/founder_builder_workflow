@@ -21,6 +21,10 @@ from cafe_agent.window import WINDOW, on_cafe_clock
 MODEL = "claude-sonnet-5-5"
 EFFORT = "low"  # a chat turn with at most a few tool calls
 MAX_TOKENS = 4000
+# A summary of the model's thinking in each response, which a conversation's trace shows (task 186). The model thinks
+# adaptively, as it does with no thinking field, and under the default display, "omitted", its thinking block comes
+# back with empty text; the thinking is billed the same under either display.
+THINKING = {"type": "adaptive", "display": "summarized"}
 MAX_MODEL_CALLS_PER_TURN = 8  # a refused tool call reaches no booking system, so nothing else bounds a turn
 
 CAFE = "Sunrise Café"
@@ -268,10 +272,13 @@ class Conversation:
         system = instructions(self._clock())
         with self._recorder.turn(text) as turn:
             for _ in range(MAX_MODEL_CALLS_PER_TURN):
-                r = turn.model_call(self._create, model=MODEL, max_tokens=MAX_TOKENS, output_config={"effort": EFFORT},
-                                    system=system, tools=TOOLS, messages=self._messages)
+                r = turn.model_call(self._create, model=MODEL, max_tokens=MAX_TOKENS, thinking=THINKING,
+                                    output_config={"effort": EFFORT}, system=system, tools=TOOLS,
+                                    messages=self._messages)
                 if r.stop_reason in ("refusal", "max_tokens"):
                     raise RuntimeError(f"the model stopped with {r.stop_reason!r}")
+                # The response's blocks as they came, its thinking blocks included: the Messages API requires a
+                # thinking block back unchanged in the next request while tools are used
                 self._messages.append({"role": "assistant", "content": r.content})
                 for block in r.content:
                     if block.type == "text" and block.text.strip():

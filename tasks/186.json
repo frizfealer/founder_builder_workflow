@@ -19,10 +19,13 @@
     "implementation",
     "agent-eval"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 495193,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-03",
-  "finished": "",
+  "finished": "2026-12-03",
   "outside_needs": [
     "claude-api"
   ],
@@ -37,5 +40,37 @@
     "risk": "Low. The model already thinks under the same adaptive setting; only what is returned changes. The worst case is slower replies, which the paid check measures before any tester sees it.",
     "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls (the paid gate again and 10 short conversations). A guess of 300,000 to 600,000 agent tokens; estimates by Claude in chat have run low."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-03 on the owner's word; set Ready by the owner on 2026-12-03."
+  "draft_note": "Written by Claude in chat on 2026-12-03 on the owner's word; set Ready by the owner on 2026-12-03.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/186-1.md (job c, line 5)",
+      "rejected": "RULING: FAILS",
+      "why": "Task 182's six scenarios were the only saved gate runs this change voided, and the failed first try was the LLM judge's error on a right reply, so a kept-and-reported rerun with no code change still shows the agent passes 3 of 3.",
+      "would_change": "The owner saying 3 of 3 means the first try only or a rate over every run made, or that the café paid gate means both gates of the 2026-12-02 report."
+    },
+    {
+      "chosen": "rerun the paid gate once with no code change after try 1 failed on the judge, keeping try 1 as runs/task-186-try-1",
+      "rejected": "parking the task as failed",
+      "why": "The agent's reply was right, gate.py prescribes keeping an earlier try, and the judge's gap went to Proposed task 187; this is the first no-change rerun on record.",
+      "would_change": "A rule that a gate retried with no code change does not count."
+    },
+    {
+      "chosen": "the 'without the field' runs remove the field in a Recorder subclass before the call",
+      "rejected": "a switch in the product code, or removing it inside create",
+      "why": "The trace then records the request exactly as sent, and the product gains no switch for a one-off measurement.",
+      "would_change": "A need to rerun the measurement from the product itself."
+    },
+    {
+      "chosen": "fix pass on review 186-1's three minor findings (an unrecorded claim about two single calls taken out, an unused parameter removed, the check compares instructions(now) too)",
+      "rejected": "leaving them in the review file",
+      "why": "All three were on files only the branch has (checks.py unmerged exit 0); the re-check (tasks/reviews/186-2.md) passed.",
+      "would_change": "nothing"
+    },
+    {
+      "chosen": "keep Proposed task 187 as the builder wrote it, with its summary checked against task-fields.md",
+      "rejected": "a second Proposed task",
+      "why": "It names an earlier file (judge_cases.json) and the problem, so rule 2 allows it, and it is the run's one task for earlier problems for task 186.",
+      "would_change": "The owner judging the judge's error a one-off not worth a case."
+    }
+  ]
 }

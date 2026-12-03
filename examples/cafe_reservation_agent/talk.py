@@ -28,7 +28,8 @@ and name it in CAFE_TRACING_URI, the setting that switches tracing on:
       CAFE_USAGE_LEDGER=runs/task-<id>-usage.jsonl uv run python talk.py
 
 The traces are seen in a browser at http://127.0.0.1:5050: the Default experiment, its traces, where the
-conversation's id, which the command shows at its end, is their session. With CAFE_TRACING_URI set, the command
+conversation's id, which the command shows at its end, is their session. The model's thinking, when it thinks, shows
+in a model call's response in the trace, as a summary in a thinking block. With CAFE_TRACING_URI set, the command
 refuses to start when no MLflow server answers there; without it, nothing is recorded and MLflow is not loaded.
 
 Like throwaway_store.py, the command sits beside the cafe_agent package, not in it: the product does not ship it.
