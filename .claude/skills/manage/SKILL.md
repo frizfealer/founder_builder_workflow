@@ -361,12 +361,13 @@ All from the repo root, all with `python3`:
   line `checks.py fallback` gives for each product spec a merged task changed. It exits 0 otherwise,
   a Needs you with no item included, and 2 when it cannot read the file or a run in it, a newest run
   with no `### Needs you` heading included, or check.py cannot load a spec's model.
-- `scripts/checks.py fallback [<spec> <from> <to>]`: for a product spec folder (one that holds a
-  `model.py` and a `rules.md`, not under `eval/` or a `tests/` folder) at two commits, the number of
-  chart states in which the fallback step is the agent's only step at each and the chart states the
-  second adds, or `no change`. The states are agent-spec's `check.py` `fallback_states`, from the
-  script in this checkout; `reads.txt` lists it, so a change to it runs the manager's tests. With no
-  argument, during a run: that line for each product spec changed since `run-start`. Exit 2 when
+- `scripts/checks.py fallback [<spec> <from> <to>]`: for a spec folder (any folder that holds a
+  `model.py`) at two commits, the number of chart states in which the fallback step is the agent's
+  only step at each and the chart states the second adds, or `no change`. The states are
+  agent-spec's `check.py` `fallback_states`, from the script in this checkout; `reads.txt` lists it,
+  so a change to it runs the manager's tests. With no argument, during a run: that line for each
+  product spec (a folder that holds a `model.py` and a `rules.md`, not under `eval/` or a `tests/`
+  folder) changed since `run-start`. Exit 2 when neither commit holds `<spec>/model.py`, when
   check.py cannot load a model, or with no argument when no run is active.
 - `scripts/checks.py run-start | run-end`: mark a run active with `.git/manage-run-active`.
   While it exists, the `PreToolUse` hook in `.claude/settings.json` (`checks.py push-hook`)

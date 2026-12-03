@@ -80,16 +80,18 @@
                                            otherwise, a Needs you with no item included; 2 when it
                                            cannot read the file or a run in it, a newest run with
                                            no "### Needs you" heading included, or cannot count
-  checks.py fallback [<spec> <from> <to>]  for the product spec folder <spec> (one holding a
-                                           model.py and a rules.md, not under eval/ or a tests/
-                                           folder) at two commits: the number of chart states in
+  checks.py fallback [<spec> <from> <to>]  for the spec folder <spec> (any folder holding a
+                                           model.py) at two commits: the number of chart states in
                                            which the fallback step is the agent's only step at each
                                            and the chart states <to> adds, or "no change", from
                                            agent-spec's check.py (fallback_states). With no
                                            argument, during a run: that line for each product spec
-                                           changed since run-start, the run report's lines under
-                                           "### Fallback row". Exit 2 when check.py cannot load a
-                                           model, or with no argument when no run is active
+                                           (a folder holding a model.py and a rules.md, not under
+                                           eval/ or a tests/ folder) changed since run-start, the
+                                           run report's lines under "### Fallback row". Exit 2 when
+                                           neither commit holds <spec>/model.py, when check.py
+                                           cannot load a model, or with no argument when no run is
+                                           active
   checks.py glossary [<file>]              the glossary, GLOSSARY.md at the repo's root by default:
                                            exit 1 naming each entry that lacks its word, its one
                                            line of meaning or its "defined in: <file>" line (an
@@ -1161,12 +1163,17 @@ def changed_specs(repo, start, end):
                   if any(p.startswith(f"{d}/") for p in changed))
 
 
+def holds_model(repo, spec, rev):
+    """Whether rev holds a model.py in the folder spec, a path from the repo's root."""
+    return bool(git(repo, "ls-tree", "--name-only", rev, "--", f"{spec}/{SPEC_FILES[0]}").stdout)
+
+
 def fallback_states_at(repo, spec, rev):
     """check.py's fallback_states for the spec folder as rev holds it: {chart state: reachable
-    states}, in check.py's order; {} when rev holds no such spec folder or its model names no
+    states}, in check.py's order; {} when rev holds no model.py in the folder or its model names no
     FALLBACK, where check.py lists none. Raises RuntimeError when check.py cannot give it: the model
     fails to load or to walk, or check.py does not finish."""
-    if spec not in spec_folders(repo, rev):
+    if not holds_model(repo, spec, rev):
         return {}
     with tempfile.TemporaryDirectory() as tmp:
         names = git(repo, "ls-tree", "-r", "-z", "--name-only", rev, "--", f"{spec}/").stdout.split("\0")
@@ -1191,7 +1198,11 @@ def fallback_states_at(repo, spec, rev):
 def fallback_line(repo, spec, start, end):
     """The run report's line for the spec folder between two commits: the number of chart states in
     which the fallback step is the agent's only step at each and the chart states end adds, or
-    "no change" when the two list the same states. Raises RuntimeError like fallback_states_at."""
+    "no change" when the two list the same states. Any folder holding a model.py at either commit
+    counts; the product-spec filter is changed_specs'. Raises ValueError when neither commit holds
+    one, such as for a mistyped path, RuntimeError like fallback_states_at."""
+    if not (holds_model(repo, spec, start) or holds_model(repo, spec, end)):
+        raise ValueError(f"neither {start} nor {end} holds {spec}/{SPEC_FILES[0]}")
     before, after = fallback_states_at(repo, spec, start), fallback_states_at(repo, spec, end)
     states = lambda s: f"{len(s)} chart state{'' if len(s) == 1 else 's'}"
     if set(before) == set(after):

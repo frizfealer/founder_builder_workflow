@@ -1,5 +1,5 @@
 """Task 183: the run report counts the cases a spec leaves to its fallback row. checks.py fallback gives,
-for a product spec at two commits, the number of chart states in which the fallback step is the agent's
+for a spec folder at two commits, the number of chart states in which the fallback step is the agent's
 only step at each and the chart states the second adds, read from agent-spec's check.py; during a run,
 with no argument, it gives that line for each product spec a merged task changed. report-form, during a
 run, and the hook on the run report's commit refuse a newest run that lacks one of those lines under
@@ -105,6 +105,25 @@ def test_fallback_counts_no_state_for_a_spec_absent_or_without_a_fallback_row(re
     with_row = commit(repo, "the spec names its fallback row")
     assert cli(repo, "fallback", SPEC, empty, with_row)[1] == line(0, 1, "Asked about menu")
     assert cli(repo, "fallback", SPEC, no_row, with_row)[1] == line(0, 1, "Asked about menu")
+
+
+def test_fallback_counts_any_folder_holding_a_model_when_given_one(repo):
+    """Should count, for a spec folder given by name, the states of any folder holding a model.py, one under eval/ or without a rules.md included, as the product-spec filter is for the no-argument form only."""
+    folder = "eval/x/results/run-1/spec-final"
+    write_spec(repo, ["hours", "menu"], folder=folder, rules=False)
+    first = commit(repo, "a spec folder under eval/ with no rules.md")
+    write_spec(repo, ["hours", "menu", "parking"], folder=folder, rules=False)
+    second = commit(repo, "it takes questions about parking")
+    code, out, _ = cli(repo, "fallback", folder, first, second)
+    assert (code, out) == (0, line(1, 2, "Asked about parking").replace(SPEC, folder, 1)), out
+
+
+def test_fallback_exits_2_when_neither_commit_holds_the_folders_model(repo):
+    """Should exit 2 naming the folder when neither commit holds a model.py in it, such as a mistyped path, rather than count 0."""
+    write_spec(repo, ["hours", "menu"])
+    tip = commit(repo, "a toy spec")
+    code, out, _ = cli(repo, "fallback", "examples/toy/spce", tip, tip)
+    assert code == 2 and "examples/toy/spce/model.py" in out, out
 
 
 def test_fallback_exits_2_when_check_py_cannot_load_the_model(repo):
