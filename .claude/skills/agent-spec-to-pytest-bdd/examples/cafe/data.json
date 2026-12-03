@@ -143,13 +143,14 @@
         },
         "required": ["date", "time", "party_size", "name", "request_key"]
       },
-      "args": {"date": "date", "time": "time", "party_size": "party_size", "name": "name", "request_key": "request_key"},
+      "args": {"date": "date", "time": "time", "party_size": "party_size", "name": "name"},
+      "request_key_arg": "request_key",
       "model_step": "agent holds the table",
       "source": "from the spec",
       "ref": ["C-01", "C-39"],
       "quote": ["hold a table", "A call to hold a table answers \"held\", answers \"taken\", or gets no answer.", "Each hold call carries a request key"],
       "wording": "builder's own",
-      "note": "the tool is listed in the Systems row of C-01's system; the tool name, argument names, argument formats and description wording are free choices. Task 182: the request_key argument is C-39's request key, which the café's booking system stores with the hold and answers a hold call carrying again with that same hold; a scripted agent gives each hold it asks for the next of values.request_keys, and the call it sends once more the same one (harness/agents.py hold_call), and the café agent's booking tools a key of their own"
+      "note": "the tool is listed in the Systems row of C-01's system; the tool name, argument names, argument formats and description wording are free choices. Task 182: the request_key argument, which request_key_arg names, is C-39's request key, which the café's booking system stores with the hold and answers a hold call carrying again with that same hold. It names the hold asked for, not the table, so 'args' leaves it out and holds the terms alone, each a 'values' key; a scripted agent gives each hold it asks for the next of values.request_keys, and the call it sends once more the same one (harness/agents.py hold_call), and the café agent's booking tools a key of their own"
     },
     "book": {
       "name": "book_held_table",

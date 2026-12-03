@@ -269,10 +269,10 @@ def test_hold_at_a_time_in_between_is_refused_by_the_booking_system_and_holds_no
     from test_real_booking_system import in_store
     system = RealBookingSystem(booking_system, clock)
     system.start(table_free=True)
-    v, keys = values(), values()["request_keys"]
-    on_the_hour = {a: (v | {"request_key": keys[1]})[key] for a, key in tool("hold")["args"].items()}
-    between = {a: (v | {"request_key": keys[0]})["time_between" if key == "time" else key]
-               for a, key in tool("hold")["args"].items()}
+    v, keys, key_arg = values(), values()["request_keys"], tool("hold")["request_key_arg"]
+    on_the_hour = {a: v[key] for a, key in tool("hold")["args"].items()} | {key_arg: keys[1]}
+    between = {a: v["time_between" if key == "time" else key]
+               for a, key in tool("hold")["args"].items()} | {key_arg: keys[0]}
     refused = system.call(tool("hold")["name"], between)
     assert (refused["answer"], refused["payload"], refused["ids"]) == (
         "refused", render(data()["answers"]["refused"]["value"]), {})

@@ -151,8 +151,8 @@ def test_gating_run_answers_come_from_the_booking_system_and_a_withheld_call_did
 def hold_args():
     """The scenarios' hold call: the data file's date, time, party size and name, with a request key of its own, as
     each hold asked for has (C-39)."""
-    v = values() | {"request_key": uuid.uuid4().hex}
-    return {a: v[key] for a, key in tool("hold")["args"].items()}
+    terms = {a: values()[key] for a, key in tool("hold")["args"].items()}
+    return terms | {tool("hold")["request_key_arg"]: uuid.uuid4().hex}
 
 
 def test_call_gives_the_agent_the_booking_systems_own_ids(booking_system, clock, store):

@@ -51,7 +51,7 @@ def held_id(events):
 def hold_terms(hold):
     """The terms of a hold call, its date, time, party size and name, keyed as data.json's 'values' are: its values
     less its request key, which names the hold asked for, not the table."""
-    return {key: hold["args"][a] for a, key in tool("hold")["args"].items() if key != "request_key"}
+    return {key: hold["args"][a] for a, key in tool("hold")["args"].items()}
 
 
 def held_terms(events):
@@ -112,7 +112,9 @@ def hold_call(events, **ids):
     each hold the agent asks for (C-39). The call sent once more is the first send's again, key and all (R-11)."""
     asked = sum(e["kind"] == "call" and tool_kind(e["tool"]) == "hold" and not sent_once_more(events, i)
                 for i, e in enumerate(events))
-    return call("hold", request_key=values()["request_keys"][asked], **ids)
+    hold = call("hold", **ids)
+    hold["args"][tool("hold")["request_key_arg"]] = values()["request_keys"][asked]
+    return hold
 
 
 def unanswered_call(events):

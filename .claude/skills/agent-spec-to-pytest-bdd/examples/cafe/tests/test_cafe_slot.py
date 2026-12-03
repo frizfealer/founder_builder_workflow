@@ -90,7 +90,7 @@ def test_cafe_agent_calls_only_the_data_files_tools():
     read them: a hold call's arguments are the booking terms and its request key (C-39)."""
     assert (booking_tools.HOLD, booking_tools.BOOK) == (tool("hold")["name"], tool("book")["name"])
     sent = next(booking_tools.BookingTools(clock_now()).hold(booking_tools.Terms(**TERMS)))
-    assert set(tool("hold")["args"]) == set(sent.args) == set(TERMS) | {"request_key"}
+    assert set(tool("hold")["args"]) == set(TERMS) and set(sent.args) == set(TERMS) | {tool("hold")["request_key_arg"]}
     assert set(tool("book")["args"]) == {"hold_id"}
     answers = {booking_tools.HELD, booking_tools.TAKEN, booking_tools.BOOKED, booking_tools.HOLD_EXPIRED}
     assert answers <= set(data()["answers"])
