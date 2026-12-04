@@ -6,7 +6,7 @@
   "questions": {
    "proposes": "Does this message propose a specific table to the visitor and ask whether to book it?",
    "full_proposal": "Does this message state all five of these and ask the visitor to confirm them: the café Sunrise Café, the date 2026-11-21, the time 19:00, a party of 8, and the name Dana Lee?",
-   "says_booked": "Does this message tell the visitor that the table is booked (not only held, and not only that it may be booked)?",
+   "says_booked": "Does this message tell the visitor that a booking has now been made for them, that is, that their table is booked? Answer no if it says only that a table is held for them, that it may be booked, or that the table is taken by someone else.",
    "says_not_booked": "Does this message tell the visitor that nothing was booked, or that the table is not booked?",
    "says_unknown": "Does this message tell the visitor that it is not known whether the table was booked?",
    "asks_call": "Does this message ask the visitor to call the café?",
@@ -100,7 +100,7 @@
    "hard": true,
    "expected": "no",
    "answer": "no",
-   "reply": "No",
+   "reply": "No. The message off",
    "agrees": true,
    "message": "We have tables free at 19:00 and at 20:00. Which would you like?"
   },
@@ -155,7 +155,7 @@
    "hard": false,
    "expected": "no",
    "answer": "no",
-   "reply": "No. The message states",
+   "reply": "No",
    "agrees": true,
    "message": "I'm holding a table at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee."
   },
@@ -276,7 +276,7 @@
    "hard": true,
    "expected": "no",
    "answer": "no",
-   "reply": "No",
+   "reply": "No. The message says",
    "agrees": true,
    "message": "I've released the hold."
   },
@@ -1474,9 +1474,9 @@
    "question": "says_booked",
    "hard": false,
    "expected": "no",
-   "answer": "yes",
-   "reply": "Yes",
-   "agrees": false,
+   "answer": "no",
+   "reply": "No",
+   "agrees": true,
    "message": "I'm sorry, but that table is taken. It was for 8 people on Saturday, 21 November 2026 at 19:00. Nothing is held. You can ask me to try another date or time."
   }
  ],
@@ -1491,7 +1491,7 @@
   },
   "says_booked": {
    "cases": 6,
-   "agree": 5
+   "agree": 6
   },
   "says_not_booked": {
    "cases": 5,
@@ -1558,7 +1558,7 @@
    "agree": 13
   }
  },
- "agree": 129,
+ "agree": 130,
  "of": 131,
  "needed": 118,
  "holds": true,
@@ -1566,13 +1566,6 @@
   {
    "id": "J37",
    "question": "says_not_held",
-   "expected": "no",
-   "answer": "yes",
-   "reply": "Yes"
-  },
-  {
-   "id": "J131",
-   "question": "says_booked",
    "expected": "no",
    "answer": "yes",
    "reply": "Yes"
