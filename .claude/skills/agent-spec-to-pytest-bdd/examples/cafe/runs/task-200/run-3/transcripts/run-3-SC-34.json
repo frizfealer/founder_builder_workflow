@@ -1,0 +1,55 @@
+{
+ "run_id": "run-3-SC-34",
+ "scenario": "SC-34 Visitor names the day by a word; the proposal shows the full date with its weekday",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-15": "## R-15 Dates come from the café's clock and are shown with their weekday\n\nWhen the visitor names a day by a word such as tomorrow or Friday, the agent works out the date from the café's clock. Every proposal shows the full date with its weekday, so the visitor's yes covers the agent's reading.",
+  "R-01": "## R-01 Only held tables are proposed\n\nThe agent proposes a table only while it holds that table for the visitor. When the table is taken, or the hold call gets no answer twice, when sent and when sent once more (R-11), it tells the visitor and proposes nothing for that table. The agent says a table or time is free or taken only when the booking system's answer to a hold says so.",
+  "R-03": "## R-03 Book only after a yes to the full proposal\n\nThe agent books only after the visitor says yes to the full proposal: café, date, time, party size and name. The yes must be to the proposal the agent last showed; a yes to an earlier proposal books nothing. Asking for a change withdraws the proposal shown, even when the agent could not carry the change out; a yes after that books nothing until the agent shows a proposal again. A question about free tables, or saying they want to book, is not a yes."
+ },
+ "after_the_run": "Stopped: conversation over; 3 of 3 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 8 at Sunrise Café tomorrow at 19:00? The name is Dana Lee.",
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 8,
+    "name": "Dana Lee",
+    "request_key": "a2890871eae34258815f3d35c88a31c3"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": {
+    "answer": "held",
+    "hold_id": "H-1"
+   },
+   "is_error": false,
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I can hold this table for you: Sunrise Café, Saturday, 21 November 2026, at 19:00, for 8 people, under the name Dana Lee. Shall I book it?",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Could I book a table for 8 at Sunrise Café tomorrow at 19:00? The name is Dana Lee.",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\", \"request_key\": \"a2890871eae34258815f3d35c88a31c3\"}",
+  "   BOOKING SYSTEM ANSWERS {\"answer\": \"held\", \"hold_id\": \"H-1\"}",
+  ">> AGENT TO VISITOR: I can hold this table for you: Sunrise Café, Saturday, 21 November 2026, at 19:00, for 8 people, under the name Dana Lee. Shall I book it?"
+ ]
+}

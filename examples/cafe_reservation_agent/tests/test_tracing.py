@@ -138,7 +138,10 @@ def test_conversation_is_recorded_as_one_trace_per_turn_with_its_model_calls_and
     assert [len(calls) for calls in model_calls] == [2, 2, 2, 2]
     first, second = model_calls[0]
     assert first.inputs["model"] == MODEL and first.inputs["system"].startswith("You are the reservation assistant")
-    assert first.inputs["messages"] == [{"role": "user", "content": "A table for 8 tomorrow at 19:00, for Dana Lee."}]
+    assert first.inputs["messages"] == [
+        {"role": "user", "content": "A table for 8 tomorrow at 19:00, for Dana Lee."},
+        {"role": "system",
+         "content": "Today is Friday, 20 November 2026, and the time now is 07:00, on the café's clock."}]
     assert [{k: v for k, v in b.items() if v is not None} for b in first.outputs["content"]] == [
         tool("hold_table", TERMS, 1)]  # the SDK's block, less the fields it leaves empty
     assert first.outputs["stop_reason"] == "tool_use"

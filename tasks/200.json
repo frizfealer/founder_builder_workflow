@@ -18,11 +18,14 @@
   "may_edit": [],
   "runs_as": "build",
   "priority": "high",
-  "tokens": null,
+  "tokens": {
+    "agents": 503322,
+    "main_session": "not recorded"
+  },
   "source_chat": "",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-04",
-  "finished": "",
+  "finished": "2026-12-04",
   "tags": [
     "examples",
     "implementation"
@@ -47,5 +50,13 @@
     "risk": "Medium. It changes how the agent is told today's date, which the rule on days named by a word rests on; a wrong form could make the model misread the date with no test noticing. A test with no model and the paid scenario runs guard it, and reverting one merge undoes it.",
     "cost": "One builder run and one review, about the size of task 186, which changed the agent's model call, plus a few US cents for the check and about 0.8 US dollars for the scenario runs, under a cap you set."
   },
-  "draft_note": "Drafted by task 192's builder on 2026-12-04; every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by task 192's builder on 2026-12-04; every field is a draft until the owner sets Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/200-1.md), job c on line (2): the paid history check ran once on an earlier wording of one SYSTEM sentence, and was not run again on the final wording",
+      "rejected": "RULING: FAILS",
+      "why": "Whether a 400 can occur depends on the system prompt and tools staying the same and the history only growing, which the final code keeps, not on that sentence's wording; the control request got the 400, so the check was enforced.",
+      "would_change": "Evidence that anything besides that one sentence changed between the paid run and the merged code, or the owner reading 'run once' as 'run on the bytes that merge'; one more run would cost about 0.08 USD."
+    }
+  ]
 }

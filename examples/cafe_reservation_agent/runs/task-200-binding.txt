@@ -1,0 +1,37 @@
+Run from examples/cafe_reservation_agent, once, as
+  CAFE_USAGE_LEDGER=../../.claude/skills/agent-spec-to-pytest-bdd/examples/cafe/runs/task-200-usage.jsonl \
+      uv run python runs/task-200-binding.py --cap 2 > runs/task-200-binding.txt
+It exited 0; its output follows this note. It ran on the form task 200 merges (the same instructions and tools on
+every call, a system message with the date and time after each visitor message), with an earlier wording of the one
+sentence of the instructions that says where the date is: "After each visitor message, your program adds a system
+message with today's date and the time now, on the café's clock; the latest one is the time now." In its first turn
+the model said it could not see today's date, so the builder reworded that sentence to name the message and to tell
+the model not to ask for the date, before the gate ran. The wording does not bear on the history-editing check this
+run is for: the instructions stay the same on every call either way.
+
+Task 200's paid check, 2026-12-04 22:50 UTC: claude-sonnet-5-5, thinking {'type': 'adaptive', 'display': 'summarized', 'block_binding': {'prefix_mismatch_behavior': 'error'}}, beta thinking-binding-controls-2026-08-01.
+
+Visitor (Today is Friday, 4 December 2026, and the time now is 17:50, on the café's clock.): Hi, I'd like a table for 2 tomorrow at 19:00, under Dana Lee.
+Agent: I can't see today's date on my side, so I can't work out "tomorrow" with certainty. Could you tell me the calendar date you mean, for example 2026-12-05? Once I have it, I'll try to hold a table for 2 at 19:00 under Dana Lee.
+
+Visitor (Today is Friday, 4 December 2026, and the time now is 17:57, on the café's clock.): Make it 3 people, please.
+Agent: I've held a table. Here is the proposal:
+
+Sunrise Café, Saturday, 5 December 2026, at 19:00, for 3 people, under the name Dana Lee.
+
+Would you like me to book it?
+
+Visitor (Today is Friday, 4 December 2026, and the time now is 17:59, on the café's clock.): Yes, please book it.
+Agent: Your table is booked. Sunrise Café, Saturday, 5 December 2026, at 19:00, for 3 people, under Dana Lee. Your confirmation id is SUN-1.
+
+The booking store, before its server is removed:
+  reservation SUN-1: table 3, 2026-12-05 19:00 to 20:30, party of 3, Dana Lee
+
+Model calls: 6; failed: 0.
+Every call sent the same top-level system prompt (SYSTEM) and the same tools: True.
+Every call's messages began with the messages of the call before it: True.
+The program's notes in the last call's messages: ["Today is Friday, 4 December 2026, and the time now is 17:50, on the café's clock.", "Today is Friday, 4 December 2026, and the time now is 17:57, on the café's clock.", "Today is Friday, 4 December 2026, and the time now is 17:59, on the café's clock."].
+Thinking blocks the conversation sent back: 1, of which with a signature: 1.
+Control, the same history and a visitor message, with today's date and time added to the end of the instructions: HTTP 400: Error code: 400 - {'type': 'error', 'error': {'type': 'invalid_request_error', 'message': 'messages.2.content.0: Invalid `signature` in `thinking` block. The block is bound to a different conversation. Remove the block, or set `thinking.block_binding.prefix_mismatch_behavior` to "drop_block". The `system` prompt differs from the one this block was created with.'}, 'request_id': 'req_011ChhW9iRwX2GQSYprEEXqi'}
+
+Spend: 6 calls, 0.0795 USD (36018 input, 750 output tokens); the ledger ../../.claude/skills/agent-spec-to-pytest-bdd/examples/cafe/runs/task-200-usage.jsonl holds 0.0795 USD.
