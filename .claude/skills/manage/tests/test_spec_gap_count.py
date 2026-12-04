@@ -39,9 +39,16 @@ def searchable(path):
     return fold(raw)
 
 
+def reached(r):
+    """Whether the rule would have built a default for this gap: no existing rule settled it and it
+    names no stop (a row's `stop` field, one of the three that still park for the owner)."""
+    return r["settled_by_rules"] is None and "stop" not in r
+
+
 def totals(rows):
-    """The result block's numbers, counted from the rows. An item matches only when each of its cases does."""
-    answered = [r for r in rows if r["owner_answer"]]
+    """The result block's numbers, counted from the rows. The match counts are over the gaps he answered
+    that the rule would reach. An item matches only when each of its cases does."""
+    answered = [r for r in rows if r["owner_answer"] and reached(r)]
     items = defaultdict(list)
     for r in answered:
         items[r["item"]].append(r["match"])
@@ -53,6 +60,7 @@ def totals(rows):
     return {
         "gaps": len(rows),
         "settled_by_rules": sum(r["settled_by_rules"] is not None for r in rows),
+        "answered_outside_the_rule": [r["id"] for r in rows if r["owner_answer"] and not reached(r)],
         "answered": {"cases": len(answered), "items": len(items)},
         "matches": {"cases": count(answered, strict), "items": sum(set(m) <= strict for m in items.values())},
         "matches_in_action": {"cases": count(answered, action),
@@ -68,24 +76,30 @@ def totals(rows):
 def bar_met(t):
     """Task 198's bar, as its notes set it: the default matches his answer in at least 4 of every 5 gaps
     he answered, counted per case and per item on the plain reading of 'matches', and no mismatch
-    could have cost a booking or money."""
+    could have cost a booking or money. A visitor turned away from a table he could have had is a booking
+    lost, so a mismatch costing under either reading of the count's `cost`, narrow or broad, misses it."""
+    cost = t["mismatches_that_could_cost"]
     return (5 * t["matches"]["cases"] >= 4 * t["answered"]["cases"]
             and 5 * t["matches"]["items"] >= 4 * t["answered"]["items"]
-            and not t["mismatches_that_could_cost"]["narrow"])
+            and not cost["narrow"] and not cost["broad"])
 
 
-def row(i, match, item=None, narrow=False):
-    return {"id": f"G{i:02d}", "item": item or f"I{i:02d}", "class": "request", "settled_by_rules": None,
+def row(i, match, item=None, narrow=False, broad=None, settled=None, **extra):
+    return {"id": f"G{i:02d}", "item": item or f"I{i:02d}", "class": "request", "settled_by_rules": settled,
             "owner_answer": {"date": "2026-12-01", "text": "x"}, "match": match,
-            "cost_if_mismatch": None if match == "yes" else {"narrow": narrow, "broad": narrow, "why": "x"}}
+            "cost_if_mismatch": None if match == "yes" else {
+                "narrow": narrow, "broad": narrow if broad is None else broad, "why": "x"},
+            **extra}
 
 
 def test_each_source_quote_is_in_its_file():
-    """Should find every row's quote, whitespace folded, in the repo file the row names as its source."""
+    """Should find every row's quote, whitespace folded, in the repo file the row names as its source,
+    each quote at least three words, so a bare id that any file naming it would hold is not enough."""
     missing = []
     for r in load()["rows"]:
         assert r["sources"], r["id"]
         for s in r["sources"]:
+            assert len(s["quote"].split()) >= 3, (r["id"], s["quote"])
             path = REPO / s["file"]
             if not path.is_file() or fold(s["quote"]) not in searchable(path):
                 missing.append((r["id"], s["file"], s["quote"]))
@@ -120,10 +134,12 @@ def test_result_block_is_what_the_rows_give():
 
 
 def test_count_misses_the_bar():
-    """Should find the bar missed on the saved count: 18 of 24 cases and 10 of 16 items, both under 4 of 5."""
+    """Should find the bar missed on the saved count, G05 and G11 left out as outside the rule: 17 of 22 cases
+    and 10 of 15 items, both under 4 of 5."""
     t = totals(load()["rows"])
-    assert (t["matches"]["cases"], t["answered"]["cases"]) == (18, 24)
-    assert (t["matches"]["items"], t["answered"]["items"]) == (10, 16)
+    assert t["answered_outside_the_rule"] == ["G05", "G11"]
+    assert (t["matches"]["cases"], t["answered"]["cases"]) == (17, 22)
+    assert (t["matches"]["items"], t["answered"]["items"]) == (10, 15)
     assert bar_met(t) is False
 
 
@@ -132,10 +148,14 @@ def test_count_misses_the_bar():
     ([row(1, "yes"), row(2, "yes"), row(3, "yes"), row(4, "no"), row(5, "no")], False),
     ([row(1, "yes"), row(2, "yes"), row(3, "yes"), row(4, "yes"), row(5, "in action only")], True),
     ([row(1, "yes"), row(2, "yes"), row(3, "yes"), row(4, "yes"), row(5, "no", narrow=True)], False),
+    ([row(1, "yes"), row(2, "yes"), row(3, "yes"), row(4, "yes"), row(5, "no", broad=True)], False),
+    ([row(1, "yes"), row(2, "yes"), row(3, "yes"), row(4, "yes"), row(5, "no"), row(6, "no", settled="R-01")], True),
+    ([row(1, "yes"), row(2, "yes"), row(3, "yes"), row(4, "yes"), row(5, "no"), row(6, "no", stop="x")], True),
     ([row(1, "yes", "I1"), row(2, "no", "I1"), row(3, "yes"), row(4, "yes"), row(5, "yes"), row(6, "yes")], True),
     ([row(1, "yes", "I1"), row(2, "no", "I1"), row(3, "yes", "I2"), row(4, "no", "I2"), row(5, "yes"),
       row(6, "yes"), row(7, "yes"), row(8, "yes"), row(9, "yes"), row(10, "yes")], False),
 ])
 def test_bar_counts_cases_items_and_cost(rows, met):
-    """Should meet the bar at 4 of 5 per case and per item with no narrow cost, and miss it otherwise."""
+    """Should meet the bar at 4 of 5 per case and per item over the gaps the rule reaches, with no cost under
+    either reading, and miss it otherwise."""
     assert bar_met(totals(rows)) is met

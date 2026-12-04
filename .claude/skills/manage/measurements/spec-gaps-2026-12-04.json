@@ -1,13 +1,14 @@
 {
   "_about": {
-    "what": "Task 198's count, step 1 of its notes: every spec gap a build or slicing task met from 2026-11-25 to 2026-12-04, with its source files, whether existing rules settled it, the owner's later answer if any, and the cautious default; then, over the gaps he answered, in how many his answer matches the default. tests/test_spec_gap_count.py checks each quote against its file and the result block against the rows.",
+    "what": "Task 198's count, step 1 of its notes: every spec gap a build or slicing task met from 2026-11-25 to 2026-12-04, with its source files, whether existing rules settled it, the owner's later answer if any, and the cautious default; then, over the gaps he answered that the rule would reach, in how many his answer matches the default. tests/test_spec_gap_count.py checks each quote against its file and the result block against the rows.",
     "gap": "A case the café spec (claims, rules, rows of 'What the agent does', model, scenarios) did not cover, or gave two answers to, met by a task whose runs_as is build: a spec update, a product slice or a slicing task. One row is one case. Rows sharing an item were put to the owner, or answered by him, as one question.",
     "sources_read": "tasks/RUNS.md (every run from 2026-11-25 07:23 to 2026-12-04 13:52), tasks/advice and tasks/reviews of those tasks, the task files' decided_for_you, examples/cafe_reservation_agent/spec_findings.json, and the café spec's decision rows and interview log, which date each of his answers.",
     "settled": "settled_by_rules names the rule or ruling that answered the case without the owner (a reading), or is null.",
     "default": "Chosen per row by one order: (1) after a call that got no answer, or a turn the agent cannot reply to, the reply the spec already gives there (R-11, later R-16; R-17); (2) else the reply of the nearest row that sends no hold, booking or release and claims nothing it does not know; (3) else the fallback row R-12 (D-10). Where two readings of a rule differ, the one that holds and books less. Each default was written from the spec as it stood when the gap was met, but after reading his answer; that bias can only raise the match count.",
     "match": "yes: an agent built with the default sends the same calls and says what his answer says. in action only: the same calls and the same facts about the table (held, booked, not known, free or taken) and the same place to turn, with a sentence his answer adds or words differently. no: the calls or those facts differ.",
     "cost": "For each answer that is not a yes: narrow, the default could make, lose or cancel a reservation wrongly, or tell the visitor a reservation exists or not when that is not known, or spend or charge money; broad, also a visitor turned away from a table he could have had.",
-    "bar": "Set in task 198's notes before the count: the default matches his answer in at least 4 of every 5 gaps he answered, and no mismatch would have cost a booking or money. Applied to the plain reading of 'matches', the yes rows, counted both per case and per item; the in-action counts are given beside it and decide nothing.",
+    "bar": "Set in task 198's notes before the count: the default matches his answer in at least 4 of every 5 gaps he answered, and no mismatch would have cost a booking or money. Applied to the plain reading of 'matches', the yes rows, counted both per case and per item; the in-action counts are given beside it and decide nothing. 'Cost a booking' is read to include a visitor turned away from a table he could have had, so a mismatch with a cost under either reading, narrow or broad, misses the bar; G10 and G19 cost only under the broad one, and the match count misses it under either.",
+    "reach": "The match counts take only the answered gaps the rule would reach: none that existing rules settled (G11), and none that names a stop, one of the three that still park for the owner (G05, whose stop field says no cautious default exists). answered_outside_the_rule lists them; with them the count was 18 of 24 cases and 10 of 16 items, also under 4 of 5.",
     "excluded": [
       "F1 and F2 of spec_findings.json: the owner's architecture pass after slice 119, not a build task; F2 (the café's tables, sittings and start times) is a fact only he holds, so it could only lower the match count.",
       "F9 to F12: what follows from his decision in task 163, which runs as you, not gaps.",
@@ -155,7 +156,7 @@
       "case": "The visitor asks again for a table whose hold expired twice; the row for a request would hold it a third time.",
       "sources": [
         {"file": "tasks/RUNS.md", "quote": "task 151's open question on a twice-expired table"},
-        {"file": "tasks/advice/run-2026-11-30-1712.md", "quote": "AD-1"},
+        {"file": "tasks/advice/run-2026-11-30-1712.md", "quote": "No reason holds: AD-1, which the owner accepted, already refuses a third hold of the same table, D-01 says the agent gives up"},
         {"file": ".claude/skills/agent-spec/examples/cafe/interview-log.json", "quote": "keeping the rule after he was told how common booking systems do it"}
       ],
       "settled_by_rules": "Yes: AD-1, D-01 and his answer to C-31, on the advisor's ruling before the run report of 2026-11-30 17:12",
@@ -338,7 +339,7 @@
       "case": "After a change could not be made, a hold may still be in place, and no row says what the agent does on the next request.",
       "sources": [
         {"file": "tasks/RUNS.md", "quote": "after a change could not be made, a hold may still be in place and no row says what the agent does on the next request"},
-        {"file": "tasks/advice/run-2026-11-25-0942.md", "quote": "F2"}
+        {"file": "tasks/advice/run-2026-11-25-0942.md", "quote": "Until the café spec has a fallback row, a build may invent what happens on the next request while a hold may be in place."}
       ],
       "settled_by_rules": null,
       "owner_answer": null,
@@ -351,7 +352,7 @@
       "case": "A hold call for the changed table that got no answer: is that a change the agent could not carry out, which withdraws the proposal?",
       "sources": [
         {"file": "tasks/RUNS.md", "quote": "the builder counts an unanswered hold call for the changed table as a change the agent could not carry out"},
-        {"file": "tasks/advice/110-1.md", "quote": "D-06"}
+        {"file": "tasks/advice/110-1.md", "quote": "An unanswered hold call for the changed table is a third way the agent \"could not carry the change out\""}
       ],
       "settled_by_rules": "Yes: R-03's new sentence and D-06, on the advisor's ruling (job c)",
       "owner_answer": null,
@@ -473,7 +474,7 @@
       "case": "A yes to the proposal shown before a change that failed with every call answered, after a later call that got no answer.",
       "sources": [
         {"file": "tasks/RUNS.md", "quote": "a yes to the proposal shown before a change that failed with every call answered, after a later call that got no answer"},
-        {"file": "tasks/advice/run-2026-12-01-2051.md", "quote": "D-24"}
+        {"file": "tasks/advice/run-2026-12-01-2051.md", "quote": "A yes to the proposal shown before a change that failed with every call answered, after a later call that got no answer, is read as R-16's reply"}
       ],
       "settled_by_rules": "Yes: read as R-16's reply, on the advisor's ruling (job e)",
       "owner_answer": null,
@@ -510,7 +511,7 @@
       "case": "After a turn the agent could not reply to, which left a table held and not proposed, the visitor asks again or to try again.",
       "sources": [
         {"file": "tasks/RUNS.md", "quote": "chose that after a failed turn that left a table held and not proposed, a retry is shown that held table and asked for a yes"},
-        {"file": "tasks/advice/188-1.md", "quote": "AD-7"}
+        {"file": "tasks/advice/188-1.md", "quote": "The two alternatives show the visitor the same thing on a retry: a proposal for the table asked for."}
       ],
       "settled_by_rules": "Yes: R-16, R-09, AD-1 and AD-7, on the advisor's ruling; what the agent does on the next message was not asked of him",
       "owner_answer": null,
@@ -523,7 +524,7 @@
       "case": "Whether the program's fixed message also says R-16's status when a call in that turn got no answer twice.",
       "sources": [
         {"file": "tasks/RUNS.md", "quote": "chose that the program's message also says R-16's status when a call got no answer twice"},
-        {"file": "tasks/advice/188-2.md", "quote": "R-16"}
+        {"file": "tasks/advice/188-1.md", "quote": "Q2, a booking that may have been made: R-16 and R-09 already require the answer."}
       ],
       "settled_by_rules": "Yes: R-16 and R-09 require the status, on the advisor's ruling",
       "owner_answer": null,
@@ -615,12 +616,13 @@
   "result": {
     "gaps": 46,
     "settled_by_rules": 21,
-    "answered": {"cases": 24, "items": 16},
-    "matches": {"cases": 18, "items": 10},
-    "matches_in_action": {"cases": 20, "items": 12},
+    "answered_outside_the_rule": ["G05", "G11"],
+    "answered": {"cases": 22, "items": 15},
+    "matches": {"cases": 17, "items": 10},
+    "matches_in_action": {"cases": 19, "items": 12},
     "by_class": {
       "failure": {"answered": 12, "matches": 11, "matches_in_action": 12},
-      "request": {"answered": 12, "matches": 7, "matches_in_action": 8}
+      "request": {"answered": 10, "matches": 6, "matches_in_action": 7}
     },
     "mismatches_that_could_cost": {"narrow": [], "broad": ["G10", "G19"]},
     "bar_met": false
