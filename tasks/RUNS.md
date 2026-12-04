@@ -1,5 +1,108 @@
 # Manager runs
 
+## Run 2026-12-03 22:07
+
+Stopped because: no task to take.
+
+### Done
+- task 189: Café: cut the deployment for testers into slices with to-tickets; merge 564681f; tokens 435303 (task total 435303; main session: not recorded)
+- branch task/189 deleted, last commit c5812b4e7b4d68b09e3476af9c5e5e5054e72cb8
+- task 190: Café: reword the judge question says_booked, or the judge's instruction, so a reply that says the table is taken and nothing is held is not read as booked; merge c538be8; tokens 346384 (task total 346384; main session: not recorded)
+- branch task/190 deleted, last commit 8f160bcada56ea91c84206d99f1238975a92151d
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 189: the deployment for testers is cut into six Proposed slices, tasks 191 to 196, shown under Needs you. Slices 191 to 194 need no Render account and run one after another, because gate.py hashes the whole café agent package. Slice 195 is the first to touch Render and carries risks R8 and R9 as pass lines. Slice 196 adds the MLflow logins and the 90-day deletion. Your own steps, in a draft order that 195's builder checks against Render's documentation, are listed in 195. The fix pass made 191 hard-depend on 190, named the slices by slice number instead of id in their text, and had 191's command take its database from the environment when one is set. The re-check left three minor findings in tasks/reviews/189-2.md: a missing space after a colon in five places, step numbers in 194 and 196 that may go stale if 195 reorders the steps, and 191 skipping the ledger whenever a database URL is set, not only on Render.
+
+Task 190: says_booked now reads as you chose. With your wording the judge gave the expected answer in 20 of 20 calls on each of the 8 messages: task 186's reply and its two rewordings, J15, J16 and J17 no; J13 and J14 yes. The judge check, run again, holds at 130 of 131 and agreed on J131; only J37 is still a disagreement. Spend: 0.0952 USD of the 1 USD cap. The fix pass made task 190's `--report` check the ledger, the counts and the 1 USD cap, added tests for it, and made task 187's `--report` stop comparing its judge check once the judge's setup has changed, so it passes again. Report: .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/runs/task-190/says-booked.json.
+
+Each task's minor findings got one fix pass, and each re-check passed (tasks/reviews/189-2.md, 190-2.md).
+
+### Tokens
+- task 189: 435303
+- task 190: 346384
+- total: 781687
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 190: chose to put the review's finding on runs/task-187/says_booked_repeats.py:104-105 on the fix list over a Proposed task, because the review says those lines fail only because this task ran the judge check again, which makes it this task's own problem; would change if task 187's report were meant to fail once its judge check is replaced
+
+### Parked
+- none.
+
+### Needs you
+- task 191 (Proposed): Café: the agent runs as one web service with a text-only chat page, and each turn streams to the page. Ready, change or drop.
+  - What:
+    - The café agent runs as a small web service with a chat page where the visitor types every answer, the yes included.
+    - Each turn shows a sign that the agent is working, then its reply as it is written.
+    - Before the first message the page tells the visitor that conversations are saved, read by you and deleted 90 days after the test.
+    - Open conversations live in the service's memory, and after a restart the page says the conversation has ended and offers a new one.
+    - It runs on this machine or a cloud session against a throwaway database, or on a database its settings name, as Render's will be; nothing goes to Render yet.
+  - Outcome: You can talk to the agent in a browser, with the reply streaming in, as testers later will.
+  - Scope: Adds the web service and its page, and changes the agent's model call to stream; its booking rules and replies stay as they are. Nothing is deployed and no account is needed.
+  - Risk: Low. The worst case is a streamed model call that changes how the agent behaves; the paid runs of six scenarios with the real agent would catch it, and reverting the merge undoes it.
+  - Cost: One builder run and one review, plus at most 5 US dollars of Claude API calls (a draft cap you set at Ready): about 1.6 for the paid runs at task 181's rate, more with the builder's earlier runs. A guess of 700,000 to 1,200,000 agent tokens: task 181, a café build with a paid gate, used 1,186,698.
+  - Slicing: The to-tickets quiz's questions: is six slices the right size (should 195 and 196 merge, or 194 split codes and cap from the 30-message limit)? Are the blocking edges right? 193 and 194 depend on 192 only because of gate.py's package hash, not shared code. Slices that need new judge cases: 192 (no recorded case holds a message saying the agent could not reply; you label them before its gate). Spec findings, with no slice written: R-17 does not say what happens to reply text already streamed when the model call fails partway (192 keeps it and adds the fixed message); a turn that reaches MAX_MODEL_CALLS_PER_TURN also cannot reply, but R-17 names only a failed call, a refusal and too many tokens.
+- task 192 (Proposed): Café: when the agent's AI model call fails in a turn, its program ends the turn with R-17's fixed message. Ready, change or drop.
+  - What:
+    - When the agent's AI model call fails in a turn, the agent's program tells the visitor it could not reply and to try again or call the café.
+    - If a table was booked earlier in that turn, the program adds that it is booked, with the confirmation id.
+    - If a booking-system call got no answer twice, the program also says what is not known and asks the visitor to call the café.
+    - The conversation then goes on from where the turn's booking calls left it.
+    - The four scenarios that task 188 set aside for this slice run again in the scenario tests.
+  - Outcome: A tester whose turn fails gets a clear message, and is never left without the confirmation id of a table he booked.
+  - Scope: Changes the café agent's handling of a failed model call, the web page's end of such a turn, and the scenario tests' list of scenarios not yet built. Leaves the spec alone.
+  - Risk: Medium. It builds a product rule; a mistake could tell a visitor nothing was booked when a table was, or the reverse. The guards are tests of each kind of failure with and without a booking, and 3 paid runs of the four scenarios.
+  - Cost: One builder run and one review, plus at most 5 US dollars of Claude API calls (a draft cap you set at Ready), about 1.3 for the paid runs; you label a few new judge cases first. A guess of 600,000 to 1,000,000 agent tokens: task 182, a café build with a paid gate, used 682,015.
+- task 193 (Proposed): Café: a database error or timeout is a booking-system call that got no answer, not a stopped program. Ready, change or drop.
+  - What:
+    - A database call that fails or hangs past a time limit is treated as a booking-system call that got no answer.
+    - The agent then sends it once more, and only if that also fails gives the 'not known, please call the café' reply, as for any unanswered call.
+    - A lost database connection is replaced before the next call, so one failure does not break the other conversations.
+  - Outcome: On a hosted database a dropped connection or a hung query gives the visitor a clear reply instead of stopping the agent.
+  - Scope: Changes the café's booking system and its tests. Leaves the spec, the agent's instructions and the web page alone.
+  - Risk: Medium. A mistake could stop the agent on a database error, or tell a visitor a booking failed when it went through. The guards are tests that drop real connections and hold real locks, and 3 paid runs of three scenarios.
+  - Cost: One builder run and one review, plus at most 5 US dollars of Claude API calls (a draft cap you set at Ready), about 0.8 for the paid runs. A guess of 500,000 to 900,000 agent tokens: task 182, a café build with a paid gate, used 682,015.
+- task 194 (Proposed): Café: an access code per tester, a daily spending cap of 10 US dollars, and at most 30 visitor messages a conversation. Ready, change or drop.
+  - What:
+    - The chat page asks for an access code, and only a code on your list lets a conversation start.
+    - Each conversation, and each of its traces, carries the label of the tester whose code it used.
+    - The service counts what each AI call costs in the café's database, and once a day's total reaches 10 US dollars it says the agent is closed until tomorrow.
+    - A conversation takes at most 30 visitor messages; after that the page offers a new conversation.
+    - Taking a code off your list stops it at once, without a code change.
+  - Outcome: Only your testers reach the agent, you know whose conversation each trace is, and a runaway conversation or a leaked code cannot spend more than 10 US dollars a day.
+  - Scope: Changes the web service and the label in the traces. Leaves the agent's booking behaviour and the spec alone. The codes themselves are yours to choose.
+  - Risk: Medium. A mistake in the count or the cap could let spending run past 10 US dollars a day unwatched; the guards are tests of the cap with known token counts, one paid conversation whose count must match the ledger, and your monthly limit on the Anthropic account as a backstop.
+  - Cost: One builder run and one review, plus at most 5 US dollars of Claude API calls (a draft cap you set at Ready), about 0.6 for the paid runs. A guess of 600,000 to 1,000,000 agent tokens: task 182, a café build with a paid gate, used 682,015.
+- task 195 (Proposed): Café: the files and one-time setup that put the agent service, its Postgres and an MLflow server on Render, with risks R8 and R9 checked first. Ready, change or drop.
+  - What:
+    - A file tells Render what to run: the agent service, its database and the MLflow server that records conversations.
+    - A one-time setup step makes the café's booking tables and the daily spend count in the Render database, and checks there that two bookings cannot take one table.
+    - Before anything reaches Render, the booking system's tests run on the database version Render uses, and the builder finds out where MLflow keeps the recorded conversations.
+    - A guide lists your steps in the order Render needs them:the Render account, the API key with its monthly limit, the setup, the access codes, and when to deploy.
+  - Outcome: Everything you need to put the agent on Render is ready and checked, and you follow the guide to do it.
+  - Scope: Adds the Render file, the setup step and the guide. Leaves the agent's code alone. The builder creates no account, enters no key and deploys nothing; those steps are yours.
+  - Risk: Low. The worst case is a setup that fails on Render or a database version that behaves differently; the setup step's own check shows it before any tester gets a code, and reverting the merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 400,000 to 800,000 agent tokens: task 177, which set up the MLflow recording, used 671,859. Hosting is about 20 to 25 US dollars a month on Render once you deploy.
+- task 196 (Proposed): Café: only the owner reads the MLflow traces on Render, and a deletion step removes a round's traces and bookings 90 days after it. Ready, change or drop.
+  - What:
+    - The MLflow server on Render asks for a login: you have one to read the recorded conversations, and the agent service has one of its own to write them.
+    - A deletion step removes the round's recorded conversations and its bookings, which you run 90 days after the round ends.
+    - The deployment guide gets your two steps: making the logins, and the deletion.
+  - Outcome: Testers' names and words are read only by you and are gone 90 days after the round, as testers are told on the page.
+  - Scope: Changes the Render file and the guide, and adds the deletion step. Leaves the agent's code alone. The builder creates no account and deploys nothing.
+  - Risk: Medium. A mistake could leave the recorded conversations readable without your login, or the deletion could miss some data; the guards are a local check that a request with no login is refused, and a test that the deletion leaves nothing behind.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 300,000 to 600,000 agent tokens: task 186, a smaller MLflow change, used 495,193.
+- task 197 (Proposed): Architecture notes: the check_systems test still expects the café spec's Systems table to hold only the booking system. Ready, change or drop.
+  - What:
+    - The test of the architecture-notes skill that checks a notes file naming exactly the spec's systems is brought up to date with the café spec, which now lists the AI model as a system beside the booking system.
+  - Outcome: The architecture-notes skill's tests pass again, so a later change to that skill is not stopped by a failure it did not cause.
+  - Scope: Changes one test file of the architecture-notes skill. Leaves the skill's checking script, the café spec and every other skill alone.
+  - Risk: Low. The worst case is a test that checks less than it did; the review reads the one changed test, and reverting one merge undoes it.
+  - Cost: One small builder run and one review, smaller than task 139; no paid call.
+
 ## Run 2026-12-03 21:10
 
 Stopped because: no task to take.
