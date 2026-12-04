@@ -1,0 +1,40 @@
+{
+  "id": 198,
+  "title": "Manager: a spec gap found while building gets the spec's most cautious behaviour and a line in the run report, not a stop for the owner",
+  "item": "The manager's rules say what a builder does when the build meets a case the spec does not cover and no existing rule settles it: build the most cautious behaviour the spec already has, record the gap as a spec finding, and list it in the run report for the owner to read and reverse; the task first counts, over past build rounds, how such a default would have done",
+  "motivation": "The owner, 2026-12-04: a spec gap that appears while building 'is also a good example ... We've see this in other building rounds before, and I want to have the manager handle this gap in the future', and he is unsure it should involve him. Today a gap that needs a product choice parks the task or waits in a report for his answer (task 189 found two for R-17; tasks 162, 164 and 188 found others). A gap that existing rules settle is already ruled by the advisor and recorded as a reading. His fallback decision of 2026-12-02 (task 183) is the same idea for the spec: fall back by default, count it in the report, no question per case.",
+  "notes": "Written by Claude in chat on 2026-12-04 on the owner's yes. Proposed: every field is a draft until the owner sets Ready. A manager task, so high priority by his standing word. MEASURE FIRST, because a new rule does not go into DECISIONS.md untested (his word of 2026-12-01). STEP 1, the count, from tasks/RUNS.md, tasks/reviews, tasks/advice and the findings files: every spec gap a build or slicing task met since 2026-11-25; for each, whether existing rules settled it (a reading), what the owner later answered if he was asked, and what the cautious default would have been (the spec's fallback row, R-16's or R-17's fixed reply, or a refusal that books and holds nothing). The measure: of the gaps he answered, how many his answer matches the default. THE BAR, set here before the count: the rule is written in step 2 only if the default matches his answer in at least 4 of every 5 such gaps and no mismatch would have cost a booking or money; otherwise the task ends with the count and a Proposed follow-up, and changes no rule. STEP 2, only past the bar: SKILL.md and the builder's brief say that a builder meeting such a gap (a) builds the cautious default, (b) adds a finding to the product's spec_findings.json with what it built, (c) marks it in its report; the run report gets a section 'Spec gaps built with a default', one line a gap, each reversible by the owner; a test of the report's form accepts the section. THE THREE STOPS that still park for the owner, as he was told in chat: a wrong reply could cost a booking or money; the choice cannot be undone; no cautious default exists. The rule goes into the manager's own files, not into DECISIONS.md, until a later run has used it. No paid calls.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) A saved count lists every spec gap a build or slicing task met since 2026-11-25, with its source file, whether existing rules settled it, the owner's later answer if any, and the cautious default; the builder's report gives how many gaps the owner answered and in how many his answer matches the default. (2) If the bar in the notes is missed, no rule changes and the report proposes what follows; the lines below then do not apply. (3) Past the bar: SKILL.md and the builder's brief hold the rule and the three stops; the run report's form has the section 'Spec gaps built with a default', and a test accepts a report with it and rejects one that leaves it out when a task recorded such a gap. (4) A test shows a task with a recorded gap of the kind 'could cost a booking or money' still parks for the owner. (5) DECISIONS.md is not changed. (6) The manager's own tests pass, tasks.py lint passes, and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "manager",
+    "agent-spec"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-04",
+  "finished": "",
+  "summary": {
+    "what": [
+      "The manager first counts the spec gaps past builds met, and how often a cautious default would have matched what you later answered.",
+      "If that holds in at least 4 of 5 cases, builders from then on build the cautious default for a gap, record it, and go on.",
+      "The run report lists each such gap, so you read them together and reverse any you dislike.",
+      "A gap that could cost a booking or money, cannot be undone, or has no cautious default still stops for you."
+    ],
+    "outcome": "A spec gap found while building no longer stops the run for you; you review a list afterwards.",
+    "scope": "Changes the manager's rules, its builder brief and the run report's form, and only if the count passes its bar. Changes no spec and no product code.",
+    "risk": "Medium. A default you would not have chosen gets built before you see it. The guards are the count first, the three stops, and the report line that lets you reverse it.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 400,000 to 800,000 agent tokens; estimates by Claude in chat have run low, by about three times on task 188."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-04 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+}
