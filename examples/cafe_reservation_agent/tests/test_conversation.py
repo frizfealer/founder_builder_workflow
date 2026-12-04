@@ -856,6 +856,7 @@ def test_failed_model_call_after_a_call_that_got_no_answer_twice_adds_what_is_no
     assert turn(conversation, "Hello?") == [Say("Please call Sunrise Café.")]
     assert model.requests[-1][-3:-1] == [{"role": "assistant", "content": message},
                                          {"role": "user", "content": "Hello?"}]
+    assert model.requests[-1][-1]["role"] == "system"
 
 
 CHANGED = TERMS | {"party_size": 6}
