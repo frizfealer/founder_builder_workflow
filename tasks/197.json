@@ -13,11 +13,14 @@
   "may_edit": [],
   "runs_as": "build",
   "priority": "medium",
-  "tokens": null,
+  "tokens": {
+    "agents": 92524,
+    "main_session": "not recorded"
+  },
   "source_chat": "",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-03",
-  "finished": "",
+  "finished": "2026-12-04",
   "tags": [
     "architecture-notes"
   ],
