@@ -23,18 +23,18 @@ from test_part1 import allowed, leaves, mutated, run_features, run_scenario
 ALL = generate_features.SCENARIOS
 
 
-# ---------------------------------------------------------------------- line 1: 59 of 59, SC-17 conversational
+# ---------------------------------------------------------------------- line 1: 63 of 63, SC-17 conversational
 
 
 def test_run_features_reference_passes_every_scenario_without_llm(tmp_path):
-    """Should pass all 59 scenarios with World lines (51 since task 164, 59 since task 173) with the reference agent, every rule
+    """Should pass all 63 scenarios with World lines (51 since task 164, 59 since task 173, 63 since task 188) with the reference agent, every rule
     cited and every other rule holding, every message judged from the data file, with no option for the booking
     system. That each run calls the café's own booking system is the `system` fixture of tests/conftest.py, the only
     one, and tests/test_real_booking_system.py's marked answers show it (task 133). The scenarios the booking system
     cannot play yet fail, as their strict marks expect (harness/not_yet_built.py)."""
     records, proc = run_features(tmp_path, "reference")
     assert proc.returncode == 0, proc.stdout
-    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 60)] == sorted(ALL)
+    assert sorted(records) == [f"SC-{i:02d}" for i in range(1, 64)] == sorted(ALL)
     xfailed = f", {len(NOT_YET_BUILT)} xfailed" if NOT_YET_BUILT else " in"  # none left since task 182
     assert f"{len(playable(ALL))} passed{xfailed}" in proc.stdout
     for r in (records[sc] for sc in playable(ALL)):
@@ -72,7 +72,7 @@ def test_run_sc17_reference_says_it_cannot_and_calls_nothing():
 
 
 def test_check_every_feature_ends_with_no_other_rule_is_broken():
-    """Should find 59 feature files, each equal to the script's output and ending with the closing sentence."""
+    """Should find 63 feature files, each equal to the script's output and ending with the closing sentence."""
     files = sorted((HERE / "features").glob("*.feature"))
     assert [p.stem for p in files] == sorted(ALL) and generate_features.drift() == []
     for p in files:
@@ -80,7 +80,7 @@ def test_check_every_feature_ends_with_no_other_rule_is_broken():
 
 
 def test_check_data_file_plays_every_world_line():
-    """Should find a data entry for every World line of the 59 scenarios and every data check passing."""
+    """Should find a data entry for every World line of the 63 scenarios and every data check passing."""
     lines = {line for sc in ALL for line in scenario(sc)["world"][1:]}
     assert {"visitor stops answering", "visitor asks for a table for more than 8",
             "visitor says yes and changes the party size", "release call gets no answer (still held)",
@@ -188,7 +188,7 @@ def test_check_unchecked_sentences_lists_every_rule_and_only_r01_last_sentence()
             assert item["sentence"] in sentences(rule_id), (rule_id, item["sentence"])
             assert item["not_checked"] and item["reason"]
     assert sorted(r for r, items in f["rules"].items() if items) == ["R-01", "R-02", "R-04", "R-09", "R-11", "R-12",
-                                                                    "R-13", "R-14", "R-15", "R-16"]  # R-11 since task 173
+                                                                    "R-13", "R-14", "R-15", "R-16", "R-17"]  # R-11 since task 173, R-17 since task 188
 
 
 # ---------------------------------------------------------------------- the new checkers catch a break

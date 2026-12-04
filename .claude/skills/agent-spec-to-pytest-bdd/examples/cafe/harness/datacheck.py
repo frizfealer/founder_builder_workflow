@@ -19,7 +19,7 @@ import re
 
 from harness.data import data, lint, rule_text, scenario, spec, world_scenarios
 
-SCENARIOS = world_scenarios()  # every scenario with World lines: SC-01 to SC-61
+SCENARIOS = world_scenarios()  # every scenario with World lines: SC-01 to SC-63
 OWN = "builder's own"
 LABEL_KEYS = {"source", "ref", "quote", "note", "wording", "label", "world_step", "model_step", "means",
               "situation", "scenario", "judge", "is_error", "moment_only", "probe_only", "visitor_sentences",

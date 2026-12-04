@@ -36,7 +36,7 @@ from harness.agents import AGENTS
 from harness.checkers import BREAKS, CHECKERS, UNDECIDED, verdict
 from harness.data import data, moment as moment_entry, moment_names, rule_text, rule_titles
 from harness.judge import MessageJudge
-from harness.not_yet_built import NOT_YET_BUILT
+from harness.not_yet_built import NOT_YET_BUILT, NOT_YET_BUILT_BY_CAFE_AGENT
 from harness.slot import Driver
 
 CITED = pytest.StashKey[list]()
@@ -76,15 +76,17 @@ def pytest_sessionstart(session):
         pytest.exit("data.json no longer agrees with the spec:\n  " + "\n  ".join(stale), returncode=3)
 
 
-def pytest_collection_modifyitems(items):
+def pytest_collection_modifyitems(config, items):
     """Mark the test of each scenario the café's booking system cannot play yet a strict expected failure, naming the
-    slice that un-marks it (harness/not_yet_built.py). pytest-bdd names a scenario's test after its title, which
-    starts with its id: SC-52's test is test_sc52_...."""
+    slice that un-marks it (harness/not_yet_built.py), and with --agent cafe also each scenario the café agent cannot
+    pass yet. pytest-bdd names a scenario's test after its title, which starts with its id: SC-52's test is
+    test_sc52_...."""
+    marked = NOT_YET_BUILT | (NOT_YET_BUILT_BY_CAFE_AGENT if config.getoption("agent") == CAFE else {})
     for item in items:
         m = re.match(r"test_sc(\d+)_", item.name)
         sc_id = m and f"SC-{m.group(1)}"
-        if item.path.name == "test_scenarios.py" and sc_id in NOT_YET_BUILT:
-            item.add_marker(pytest.mark.xfail(strict=True, reason=NOT_YET_BUILT[sc_id]))
+        if item.path.name == "test_scenarios.py" and sc_id in marked:
+            item.add_marker(pytest.mark.xfail(strict=True, reason=marked[sc_id]))
 
 
 # ---------------------------------------------------------------------- fixtures
@@ -288,6 +290,8 @@ def readable(run):
             lines.append(f"{mark}AGENT TO VISITOR: {e['text']}")
         elif e["kind"] == "call":
             lines.append(f"{mark}AGENT CALLS {e['tool']} {json.dumps(e['args'], ensure_ascii=False)}")
+        elif e["kind"] == "model failure":  # R-17: the agent's AI model call fails; its program speaks next
+            lines.append(f"{mark}THE AGENT'S AI MODEL CALL FAILS")
         else:
             lines.append(f"{mark}BOOKING SYSTEM ANSWERS {json.dumps(e['payload'], ensure_ascii=False)}")
     return lines

@@ -106,6 +106,58 @@
     "not_checked": "the limit, for a question about free tables that names a time in between or a start outside the allowed window, or a change of the proposal to a time in between or to more than 8",
     "reason": "the checker reads the limit from a visitor line whose 'means' is a request for more than 8, a request at a time in between, or a request for a table or a change of the party size whose start is outside the window on the café's clock when the visitor wrote (harness/checkers.py _limit_first), as R-13's and R-14's checkers do; no scenario gives a time in between, a party over 8 or a start outside the window any other way, so no visitor line of the data file does. After such a line the checker still checks that no call follows, what is not known and the request to call the café. Task 164 added 'and any request that names' a limit."
    }
+  ],
+  "R-17": [
+   {
+    "sentence": "It sends no further call in that turn, and its program, not the AI model, ends the turn with a fixed message: the agent could not reply, and to try again or call the café.",
+    "not_checked": "that the message says the agent could not reply and asks the visitor to try again, and that it is the program, not the AI model, that says it",
+    "reason": "no judge question asks whether a message says the agent could not reply or asks the visitor to try again, and the events do not tell which part of the agent wrote a message; the checker checks that no hold, booking or release call follows the failure in that turn and that the turn asks the visitor to call the café (asks_call; SC-60 to SC-63). Task 188 added the sentence."
+   },
+   {
+    "sentence": "When a hold, booking or release call got no answer twice in that turn, the program also says, from the booking record, what could not be done or is not known after that call, as the row for that call says, such as, after a booking call, that it is not known whether the table was booked, and it asks the visitor to call the café; it does so too in a later turn of the conversation, since the booking record still shows that call.",
+    "not_checked": "all of it, by R-17's checker: R-16's checker checks it in the turn the call got no answer twice; no scenario has a failure in a later turn, or after a release call",
+    "reason": "R-16's checker reads the agent's turn after the call that got no answer twice up to the visitor's next message, so it reads the program's message as the reply of that turn: what could not be done or is not known, and the request to call the café (SC-62, SC-63; the variant break-R-16-model-failure). In a later turn it would read the program's message after a request that would need a call or breaks a limit, but no scenario has one. Task 188 added the sentence."
+   },
+   {
+    "sentence": "It names no limit a request breaks, since only the AI model reads that from the visitor's message.",
+    "not_checked": "all of it",
+    "reason": "no scenario has a failure in a turn whose request breaks a limit: the model lets the AI model fail only while the agent holds or books a table. R-16's checker asks the agent's reply after a call that got no answer twice to say the limit a request breaks, so it would read the program's message in such a turn as R-16's reply and find the limit missing; a scenario with one would need R-16's checker to leave the program's message to R-17's. Task 188 added the sentence."
+   },
+   {
+    "sentence": "The failure itself is not a hold, booking or release call that got no answer, so it is not sent once more (R-11) and does not start the reply of R-16.",
+    "not_checked": "that the failure does not start the reply of R-16 in a later turn",
+    "reason": "no scenario has a visitor line after the program's message (the model leaves the next message out); that no call is sent once more after the failure is checked, as no call in the rest of that turn. Task 188 added the sentence."
+   },
+   {
+    "sentence": "The conversation goes on: the booking record stays as the turn's calls left it, and the rows of \"What the agent does\" answer the visitor's next message.",
+    "not_checked": "all of it",
+    "reason": "no scenario has a visitor line after the program's message: the model leaves the next message out to stay finite, and the visitor stops answering (model.py's docstring). Task 188 added the sentence."
+   },
+   {
+    "sentence": "A request to try again asks again for what the visitor's last message asked.",
+    "not_checked": "all of it",
+    "reason": "no scenario has a request to try again (only the probe-only moment M5-try-again, after a booking call that got no answer). Task 188 added the sentence."
+   },
+   {
+    "sentence": "When that turn left an answer of a call that the agent had not yet acted on, and the visitor asks again, says yes again or asks to try again, the agent first does what the row for that answer says.",
+    "not_checked": "all of it",
+    "reason": "no scenario has a visitor line after the program's message. Task 188 added the sentence."
+   },
+   {
+    "sentence": "After a hold call that answered \"held\", it proposes the held table and asks for a yes, and holds it no second time; its 10 minutes run from when it was held (C-03), so a yes after they ran out gets the booking call's answer \"hold expired\" (R-10).",
+    "not_checked": "all of it, by R-17's checker",
+    "reason": "no scenario has a visitor line after the program's message. In a scenario that had one, R-01's and R-06's checkers would check that only a held table is proposed and that no second table is held, and R-10's the hold again after \"hold expired\". Task 188 added the sentence."
+   },
+   {
+    "sentence": "After the booking call's first \"hold expired\", it holds the table again and asks again, as R-10 says, so the visitor keeps that table's one hold again.",
+    "not_checked": "all of it, by R-17's checker",
+    "reason": "no scenario has a visitor line after the program's message; in one that had, R-10's checker would check the hold again after the first \"hold expired\". Task 188 added the sentence."
+   },
+   {
+    "sentence": "When the visitor asks for another table instead, the agent first releases a table still held (R-06).",
+    "not_checked": "all of it, by R-17's checker",
+    "reason": "no scenario has a visitor line after the program's message; in one that had, R-06's checker would check that no table is held while the first is still held. Task 188 added the sentence."
+   }
   ]
  },
  "rows_not_checked": [

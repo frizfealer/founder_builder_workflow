@@ -55,8 +55,9 @@ so the failure never comes between a first send and its repeat. What the program
 call answered "booked" in that turn and on which call, if any, got no answer twice, so the model lets the AI model fail
 only while the agent holds or books a table (the chart states "Holding a table" and "Booking"), where a booking call is
 made or answered and a hold or booking call can get no answer twice, and leaves the other places out to stay finite:
-there the program says what it says after a failure with nothing booked, or, after a release call or in a later turn
-that R-16 answers, adds R-16's words for that call and request, as the agent's own reply there does. After the
+there the program says what it says after a failure with nothing booked, or, after a release call that got no answer
+twice in that turn or any call that did in an earlier turn, adds what R-16 says could not be done or is not known after
+that call, naming no limit, as it does here after a hold or booking call. After the
 program's message the conversation goes on from the booking record as the turn left it, and the rows answer the
 visitor's next message (R-17, C-42); the model leaves that message out to stay finite, and the visitor stops answering.
 Standard library only.

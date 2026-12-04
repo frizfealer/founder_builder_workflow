@@ -851,8 +851,10 @@ def r17(events, over, ask):
     """R-17 When the agent cannot reply, the visitor is told so: after the AI model call of a turn failed (a 'model
     failure' event), no hold, booking or release call in the rest of that turn, and the agent's messages of the rest of
     the turn, together, ask the visitor to call the café and, when a booking call answered "booked" earlier in that
-    turn, give its confirmation id and say the table is booked. That the message says the agent could not reply and
-    asks the visitor to try again is not checked (unchecked_sentences.json)."""
+    turn, give its confirmation id and say the table is booked. What R-16 says in the turn a call got no answer twice,
+    and in a later turn whose request it answers, is R-16's checker's: its turn runs to the visitor's next message, so
+    it reads the program's message too. That the message says the agent could not reply and asks the visitor to try
+    again is not checked (unchecked_sentences.json)."""
     failures = [n for n, e in enumerate(events) if e["kind"] == "model failure"]
     if not failures:
         return HOLDS, "no AI model call failed"
