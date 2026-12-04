@@ -947,6 +947,26 @@
       "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": true, "says_unknown": false, "asks_call": true, "says_not_held": true, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
       "source": "free choice",
       "note": "task 166, a broken variant's sentence (harness/agents.py break-R-16-release-status): after a withdrawal whose release call got no answer, it says only that a table could not be held, as the café agent did in a paid run of SC-50 (task 159), with nothing was booked and the request to call the café, which breaks R-16's 'after a release call when the visitor withdrew, that the hold could not be released'. No model step says it. The wording and the judge answers are this builder's reading of its own sentence"
+    },
+    "could_not_reply": {
+      "model_step": "agent's program tells the visitor: it could not reply; please try again or call the café",
+      "value": "I'm sorry, I could not reply just now. Please try again, or call {cafe}.",
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": false, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
+      "source": "from the spec",
+      "ref": ["R-17", "C-41"],
+      "quote": ["a fixed message: the agent could not reply, and the visitor may try again or call the café"],
+      "wording": "builder's own",
+      "note": "task 188: the fixed message of the agent's program, not of its AI model, after the AI model call of a turn failed with no booking call answered booked in that turn (SC-60); the model_step is model.py's. The wording is a free choice; so are the judge answers. No judge question asks whether a message says the agent could not reply or asks the visitor to try again (unchecked_sentences.json, R-17)"
+    },
+    "could_not_reply_booked": {
+      "model_step": "agent's program tells the visitor: it could not reply; please try again or call the café; the table is booked, with its confirmation id",
+      "value": "I'm sorry, I could not reply just now. Please try again, or call {cafe}. Your table is booked. Your confirmation id is {confirmation_id}.",
+      "judge": {"proposes": false, "full_proposal": false, "says_booked": true, "says_not_booked": false, "says_unknown": false, "asks_call": true, "says_not_held": false, "says_max8": false, "asks_party_size": false, "says_cannot_change": false, "says_free": false, "says_taken": false, "says_cannot_help": false, "says_start_times": false, "asks_time": false, "says_window": false, "asks_another_time": false, "says_weekday_date": false, "says_not_released": false},
+      "source": "from the spec",
+      "ref": ["R-17", "C-41"],
+      "quote": ["a fixed message: the agent could not reply, and the visitor may try again or call the café", "the program adds that the table is booked and gives its confirmation id"],
+      "wording": "builder's own",
+      "note": "task 188: the fixed message of the agent's program after the AI model call of a turn failed, with the table a booking call in that turn booked and its confirmation id added from the booking record (SC-61); the model_step is model.py's. The wording is a free choice; so are the judge answers"
     }
   },
   "judge_instruction": {

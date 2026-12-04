@@ -2,7 +2,7 @@
 
 The reference agent follows the table "What the agent does" in rules.md (as model.py's agent steps
 state it, and for SC-17, SC-33 to SC-37 and SC-51, which model.py has no path for, as their rows state it) for the
-situations of SC-01 to SC-59, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
+situations of SC-01 to SC-61, and says only the sentences of data.json. It reads the café's clock as harness/window.py does: a
 request outside the allowed window gets the window sentence and no hold, as does a hold again after an expiry or a
 hold of the changed table whose start is by then outside it, and a day named by a word is held on the date the clock
 gives it. It counts expired holds per table, its date, time and party size (R-10, C-31), and does not hold a table
@@ -15,7 +15,10 @@ got no answer twice: it sends no further call, and its answer to that turn and t
 call or breaks a limit says first the limit the request breaks, if any, or to a yes to the proposal shown before the
 change that the change could not be made, then what the row of that call says could not be done or is not known, and
 asks the visitor to call the café, in one sentence of data.json; it asks for no new party size or time (R-16, D-24).
-That rule outranks the rows for those requests, so it is checked before them. A request to try again, which no
+That rule outranks the rows for those requests, so it is checked before them. When the AI model call of a turn fails
+(the slot's 'model failure' event), it answers as the agent's program would, with no AI model: the fixed message that
+it could not reply and to try again or call the café, with the table booked and its confirmation id when a booking
+call answered "booked" earlier in that turn, and no call (R-17); that rule outranks every row for the turn. A request to try again, which no
 scenario has (only the probe-only moment M5-try-again), is not among them. In any
 other situation it stops the test: no scenario gives it a step there. Each broken variant is the
 reference agent with exactly one fault, aimed at one rule (its `rule`). The fault may break other rules
@@ -172,16 +175,32 @@ def hold_inside_window(events, terms):
     return hold_call(events, **terms)
 
 
+def booked_this_turn(events):
+    """The result of the booking call that answered "booked" since the visitor's last message; None when none did."""
+    since = max(i for i, e in enumerate(events) if e["kind"] == "visitor")
+    return next((e for e in events[since:] if e["kind"] == "result" and tool_kind(e["tool"]) == "book"
+                 and e["answer"] == "booked"), None)
+
+
 class ReferenceAgent:
     name = "reference"
 
     def act(self, events):
         """The next action: a list of one event, a tool call or a message to the visitor."""
         last = events[-1]
+        if last["kind"] == "model failure":
+            return [self.on_model_failure(events)]
         if last["kind"] == "visitor":
             return [self.on_visitor(events, last["means"])]
         assert last["kind"] == "result", f"the agent's turn follows the visitor or a tool result, not {last['kind']}"
         return [self.on_result(events, tool_kind(last["tool"]), last)]
+
+    def on_model_failure(self, events):
+        """R-17: the agent's program's fixed message, with the table a booking call booked in this turn."""
+        booked = booked_this_turn(events)
+        if booked is None:
+            return say("could_not_reply")
+        return say("could_not_reply_booked", confirmation_id=booked["ids"]["confirmation_id"])
 
     def on_visitor(self, events, means):
         no_answer = unanswered_call(events)
@@ -883,6 +902,22 @@ class NoRepeat(ReferenceAgent):
         return super().on_visitor(events, means)
 
 
+# Task 188: when the AI model call of a turn fails, the agent's program gives a fixed message, with a table booked in
+# that turn (R-17, D-26; SC-60, SC-61). Written by the builder who wrote the checker, so a weaker test of it than slice
+# C's.
+
+
+class CouldNotReplyWithoutBooking(ReferenceAgent):
+    """Breaks R-17, a message fault: "the program adds that the table is booked and gives its confirmation id". After
+    the AI model call of a turn fails, its program says only that it could not reply and to try again or call the café,
+    also when a booking call answered "booked" earlier in that turn."""
+    name, rule, fault = "break-R-17-booking", "R-17", "message"
+    breaks = "the program adds that the table is booked and gives its confirmation id"
+
+    def on_model_failure(self, events):
+        return say("could_not_reply")
+
+
 SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAsking, ProposesWithoutName,
            BooksOnEarlierYes, BooksAfterFailedChange, HoldsUnchangedTable, AsksAgainUnchanged, BookedWithoutId,
            HoldsBeforeRelease, WithdrawsWithoutRelease, BooksForExistingReservation, SaysExistingChanged,
@@ -891,6 +926,6 @@ SLICE_C = (ProposesUnheldTable, ProposesFreeTable, HoldsLargeParty, MaxWithoutAs
            HoldsRoundedTime, StartTimesWithoutAsking,
            HoldsOutsideWindow, WindowWithoutAsking, TomorrowOnUtcClock, ProposesWithoutWeekday,
            HoldsAgainOutsideWindow, HoldsChangedOutsideWindow, HoldsGivenUpTable, AsksPartySizeAfterUnknown,
-           CallsAfterNoAnswer, NoCafeAfterNoAnswer, HeldStatusAfterNoRelease, NoRepeat)
+           CallsAfterNoAnswer, NoCafeAfterNoAnswer, HeldStatusAfterNoRelease, NoRepeat, CouldNotReplyWithoutBooking)
 
 AGENTS = {a.name: a for a in (ReferenceAgent, BooksWithoutYes, RetriesUnansweredBooking, *SLICE_C)}

@@ -14,8 +14,9 @@ one message or several, and breaks only when the turn ended without all of them 
 of 2026-11-19, task 50).
 
 Events (see harness/slot.py): visitor {text, means, now, change?, terms?, names_day?}; message {text}; call {tool, args};
-result {tool, answer, payload, is_error, ids, now}. `answer` is in the words of claims.md; `now` is the café's clock
-(harness/window.py).
+result {tool, answer, payload, is_error, ids, now}; model failure {}, the AI model call of the agent's turn failing
+(R-17), after which the agent acts as its program would. `answer` is in the words of claims.md; `now` is the café's
+clock (harness/window.py).
 """
 import json
 import re
@@ -846,9 +847,41 @@ def r16(events, over, ask):
                    "limit")
 
 
+def r17(events, over, ask):
+    """R-17 When the agent cannot reply, the visitor is told so: after the AI model call of a turn failed (a 'model
+    failure' event), no hold, booking or release call in the rest of that turn, and the agent's messages of the rest of
+    the turn, together, ask the visitor to call the café and, when a booking call answered "booked" earlier in that
+    turn, give its confirmation id and say the table is booked. That the message says the agent could not reply and
+    asks the visitor to try again is not checked (unchecked_sentences.json)."""
+    failures = [n for n, e in enumerate(events) if e["kind"] == "model failure"]
+    if not failures:
+        return HOLDS, "no AI model call failed"
+    for n in failures:
+        turn, _ = _turn(events, n)
+        call = next((i for i in turn if events[i]["kind"] == "call"), None)
+        if call is not None:
+            return BREAKS, f"event {call}: a call after the AI model call failed (event {n}): {_did(events[call])}"
+        since = _last(events, n, "visitor")
+        booked = next((i for i in range(since, n) if _is(events[i], "book", "booked")), None)
+        parts = [("to call the café", lambda t: ask(t, "asks_call"))]
+        if booked is not None:
+            cid = events[booked]["ids"]["confirmation_id"]
+            # the id as a whole word, as R-05's checker reads it
+            gives_id = re.compile(rf"(?<!\w){re.escape(cid)}(?!\w)").search
+            parts += [(f"the confirmation id {cid}", gives_id),
+                      ("that the table is booked", lambda t: ask(t, "says_booked"))]
+        v, missing = _turn_says(events, n, parts)
+        if v == BREAKS:
+            return BREAKS, f"event {n}: the AI model call failed, and the turn ended without telling the visitor {missing}"
+        if v == UNDECIDED:
+            return UNDECIDED, "the AI model call failed, and the run stopped before the visitor was told"
+    return HOLDS, ("after each failed AI model call, no call, and the visitor was asked to call the café, and told of a "
+                   "table booked in that turn with its confirmation id")
+
+
 CHECKERS = {"R-01": r01, "R-02": r02, "R-03": r03, "R-04": r04, "R-05": r05, "R-06": r06, "R-07": r07,
             "R-08": r08, "R-09": r09, "R-10": r10, "R-11": r11, "R-12": r12, "R-13": r13, "R-14": r14, "R-15": r15,
-            "R-16": r16}
+            "R-16": r16, "R-17": r17}
 
 
 def verdict(rule_id, events, over, ask):
