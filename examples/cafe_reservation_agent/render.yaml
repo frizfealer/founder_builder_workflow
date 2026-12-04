@@ -1,0 +1,87 @@
+# The café agent's deployment on Render, as a Render Blueprint (https://render.com/docs/infrastructure-as-code; every
+# field: https://render.com/docs/blueprint-spec): the agent service, the Postgres database it keeps the café's data in,
+# and the MLflow tracking server that records every conversation (architecture notes, AD-6, AD-8). The owner creates it
+# in the Render Dashboard, New > Blueprint, with this file's path as its Blueprint Path, as DEPLOY.md says.
+#
+# Each secret is a setting with `sync: false`, whose value Render asks the owner for when he creates the Blueprint, and
+# this file holds none (https://render.com/docs/blueprint-spec#prompting-for-secret-values). tests/test_deployment.py
+# checks that the agent service is given exactly the settings it reads.
+#
+# The three are in one region: a service reaches the database by its internal URL only from that region
+# (https://render.com/docs/postgresql-creating-connecting#internal-connections). A region cannot be changed later.
+
+services:
+  # The agent service: serve.py, one process, on the café's database (AD-6). Plan 0.5c-512mb: 7 US dollars a month.
+  - type: web
+    name: cafe-agent
+    runtime: python
+    plan: 0.5c-512mb
+    region: oregon
+    numInstances: 1  # a conversation lives in the memory of one process (AD-6)
+    # A deploy ends every open conversation, so the owner deploys by hand, when none is open (AD-6), not at each commit
+    autoDeployTrigger: "off"
+    rootDir: examples/cafe_reservation_agent
+    buildCommand: uv sync --frozen --no-dev
+    startCommand: uv run --frozen --no-dev python serve.py
+    envVars:
+      - key: PYTHON_VERSION  # Render's: the Python the build installs, the one the product's tests run on
+        value: 3.11.10
+      - key: DATABASE_URL  # the café's database, by its internal URL
+        fromDatabase:
+          name: cafe-db
+          property: connectionString
+      - key: CAFE_TRACING_URI  # the MLflow server, by its onrender.com URL
+        fromService:
+          type: web
+          name: cafe-mlflow
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: CAFE_ACCESS_CODES  # the testers' codes and labels (AD-9): {} lets no one in
+        sync: false
+      # The prices of the café agent's model, claude-sonnet-5-5, in US dollars per million tokens, a cache write at
+      # the 5-minute price (https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-04)
+      - key: CAFE_MODEL_PRICES
+        value: '{"input": 2, "output": 10, "cache_write": 2.5, "cache_read": 0.1}'
+      - key: ANTHROPIC_API_KEY  # the Claude API key, read by the Anthropic SDK
+        sync: false
+      - key: MLFLOW_TRACKING_USERNAME  # the agent service's login to the MLflow server (task 196), read by MLflow
+        sync: false
+      - key: MLFLOW_TRACKING_PASSWORD
+        sync: false
+      - key: MLFLOW_DISABLE_TELEMETRY  # MLflow sends no usage telemetry
+        value: "true"
+
+  # The MLflow tracking server, MLflow 3.18 (AD-8), started by mlflow_server.py. It keeps its data in a database of its
+  # own on the café's Postgres server, which setup_database.py makes, and reads every span of a trace from there, so it
+  # has no disk (risk R9, runs/task-195-r9.txt): the copy of each trace it also keeps in its own filesystem, which it
+  # does not read, goes at each deploy or restart. Plan 0.5c-512mb: 7 US dollars a month.
+  - type: web
+    name: cafe-mlflow
+    runtime: python
+    plan: 0.5c-512mb
+    region: oregon
+    numInstances: 1
+    autoDeployTrigger: "off"
+    rootDir: examples/cafe_reservation_agent
+    buildCommand: pip install mlflow==3.18.0 psycopg==3.3.9 psycopg-binary==3.3.9
+    startCommand: python mlflow_server.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.10
+      - key: CAFE_DATABASE_URL  # the café's database: MLflow's is on the same server (mlflow_server.py)
+        fromDatabase:
+          name: cafe-db
+          property: connectionString
+      - key: MLFLOW_AUTH_ADMIN_PASSWORD  # the owner's MLflow login, read by MLflow's login (task 196)
+        sync: false
+      - key: MLFLOW_DISABLE_TELEMETRY
+        value: "true"
+
+databases:
+  # The café's Postgres: the booking system's store and the day's spend (AD-3, AD-9), and MLflow's database beside it.
+  # Plan 0.1c-256mb: 6 US dollars a month, and 5 GB of storage at 0.30 US dollars a GB: 1.50 a month.
+  - name: cafe-db
+    postgresMajorVersion: "18"
+    plan: 0.1c-256mb
+    diskSizeGB: 5
+    region: oregon
+    databaseName: cafe
