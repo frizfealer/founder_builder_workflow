@@ -3,7 +3,7 @@
   "title": "Café: cut the deployment for testers into slices with to-tickets",
   "item": "A builder runs to-tickets on the café architecture notes' AD-6 to AD-9 and the café spec, and adds the build slices of the deployment for 3 to 5 testers (task 178) as Proposed tasks",
   "motivation": "The owner's architecture pass for task 178 is done and accepted (architecture notes, AD-6 to AD-9, commit 8c8eda5): one agent service on Render with a text-only web chat whose turn streams, a Render Postgres, an MLflow server only the owner reads, an access code per tester and a daily spending cap. The notes say 'Ready for thin tracer: yes'. The build is not cut yet.",
-  "notes": "Written by Claude in chat on 2026-12-03 after the owner's architecture pass. Proposed: every field is a draft until the owner sets Ready. A slicing task: a builder starts to-tickets and may add several Proposed task files (task 158). WHAT THE SLICES MUST CARRY, beyond AD-6 to AD-9. (a) THE OWNER'S DECISION IN CHAT, 2026-12-03, which the notes leave to the builder: at most 30 visitor messages in one conversation. (b) RISKS R8 AND R9 are checked in the first slice that touches Render: that Render's Postgres has the btree_gist extension and behaves as the local 14.18 does for the tests, and where MLflow 3.18 keeps a trace's spans (a Render disk if not in its database). (c) THE MODEL-FAILURE REPLY of AD-7 is built to the spec as the spec task for finding F13 leaves it, and its slice un-marks that task's scenarios. (d) STEPS ONLY THE OWNER CAN DO are named as such in the slice that needs them, with their order: the Render account and services, the Anthropic API key with a monthly spend limit (he was advised 50 US dollars), the access codes, the one-time setup of the booking tables in the Render database, and the deletion 90 days after the round. No slice asks a builder to create an account or enter a key. (e) What can be built and tested with no Render account (the web chat page and streaming, the access and spend guard, the database-failure handling) comes before what needs one, so most slices can run in a cloud session. (f) Each slice with a change under cafe_agent/ names its paid gate and spending cap. HOSTING COST as the pass found it: about 20 to 25 US dollars a month on Render. No paid calls in this task. OWNER'S DECISION 2026-12-03 (chat): Ready.",
+  "notes": "Written by Claude in chat on 2026-12-03 after the owner's architecture pass. Proposed: every field is a draft until the owner sets Ready. A slicing task: a builder starts to-tickets and may add several Proposed task files (task 158). WHAT THE SLICES MUST CARRY, beyond AD-6 to AD-9. (a) THE OWNER'S DECISION IN CHAT, 2026-12-03, which the notes leave to the builder: at most 30 visitor messages in one conversation. (b) RISKS R8 AND R9 are checked in the first slice that touches Render: that Render's Postgres has the btree_gist extension and behaves as the local 14.18 does for the tests, and where MLflow 3.18 keeps a trace's spans (a Render disk if not in its database). (c) THE MODEL-FAILURE REPLY of AD-7 is built to the spec as the spec task for finding F13 leaves it, and its slice un-marks that task's scenarios. (d) STEPS ONLY THE OWNER CAN DO are named as such in the slice that needs them, with their order: the Render account and services, the Anthropic API key with a monthly spend limit (he was advised 50 US dollars), the access codes, the one-time setup of the booking tables in the Render database, and the deletion 90 days after the round. No slice asks a builder to create an account or enter a key. (e) What can be built and tested with no Render account (the web chat page and streaming, the access and spend guard, the database-failure handling) comes before what needs one, so most slices can run in a cloud session. (f) Each slice with a change under cafe_agent/ names its paid gate and spending cap. HOSTING COST as the pass found it: about 20 to 25 US dollars a month on Render. No paid calls in this task. OWNER'S DECISION 2026-12-03 (chat): Ready. OWNER'S ANSWER 2026-12-03 (chat): yes, adds_tasks is true; Ready again. The field was left out by Claude in chat when the task was written.",
   "depends_on": [
     {
       "id": 188,
@@ -39,15 +39,9 @@
     "agents": 0,
     "main_session": "not recorded"
   },
-  "status": "Needs you",
+  "status": "Ready",
   "added": "2026-12-03",
   "finished": "",
-  "needs_you": {
-    "question": "checks.py consult: task 189: always park, without the advisor, as permission. Task 189 is a slicing task (its notes say its builder may add several Proposed task files, as in task 158), but its file has no adds_tasks: true, so checks.py protected fails any branch that adds more than one task file, and adds_tasks is an owner's field the manager may not set on a Ready task. Will you set adds_tasks to true on task 189 and leave it Ready?",
-    "recommendation": "Yes: add \"adds_tasks\": true to tasks/189.json and keep it Ready, so the next run builds the slices and merges them; task 179, the same kind of task, carries it.",
-    "leaves_open": "nothing",
-    "if_vetoed": "The task stays parked: without the flag its branch may add only one Proposed task, so the deployment cannot be cut into several slices; you could instead rewrite it to add one task, or drop it."
-  },
   "decided_for_you": [
     {
       "chosen": "park task 189 before any branch or builder, reason permission",
@@ -55,5 +49,6 @@
       "why": "checks.py protected fails every branch that adds more than one task file while adds_tasks is not true, so a build now could not merge and would spend 200,000 to 400,000 tokens for nothing.",
       "would_change": "if the slices could be written as one Proposed task, or if the owner had set adds_tasks to true"
     }
-  ]
+  ],
+  "adds_tasks": true
 }
