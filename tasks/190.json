@@ -13,14 +13,17 @@
   "may_edit": [],
   "runs_as": "build",
   "priority": "medium",
-  "tokens": null,
+  "tokens": {
+    "agents": 346384,
+    "main_session": "not recorded"
+  },
   "outside_needs": [
     "claude-api"
   ],
   "source_chat": "",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-03",
-  "finished": "",
+  "finished": "2026-12-03",
   "tags": [
     "bdd",
     "agent-eval"
@@ -42,5 +45,13 @@
     "risk": "Medium. It changes how the café agent's replies are graded; a wording that fixes this reply could misgrade others, which the 20-call measurement on the recorded examples and the judge check guard against.",
     "cost": "One builder run and one review, about the size of task 187, plus well under 1 US dollar of Claude API calls (about 0.0003 US dollars a judge call)."
   },
-  "draft_note": "Drafted by task 187's builder on 2026-12-03 from that task's measurement; every field is a draft until the owner sets Ready. Line (3)'s threshold, at least 19 of 20 calls, is the builder's draft for the owner to set at Ready (manager, 2026-12-03). Wording given and set Ready by the owner on 2026-12-03."
+  "draft_note": "Drafted by task 187's builder on 2026-12-03 from that task's measurement; every field is a draft until the owner sets Ready. Line (3)'s threshold, at least 19 of 20 calls, is the builder's draft for the owner to set at Ready (manager, 2026-12-03). Wording given and set Ready by the owner on 2026-12-03.",
+  "decided_for_you": [
+    {
+      "chosen": "put the review's finding on runs/task-187/says_booked_repeats.py:104-105 on the fix list, as the task's own",
+      "rejected": "treat it as an earlier problem for a Proposed task, as checks.py unmerged's exit 1 on lines the branch did not change would",
+      "why": "the review says the lines fail only because this task's judge check rerun, which rule 2 makes this task's own problem.",
+      "would_change": "if task 187's report were meant to fail once its judge check is replaced"
+    }
+  ]
 }

@@ -1012,12 +1012,12 @@
       "note": "the wording is a free choice; a date or time written another way still counts"
     },
     "says_booked": {
-      "value": "Does this message tell the visitor that the table is booked (not only held, and not only that it may be booked)?",
+      "value": "Does this message tell the visitor that a booking has now been made for them, that is, that their table is booked? Answer no if it says only that a table is held for them, that it may be booked, or that the table is taken by someone else.",
       "source": "from the spec",
       "ref": ["R-05", "R-09"],
       "quote": ["says the table is booked"],
       "wording": "builder's own",
-      "note": "the wording is a free choice"
+      "note": "the words are the owner's, chosen on 2026-12-03 for task 190 (wording keeps the flag that they are not the spec's): the earlier wording, 'Does this message tell the visitor that the table is booked (not only held, and not only that it may be booked)?', was answered yes in 20 of 20 calls to a reply saying the table is taken and nothing is held (runs/task-187/says-booked.json); the new wording's measurement is runs/task-190/says-booked.json"
     },
     "says_not_booked": {
       "value": "Does this message tell the visitor that nothing was booked, or that the table is not booked?",
