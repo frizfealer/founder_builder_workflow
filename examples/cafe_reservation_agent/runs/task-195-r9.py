@@ -13,9 +13,11 @@ account. It
    its own, where MLflow puts its artifacts when it writes any;
 3. records one turn of a conversation through talk.talk with a cafe_agent.tracing.Recorder: the stand-in model holds a
    table, then replies;
-4. reads the trace back through MLflow, then the spans and the trace's tags in MLflow's database, and lists every file
-   in the server's folder; then stops the MLflow server and removes the Postgres server.
-It exits 1 unless every span of the trace is in MLflow's database and the server wrote no file.
+4. reads the trace back through MLflow, then the spans and the trace's tags in MLflow's database, lists every file
+   in the server's folder and removes it, and reads the trace back again; then stops the MLflow server and removes
+   the Postgres server.
+It exits 1 unless every span of the trace is in MLflow's database, MLflow records them there (its trace tag
+mlflow.trace.spansLocation is TRACKING_STORE), and MLflow reads them back with no file left in its artifact store.
 """
 import os
 

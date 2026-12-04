@@ -10,9 +10,13 @@ Render connects to a second database of one instance (https://render.com/docs/po
 multiple databases to a single instance"). setup_database.py makes that database; until it exists, the server stops
 as it starts.
 
-MLflow keeps every span of a trace in that database and reads them from there (risk R9, runs/task-195-r9.txt), so
-the service has no disk. MLflow's client also sends the server a copy of each trace, traces.json, which the server
-keeps in its artifact store, the folder mlartifacts where it runs, and never reads. On Render that folder is the
+MLflow keeps every span of a trace in that database and reads them from there (risk R9, runs/task-195-r9.txt), as
+MLflow's documentation says of every version since 3.3.0: each span a row of the table spans, and only a trace's
+attachments, which the café's traces have none of, in the artifact store
+(https://mlflow.org/docs/3.18.0/genai/concepts/trace/, "Storage Layout";
+https://mlflow.org/docs/3.18.0/genai/tracing/faq/, "Where are my traces stored?"; read 2026-12-04). So the service
+has no disk. MLflow's client also sends the server a copy of each trace, traces.json, which the server keeps in its
+artifact store, the folder mlartifacts where it runs, and never reads. On Render that folder is the
 service's own filesystem, which a deploy or a restart empties (https://render.com/docs/disks): until then the copies
 hold what testers wrote, so the deletion of a round's traces (AD-8, task 196) must clear them too, as a restart does.
 
