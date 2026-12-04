@@ -596,11 +596,15 @@ def database_url(conninfo):
 
 @contextmanager
 def command(env, folder=HERE):
-    """serve.py started from folder, the product's by default, with env as its whole environment, beside PATH; yields
-    the line it shows and a Page of it, and stops it by SIGTERM, as a host does."""
+    """serve.py started from folder, the product's by default, with env as its whole environment, beside PATH and the
+    locale settings of this process; yields the line it shows and a Page of it, and stops it by SIGTERM, as a host
+    does."""
     port = free_port()
+    # The locale, as every other throwaway server of the suite has it: on macOS, Postgres 18 refuses to start with none
+    # ("postmaster became multithreaded during startup", task 195's run on Postgres 18)
+    locale = {name: value for name, value in os.environ.items() if name == "LANG" or name.startswith("LC_")}
     process = subprocess.Popen([sys.executable, "serve.py"], cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                               text=True, env={"PATH": os.environ["PATH"], "PORT": str(port), **env})
+                               text=True, env={"PATH": os.environ["PATH"], **locale, "PORT": str(port), **env})
     try:
         shown = process.stdout.readline()
         assert shown, process.stderr.read()

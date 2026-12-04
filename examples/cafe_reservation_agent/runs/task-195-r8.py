@@ -13,7 +13,8 @@ Claude API call. It
 2. runs the one-time setup (setup_database.py) on a database of that server, which ends with its R8 check;
 3. runs this folder's whole test suite, which starts a server of its own from the same binaries: the booking
    system's tests (tests/test_booking_system.py, with D8's two-connection tests), the tests of the setup step
-   (tests/test_deployment.py) and every other.
+   (tests/test_deployment.py) and every other, each named with its result, so the saved output shows D8's tests
+   (such as test_two_conversations_holding_at_the_same_moment_never_share_a_table) among those that ran.
 It exits 0 when the check and every test pass.
 """
 import os
@@ -44,8 +45,9 @@ def main():
             return 1
         print("\nThe one-time setup on its database cafe:")
         passed = setup_database.setup(postgres.conninfo("cafe"), lambda line: print(f"  {line}"))
-    print("\nThe café's test suite:", flush=True)
-    suite = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"], cwd=HERE,
+    print(f"\nThe café's test suite, its throwaway servers started from the same binaries on this PATH, PostgreSQL "
+          f"{version}:", flush=True)
+    suite = subprocess.run([sys.executable, "-m", "pytest", "-v", "-p", "no:cacheprovider"], cwd=HERE,
                            env={**os.environ, "ANTHROPIC_BASE_URL": "http://127.0.0.1:9"})
     return 0 if passed and suite.returncode == 0 else 1
 

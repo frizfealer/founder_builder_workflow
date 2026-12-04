@@ -79,6 +79,11 @@ services:
 databases:
   # The café's Postgres: the booking system's store and the day's spend (AD-3, AD-9), and MLflow's database beside it.
   # Plan 0.1c-256mb: 6 US dollars a month, and 5 GB of storage at 0.30 US dollars a GB: 1.50 a month.
+  # PostgreSQL 18, Render's default major version, which a database cannot change once made
+  # (https://render.com/docs/blueprint-spec, postgresMajorVersion; https://render.com/docs/postgresql-creating-connecting,
+  # read 2026-12-04). Render lists btree_gist, which the booking system's store needs (D8), among the extensions of
+  # every database on PostgreSQL 13 or later, made by CREATE EXTENSION (https://render.com/docs/postgresql-extensions,
+  # read 2026-12-04); setup_database.py makes it, and its R8 check ran on PostgreSQL 18 in runs/task-195-r8.txt.
   - name: cafe-db
     postgresMajorVersion: "18"
     plan: 0.1c-256mb
