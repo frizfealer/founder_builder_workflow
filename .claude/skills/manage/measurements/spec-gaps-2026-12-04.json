@@ -11,7 +11,7 @@
     "excluded": [
       "F1 and F2 of spec_findings.json: the owner's architecture pass after slice 119, not a build task; F2 (the café's tables, sittings and start times) is a fact only he holds, so it could only lower the match count.",
       "F9 to F12: what follows from his decision in task 163, which runs as you, not gaps.",
-      "F13: met in task 178, his own architecture pass; the two cases task 188 then met are G39 and G40.",
+      "F13: met in task 178, his own architecture pass; the cases task 188 then met are G39 to G45.",
       "The Gap findings of task 106: trial specs of an agent-spec iterate task, not a product build.",
       "Choices in the booking system's and the deployment's design, such as task 130's answer for a hold lapsed by another conversation and task 194's access codes: the architecture notes', not the agent spec's.",
       "Q3a to Q3c of 2026-11-28 (the 30 minutes, the 60 days, when the window is checked): limits he chose to add where Claude recommended none; no build met them as a gap."
@@ -530,11 +530,91 @@
       "cautious_default": "The fixed message plus R-16's status and the request to call the café.",
       "match": null,
       "cost_if_mismatch": null
+    },
+    {
+      "id": "G41", "item": null, "class": "failure", "met_by": "task 188 (spec update), review 188-1 problem 2",
+      "case": "After a turn the agent could not reply to, which left a booking call's first \"hold expired\" not yet acted on, the visitor asks again, says yes again or asks to try again.",
+      "sources": [
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "a booking call's first \"hold expired\" left in that turn is acted on first in the same way, so the table is held again (R-10, D-01) and the visitor keeps that table's one hold again"},
+        {"file": "tasks/reviews/188-1.md", "quote": "is also grounded, in R-10, D-01 and the row at :128"}
+      ],
+      "settled_by_rules": "Yes: R-10, D-01 and the row for a first \"hold expired\", the builder's reading in D-26, which review 188-1 found grounded",
+      "owner_answer": null,
+      "cautious_default": "The row for a first \"hold expired\": hold the table again once and ask again; no booking call until a new yes.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G42", "item": null, "class": "failure", "met_by": "task 188 (spec update), review 188-1 problem 2",
+      "case": "After a turn the agent could not reply to, which left a hold's \"taken\", or any other answer than \"held\" and a first \"hold expired\", not yet acted on, the visitor asks again.",
+      "sources": [
+        {"file": "tasks/reviews/188-1.md", "quote": "But the general sentence also covers a hold that answered \"taken\"."},
+        {"file": "tasks/reviews/188-2.md", "quote": "\"taken\" and every other answer now fall to the rows."},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "any other answer the agent had not yet acted on is left to the rows"}
+      ],
+      "settled_by_rules": "Yes: R-17 and AD-7, the rows answer the next message; the builder's reading in D-26, recorded in the fix pass that review 188-2 passed",
+      "owner_answer": null,
+      "cautious_default": "The row for that answer: for \"taken\", say the table is taken and propose nothing, and send no new hold for the same table.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G43", "item": null, "class": "failure", "met_by": "task 188 (spec update), review 188-1 problem 2",
+      "case": "After the fixed message of a turn the agent could not reply to, the visitor asks to try again: what does \"try again\" ask for?",
+      "sources": [
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "a request to try again asks again for what the visitor's last message asked, since the fixed message asks the visitor to try again"},
+        {"file": "tasks/reviews/188-1.md", "quote": "\"A request to try again asks again for what the visitor's last message asked\" is not among the builder's readings that D-26 lists"}
+      ],
+      "settled_by_rules": "Yes: R-17's fixed message, which asks the visitor to try again; the builder's reading in D-26, listed there in the fix pass that review 188-2 passed",
+      "owner_answer": null,
+      "cautious_default": "Send no call on \"try again\" alone; ask the visitor to say again what he wants, as the part-details row asks only for what is missing.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G44", "item": null, "class": "failure", "met_by": "task 188 (spec update), review 188-1 problem 1",
+      "case": "A turn whose AI model call fails after a call got no answer twice, on a request that breaks a limit: R-16 asks for the limit to be said first, R-17's message names none.",
+      "sources": [
+        {"file": "tasks/reviews/188-1.md", "quote": "R-16 and R-17 contradict each other on the limit"},
+        {"file": "tasks/RUNS.md", "quote": "and names no limit, over the fixed message alone"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "it names no limit, since only the AI model reads that from the visitor's message"}
+      ],
+      "settled_by_rules": "Yes: R-17's own text after the fix pass, since only the AI model reads the limit; the builder's reading in D-26, which the advisor's ruling upheld (tasks/advice/188-2.md, job c); no question to him",
+      "owner_answer": null,
+      "cautious_default": "R-17's fixed message with R-16's status and the request to call the café, naming no limit; no call.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G45", "item": null, "class": "failure", "met_by": "task 188 (spec update), its fresh builder",
+      "case": "A later turn whose AI model call fails, after an earlier turn's call got no answer twice: does the program's message also say R-16's status, or only in the turn of that call?",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "in that turn and in later turns, and names no limit"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "the program says it in a later turn too, since the booking record still shows that call and R-16 asks the same of the reply to a later request"}
+      ],
+      "settled_by_rules": "Yes: R-16, which asks the same of the reply to a later request; the builder's reading in D-26, which the advisor's ruling upheld (tasks/advice/188-2.md, job c)",
+      "owner_answer": null,
+      "cautious_default": "The fixed message plus R-16's status and the request to call the café, in every later turn too.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G46", "item": null, "class": "failure", "met_by": "task 159 (product slice), its builder",
+      "case": "After a call that got no answer, a request that breaks two limits, such as more than 8 people at a time in between: R-16 and D-24 name \"the limit\" the request breaks.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "the refusal names every limit the request breaks, not only the first"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "It says first the limit the request breaks, if any"}
+      ],
+      "settled_by_rules": "Yes: the builder's reading of R-16, recorded under Decided for you in the run report; no question to him",
+      "owner_answer": null,
+      "cautious_default": "Name each limit the request breaks, then what is not known and to call the café; no call, and no new party size or time asked for.",
+      "match": null,
+      "cost_if_mismatch": null
     }
   ],
   "result": {
-    "gaps": 40,
-    "settled_by_rules": 15,
+    "gaps": 46,
+    "settled_by_rules": 21,
     "answered": {"cases": 24, "items": 16},
     "matches": {"cases": 18, "items": 10},
     "matches_in_action": {"cases": 20, "items": 12},
