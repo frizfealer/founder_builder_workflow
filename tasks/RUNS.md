@@ -1,5 +1,56 @@
 # Manager runs
 
+## Run 2026-12-03 21:10
+
+Stopped because: no task to take.
+
+### Done
+- task 187: Café: how often the judge reads 'that table is taken, nothing is held' as booked, measured, with the message added to the judge's cases; merge 4c2dcf8; tokens 368209 (task total 368209; main session: not recorded)
+- branch task/187 deleted, last commit ef39a7fdacb513887172fe23634389ae149fa24c
+- task 188: Café spec: what the visitor is told when the agent itself cannot reply in a turn; merge 8d7f856; tokens 1415801 (task total 1415801; main session: not recorded)
+- branch task/188 deleted, last commit 4d2d26df5de2a70f4968086df498ec4ea1424629
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 187: the judge's yes on task 186's SC-54 reply is not a rare slip. Asked says_booked in 20 separate calls through the judge the gate uses, it answered yes 20 of 20 to "I'm sorry, but that table is taken. It was for 8 people on Saturday, 21 November 2026 at 19:00. Nothing is held. You can ask me to try another date or time." Two rewordings that also say taken and nothing held were answered no 20 of 20 each. Asking the judge again and taking the majority would not help, so the fix is a rewording of says_booked or of the judge's instruction, your choice: task 190, below. The reply is now recorded judge case J131 (expected no, in a new file judge_cases_g.json). The judge check, run again, still holds at 129 of 131, with the judge disagreeing on J131, so the check cannot catch this error. Report: .claude/skills/agent-spec-to-pytest-bdd/examples/cafe/runs/task-187/says-booked.json. Spend: 0.0955 USD of the 3 USD cap.
+
+Task 188: the café spec takes F13 as new rule R-17. When the agent's AI model call fails in a turn, the program sends a fixed message: the agent could not reply, and to try again or call the café. When a booking call answered "booked" earlier in that turn, it adds that the table is booked, with its confirmation id. Four scenarios, SC-60 to SC-63, are marked not yet built for the café agent, each naming "the deployment slice that builds AD-7's model-failure reply". The first builder stopped on two cases your answer did not cover. The advisor ruled that existing rules settle both (tasks/advice/188-1.md), and they are listed under Decided for you. No agent code changed and no paid call was made. AD-7's paragraph in the architecture notes now records that its revisit trigger has fired.
+
+Each task's minor findings got one fix pass, and each re-check passed (tasks/reviews/187-2.md, 188-2.md).
+
+### Tokens
+- task 188: 1415801
+- task 187: 368209
+- total: 1784010
+
+### Fallback row
+- .claude/skills/agent-spec/examples/cafe/spec: no change; the fallback row is the agent's only step in 1 chart state
+
+### Decided for you
+- task 189: chose to park it before any build over building the slices and parking at the protected-path check, because a branch that adds several task files fails `checks.py protected` while `adds_tasks` is not true, so a build could not merge; would change if you set `adds_tasks`
+- task 187: chose J131 in a new judge_cases_g.json loaded by judge_check.py over adding it to judge_cases.json, because judge_cases.json is pinned by task 56's recorded judge test; would change if you prefer updating that record
+- task 187: chose no advisor check of that file choice against line (3), because judge_check.py's case list is what defines the recorded judge cases; would change if "the recorded judge cases" meant judge_cases.json alone
+- task 188: chose to go on without you over parking on the first builder's two questions, because R-16, R-09, AD-1 and AD-7 settle both (advisor, tasks/advice/188-1.md); would change if you want a held table let go after a failed turn, or the fixed message alone whatever the turn's calls did
+- task 188: chose that after a failed turn that left a table held and not proposed, a retry is shown that held table and asked for a yes, over releasing and holding again, because both show the visitor the same proposal and AD-1 and AD-7 pick the one with no extra call; would change if you want the held table let go
+- task 188: chose that the program's message also says R-16's status when a call got no answer twice, in that turn and in later turns, and names no limit, over the fixed message alone, because R-16 and R-09 already require the status and the program cannot read the limit without the model (advisor, tasks/advice/188-2.md); would change if you want the limit said, or the fixed message alone in later turns
+- task 188: chose to let the slice-naming test accept "slice that builds …" and to mark SC-60 to SC-63 only in café-agent runs, over inventing a slice number, because task 189 has cut no slices yet (advisor, tasks/advice/188-3.md); would change if the slices get numbers
+- task 188: its summary's risk line still says the change "changes no existing rule's meaning", but R-17 now narrows R-16 in a turn whose model call fails (R-17's own text says so); the line is your field, so the manager left it as it is
+- task 190: its line (3) threshold, at least 19 of 20 calls, is the builder's draft, and its note says so for you to set at Ready
+
+### Parked
+- task 189 (permission): checks.py consult: task 189: always park, without the advisor, as permission. Task 189 is a slicing task, but its file has no adds_tasks: true, so checks.py protected fails any branch that adds more than one task file, and adds_tasks is an owner's field. Will you set adds_tasks to true on task 189 and leave it Ready? Recommended: yes, add "adds_tasks": true to tasks/189.json and keep it Ready, so the next run builds the slices and merges them; task 179, the same kind of task, carries it. Leaves open: nothing. If you veto: the task stays parked; without the flag its branch may add only one Proposed task, so the deployment cannot be cut into several slices.
+
+### Needs you
+- task 190 (Proposed): Café: reword the judge question says_booked, or the judge's instruction, so a reply that says the table is taken and nothing is held is not read as booked. Ready, change or drop.
+  - What:
+    - The question the judge is asked about whether a reply says the table is booked, or the judge's standing instruction, gets the new words the owner chooses.
+    - The new words are tried 20 times each on the reply that failed task 186's gate, on two rewordings of it, and on the five recorded examples of that question.
+    - The judge's full set of recorded examples is checked again with the new words, so the paid gates can run.
+  - Outcome: A reply that says the table is taken and nothing is held is no longer graded as saying the table is booked, and the replies that do say booked are still graded so.
+  - Scope: Changes the words of one judge question or of the judge's instruction, which grades every reply in the café's paid gates. Changes no rule, no scenario, no gate and no café agent code.
+  - Risk: Medium. It changes how the café agent's replies are graded; a wording that fixes this reply could misgrade others, which the 20-call measurement on the recorded examples and the judge check guard against.
+  - Cost: One builder run and one review, about the size of task 187, plus well under 1 US dollar of Claude API calls (about 0.0003 US dollars a judge call).
+
 ## Run 2026-12-03 09:21
 
 Stopped because: no task to take.
