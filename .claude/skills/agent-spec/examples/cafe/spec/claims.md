@@ -1,12 +1,13 @@
 # Claims
 
-Every claim the spec relies on about the booking system, which is part of this product, or about Sunrise Café, with its source.
+Every claim the spec relies on about the booking system, which is part of this product, about the AI model that writes the agent's replies, or about Sunrise Café, with its source.
 
 ## Systems
 
 | system | owner | docs | tools |
 |---|---|---|---|
 | booking system | this product, the Sunrise Café reservation agent | the product's architecture notes, AD-3 (examples/cafe_reservation_agent/architecture-notes.md) | hold a table, book the held table, release a hold |
+| AI model | Anthropic, through the Claude API | the product's architecture notes, AD-7 (examples/cafe_reservation_agent/architecture-notes.md) | none: the agent's program calls it for each of the agent's replies |
 
 ## Claims
 
@@ -51,3 +52,6 @@ Every claim the spec relies on about the booking system, which is part of this p
 | C-37 | A booking call for a hold that is already a reservation, such as a booking call sent once more after the first booked the table, answers "booked" with that reservation's confirmation id, and books nothing more. | system | booking system | docs | architecture-notes.md AD-5: A booking call for a hold that is already a reservation answers "booked" with that reservation's confirmation id, so one hold becomes at most one reservation. | | |
 | C-38 | A release of a hold already released, such as a release call sent once more after the first released the hold, answers "released". | system | booking system | docs | architecture-notes.md AD-5: Release: a release of a hold already released answers "released". | | |
 | C-39 | Each hold call carries a request key, a new one for each hold the agent asks for, which the booking system stores with the hold; a hold call with a key the booking system has, such as a hold call sent once more after the first held a table, answers "held" with that hold, and places no second hold. | system | booking system | docs | architecture-notes.md AD-5: Hold: the booking tools send a request key with each hold call, a new key for each hold they ask for, and the booking system stores the key with the hold. A hold call whose key the store has answers "held" with that hold's id and places no second hold. | | |
+| C-40 | A call to the AI model, which writes the agent's replies, can fail, after its own retries, or stop for a refusal or for too many tokens, partway through a turn, after the turn's booking calls may already have held or booked a table. The agent then cannot reply in that turn. It is not a hold, booking or release call, so it is no call that got no answer (C-36). | system | AI model | docs | architecture-notes.md AD-7: a Claude API call that fails, after the SDK's own retries, or that stops for a refusal or for too many tokens, ends the turn. | | |
+| C-41 | When the agent cannot reply in a turn (C-40), the visitor is told by a fixed message that the agent could not reply and to try again or call the café; when a table was booked earlier in that turn, the agent's program itself, not the AI model, adds that the table is booked and its confirmation id. | policy | | proposed, accepted | the visitor is told by a fixed message that the agent could not reply and to try again or call the café; when a table was booked earlier in that turn, the program itself, not the model, adds that the table is booked and its confirmation id | | |
+| C-42 | After a turn in which the agent could not reply, the conversation's booking record stays as the turn's booking calls left it: a table held in that turn and not booked stays held until it lapses (C-03), and a table booked in it stays booked. | policy | | docs | architecture-notes.md AD-7: The conversation's booking record stays as the turn's tool calls left it. | | |
