@@ -1,0 +1,45 @@
+{
+  "id": 193,
+  "title": "Café: a database error or timeout is a booking-system call that got no answer, not a stopped program",
+  "item": "The café's booking system gives each statement a time limit, answers a call whose statement passes it or whose connection fails as a call that got no answer, so the booking tools' repeat and R-16's reply follow, and replaces a failed connection before the next call",
+  "motivation": "Today a database error raises and stops the program; in the deployed service it would end the visitor's turn with no reply, and a booking whose answer was lost could not be told apart from one never made (architecture notes AD-7, D9). On a hosted Postgres a connection can drop or a statement hang. This is slice 3 of 6 of the deployment for testers (task 178), cut by task 189 with to-tickets.",
+  "notes": "Slice 3 of 6 of the deployment for testers (task 178), cut by task 189 with to-tickets from examples/cafe_reservation_agent/architecture-notes.md, AD-7's database part and D9, with AD-3, AD-4 and AD-5, and the café spec (.claude/skills/agent-spec/examples/cafe/spec/: R-11, R-16, R-09; C-01, C-04, C-05, C-36 to C-39). The builder follows the architecture notes and the coding-principles skill. DECISIONS IT BUILDS: AD-7, its database part: the booking system gives each statement a time limit; a call whose statement passes it, or whose connection fails, answers the booking tools as a call that got no answer, so the repeat of AD-5 and, when that also gets no answer, the reply of R-16 follow; a dropped connection is replaced before the next call, so one failure does not fail every later call, the other conversations' included. SPEC RULES: no rule changes; R-11 and R-16 now also follow a real database failure, not only the test switch of AD-4. The cost the notes accept: a failure that did nothing is treated as one that may have done its work, so a visitor can be told 'not known' when nothing happened. LEFT TO THE BUILDER, recorded in the report: the time limit, long enough for the waits the booking system already has (a second booking of one hold waits for the first, FOR UPDATE; a deadlock ends after Postgres's deadlock_timeout), short enough that a turn does not hang; and whether the service's conversations share connections. HOW IT IS TESTED (AD-4: a system the product owns is tested for real): no-model tests against the booking system on a throwaway store force each failure on the real server, not by the switch: a connection the server ends (pg_terminate_backend) before a call and between a call's first send and its repeat, and a statement kept past the time limit by a lock another connection holds. The case of a call that did its work and lost its answer stays covered by the switch of AD-4, as task 181 tests it. STEPS ONLY THE OWNER CAN DO: none in this slice. PAID GATE: gate.py with the café agent in the slot and the LLM message judge, against the real booking system, on SC-08, SC-12 and SC-55 (booked; a booking call and its repeat unanswered; a repeat that answers booked): the agent hears the same outcomes as before, and the gate shows it. SPENDING CAP: 5 US dollars of Claude API calls for the slice, a draft the owner sets at Ready (docs/agents/issue-tracker.md, slicing rule 2); the builder stops and parks with what it spent when the next paid run would pass it. Estimate at task 181's rate: about 0.8 US dollars for the gate of 3. JUDGE CASES: none new expected; if the gate reports a question with no recorded case, the builder parks. Depends on slice 2 (task 192): gate.py records a hash of every file of the café agent's package, so two slices that change the package side by side would each leave the other's paid runs out of date at the merge; the package's slices are built one after another. No spec file and no feature file changes here.",
+  "depends_on": [
+    {
+      "id": 192,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) The booking system gives each statement a time limit, named in the code with the reason for its value, and answers a hold, booking or release call whose statement passes it, or whose connection fails, as a call that got no answer, so the booking tools send it once more (AD-5) and, when the repeat also gets no answer, R-16's reply follows (D9, AD-7). (2) A connection that failed is replaced before the next call, so one failure does not fail a later call, of the same conversation or of another. (3) Tests with no model, against the booking system on a throwaway store, force each failure on the real Postgres server: a connection the server ends before a call, one it ends between a call's first send and its repeat, and a statement kept past the time limit by a lock another connection holds; each shows the call answered as no answer, the repeat's answer, and the next call answered; the booking tools' tests of AD-5 and every test of tests/ still pass. (4) `cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python gate.py --task <this task's id> --cap 5 SC-08 SC-12 SC-55` exits 0: each scenario passes in each of 3 runs with the café agent and the LLM message judge against the real booking system; the builder's report gives the task's Claude API spend, at most 5 US dollars. (5) No spec file and no feature file is changed; `cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run pytest -q` passes; tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-03",
+  "finished": "",
+  "outside_needs": [
+    "claude-api"
+  ],
+  "summary": {
+    "what": [
+      "A database call that fails or hangs past a time limit is treated as a booking-system call that got no answer.",
+      "The agent then sends it once more, and only if that also fails gives the 'not known, please call the café' reply, as for any unanswered call.",
+      "A lost database connection is replaced before the next call, so one failure does not break the other conversations."
+    ],
+    "outcome": "On a hosted database a dropped connection or a hung query gives the visitor a clear reply instead of stopping the agent.",
+    "scope": "Changes the café's booking system and its tests. Leaves the spec, the agent's instructions and the web page alone.",
+    "risk": "Medium. A mistake could stop the agent on a database error, or tell a visitor a booking failed when it went through. The guards are tests that drop real connections and hold real locks, and 3 paid runs of three scenarios.",
+    "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls (a draft cap you set at Ready), about 0.8 for the paid runs. A guess of 500,000 to 900,000 agent tokens: task 182, a café build with a paid gate, used 682,015."
+  },
+  "draft_note": "Drafted by the builder of task 189 on 2026-12-03 with to-tickets, from the owner's architecture pass of 2026-12-03 (AD-6 to AD-9) and task 189's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit, outside_needs, priority and the 5 US dollar cap included."
+}
