@@ -4,7 +4,8 @@ store, and it knows nothing of conversations, yeses or re-hold counts: those are
 
 The booking tools reach it by a direct call through the interface they call now: `call` takes one of their
 SystemCalls (cafe_agent.booking_tools: HOLD, BOOK or RELEASE, with the arguments the tools send) and returns its
-Answered, so the tools did not change but by a hold call's request key (AD-3). Its answers:
+Answered, or Unanswered when its database failed (below), so the tools did not change but by a hold call's request
+key (AD-3). Its answers:
 - a hold gets the smallest free table that seats the party, for one sitting: from the start time to the start time
   plus SITTING (claims.md C-14, C-15, C-18). It answers {"answer": "held", "hold_id": ...}, or {"answer": "taken"}
   when no table that seats the party is free for the whole sitting. A table is free when no hold or reservation of
@@ -86,6 +87,13 @@ STATEMENT_TIME_LIMIT = timedelta(seconds=5)
 # not keep the turn waiting minutes on the network's own timeout. Whole seconds, as libpq takes it; as long as
 # STATEMENT_TIME_LIMIT, for the same turn.
 CONNECT_TIME_LIMIT = 5
+# How a connection that was lost with no reset, as by a network partition or a server's host gone while a statement
+# runs, is found out: once a connection has been silent 5 s, the client probes the server's host each second, and
+# after 3 probes unanswered the connection fails and the call gets no answer, about 8 s after the host was last heard
+# from. The server's own STATEMENT_TIME_LIMIT cannot end such a wait, and the system's keepalive defaults (about 2 hours
+# on Linux) would keep the turn waiting. A live host answers the probes however long a statement runs, so they end no
+# call a server is still answering. Seconds, as libpq takes them; they apply to TCP, not to a Unix socket.
+KEEPALIVES = {"keepalives": 1, "keepalives_idle": 5, "keepalives_interval": 1, "keepalives_count": 3}
 
 # A hold and the reservation it is booked as are one row of table_sitting, so the one exclusion constraint covers
 # both: a reservation in a table of its own would leave a moment, while a hold is booked, when a second hold of the
@@ -207,8 +215,9 @@ class BookingSystem:
 
     def _connect(self):
         """Make the connection the calls use, when there is none yet or the one there is failed (psycopg has it
-        closed), with the time limit set as it is made, after the options conninfo names, such as the throwaway
-        store's search_path. A connection that cannot be made raises OperationalError, as a failed call does."""
+        closed), with the time limits and KEEPALIVES set as it is made, the statement time limit after the options
+        conninfo names, such as the throwaway store's search_path. A connection that cannot be made raises
+        OperationalError, as a failed call does."""
         if self._conn is not None and not self._conn.closed:
             return
         if self._conn is not None:
@@ -216,7 +225,7 @@ class BookingSystem:
         limit = f"-c statement_timeout={int(STATEMENT_TIME_LIMIT / timedelta(milliseconds=1))}"
         options = f"{conninfo_to_dict(self._conninfo).get('options', '')} {limit}".strip()
         self._conn = psycopg.connect(self._conninfo, autocommit=True, connect_timeout=CONNECT_TIME_LIMIT,
-                                     options=options)
+                                     options=options, **KEEPALIVES)
 
     def set_tables(self, tables):
         """The café's tables become `tables`, (number, seats) pairs (C-14): a new number adds a table, a number the

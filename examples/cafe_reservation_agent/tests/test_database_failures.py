@@ -5,6 +5,8 @@ another connection holds a lock that a call's statement waits on past the bookin
 shows the call answered as no answer, the repeat's answer (AD-5), and the next call answered, on a connection that
 replaced a failed one. A call that did its work and lost its answer stays the switch's to force
 (tests/test_booking_tools_on_booking_system.py, task 181)."""
+import socket
+import threading
 import time
 from contextlib import contextmanager
 from datetime import timedelta
@@ -16,7 +18,7 @@ from psycopg.conninfo import make_conninfo
 from cafe_agent import booking_system as booking_system_module
 from cafe_agent.booking_system import STATEMENT_TIME_LIMIT, BookingSystem
 from cafe_agent.booking_tools import (BOOKING_NO_ANSWER, REFUSED, SUCCEEDED, UNKNOWN, WITHDRAWAL_NO_ANSWER,
-                                      BookingTools)
+                                      BookingTools, Unanswered)
 from test_booking_system import hold, holds, reservations
 from test_booking_tools import drive
 from test_booking_tools_on_booking_system import TERMS, said_yes
@@ -229,3 +231,39 @@ def test_booking_system_whose_database_cannot_be_reached_answers_each_call_as_no
         assert (answers, outcome.status) == ([None, None], UNKNOWN)
     finally:
         system.close()
+
+
+TEST_CONNECT_LIMIT = 2  # seconds: the shortest connect_timeout libpq and psycopg keep
+# How long the silent host below keeps a connection waiting before it lets it fail, longer than TEST_CONNECT_LIMIT,
+# so that with no limit of its own a call fails its test, rather than wait psycopg's default of 130 s
+SILENT_AT_MOST = 6
+
+
+@contextmanager
+def silent_host():
+    """A port of 127.0.0.1 whose host takes a connection and never answers it, as a server's host that cannot be
+    reached keeps a connection waiting; yields the port. SILENT_AT_MOST seconds after it starts, it closes, which ends
+    each connection still waiting."""
+    listener = socket.create_server(("127.0.0.1", 0))  # never accepts: the kernel takes connections into its backlog
+    closer = threading.Timer(SILENT_AT_MOST, listener.close)
+    closer.start()
+    try:
+        yield listener.getsockname()[1]
+    finally:
+        closer.cancel()
+        listener.close()
+
+
+def test_call_whose_connection_the_host_never_answers_gets_no_answer_once_the_connect_time_limit_passes(
+        clock, monkeypatch):
+    """Should answer a call as one that got no answer once making its connection has taken CONNECT_TIME_LIMIT, when
+    the database's host takes the connection and never answers, rather than keep the turn waiting on the network's own
+    timeout (D9, AD-7)."""
+    monkeypatch.setattr(booking_system_module, "CONNECT_TIME_LIMIT", TEST_CONNECT_LIMIT)
+    with silent_host() as port:
+        system = BookingSystem(f"host=127.0.0.1 port={port} user=postgres dbname=none", clock=clock)
+        started = time.monotonic()
+        reply = system.call(hold(4))
+        took = time.monotonic() - started
+    assert reply == Unanswered()
+    assert TEST_CONNECT_LIMIT <= took < TEST_CONNECT_LIMIT + 1
