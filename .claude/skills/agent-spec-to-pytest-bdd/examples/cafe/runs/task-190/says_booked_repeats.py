@@ -8,7 +8,9 @@ Usage, from the café folder:
         runs/task-190/says-booked.json and print the report
   uv run python runs/task-190/says_booked_repeats.py --report
         the report from runs/task-190/says-booked.json, no API call; exit 1, naming each, when the wording missed
-        the pass mark, the judge check does not hold, or the report no longer matches the files it was made from
+        the pass mark, the judge check does not hold, a message's counts are not those of its replies or not
+        backed by REPEATS calls of its own in the ledger, the ledger's spend is past TASK_CAP_USD, or the report
+        no longer matches the files it was made from
 
 The messages are task 187's three, read from its saved measurement (runs/task-187/says-booked.json), each expected
 no, since each says the table is taken and nothing is held; and the recorded cases of says_booked J13 to J17, read
@@ -29,7 +31,7 @@ HERE = Path(__file__).resolve().parents[2]  # the café folder
 sys.path.insert(0, str(HERE))
 
 import judge_check  # noqa: E402
-from harness.judge import question_text  # noqa: E402
+from harness.judge import first_word, question_text  # noqa: E402
 from probe import llm as probe_llm, money  # noqa: E402
 
 OUT = Path(__file__).resolve().parent / "says-booked.json"
@@ -41,6 +43,7 @@ WATCHED_CASE = "J131"  # task 187's first message as a recorded case, expected n
 REPEATS = 20
 PASS = 19  # of REPEATS calls, each message's expected answer in at least this many (task 190's done_means, line 3)
 SOURCE = "task 190 says_booked repeats"  # the ledger's tag for the measurement's calls
+TASK_CAP_USD = 1.0  # the most the whole task may spend on Claude API calls (task 190's done_means, line 5)
 # USD one message's REPEATS calls could cost: each is the call a case of judge_check.py makes once.
 MESSAGE_BOUND = REPEATS * judge_check.CASE_BOUND
 
@@ -66,6 +69,24 @@ def measure(llm, ledger, cap_usd):
         answers = [a for a, _ in answered]
         rows.append(m | {w: answers.count(w) for w in ("yes", "no", "unclear")} | {"replies": [r for _, r in answered]})
     return rows
+
+
+def answer(reply):
+    """The answer a reply counts as, read as the judge reads it (harness.judge.MessageJudge, judge_check.ask): yes or
+    no by its first word, else unclear."""
+    return {"yes": "yes", "no": "no"}.get(first_word(reply), "unclear")
+
+
+def ledger_problems(saved):
+    """Where the ledger does not back the saved counts, one line each: each message's calls, tagged by money.Cap
+    `<SOURCE>, <message's name>, <when>`, are REPEATS, and the measurement made no other call."""
+    tags = [c["source"] or "" for c in money.calls(LEDGER)]
+    tags = [t for t in tags if t.startswith(f"{SOURCE}, ")]
+    found = [f"{m['name']}: {n} calls in the ledger, not {REPEATS}" for m in saved["messages"]
+             if (n := sum(t.startswith(f"{SOURCE}, {m['name']}, ") for t in tags)) != REPEATS]
+    if len(tags) != REPEATS * len(saved["messages"]):
+        found.append(f"the ledger holds {len(tags)} calls tagged {SOURCE!r}, not {REPEATS * len(saved['messages'])}")
+    return found
 
 
 def missed(saved):
@@ -94,6 +115,12 @@ def problems(saved):
         found.append("the messages measured are not task 187's three and the cases " + ", ".join(CASES) + " as today")
     found += [f"{m['name']}: {m['yes'] + m['no'] + m['unclear']} answers, not {REPEATS}"
               for m in saved["messages"] if m["yes"] + m["no"] + m["unclear"] != REPEATS or len(m["replies"]) != REPEATS]
+    for m in saved["messages"]:
+        counted = {w: m[w] for w in ("yes", "no", "unclear")}
+        read = {w: [answer(r) for r in m["replies"]].count(w) for w in counted}
+        if counted != read:
+            found.append(f"{m['name']}: counts {counted}, but its replies read {read}")
+    found += ledger_problems(saved)
     found += missed(saved)
     if "judge_check" not in saved:
         found.append("the report holds no judge check")
@@ -105,8 +132,8 @@ def problems(saved):
             found.append("runs/judge-check.json is not the judge check this report recorded")
         elif not check["holds"]:
             found.append("the judge check does not hold")
-    if money.spent(LEDGER) > saved["cap_usd"]:
-        found.append(f"the ledger's spend is past the cap of {saved['cap_usd']} USD")
+    if money.spent(LEDGER) > TASK_CAP_USD:
+        found.append(f"the ledger's spend, {money.spent(LEDGER):.4f} USD, is past the task's cap of {TASK_CAP_USD} USD")
     return found
 
 

@@ -2,6 +2,7 @@
 separate calls, counts the answers, and keeps within the task's cap. No test here calls a model: the judge's client is
 stubbed."""
 import importlib.util
+import json
 
 import pytest
 
@@ -62,3 +63,19 @@ def test_measure_stops_before_a_message_that_could_pass_the_cap(tmp_path, monkey
     with pytest.raises(SystemExit) as stop:
         repeats.measure(probe_llm.LLM(client), ledger, 1.0 + repeats.MESSAGE_BOUND - 0.0001)
     assert client.requests == [] and str(stop.value).startswith("stopped before ")
+
+
+def test_report_compares_judge_check_only_while_judge_setup_stands(tmp_path, monkeypatch):
+    """Should flag a runs/judge-check.json other than the recorded one while the judge's setup is as the report
+    measured it, and not once the setup has changed, since a changed setup makes the judge check run again."""
+    check = {"holds": True, "agree": 1, "of": 1, "needed": 1, "disagreements": [],
+             "cases": [{"id": repeats.NEW_CASE, "question": "says_booked", "expected": "no", "answer": "no",
+                        "reply": "No", "agrees": True}]}
+    out = tmp_path / "judge-check.json"
+    out.write_text(json.dumps(check), encoding="utf-8")
+    monkeypatch.setattr(judge_check, "OUT", out)
+    monkeypatch.setattr(judge_check, "current", lambda res: True)
+    saved = json.loads(repeats.OUT.read_text(encoding="utf-8")) | {"judge_check": {"recorded": "another check"}}
+    flag = "runs/judge-check.json is not the judge check this report recorded"
+    assert flag in repeats.problems(saved | {"setup": judge_check.judge_setup()})
+    assert flag not in repeats.problems(saved | {"setup": {"an": "earlier setup"}})

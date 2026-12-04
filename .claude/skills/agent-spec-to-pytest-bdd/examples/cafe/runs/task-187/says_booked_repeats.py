@@ -22,6 +22,10 @@ The saved report's judge check is the second of two that task 187 ran; its ledge
 first, at 19:36 on 2026-12-03, asked J131 between J32 and J33, which suggests J131 then sat in judge_cases.json; its
 answers were not kept. The report's earlier_judge_check, written by hand from the ledger and not by this script,
 records it, and the report's usd counts both checks.
+
+A later change to the judge's setup (its model, instruction, questions or call; task 190 reworded says_booked) makes
+the judge check run again, so runs/judge-check.json is then no longer this report's. --report compares the two only
+while the setup stands as this report measured it, and otherwise says that its judge check is of the earlier setup.
 """
 import argparse
 import json
@@ -86,6 +90,11 @@ def check_summary(check):
             "disagreements": [d["id"] for d in check["disagreements"]]}
 
 
+def superseded(saved):
+    """Whether the judge's setup has changed since the report was made, so its judge check is of the earlier setup."""
+    return saved["setup"] != judge_check.judge_setup()
+
+
 def problems(saved):
     """What of the saved report does not match today's files, one line each; empty when it matches."""
     found = []
@@ -101,7 +110,7 @@ def problems(saved):
     check = json.loads(judge_check.OUT.read_text(encoding="utf-8"))
     if not judge_check.current(check):
         found.append("runs/judge-check.json is not current: " + "; ".join(judge_check.changes(check)))
-    elif check_summary(check) != saved["judge_check"]:
+    elif not superseded(saved) and check_summary(check) != saved["judge_check"]:
         found.append("runs/judge-check.json is not the judge check this report recorded")
     if money.spent(LEDGER) > saved["cap_usd"]:
         found.append(f"the ledger's spend is past the cap of {saved['cap_usd']} USD")
@@ -121,6 +130,9 @@ def report(saved):
                      f"{'HOLDS' if c['holds'] else 'DOES NOT HOLD'}; disagreements: {', '.join(c['disagreements']) or 'none'}")
         lines.append(f"new case {n['id']} ({n['question']}, expected {n['expected']}): judge answered {n['answer']} "
                      f"(reply {n['reply']!r}) -> {'agreed' if n['agrees'] else 'DISAGREED'}")
+        if superseded(saved):
+            lines.append("the judge's setup has changed since this report, so this judge check is of the earlier "
+                         "setup and runs/judge-check.json is a later one, not compared with it")
     else:
         lines.append("judge check: not run yet")
     e = saved.get("earlier_judge_check")
@@ -146,8 +158,9 @@ def main(args):
         saved = json.loads(OUT.read_text(encoding="utf-8"))
         print(report(saved))
         found = problems(saved)
-        print("\n".join(["DOES NOT MATCH:"] + found) if found else "report matches the verdict, the cases, the judge "
-                                                                   "check and the ledger as they stand")
+        matched = "the verdict, the cases and the ledger" if superseded(saved) else \
+            "the verdict, the cases, the judge check and the ledger"
+        print("\n".join(["DOES NOT MATCH:"] + found) if found else f"report matches {matched} as they stand")
         sys.exit(1 if found else 0)
     if a.cap is None:
         p.error("--cap is required: the task's spending cap in USD, which has no default")
