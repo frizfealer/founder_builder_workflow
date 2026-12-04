@@ -1,0 +1,52 @@
+Task 191: one turn through the agent service started locally, on 2026-12-04 (a Friday), with the café agent on the
+Claude API, its model calls made with the Anthropic SDK's stream helper, the real booking system on the service's
+own throwaway Postgres, and no tracing. Its 2 model calls are in runs/task-191-usage.jsonl: 10,499 input and 187
+output tokens, 0.0229 US dollars at the rates of eval/agent-spec/grading.json.
+
+The service was started from examples/cafe_reservation_agent as
+  PORT=8191 CAFE_USAGE_LEDGER=runs/task-191-usage.jsonl uv run python -u serve.py
+which showed
+  The café agent's chat page: http://127.0.0.1:8191/
+and the turn sent, from the same folder, as the chat page sends it, by
+  uv run python runs/task-191-turn.py http://127.0.0.1:8191 \
+      "Hi, I'd like a table for 2 on Friday 11 December 2026 at 19:00, under Dana Lee."
+which printed each line of the turn's event stream as it arrived, with the milliseconds since the message was sent.
+The service was then stopped by SIGTERM, which removed its throwaway server.
+
+The sign of work came at once and stayed while the hold_table model call, the booking system's call and the second
+model call ran (about 4.3 seconds; the service sends `working` once until another event comes between), then the
+reply came in 11 pieces as the model wrote them, then the whole message, then the turn's end:
+
+  HTTP 200 text/event-stream
+        2 ms  event: working
+        2 ms  data: {}
+     4320 ms  event: text
+     4320 ms  data: {"text": "I am"}
+     4321 ms  event: text
+     4321 ms  data: {"text": " holding a table at Sun"}
+     4322 ms  event: text
+     4322 ms  data: {"text": "rise Café for"}
+     4322 ms  event: text
+     4322 ms  data: {"text": " Friday, 11 December "}
+     4322 ms  event: text
+     4322 ms  data: {"text": "2026, at 19:00"}
+     4323 ms  event: text
+     4323 ms  data: {"text": "."}
+     4323 ms  event: text
+     4323 ms  data: {"text": " It is"}
+     4323 ms  event: text
+     4323 ms  data: {"text": " for 2 people, under the"}
+     4323 ms  event: text
+     4323 ms  data: {"text": " name Dana Lee."}
+     4323 ms  event: text
+     4323 ms  data: {"text": " Do you want me to book it"}
+     4324 ms  event: text
+     4324 ms  data: {"text": "?"}
+     4326 ms  event: message
+     4326 ms  data: {"text": "I am holding a table at Sunrise Café for Friday, 11 December 2026, at 19:00. It is for 2 people, under the name Dana Lee. Do you want me to book it?"}
+     4326 ms  event: end
+     4326 ms  data: {}
+
+The pieces of this short reply came within 4 ms of each other: the API sent them as fast as the model wrote a
+62-token reply, and the service passed each on as it came (tests/test_serve.py shows that it does not wait for the
+next piece, nor for the message's end).

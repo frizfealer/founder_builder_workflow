@@ -1,8 +1,11 @@
-"""The one doorway to the Claude API, for the message judge and probe/run_part2.py's preflight, with every call's tokens.
+"""The one doorway to the Claude API, for the message judge, probe/run_part2.py's preflight and the café agent's calls
+in the agent slot (harness/cafe.py), with every call's tokens.
 
 The café product's examples/cafe_reservation_agent/talk.py also imports LLM from here, by adding this folder to
-sys.path, for the agent's calls in a conversation: it relies on LLM(model=...), LLM.model, LLM.create(purpose, **kw)
-and the CAFE_USAGE_LEDGER variable, and checks before its first call that the ledger's folder exists.
+sys.path, for the agent's calls in a conversation, and its serve.py through talk.py for a service run locally: they
+rely on LLM(model=...), LLM.model, LLM.stream(purpose, **kw) and the CAFE_USAGE_LEDGER variable, and check before
+their first call that the ledger's folder exists. The café agent's calls are made with the SDK's stream helper, as
+the agent service makes them (architecture notes, AD-6), so they go through LLM.stream; the judge's through create.
 
 anthropic>=2.9 reads the owner's `ant auth login` by itself; no key is read or written here.
 Every call's usage is also appended as one JSON line, tagged with CAFE_USAGE_SOURCE, to the file
@@ -11,6 +14,7 @@ money spent counts every call, those of a run that raised included.
 """
 import json
 import os
+from contextlib import contextmanager
 from pathlib import Path
 
 MODEL = "claude-sonnet-5-5"
@@ -42,6 +46,18 @@ class LLM:
 
     def create(self, purpose, **kw):
         r = self.client.messages.create(model=self.model, **kw)
+        self._record(purpose, r)
+        return r
+
+    @contextmanager
+    def stream(self, purpose, **kw):
+        """The SDK's stream helper, client.messages.stream, for the same call as create: the stream, whose final
+        message's usage is recorded as create records a response's once the `with` has read it."""
+        with self.client.messages.stream(model=self.model, **kw) as s:
+            yield s
+            self._record(purpose, s.get_final_message())
+
+    def _record(self, purpose, r):
         u = r.usage
         self.calls.append({"purpose": purpose, "model": self.model,
                            "input_tokens": u.input_tokens, "output_tokens": u.output_tokens,

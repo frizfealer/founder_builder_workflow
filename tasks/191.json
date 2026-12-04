@@ -23,10 +23,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 574808,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-03",
-  "finished": "",
+  "finished": "2026-12-04",
   "outside_needs": [
     "claude-api"
   ],

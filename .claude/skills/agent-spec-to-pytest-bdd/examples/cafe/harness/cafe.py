@@ -16,7 +16,7 @@ if str(CAFE_AGENT) not in sys.path:
     sys.path.insert(0, str(CAFE_AGENT))
 
 from cafe_agent.booking_tools import Answered, SystemCall, Unanswered  # noqa: E402
-from cafe_agent.conversation import MODEL, Conversation, Say  # noqa: E402
+from cafe_agent.conversation import MODEL, Conversation, Say, streamed  # noqa: E402
 
 NAME = "cafe"
 
@@ -61,13 +61,14 @@ def _message(said):
 
 
 def in_slot(clock):
-    """The café agent on the Claude API, each call recorded in the usage ledger (probe/llm.py). clock is the café's
-    clock, the booking system's (harness/real.py), which the agent reads today and now from."""
+    """The café agent on the Claude API, each call made with the SDK's stream helper, as the agent service makes it
+    (cafe_agent.conversation.streamed), and recorded in the usage ledger (probe/llm.py). clock is the café's clock, the
+    booking system's (harness/real.py), which the agent reads today and now from."""
     from probe.llm import LLM
     llm = LLM(model=MODEL)
 
-    def create(model, **request):
+    def stream(model, **request):
         assert model == llm.model, f"the café agent asked for {model}, the ledger prices {llm.model}"
-        return llm.create("agent", **request)
+        return llm.stream("agent", **request)
 
-    return CafeAgentInSlot(Conversation(create, clock))
+    return CafeAgentInSlot(Conversation(streamed(stream), clock))

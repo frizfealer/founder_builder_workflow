@@ -1,15 +1,19 @@
 """The café agent in the agent slot (harness/cafe.py) with a scripted stand-in for its model, and the two pytest
 options of task 119. No API call: the scripted model says only data.json's sentences, so the judge needs no LLM."""
+import json
 import os
 import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import anthropic
+import httpx2  # the Anthropic SDK's HTTP client
 import pytest
 
 from harness.cafe import CafeAgentInSlot  # first: it puts the café agent on the import path
 from cafe_agent import booking_tools  # noqa: E402, I001
+from harness import cafe
 from cafe_agent.conversation import Conversation  # noqa: E402
 from harness.checkers import CHECKERS, HOLDS, verdict
 from harness.data import data, render, scenario, tool, values
@@ -83,6 +87,39 @@ def test_cafe_agent_hears_an_unanswered_hold_as_an_error_result():
     assert conversation.tools.held is None
     results, _ = verdicts(r)
     assert set(results.values()) == {HOLDS}
+
+
+def test_cafe_agent_in_slot_makes_its_model_calls_with_the_stream_helper_counted_in_the_ledger(monkeypatch, tmp_path):
+    """Should make the café agent's model call of pytest --agent cafe with the SDK's stream helper, as the agent
+    service makes it, and append the stream's final message's usage to the task's ledger (probe/llm.py), on a
+    stand-in Claude API on a stand-in HTTP transport."""
+    reply = "Which day, please?"
+    events = [{"type": "message_start", "message": {
+                  "id": "msg_stand_in", "type": "message", "role": "assistant", "model": cafe.MODEL, "content": [],
+                  "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 1000, "output_tokens": 1}}},
+              {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}},
+              *[{"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": piece}}
+                for piece in ("Which day", ", please?")],
+              {"type": "content_block_stop", "index": 0},
+              {"type": "message_delta", "delta": {"stop_reason": "end_turn", "stop_sequence": None},
+               "usage": {"output_tokens": 12}},
+              {"type": "message_stop"}]
+    body = "".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events)
+    sent = []
+
+    def answer(request):
+        sent.append(json.loads(request.read()))
+        return httpx2.Response(200, headers={"content-type": "text/event-stream"}, content=body)
+
+    client = anthropic.Anthropic(api_key="stand-in", http_client=httpx2.Client(transport=httpx2.MockTransport(answer)))
+    monkeypatch.setattr(anthropic, "Anthropic", lambda: client)
+    ledger = tmp_path / "task-0-usage.jsonl"
+    monkeypatch.setenv("CAFE_USAGE_LEDGER", str(ledger))
+    actions = cafe.in_slot(clock_now()).act([{"kind": "visitor", "text": "A table, please."}])
+    assert actions == [{"kind": "message", "text": reply}]
+    assert [r["stream"] for r in sent] == [True]
+    [row] = [json.loads(line) for line in ledger.read_text().splitlines()]
+    assert (row["purpose"], row["input_tokens"], row["output_tokens"]) == ("agent", 1000, 12)
 
 
 def test_cafe_agent_calls_only_the_data_files_tools():

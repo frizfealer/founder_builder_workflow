@@ -220,6 +220,21 @@ class Say:
     text: str
 
 
+def streamed(stream, on_text=lambda piece: None):
+    """The Messages API call a Conversation is given, made with the Anthropic SDK's stream helper (architecture notes,
+    AD-6): `stream(**request)` is `client.messages.stream`, or a call that gives what it gives. Each piece of the
+    response's text is given to on_text(piece) as the model writes it, and the call returns the stream's final
+    message, the whole response, as `client.messages.create` would, so a trace records that message (task 177)."""
+    def create(**request):
+        with stream(**request) as events:
+            for event in events:
+                if event.type == "text":  # the SDK's event for a piece of a text block, beside the raw events
+                    on_text(event.text)
+            return events.get_final_message()
+
+    return create
+
+
 def instructions(now):
     """The agent's instructions for a turn begun at now, a datetime with a time zone: SYSTEM, and today's date with its
     weekday and the time now on the café's clock, from which the agent works out a day the visitor names by a word
@@ -249,7 +264,8 @@ class _Unrecorded:
 class Conversation:
     """One visitor's conversation with the café agent.
 
-    `create` is the Messages API call: the Anthropic SDK's `client.messages.create`, or a stand-in in tests. `clock`
+    `create` is the Messages API call: streamed(client.messages.stream), as the agent's every run makes it, or a
+    stand-in in tests. `clock`
     gives the time now, as a datetime with a time zone: the clock the booking system reads, so the date the agent is
     told and the window its booking tools check agree with the booking system's. `recorder`, when given, records each
     turn, its model calls and its booking tool calls: cafe_agent.tracing.Recorder, given rather than imported here, so

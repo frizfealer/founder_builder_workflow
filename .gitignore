@@ -11,3 +11,5 @@ build/
 
 # rendered pages for human reading; regenerate, do not edit
 examples/**/*.html
+# but the café agent service's chat page is source, which serve.py serves
+!examples/cafe_reservation_agent/chat.html

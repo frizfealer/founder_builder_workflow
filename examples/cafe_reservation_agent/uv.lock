@@ -173,6 +173,8 @@ name = "cafe-reservation-agent"
 version = "0"
 source = { virtual = "." }
 dependencies = [
+    { name = "anthropic" },
+    { name = "brotli" },
     { name = "mlflow-tracing" },
     { name = "psycopg", extra = ["binary"] },
 ]
@@ -180,8 +182,6 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "alembic" },
-    { name = "anthropic" },
-    { name = "brotli" },
     { name = "mlflow-skinny" },
     { name = "pytest" },
     { name = "sqlalchemy" },
@@ -189,6 +189,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "anthropic", specifier = ">=2.9" },
+    { name = "brotli", specifier = ">=1.2" },
     { name = "mlflow-tracing", specifier = ">=3.18.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
 ]
@@ -196,8 +198,6 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "alembic", specifier = ">=1.20.1" },
-    { name = "anthropic", specifier = ">=2.9" },
-    { name = "brotli", specifier = ">=1.2" },
     { name = "mlflow-skinny", specifier = ">=3.18.0" },
     { name = "pytest", specifier = ">=8" },
     { name = "sqlalchemy", specifier = ">=2.1.9" },

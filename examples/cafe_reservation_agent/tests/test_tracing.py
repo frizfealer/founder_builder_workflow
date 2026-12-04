@@ -9,7 +9,10 @@ os.environ.setdefault("MLFLOW_DISABLE_TELEMETRY", "true")
 import json  # noqa: E402
 import shutil  # noqa: E402
 import subprocess  # noqa: E402
+import sys  # noqa: E402
 import tempfile  # noqa: E402
+import threading  # noqa: E402
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import anthropic  # noqa: E402
@@ -23,8 +26,11 @@ from mlflow.store.tracking.sqlalchemy_store import SqlAlchemyStore  # noqa: E402
 from cafe_agent.booking_tools import Answered, Unanswered  # noqa: E402
 from cafe_agent.conversation import MODEL, Conversation, Say  # noqa: E402
 from cafe_agent.tracing import Recorder  # noqa: E402
+import serve  # noqa: E402
 import talk  # noqa: E402
+import usage_ledger  # noqa: E402
 from test_conversation import TERMS, at_now, turn  # noqa: E402
+from test_serve import PROPOSAL, StandInClaude, running, streamed_response, tool_then  # noqa: E402
 from test_talk import servers, visitor  # noqa: E402, F401  (servers is a fixture)
 
 CHANGED = {**TERMS, "time": "19:30"}
@@ -181,6 +187,104 @@ def test_streamed_model_call_is_recorded_as_one_trace_with_the_complete_final_re
     assert call.outputs["stop_reason"] == "end_turn"
     assert call.attributes["mlflow.chat.tokenUsage"] == {"input_tokens": 1200, "output_tokens": 12,
                                                          "total_tokens": 1212}
+
+
+def test_every_conversation_of_the_agent_service_is_recorded_one_trace_per_turn(store, tracking_uri, postgres):
+    """Should record each conversation of the agent service (serve.py), with tracing on, as a session of its own
+    with one trace for each of its turns, each model call holding the final message of its stream."""
+    claude = StandInClaude(*tool_then(*PROPOSAL), streamed_response(("text", ["Which day, please?"])),
+                           streamed_response(("text", ["It is booked", "."])))
+    made = []
+
+    def recorder():
+        made.append(Recorder(store))
+        return made[-1]
+
+    with postgres.store() as conninfo, running(serve.Service(conninfo, claude.client.messages.stream,
+                                                             recorder)) as page:
+        first, second = page.open(), page.open()
+        page.say(first, "A table for 4 a week from today at 19:00, for Dana Lee.")
+        page.say(second, "A table, please.")
+        page.say(first, "Yes.")
+
+    traces = [recorded(r) for r in made]
+    assert [[t.info.trace_id for t in ts] for ts in traces] == [r.trace_ids for r in made]
+    assert [len(ts) for ts in traces] == [2, 1]
+    assert made[0].conversation_id != made[1].conversation_id
+    assert [spans(t, SpanType.AGENT)[0].outputs for ts in traces for t in ts] == [
+        {"agent": ["".join(PROPOSAL)]}, {"agent": ["It is booked."]}, {"agent": ["Which day, please?"]}]
+    hold, proposal = spans(traces[0][0], SpanType.CHAT_MODEL)
+    assert [b["name"] for b in hold.outputs["content"]] == ["hold_table"]
+    assert [b["text"] for b in proposal.outputs["content"]] == ["".join(PROPOSAL)]
+    assert proposal.attributes["mlflow.chat.tokenUsage"] == {"input_tokens": 1000, "output_tokens": 30,
+                                                             "total_tokens": 1030}
+    assert [s.name for s in spans(traces[0][0], SpanType.TOOL)] == ["hold_table"]
+
+
+def test_agent_service_records_to_the_server_cafe_tracing_uri_names(tracking_uri, monkeypatch):
+    """Should give each new conversation of the agent service a recorder of its own, recording to the MLflow server
+    CAFE_TRACING_URI names, once that server answers."""
+    class Health(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200 if self.path == "/health" else 404)
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), Health)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    uri = f"http://127.0.0.1:{httpd.server_port}"
+    monkeypatch.setenv("CAFE_TRACING_URI", uri)
+    try:
+        recorders = serve.recorders()
+        first, second = recorders(), recorders()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    assert first.conversation_id != second.conversation_id
+    assert mlflow.get_tracking_uri() == uri
+
+
+def test_agent_service_records_nothing_without_the_tracing_setting(monkeypatch):
+    """Should give the agent service's conversations no recorder, and load no part of MLflow, when CAFE_TRACING_URI
+    is not set."""
+    monkeypatch.delenv("CAFE_TRACING_URI", raising=False)
+    monkeypatch.setitem(sys.modules, "cafe_agent.tracing", None)  # importing it, and so MLflow, would raise
+    assert serve.recorders()() is None
+
+
+@pytest.mark.parametrize("deployed", [True, False], ids=["on the database the environment names", "locally"])
+def test_agent_service_command_records_each_conversation_with_the_recorder_the_tracing_setting_makes(
+        deployed, store, tracking_uri, postgres, servers, monkeypatch, tmp_path):  # noqa: F811
+    """Should start the agent service, on a database the environment names and locally, with each new conversation
+    recorded by a recorder the tracing setting makes (serve.recorders)."""
+    claude = StandInClaude(streamed_response(("text", ["Which day, please?"])))
+    client = claude.client
+    made = []
+
+    def recorder():
+        made.append(Recorder(store))
+        return made[-1]
+
+    def serve_one_turn(service, host, port):
+        with running(service) as page:
+            page.say(page.open(), "A table, please.")
+
+    monkeypatch.setattr(serve, "recorders", lambda: recorder)
+    monkeypatch.setattr(serve, "serve", serve_one_turn)
+    with postgres.store() as conninfo:
+        if deployed:
+            monkeypatch.setenv("DATABASE_URL", conninfo)
+            monkeypatch.setattr(anthropic, "Anthropic", lambda: client)
+        else:
+            monkeypatch.delenv("DATABASE_URL", raising=False)
+            monkeypatch.setenv("CAFE_USAGE_LEDGER", str(tmp_path / "task-0-usage.jsonl"))
+            monkeypatch.setattr(usage_ledger, "stream", lambda: client.messages.stream)
+        serve.main()
+    [conversation] = made
+    [trace] = recorded(conversation)
+    assert spans(trace, SpanType.AGENT)[0].outputs == {"agent": ["Which day, please?"]}
 
 
 def test_thinking_block_of_a_response_is_recorded(store, tracking_uri):

@@ -135,19 +135,19 @@ def test_main_refuses_to_start_when_no_mlflow_server_answers(monkeypatch, server
     assert servers == []
 
 
-def test_model_call_is_counted_in_the_named_ledger(monkeypatch, tmp_path):
-    """Should send the café agent's model call through the café harness's probe/llm.py, which appends its usage to
-    the ledger CAFE_USAGE_LEDGER names."""
+def test_model_call_is_streamed_and_counted_in_the_named_ledger(monkeypatch, tmp_path):
+    """Should make the café agent's model call with the SDK's stream helper, as the agent service makes it, through
+    the café harness's probe/llm.py, which appends the final message's usage to the ledger CAFE_USAGE_LEDGER names."""
+    from test_serve import StandInClaude, streamed_response  # here: test_serve imports this module
     ledger = tmp_path / "task-0-usage.jsonl"
     monkeypatch.setenv("CAFE_USAGE_LEDGER", str(ledger))
-    usage = SimpleNamespace(input_tokens=100, output_tokens=20, cache_read_input_tokens=0,
-                            cache_creation_input_tokens=0)
-    sent = []
-    client = SimpleNamespace(messages=SimpleNamespace(
-        create=lambda **request: sent.append(request) or SimpleNamespace(usage=usage)))
+    claude = StandInClaude(streamed_response(("text", ["Which day", ", please?"])))
+    client = claude.client
     monkeypatch.setattr(anthropic, "Anthropic", lambda: client)
     monkeypatch.setattr(sys, "path", [*sys.path])  # the harness folder _claude() adds leaves with this test
-    talk._claude()(model=MODEL, max_tokens=10, messages=[])
-    assert sent == [{"model": MODEL, "max_tokens": 10, "messages": []}]
+    response = talk._claude()(model=MODEL, max_tokens=10, messages=[{"role": "user", "content": "A table."}])
+    assert [b.text for b in response.content] == ["Which day, please?"]
+    assert claude.requests == [{"model": MODEL, "max_tokens": 10, "stream": True,
+                                "messages": [{"role": "user", "content": "A table."}]}]
     [row] = [json.loads(line) for line in ledger.read_text().splitlines()]
-    assert (row["purpose"], row["model"], row["input_tokens"], row["output_tokens"]) == ("agent", MODEL, 100, 20)
+    assert (row["purpose"], row["model"], row["input_tokens"], row["output_tokens"]) == ("agent", MODEL, 1000, 30)
