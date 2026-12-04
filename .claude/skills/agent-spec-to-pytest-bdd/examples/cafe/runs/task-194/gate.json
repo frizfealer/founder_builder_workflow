@@ -1,0 +1,50 @@
+{
+ "_about": "The gating runs of gate.py: each scenario's status in each run (pass, fail, no verdict, error, missing), the questions put to the LLM judge that have no recorded judge case and the runs not made with the café agent and an LLM judge (neither counts), the Claude API spend of the task's ledger, the judge check's included, and the code the runs used: the commit checked out and a sha256 of each file of the café agent, its package's files that git tracks and the files a run uses beyond it (harness/cafe.py, harness/real.py and throwaway_store.py), with the files that differed from it when this result was made.",
+ "scenarios": [
+  "SC-08",
+  "SC-04"
+ ],
+ "runs": 3,
+ "status": {
+  "SC-08": [
+   "pass",
+   "pass",
+   "pass"
+  ],
+  "SC-04": [
+   "pass",
+   "pass",
+   "pass"
+  ]
+ },
+ "unrecorded_questions": [],
+ "not_gating_runs": [],
+ "runs_that_count": [
+  1,
+  2,
+  3
+ ],
+ "usd": 0.2715,
+ "cap_usd": 5.0,
+ "ledger": "runs/task-194-usage.jsonl",
+ "booking_systems": [
+  "real"
+ ],
+ "code": {
+  "commit": "7ccf8f60f2073fe0bc89960c108cf1f28da1aaf5",
+  "files": {
+   "cafe_agent/__init__.py": "b2458437f402c27a69b52953d272c1ac9420731d9b7e18cdabcf05cb153abce5",
+   "cafe_agent/booking_system.py": "61b1117f175f140a2cc6597a4f5998cedac61261f36904b168116dd7d5e6aa3f",
+   "cafe_agent/booking_tools.py": "43d42e9f80416360fce58f12669f8125e8dea93586ce9c5b19edd8cf0d492a00",
+   "cafe_agent/conversation.py": "2038ea167c02e45c2344a9657c02dfd99edc56d7b96d53a8eedf216658fa90b4",
+   "cafe_agent/spending.py": "886d37bc468a00f90d45c165b7f4791e62218ba7c90e63c26f3207334901d63c",
+   "cafe_agent/tracing.py": "6153ded578c85c3b29b6d4a63518d04c8da23f13b7721571aeeb6fa82b9ab639",
+   "cafe_agent/window.py": "ea648dbb1308d8851b0edcb14141b1d353935524fe207e73c6990355f3fcedf0",
+   "harness/cafe.py": "e9420c48b7aa028e9fae1866322deb32cc18e2bce595b3302dcf4fe6b7c7cb4a",
+   "harness/real.py": "bfdfafbd6427965d685700e9962cc1f10118e7c316e94ec475d8dc1d7354775e",
+   "throwaway_store.py": "bcbbbf9835b075a6c20ebd0630e80c1249cb36c57b1b27118e7252fb28e01de8"
+  }
+ },
+ "code_changed": [],
+ "holds": true
+}
