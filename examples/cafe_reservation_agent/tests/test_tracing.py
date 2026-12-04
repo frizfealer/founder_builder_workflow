@@ -9,7 +9,10 @@ os.environ.setdefault("MLFLOW_DISABLE_TELEMETRY", "true")
 import json  # noqa: E402
 import shutil  # noqa: E402
 import subprocess  # noqa: E402
+import sys  # noqa: E402
 import tempfile  # noqa: E402
+import threading  # noqa: E402
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 import anthropic  # noqa: E402
@@ -215,6 +218,39 @@ def test_every_conversation_of_the_agent_service_is_recorded_one_trace_per_turn(
     assert proposal.attributes["mlflow.chat.tokenUsage"] == {"input_tokens": 1000, "output_tokens": 30,
                                                              "total_tokens": 1030}
     assert [s.name for s in spans(traces[0][0], SpanType.TOOL)] == ["hold_table"]
+
+
+def test_agent_service_records_to_the_server_cafe_tracing_uri_names(tracking_uri, monkeypatch):
+    """Should give each new conversation of the agent service a recorder of its own, recording to the MLflow server
+    CAFE_TRACING_URI names, once that server answers."""
+    class Health(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200 if self.path == "/health" else 404)
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), Health)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    uri = f"http://127.0.0.1:{httpd.server_port}"
+    monkeypatch.setenv("CAFE_TRACING_URI", uri)
+    try:
+        recorders = serve._recorders()
+        first, second = recorders(), recorders()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    assert first.conversation_id != second.conversation_id
+    assert mlflow.get_tracking_uri() == uri
+
+
+def test_agent_service_records_nothing_without_the_tracing_setting(monkeypatch):
+    """Should give the agent service's conversations no recorder, and load no part of MLflow, when CAFE_TRACING_URI
+    is not set."""
+    monkeypatch.delenv("CAFE_TRACING_URI", raising=False)
+    monkeypatch.setitem(sys.modules, "cafe_agent.tracing", None)  # importing it, and so MLflow, would raise
+    assert serve._recorders()() is None
 
 
 def test_thinking_block_of_a_response_is_recorded(store, tracking_uri):
