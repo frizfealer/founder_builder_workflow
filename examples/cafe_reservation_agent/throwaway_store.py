@@ -12,7 +12,8 @@ with connections of its own, runs of the café's suite side by side use up the p
 ("Can't assign requested address": task 148 saw it on a run on 4 workers).
 
 It makes the database STORES, which holds each store as a schema of its own: a store is booking_system.create_store's,
-the schema and the café's tables, no holds or reservations, and its conninfo's search_path is that schema alone, so
+the schema and the café's tables, no holds or reservations, with spending.create_table's table of the day's totals
+of the café's spend beside it, none counted (AD-9), and its conninfo's search_path is that schema alone, so
 what connects by it sees no other store's tables or ids. A schema, not a database copied from a template: on Postgres
 14 copying and dropping a database takes about 45 ms, a schema a few ms, and a test run of the café's suite makes
 thousands of stores (task 148). When its `with` ends it stops the server and deletes both folders. A process that
@@ -50,6 +51,7 @@ import psycopg
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
+from cafe_agent import spending
 from cafe_agent.booking_system import create_store
 from cafe_agent.booking_tools import Answered, Unanswered
 
@@ -127,6 +129,7 @@ class Server:
         with psycopg.connect(self.conninfo(STORES), autocommit=True) as conn:
             conn.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(name)))
         create_store(self._store_conninfo(name))
+        spending.create_table(self._store_conninfo(name))
         return name
 
     def _store_conninfo(self, name):

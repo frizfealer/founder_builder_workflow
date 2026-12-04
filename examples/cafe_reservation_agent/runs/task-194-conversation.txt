@@ -1,0 +1,82 @@
+Task 194: one conversation of two turns through the agent service started locally, on 2026-12-04 (a Friday), with
+the café agent on the Claude API, the real booking system on the service's own throwaway Postgres, a made-up access
+code, and no tracing. Its 5 model calls are in runs/task-194-usage.jsonl. The service counted their cost in the day's
+total of its store, at the prices the ledger is priced at, and the total equals the cost probe/money.py gives the
+same calls: 0.061128 US dollars, a difference of 0, within the 0.01 the task allows (AD-9).
+
+It was run from examples/cafe_reservation_agent as
+  CAFE_USAGE_LEDGER=runs/task-194-usage.jsonl uv run python runs/task-194-conversation.py \
+      "Hi, I'd like a table for 2 on Friday 11 December 2026 at 19:00, under Dana Lee." "Yes, please book it."
+which started serve.py, sent both messages as the chat page sends them, read the total, stopped the service by
+SIGTERM, and printed what follows (stdout; stderr held only the service's request log lines). The paid gate of the
+same code, gate.py --task 194 --cap 5 SC-08 SC-04, cost 0.2715 US dollars more, in the café harness's
+runs/task-194-usage.jsonl.
+
+CAFE_MODEL_PRICES={"input": 2.0, "output": 10.0, "cache_write": 2.0, "cache_read": 0.1}
+The café agent's chat page: http://127.0.0.1:58447/
+POST /conversations with the code: HTTP 201
+
+Visitor: Hi, I'd like a table for 2 on Friday 11 December 2026 at 19:00, under Dana Lee.
+HTTP 200 text/event-stream
+      5 ms  event: working
+      5 ms  data: {}
+   3243 ms  event: text
+   3243 ms  data: {"text": "I"}
+   3243 ms  event: text
+   3243 ms  data: {"text": "'"}
+   3243 ms  event: text
+   3243 ms  data: {"text": "m holding a table at"}
+   3243 ms  event: text
+   3243 ms  data: {"text": " Sunrise Café for"}
+   3243 ms  event: text
+   3243 ms  data: {"text": " Friday, 11 December"}
+   3243 ms  event: text
+   3243 ms  data: {"text": " 2026, at 19:"}
+   3243 ms  event: text
+   3243 ms  data: {"text": "00."}
+   3243 ms  event: text
+   3243 ms  data: {"text": " It's for 2 people,"}
+   3244 ms  event: text
+   3244 ms  data: {"text": " under the"}
+   3244 ms  event: text
+   3244 ms  data: {"text": " name Dana Lee."}
+   3244 ms  event: text
+   3244 ms  data: {"text": " Would you like me to book it"}
+   3244 ms  event: text
+   3244 ms  data: {"text": "?"}
+   3249 ms  event: message
+   3249 ms  data: {"text": "I'm holding a table at Sunrise Café for Friday, 11 December 2026, at 19:00. It's for 2 people, under the name Dana Lee. Would you like me to book it?"}
+   3249 ms  event: end
+   3249 ms  data: {}
+
+Visitor: Yes, please book it.
+HTTP 200 text/event-stream
+      6 ms  event: working
+      6 ms  data: {}
+   3785 ms  event: text
+   3785 ms  data: {"text": "Your table is booked at"}
+   3785 ms  event: text
+   3785 ms  data: {"text": " Sunrise Café for"}
+   3785 ms  event: text
+   3785 ms  data: {"text": " Friday, 11 December"}
+   3785 ms  event: text
+   3785 ms  data: {"text": " 2026, at 19:"}
+   3785 ms  event: text
+   3785 ms  data: {"text": "00. It's for 2 "}
+   3785 ms  event: text
+   3785 ms  data: {"text": "people under"}
+   3785 ms  event: text
+   3785 ms  data: {"text": " Dana Lee."}
+   3786 ms  event: text
+   3786 ms  data: {"text": " Your confirmation id is S"}
+   3786 ms  event: text
+   3786 ms  data: {"text": "UN-1."}
+   3794 ms  event: message
+   3794 ms  data: {"text": "Your table is booked at Sunrise Café for Friday, 11 December 2026, at 19:00. It's for 2 people under Dana Lee. Your confirmation id is SUN-1."}
+   3794 ms  event: end
+   3794 ms  data: {}
+
+The service stopped (exit 143), its throwaway server removed.
+The day's totals in the service's store: 2026-12-04: 0.061128 USD
+probe/money.py's cost of the 5 calls this run added to runs/task-194-usage.jsonl: 0.061128 USD (28519 input, 409 output, 0 cache write, 0 cache read tokens)
+Difference: 0.000000 USD; within 0.01 USD: True

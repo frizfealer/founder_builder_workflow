@@ -23,10 +23,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 552270,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-03",
-  "finished": "",
+  "finished": "2026-12-04",
   "outside_needs": [
     "claude-api"
   ],
@@ -43,5 +46,13 @@
     "risk": "Medium. A mistake in the count or the cap could let spending run past 10 US dollars a day unwatched; the guards are tests of the cap with known token counts, one paid conversation whose count must match the ledger, and your monthly limit on the Anthropic account as a backstop.",
     "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls (a draft cap you set at Ready), about 0.6 for the paid runs. A guess of 600,000 to 1,000,000 agent tokens: task 182, a café build with a paid gate, used 682,015."
   },
-  "draft_note": "Drafted by the builder of task 189 on 2026-12-03 with to-tickets, from the owner's architecture pass of 2026-12-03 (AD-6 to AD-9), his decision in chat of the 30-message limit and task 189's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit, outside_needs, priority, the 5 US dollar cap and the reading of the 30-message limit included."
+  "draft_note": "Drafted by the builder of task 189 on 2026-12-03 with to-tickets, from the owner's architecture pass of 2026-12-03 (AD-6 to AD-9), his decision in chat of the 30-message limit and task 189's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit, outside_needs, priority, the 5 US dollar cap and the reading of the 30-message limit included.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/194-1.md (job c on lines 1 and 4): a withdrawn access code takes effect when the service starts again, which ends every open conversation",
+      "rejected": "RULING: FAILS",
+      "why": "A code taken out of the setting gets no further turn in the conversation it started and starts no new one, the test fails if either stops being true, and the restart is how a service setting entered on Render reaches the process at all; consequences for you: a Render 'Save only' withdraws nothing until the next deploy, a setting that does not parse keeps the old service and its old codes serving, and withdrawing one code ends every tester's open conversation.",
+      "would_change": "Render not deploying on a saved setting; your word that a withdrawal must leave other testers' open conversations running or take effect with no restart, which needs the codes outside a service setting; or the withdrawal test losing its check that the code opens nothing."
+    }
+  ]
 }
