@@ -58,8 +58,8 @@ function busy(on) {
   if (!on) $("text").focus();
 }
 
-function dropBlank() {  // a piece of text the agent's message did not keep, such as a lone space
-  if (writing && !writing.textContent.trim()) writing.remove();
+function dropUnsent() {  // pieces no message followed: not one the agent sent, as a lone space or a turn that raised
+  if (writing) writing.remove();
   writing = null;
 }
 
@@ -79,7 +79,7 @@ async function start() {
 
 function on(event, data) {
   if (event === "working") {
-    dropBlank();
+    dropUnsent();
     $("working").hidden = false;
   } else if (event === "text") {
     $("working").hidden = true;
@@ -90,7 +90,7 @@ function on(event, data) {
     (writing || add("agent", "")).textContent = data.text;
     writing = null;
   } else if (event === "end") {
-    dropBlank();
+    dropUnsent();
     $("working").hidden = true;
   } else if (event === "ended") {
     $("working").hidden = true;
@@ -133,7 +133,7 @@ $("form").addEventListener("submit", async (e) => {
   } catch {
     add("note", "The agent could not be reached. Try again.");
   } finally {
-    dropBlank();
+    dropUnsent();
     $("working").hidden = true;
     busy(false);
   }

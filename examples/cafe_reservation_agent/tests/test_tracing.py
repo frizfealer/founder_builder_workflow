@@ -28,6 +28,7 @@ from cafe_agent.conversation import MODEL, Conversation, Say  # noqa: E402
 from cafe_agent.tracing import Recorder  # noqa: E402
 import serve  # noqa: E402
 import talk  # noqa: E402
+import usage_ledger  # noqa: E402
 from test_conversation import TERMS, at_now, turn  # noqa: E402
 from test_serve import PROPOSAL, StandInClaude, running, streamed_response, tool_then  # noqa: E402
 from test_talk import servers, visitor  # noqa: E402, F401  (servers is a fixture)
@@ -236,7 +237,7 @@ def test_agent_service_records_to_the_server_cafe_tracing_uri_names(tracking_uri
     uri = f"http://127.0.0.1:{httpd.server_port}"
     monkeypatch.setenv("CAFE_TRACING_URI", uri)
     try:
-        recorders = serve._recorders()
+        recorders = serve.recorders()
         first, second = recorders(), recorders()
     finally:
         httpd.shutdown()
@@ -250,7 +251,40 @@ def test_agent_service_records_nothing_without_the_tracing_setting(monkeypatch):
     is not set."""
     monkeypatch.delenv("CAFE_TRACING_URI", raising=False)
     monkeypatch.setitem(sys.modules, "cafe_agent.tracing", None)  # importing it, and so MLflow, would raise
-    assert serve._recorders()() is None
+    assert serve.recorders()() is None
+
+
+@pytest.mark.parametrize("deployed", [True, False], ids=["on the database the environment names", "locally"])
+def test_agent_service_command_records_each_conversation_with_the_recorder_the_tracing_setting_makes(
+        deployed, store, tracking_uri, postgres, servers, monkeypatch, tmp_path):  # noqa: F811
+    """Should start the agent service, on a database the environment names and locally, with each new conversation
+    recorded by a recorder the tracing setting makes (serve.recorders)."""
+    claude = StandInClaude(streamed_response(("text", ["Which day, please?"])))
+    client = claude.client
+    made = []
+
+    def recorder():
+        made.append(Recorder(store))
+        return made[-1]
+
+    def serve_one_turn(service, host, port):
+        with running(service) as page:
+            page.say(page.open(), "A table, please.")
+
+    monkeypatch.setattr(serve, "recorders", lambda: recorder)
+    monkeypatch.setattr(serve, "serve", serve_one_turn)
+    with postgres.store() as conninfo:
+        if deployed:
+            monkeypatch.setenv("DATABASE_URL", conninfo)
+            monkeypatch.setattr(anthropic, "Anthropic", lambda: client)
+        else:
+            monkeypatch.delenv("DATABASE_URL", raising=False)
+            monkeypatch.setenv("CAFE_USAGE_LEDGER", str(tmp_path / "task-0-usage.jsonl"))
+            monkeypatch.setattr(usage_ledger, "stream", lambda: client.messages.stream)
+        serve.main()
+    [conversation] = made
+    [trace] = recorded(conversation)
+    assert spans(trace, SpanType.AGENT)[0].outputs == {"agent": ["Which day, please?"]}
 
 
 def test_thinking_block_of_a_response_is_recorded(store, tracking_uri):

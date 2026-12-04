@@ -17,20 +17,23 @@ and seen in a browser at the address it shows. It reads every setting from the e
   owner's `ant auth login`.
 
 The service keeps each open conversation, its messages and its booking record, in this process's memory, keyed by a
-conversation id the page holds: a restart ends every open conversation, and nothing removes one before (AD-6: 3 to 5
-testers, and the owner deploys only when none is open). Its HTTP interface, which the page (chat.html) uses:
+conversation id the page holds: a restart ends every open conversation (AD-6: 3 to 5 testers, and the owner deploys
+only when none is open), and a turn that raises ends its own, as talk.py ends then, since the turn may leave the
+conversation's messages in a state the Messages API refuses, such as a tool call with no result. Nothing else removes
+one. Its HTTP interface, which the page (chat.html) uses:
 - GET /: the chat page.
 - POST /conversations: a new conversation; answers 201 with JSON {"id": <conversation id>}.
 - POST /conversations/<id>/messages, with JSON {"text": <the visitor's message>}: the agent's turn, answered as it
   happens, as server-sent events (text/event-stream), each `event: <name>` with `data: <JSON>`:
     working {}               the agent is working: a model call or a call to the booking system is under way; sent
                              once until another event comes between
-    text {"text": <piece>}   a piece of the agent's message, as the model writes it
+    text {"text": <piece>}   a piece of the agent's message, as the model writes it; pieces no message follows
+                             before the next working or end, as when the turn raised, are not one the agent sent
     message {"text": <it>}   the agent's message is whole: its text, as the visitor is to read it
     end {}                   the turn is over, also when it raised, so the page never waits on it; what the visitor
                              is told of a turn that raised is not this slice's (task 191's notes)
-  A conversation id the service does not have, as after a restart, is answered 404 with one event, ended
-  {"text": ENDED}, and the page offers a new conversation. A message with no text is answered 400.
+  A conversation id the service does not have, as after a restart or a turn of it that raised, is answered 404 with
+  one event, ended {"text": ENDED}, and the page offers a new conversation. A message with no text is answered 400.
 Each conversation's turns run one at a time; another conversation's run beside it.
 
 The agent's model calls are made with the Anthropic SDK's stream helper (cafe_agent.conversation.streamed), and each
@@ -38,7 +41,8 @@ turn's calls to the booking system go through a connection of the turn's own, so
 booking system's clock, and the agent's, is the time the visitor's message arrived, read once a turn, as in talk.py.
 
 Like talk.py, the command sits beside the cafe_agent package, not in it, but unlike talk.py the product ships it: it
-is the service a deployment runs.
+is the service a deployment runs, from serve.py, chat.html and the cafe_agent package alone. A local run also uses
+throwaway_store.py and usage_ledger.py, which the product does not ship, so it imports them only then.
 """
 import json
 import os
@@ -47,6 +51,7 @@ import signal
 import sys
 import threading
 import traceback
+import urllib.request
 import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -54,12 +59,11 @@ from pathlib import Path
 
 import anthropic
 
-import talk
-import throwaway_store
 from cafe_agent.booking_system import BookingSystem
 from cafe_agent.conversation import Conversation, Say, streamed
 
 DATABASE = "DATABASE_URL"  # the café's database, as Render's and most hosts' Postgres connection URL is named
+TRACING = "CAFE_TRACING_URI"  # the MLflow tracking server conversations are recorded to; absent: not recorded
 PORT = "PORT"
 DEFAULT_PORT = 8000
 EVERY_INTERFACE, LOCAL = "0.0.0.0", "127.0.0.1"
@@ -74,12 +78,15 @@ def main():
     port = int(os.environ.get(PORT, DEFAULT_PORT))
     database = os.environ.get(DATABASE)
     if database:
-        serve(Service(database, anthropic.Anthropic().messages.stream, _recorders()), EVERY_INTERFACE, port)
+        serve(Service(database, anthropic.Anthropic().messages.stream, recorders()), EVERY_INTERFACE, port)
         return
-    talk.require_ledger("serve.py")
-    recorders, stream = _recorders(), talk.ledgered_stream()
+    # A local run's alone: the product does not ship them
+    import throwaway_store
+    import usage_ledger
+    usage_ledger.require("serve.py")
+    conversation_recorder, stream = recorders(), usage_ledger.stream()
     with throwaway_store.server() as postgres, postgres.store() as conninfo:
-        serve(Service(conninfo, stream, recorders), LOCAL, port)
+        serve(Service(conninfo, stream, conversation_recorder), LOCAL, port)
 
 
 def serve(service, host, port):
@@ -101,13 +108,21 @@ def http_server(service, host, port):
     return httpd
 
 
-def _recorders():
-    """What makes each conversation's recorder: a cafe_agent.tracing.Recorder of the MLflow server CAFE_TRACING_URI
-    names, or None when it is not set. talk.tracing_uri exits when no server answers there, before any paid call."""
-    uri = talk.tracing_uri()
+def recorders():
+    """What makes each conversation's recorder, which talk.py uses too: a cafe_agent.tracing.Recorder of the MLflow
+    tracking server CAFE_TRACING_URI names, or None when it is not set. Without the setting, MLflow is not imported,
+    so nothing reaches an MLflow server, nor MLflow's telemetry, which importing it starts. A server that does not
+    answer is refused, by exiting, before any paid call, rather than the conversations going unrecorded and the
+    command then waiting minutes at its end on MLflow's retries."""
+    uri = os.environ.get(TRACING)
     if not uri:
         return lambda: None
-    from cafe_agent.tracing import Recorder  # only with the setting, as talk.py: importing MLflow starts its telemetry
+    try:
+        urllib.request.urlopen(f"{uri.rstrip('/')}/health", timeout=5).close()
+    except (OSError, ValueError) as e:
+        sys.exit(f"{TRACING} names {uri}, where no MLflow server answers ({e}): start one as talk.py's usage says, "
+                 f"or unset {TRACING} to talk unrecorded")
+    from cafe_agent.tracing import Recorder
     return lambda: Recorder(uri)
 
 
@@ -123,19 +138,22 @@ class Service:
     def open(self):
         """A new conversation's id: random, so one visitor cannot guess another's."""
         conversation_id = uuid.uuid4().hex
-        self._open[conversation_id] = _Open(self._conninfo, self._stream, self._recorders())
+        self._open[conversation_id] = _Open(self._conninfo, self._stream, self._recorders(),
+                                            ended=lambda: self._open.pop(conversation_id, None))
         return conversation_id
 
     def conversation(self, conversation_id):
-        """The open conversation of that id, or None when the service has none, as after a restart."""
+        """The open conversation of that id, or None when the service has none, as after a restart or a turn of it
+        that raised."""
         return self._open.get(conversation_id)
 
 
 class _Open:
-    """One open conversation: the café agent's Conversation, with its messages and its booking record."""
+    """One open conversation: the café agent's Conversation, with its messages and its booking record. ended() takes
+    it out of the service's open conversations."""
 
-    def __init__(self, conninfo, stream, recorder):
-        self._conninfo, self._stream = conninfo, stream
+    def __init__(self, conninfo, stream, recorder, ended):
+        self._conninfo, self._stream, self._ended = conninfo, stream, ended
         self._lock = threading.Lock()
         self._now = None  # the time the visitor's message of the turn arrived
         self._send = None  # the event sink of the turn under way
@@ -143,7 +161,7 @@ class _Open:
 
     def turn(self, text, send):
         """The agent's turn after the visitor's message text, each of its events given to send(event, **data) as it
-        happens, ending with end, also when the turn raises."""
+        happens, ending with end, also when the turn raises, which ends the conversation."""
         with self._lock:
             self._now, self._send = datetime.now(timezone.utc), send
             try:
@@ -154,6 +172,7 @@ class _Open:
                     system.close()
             except Exception:  # the turn's stream ends, so the page never waits on it, and the service goes on
                 traceback.print_exc()
+                self._ended()  # its messages may be ones the Messages API refuses, as a tool call with no result
             finally:
                 send("end")
 

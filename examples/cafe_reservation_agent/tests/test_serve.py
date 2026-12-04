@@ -4,6 +4,7 @@ system on a throwaway store. No API call."""
 import http.client
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -21,6 +22,7 @@ import pytest
 
 import serve
 import talk
+import usage_ledger
 from cafe_agent.conversation import MODEL
 from test_talk import TERMS, servers  # noqa: F401  (servers is a fixture)
 
@@ -255,14 +257,36 @@ def test_message_for_a_conversation_the_service_does_not_have_is_answered_that_i
     assert claude.requests == []
 
 
-def test_turn_that_raises_ends_its_stream_and_the_service_goes_on(page, claude):
-    """Should end the stream of a turn whose model call raises, so the page waits on nothing, and go on answering:
-    another conversation's turn, and the same conversation's next one."""
-    claude.responses += [400, streamed_response(("text", ["Which day?"])), streamed_response(("text", ["And time?"]))]
+@pytest.mark.parametrize("response, turn", [
+    (400, [("working", {}), ("end", {})]),
+    (streamed_response(("text", ["Sunrise Café has"]), stop_reason="max_tokens"),
+     [("working", {}), ("text", {"text": "Sunrise Café has"}), ("end", {})]),
+], ids=["failed", "stopped for max_tokens"])
+def test_turn_whose_model_call_raises_ends_its_stream_and_its_conversation_and_the_service_goes_on(
+        page, claude, response, turn):
+    """Should end the stream of a turn whose model call raises, so the page waits on nothing, sending no message for
+    the pieces the model wrote, and end the conversation, whose next message is answered that it has ended, sending
+    nothing to the model; and go on answering another conversation."""
+    claude.responses += [response, streamed_response(("text", ["Which day?"]))]
     raised = page.open()
-    assert page.say(raised, "A table, please.") == (200, [("working", {}), ("end", {})])
+    assert page.say(raised, "A table, please.") == (200, turn)
     assert page.say(page.open(), "A table, please.")[1][-2:] == [("message", {"text": "Which day?"}), ("end", {})]
-    assert page.say(raised, "Tomorrow.")[1][-2:] == [("message", {"text": "And time?"}), ("end", {})]
+    assert page.say(raised, "Tomorrow.") == (404, [("ended", {"text": serve.ENDED})])
+    assert len(claude.requests) == 2
+
+
+def test_turn_whose_booking_call_raises_ends_its_conversation(page, claude, store):
+    """Should end the conversation of a turn whose call to the booking system raises after the model asked for it, so
+    no later turn sends the model a tool call with no result, which the Messages API refuses: its next message is
+    answered that it has ended, sending nothing to the model."""
+    claude.responses += tool_then(*PROPOSAL)
+    with psycopg.connect(store, autocommit=True) as conn:
+        conn.execute("DROP TABLE table_sitting")  # the booking system's hold call raises
+    raised = page.open()
+    assert page.say(raised, "A table for 4 a week from today at 19:00, for Dana Lee.") == (
+        200, [("working", {}), ("end", {})])
+    assert page.say(raised, "Yes.") == (404, [("ended", {"text": serve.ENDED})])
+    assert len(claude.requests) == 1
 
 
 def test_turn_that_reaches_the_most_model_calls_ends_its_stream(page, claude):
@@ -311,11 +335,11 @@ def database_url(conninfo):
 
 
 @contextmanager
-def command(env):
-    """serve.py started from the product's folder with env as its whole environment, beside PATH; yields the line
-    it shows and a Page of it, and stops it by SIGTERM, as a host does."""
+def command(env, folder=HERE):
+    """serve.py started from folder, the product's by default, with env as its whole environment, beside PATH; yields
+    the line it shows and a Page of it, and stops it by SIGTERM, as a host does."""
     port = free_port()
-    process = subprocess.Popen([sys.executable, "serve.py"], cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    process = subprocess.Popen([sys.executable, "serve.py"], cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                text=True, env={"PATH": os.environ["PATH"], "PORT": str(port), **env})
     try:
         shown = process.stdout.readline()
@@ -340,13 +364,20 @@ def temp_folder():
 
 
 def test_command_runs_on_the_database_the_environment_names_with_no_server_of_its_own_and_no_ledger(
-        store, temp_folder):
-    """Should start, with DATABASE_URL set and no CAFE_USAGE_LEDGER, on that database: listening on every interface
-    on the PORT the environment gives, calling the Claude API with the key ANTHROPIC_API_KEY gives at the address
-    ANTHROPIC_BASE_URL gives, and holding the table in that database, with no throwaway server of its own."""
+        store, temp_folder, tmp_path):
+    """Should start, with DATABASE_URL set and no CAFE_USAGE_LEDGER, from what the product ships alone (serve.py,
+    chat.html and the cafe_agent package), on that database: listening on every interface on the PORT the environment
+    gives, calling the Claude API with the key ANTHROPIC_API_KEY gives at the address ANTHROPIC_BASE_URL gives, and
+    holding the table in that database, with no throwaway server of its own."""
+    shipped = tmp_path / "shipped"
+    shipped.mkdir()
+    for name in ("serve.py", "chat.html"):
+        shutil.copy(HERE / name, shipped)
+    shutil.copytree(HERE / "cafe_agent", shipped / "cafe_agent", ignore=shutil.ignore_patterns("__pycache__"))
     claude = StandInClaude(*tool_then(*PROPOSAL))
     with claude.listening() as api, command({"DATABASE_URL": database_url(store), "ANTHROPIC_API_KEY": "the-key",
-                                             "ANTHROPIC_BASE_URL": api, "TMPDIR": str(temp_folder)}) as (shown, page):
+                                             "ANTHROPIC_BASE_URL": api, "TMPDIR": str(temp_folder)},
+                                            shipped) as (shown, page):
         assert shown == f"The café agent's chat page: http://0.0.0.0:{page.port}/"
         status, turn = page.say(page.open(), "A table for 4 a week from today at 19:00, for Dana Lee.")
         assert list(temp_folder.iterdir()) == []
@@ -379,7 +410,7 @@ def test_command_refuses_to_start_locally_without_a_usage_ledger(monkeypatch, se
     model client, when no usage ledger is named."""
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.delenv("CAFE_USAGE_LEDGER", raising=False)
-    monkeypatch.setattr(talk, "ledgered_stream", lambda: pytest.fail("made a model client"))
+    monkeypatch.setattr(usage_ledger, "stream", lambda: pytest.fail("made a model client"))
     with pytest.raises(SystemExit) as refused:
         serve.main()
     assert "serve.py makes Claude API calls" in str(refused.value.code)

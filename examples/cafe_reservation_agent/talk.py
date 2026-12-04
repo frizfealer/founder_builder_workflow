@@ -34,39 +34,21 @@ refuses to start when no MLflow server answers there; without it, nothing is rec
 
 Like throwaway_store.py, the command sits beside the cafe_agent package, not in it: the product does not ship it.
 """
-import os
-import sys
-import urllib.request
 from datetime import datetime, timezone
-from pathlib import Path
 
 import psycopg
 
+import serve
 import throwaway_store
+import usage_ledger
 from cafe_agent.booking_system import BookingSystem
-from cafe_agent.conversation import MODEL, Conversation, Say, streamed
-
-LEDGER = "CAFE_USAGE_LEDGER"  # the variable the café harness's probe/llm.py reads the ledger's path from
-TRACING = "CAFE_TRACING_URI"  # the MLflow tracking server the conversation is recorded to; absent: not recorded
-HARNESS = Path(__file__).resolve().parents[2] / ".claude" / "skills" / "agent-spec-to-pytest-bdd" / "examples" / "cafe"
+from cafe_agent.conversation import Conversation, Say, streamed
 
 
 def main():
-    require_ledger("talk.py")
-    recorder = _recorder()
-    talk(_claude(), input, print, recorder)
-
-
-def require_ledger(command):
-    """Exit, naming CAFE_USAGE_LEDGER, unless it names a ledger in a folder that exists: `command` makes Claude API
-    calls that are a task's spend, counted there."""
-    if not os.environ.get(LEDGER):
-        sys.exit(f"{command} makes Claude API calls: set {LEDGER} to the task's ledger, such as "
-                 "runs/task-<id>-usage.jsonl, so their spend is counted")
-    # probe/llm.py appends to the ledger only after a call is paid for, and cannot create its folder
-    folder = Path(os.environ[LEDGER]).resolve().parent
-    if not folder.is_dir():
-        sys.exit(f"{LEDGER} names a ledger in {folder}, which is not a folder: a call's spend could not be counted")
+    usage_ledger.require("talk.py")
+    conversation_recorder = serve.recorders()  # the agent service's tracing setting, read as the service reads it
+    talk(_claude(), input, print, conversation_recorder())
 
 
 def talk(create, read, write, recorder=None):
@@ -133,51 +115,10 @@ def store_state(conninfo):
     return "\n".join(lines)
 
 
-def _recorder():
-    """The recorder of the conversation in MLflow when CAFE_TRACING_URI names a tracking server, or None. Without the
-    setting, MLflow is not imported, so nothing reaches an MLflow server, nor MLflow's telemetry, which importing it
-    starts."""
-    uri = tracing_uri()
-    if not uri:
-        return None
-    from cafe_agent.tracing import Recorder
-    return Recorder(uri)
-
-
-def tracing_uri():
-    """The MLflow tracking server CAFE_TRACING_URI names, or None when it is not set. A server that does not answer
-    is refused, by exiting, before any paid call, rather than the conversations going unrecorded and the command then
-    waiting minutes at its end on MLflow's retries."""
-    uri = os.environ.get(TRACING)
-    if not uri:
-        return None
-    try:
-        urllib.request.urlopen(f"{uri.rstrip('/')}/health", timeout=5).close()
-    except (OSError, ValueError) as e:
-        sys.exit(f"{TRACING} names {uri}, where no MLflow server answers ({e}): start one as talk.py's usage says, "
-                 f"or unset {TRACING} to talk unrecorded")
-    return uri
-
-
 def _claude():
     """The café agent's Messages API call on the Claude API, made with the SDK's stream helper, each call's usage
     appended to the ledger."""
-    return streamed(ledgered_stream())
-
-
-def ledgered_stream():
-    """The Anthropic SDK's stream helper on the Claude API for the café agent's calls, through the café harness's
-    probe/llm.py, which appends each call's usage to the ledger CAFE_USAGE_LEDGER names."""
-    if str(HARNESS) not in sys.path:
-        sys.path.append(str(HARNESS))  # appended, so none of the harness's folders shadows one of this folder's
-    from probe.llm import LLM
-    llm = LLM(model=MODEL)
-
-    def stream(model, **request):
-        assert model == llm.model, f"the café agent asked for {model}, the ledger prices {llm.model}"
-        return llm.stream("agent", **request)
-
-    return stream
+    return streamed(usage_ledger.stream())
 
 
 if __name__ == "__main__":
