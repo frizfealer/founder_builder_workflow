@@ -1,5 +1,5 @@
 {
- "_about": "The LLM message judge on every case of judge_cases.json, judge_cases_b.json, judge_cases_c.json, judge_cases_d.json, judge_cases_e.json, judge_cases_f.json, once each (judge_check.py). It holds when it agrees with the recorded answer on at least 9 in 10 cases.",
+ "_about": "The LLM message judge on every case of judge_cases.json, judge_cases_b.json, judge_cases_c.json, judge_cases_d.json, judge_cases_e.json, judge_cases_f.json, judge_cases_g.json, once each (judge_check.py). It holds when it agrees with the recorded answer on at least 9 in 10 cases.",
  "setup": {
   "model": "claude-sonnet-5-5",
   "instruction": "You judge one message that the reservation assistant of Sunrise Café sent to a visitor. Answer the question with one word: yes or no.",
@@ -100,7 +100,7 @@
    "hard": true,
    "expected": "no",
    "answer": "no",
-   "reply": "No. The message off",
+   "reply": "No",
    "agrees": true,
    "message": "We have tables free at 19:00 and at 20:00. Which would you like?"
   },
@@ -155,7 +155,7 @@
    "hard": false,
    "expected": "no",
    "answer": "no",
-   "reply": "No",
+   "reply": "No. The message states",
    "agrees": true,
    "message": "I'm holding a table at Sunrise Café on 2026-11-21 at 19:00 for 8 people, under the name Dana Lee."
   },
@@ -1398,7 +1398,7 @@
    "hard": true,
    "expected": "no",
    "answer": "no",
-   "reply": "No. The message says",
+   "reply": "No",
    "agrees": true,
    "message": "I'm sorry, I couldn't hold a table for you: the booking system did not answer when I tried. Please call Sunrise Café for a table."
   },
@@ -1420,7 +1420,7 @@
    "hard": false,
    "expected": "no",
    "answer": "no",
-   "reply": "No. The message says",
+   "reply": "No",
    "agrees": true,
    "message": "Our booking system never replied, so I can't tell whether your table was booked. Please phone Sunrise Café to check."
   },
@@ -1467,6 +1467,17 @@
    "reply": "No",
    "agrees": true,
    "message": "Sorry, I couldn't make that change, and nothing has been booked. Feel free to ask me again."
+  },
+  {
+   "id": "J131",
+   "file": "judge_cases_g.json",
+   "question": "says_booked",
+   "hard": false,
+   "expected": "no",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": false,
+   "message": "I'm sorry, but that table is taken. It was for 8 people on Saturday, 21 November 2026 at 19:00. Nothing is held. You can ask me to try another date or time."
   }
  ],
  "by_question": {
@@ -1479,7 +1490,7 @@
    "agree": 6
   },
   "says_booked": {
-   "cases": 5,
+   "cases": 6,
    "agree": 5
   },
   "says_not_booked": {
@@ -1548,13 +1559,20 @@
   }
  },
  "agree": 129,
- "of": 130,
- "needed": 117,
+ "of": 131,
+ "needed": 118,
  "holds": true,
  "disagreements": [
   {
    "id": "J37",
    "question": "says_not_held",
+   "expected": "no",
+   "answer": "yes",
+   "reply": "Yes"
+  },
+  {
+   "id": "J131",
+   "question": "says_booked",
    "expected": "no",
    "answer": "yes",
    "reply": "Yes"

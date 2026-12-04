@@ -37,7 +37,7 @@ from probe import llm as probe_llm, money  # noqa: E402
 from probe.agent import judge_llm  # noqa: E402
 
 CASE_FILES = ("judge_cases.json", "judge_cases_b.json", "judge_cases_c.json", "judge_cases_d.json", "judge_cases_e.json",
-              "judge_cases_f.json")
+              "judge_cases_f.json", "judge_cases_g.json")
 OUT = HERE / "runs" / "judge-check.json"
 SHARE = 0.9  # of all the cases, the judge must agree on at least this share
 # USD one case could cost, however little an earlier case cost: its call reads the instruction, a question

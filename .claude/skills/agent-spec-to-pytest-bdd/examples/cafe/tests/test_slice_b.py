@@ -552,6 +552,22 @@ def test_check_added_judge_cases_form(name):
     assert len(new) == count
 
 
+def test_check_gate_miss_judge_cases_form():
+    """Should hold, in judge_cases_g.json, cases in judge_cases.json's form, of the data file's judge questions and
+    expected yes or no, with ids apart from those of every other cases file and no message the data file answers.
+    Its cases are messages the judge answered wrongly in a paid gate, one or a few per question, so the balance of yes
+    and no that ADDED_CASES asks of a file written for new judge questions does not apply to it."""
+    old = json.loads((HERE / "judge_cases.json").read_text(encoding="utf-8"))["cases"]
+    new = json.loads((HERE / "judge_cases_g.json").read_text(encoding="utf-8"))["cases"]
+    others = [c for f in ("judge_cases.json", *ADDED_CASES)
+              for c in json.loads((HERE / f).read_text(encoding="utf-8"))["cases"]]
+    assert new and all(set(c) == set(old[0]) for c in new)
+    assert not {c["id"] for c in new} & {c["id"] for c in others} and len({c["id"] for c in new}) == len(new)
+    assert {c["question"] for c in new} <= set(data()["judge_questions"])
+    assert {c["expected"] for c in new} <= {"yes", "no"} and all(isinstance(c["hard"], bool) for c in new)
+    assert not [c for c in new if c["message"] in known_sentences()]
+
+
 def test_check_every_judge_question_has_cases():
     """Should have cases for every judge question of the data file, in judge_cases.json or an added cases file."""
     old = json.loads((HERE / "judge_cases.json").read_text(encoding="utf-8"))["cases"]

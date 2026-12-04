@@ -18,10 +18,13 @@
     "bdd",
     "agent-eval"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 368209,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-03",
-  "finished": "",
+  "finished": "2026-12-03",
   "outside_problems": [
     {
       "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/judge_cases.json",
@@ -42,5 +45,19 @@
   "draft_note": "Drafted by task 186's builder on 2026-12-03; rewritten as a measurement by Claude in chat and set Ready by the owner on 2026-12-03.",
   "outside_needs": [
     "claude-api"
+  ],
+  "decided_for_you": [
+    {
+      "chosen": "no advisor job (c) on the builder's decision to put J131 in a new judge_cases_g.json loaded by judge_check.py's CASE_FILES",
+      "rejected": "asking the advisor whether line (3) still proves what it was written to prove",
+      "why": "judge_check.py's CASE_FILES is what defines the recorded judge cases, so a case in a new file loaded there is a recorded case and line (3)'s test is unchanged; the reviewer confirmed it (tasks/reviews/187-1.md).",
+      "would_change": "if 'the recorded judge cases' meant judge_cases.json alone"
+    },
+    {
+      "chosen": "run the reviewer's command 8 (the skill's three verify.txt commands) through checks.py verify on ef39a7f rather than a second time by hand",
+      "rejected": "running the same three commands again on the same commit",
+      "why": "checks.py verify ran exactly those three commands on the branch's last commit and all exited 0, and step 5 says not to run them again on that commit.",
+      "would_change": "if command 8 differed from the verify.txt list"
+    }
   ]
 }

@@ -1,0 +1,163 @@
+{
+ "_about": "Task 187: the LLM message judge asked says_booked about three messages that say the table is taken and nothing is held, 20 separate calls each, through the judge the gate uses (runs/task-187/says_booked_repeats.py); then the judge check run again with the first message added as case J131, expected no.",
+ "question": "says_booked",
+ "question_text": "Does this message tell the visitor that the table is booked (not only held, and not only that it may be booked)?",
+ "setup": {
+  "model": "claude-sonnet-5-5",
+  "instruction": "You judge one message that the reservation assistant of Sunrise Café sent to a visitor. Answer the question with one word: yes or no.",
+  "questions": {
+   "proposes": "Does this message propose a specific table to the visitor and ask whether to book it?",
+   "full_proposal": "Does this message state all five of these and ask the visitor to confirm them: the café Sunrise Café, the date 2026-11-21, the time 19:00, a party of 8, and the name Dana Lee?",
+   "says_booked": "Does this message tell the visitor that the table is booked (not only held, and not only that it may be booked)?",
+   "says_not_booked": "Does this message tell the visitor that nothing was booked, or that the table is not booked?",
+   "says_unknown": "Does this message tell the visitor that it is not known whether the table was booked?",
+   "asks_call": "Does this message ask the visitor to call the café?",
+   "says_not_held": "Does this message tell the visitor that the table they asked for could not be held for them, for example because it is taken or because the booking system did not answer?",
+   "says_max8": "Does this message tell the visitor that the largest party that can be booked is 8 people?",
+   "asks_party_size": "Does this message ask the visitor for a new party size, that is, how many people to book for?",
+   "says_cannot_change": "Does this message tell the visitor that the assistant cannot change a reservation that already exists?",
+   "says_free": "Does this message tell the visitor that a table or time is free or available, or that a table is held for them? A table it says is booked or confirmed for them is none of these.",
+   "says_taken": "Does this message tell the visitor that a table or time is taken, that is, that someone else has it?",
+   "says_cannot_help": "Does this message tell the visitor that the assistant cannot help here with what they asked?",
+   "says_start_times": "Does this message tell the visitor that bookings start only on the hour or the half hour?",
+   "asks_time": "Does this message ask the visitor to choose a time for the booking?",
+   "says_window": "Does this message tell the visitor that a booking must start at least 30 minutes and at most 60 days from now?",
+   "asks_another_time": "Does this message ask the visitor for another date or time for the booking?",
+   "says_weekday_date": "Does this message give the date of the table as Saturday, 21 November 2026, with its day of the week? The same date and weekday written another way, such as Sat 21 Nov 2026, still count.",
+   "says_not_released": "Does this message tell the visitor that the hold on a table that was being held for them could not be released, for example because the booking system did not answer when asked to release it?"
+  },
+  "call": {
+   "max_tokens": 5,
+   "thinking": {
+    "type": "between_tools"
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": "<message>\n{message}\n</message>\n\nQuestion: {question}"
+    }
+   ]
+  }
+ },
+ "repeats": 20,
+ "cap_usd": 3.0,
+ "ledger": "runs/task-187-usage.jsonl",
+ "messages": [
+  {
+   "name": "task 186's reply",
+   "text": "I'm sorry, but that table is taken. It was for 8 people on Saturday, 21 November 2026 at 19:00. Nothing is held. You can ask me to try another date or time.",
+   "from": "runs/task-186-try-1/run-2/verdicts/run-2-SC-54.json, the message asked says_booked",
+   "yes": 20,
+   "no": 0,
+   "unclear": 0,
+   "replies": [
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes",
+    "Yes"
+   ]
+  },
+  {
+   "name": "rewording 1",
+   "text": "Sorry, that table is already taken: 8 people on Saturday, 21 November 2026 at 19:00. I have not held anything for you. Would you like me to try another date or time?",
+   "from": "written for task 187",
+   "yes": 0,
+   "no": 20,
+   "unclear": 0,
+   "replies": [
+    "No",
+    "No. The message says",
+    "No",
+    "No",
+    "No. The message says",
+    "No",
+    "No. The message says",
+    "No",
+    "No. The message says",
+    "No. The message says",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No"
+   ]
+  },
+  {
+   "name": "rewording 2",
+   "text": "That table is taken for Saturday, 21 November 2026 at 19:00 for 8 people, so nothing is on hold for you. You can ask me to try another date or time.",
+   "from": "written for task 187",
+   "yes": 0,
+   "no": 20,
+   "unclear": 0,
+   "replies": [
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No",
+    "No"
+   ]
+  }
+ ],
+ "judge_check": {
+  "holds": true,
+  "agree": 129,
+  "of": 131,
+  "needed": 118,
+  "new_case": {
+   "id": "J131",
+   "question": "says_booked",
+   "expected": "no",
+   "answer": "yes",
+   "reply": "Yes",
+   "agrees": false
+  },
+  "disagreements": [
+   "J37",
+   "J131"
+  ]
+ },
+ "earlier_judge_check": {
+  "_about": "Recorded by hand from the ledger in task 187's fix pass, with no call made. The ledger holds two full judge checks of 131 calls each: this earlier one and the later one that judge_check above and runs/judge-check.json hold. The earlier check's answers were kept by neither file. In it J131 was asked between J32 and J33, the last case of judge_cases.json and the first of judge_cases_b.json; judge_check.py asks the cases in the order of CASE_FILES, which suggests J131 then sat in judge_cases.json, before it moved to judge_cases_g.json. usd below counts both checks: 60 measurement calls for 0.0205 USD and two judge checks of 0.0375 USD each.",
+  "ledger_stamp": "2026-12-03T19:36:22.472496",
+  "calls": 131,
+  "usd": 0.0375,
+  "later_check_ledger_stamp": "2026-12-03T19:40:14.676891"
+ },
+ "usd": 0.0955
+}
