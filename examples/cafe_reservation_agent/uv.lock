@@ -184,6 +184,7 @@ dev = [
     { name = "alembic" },
     { name = "mlflow-skinny" },
     { name = "pytest" },
+    { name = "pyyaml" },
     { name = "sqlalchemy" },
 ]
 
@@ -200,6 +201,7 @@ dev = [
     { name = "alembic", specifier = ">=1.20.1" },
     { name = "mlflow-skinny", specifier = ">=3.18.0" },
     { name = "pytest", specifier = ">=8" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "sqlalchemy", specifier = ">=2.1.9" },
 ]
 
