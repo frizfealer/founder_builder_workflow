@@ -1,0 +1,40 @@
+{
+  "id": 191,
+  "title": "Architecture notes: the check_systems test still expects the café spec's Systems table to hold only the booking system",
+  "item": "The develop-architecture-notes test test_check_systems_same_systems names only the booking system, but the café spec's Systems table now also has the AI model row task 188 added, so the test fails and the skill's verify.txt does not pass",
+  "motivation": "Found by task 190's builder on 2026-12-03 while running every verify.txt: `uv run --with pytest pytest -q .claude/skills/develop-architecture-notes/tests` gives 1 failed, 16 passed. test_check_systems_same_systems writes notes whose External systems section names only the booking system and expects scripts/check_systems.py to exit 0, but the check now says: in the Systems table of claims.md, not in External systems: AI model. Task 188 added that row to .claude/skills/agent-spec/examples/cafe/spec/claims.md. The test's module docstring still says the Systems table has one row. The skill has no reads.txt, so task 188's change to the spec did not run this test; any later task that touches develop-architecture-notes fails checks.py verify on it until it is fixed.",
+  "notes": "Proposed by task 190's builder on 2026-12-03. The likely fix is in the test, not the script or the spec: the notes the test writes name both systems of the Systems table (booking system and AI model), and the module docstring says the table has two rows. The other tests of the file name only the booking system and still pass; whether they should name the AI model too is the builder's to judge from what each one checks. No paid call.",
+  "depends_on": [],
+  "done_means": "(1) `uv run --with pytest pytest -q .claude/skills/develop-architecture-notes/tests` passes. (2) scripts/check_systems.py and the café spec are unchanged. (3) tasks.py lint passes and the commands of each skill's verify.txt that the branch touches pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tokens": null,
+  "source_chat": "",
+  "status": "Proposed",
+  "added": "2026-12-03",
+  "finished": "",
+  "tags": [
+    "architecture-notes"
+  ],
+  "outside_problems": [
+    {
+      "file": ".claude/skills/develop-architecture-notes/tests/test_check_systems.py",
+      "problem": "test_check_systems_same_systems expects check_systems.py to exit 0 for notes that name only the booking system, but the café spec's Systems table (claims.md) has had an AI model row since task 188, so the test fails: 'in the Systems table of claims.md, not in External systems: AI model'. Its module docstring still says the table has one row."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The test of the architecture-notes skill that checks a notes file naming exactly the spec's systems is brought up to date with the café spec, which now lists the AI model as a system beside the booking system."
+    ],
+    "outcome": "The architecture-notes skill's tests pass again, so a later change to that skill is not stopped by a failure it did not cause.",
+    "scope": "Changes one test file of the architecture-notes skill. Leaves the skill's checking script, the café spec and every other skill alone.",
+    "risk": "Low. The worst case is a test that checks less than it did; the review reads the one changed test, and reverting one merge undoes it.",
+    "cost": "One small builder run and one review, smaller than task 139; no paid call."
+  },
+  "draft_note": "Drafted by task 190's builder on 2026-12-03; every field is a draft until the owner sets Ready."
+}
