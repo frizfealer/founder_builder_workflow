@@ -23,8 +23,11 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 366624,
+    "main_session": "not recorded"
+  },
+  "status": "Needs you",
   "added": "2026-12-03",
   "finished": "",
   "summary": {
@@ -39,5 +42,11 @@
     "risk": "Low. The worst case is a setup that fails on Render or a database version that behaves differently; the setup step's own check shows it before any tester gets a code, and reverting the merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 400,000 to 800,000 agent tokens: task 177, which set up the MLflow recording, used 671,859. Hosting is about 20 to 25 US dollars a month on Render once you deploy."
   },
-  "draft_note": "Drafted by the builder of task 189 on 2026-12-03 with to-tickets, from the owner's architecture pass of 2026-12-03 (AD-6 to AD-9) and task 189's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit and priority included."
+  "draft_note": "Drafted by the builder of task 189 on 2026-12-03 with to-tickets, from the owner's architecture pass of 2026-12-03 (AD-6 to AD-9) and task 189's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit and priority included.",
+  "needs_you": {
+    "question": "checks.py consult 195 permission task/195: always park as permission. Line (2) needs the booking system's tests, the two-connection test of D8 included, run on a Postgres 18 server, the major version render.yaml names, with the output saved in runs/; this machine has no Postgres 18 the builder may run: Docker did not answer, and the permission check refused unpacking and running the official zonky Postgres 18.7 binaries it downloaded (it deleted them). Everything else of the task is built and committed on task/195 (986a7fe: render.yaml, setup_database.py, mlflow_server.py, DEPLOY.md, tests/test_deployment.py with 16 passing, the R9 run showing spans kept in MLflow's database); the script that does the R8 run, runs/task-195-r8.py, is committed and refuses any major version but 18. May the next run install Postgres 18 with Homebrew (`brew install postgresql@18`, keg-only, not started as a service) so a builder runs that script and saves its output?",
+    "recommendation": "Yes: install it with `brew install postgresql@18`, then set the task Ready again; the next run's builder brings task/195's work over, runs `cd examples/cafe_reservation_agent && PATH=$(brew --prefix postgresql@18)/bin:$PATH uv run python runs/task-195-r8.py`, saves its output as runs/task-195-r8.txt, and the task goes to review.",
+    "leaves_open": "A yes leaves a Postgres 18 install on your machine, outside the repo, which `brew uninstall postgresql@18` removes; it also leaves who runs the install: since only you allow software on your machine, do you run the brew install yourself before setting the task Ready? Recommended: yes, so no builder installs anything.",
+    "if_vetoed": "Either you start Docker Desktop and the builder runs the tests in the official postgres:18 image, removing what it made, or you allow running the downloaded zonky binaries; with neither, line (2) cannot pass on this machine and the task needs a cloud session with Postgres 18, or a change of its line (2)."
+  }
 }
