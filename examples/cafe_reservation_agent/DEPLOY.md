@@ -120,4 +120,10 @@ Task 196 writes this step: the deletion of the round's traces and its holds and 
    service as it was (https://render.com/docs/deploys#deploy-steps), so step 4 deploys both again once the database
    exists.
 3. **The setup (the notes' step 5) comes before the MLflow logins (step 4).** The logins are made on a running MLflow
-   server, and the server runs only once the setup has made its database. The order of step 6 after both holds.
+   server: MLflow 3.18 makes its admin user the first time the server starts with its login turned on, and each
+   further user through that server, at its `/signup` page or its users endpoint
+   (https://mlflow.org/docs/3.18.0/self-hosting/security/basic-http-auth). The server runs only once the setup has
+   made its database, as item 2 says: it keeps its data in the database its backend store URI names
+   (https://mlflow.org/docs/3.18.0/self-hosting/architecture/backend-store), which the setup makes with `CREATE
+   DATABASE` (https://render.com/docs/postgresql-creating-connecting#adding-multiple-databases-to-a-single-instance).
+   The order of step 6 after both holds.
