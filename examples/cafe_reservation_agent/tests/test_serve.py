@@ -1,0 +1,387 @@
+"""serve.py, the café agent as one web service, through its HTTP interface: a stand-in Claude API that answers the
+Anthropic SDK's stream helper with scripted streamed responses, on a stand-in HTTP transport, and the real booking
+system on a throwaway store. No API call."""
+import http.client
+import json
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import quote
+
+import anthropic
+import httpx2  # the Anthropic SDK's HTTP client
+import psycopg
+import pytest
+
+import serve
+import talk
+from cafe_agent.conversation import MODEL
+from test_talk import TERMS, servers  # noqa: F401  (servers is a fixture)
+
+HERE = Path(__file__).resolve().parent.parent
+PROPOSAL = ["Sunrise Café has a table", " held for you a week from today", " at 19:00. Shall I book it?"]
+HELD = "  hold H-1, expires"  # how talk.store_state shows the first hold of a store
+
+
+def streamed_response(*blocks, stop_reason="end_turn"):
+    """The events of a streamed Messages API response, as the API sends them: each block ('text', [its pieces]) or
+    ('tool', name, input)."""
+    events = [{"type": "message_start", "message": {
+        "id": "msg_stand_in", "type": "message", "role": "assistant", "model": MODEL, "content": [],
+        "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 1000, "output_tokens": 1}}}]
+    for i, block in enumerate(blocks):
+        if block[0] == "text":
+            events.append({"type": "content_block_start", "index": i, "content_block": {"type": "text", "text": ""}})
+            events += [{"type": "content_block_delta", "index": i, "delta": {"type": "text_delta", "text": piece}}
+                       for piece in block[1]]
+        else:
+            _, name, args = block
+            events.append({"type": "content_block_start", "index": i, "content_block": {
+                "type": "tool_use", "id": f"toolu_{name}_{i}", "name": name, "input": {}}})
+            events.append({"type": "content_block_delta", "index": i,
+                           "delta": {"type": "input_json_delta", "partial_json": json.dumps(args)}})
+        events.append({"type": "content_block_stop", "index": i})
+    events += [{"type": "message_delta", "delta": {"stop_reason": stop_reason, "stop_sequence": None},
+                "usage": {"output_tokens": 30}},
+               {"type": "message_stop"}]
+    return [f"event: {e['type']}\ndata: {json.dumps(e)}\n\n".encode() for e in events]
+
+
+def tool_then(*pieces, tool=("hold_table", TERMS)):
+    """The two responses of a turn that holds a table and then proposes it, in pieces."""
+    return [streamed_response(("tool", *tool), stop_reason="tool_use"), streamed_response(("text", list(pieces)))]
+
+
+class StandInClaude:
+    """The Claude API's Messages endpoint, answering each request with the next scripted response: the events of a
+    streamed response, or an HTTP status for an error. Each request's body is kept, and its headers."""
+
+    def __init__(self, *responses):
+        self.responses, self.requests, self.headers = list(responses), [], []
+
+    def answer(self, body, headers):
+        self.requests.append(json.loads(body))
+        self.headers.append(headers)
+        response = self.responses.pop(0)
+        if isinstance(response, int):
+            return response, json.dumps({"type": "error", "error": {"type": "invalid_request_error",
+                                                                    "message": "refused by the stand-in"}}).encode()
+        return 200, response
+
+    def _transport(self, request):
+        status, body = self.answer(request.read(), dict(request.headers))
+        return httpx2.Response(status, headers={"content-type": "text/event-stream" if status == 200 else
+                                                "application/json"}, content=body)
+
+    @property
+    def client(self):
+        """An Anthropic client whose calls this stand-in answers, on a stand-in HTTP transport."""
+        return anthropic.Anthropic(api_key="stand-in", max_retries=0,
+                                   http_client=httpx2.Client(transport=httpx2.MockTransport(self._transport)))
+
+    @contextmanager
+    def listening(self):
+        """This stand-in as an HTTP server on 127.0.0.1, for a process of its own: yields its base URL."""
+        stand_in = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                status, body = stand_in.answer(self.rfile.read(int(self.headers["Content-Length"])),
+                                               {k.lower(): v for k, v in self.headers.items()})
+                self.send_response(status)
+                self.send_header("Content-Type", "text/event-stream" if status == 200 else "application/json")
+                self.end_headers()
+                for chunk in body if status == 200 else [body]:
+                    self.wfile.write(chunk)
+
+            def log_message(self, *args):
+                pass
+
+        httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        try:
+            yield f"http://127.0.0.1:{httpd.server_port}"
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
+
+class Page:
+    """The chat page's side of the service's HTTP interface, at host:port."""
+
+    def __init__(self, port):
+        self.port = port
+
+    def _request(self, method, path, body=None):
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        conn.request(method, path, body=json.dumps(body) if body is not None else None,
+                     headers={"Content-Type": "application/json"} if body is not None else {})
+        return conn.getresponse()
+
+    def get(self, path):
+        response = self._request("GET", path)
+        return response.status, response.getheader("Content-Type"), response.read().decode()
+
+    def open(self):
+        response = self._request("POST", "/conversations")
+        assert response.status == 201
+        return json.loads(response.read())["id"]
+
+    def send(self, conversation_id, text):
+        """The response to the visitor's message, its event stream not yet read."""
+        return self._request("POST", f"/conversations/{conversation_id}/messages", {"text": text})
+
+    def say(self, conversation_id, text):
+        """The status and the whole event stream of the turn after the visitor's message."""
+        response = self.send(conversation_id, text)
+        return response.status, list(events(response))
+
+
+def events(response):
+    """Each server-sent event of the response as (event, data), as it arrives, until the stream ends."""
+    event = None
+    while line := response.readline():
+        line = line.decode().rstrip("\n")
+        if line.startswith("event: "):
+            event = line[len("event: "):]
+        elif line.startswith("data: "):
+            yield event, json.loads(line[len("data: "):])
+
+
+@contextmanager
+def running(service):
+    """The service's HTTP server on a free port of 127.0.0.1, serving in a thread: yields a Page of it."""
+    httpd = serve.http_server(service, "127.0.0.1", 0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        yield Page(httpd.server_port)
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+@pytest.fixture
+def claude():
+    return StandInClaude()
+
+
+@pytest.fixture
+def page(store, claude):
+    with running(serve.Service(store, claude.client.messages.stream)) as page:
+        yield page
+
+
+def messages_sent(request):
+    """The visitor's messages and the agent's texts a Messages API request carries, in order."""
+    said = []
+    for m in request["messages"]:
+        content = m["content"] if isinstance(m["content"], list) else [{"type": "text", "text": m["content"]}]
+        said += [(m["role"], b["text"]) for b in content if b["type"] == "text"]
+    return said
+
+
+def test_turn_with_a_tool_call_reaches_the_page_as_working_then_each_message_in_pieces_then_its_end(
+        page, claude, store):
+    """Should send the turn as server-sent events: the sign of work while the model and the booking system's call
+    run, each message's text in the pieces the model wrote it in, then the message whole, and the sign of work again
+    when the agent works on after a message, then the turn's end; the hold reaching the real booking system."""
+    claude.responses += [streamed_response(("text", ["One moment."]), ("tool", "hold_table", TERMS),
+                                           stop_reason="tool_use"),
+                         streamed_response(("text", PROPOSAL))]
+    status, turn = page.say(page.open(), "A table for 4 a week from today at 19:00, for Dana Lee.")
+    assert status == 200
+    assert turn == [("working", {}), ("text", {"text": "One moment."}), ("message", {"text": "One moment."}),
+                    ("working", {}), *[("text", {"text": piece}) for piece in PROPOSAL],
+                    ("message", {"text": "".join(PROPOSAL)}), ("end", {})]
+    assert json.loads(claude.requests[1]["messages"][-1]["content"][0]["content"])["status"] == "succeeded"
+    assert talk.store_state(store).splitlines()[1].startswith(HELD)
+
+
+def test_each_piece_of_a_message_reaches_the_page_before_the_model_writes_the_next(page, claude):
+    """Should pass the sign of work and each piece of the message on as it comes, not once the turn or the message
+    is over: the stand-in model writes its next piece only once the page has read the one before."""
+    seen = [threading.Event() for _ in PROPOSAL]  # seen[k]: the page has read every event before piece k
+
+    def written_as_read():
+        k = 0
+        for chunk in streamed_response(("text", PROPOSAL)):
+            if b"text_delta" in chunk:
+                assert seen[k].wait(5), f"the page had not read the events before piece {k} when the model wrote it"
+                k += 1
+            yield chunk
+
+    claude.responses.append(written_as_read())
+    stream = events(page.send(page.open(), "A table, please."))
+    assert next(stream) == ("working", {})
+    for k, piece in enumerate(PROPOSAL):
+        seen[k].set()
+        assert next(stream) == ("text", {"text": piece})
+    assert [e for e, _ in stream] == ["message", "end"]
+
+
+def test_two_conversations_are_kept_apart(page, claude, store):
+    """Should keep each conversation's messages and booking record its own: the model is sent only that
+    conversation's messages, and a yes in the other books nothing, its booking record holding no table."""
+    claude.responses += [*tool_then(*PROPOSAL),
+                         streamed_response(("text", ["Hello! For which day and time?"])),
+                         streamed_response(("tool", "book_held_table", {}), stop_reason="tool_use"),
+                         streamed_response(("text", ["Nothing is held to book."]))]
+    first, second = page.open(), page.open()
+    assert first != second
+    page.say(first, "A table for 4 a week from today at 19:00, for Dana Lee.")
+    page.say(second, "Hello.")
+    page.say(second, "Yes, book it.")
+    assert messages_sent(claude.requests[2]) == [("user", "Hello.")]
+    assert messages_sent(claude.requests[3]) == [("user", "Hello."), ("assistant", "Hello! For which day and time?"),
+                                                 ("user", "Yes, book it.")]
+    assert json.loads(claude.requests[4]["messages"][-1]["content"][0]["content"])["status"] == "refused"
+    assert "reservation SUN" not in talk.store_state(store)
+
+
+def test_message_for_a_conversation_the_service_does_not_have_is_answered_that_it_has_ended(store, claude):
+    """Should answer a message for a conversation id the service does not have, as one opened before a restart, that
+    the conversation has ended, sending nothing to the model."""
+    with running(serve.Service(store, claude.client.messages.stream)) as before:
+        opened = before.open()
+    with running(serve.Service(store, claude.client.messages.stream)) as after:
+        assert after.say(opened, "Yes, book it.") == (404, [("ended", {"text": serve.ENDED})])
+        assert after.say("no-such-id", "Hello.") == (404, [("ended", {"text": serve.ENDED})])
+    assert claude.requests == []
+
+
+def test_turn_that_raises_ends_its_stream_and_the_service_goes_on(page, claude):
+    """Should end the stream of a turn whose model call raises, so the page waits on nothing, and go on answering:
+    another conversation's turn, and the same conversation's next one."""
+    claude.responses += [400, streamed_response(("text", ["Which day?"])), streamed_response(("text", ["And time?"]))]
+    raised = page.open()
+    assert page.say(raised, "A table, please.") == (200, [("working", {}), ("end", {})])
+    assert page.say(page.open(), "A table, please.")[1][-2:] == [("message", {"text": "Which day?"}), ("end", {})]
+    assert page.say(raised, "Tomorrow.")[1][-2:] == [("message", {"text": "And time?"}), ("end", {})]
+
+
+def test_turn_that_reaches_the_most_model_calls_ends_its_stream(page, claude):
+    """Should end the stream of a turn that raises after the most model calls of a turn (MAX_MODEL_CALLS_PER_TURN)."""
+    claude.responses += [streamed_response(("tool", "visitor_said_yes", {**TERMS}), stop_reason="tool_use")] * 8
+    status, turn = page.say(page.open(), "Yes.")
+    assert (status, turn) == (200, [("working", {}), ("end", {})])
+    assert len(claude.requests) == 8
+
+
+def test_empty_message_is_refused(page, claude):
+    """Should refuse a message with no text, which the Messages API would refuse, sending nothing to the model."""
+    assert page.say(page.open(), "  ")[0] == 400
+    assert claude.requests == []
+
+
+def test_page_tells_the_visitor_before_the_first_message_that_conversations_are_saved_and_read(page):
+    """Should serve a text-only chat page that says, above where the first message goes, that conversations are
+    saved and read by the café's owner to improve the agent and deleted 90 days after the test ends; its one input is
+    typed text, and its buttons only send a message or start a new conversation, so the yes is typed too."""
+    status, content_type, html = page.get("/")
+    assert (status, content_type) == (200, "text/html; charset=utf-8")
+    notice = " ".join(html.split('<p id="notice">')[1].split("</p>")[0].split())
+    assert notice == ("Conversations here are saved and read by the café's owner to improve the agent. They are "
+                      "deleted 90 days after the test ends.")
+    assert html.index('id="notice"') < html.index('id="messages"')
+    assert html.count("<input") == 1 and 'type=' not in html.split("<input")[1].split(">")[0]
+    buttons = [b.split(">", 1)[1].split("</button>")[0] for b in html.split("<button")[1:]]
+    assert buttons == ["Start a new conversation", "Send"]
+
+
+# The command, run as a process of its own, as a host runs it
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def database_url(conninfo):
+    """The connection URL of a throwaway store's conninfo, as a host gives its database."""
+    params = psycopg.conninfo.conninfo_to_dict(conninfo)
+    return (f"postgresql://{params['user']}@/{params['dbname']}?host={quote(params['host'], safe='')}"
+            f"&port={params['port']}&options={quote(params['options'], safe='')}")
+
+
+@contextmanager
+def command(env):
+    """serve.py started from the product's folder with env as its whole environment, beside PATH; yields the line
+    it shows and a Page of it, and stops it by SIGTERM, as a host does."""
+    port = free_port()
+    process = subprocess.Popen([sys.executable, "serve.py"], cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               text=True, env={"PATH": os.environ["PATH"], "PORT": str(port), **env})
+    try:
+        shown = process.stdout.readline()
+        assert shown, process.stderr.read()
+        yield shown.strip(), Page(port)
+    finally:
+        process.terminate()
+        process.wait(30)
+        assert process.returncode in (0, 128 + 15), process.stderr.read()
+
+
+@pytest.fixture
+def temp_folder():
+    """An empty folder for a command's temporary files, its TMPDIR, so the test sees whether it made a server there.
+    It is open to every user, as conftest.server_temp says a throwaway server's folder must be."""
+    folder = Path(tempfile.mkdtemp(prefix="test-serve-"))
+    folder.chmod(0o755)
+    yield folder
+    for leftover in folder.iterdir():
+        leftover.rmdir() if leftover.is_dir() else leftover.unlink()
+    folder.rmdir()
+
+
+def test_command_runs_on_the_database_the_environment_names_with_no_server_of_its_own_and_no_ledger(
+        store, temp_folder):
+    """Should start, with DATABASE_URL set and no CAFE_USAGE_LEDGER, on that database: listening on every interface
+    on the PORT the environment gives, calling the Claude API with the key ANTHROPIC_API_KEY gives at the address
+    ANTHROPIC_BASE_URL gives, and holding the table in that database, with no throwaway server of its own."""
+    claude = StandInClaude(*tool_then(*PROPOSAL))
+    with claude.listening() as api, command({"DATABASE_URL": database_url(store), "ANTHROPIC_API_KEY": "the-key",
+                                             "ANTHROPIC_BASE_URL": api, "TMPDIR": str(temp_folder)}) as (shown, page):
+        assert shown == f"The café agent's chat page: http://0.0.0.0:{page.port}/"
+        status, turn = page.say(page.open(), "A table for 4 a week from today at 19:00, for Dana Lee.")
+        assert list(temp_folder.iterdir()) == []
+    assert (status, turn[-2:]) == (200, [("message", {"text": "".join(PROPOSAL)}), ("end", {})])
+    # the SDK sends the key as x-api-key or as a bearer token, by its version
+    assert [h.get("x-api-key") or h["authorization"].removeprefix("Bearer ") for h in claude.headers] == ["the-key"] * 2
+    assert all(r["stream"] is True for r in claude.requests)
+    assert talk.store_state(store).splitlines()[1].startswith(HELD)
+
+
+def test_command_runs_locally_on_a_throwaway_server_counting_its_calls_in_the_ledger(temp_folder, tmp_path):
+    """Should start, with no DATABASE_URL, on a throwaway Postgres server of its own, listening on 127.0.0.1 alone,
+    with each model call's usage appended to the ledger CAFE_USAGE_LEDGER names, and remove the server when stopped."""
+    ledger = tmp_path / "task-0-usage.jsonl"
+    claude = StandInClaude(*tool_then(*PROPOSAL))
+    with claude.listening() as api, command({"CAFE_USAGE_LEDGER": str(ledger), "ANTHROPIC_API_KEY": "the-key",
+                                             "ANTHROPIC_BASE_URL": api, "TMPDIR": str(temp_folder)}) as (shown, page):
+        assert shown == f"The café agent's chat page: http://127.0.0.1:{page.port}/"
+        assert [p.name.startswith("cafe-postgres-") for p in temp_folder.iterdir()] == [True]
+        status, turn = page.say(page.open(), "A table for 4 a week from today at 19:00, for Dana Lee.")
+    assert (status, turn[-1]) == (200, ("end", {}))
+    assert json.loads(claude.requests[1]["messages"][-1]["content"][0]["content"])["status"] == "succeeded"
+    rows = [json.loads(line) for line in ledger.read_text().splitlines()]
+    assert [(r["purpose"], r["input_tokens"], r["output_tokens"]) for r in rows] == [("agent", 1000, 30)] * 2
+    assert list(temp_folder.iterdir()) == []
+
+
+def test_command_refuses_to_start_locally_without_a_usage_ledger(monkeypatch, servers):  # noqa: F811
+    """Should refuse to start with no DATABASE_URL, naming CAFE_USAGE_LEDGER, before it starts a server or makes a
+    model client, when no usage ledger is named."""
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("CAFE_USAGE_LEDGER", raising=False)
+    monkeypatch.setattr(talk, "ledgered_stream", lambda: pytest.fail("made a model client"))
+    with pytest.raises(SystemExit) as refused:
+        serve.main()
+    assert "serve.py makes Claude API calls" in str(refused.value.code)
+    assert "CAFE_USAGE_LEDGER" in str(refused.value.code)
+    assert servers == []

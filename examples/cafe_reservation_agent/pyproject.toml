@@ -4,20 +4,21 @@ version = "0"
 description = "The Sunrise Café reservation agent, built from architecture-notes.md (task 119 onwards)"
 requires-python = ">=3.11"
 # The booking system's Postgres driver (cafe_agent.booking_system), and MLflow's light tracing package, with which
-# cafe_agent.tracing records a conversation to an MLflow tracking server (task 177). No model SDK: the Messages API
-# call is given to the agent (cafe_agent.conversation.Conversation), and what runs it brings the anthropic SDK: the
-# café BDD harness, or talk.py, whose dev group below has it.
+# cafe_agent.tracing records a conversation to an MLflow tracking server (task 177). anthropic and brotli for the
+# agent service's Claude API calls (serve.py), which talk.py makes too: 2.9 reads the owner's `ant auth login`, and
+# the SDK's HTTP client calls brotli's decompressor with arguments older brotli lacks. The agent itself is given its
+# Messages API call (cafe_agent.conversation.Conversation), so the café BDD harness brings its own SDK.
 dependencies = [
+    "anthropic>=2.9",
+    "brotli>=1.2",
     "mlflow-tracing>=3.18.0",
     "psycopg[binary]>=3.2",
 ]
 
 [dependency-groups]
-# anthropic and brotli for talk.py's Claude API calls, made through the café harness's probe/llm.py: 2.9 reads the
-# owner's `ant auth login`, and the SDK's HTTP client calls brotli's decompressor with arguments older brotli lacks.
 # mlflow-skinny, sqlalchemy and alembic for the local SQLite MLflow store tests/test_tracing.py records to:
 # mlflow-tracing alone sends traces only to a tracking server
-dev = ["pytest>=8", "anthropic>=2.9", "brotli>=1.2", "mlflow-skinny>=3.18.0", "sqlalchemy>=2.1.9", "alembic>=1.20.1"]
+dev = ["pytest>=8", "mlflow-skinny>=3.18.0", "sqlalchemy>=2.1.9", "alembic>=1.20.1"]
 
 [tool.uv]
 package = false

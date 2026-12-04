@@ -1,0 +1,145 @@
+<!doctype html>
+<!-- The café agent's chat page, which serve.py serves (architecture notes, AD-6): text only, so the visitor types
+     every answer, the yes included (AD-2). It holds its conversation's id and reads each turn's server-sent events
+     as serve.py's docstring lists them. The notice above the messages is AD-8's "Telling testers". -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunrise Café: book a table</title>
+<style>
+  body { font: 16px/1.45 system-ui, sans-serif; margin: 0; background: #f6f3ee; color: #222; }
+  main { max-width: 40rem; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.4rem; margin: 0.5rem 0; }
+  #notice { font-size: 0.9rem; background: #fff8e1; border: 1px solid #e8d9a8; padding: 0.6rem 0.8rem; }
+  #messages { list-style: none; padding: 0; }
+  #messages li { margin: 0.5rem 0; padding: 0.5rem 0.8rem; border-radius: 0.6rem; white-space: pre-wrap; max-width: 85%; }
+  #messages li.visitor { background: #dbeafe; margin-left: auto; }
+  #messages li.agent { background: #fff; border: 1px solid #ddd; }
+  #messages li.note { background: none; color: #666; font-style: italic; }
+  #working { color: #666; font-style: italic; }
+  form { display: flex; gap: 0.5rem; }
+  input { flex: 1; font: inherit; padding: 0.5rem; }
+  button { font: inherit; padding: 0.5rem 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sunrise Café: book a table</h1>
+  <p id="notice">Conversations here are saved and read by the café's owner to improve the agent. They are deleted
+    90 days after the test ends.</p>
+  <ol id="messages"></ol>
+  <p id="working" hidden>The agent is working…</p>
+  <div id="ended" hidden>
+    <p id="ended-text"></p>
+    <button id="new" type="button">Start a new conversation</button>
+  </div>
+  <form id="form">
+    <input id="text" autocomplete="off" placeholder="Type your message" aria-label="Your message">
+    <button id="send">Send</button>
+  </form>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let conversation = null;  // the id of this page's conversation
+let writing = null;       // the agent's message being written
+
+function add(kind, text) {
+  const li = document.createElement("li");
+  li.className = kind;
+  li.textContent = text;
+  $("messages").append(li);
+  li.scrollIntoView({block: "end"});
+  return li;
+}
+
+function busy(on) {
+  $("text").disabled = $("send").disabled = on;
+  if (!on) $("text").focus();
+}
+
+function dropBlank() {  // a piece of text the agent's message did not keep, such as a lone space
+  if (writing && !writing.textContent.trim()) writing.remove();
+  writing = null;
+}
+
+async function start() {
+  $("messages").replaceChildren();
+  $("ended").hidden = true;
+  $("form").hidden = false;
+  busy(true);
+  try {
+    conversation = (await (await fetch("conversations", {method: "POST"})).json()).id;
+  } catch {
+    add("note", "The agent could not be reached. Reload the page to try again.");
+    return;
+  }
+  busy(false);
+}
+
+function on(event, data) {
+  if (event === "working") {
+    dropBlank();
+    $("working").hidden = false;
+  } else if (event === "text") {
+    $("working").hidden = true;
+    writing = writing || add("agent", "");
+    writing.textContent += data.text;
+  } else if (event === "message") {
+    $("working").hidden = true;
+    (writing || add("agent", "")).textContent = data.text;
+    writing = null;
+  } else if (event === "end") {
+    dropBlank();
+    $("working").hidden = true;
+  } else if (event === "ended") {
+    $("working").hidden = true;
+    $("ended-text").textContent = data.text;
+    $("ended").hidden = false;
+    $("form").hidden = true;
+  }
+}
+
+async function read(response) {
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (;;) {
+    const {value, done} = await reader.read();
+    if (done) return;
+    buffer += value;
+    let end;
+    while ((end = buffer.indexOf("\n\n")) >= 0) {
+      let event = "", data = "";
+      for (const line of buffer.slice(0, end).split("\n")) {
+        if (line.startsWith("event: ")) event = line.slice(7);
+        else if (line.startsWith("data: ")) data += line.slice(6);
+      }
+      buffer = buffer.slice(end + 2);
+      on(event, JSON.parse(data));
+    }
+  }
+}
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = $("text").value.trim();
+  if (!text) return;
+  $("text").value = "";
+  add("visitor", text);
+  busy(true);
+  try {
+    await read(await fetch(`conversations/${conversation}/messages`, {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text})}));
+  } catch {
+    add("note", "The agent could not be reached. Try again.");
+  } finally {
+    dropBlank();
+    $("working").hidden = true;
+    busy(false);
+  }
+});
+$("new").addEventListener("click", start);
+start();
+</script>
+</body>
+</html>

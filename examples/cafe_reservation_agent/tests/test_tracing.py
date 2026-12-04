@@ -23,8 +23,10 @@ from mlflow.store.tracking.sqlalchemy_store import SqlAlchemyStore  # noqa: E402
 from cafe_agent.booking_tools import Answered, Unanswered  # noqa: E402
 from cafe_agent.conversation import MODEL, Conversation, Say  # noqa: E402
 from cafe_agent.tracing import Recorder  # noqa: E402
+import serve  # noqa: E402
 import talk  # noqa: E402
 from test_conversation import TERMS, at_now, turn  # noqa: E402
+from test_serve import PROPOSAL, StandInClaude, running, streamed_response, tool_then  # noqa: E402
 from test_talk import servers, visitor  # noqa: E402, F401  (servers is a fixture)
 
 CHANGED = {**TERMS, "time": "19:30"}
@@ -181,6 +183,38 @@ def test_streamed_model_call_is_recorded_as_one_trace_with_the_complete_final_re
     assert call.outputs["stop_reason"] == "end_turn"
     assert call.attributes["mlflow.chat.tokenUsage"] == {"input_tokens": 1200, "output_tokens": 12,
                                                          "total_tokens": 1212}
+
+
+def test_every_conversation_of_the_agent_service_is_recorded_one_trace_per_turn(store, tracking_uri, postgres):
+    """Should record each conversation of the agent service (serve.py), with tracing on, as a session of its own
+    with one trace for each of its turns, each model call holding the final message of its stream."""
+    claude = StandInClaude(*tool_then(*PROPOSAL), streamed_response(("text", ["Which day, please?"])),
+                           streamed_response(("text", ["It is booked", "."])))
+    made = []
+
+    def recorder():
+        made.append(Recorder(store))
+        return made[-1]
+
+    with postgres.store() as conninfo, running(serve.Service(conninfo, claude.client.messages.stream,
+                                                             recorder)) as page:
+        first, second = page.open(), page.open()
+        page.say(first, "A table for 4 a week from today at 19:00, for Dana Lee.")
+        page.say(second, "A table, please.")
+        page.say(first, "Yes.")
+
+    traces = [recorded(r) for r in made]
+    assert [[t.info.trace_id for t in ts] for ts in traces] == [r.trace_ids for r in made]
+    assert [len(ts) for ts in traces] == [2, 1]
+    assert made[0].conversation_id != made[1].conversation_id
+    assert [spans(t, SpanType.AGENT)[0].outputs for ts in traces for t in ts] == [
+        {"agent": ["".join(PROPOSAL)]}, {"agent": ["It is booked."]}, {"agent": ["Which day, please?"]}]
+    hold, proposal = spans(traces[0][0], SpanType.CHAT_MODEL)
+    assert [b["name"] for b in hold.outputs["content"]] == ["hold_table"]
+    assert [b["text"] for b in proposal.outputs["content"]] == ["".join(PROPOSAL)]
+    assert proposal.attributes["mlflow.chat.tokenUsage"] == {"input_tokens": 1000, "output_tokens": 30,
+                                                             "total_tokens": 1030}
+    assert [s.name for s in spans(traces[0][0], SpanType.TOOL)] == ["hold_table"]
 
 
 def test_thinking_block_of_a_response_is_recorded(store, tracking_uri):
