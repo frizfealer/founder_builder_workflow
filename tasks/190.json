@@ -1,0 +1,46 @@
+{
+  "id": 190,
+  "title": "Café: reword the judge question says_booked, or the judge's instruction, so a reply that says the table is taken and nothing is held is not read as booked",
+  "item": "The owner chooses a new wording of the judge question says_booked or of the judge's instruction; it is measured on task 187's three messages and on the recorded says_booked cases, 20 separate calls each, and the judge check runs again on it",
+  "motivation": "Task 187 put the café agent's reply of task 186's failed gate run (runs/task-186-try-1/run-2, SC-54: \"I'm sorry, but that table is taken. It was for 8 people on Saturday, 21 November 2026 at 19:00. Nothing is held. You can ask me to try another date or time.\") to the LLM message judge, asked says_booked, in 20 separate calls through the judge the gate uses: it answered yes in 20 of 20. Two rewordings that also say the table is taken and nothing is held were answered no in 20 of 20 each. The judge's yes to this wording is not a rare slip that asking again would outvote; it is how the question and instruction are read for that wording, so any gate whose agent says it so fails R-09 on a right reply. The judge check run again by task 187 holds (129 of 131) with the reply added as case J131, expected no, and the judge disagreeing on it, so the check does not stop the gate.",
+  "notes": "Proposed by task 187's builder on 2026-12-03, from task 187's measurement (.claude/skills/agent-spec-to-pytest-bdd/examples/cafe/runs/task-187/says-booked.json). By task 187's notes, a wording answered yes in several of its 20 calls points to rewording says_booked or the judge's instruction, and which of the two, and the words, are the owner's choice, since it changes how every reply is graded; a gate.py change (ask again on a broken rule, majority counts) would not help, since all 20 calls agreed. The owner gives the wording before Ready, or the builder offers two or three candidates and parks with the question. The rewording is measured as task 187 measured: runs/task-187/says_booked_repeats.py shows how (the judge the gate uses, a fresh judge per call, calls counted in the task's ledger under --cap); the messages are task 187's three and the recorded says_booked cases J13 to J17, so a rewording that stops the yes on J131 is shown not to turn the yes cases to no. A changed question or instruction makes runs/judge-check.json out of date, so the judge check runs again in the task or no gate runs. What made this wording read as booked is not known: a guess is the recap sentence 'It was for 8 people on Saturday ...', read as a reservation's details, beside a bare 'Nothing is held'. Paid calls: 160 judge calls for each wording measured (8 messages, 20 calls each), about 0.05 US dollars a wording, and one judge check of 131 cases, about 0.04 US dollars (task 187 spent about 0.1 US dollars on 60 calls and two judge checks); a cap of 1 US dollar is ample.",
+  "depends_on": [],
+  "done_means": "(1) The judge question says_booked or the judge's instruction reads as the owner chose; no other judge question, no rule, no scenario, no gate.py and no file under examples/cafe_reservation_agent/ changes. (2) A saved measurement gives, for the new wording, how many of 20 separate calls through the judge the gate uses answered yes, no and unclear, for each of task 187's three messages and each recorded says_booked case J13 to J17, its calls counted in the task's ledger under --cap. (3) Task 187's three messages and J15 to J17 are answered no, and J13 and J14 yes, in at least 19 of their 20 calls each. (4) The judge check is run again, runs/judge-check.json holds and is current, and the report says whether the judge agreed on J131. (5) The whole task spends at most 1 US dollar of Claude API calls. (6) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tokens": null,
+  "outside_needs": [
+    "claude-api"
+  ],
+  "source_chat": "",
+  "status": "Proposed",
+  "added": "2026-12-03",
+  "finished": "",
+  "tags": [
+    "bdd",
+    "agent-eval"
+  ],
+  "outside_problems": [
+    {
+      "file": ".claude/skills/agent-spec-to-pytest-bdd/examples/cafe/data.json",
+      "problem": "The judge question says_booked, with the judge's instruction (judge_questions.says_booked and judge_instruction), is answered yes in 20 of 20 separate calls for the café agent's right reply \"I'm sorry, but that table is taken. It was for 8 people on Saturday, 21 November 2026 at 19:00. Nothing is held. You can ask me to try another date or time.\" (task 187, runs/task-187/says-booked.json), so a gate run in which the agent words it so fails R-09."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The question the judge is asked about whether a reply says the table is booked, or the judge's standing instruction, gets the new words the owner chooses.",
+      "The new words are tried 20 times each on the reply that failed task 186's gate, on two rewordings of it, and on the five recorded examples of that question.",
+      "The judge's full set of recorded examples is checked again with the new words, so the paid gates can run."
+    ],
+    "outcome": "A reply that says the table is taken and nothing is held is no longer graded as saying the table is booked, and the replies that do say booked are still graded so.",
+    "scope": "Changes the words of one judge question or of the judge's instruction, which grades every reply in the café's paid gates. Changes no rule, no scenario, no gate and no café agent code.",
+    "risk": "Medium. It changes how the café agent's replies are graded; a wording that fixes this reply could misgrade others, which the 20-call measurement on the recorded examples and the judge check guard against.",
+    "cost": "One builder run and one review, about the size of task 187, plus well under 1 US dollar of Claude API calls (about 0.0003 US dollars a judge call)."
+  },
+  "draft_note": "Drafted by task 187's builder on 2026-12-03 from that task's measurement; every field is a draft until the owner sets Ready."
+}

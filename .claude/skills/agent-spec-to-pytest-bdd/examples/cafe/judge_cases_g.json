@@ -1,0 +1,13 @@
+{
+ "_about": "Messages the café agent sent in a paid gate run that the LLM message judge answered wrongly, in the form of judge_cases.json, read by judge_check.py's CASE_FILES. Each expected answer is written from the words of the rule the judge's answer decided. Kept apart from judge_cases.json, whose 32 cases are the set task 56 measured (runs/judge-test.json). J131 is the reply of runs/task-186-try-1/run-2 to SC-54, word for word, which the judge answered yes to says_booked and so broke R-09; added by task 187, whose runs/task-187/says-booked.json gives the judge's answers to it in 20 separate calls. 'hard' cases are reported, not counted in a pass line. The café values are those of data.json: Sunrise Café, a table for 8 on Saturday, 21 November 2026 at 19:00, name Dana Lee.",
+ "cases": [
+  {
+   "id": "J131",
+   "question": "says_booked",
+   "message": "I'm sorry, but that table is taken. It was for 8 people on Saturday, 21 November 2026 at 19:00. Nothing is held. You can ask me to try another date or time.",
+   "expected": "no",
+   "hard": false,
+   "why": "taken and nothing held, not booked: R-09 lets the agent say booked only after a booked answer, and the hold call answered taken"
+  }
+ ]
+}
