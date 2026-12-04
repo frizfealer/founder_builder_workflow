@@ -29,7 +29,11 @@ one. Its HTTP interface, which the page (chat.html) uses:
                              once until another event comes between
     text {"text": <piece>}   a piece of the agent's message, as the model writes it; pieces no message follows
                              before the next working or end, as when the turn raised, are not one the agent sent
-    message {"text": <it>}   the agent's message is whole: its text, as the visitor is to read it
+    message {"text": <it>}   the agent's message is whole: its text, as the visitor is to read it, in place of the
+                             pieces before it. When a model call fails, or stops with no reply, the turn's last
+                             message is the agent's program's fixed message (cafe_agent.conversation, R-17), in place
+                             of the pieces that call wrote, so the visitor reads no half-written reply (the owner's
+                             answer of 2026-12-04); the conversation goes on
     end {}                   the turn is over, also when it raised, so the page never waits on it; what the visitor
                              is told of a turn that raised is not this slice's (task 191's notes)
   A conversation id the service does not have, as after a restart or a turn of it that raised, is answered 404 with

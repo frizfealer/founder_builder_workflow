@@ -53,13 +53,16 @@ def tool(name, args, n):
 
 
 class Script:
-    """Answers each Messages API call with the next scripted response."""
+    """Answers each Messages API call with the next scripted response, or raises it when it is an error."""
 
     def __init__(self, *responses):
         self.responses = list(responses)
 
     def __call__(self, **request):
-        return self.responses.pop(0)
+        response = self.responses.pop(0)
+        if isinstance(response, Exception):
+            raise response
+        return response
 
 
 @pytest.fixture(scope="module")
@@ -152,6 +155,37 @@ def test_conversation_is_recorded_as_one_trace_per_turn_with_its_model_calls_and
     told = [json.loads(block["content"])
             for calls in model_calls for block in calls[1].inputs["messages"][-1]["content"]]
     assert [{k: v for k, v in s.outputs.items() if v is not None} for s in tool_calls] == told
+
+
+FIXED = "I'm sorry, I could not reply just now. Please try again, or call Sunrise Café."
+
+
+def test_turn_whose_model_call_fails_is_recorded_with_the_error_and_the_programs_message(store, tracking_uri):
+    """Should record a turn whose model call failed after a booking as a trace like any other: its booking tool calls,
+    the failed model call with its error, and the program's fixed message, with the table booked and its confirmation
+    id, as what the agent sent; and a turn whose model call stopped for a refusal with that response (R-17)."""
+    failed = anthropic.APIConnectionError(request=httpx2.Request("POST", "https://api.anthropic.com/v1/messages"))
+    model = Script(message(tool("hold_table", TERMS, 1), stop_reason="tool_use"), message(text("Shall I book it?")),
+                   message(tool("visitor_said_yes", TERMS, 2), tool("book_held_table", {}, 3), stop_reason="tool_use"),
+                   failed, message(text("I can't"), stop_reason="refusal"))
+    recorder = Recorder(store)
+    conversation = Conversation(model, at_now, recorder)
+    turn(conversation, "A table for 8 tomorrow at 19:00, for Dana Lee.", Answered({"answer": "held", "hold_id": "H-1"}))
+    turn(conversation, "Yes.", Answered({"answer": "booked", "confirmation_id": "SUN-1"}))
+    turn(conversation, "Thank you.")
+
+    _, booked, refused = recorded(recorder)
+    assert spans(booked, SpanType.AGENT)[0].outputs == {
+        "agent": [f"{FIXED} Your table is booked. Your confirmation id is SUN-1."]}
+    assert [(s.name, s.outputs["status"]) for s in spans(booked, SpanType.TOOL)] == [
+        ("visitor_said_yes", "succeeded"), ("book_held_table", "succeeded")]
+    answered, failed_call = spans(booked, SpanType.CHAT_MODEL)
+    assert (answered.status.status_code, failed_call.status.status_code) == ("OK", "ERROR")
+    assert [e.name for e in failed_call.events] == ["exception"]
+    assert "APIConnectionError" in failed_call.events[0].attributes["exception.type"]
+    assert spans(refused, SpanType.AGENT)[0].outputs == {"agent": [FIXED]}
+    [stopped] = spans(refused, SpanType.CHAT_MODEL)
+    assert stopped.outputs["stop_reason"] == "refusal"
 
 
 def test_streamed_model_call_is_recorded_as_one_trace_with_the_complete_final_response(store, tracking_uri):

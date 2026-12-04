@@ -6,11 +6,14 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import ANY
 
+import anthropic
+import httpx2  # the Anthropic SDK's HTTP client
+import pytest
 from anthropic.types import Message
 
 import throwaway_store
 from cafe_agent.booking_tools import Answered, SystemCall, Unanswered
-from cafe_agent.conversation import MODEL, Conversation, Say
+from cafe_agent.conversation import MAX_MODEL_CALLS_PER_TURN, MODEL, Conversation, Say
 from conftest import NOW
 
 TERMS = {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}
@@ -23,7 +26,8 @@ def at_now():
 
 
 class ScriptedModel:
-    """Answers each Messages API call with the next scripted reply: ('text', str) or ('tool', name, input)."""
+    """Answers each Messages API call with the next scripted reply: ('text', str), ('tool', name, input), or a failure:
+    ('fails',), the SDK's error after its own retries, or ('stops', stop reason, the text written before it)."""
 
     def __init__(self, *replies):
         self.replies, self.requests, self.systems, self.tools = list(replies), [], [], []
@@ -33,6 +37,10 @@ class ScriptedModel:
         self.systems.append(request["system"])
         self.tools.append(json.loads(json.dumps(request["tools"])))
         kind, *rest = self.replies.pop(0)
+        if kind == "fails":
+            raise anthropic.APIConnectionError(request=httpx2.Request("POST", "https://api.anthropic.com/v1/messages"))
+        if kind == "stops":
+            return SimpleNamespace(stop_reason=rest[0], content=[SimpleNamespace(type="text", text=rest[1])])
         if kind == "text":
             return SimpleNamespace(stop_reason="end_turn", content=[SimpleNamespace(type="text", text=rest[0])])
         name, args = rest
@@ -520,6 +528,19 @@ SENTENCES_READ_FOR_THE_WINDOW = (
     "Propose nothing, and do not say any table is free, available, held or taken.",
     "- A message that needs none of those calls and breaks no limit, such as one about changing a reservation that "
     'exists or about anything other than booking a table, is answered as "Other questions" says.',
+    "After a reply that could not be made:",
+    "- When your reply to a visitor message could not be made, your program sent the visitor a message of its own in "
+    "its place, which shows as yours: that you could not reply, and to try again or call Sunrise Café.",
+    "Do not write such a message yourself.",
+    "The tools' answers before it stand.",
+    "- When the visitor then asks again, says yes again or asks to try again, which asks again for what their message "
+    "before it asked, first act on an answer of that turn you had not yet acted on.",
+    "When hold_table or change_proposal succeeded, propose the held table as in step 2 and ask for a yes, and do not "
+    "hold it again.",
+    'When book_held_table "failed" and its meaning says the table may be held again, call hold_table again right away '
+    "with the same terms.",
+    "- When the visitor asks for another table instead while a table is held, call change_proposal with the terms they "
+    "ask for: it releases the held table before it holds another.",
     "Other questions:",
     "- Which tables or times are free: you cannot see or list free tables; only holding a table tells you whether it "
     "is free.",
@@ -678,3 +699,166 @@ def test_instructions_give_the_answer_to_a_call_sent_once_more_and_keep_the_mode
             "answers you. Its answer is then the answer to the call sent once more: answer it as this list says for "
             "that answer, and tell the visitor nothing of the first send. Do not call a tool again yourself to send "
             "its call once more.") in system
+
+
+# A turn the AI model cannot reply in (R-17, D-26)
+
+FIXED = "I'm sorry, I could not reply just now. Please try again, or call Sunrise Café."
+BOOKED = Answered({"answer": "booked", "confirmation_id": "SUN-1"})
+NO_ANSWER = (Unanswered(), Unanswered())  # a call's send and its send once more, neither answered
+# Each way a model call ends a turn with no reply: the SDK's error after its own retries, and a response that stops for
+# a refusal or for too many tokens, with the text it wrote before it stopped
+FAILURES = pytest.mark.parametrize("failure", [("fails",), ("stops", "refusal", "Sunrise Café has a table"),
+                                               ("stops", "max_tokens", "Your table is booked")],
+                                   ids=["API error", "refusal", "too many tokens"])
+
+
+def said(steps):
+    return [step.text for step in steps if isinstance(step, Say)]
+
+
+@FAILURES
+def test_failed_model_call_in_a_turn_with_no_booking_ends_it_with_the_fixed_message_and_the_next_turn_proposes(failure):
+    """Should end a turn whose model call fails after the hold it asked for with the program's fixed message alone,
+    making no further model call and saying none of the failed call's text, the table staying held; and give the next
+    turn, in which the visitor asks to try again, the hold's answer, the fixed message as the agent's and the
+    instructions for it, so the model proposes the held table and sends no second hold (R-17)."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), failure, ("text", "Shall I book it?"))
+    conversation = Conversation(model, at_now)
+    assert turn(conversation, "A table for 8, please.", HELD) == [hold_call(TERMS), Say(FIXED)]
+    assert len(model.requests) == 2
+    assert conversation.tools.held.hold_id == "H-1001"
+    assert turn(conversation, "Please try again.") == [Say("Shall I book it?")]
+    *_, hold_result, fixed, again = model.requests[-1]
+    assert json.loads(hold_result["content"][0]["content"])["status"] == "succeeded"
+    assert (fixed, again) == ({"role": "assistant", "content": FIXED}, {"role": "user", "content": "Please try again."})
+    assert ("When hold_table or change_proposal succeeded, propose the held table as in step 2 and ask for a yes, and "
+            "do not hold it again.") in model.systems[-1]
+
+
+@FAILURES
+def test_failed_model_call_after_a_booking_in_its_turn_adds_the_table_booked_and_its_confirmation_id(failure):
+    """Should add to the fixed message, from the booking record, that the table is booked and its confirmation id when
+    a booking call answered booked earlier in the turn whose model call failed, and not in a later turn whose model
+    call fails too; and give the visitor's next message a turn as usual (R-17, D-26)."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
+                          ("tool", "visitor_said_yes", TERMS), ("tool", "book_held_table", {}), failure,
+                          failure, ("text", "You're welcome."))
+    conversation = Conversation(model, at_now)
+    turn(conversation, "A table for 8, please.", HELD)
+    assert turn(conversation, "Yes.", BOOKED) == [SystemCall("book_held_table", {"hold_id": "H-1001"}),
+                                                  Say(f"{FIXED} Your table is booked. Your confirmation id is SUN-1.")]
+    assert turn(conversation, "Is it booked?") == [Say(FIXED)]
+    assert turn(conversation, "Thank you.") == [Say("You're welcome.")]
+
+
+@FAILURES
+def test_failed_model_call_after_a_hold_expired_lets_the_next_turn_hold_the_table_again(failure):
+    """Should end a turn whose model call fails after the booking call's first "hold expired" with the fixed message
+    alone, nothing being booked, and let the next turn hold the table again, the model given that answer, which says
+    the table may be held again (R-17, R-10)."""
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
+                          ("tool", "visitor_said_yes", TERMS), ("tool", "book_held_table", {}), failure,
+                          ("tool", "hold_table", TERMS), ("text", "The hold expired. Shall I book the table now?"))
+    conversation = Conversation(model, at_now)
+    turn(conversation, "A table for 8, please.", HELD)
+    assert said(turn(conversation, "Yes.", Answered({"answer": "hold expired"}))) == [FIXED]
+    steps = turn(conversation, "Yes, please.", Answered({"answer": "held", "hold_id": "H-1002"}))
+    assert steps == [hold_call(TERMS), Say("The hold expired. Shall I book the table now?")]
+    expired = json.loads(model.requests[-2][-3]["content"][-1]["content"])
+    assert (expired["status"], expired["meaning"].endswith("The table may be held again.")) == ("failed", True)
+    assert last_tool_result(model)["proposal"] == 2
+
+
+NOT_HELD = ("I couldn't hold a table for you: the booking system did not answer when I tried, so I can't hold one here "
+            "now. Please call Sunrise Café for a table.")
+NOT_KNOWN = ("The booking system did not answer, so I don't know whether your table was booked. Please call Sunrise "
+             "Café to check.")
+HOLD, YES, BOOK = ("tool", "hold_table", TERMS), ("tool", "visitor_said_yes", TERMS), ("tool", "book_held_table", {})
+# The turns up to and with the one whose model call fails: each the visitor's message, the model's replies before the
+# failure, and the booking system's replies
+NO_ANSWER_TWICE = {
+    ("hold", "in that turn"): [("A table for 8, please.", [HOLD], NO_ANSWER)],
+    ("hold", "in an earlier turn"): [
+        ("A table for 8, please.", [HOLD, ("text", "I could not hold it. Please call Sunrise Café.")], NO_ANSWER),
+        ("Please try again.", [HOLD], ())],
+    ("booking", "in that turn"): [("A table for 8, please.", [HOLD, ("text", "Shall I book it?")], [HELD]),
+                                  ("Yes.", [YES, BOOK], NO_ANSWER)],
+    ("booking", "in an earlier turn"): [
+        ("A table for 8, please.", [HOLD, ("text", "Shall I book it?")], [HELD]),
+        ("Yes.", [YES, BOOK, ("text", "I don't know whether it was booked. Please call Sunrise Café.")], NO_ANSWER),
+        ("Yes, please book it.", [YES, BOOK], ())],
+}
+
+
+@FAILURES
+@pytest.mark.parametrize("call, when", NO_ANSWER_TWICE, ids=[" ".join(key) for key in NO_ANSWER_TWICE])
+def test_failed_model_call_after_a_call_that_got_no_answer_twice_adds_what_is_not_known_and_to_call_the_cafe(
+        call, when, failure):
+    """Should add to the fixed message what R-16 says could not be done or is not known after a hold or booking call
+    that got no answer when sent and when sent once more, in the turn whose model call failed or in an earlier one, and
+    a request to call the café, naming no limit, with no call sent after the failure; and give the visitor's next
+    message a turn as usual, the model given the program's message as the agent's (R-17, R-16)."""
+    turns = NO_ANSWER_TWICE[call, when]
+    model = ScriptedModel(*[reply for _, replies, _ in turns for reply in replies], failure,
+                          ("text", "Please call Sunrise Café."))
+    conversation = Conversation(model, at_now)
+    for text, _, sends in turns:
+        steps = turn(conversation, text, *sends)
+    message = f"{FIXED} {NOT_HELD if call == 'hold' else NOT_KNOWN}"
+    assert steps == [*[step for step in steps if isinstance(step, SystemCall)], Say(message)]
+    assert len([step for step in steps if isinstance(step, SystemCall)]) == len(sends)
+    assert turn(conversation, "Hello?") == [Say("Please call Sunrise Café.")]
+    assert model.requests[-1][-2:] == [{"role": "assistant", "content": message}, {"role": "user", "content": "Hello?"}]
+
+
+CHANGED = TERMS | {"party_size": 6}
+EXPIRED = Answered({"answer": "hold expired"})
+PROPOSE = ("text", "Shall I book it?")
+
+
+@pytest.mark.parametrize("turns, adds", [
+    ([("A table for 8, please.", [HOLD, PROPOSE], [HELD]),
+      ("Please don't book it.", [("tool", "release_hold", {})], NO_ANSWER)],
+     "I couldn't release the table I was holding: the booking system did not answer. Nothing was booked. Please call "
+     "Sunrise Café about it."),
+    ([("A table for 8, please.", [HOLD, PROPOSE], [HELD]),
+      ("Make it 6.", [("tool", "change_proposal", CHANGED)], NO_ANSWER)],
+     "I couldn't release the table I was holding, so I can't propose a new table now. Please call Sunrise Café for a "
+     "table."),
+    ([("A table for 8, please.", [HOLD, PROPOSE], [HELD]),
+      ("Yes.", [YES, BOOK, HOLD, PROPOSE], [EXPIRED, Answered({"answer": "held", "hold_id": "H-1002"})]),
+      ("Yes.", [YES, BOOK, ("text", "It could not be booked.")], [EXPIRED]),
+      ("Then a table for 6.", [("tool", "hold_table", CHANGED), PROPOSE],
+       [Answered({"answer": "held", "hold_id": "H-1003"})]),
+      ("No, the table for 8 after all.", [("tool", "change_proposal", TERMS)], NO_ANSWER)],
+     "I couldn't release the table I was holding, and the table you asked for could not be booked. Please call "
+     "Sunrise Café about it."),
+], ids=["release on a withdrawal", "release in a change", "release in a change to a table whose hold expired twice"])
+def test_failed_model_call_after_a_release_that_got_no_answer_twice_adds_what_r16_says_after_it(turns, adds):
+    """Should add to the fixed message what R-16 says could not be done or is not known after a release call that got
+    no answer when sent and when sent once more, which depends on why it was sent, and a request to call the café."""
+    model = ScriptedModel(*[reply for _, replies, _ in turns for reply in replies], ("fails",))
+    conversation = Conversation(model, at_now)
+    for text, _, sends in turns:
+        steps = turn(conversation, text, *sends)
+    assert said(steps) == [f"{FIXED} {adds}"]
+
+
+@pytest.mark.parametrize("before, sends, adds", [
+    ([], (), ""),
+    ([YES, BOOK], [BOOKED], " Your table is booked. Your confirmation id is SUN-1."),
+    ([YES, BOOK], NO_ANSWER, f" {NOT_KNOWN}"),
+], ids=["no booking", "a booking made", "a booking call that got no answer twice"])
+def test_turn_that_makes_the_most_model_calls_without_ending_ends_with_the_fixed_message(before, sends, adds):
+    """Should end a turn whose model makes MAX_MODEL_CALLS_PER_TURN calls without ending it as a failed model call
+    ends one, with the fixed message and the same additions, rather than raise, and make no further call; the next
+    message getting a turn as usual (the owner's answer of 2026-12-04)."""
+    calls = [*before, *[YES] * (MAX_MODEL_CALLS_PER_TURN - len(before))]
+    model = ScriptedModel(HOLD, PROPOSE, *calls, ("text", "Hello again."))
+    conversation = Conversation(model, at_now)
+    turn(conversation, "A table for 8, please.", HELD)
+    steps = turn(conversation, "Yes.", *sends)
+    assert said(steps) == [f"{FIXED}{adds}"]
+    assert len(model.requests) == 2 + MAX_MODEL_CALLS_PER_TURN
+    assert turn(conversation, "Hello?") == [Say("Hello again.")]
