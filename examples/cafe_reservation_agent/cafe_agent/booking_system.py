@@ -178,6 +178,18 @@ SET_TABLES_SQL = ("INSERT INTO cafe_table (number, seats) VALUES (%s, %s) "
                   "ON CONFLICT (number) DO UPDATE SET seats = EXCLUDED.seats")
 
 
+def connect(conninfo):
+    """A connection to the café's database at conninfo, in autocommit, with the time limits and KEEPALIVES set as it
+    is made, the statement time limit after the options conninfo names, such as the throwaway store's search_path, so
+    a database that fails or cannot be reached keeps no visitor's turn waiting long. A connection that cannot be made
+    raises psycopg.OperationalError, as a statement that fails or runs past STATEMENT_TIME_LIMIT on it does. The
+    booking system's calls use it, and the day's total of the café's spend (cafe_agent.spending)."""
+    limit = f"-c statement_timeout={int(STATEMENT_TIME_LIMIT / timedelta(milliseconds=1))}"
+    options = f"{conninfo_to_dict(conninfo).get('options', '')} {limit}".strip()
+    return psycopg.connect(conninfo, autocommit=True, connect_timeout=CONNECT_TIME_LIMIT, options=options,
+                           **KEEPALIVES)
+
+
 def create_store(conninfo, tables=FIRST_TABLES):
     """Create the café's store in the empty database at conninfo, or in the empty schema its search_path names first:
     the schema, and the café's tables as (number, seats) pairs, with no holds or reservations."""
@@ -214,18 +226,13 @@ class BookingSystem:
             return Unanswered()
 
     def _connect(self):
-        """Make the connection the calls use, when there is none yet or the one there is failed (psycopg has it
-        closed), with the time limits and KEEPALIVES set as it is made, the statement time limit after the options
-        conninfo names, such as the throwaway store's search_path. A connection that cannot be made raises
-        OperationalError, as a failed call does."""
+        """Make the connection the calls use (connect), when there is none yet or the one there is failed (psycopg
+        has it closed). A connection that cannot be made raises OperationalError, as a failed call does."""
         if self._conn is not None and not self._conn.closed:
             return
         if self._conn is not None:
             self._conn.close()
-        limit = f"-c statement_timeout={int(STATEMENT_TIME_LIMIT / timedelta(milliseconds=1))}"
-        options = f"{conninfo_to_dict(self._conninfo).get('options', '')} {limit}".strip()
-        self._conn = psycopg.connect(self._conninfo, autocommit=True, connect_timeout=CONNECT_TIME_LIMIT,
-                                     options=options, **KEEPALIVES)
+        self._conn = connect(self._conninfo)
 
     def set_tables(self, tables):
         """The café's tables become `tables`, (number, seats) pairs (C-14): a new number adds a table, a number the

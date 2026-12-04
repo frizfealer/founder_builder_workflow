@@ -11,6 +11,8 @@ import sys
 import tempfile
 import threading
 from contextlib import contextmanager
+from datetime import timedelta
+from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote
@@ -23,20 +25,30 @@ import pytest
 import serve
 import talk
 import usage_ledger
+from cafe_agent import booking_system as booking_system_module
 from cafe_agent.conversation import MODEL
+from cafe_agent.spending import Prices
 from test_talk import TERMS, servers  # noqa: F401  (servers is a fixture)
 
 HERE = Path(__file__).resolve().parent.parent
 PROPOSAL = ["Sunrise Café has a table", " held for you a week from today", " at 19:00. Shall I book it?"]
 HELD = "  hold H-1, expires"  # how talk.store_state shows the first hold of a store
+CODE, TESTER = "made-up-code-1", "tester 1"  # a made-up access code and its label: the owner chooses the real ones
+CODES = {CODE: TESTER}
+PRICES_SETTING = {"input": 2, "output": 10, "cache_write": 2.5, "cache_read": 0.2}  # USD per million tokens
+PRICES = Prices.parse(json.dumps(PRICES_SETTING))
+# The service's settings beside the database, as a host gives them, for a command run as a process of its own
+SETTINGS = {"CAFE_ACCESS_CODES": json.dumps(CODES), "CAFE_MODEL_PRICES": json.dumps(PRICES_SETTING)}
 
 
-def streamed_response(*blocks, stop_reason="end_turn"):
+def streamed_response(*blocks, stop_reason="end_turn", usage=None):
     """The events of a streamed Messages API response, as the API sends them: each block ('text', [its pieces]) or
-    ('tool', name, input)."""
+    ('tool', name, input). Its usage is 1000 input and 30 output tokens, or the token counts `usage` gives, as the
+    API's usage fields name them."""
+    usage = {"input_tokens": 1000, "output_tokens": 30, **(usage or {})}
     events = [{"type": "message_start", "message": {
         "id": "msg_stand_in", "type": "message", "role": "assistant", "model": MODEL, "content": [],
-        "stop_reason": None, "stop_sequence": None, "usage": {"input_tokens": 1000, "output_tokens": 1}}}]
+        "stop_reason": None, "stop_sequence": None, "usage": {**usage, "output_tokens": 1}}}]
     for i, block in enumerate(blocks):
         if block[0] == "text":
             events.append({"type": "content_block_start", "index": i, "content_block": {"type": "text", "text": ""}})
@@ -50,7 +62,7 @@ def streamed_response(*blocks, stop_reason="end_turn"):
                            "delta": {"type": "input_json_delta", "partial_json": json.dumps(args)}})
         events.append({"type": "content_block_stop", "index": i})
     events += [{"type": "message_delta", "delta": {"stop_reason": stop_reason, "stop_sequence": None},
-                "usage": {"output_tokens": 30}},
+                "usage": {"output_tokens": usage["output_tokens"]}},
                {"type": "message_stop"}]
     return [f"event: {e['type']}\ndata: {json.dumps(e)}\n\n".encode() for e in events]
 
@@ -130,10 +142,16 @@ class Page:
         response = self._request("GET", path)
         return response.status, response.getheader("Content-Type"), response.read().decode()
 
-    def open(self):
-        response = self._request("POST", "/conversations")
-        assert response.status == 201
-        return json.loads(response.read())["id"]
+    def opening(self, code):
+        """The status and the JSON of the answer to a new conversation asked for with the access code `code`."""
+        response = self._request("POST", "/conversations", {"code": code})
+        return response.status, json.loads(response.read())
+
+    def open(self, code=CODE):
+        """A new conversation's id, asked for with the access code `code`."""
+        status, opened = self.opening(code)
+        assert status == 201, opened
+        return opened["id"]
 
     def send(self, conversation_id, text):
         """The response to the visitor's message, its event stream not yet read."""
@@ -168,6 +186,12 @@ def running(service):
         httpd.server_close()
 
 
+def service(conninfo, claude, codes=CODES, prices=PRICES, **options):
+    """The service on the café's database at conninfo, its model calls answered by the stand-in claude, with the
+    access codes `codes` and the prices `prices`."""
+    return serve.Service(conninfo, claude.client.messages.stream, codes, prices, **options)
+
+
 @pytest.fixture
 def claude():
     return StandInClaude()
@@ -175,7 +199,7 @@ def claude():
 
 @pytest.fixture
 def page(store, claude):
-    with running(serve.Service(store, claude.client.messages.stream)) as page:
+    with running(service(store, claude)) as page:
         yield page
 
 
@@ -249,16 +273,17 @@ def test_two_conversations_are_kept_apart(page, claude, store):
 def test_message_for_a_conversation_the_service_does_not_have_is_answered_that_it_has_ended(store, claude):
     """Should answer a message for a conversation id the service does not have, as one opened before a restart, that
     the conversation has ended, sending nothing to the model."""
-    with running(serve.Service(store, claude.client.messages.stream)) as before:
+    with running(service(store, claude)) as before:
         opened = before.open()
-    with running(serve.Service(store, claude.client.messages.stream)) as after:
+    with running(service(store, claude)) as after:
         assert after.say(opened, "Yes, book it.") == (404, [("ended", {"text": serve.ENDED})])
         assert after.say("no-such-id", "Hello.") == (404, [("ended", {"text": serve.ENDED})])
     assert claude.requests == []
 
 
 FIXED = "I'm sorry, I could not reply just now. Please try again, or call Sunrise Café."
-PARTIAL = ["Your table", " is booked"]  # the pieces a model call that fails wrote before it failed
+SHORT_LIMIT = timedelta(milliseconds=300)  # the booking system's statement time limit in a test that waits it out
+PARTIAL =["Your table", " is booked"]  # the pieces a model call that fails wrote before it failed
 
 
 def cut_off(*chunks):
@@ -322,23 +347,40 @@ def test_turn_whose_booking_call_raises_ends_its_conversation(page, claude, stor
     assert page.say(page.open(), "A table, please.")[1][-2:] == [("message", {"text": "Which day?"}), ("end", {})]
 
 
-def test_turn_whose_database_cannot_be_reached_tells_the_model_its_call_got_no_answer_and_its_conversation_goes_on(
-        claude, caplog):
-    """Should give the model, for a booking call the database could not be reached for, the booking tools' unknown
-    outcome after the call and its repeat both got no answer, logging why, rather than end the turn's conversation;
-    its next message gets a turn as usual (D9, AD-7)."""
+def test_turn_whose_booking_call_the_database_fails_tells_the_model_its_call_got_no_answer_and_its_conversation_goes_on(
+        page, claude, store, monkeypatch, caplog):
+    """Should give the model, for a booking call whose statement the database does not answer within its time limit,
+    as when another connection keeps the booking system's table locked, the booking tools' unknown outcome after the
+    call and its repeat both got no answer, logging why, rather than end the turn's conversation; its next message
+    gets a turn as usual (D9, AD-7)."""
+    monkeypatch.setattr(booking_system_module, "STATEMENT_TIME_LIMIT", SHORT_LIMIT)
     claude.responses += [streamed_response(("tool", "hold_table", TERMS), stop_reason="tool_use"),
                          streamed_response(("text", ["Please call the café."])),
                          streamed_response(("text", ["Please call the café."]))]
-    with running(serve.Service("host=/no-such-folder port=5432 user=postgres dbname=none",  # no server there
-                               claude.client.messages.stream)) as page:
+    with psycopg.connect(store, autocommit=True) as lock_holder:
+        lock_holder.execute("BEGIN")
+        lock_holder.execute("LOCK TABLE table_sitting IN ACCESS EXCLUSIVE MODE")
         conversation = page.open()
         assert page.say(conversation, "A table for 4 a week from today at 19:00, for Dana Lee.")[1][-2:] == [
             ("message", {"text": "Please call the café."}), ("end", {})]
         assert json.loads(claude.requests[1]["messages"][-1]["content"][0]["content"])["status"] == "unknown"
         assert page.say(conversation, "Thanks.")[1][-2:] == [("message", {"text": "Please call the café."}),
                                                              ("end", {})]
+        lock_holder.execute("ROLLBACK")
     assert [r.levelname for r in caplog.records if r.name == "cafe_agent.booking_system"] == ["ERROR", "ERROR"]
+
+
+def test_turn_whose_database_cannot_be_reached_is_answered_with_the_programs_message_before_any_model_call(
+        claude, caplog):
+    """Should answer each turn whose day's total of the spend cannot be read, as when the database cannot be reached,
+    with the program's fixed message, making no model call while the cap is not known, and logging why; the
+    conversation is not ended (AD-9)."""
+    with running(service("host=/no-such-folder port=5432 user=postgres dbname=none", claude)) as page:  # no server
+        conversation = page.open()
+        for text in ("A table for 4 a week from today at 19:00, for Dana Lee.", "Hello?"):
+            assert page.say(conversation, text) == (200, [("message", {"text": FIXED}), ("end", {})])
+    assert claude.requests == []
+    assert [r.levelname for r in caplog.records if r.name == "serve"] == ["ERROR", "ERROR"]
 
 
 def test_turn_that_reaches_the_most_model_calls_ends_with_the_programs_message(page, claude):
@@ -373,26 +415,84 @@ class Element {
 const elements = {};
 const context = vm.createContext({
   document: {getElementById: (id) => (elements[id] ||= new Element()), createElement: () => new Element()},
-  fetch: () => new Promise(() => {}),  // the page's new conversation, which these events need no answer to
+  fetch: () => new Promise(() => {}),  // a request of the page, which these events need no answer to
 });
 vm.runInContext(fs.readFileSync(page, "utf8").split("<script>")[1].split("</script>")[0], context);
 for (const [event, data] of JSON.parse(events)) context.on(event, data);
 console.log(JSON.stringify(elements.messages.children.map((li) => [li.className, li.textContent])));
 """
 
+# The chat page's script, run in Node as PAGE_IN_NODE runs it, driven by steps in order: ["answer", status, body]
+# gives the page's next request that answer; ["type", id, text] types text in the input id; ["submit", id] and
+# ["click", id] submit the form id and click the button id; ["event", name, data] is an event of a turn; ["look"]
+# notes what the page shows then. Prints the page's requests, each {url, method, body}, and each look: the parts of
+# the page shown, of the access form, its note, the message form and the ended box, with the note's and the box's text.
+PAGE_STEPS_IN_NODE = """
+const fs = require("fs"), vm = require("vm");
+const [page, steps] = process.argv.slice(2);
+class Element {
+  constructor() {
+    this.children = []; this.textContent = ""; this.className = ""; this.hidden = false; this.value = "";
+    this.listeners = {};
+  }
+  append(child) { child.parent = this; this.children.push(child); }
+  replaceChildren() { this.children = []; }
+  remove() { this.parent.children = this.parent.children.filter((c) => c !== this); }
+  scrollIntoView() {}
+  focus() {}
+  addEventListener(type, listener) { this.listeners[type] = listener; }
+}
+const elements = {}, element = (id) => (elements[id] ||= new Element());
+const requests = [], answers = [], looks = [];
+const context = vm.createContext({
+  document: {getElementById: element, createElement: () => new Element()},
+  fetch: async (url, options) => {
+    requests.push({url, method: options.method, body: JSON.parse(options.body)});
+    const [status, body] = answers.shift();
+    return {status, json: async () => body};
+  },
+});
+vm.runInContext(fs.readFileSync(page, "utf8").split("<script>")[1].split("</script>")[0], context);
+const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
+(async () => {
+  for (const [step, ...args] of JSON.parse(steps)) {
+    if (step === "answer") answers.push(args);
+    else if (step === "type") element(args[0]).value = args[1];
+    else if (step === "submit") element(args[0]).listeners.submit({preventDefault() {}});
+    else if (step === "click") element(args[0]).listeners.click();
+    else if (step === "event") context.on(args[0], args[1]);
+    else if (step === "look") looks.push({
+      shown: ["access", "access-note", "form", "ended"].filter((id) => !element(id).hidden),
+      note: element("access-note").textContent, ended: element("ended-text").textContent});
+    await settled();
+  }
+  console.log(JSON.stringify({requests, looks}));
+})();
+"""
 
-def shown(events, tmp_path):
-    """The messages the chat page shows after these events of a turn, each (its kind, its text). Skips the test when
-    Node is not on PATH (pyproject.toml)."""
+
+def in_node(script, *arguments, tmp_path):
+    """What the Node script prints, as JSON, run with the chat page's path and the arguments, each as JSON. Skips the
+    test when Node is not on PATH (pyproject.toml)."""
     node = shutil.which("node")
     if node is None:
         pytest.skip("this test runs the chat page's script in Node, which is not on PATH")
-    script = tmp_path / "page.js"
-    script.write_text(PAGE_IN_NODE, encoding="utf-8")
-    run = subprocess.run([node, str(script), str(serve.PAGE), json.dumps(events)], capture_output=True, text=True,
-                         timeout=60)
+    path = tmp_path / "page.js"
+    path.write_text(script, encoding="utf-8")
+    run = subprocess.run([node, str(path), str(serve.PAGE), *map(json.dumps, arguments)], capture_output=True,
+                         text=True, timeout=60)
     assert run.returncode == 0, run.stderr
-    return [tuple(message) for message in json.loads(run.stdout)]
+    return json.loads(run.stdout)
+
+
+def shown(events, tmp_path):
+    """The messages the chat page shows after these events of a turn, each (its kind, its text)."""
+    return [tuple(message) for message in in_node(PAGE_IN_NODE, events, tmp_path=tmp_path)]
+
+
+def driven(steps, tmp_path):
+    """The chat page's requests and looks after these steps (PAGE_STEPS_IN_NODE)."""
+    return in_node(PAGE_STEPS_IN_NODE, steps, tmp_path=tmp_path)
 
 
 def test_page_shows_the_programs_message_in_place_of_the_pieces_of_a_model_call_that_failed(tmp_path):
@@ -408,17 +508,60 @@ def test_page_shows_the_programs_message_in_place_of_the_pieces_of_a_model_call_
 
 def test_page_tells_the_visitor_before_the_first_message_that_conversations_are_saved_and_read(page):
     """Should serve a text-only chat page that says, above where the first message goes, that conversations are
-    saved and read by the café's owner to improve the agent and deleted 90 days after the test ends; its one input is
-    typed text, and its buttons only send a message or start a new conversation, so the yes is typed too."""
+    saved and read by the café's owner to improve the agent and deleted 90 days after the test ends; its inputs, the
+    access code and the message, are typed text, and its buttons only start a conversation with the code, start a
+    new one or send a message, so the yes is typed too."""
     status, content_type, html = page.get("/")
     assert (status, content_type) == (200, "text/html; charset=utf-8")
     notice = " ".join(html.split('<p id="notice">')[1].split("</p>")[0].split())
     assert notice == ("Conversations here are saved and read by the café's owner to improve the agent. They are "
                       "deleted 90 days after the test ends.")
     assert html.index('id="notice"') < html.index('id="messages"')
-    assert html.count("<input") == 1 and 'type=' not in html.split("<input")[1].split(">")[0]
+    inputs = [i.split(">")[0] for i in html.split("<input")[1:]]
+    assert [i.split('id="')[1].split('"')[0] for i in inputs] == ["code", "text"]
+    assert not any("type=" in i for i in inputs)
     buttons = [b.split(">", 1)[1].split("</button>")[0] for b in html.split("<button")[1:]]
-    assert buttons == ["Start a new conversation", "Send"]
+    assert buttons == ["Start", "Start a new conversation", "Send"]
+
+
+def test_page_asks_for_the_access_code_before_it_starts_a_conversation_and_starts_one_with_it(tmp_path):
+    """Should show, as the page opens, the access code's form alone and make no request; once a code is typed and
+    sent, ask for a new conversation with it, and show the message form (AD-9)."""
+    result = driven([["look"], ["answer", 201, {"id": "c1"}], ["type", "code", "  made-up-code-1 "],
+                     ["submit", "access"], ["look"]], tmp_path)
+    assert result["requests"] == [{"url": "conversations", "method": "POST", "body": {"code": "made-up-code-1"}}]
+    assert [look["shown"] for look in result["looks"]] == [["access"], ["form"]]
+
+
+def test_page_asks_for_the_access_code_again_with_the_services_answer_when_the_service_refuses_it(tmp_path):
+    """Should show the access code's form again, with the service's answer to a code it refused, and no message form,
+    once with the code typed and once with the code a new conversation is started with, as after a restart that took
+    the code out of the setting (AD-9)."""
+    refused = ["answer", 403, {"text": serve.UNKNOWN_CODE}]
+    typed = driven([refused, ["type", "code", "made-up-code-9"], ["submit", "access"], ["look"]], tmp_path)
+    assert typed["looks"] == [{"shown": ["access", "access-note"], "note": serve.UNKNOWN_CODE, "ended": ""}]
+    restarted = driven([["answer", 201, {"id": "c1"}], ["type", "code", CODE], ["submit", "access"],
+                        ["event", "ended", {"text": serve.ENDED}], refused, ["click", "new"], ["look"]], tmp_path)
+    assert [r["body"] for r in restarted["requests"]] == [{"code": CODE}, {"code": CODE}]
+    assert restarted["looks"][-1]["shown"] == ["access", "access-note"]
+
+
+def test_page_offers_a_new_conversation_with_the_same_code_once_a_conversation_reached_its_limit(tmp_path):
+    """Should show, after the refusal of a message past the conversation's limit, that it reached its limit and the
+    button for a new conversation, without the message form; and start the new one with the code the page was given,
+    asking for none (the owner's decision of 2026-12-03)."""
+    result = driven([["answer", 201, {"id": "c1"}], ["type", "code", CODE], ["submit", "access"],
+                     ["event", "ended", {"text": serve.AT_LIMIT}], ["look"], ["answer", 201, {"id": "c2"}],
+                     ["click", "new"], ["look"]], tmp_path)
+    assert [r["body"] for r in result["requests"]] == [{"code": CODE}, {"code": CODE}]
+    assert [look["shown"] for look in result["looks"]] == [["ended"], ["form"]]
+    assert result["looks"][0]["ended"] == serve.AT_LIMIT
+
+
+def test_page_shows_that_the_agent_is_closed_as_a_note(tmp_path):
+    """Should show the refusal of a turn once the day's spend reached its cap as a note, not as the agent's message
+    (AD-9)."""
+    assert shown([("closed", {"text": serve.CLOSED})], tmp_path) == [("note", serve.CLOSED)]
 
 
 # The command, run as a process of its own, as a host runs it
@@ -470,8 +613,9 @@ def test_command_runs_on_the_database_the_environment_names_with_no_server_of_it
         store, temp_folder, tmp_path):
     """Should start, with DATABASE_URL set and no CAFE_USAGE_LEDGER, from what the product ships alone (serve.py,
     chat.html and the cafe_agent package), on that database: listening on every interface on the PORT the environment
-    gives, calling the Claude API with the key ANTHROPIC_API_KEY gives at the address ANTHROPIC_BASE_URL gives, and
-    holding the table in that database, with no throwaway server of its own."""
+    gives, letting in the access code CAFE_ACCESS_CODES lists, calling the Claude API with the key ANTHROPIC_API_KEY
+    gives at the address ANTHROPIC_BASE_URL gives, holding the table in that database, and counting the calls' cost
+    there at the prices CAFE_MODEL_PRICES gives, with no throwaway server of its own."""
     shipped = tmp_path / "shipped"
     shipped.mkdir()
     for name in ("serve.py", "chat.html"):
@@ -479,9 +623,10 @@ def test_command_runs_on_the_database_the_environment_names_with_no_server_of_it
     shutil.copytree(HERE / "cafe_agent", shipped / "cafe_agent", ignore=shutil.ignore_patterns("__pycache__"))
     claude = StandInClaude(*tool_then(*PROPOSAL))
     with claude.listening() as api, command({"DATABASE_URL": database_url(store), "ANTHROPIC_API_KEY": "the-key",
-                                             "ANTHROPIC_BASE_URL": api, "TMPDIR": str(temp_folder)},
+                                             "ANTHROPIC_BASE_URL": api, "TMPDIR": str(temp_folder), **SETTINGS},
                                             shipped) as (shown, page):
         assert shown == f"The café agent's chat page: http://0.0.0.0:{page.port}/"
+        assert page.opening("made-up-code-9") == (403, {"text": serve.UNKNOWN_CODE})
         status, turn = page.say(page.open(), "A table for 4 a week from today at 19:00, for Dana Lee.")
         assert list(temp_folder.iterdir()) == []
     assert (status, turn[-2:]) == (200, [("message", {"text": "".join(PROPOSAL)}), ("end", {})])
@@ -489,6 +634,8 @@ def test_command_runs_on_the_database_the_environment_names_with_no_server_of_it
     assert [h.get("x-api-key") or h["authorization"].removeprefix("Bearer ") for h in claude.headers] == ["the-key"] * 2
     assert all(r["stream"] is True for r in claude.requests)
     assert talk.store_state(store).splitlines()[1].startswith(HELD)
+    with psycopg.connect(store) as conn:  # 2 calls of 1000 input and 30 output tokens, at 2 and 10 USD a million
+        assert conn.execute("SELECT sum(usd) FROM day_spend").fetchone()[0] == Decimal("0.0046")
 
 
 def test_command_runs_locally_on_a_throwaway_server_counting_its_calls_in_the_ledger(temp_folder, tmp_path):
@@ -497,7 +644,8 @@ def test_command_runs_locally_on_a_throwaway_server_counting_its_calls_in_the_le
     ledger = tmp_path / "task-0-usage.jsonl"
     claude = StandInClaude(*tool_then(*PROPOSAL))
     with claude.listening() as api, command({"CAFE_USAGE_LEDGER": str(ledger), "ANTHROPIC_API_KEY": "the-key",
-                                             "ANTHROPIC_BASE_URL": api, "TMPDIR": str(temp_folder)}) as (shown, page):
+                                             "ANTHROPIC_BASE_URL": api, "TMPDIR": str(temp_folder),
+                                             **SETTINGS}) as (shown, page):
         assert shown == f"The café agent's chat page: http://127.0.0.1:{page.port}/"
         assert [p.name.startswith("cafe-postgres-") for p in temp_folder.iterdir()] == [True]
         status, turn = page.say(page.open(), "A table for 4 a week from today at 19:00, for Dana Lee.")
@@ -513,9 +661,44 @@ def test_command_refuses_to_start_locally_without_a_usage_ledger(monkeypatch, se
     model client, when no usage ledger is named."""
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.delenv("CAFE_USAGE_LEDGER", raising=False)
+    for name, value in SETTINGS.items():
+        monkeypatch.setenv(name, value)
     monkeypatch.setattr(usage_ledger, "stream", lambda: pytest.fail("made a model client"))
     with pytest.raises(SystemExit) as refused:
         serve.main()
     assert "serve.py makes Claude API calls" in str(refused.value.code)
     assert "CAFE_USAGE_LEDGER" in str(refused.value.code)
+    assert servers == []
+
+
+@pytest.mark.parametrize("name, value", [
+    ("CAFE_ACCESS_CODES", None), ("CAFE_ACCESS_CODES", "made-up-code-1"), ("CAFE_ACCESS_CODES", '["made-up-code-1"]'),
+    ("CAFE_ACCESS_CODES", '{"made-up-code-1": ""}'), ("CAFE_ACCESS_CODES", '{" ": "tester 1"}'),
+    ("CAFE_MODEL_PRICES", None), ("CAFE_MODEL_PRICES", '{"input": 2, "output": 10}'),
+    ("CAFE_MODEL_PRICES", '{"input": 2, "output": 10, "cache_write": 2.5, "cache_read": -1}'),
+    ("CAFE_MODEL_PRICES", '{"input": "2", "output": 10, "cache_write": 2.5, "cache_read": 0.2}'),
+    ("CAFE_MODEL_PRICES", '{"input": 2, "output": 10, "cache_write": 2.5, "cache_read": 0.2, "other": 1}'),
+], ids=["codes not set", "codes not JSON", "codes not an object", "a label with no text", "a code with no text",
+        "prices not set", "prices missing", "a price below 0", "a price not a number", "a price not known"])
+@pytest.mark.parametrize("deployed", [True, False], ids=["on the database the environment names", "locally"])
+def test_command_refuses_to_start_without_its_access_codes_and_prices(name, value, deployed, monkeypatch,
+                                                                       servers, tmp_path):  # noqa: F811
+    """Should refuse to start, naming the setting, before it starts a server or makes a model client, when the access
+    codes or the model's prices are not set or not what the service reads from them (AD-9)."""
+    for setting, given in SETTINGS.items():
+        monkeypatch.setenv(setting, given)
+    if value is None:
+        monkeypatch.delenv(name)
+    else:
+        monkeypatch.setenv(name, value)
+    if deployed:
+        monkeypatch.setenv("DATABASE_URL", "host=/no-such-folder port=5432 user=postgres dbname=none")
+    else:
+        monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setenv("CAFE_USAGE_LEDGER", str(tmp_path / "task-0-usage.jsonl"))
+    monkeypatch.setattr(anthropic, "Anthropic", lambda: pytest.fail("made a model client"))
+    monkeypatch.setattr(usage_ledger, "stream", lambda: pytest.fail("made a model client"))
+    with pytest.raises(SystemExit) as refused:
+        serve.main()
+    assert str(refused.value.code).startswith(name)
     assert servers == []
