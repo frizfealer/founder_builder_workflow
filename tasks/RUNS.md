@@ -1,5 +1,74 @@
 # Manager runs
 
+## Run 2026-12-04 13:52
+
+Stopped because: no task to take.
+
+### Done
+- task 197: Architecture notes: the check_systems test still expects the café spec's Systems table to hold only the booking system; merge 805ef75; tokens 92524 (task total 92524; main session: not recorded)
+- branch task/197 deleted, last commit 9e853c8fee1a506b443cba04a64159936b5abcbe
+- task 191: Café: the agent runs as one web service with a text-only chat page, and each turn streams to the page; merge ec95553; tokens 574808 (task total 574808; main session: not recorded)
+- branch task/191 deleted, last commit 728d931a4dd185ad98738c1295fb268e1da85cd6
+- task 192: Café: when the agent's AI model call fails in a turn, its program ends the turn with R-17's fixed message; merge 062c2dd; tokens 842569 (task total 842569; main session: not recorded)
+- branch task/192 deleted, last commit b4f236bd8c56c9a88990c1115aacf3e6cad5b435
+- task 193: Café: a database error or timeout is a booking-system call that got no answer, not a stopped program; merge 8ffd5a7; tokens 477782 (task total 477782; main session: not recorded)
+- branch task/193 deleted, last commit 9015b4a775b169ed9d8009b6da7605eae63e9622
+- task 194: Café: an access code per tester, a daily spending cap of 10 US dollars, and at most 30 visitor messages a conversation; merge f609bee; tokens 552270 (task total 552270; main session: not recorded)
+- branch task/194 deleted, last commit df17d684e7c9fb526ff0baa3ef9d08b3b03ef208
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 197: the architecture-notes skill's tests pass again (17 passed); only the test file changed. Its builder proposed task 199 for the café notes' own list of outside systems.
+
+Task 191 (slice 1): `serve.py` runs the café agent as one web service with a text-only chat page; each turn streams over server-sent events. Paid runs: 0.61 USD of the 5 USD cap; SC-08, SC-04, SC-03, SC-05, SC-07 and SC-06 each passed in 3 of 3 runs. The fix pass moved the ledger helpers to `usage_ledger.py` so the shipped service no longer imports `talk.py`, and ended a conversation whose turn raised.
+
+Task 192 (slice 2): a failed model call, a refusal, too many tokens, or a turn's 8th model call now ends the turn with R-17's fixed message, and the conversation goes on. SC-60 to SC-63 run again in the scenario tests. Paid runs: 1.14 USD of 5, since the fix pass changed the agent's code and the gate ran again. The product's tests now need Node for one page test; without Node that test skips.
+
+Task 193 (slice 3): a database error or a statement past 5 seconds is now a booking call that got no answer, and a failed connection is replaced before the next call. Paid runs: 1.17 USD of 5, the gate run twice for the same reason.
+
+Task 194 (slice 4): access codes with tester labels in the traces, a 10 USD daily cap counted in the café's database, and a 30-message limit per conversation. The saved paid conversation's day total equals the ledger's cost exactly. Paid runs: 0.33 USD of 5.
+
+Each merged task's minor findings got one fix pass, and each re-check passed. What the re-checks left open stays in the review files: tasks/reviews/191-2.md (a stale comment in probe/llm.py, task 186's saved script that no longer reruns), 192-2.md (the page test skips without Node), 193-2.md (the keepalive comment overstates one case), 194-2.md (one docstring wording).
+
+### Tokens
+- task 197: 92524
+- task 191: 574808
+- task 192: 842569
+- task 193: 477782
+- task 194: 552270
+- task 195: 366624
+- total: 2906577
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 192: chose no park for new judge cases over parking for you to label the four "could not reply" sentences, because the program's fixed messages take data.json's words exactly, so the judge answers them from the data file and asked the LLM judge no question without a recorded case (advisor, tasks/advice/192-1.md, RULING: HOLDS); would change if you want those messages put to the LLM judge anyway, or want to label the data.json answers task 188's builder wrote. The summary's "you label a few new judge cases first" did not happen.
+- task 194: chose to let a withdrawn access code take effect when the service starts again over a check on every turn, because the codes are a setting read at start, which is how a setting entered on Render reaches the service (advisor, tasks/advice/194-1.md, RULING: HOLDS); would change if a withdrawal must leave other testers' open conversations running. What it means for you on Render: a "Save only" withdraws nothing until the next deploy, a setting that does not parse keeps the old deploy and its old codes serving, and withdrawing one code ends every tester's open conversation.
+- task 191: chose to put the review's finding on talk.py:35 on the fix list over a Proposed task, because the review says that line became untrue only because of this task's change; would change if the line was wrong before the branch.
+- task 193: chose to put the review's findings on harness/real.py, throwaway_store.py and booking_system.py:5-7 on the fix list over a Proposed task, because the review says each became wrong only because of this task's change; would change if they were wrong before the branch.
+
+### Parked
+- task 195 (permission): checks.py consult 195 permission task/195: always park as permission. Line (2) needs the booking system's tests run on a Postgres 18 server, the major version render.yaml names; this machine has no Postgres 18 the builder may run: Docker did not answer, and the permission check refused running the official Postgres 18.7 binaries it downloaded. Everything else is built and committed on task/195 (986a7fe), and runs/task-195-r8.py does the run. May the next run install Postgres 18 with Homebrew (`brew install postgresql@18`) so a builder runs that script and saves its output? Recommended: yes; install it, then set the task Ready again, and the next run's builder runs the script and the task goes to review. Leaves open: a Postgres 18 install on your machine, which `brew uninstall postgresql@18` removes, and who runs the install: do you run it yourself before setting the task Ready? Recommended: yes, so no builder installs anything. If you veto: you start Docker Desktop and the builder uses the postgres:18 image, or you allow the downloaded binaries; with neither, line (2) needs a cloud session or a change.
+
+### Needs you
+- task 199 (Proposed): Café architecture notes: the External systems section names the booking system only, not the AI model the spec's Systems table now holds. Ready, change or drop.
+  - What:
+    - The café's architecture notes list the AI model among the outside systems the agent uses, beside the booking system, as the café spec already does.
+  - Outcome: The café's architecture notes and its spec name the same outside systems again, so the architecture skill's check of the two agrees.
+  - Scope: Adds one line to the list of outside systems in the café's architecture notes. Leaves the decisions in those notes, the café spec and every skill alone.
+  - Risk: Low. The worst case is a line that words the model's role differently from the decision that already covers it; the review reads the one line, and reverting one merge undoes it.
+  - Cost: One small builder run and one review, about the size of task 197; no paid call.
+- task 200 (Proposed): Café: the agent's instructions change on every turn, which breaks the AI model's check that a conversation's history is only appended to. Ready, change or drop.
+  - What:
+    - The café agent keeps the instructions it sends the AI model the same for a whole conversation.
+    - It still tells the model today's date and the time now on every turn, in a part of the conversation that is only added to.
+    - One short paid conversation checks that the Claude API accepts the conversation's history when it enforces its check of that history.
+  - Outcome: A tester's second and later turns cannot fail because the agent's instructions changed since the model's earlier thinking, and the prompt cache can be reused across turns.
+  - Scope: Changes where the café agent gives the model today's date and time. Leaves the café spec, the booking tools, the scenario tests and the web page alone.
+  - Risk: Medium. It changes how the agent is told today's date, which the rule on days named by a word rests on; a wrong form could make the model misread the date with no test noticing. A test with no model and the paid scenario runs guard it, and reverting one merge undoes it.
+  - Cost: One builder run and one review, about the size of task 186, which changed the agent's model call, plus a few US cents for the check and about 0.8 US dollars for the scenario runs, under a cap you set.
+
 ## Run 2026-12-03 22:07
 
 Stopped because: no task to take.
