@@ -3,7 +3,7 @@
   "title": "Café architecture notes: the External systems section names the booking system only, not the AI model the spec's Systems table now holds",
   "item": "The External systems section of the café's architecture notes lists only the booking system, while the café spec's Systems table has also held an AI model row since task 188, so the architecture-notes skill's own check (check_systems.py) fails on the café's real notes",
   "motivation": "Found by task 197's builder on 2026-12-04 while fixing the check_systems test for the same spec change: `uv run python .claude/skills/develop-architecture-notes/scripts/check_systems.py examples/cafe_reservation_agent/architecture-notes.md .claude/skills/agent-spec/examples/cafe/spec` gives '1 difference(s): in the Systems table of claims.md, not in External systems: AI model'. Task 188 added the AI model row to claims.md, whose docs column points at AD-7 of these notes; AD-7 already says how the service calls the model and what a failed call does, but the External systems list was not updated. No verify.txt runs check_systems.py on the café notes, so nothing failed.",
-  "notes": "Drafted by task 197's builder on 2026-12-04; every field is a draft until the owner sets Ready. The likely fix is one line in the External systems section, '- **AI model** — ...', in the form of the booking system's line, saying what AD-7 and AD-6 already decide (Anthropic's Claude API, called by the agent service for each reply; a failed call ends the turn with R-17's fixed message) and adding no decision. If the owner holds that the External systems list is part of his architecture pass, the task goes to him instead. No paid call.",
+  "notes": "Drafted by task 197's builder on 2026-12-04; every field is a draft until the owner sets Ready. The likely fix is one line in the External systems section, '- **AI model** — ...', in the form of the booking system's line, saying what AD-7 and AD-6 already decide (Anthropic's Claude API, called by the agent service for each reply; a failed call ends the turn with R-17's fixed message) and adding no decision. If the owner holds that the External systems list is part of his architecture pass, the task goes to him instead. No paid call. OWNER'S DECISION 2026-12-04 (chat): Ready.",
   "depends_on": [],
   "done_means": "(1) `uv run python .claude/skills/develop-architecture-notes/scripts/check_systems.py examples/cafe_reservation_agent/architecture-notes.md .claude/skills/agent-spec/examples/cafe/spec` exits 0. (2) Only the External systems section of the café architecture notes changes, and its new line states no decision that AD-6 or AD-7 does not already hold. (3) tasks.py lint passes and the commands of each verify.txt that the branch touches pass.",
   "verified_by": [
@@ -15,7 +15,7 @@
   "priority": "medium",
   "tokens": null,
   "source_chat": "",
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-04",
   "finished": "",
   "tags": [

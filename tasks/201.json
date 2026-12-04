@@ -1,0 +1,39 @@
+{
+  "id": 201,
+  "title": "Manager: every task put to the owner says why it is needed",
+  "item": "A task's summary gains a part 'why': the problem the task solves, how it was found, and what happens if it is not done; the manager writes it for every task it proposes and shows it first wherever a task is put to the owner for Ready, change or drop",
+  "motivation": "The owner, 2026-12-04, on task 200 as the run report showed it: 'why we need this? In addtion, We need to update the manager story to put why to each task'. The report gave task 200's what, outcome, scope, risk and cost, and he could not tell from them why the task exists. A task file's motivation field holds the why, but it is written for a builder, in the code's words, and the run report does not show it.",
+  "notes": "Written by Claude in chat on 2026-12-04 on the owner's word. Proposed: every field is a draft until the owner sets Ready. A manager task, so high priority by his standing word. THE FORM: summary.why is one to three plain sentences for the owner: the problem, how it was found (which task or review), and what happens if the task is dropped. It names what was seen and what is only feared: a problem observed in a run is said so, and a risk nobody has seen happen is said so. It comes before 'what' in the run report's 'Needs you' entry and on the task board. WHERE: tasks.py lint (a Proposed or Ready task written after this one merges has summary.why; older tasks are not failed for lacking it), the manager's instructions for proposing a task, the builder's brief for a task it proposes, to-tickets' repo rules in docs/agents/issue-tracker.md for the slices it cuts, the run report's form and its test, and the board. Claude in chat writes the part too when it drafts a task. No paid calls. Today's lint allows a summary only the five parts what, outcome, scope, risk and cost, so this task's own summary has no 'why'; its why is the motivation above.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) tasks.py lint requires summary.why, a non-empty text, on every Proposed or Ready task added after this task's merge, and does not fail an older task for lacking it; tests cover both. (2) The manager's instructions, the builder's brief and docs/agents/issue-tracker.md say what 'why' holds: the problem, how it was found, what happens if the task is not done, and whether the problem was observed or is only a risk. (3) The run report's 'Needs you' entry shows 'Why' first for each Proposed task, and the test of the report's form rejects an entry without it. (4) The task board shows it. (5) The manager's own tests pass, tasks.py lint passes on the task list as it is, and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/",
+    "docs/agents/issue-tracker.md"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "manager"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-04",
+  "finished": "",
+  "summary": {
+    "what": [
+      "Every task the manager proposes says why it is needed: the problem, how it was found, and what happens if it is not done.",
+      "It also says whether the problem was seen happening or is only a risk.",
+      "The run report and the task board show the why first."
+    ],
+    "outcome": "You can decide Ready, change or drop from the report alone.",
+    "scope": "The manager's rules, its lint, the run report's form and the board. Older tasks are left as they are.",
+    "risk": "Low. It adds a field and a check; the worst case is a why that is too long, which you see and can have shortened.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 400,000 to 700,000 agent tokens; estimates by Claude in chat have run low."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-04 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+}
