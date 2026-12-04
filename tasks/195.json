@@ -24,12 +24,12 @@
     "implementation"
   ],
   "tokens": {
-    "agents": 366624,
+    "agents": 943821,
     "main_session": "not recorded"
   },
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-03",
-  "finished": "",
+  "finished": "2026-12-04",
   "summary": {
     "what": [
       "A file tells Render what to run: the agent service, its database and the MLflow server that records conversations.",
@@ -42,5 +42,25 @@
     "risk": "Low. The worst case is a setup that fails on Render or a database version that behaves differently; the setup step's own check shows it before any tester gets a code, and reverting the merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 400,000 to 800,000 agent tokens: task 177, which set up the MLflow recording, used 671,859. Hosting is about 20 to 25 US dollars a month on Render once you deploy."
   },
-  "draft_note": "Drafted by the builder of task 189 on 2026-12-03 with to-tickets, from the owner's architecture pass of 2026-12-03 (AD-6 to AD-9) and task 189's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit and priority included."
+  "draft_note": "Drafted by the builder of task 189 on 2026-12-03 with to-tickets, from the owner's architecture pass of 2026-12-03 (AD-6 to AD-9) and task 189's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit and priority included.",
+  "decided_for_you": [
+    {
+      "chosen": "Cut a new branch task/195-2 and bring task/195's work over, leaving task/195 as it was",
+      "rejected": "Building on task/195 itself, as the notes' 'keeps branch task/195' could also be read",
+      "why": "The manager cuts a new branch when the name exists, and keeping the old branch untouched is the cheaper choice to undo.",
+      "would_change": "The owner saying he wanted the old branch itself built on."
+    },
+    {
+      "chosen": "Merged with the cross-service reference fromService envVarKey RENDER_EXTERNAL_URL kept, its comment saying Render's docs only partly confirm it, and DEPLOY.md step 4 telling the owner to enter the address by hand when the setting is empty",
+      "rejected": "Removing the reference and having the owner always enter the address",
+      "why": "Render's blueprint spec documents envVarKey for another service's variables and Render sets RENDER_EXTERNAL_URL on every web service, so the reference most likely works, and the guide covers an empty value.",
+      "would_change": "Render rejecting the Blueprint at the owner's step 2 because of that reference."
+    },
+    {
+      "chosen": "The manager checked the plan IDs 0.5c-512mb and 0.1c-256mb on https://render.com/docs/blueprint-spec (both listed, 2026-12-04) after review 195-3 could not confirm them",
+      "rejected": "Leaving them unconfirmed",
+      "why": "A wrong plan ID would fail the owner's Blueprint step, and the page answers it at no cost.",
+      "would_change": "Render renaming its plans before the owner deploys."
+    }
+  ]
 }
