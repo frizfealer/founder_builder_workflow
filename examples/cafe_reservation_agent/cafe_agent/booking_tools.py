@@ -50,7 +50,7 @@ The tools do no I/O. `hold`, `book`, `release` and `change` are generators: each
 is sent back the booking system's reply (Answered or Unanswered), and returns the Outcome for the conversation agent.
 Whoever runs them carries the call to the booking system: the test harness's agent slot does, to the harness's
 stand-in or to the product's booking system (cafe_agent.booking_system, whose `call` takes a SystemCall and returns
-its Answered). The calls and answers below are both systems'.
+its Answered, or Unanswered when its database failed). The calls and answers below are both systems'.
 """
 import uuid
 from collections.abc import Callable

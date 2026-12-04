@@ -41,7 +41,9 @@ one. Its HTTP interface, which the page (chat.html) uses:
 Each conversation's turns run one at a time; another conversation's run beside it.
 
 The agent's model calls are made with the Anthropic SDK's stream helper (cafe_agent.conversation.streamed), and each
-turn's calls to the booking system go through a connection of the turn's own, so no two turns share one. The
+turn's calls to the booking system go through a connection of the turn's own, made at its first call, so no two
+turns share one and a connection that failed fails no other conversation's call; a database that fails or cannot be
+reached gives the turn's call no answer, not a raise (cafe_agent.booking_system, D9, AD-7). The
 booking system's clock, and the agent's, is the time the visitor's message arrived, read once a turn, as in talk.py.
 
 Like talk.py, the command sits beside the cafe_agent package, not in it, but unlike talk.py the product ships it: it
