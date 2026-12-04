@@ -36,12 +36,12 @@
   "may_edit": [],
   "runs_as": "build",
   "tokens": {
-    "agents": 0,
+    "agents": 435303,
     "main_session": "not recorded"
   },
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-03",
-  "finished": "",
+  "finished": "2026-12-03",
   "decided_for_you": [
     {
       "chosen": "park task 189 before any branch or builder, reason permission",

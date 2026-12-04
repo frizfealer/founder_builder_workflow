@@ -1,0 +1,47 @@
+{
+  "id": 194,
+  "title": "Café: an access code per tester, a daily spending cap of 10 US dollars, and at most 30 visitor messages a conversation",
+  "item": "The café agent's service lets in only a holder of an access code, tags each conversation and its traces with the code's tester label, counts each model call's cost in the café's database and refuses new turns once the day's total reaches 10 US dollars, and refuses a visitor's 31st message in one conversation",
+  "motivation": "The owner's architecture pass of 2026-12-03 decided an access code per tester and a cap of 10 US dollars a day (architecture notes AD-9, D11), and in chat the same day at most 30 visitor messages in one conversation, which the notes leave to the build (task 189's notes, a). These guards must stand before any tester gets a code. This is slice 4 of 6 of the deployment for testers (task 178), cut by task 189 with to-tickets.",
+  "notes": "Slice 4 of 6 of the deployment for testers (task 178), cut by task 189 with to-tickets from examples/cafe_reservation_agent/architecture-notes.md, AD-9 and D11, with AD-8's tester label, and the owner's decision in chat of 2026-12-03 (task 189's notes, a). The builder follows the architecture notes and the coding-principles skill. DECISIONS IT BUILDS: AD-9: codes, each with a label such as 'tester 3', listed in a setting of the service the owner changes without a code change; the page asks for the code before the conversation starts; a conversation carries its code's label, in its traces too (AD-8, a change to cafe_agent/tracing.py's record); a code taken out of the setting lets no new turn in. The cap: after each model call the service adds the call's cost, from its token counts and the model's prices, a setting, to the day's total in the café's database, so the count survives a restart; once the day's total reaches 10 US dollars a new turn is refused with a message that the agent is closed until tomorrow; a turn under way finishes; the day is the café's day, on its clock. THE OWNER'S DECISION: at most 30 visitor messages in one conversation. The slice's reading, which the owner may change at Ready: the 31st message, and each after it, is refused before any model call with a fixed message that the conversation has reached its limit, and the page offers a new conversation, as after a restart (AD-6); a table still held lapses by itself 10 minutes after it was held (C-03), as when a visitor leaves (the notes' Drivers, 'judged to need no special structure'). SPEC RULES: none; the guards act before the agent's turn, as AD-6's ended conversation does, and the spec has no rule on them. The day's total is the café's data but not the booking system's: the booking system stays the only part that reads or writes holds and reservations (AD-3), and slice 5's one-time setup makes the table that holds the total with the booking tables. STEPS ONLY THE OWNER CAN DO: choosing the codes and labels, entering them on Render and giving each tester his code (step 6 of the order slice 5's deployment guide writes), and the spend limit on his Anthropic account, AD-9's backstop (step 3). The builder's tests use made-up codes. PAID GATE: gate.py with the café agent in the slot and the LLM message judge, against the real booking system, on SC-08 and SC-04, since the slice changes the agent's package (its record of a turn, and the cost of each model call); and one conversation of at least two turns through the locally started service with the real Claude API, saved in examples/cafe_reservation_agent/runs/, whose day's total in the store matches the cost probe/money.py gives the same calls in the task's ledger, which shows the prices setting is right. SPENDING CAP: 5 US dollars of Claude API calls for the slice, a draft the owner sets at Ready (docs/agents/issue-tracker.md, slicing rule 2); the builder stops and parks with what it spent when the next paid run would pass it. Estimate at task 181's rate: about 0.55 US dollars for the gate of 2 and a few cents for the conversation. JUDGE CASES: none new expected; if the gate reports a question with no recorded case, the builder parks. Depends on slice 3:the package's slices are built one after another, since gate.py records a hash of every file of the package, and this slice changes slice 1's service. No spec file and no feature file changes here.",
+  "depends_on": [
+    {
+      "id": 193,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) The page asks for an access code before a conversation starts, and the service lets a conversation start only with a code listed in its setting of codes and labels, which the owner changes without a code change; a code taken out of the setting lets no new turn in, also in a conversation that started with it; each conversation carries its code's label, and every trace of it records the label (AD-9, AD-8). (2) After each model call the service adds the call's cost, from its token counts and the model's prices, a setting, to the day's total in the café's database; once the day's total reaches 10 US dollars a new turn is refused, before any model call, with a message that the agent is closed until tomorrow, while a turn under way finishes; the day is the café's day, on its clock (AD-9). (3) A conversation takes at most 30 visitor messages: the 31st, and each after it, is refused before any model call with a fixed message that the conversation has reached its limit, and the page offers a new conversation (the owner's decision of 2026-12-03). (4) Tests with no model, through the service's HTTP interface with a stand-in Claude API and the day's total on a throwaway store, cover an unknown code, a code withdrawn during a conversation, the label in the trace, the total after calls of known token counts, the cap reached between two turns and during a turn (that turn finishes, the next is refused), the total after the service restarts on the same store, the change of day at midnight on the café's clock, and the 30th message answered and the 31st refused. (5) `cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python gate.py --task <this task's id> --cap 5 SC-08 SC-04` exits 0: each scenario passes in each of 3 runs with the café agent and the LLM message judge against the real booking system; one conversation of at least two turns through the locally started service with the real Claude API, saved in examples/cafe_reservation_agent/runs/, leaves a day's total within 0.01 US dollars of the cost probe/money.py gives its calls in the ledger; the builder's report gives the task's Claude API spend, at most 5 US dollars. (6) No spec file and no feature file is changed; `cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run pytest -q` passes; tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-03",
+  "finished": "",
+  "outside_needs": [
+    "claude-api"
+  ],
+  "summary": {
+    "what": [
+      "The chat page asks for an access code, and only a code on your list lets a conversation start.",
+      "Each conversation, and each of its traces, carries the label of the tester whose code it used.",
+      "The service counts what each AI call costs in the café's database, and once a day's total reaches 10 US dollars it says the agent is closed until tomorrow.",
+      "A conversation takes at most 30 visitor messages; after that the page offers a new conversation.",
+      "Taking a code off your list stops it at once, without a code change."
+    ],
+    "outcome": "Only your testers reach the agent, you know whose conversation each trace is, and a runaway conversation or a leaked code cannot spend more than 10 US dollars a day.",
+    "scope": "Changes the web service and the label in the traces. Leaves the agent's booking behaviour and the spec alone. The codes themselves are yours to choose.",
+    "risk": "Medium. A mistake in the count or the cap could let spending run past 10 US dollars a day unwatched; the guards are tests of the cap with known token counts, one paid conversation whose count must match the ledger, and your monthly limit on the Anthropic account as a backstop.",
+    "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls (a draft cap you set at Ready), about 0.6 for the paid runs. A guess of 600,000 to 1,000,000 agent tokens: task 182, a café build with a paid gate, used 682,015."
+  },
+  "draft_note": "Drafted by the builder of task 189 on 2026-12-03 with to-tickets, from the owner's architecture pass of 2026-12-03 (AD-6 to AD-9), his decision in chat of the 30-message limit and task 189's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit, outside_needs, priority, the 5 US dollar cap and the reading of the 30-message limit included."
+}
