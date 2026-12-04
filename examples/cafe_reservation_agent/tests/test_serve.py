@@ -283,7 +283,7 @@ def test_message_for_a_conversation_the_service_does_not_have_is_answered_that_i
 
 FIXED = "I'm sorry, I could not reply just now. Please try again, or call Sunrise Café."
 SHORT_LIMIT = timedelta(milliseconds=300)  # the booking system's statement time limit in a test that waits it out
-PARTIAL =["Your table", " is booked"]  # the pieces a model call that fails wrote before it failed
+PARTIAL = ["Your table", " is booked"]  # the pieces a model call that fails wrote before it failed
 
 
 def cut_off(*chunks):
@@ -379,6 +379,20 @@ def test_turn_whose_database_cannot_be_reached_is_answered_with_the_programs_mes
         conversation = page.open()
         for text in ("A table for 4 a week from today at 19:00, for Dana Lee.", "Hello?"):
             assert page.say(conversation, text) == (200, [("message", {"text": FIXED}), ("end", {})])
+    assert claude.requests == []
+    assert [r.levelname for r in caplog.records if r.name == "serve"] == ["ERROR", "ERROR"]
+
+
+def test_turn_whose_database_has_no_table_of_the_spend_is_answered_with_the_programs_message_and_its_end(
+        page, claude, store, caplog):
+    """Should answer each turn whose day's total of the spend cannot be read because the database has no table of it,
+    as a deployment whose one-time setup has not made it, with the program's fixed message and then end, making no
+    model call and logging why; the conversation is not ended (AD-9)."""
+    with psycopg.connect(store, autocommit=True) as conn:
+        conn.execute("DROP TABLE day_spend")
+    conversation = page.open()
+    for text in ("A table for 4 a week from today at 19:00, for Dana Lee.", "Hello?"):
+        assert page.say(conversation, text) == (200, [("message", {"text": FIXED}), ("end", {})])
     assert claude.requests == []
     assert [r.levelname for r in caplog.records if r.name == "serve"] == ["ERROR", "ERROR"]
 

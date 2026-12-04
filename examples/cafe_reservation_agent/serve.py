@@ -56,11 +56,11 @@ one. Its HTTP interface, which the page (chat.html) uses:
                               after it are refused, and the page offers a new conversation (the owner's decision of
                               2026-12-03)
     closed {"text": CLOSED}   the day's total has reached its cap (cafe_agent.spending): the visitor may write again
-                              the next day, on the café's clock. A turn under way when the total reaches it finishes
-  and when the day's total cannot be read, as when the database fails, the turn is answered with the agent's
-  program's fixed message (R-17's, cafe_agent.conversation.COULD_NOT_REPLY), as message then end, so no model call is
-  made while the cap is not known. A refused message is not the conversation's: the model never reads it, and it is
-  not counted toward the limit; the conversation goes on. A model call's cost that cannot be added, as when the
+                              the next day, on the café's clock. A turn under way when the total reaches it finishes.
+  When the day's total cannot be read, as when the database fails or has no table of it, the turn is answered with the
+  agent's program's fixed message (R-17's, cafe_agent.conversation.COULD_NOT_REPLY), as message then end, so no model
+  call is made while the cap is not known. A refused message is not the conversation's: the model never reads it, and
+  it is not counted toward the limit; the conversation goes on. A model call's cost that cannot be added, as when the
   database fails, is logged and missing from the total, and the turn goes on: the call is paid for already.
 Each conversation's turns run one at a time; another conversation's run beside it.
 
@@ -256,7 +256,7 @@ class _Open:
             self._now, self._send = self._clock(), send
             try:
                 closed = self._spending.closed(self._now)
-            except psycopg.OperationalError:
+            except psycopg.Error:  # as OperationalError, or UndefinedTable before a deployment's setup made the table
                 log.exception("The day's total of the spend could not be read; the turn is refused")
                 send("message", text=COULD_NOT_REPLY)
                 send("end")
