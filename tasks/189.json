@@ -35,8 +35,25 @@
   ],
   "may_edit": [],
   "runs_as": "build",
-  "tokens": null,
-  "status": "Ready",
+  "tokens": {
+    "agents": 0,
+    "main_session": "not recorded"
+  },
+  "status": "Needs you",
   "added": "2026-12-03",
-  "finished": ""
+  "finished": "",
+  "needs_you": {
+    "question": "checks.py consult: task 189: always park, without the advisor, as permission. Task 189 is a slicing task (its notes say its builder may add several Proposed task files, as in task 158), but its file has no adds_tasks: true, so checks.py protected fails any branch that adds more than one task file, and adds_tasks is an owner's field the manager may not set on a Ready task. Will you set adds_tasks to true on task 189 and leave it Ready?",
+    "recommendation": "Yes: add \"adds_tasks\": true to tasks/189.json and keep it Ready, so the next run builds the slices and merges them; task 179, the same kind of task, carries it.",
+    "leaves_open": "nothing",
+    "if_vetoed": "The task stays parked: without the flag its branch may add only one Proposed task, so the deployment cannot be cut into several slices; you could instead rewrite it to add one task, or drop it."
+  },
+  "decided_for_you": [
+    {
+      "chosen": "park task 189 before any branch or builder, reason permission",
+      "rejected": "build the slices and park at step 6 when checks.py protected fails",
+      "why": "checks.py protected fails every branch that adds more than one task file while adds_tasks is not true, so a build now could not merge and would spend 200,000 to 400,000 tokens for nothing.",
+      "would_change": "if the slices could be written as one Proposed task, or if the owner had set adds_tasks to true"
+    }
+  ]
 }
