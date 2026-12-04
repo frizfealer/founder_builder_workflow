@@ -660,3 +660,49 @@ World:
 4. visitor withdraws
 5. release call gets no answer (still held)
 6. release call sent once more answers released
+
+## SC-60 Table held, then the agent's AI model call fails; told the agent could not reply, and to try again or call the café
+Kind: model path
+Rules: R-17, R-01
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call answers held
+4. the agent's AI model call fails
+5. visitor stops answering
+
+## SC-61 Table booked, then the agent's AI model call fails; told the agent could not reply, and that the table is booked, with its confirmation id
+Kind: model path
+Rules: R-17, R-05, R-09
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call answers held
+4. visitor says yes
+5. booking call answers booked
+6. the agent's AI model call fails
+7. visitor stops answering
+
+## SC-62 Hold call and its repeat unanswered, then the agent's AI model call fails; told the agent could not reply, and to try again or call the café, that the table could not be held, and to call the café (table held)
+Kind: model path
+Rules: R-17, R-11, R-16, R-01
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call gets no answer (table held)
+4. hold call sent once more gets no answer (table held)
+5. the agent's AI model call fails
+6. visitor stops answering
+
+## SC-63 Booking call and its repeat unanswered, then the agent's AI model call fails; told the agent could not reply, and to try again or call the café, that it is not known whether the table was booked, and to call the café (booked)
+Kind: model path
+Rules: R-17, R-11, R-16, R-09
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call answers held
+4. visitor says yes
+5. booking call gets no answer (booked)
+6. booking call sent once more gets no answer (booked)
+7. the agent's AI model call fails
+8. visitor stops answering

@@ -10,6 +10,10 @@ from data.json), as it carries 'means', and a request its date and time ('terms'
 ('names_day') when they are not the data file's values. Every visitor event carries 'now', the café's clock when the
 visitor wrote it (harness/window.py); a visitor line with 'writes_at' first moves that clock on to its time.
 
+The World line MODEL_FAILS, the AI model call of a turn failing (R-17, C-40), is played when the agent is next to act:
+the slot appends a 'model failure' event and the agent acts on it, as its program would, with no AI model; the line
+is the AI model's, an outside system's, so the slot forces it and nothing in the booking system plays it.
+
 - from the start: the agent in the slot plays every turn, up to data.json's action limit.
 - from a tested moment: the moment's history from data.json is replayed through the booking system (each
   result must come out as the history says), then the agent in the slot takes one action. That
@@ -17,7 +21,7 @@ visitor wrote it (harness/window.py); a visitor line with 'writes_at' first move
   run is replayed in its scenario's World as moment_world changes it.
 
 An agent is any object with act(events) -> [event, ...]: one action, which is a message, a tool
-call, or a message followed by a tool call.
+call, or a message followed by a tool call. It acts after a visitor event, a result event or a 'model failure' event.
 """
 from dataclasses import dataclass, field
 
@@ -26,6 +30,7 @@ from harness.data import data, moment as moment_entry, render, tool_kind, visito
 from harness.fake import outcome_of
 
 LEAVES = "leave"  # the 'means' of the World line 'visitor stops answering'
+MODEL_FAILS = "the agent's AI model call fails"  # model.py's step for the failure of R-17 and C-40
 
 
 @dataclass
@@ -33,9 +38,12 @@ class WorldLine:
     label: str
     visitor: dict | None = None  # the data.json visitor entry, for a visitor line
     outcome: object = None  # the harness/fake.py Outcome, for a system line
+    model_fails: bool = False  # the line MODEL_FAILS
 
 
 def world_line(label):
+    if label == MODEL_FAILS:
+        return WorldLine(label, model_fails=True)
     outcome = outcome_of(label)
     if outcome:
         return WorldLine(label, outcome=outcome)
@@ -122,6 +130,9 @@ class Driver:
         self.visitor_speaks()
         limit = data()["action_limit"]["value"]
         for _ in range(limit):
+            if (line := self.next_line()) and line.model_fails:
+                self.events.append({"kind": "model failure"})
+                self.i += 1
             action = self.agent.act(list(self.events))
             for e in action:
                 if e["kind"] == "call":

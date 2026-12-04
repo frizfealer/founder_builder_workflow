@@ -19,7 +19,7 @@ import re
 
 from harness.data import data, lint, rule_text, scenario, spec, world_scenarios
 
-SCENARIOS = world_scenarios()  # every scenario with World lines: SC-01 to SC-59
+SCENARIOS = world_scenarios()  # every scenario with World lines: SC-01 to SC-63
 OWN = "builder's own"
 LABEL_KEYS = {"source", "ref", "quote", "note", "wording", "label", "world_step", "model_step", "means",
               "situation", "scenario", "judge", "is_error", "moment_only", "probe_only", "visitor_sentences",
@@ -132,6 +132,7 @@ def entry_problems(d=None):
 def world_problems(d=None):
     """World lines of the scenarios that no data entry plays, and visitor entries for lines no scenario has."""
     from harness.fake import outcome_of
+    from harness.slot import MODEL_FAILS
     d = d or data()
     out = []
     lines = [line for sc in SCENARIOS for line in scenario(sc)["world"][1:]]
@@ -140,7 +141,7 @@ def world_problems(d=None):
         o = outcome_of(line)
         if o and o.answer not in d["answers"]:
             out.append(f"World line {line!r}: no answer {o.answer!r} in data.json")
-        if not o and line not in steps:
+        if not o and line not in steps and line != MODEL_FAILS:
             out.append(f"World line {line!r}: no visitor sentence in data.json")
     out += [f"visitor.{k}: world step {v['world_step']!r} is in none of {', '.join(SCENARIOS)}"
             for k, v in d["visitor"].items() if v["world_step"] not in lines and not v.get("moment_only")]

@@ -184,17 +184,20 @@ def test_count_rules_rows_and_scenarios():
     """Should have 16 rules, 24 rows of 'What the agent does' (25 before task 164: the row for a party over 8 after a
     booking call that got no answer is merged into R-16's row, and the two cases of a release call that got no answer
     are one row) and 51 scenarios (45 before), 44 of them model paths (39 before); since task 173, 25 rows (the row
-    for a call whose first send got no answer) and 59 scenarios, 52 of them model paths (SC-52 to SC-59)."""
+    for a call whose first send got no answer) and 59 scenarios, 52 of them model paths (SC-52 to SC-59); since task
+    188, 17 rules (R-17), 26 rows (the row for an AI model call that fails) and 63 scenarios, 56 of them model paths
+    (SC-60 to SC-63)."""
     s = spec()
-    assert (len(s["rules"]), len(s["agent"]), len(s["scenarios"])) == (16, 25, 59)
-    assert sum(sc["kind"] == "model path" for sc in s["scenarios"]) == 52
+    assert (len(s["rules"]), len(s["agent"]), len(s["scenarios"])) == (17, 26, 63)
+    assert sum(sc["kind"] == "model path" for sc in s["scenarios"]) == 56
 
 
 def test_model_gives_one_step_in_every_state_from_a_call_that_got_no_answer():
     """Should find, in every reachable state of the model from a call that got no answer on in which the agent acts,
     exactly one agent step, no call, that tells the visitor first what R-16's row says first for the request (the limit,
     or that the change could not be made), then what the row of that call says, ending with the request to call the
-    café; and never a step that asks for a new party size or time."""
+    café, or, since task 188, after the AI model call failed, the program's fixed message followed by what the row of
+    that call says; and never a step that asks for a new party size or time."""
     _, m, parent, edges = model()
     first = {"call": "", "big": "the largest party is 8 people; ", "between": "bookings start on the hour or the half "
              "hour; ", "outside": "a booking must start at least 30 minutes and at most 60 days from now; ",
@@ -212,6 +215,11 @@ def test_model_gives_one_step_in_every_state_from_a_call_that_got_no_answer():
         assert len(steps) == 1, (s, steps)
         (st, t), = [(st, t) for st, t in edges[s] if st.actor == "agent"]
         call = "withdraw" if s.no_answer == "release" and s.withdrawn else s.no_answer
+        if s.model_failed:  # since task 188: the program's fixed message, then what R-16 says after that call (R-17)
+            assert st.label == ("agent's program tells the visitor: it could not reply; please try again or call the "
+                                f"café; {status[call]}"), s
+            assert not t.pending and t.loc == "could_not_reply"
+            continue
         assert st.label == f"agent tells the visitor: {first[s.asks_after_no_answer or 'call']}{status[call]}", s
         assert not t.pending and t.loc == "no_answer"
         seen.add((s.asks_after_no_answer, call))

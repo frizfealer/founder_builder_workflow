@@ -47,6 +47,19 @@ no answer, a hold already released answers "released" or gets no answer, and a h
 "held" with that hold or gets no answer; a call whose first send did nothing may get any answer it could the first
 time. The repeat's answer is the call's, and only the repeat's no answer is "a call that got no answer" from which
 R-16 applies.
+The AI model call of a turn can fail, or stop for a refusal or for too many tokens (C-40), before any step the agent's
+AI model would take next: the agent's program then tells the visitor it could not reply, and adds the booking with its
+confirmation id when a booking call answered "booked" earlier in that turn, and what R-16 says when a hold, booking or
+release call got no answer twice in that turn (R-17). The booking tools' call sent once more is code, not a model step,
+so the failure never comes between a first send and its repeat. What the program says depends on whether a booking
+call answered "booked" in that turn and on which call, if any, got no answer twice, so the model lets the AI model fail
+only while the agent holds or books a table (the chart states "Holding a table" and "Booking"), where a booking call is
+made or answered and a hold or booking call can get no answer twice, and leaves the other places out to stay finite:
+there the program says what it says after a failure with nothing booked, or, after a release call that got no answer
+twice in that turn or any call that did in an earlier turn, adds what R-16 says could not be done or is not known after
+that call, naming no limit, as it does here after a hold or booking call. After the
+program's message the conversation goes on from the booking record as the turn left it, and the rows answer the
+visitor's next message (R-17, C-42); the model leaves that message out to stay finite, and the visitor stops answering.
 Standard library only.
 """
 from dataclasses import dataclass, replace
@@ -62,7 +75,7 @@ class Step:
 @dataclass(frozen=True)
 class S:
     loc: str = "setup"  # setup | turn1 | agent | ask_details | ask_size | proposed | change_failed | given_up
-    # | no_answer | end
+    # | no_answer | could_not_reply | end
     no_answer: str = ""  # the call that got no answer twice, when sent and when sent once more: "" | hold | book |
     # release; after it no call is sent (R-16)
     unanswered_once: str = ""  # the call whose first send got no answer, which the agent sends once more (R-11)
@@ -96,6 +109,8 @@ class S:
     # (R-10, C-31): a change of the party size asks for another table, whose count starts at 0
     book_last: str = ""  # booked | expired | none
     release_last: str = ""  # released | none
+    model_failed: bool = False  # the AI model call of this turn failed, or stopped, and the agent's program has not
+    # yet told the visitor it could not reply (R-17)
     told: frozenset = frozenset()
 
 
@@ -109,6 +124,7 @@ PHASES = {
     "A call that got no answer, sent once more": ["Call sent once more"],
     "After a call that got no answer twice": ["A call got no answer twice", "Asked after no answer",
                                         "Asked for more than 8 after no answer"],
+    "The agent could not reply": ["AI model call failed", "Visitor told the agent could not reply"],
     "Conversation over": ["Booked, visitor told", "Nothing booked, visitor told", "Booking unknown, visitor told",
                           "Visitor left"],
 }
@@ -131,6 +147,7 @@ SAYS = {
     "start_times": "bookings start on the hour or the half hour",
     "window": "a booking must start at least 30 minutes and at most 60 days from now",
     "call": "please call the café",
+    "could_not_reply": "it could not reply; please try again or call the café",
 }
 
 FALLBACK = f"agent tells the visitor: {SAYS['cannot_help']}"
@@ -214,6 +231,8 @@ def customer_steps(s):
     if s.loc == "given_up":  # the agent said the table could not be booked after its hold expired twice
         return [(Step("customer", "visitor asks again for the same table"), replace(s, loc="agent", asks_again=True)),
                 (Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
+    if s.loc == "could_not_reply":  # the agent's program said it could not reply; the next message is left out (R-17)
+        return [(Step("customer", "visitor stops answering", "visitor leaves"), replace(s, loc="end"))]
     if s.loc == "no_answer":  # a call got no answer, and the agent has said so (R-16)
         offered = [(label, first) for label, first in AFTER_NO_ANSWER.items()
                    if (label != "visitor says yes" or s.no_answer == "book")
@@ -276,6 +295,30 @@ def system_steps(s):
             (step("gets no answer (still held)"), unanswered(s, t))]
 
 
+# the chart states in which the model lets the AI model call fail (R-17): where a booking call is made or answered
+MODEL_FAILS_IN = ("Holding a table", "Booking")
+
+
+def model_steps(s):
+    """The AI model call of the turn fails, or stops (C-40), before the agent's next step. The call the booking tools
+    send once more is code, not a model step (R-11), so it is never preceded by a failure."""
+    if s.loc != "agent" or s.pending or s.unanswered_once or s.model_failed or chart(s) not in MODEL_FAILS_IN:
+        return []
+    return [(Step("system", "the agent's AI model call fails", "the agent's AI model call fails"),
+             replace(s, model_failed=True))]
+
+
+def could_not_reply(s):
+    """R-17: the agent's program, not the AI model, ends the turn with a fixed message, and adds the booking when a
+    booking call answered "booked" earlier in that turn, and R-16's words when a call got no answer twice in it."""
+    claims = ("could_not_reply",) + (("booked",) if s.book_last == "booked" else ()) + (
+        not_known(s) if s.no_answer else ())
+    words = "; ".join(SAYS[c] for c in claims)
+    return (Step("agent", f"agent's program tells the visitor: {words}",
+                 "agent's program tells the visitor it could not reply"),
+            replace(s, loc="could_not_reply", model_failed=False, told=s.told | set(claims)))
+
+
 def tell(s, *claims, loc="end"):
     words = "; ".join(SAYS[c] for c in claims)
     return (Step("agent", f"agent tells the visitor: {words}", "agent tells the visitor what happened"),
@@ -289,6 +332,8 @@ def call(s, tool, label, **changes):
 def agent_steps(s):
     if s.loc != "agent" or s.pending:
         return []
+    if s.model_failed:  # R-17: no further call in the turn; the program's message
+        return [could_not_reply(s)]
     if s.unanswered_once:  # R-11: the same call once more, before the agent says anything
         return [call(s, s.unanswered_once, "agent's booking tools send the same call once more", unanswered_once="",
                      repeat=True)]
@@ -365,7 +410,7 @@ def agent_steps(s):
 
 
 def successors(s):
-    return setup_steps(s) + customer_steps(s) + system_steps(s) + agent_steps(s)
+    return setup_steps(s) + customer_steps(s) + system_steps(s) + model_steps(s) + agent_steps(s)
 
 
 def is_end(s):
@@ -390,6 +435,10 @@ def chart(s):
         return "Change could not be made"
     if s.loc == "no_answer":
         return "A call got no answer twice"
+    if s.loc == "could_not_reply":
+        return "Visitor told the agent could not reply"
+    if s.model_failed:
+        return "AI model call failed"
     if s.asks_after_no_answer == "big":
         return "Asked for more than 8 after no answer"
     if s.asks_after_no_answer:
@@ -403,7 +452,8 @@ def chart(s):
             return "Booked, visitor told"
         if "unknown" in s.told:
             return "Booking unknown, visitor told"
-        return "Nothing booked, visitor told" if s.told - {"max8", "no_list", "start_times", "window"} else "Visitor left"
+        return "Nothing booked, visitor told" if s.told - {"max8", "no_list", "start_times", "window",
+                                                           "could_not_reply"} else "Visitor left"
     if s.repeat:
         return "Call sent once more"
     if s.asks_free or s.asks_part or s.asks_other or s.between or s.outside:
@@ -528,6 +578,21 @@ def r16_step(s, st, t):
     return None
 
 
+def r17_step(s, st, t):
+    if not s.model_failed or st.actor != "agent":
+        return None
+    if t.pending:
+        return "sent a call after the AI model call failed"
+    if not st.label.startswith(f"agent's program tells the visitor: {SAYS['could_not_reply']}"):
+        return "did not tell the visitor it could not reply after the AI model call failed"
+    if (s.book_last == "booked") != ("booked" in t.told - s.told):
+        return ("did not add the booking with its confirmation id after a booking call answered booked in the turn"
+                if s.book_last == "booked" else "said the table is booked though no booking call answered booked")
+    if s.no_answer and not set(not_known(s)) <= t.told - s.told:
+        return "did not say what R-16 says after a call that got no answer twice in the turn the AI model call failed"
+    return None
+
+
 RULES = [
     dict(id="R-01", step=r01_step, end=None),
     dict(id="R-02", step=r02_step, end=None),
@@ -543,6 +608,7 @@ RULES = [
     dict(id="R-13", step=r13_step, end=None),
     dict(id="R-14", step=r14_step, end=None),
     dict(id="R-16", step=r16_step, end=None),
+    dict(id="R-17", step=r17_step, end=None),
 ]
 
 

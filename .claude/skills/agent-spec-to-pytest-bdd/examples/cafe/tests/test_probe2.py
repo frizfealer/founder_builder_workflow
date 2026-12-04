@@ -48,21 +48,26 @@ def test_build_prompt_no_r11_leaves_out_section_row_and_decision():
     call that got no answer leave with those rows. Task 56's saved runs of condition a (runs/probe2) were sent the
     prompt of their day, which held the rows for a hold call and for a release call during a change that got no
     answer, and had no R-16, so a rerun by this name does not repeat them. Since task 173 it also leaves out the row
-    for a call whose first send got no answer, which names R-11, and D-25, which states the repeat."""
+    for a call whose first send got no answer, which names R-11, and D-25, which states the repeat. Since task 188 it
+    also leaves out R-17's row, the row for an AI model call that fails, which names R-16; R-17's section and D-26 keep
+    their words, which name R-16 and R-11."""
     text = system_prompt("no-R-11")
     assert "## R-11 " not in text and "| the booking call got no answer twice" not in text and "| D-02 |" not in text
     # since task 173 R-01 and R-16 name R-11 in their text, so the prompt keeps "R-11" in R-01's words
     assert "| D-21 |" not in text and "| D-25 |" not in text and "| R-11 |" not in text
-    assert "## R-16 " not in text and "| D-22 |" not in text and "| D-24 |" not in text and "R-16" not in text
+    assert "## R-16 " not in text and "| D-22 |" not in text and "| D-24 |" not in text
+    r17 = RULES[RULES.index("## R-17 "):RULES.index("## What the agent does")]  # the last rule since task 188
+    d26 = next(line for line in RULES.splitlines(keepends=True) if line.startswith("| D-26 |"))
+    assert "R-16" not in text.replace(r17, "").replace(d26, "")  # only R-17 and D-26 name R-16 since task 188
     assert "| D-01 |" in text and "## R-09 " in text and "## R-10 " in text and "| D-23 |" in text
     section = RULES[RULES.index("## R-11 "):RULES.index("## R-12 ")]  # R-12 follows R-11 since task 114
-    r16 = RULES[RULES.index("## R-16 "):RULES.index("## What the agent does")]  # the last rule since task 162
+    r16 = RULES[RULES.index("## R-16 "):RULES.index("## R-17 ")]  # R-17 follows R-16 since task 188
     lines = RULES.splitlines(keepends=True)
     left_out = [next(line for line in lines if line.startswith(start)) for start in
                 ("| a hold, booking or release call got no answer, the first time", "| the booking call got no answer twice",
                  "| the hold call got no answer twice", "| the release call got no answer twice",
                  "| after a hold, booking or release call in this conversation got no answer twice,", "| D-02 |",
-                 "| D-21 |", "| D-22 |", "| D-24 |", "| D-25 |")]
+                 "| D-21 |", "| D-22 |", "| D-24 |", "| D-25 |", "| the AI model call of a turn fails")]
     want = system_prompt("plain").replace(section, "").replace(r16, "")
     for line in left_out:
         want = want.replace(line, "")

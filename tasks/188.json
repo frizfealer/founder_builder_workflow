@@ -31,8 +31,55 @@
   ],
   "may_edit": [],
   "runs_as": "build",
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 1415801,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-03",
-  "finished": ""
+  "finished": "2026-12-03",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: NO PARK, tasks/advice/188-1.md (job b): go on without the owner on two readings the existing rules settle",
+      "rejected": "RULING: PARK, as owner-fact, on the first builder's two questions",
+      "why": "R-16, R-09, AD-1, AD-7 and the row for a hold call that answered held already settle both questions, so neither is a fact only the owner knows.",
+      "would_change": "a rule, decision or word of the owner's that a held table is released after a failed turn, or that the fixed message stands alone whatever the turn's calls did"
+    },
+    {
+      "chosen": "after a turn the agent could not reply in that left a table held and not proposed, a visitor who asks again for that table, or to try again, is shown that held table and asked for a yes; a request for another table releases the held one first (R-06)",
+      "rejected": "release and hold again; the fallback row",
+      "why": "both alternatives show the visitor the same proposal, and AD-7, AD-1 and R-06 pick the one with no extra call, while the owner's fixed message invites the retry.",
+      "would_change": "the owner wanting a held table let go after a failed turn"
+    },
+    {
+      "chosen": "when a hold, booking or release call got no answer twice in the turn the AI model call then fails, the program's message also says what R-16 says for that call and asks the visitor to call the café",
+      "rejected": "the fixed message alone",
+      "why": "R-16 and R-09 already require it of the reply to that turn, and the task's outcome fails without it.",
+      "would_change": "the owner wording R-16 or the fixed message otherwise"
+    },
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/188-2.md (job c, line 2): with D1 (R-16's status added in the failed turn and later turns, no limit named) line (2) still proves the owner's answer is stated as he gave it",
+      "rejected": "RULING: FAILS",
+      "why": "D1 only adds to the fixed message and the booking with its id, which stay in R-17 and its row in his words, and the spec credits him with nothing more.",
+      "would_change": "R-17 making the fixed message or the booking conditional on the R-16 status, or the owner wanting the limit said, or the fixed message alone in later turns"
+    },
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/188-3.md (job c, line 4): with D4 (marks name 'the deployment slice that builds AD-7's model-failure reply' and apply only under --agent cafe) line (4) still proves what it was written to prove",
+      "rejected": "RULING: FAILS",
+      "why": "the built agent cannot pass SC-60 to SC-63, the marks name the one slice that un-marks them, no earlier mark is loosened, and the default suite passes.",
+      "would_change": "deployment slices already cut with numbers, or SC-60 to SC-63 passable under --agent cafe today"
+    },
+    {
+      "chosen": "fix pass on review findings 1, 2, 3 and 5, with findings 1 and 3 (R-16's lines and the architecture notes' AD-7 paragraph, both earlier lines) put on the fix list",
+      "rejected": "a Proposed task for findings 1 and 3",
+      "why": "the review says those lines are wrong only because of this branch's change, which makes them the task's own (SKILL.md rule 2).",
+      "would_change": "if R-16's own text had to change, which would go to the owner as a proposal"
+    },
+    {
+      "chosen": "no Proposed task for the earlier problems the builders noticed (agent-spec SKILL.md says the café example has no FALLBACK; a test name still says 29 feature files)",
+      "rejected": "one Proposed task bundling them",
+      "why": "both are wording slips with no effect on any check or behaviour, not worth a task's review cost.",
+      "would_change": "either misleading an agent into a wrong change"
+    }
+  ]
 }

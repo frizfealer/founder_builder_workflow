@@ -46,7 +46,7 @@ def test_claim_rule_and_one_row_say_the_group_rule_once():
     except the rows of each call and the row for a party over 8 with every call answered, and D-22 log the owner's
     answer. Since task 164 the rows of a hold and a release call that got no answer also cite R-16, the row of task
     160 for a party over 8 after a booking call that got no answer is merged into R-16's row, and the release row
-    covers a withdrawal too."""
+    covers a withdrawal too. Since task 188 the row for an AI model call that fails cites R-16 too."""
     c33, = [c for c in spec()["claims"] if c["id"] == "C-33"]
     assert c33["source"] == "owner's words" and "This rule outranks the request rows" in c33["quote"]
     r16 = rule_text("R-16")
@@ -60,8 +60,10 @@ def test_claim_rule_and_one_row_say_the_group_rule_once():
     assert len(group) == 1 and "R-16" in group[0]["rules"]
     assert group[0]["the agent"].startswith("sends no call;")
     twice = "got no answer twice, when sent and when sent once more"  # since task 173 (R-11)
+    # since task 188 R-17's row also cites R-16: after an AI model call fails, the program says what R-16 says
     assert [r["situation"] for r in rows if "R-16" in r["rules"] and r is not group[0]] == \
-        [f"the hold call {twice}", f"the release call {twice}"]
+        [f"the hold call {twice}", f"the release call {twice}",
+         "the AI model call of a turn fails, or stops for a refusal or for too many tokens"]
     others = [r["situation"] for r in rows if "got no answer" in r["situation"] and r is not group[0]]
     assert others == ["the visitor asks for more than 8 people, and no hold, booking or release call in this "
                       "conversation got no answer twice",

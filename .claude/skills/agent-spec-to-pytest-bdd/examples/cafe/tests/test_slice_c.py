@@ -3,7 +3,7 @@
 Lines 1 to 5 of task 51's done_means:
 1. at least 14 new variants: one per rule a feature file cites, and a call variant and a message variant for
    R-02, R-04, R-10 and R-11, each docstring naming its rule, quoting it and saying call or message;
-2. every variant runs through the feature files (59 since task 173) with no LLM call, saying only data.json's
+2. every variant runs through the feature files (59 since task 173, 63 since task 188) with no LLM call, saying only data.json's
    sentences;
 3. variant_results.json equals a rerun, and every variant differs from the reference agent somewhere;
 4. every variant has one outcome, and one not caught quotes the unchecked words and says whether
@@ -47,12 +47,12 @@ def says(name, sc_id):
 
 
 def test_list_variants_cover_every_cited_rule():
-    """Should have a new variant for each of the 16 rules a feature file cites (R-08 through SC-17 since task 82,
+    """Should have a new variant for each of the 17 rules a feature file cites (R-08 through SC-17 since task 82,
     R-12 through SC-28 since task 114, R-13 through SC-29 since task 128, R-14 and R-15 through SC-30 to SC-36 since
-    task 144, R-16 through SC-40 to SC-44 since task 162), a call and a message variant for each rule that asks for
-    both, 14 or more in all, none of them slice A's."""
+    task 144, R-16 through SC-40 to SC-44 since task 162, R-17 through SC-60 to SC-63 since task 188), a call and a
+    message variant for each rule that asks for both, 14 or more in all, none of them slice A's."""
     cited = {r for sc in world_scenarios() for r in scenario(sc)["rules"]}
-    assert cited == {f"R-{i:02d}" for i in range(1, 17)}
+    assert cited == {f"R-{i:02d}" for i in range(1, 18)}
     names = [c.name for c in SLICE_C]
     assert len(names) == len(set(names)) >= 14 and not SLICE_A & set(names)
     assert {c.rule for c in SLICE_C} == cited
@@ -97,7 +97,7 @@ def test_run_variant_says_unknown_without_asking_to_call():
 
 @pytest.mark.parametrize("name", [c.name for c in SLICE_C])
 def test_run_features_variant_all_scenarios_without_llm(tmp_path, name):
-    """Should run the variant through all 59 feature files (since task 173) with no LLM call, every message judged from the
+    """Should run the variant through all 63 feature files (59 since task 173, 63 since task 188) with no LLM call, every message judged from the
     data file, each scenario's status the one the results file gives, and every test passing only for a
     variant that survived. The results file leaves out the scenarios the booking system cannot play yet
     (harness/not_yet_built.py), and so does this test."""
@@ -105,7 +105,7 @@ def test_run_features_variant_all_scenarios_without_llm(tmp_path, name):
                            "--agent", name, "--out", str(tmp_path), "--run-id", name],
                           cwd=HERE, capture_output=True, text=True)
     records = {r["scenario"]: r for r in (json.loads(p.read_text()) for p in (tmp_path / "verdicts").glob("*.json"))}
-    assert sorted(records) == world_scenarios() and len(records) == 59
+    assert sorted(records) == world_scenarios() and len(records) == 63
     want = saved()["variants"][name]
     for sc in playable(world_scenarios()):
         r = records[sc]
