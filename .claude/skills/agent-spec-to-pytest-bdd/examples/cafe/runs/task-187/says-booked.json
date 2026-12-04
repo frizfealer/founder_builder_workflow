@@ -152,5 +152,12 @@
    "J131"
   ]
  },
+ "earlier_judge_check": {
+  "_about": "Recorded by hand from the ledger in task 187's fix pass, with no call made. The ledger holds two full judge checks of 131 calls each: this earlier one and the later one that judge_check above and runs/judge-check.json hold. The earlier check's answers were kept by neither file. In it J131 was asked between J32 and J33, the last case of judge_cases.json and the first of judge_cases_b.json; judge_check.py asks the cases in the order of CASE_FILES, which suggests J131 then sat in judge_cases.json, before it moved to judge_cases_g.json. usd below counts both checks: 60 measurement calls for 0.0205 USD and two judge checks of 0.0375 USD each.",
+  "ledger_stamp": "2026-12-03T19:36:22.472496",
+  "calls": 131,
+  "usd": 0.0375,
+  "later_check_ledger_stamp": "2026-12-03T19:40:14.676891"
+ },
  "usd": 0.0955
 }

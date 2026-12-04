@@ -17,6 +17,11 @@ harness.judge.MessageJudge over probe.agent.judge_llm (judge_check.ask), a fresh
 reused. The judge check runs after the measurement because the task adds the first message to judge_cases_g.json as
 case NEW_CASE, which leaves runs/judge-check.json out of date. A saved report is never overwritten: once it holds the
 judge check, --cap refuses to run; one saved before its judge check finished is completed by the judge check alone.
+
+The saved report's judge check is the second of two that task 187 ran; its ledger holds both, 131 calls each. The
+first, at 19:36 on 2026-12-03, asked J131 between J32 and J33, which suggests J131 then sat in judge_cases.json; its
+answers were not kept. The report's earlier_judge_check, written by hand from the ledger and not by this script,
+records it, and the report's usd counts both checks.
 """
 import argparse
 import json
@@ -118,6 +123,10 @@ def report(saved):
                      f"(reply {n['reply']!r}) -> {'agreed' if n['agrees'] else 'DISAGREED'}")
     else:
         lines.append("judge check: not run yet")
+    e = saved.get("earlier_judge_check")
+    if e:
+        lines.append(f"an earlier judge check, ledger stamp {e['ledger_stamp']}: {e['calls']} calls, {e['usd']} USD, "
+                     "answers not kept (earlier_judge_check)")
     lines.append(f"Claude API spend: {money.spent(LEDGER):.4f} USD of the {saved['cap_usd']} USD cap "
                  f"(runs/{LEDGER.name})")
     return "\n".join(lines)
