@@ -85,7 +85,7 @@ function on(event, data) {
     $("working").hidden = true;
     writing = writing || add("agent", "");
     writing.textContent += data.text;
-  } else if (event === "message") {
+  } else if (event === "message") {  // in place of its pieces, also of a model call's that failed (R-17)
     $("working").hidden = true;
     (writing || add("agent", "")).textContent = data.text;
     writing = null;

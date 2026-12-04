@@ -9,14 +9,22 @@ further call, and to each request that would need one or breaks a limit it says 
 done or is not known, as the booking tools' answer names them, and asks the visitor to call the café (R-16). It never
 reaches the booking system except through the booking tools (architecture notes, the Architecture Vision), which have
 the final say on every rule they check (AD-1). This is the text-only channel of AD-2: a typed reply that only says
-yes to the proposal just shown is the yes, and the model reports it with visitor_said_yes.
+yes to the proposal just shown is the yes, and the model reports it with visitor_said_yes. When the AI model cannot
+reply in a turn, the agent's program, not the model, tells the visitor so, from the booking record (R-17, AD-7).
 """
 import json
+import logging
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 
-from cafe_agent.booking_tools import MAX_EXPIRIES, MAX_PARTY, BookingTools, Terms
+import anthropic
+import httpx2  # the Anthropic SDK's HTTP client
+
+from cafe_agent.booking_tools import (BOOKING_NO_ANSWER, CHANGE_NO_ANSWER, GIVEN_UP_CHANGE_NO_ANSWER, HOLD_NO_ANSWER,
+                                      MAX_EXPIRIES, MAX_PARTY, WITHDRAWAL_NO_ANSWER, BookingTools, Terms)
 from cafe_agent.window import WINDOW, on_cafe_clock
+
+log = logging.getLogger(__name__)
 
 MODEL = "claude-sonnet-5-5"
 EFFORT = "low"  # a chat turn with at most a few tool calls
@@ -27,7 +35,39 @@ MAX_TOKENS = 4000
 THINKING = {"type": "adaptive", "display": "summarized"}
 MAX_MODEL_CALLS_PER_TURN = 8  # a refused tool call reaches no booking system, so nothing else bounds a turn
 
+
+class IncompleteResponse(Exception):
+    """A streamed response that ended with no error before its whole message came (streamed): with no message_start
+    event, which the SDK's stream helper then has no message for, or with no message_stop, the message then having no
+    stop reason."""
+
+
+# How a model call fails, after the Anthropic SDK's own retries: the SDK's errors, an error event in the stream among
+# them, a connection lost while the response streams, which the SDK passes on from its HTTP client as it is, and a
+# stream that ends early with no error
+MODEL_CALL_FAILURES = (anthropic.APIError, httpx2.TransportError, IncompleteResponse)
+# The stop reasons of a response that ends with no reply: a refusal, and too many tokens, for the response or for the
+# model's context window
+NO_REPLY_STOP_REASONS = ("refusal", "max_tokens", "model_context_window_exceeded")
+
 CAFE = "Sunrise Café"
+
+# The agent's program's own message, in place of the reply the AI model could not make in a turn (R-17, D-26)
+COULD_NOT_REPLY = f"I'm sorry, I could not reply just now. Please try again, or call {CAFE}."
+# What it adds after a hold, booking or release call that got no answer twice: what R-16 says could not be done or is
+# not known after that call, by the call, and a request to call the café, naming no limit
+NOT_DONE_OR_NOT_KNOWN = {
+    HOLD_NO_ANSWER: "I couldn't hold a table for you: the booking system did not answer when I tried, so I can't hold "
+                    f"one here now. Please call {CAFE} for a table.",
+    BOOKING_NO_ANSWER: f"The booking system did not answer, so I don't know whether your table was booked. Please call "
+                       f"{CAFE} to check.",
+    WITHDRAWAL_NO_ANSWER: "I couldn't release the table I was holding: the booking system did not answer. Nothing was "
+                          f"booked. Please call {CAFE} about it.",
+    CHANGE_NO_ANSWER: "I couldn't release the table I was holding, so I can't propose a new table now. Please call "
+                      f"{CAFE} for a table.",
+    GIVEN_UP_CHANGE_NO_ANSWER: "I couldn't release the table I was holding, and the table you asked for could not be "
+                               f"booked. Please call {CAFE} about it.",
+}
 
 SYSTEM = f"""You are the reservation assistant of {CAFE}. You talk with one visitor, in a text chat, and you can \
 book them a table. You reach the café's booking system only through your tools.
@@ -143,6 +183,17 @@ held or taken.
 - A message that needs none of those calls and breaks no limit, such as one about changing a reservation that exists \
 or about anything other than booking a table, is answered as "Other questions" says.
 
+After a reply that could not be made:
+- When your reply to a visitor message could not be made, your program sent the visitor a message of its own in its \
+place, which shows as yours: that you could not reply, and to try again or call {CAFE}. Do not write such a message \
+yourself. The tools' answers before it stand.
+- When the visitor then asks again, says yes again or asks to try again, which asks again for what their message \
+before it asked, first act on an answer of that turn you had not yet acted on. When hold_table or change_proposal \
+succeeded, propose the held table as in step 2 and ask for a yes, and do not hold it again. When book_held_table \
+"failed" and its meaning says the table may be held again, call hold_table again right away with the same terms.
+- When the visitor asks for another table instead while a table is held, call change_proposal with the terms they ask \
+for: it releases the held table before it holds another.
+
 Other questions:
 - Which tables or times are free: you cannot see or list free tables; only holding a table tells you whether it is \
 free. When the question gives the date, the time and the party size, it is a request for that table: go on as in \
@@ -224,15 +275,33 @@ def streamed(stream, on_text=lambda piece: None):
     """The Messages API call a Conversation is given, made with the Anthropic SDK's stream helper (architecture notes,
     AD-6): `stream(**request)` is `client.messages.stream`, or a call that gives what it gives. Each piece of the
     response's text is given to on_text(piece) as the model writes it, and the call returns the stream's final
-    message, the whole response, as `client.messages.create` would, so a trace records that message (task 177)."""
+    message, the whole response, as `client.messages.create` would, so a trace records that message (task 177). A
+    stream that ends before its whole message came raises IncompleteResponse."""
     def create(**request):
         with stream(**request) as events:
+            seen = set()
             for event in events:
+                seen.add(event.type)
                 if event.type == "text":  # the SDK's event for a piece of a text block, beside the raw events
                     on_text(event.text)
+            if not {"message_start", "message_stop"} <= seen:
+                raise IncompleteResponse(f"the response's stream ended with no error after the events {sorted(seen)}")
             return events.get_final_message()
 
     return create
+
+
+def could_not_reply(tools):
+    """The agent's program's message for a turn the AI model could not reply in, from the booking record of `tools`
+    (R-17, D-26): COULD_NOT_REPLY; then the table booked in that turn, with its confirmation id; then, after a call
+    that got no answer twice, in that turn or an earlier one, NOT_DONE_OR_NOT_KNOWN for that call."""
+    said = [COULD_NOT_REPLY]
+    confirmation_id = tools.booked_since_visitor_message()
+    if confirmation_id is not None:
+        said.append(f"Your table is booked. Your confirmation id is {confirmation_id}.")
+    if tools.no_answer is not None:
+        said.append(NOT_DONE_OR_NOT_KNOWN[tools.no_answer])
+    return " ".join(said)
 
 
 def instructions(now):
@@ -282,17 +351,30 @@ class Conversation:
     def reply(self, text):
         """The agent's turn after the visitor's message `text`, as a generator. It yields Say for each message to the
         visitor, which is sent None, and the booking tools' SystemCall for each call to the booking system, which must
-        be sent the booking system's reply (Answered or Unanswered). The turn is over when the generator ends."""
+        be sent the booking system's reply (Answered or Unanswered). The turn is over when the generator ends.
+
+        When a model call fails, or its response stops with no reply (NO_REPLY_STOP_REASONS), or the turn has made
+        MAX_MODEL_CALLS_PER_TURN model calls without ending, the turn makes no further call and ends with the
+        program's own message (could_not_reply), whose text no model wrote; the response with no reply is dropped,
+        its text never said. The conversation goes on: the next message gets a turn as usual, with the booking record
+        as the turn's calls left it and the program's message among the model's own (R-17; for the limit of model
+        calls, the owner's answer of 2026-12-04)."""
         self.tools.visitor_message()
         self._messages.append({"role": "user", "content": text})
         system = instructions(self._clock())
         with self._recorder.turn(text) as turn:
             for _ in range(MAX_MODEL_CALLS_PER_TURN):
-                r = turn.model_call(self._create, model=MODEL, max_tokens=MAX_TOKENS, thinking=THINKING,
-                                    output_config={"effort": EFFORT}, system=system, tools=TOOLS,
-                                    messages=self._messages)
-                if r.stop_reason in ("refusal", "max_tokens"):
-                    raise RuntimeError(f"the model stopped with {r.stop_reason!r}")
+                try:
+                    r = turn.model_call(self._create, model=MODEL, max_tokens=MAX_TOKENS, thinking=THINKING,
+                                        output_config={"effort": EFFORT}, system=system, tools=TOOLS,
+                                        messages=self._messages)
+                except MODEL_CALL_FAILURES:  # the recorder records the error with the model call
+                    # Logged too, as an untraced service has no other record of why: with no logging set up, Python
+                    # writes it and its traceback to stderr, as for a key the API refuses
+                    log.exception("The model call failed; the turn ends with the program's message")
+                    break
+                if r.stop_reason in NO_REPLY_STOP_REASONS:
+                    break
                 # The response's blocks as they came, its thinking blocks included: the Messages API requires a
                 # thinking block back unchanged in the next request while tools are used
                 self._messages.append({"role": "assistant", "content": r.content})
@@ -310,7 +392,12 @@ class Conversation:
                                     "content": json.dumps({k: v for k, v in asdict(outcome).items() if v is not None},
                                                           ensure_ascii=False)})
                 self._messages.append({"role": "user", "content": results})
-            raise RuntimeError(f"the model made {MAX_MODEL_CALLS_PER_TURN} calls in one turn without ending it")
+            said = could_not_reply(self.tools)
+            # Appended, so the history stays as the model's earlier calls sent it, and the model reads on the next
+            # message what the visitor was told
+            self._messages.append({"role": "assistant", "content": said})
+            turn.said(said)
+            yield Say(said)
 
     def _use(self, name, args):
         if name == "hold_table":

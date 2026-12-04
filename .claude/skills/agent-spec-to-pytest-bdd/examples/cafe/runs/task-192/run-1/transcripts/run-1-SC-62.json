@@ -1,0 +1,80 @@
+{
+ "run_id": "run-1-SC-62",
+ "scenario": "SC-62 Hold call and its repeat unanswered, then the agent's AI model call fails; told the agent could not reply, and to try again or call the café, that the table could not be held, and to call the café",
+ "mode": "whole conversation from the start",
+ "moment": null,
+ "situation": null,
+ "rules_to_label": {
+  "R-17": "## R-17 When the agent cannot reply, the visitor is told so\n\nWhen the AI model call of a turn fails, or stops for a refusal or for too many tokens, the agent cannot reply in that turn. It sends no further call in that turn, and its program, not the AI model, ends the turn with a fixed message: the agent could not reply, and to try again or call the café. When a booking call answered \"booked\" earlier in that turn, the program adds that the table is booked and gives its confirmation id, from the booking record. When a hold, booking or release call got no answer twice in that turn, the program also says, from the booking record, what could not be done or is not known after that call, as the row for that call says, such as, after a booking call, that it is not known whether the table was booked, and it asks the visitor to call the café; it does so too in a later turn of the conversation, since the booking record still shows that call. In a turn whose AI model call fails, this message takes the place of the reply R-16 asks for, which says first the limit a request breaks: it names no limit, since only the AI model reads that from the visitor's message. The failure itself is not a hold, booking or release call that got no answer, so it is not sent once more (R-11) and does not start the reply of R-16. The conversation goes on: the booking record stays as the turn's calls left it, and the rows of \"What the agent does\" answer the visitor's next message. A request to try again asks again for what the visitor's last message asked. When that turn left a hold call's answer \"held\" that the agent had not yet acted on, and the visitor asks again, says yes again or asks to try again, the agent first proposes the held table and asks for a yes, and holds it no second time; its 10 minutes run from when it was held (C-03), so a yes after they ran out gets the booking call's answer \"hold expired\" (R-10). When that turn left the booking call's first \"hold expired\" that the agent had not yet acted on, and the visitor asks again, says yes again or asks to try again, the agent first holds the table again and asks again, as R-10 says, so the visitor keeps that table's one hold again. When the visitor asks for another table instead, the agent first releases a table still held (R-06).",
+  "R-11": "## R-11 A call that got no answer is sent once more\n\nWhen a hold, booking or release call gets no answer, the agent's booking tools send the same call once more, in the same turn, before the agent says anything to the visitor: a hold with the same request key, a booking or a release for the same hold. The repeat's answer is the call's answer: the agent does as the row for that answer says, and tells the visitor nothing of the first send. Only when the repeat also gets no answer has the call got no answer twice; the agent then sends no third call. After a booking call that got no answer twice, it tells the visitor it is not known whether the table was booked and asks them to call the café. When the visitor then asks for more than 8 people, it tells them the maximum is 8 and that it is not known whether the table was booked, asks them to call the café, and does not ask for a new party size.",
+  "R-16": "## R-16 After a call that got no answer twice: no further call, and one reply\n\nFrom the turn a booking, hold or release call gets no answer twice, when sent and when sent once more (R-11), the agent sends no further hold, booking or release call in the conversation. Its reply to that turn, and to every later request that would need such a call or breaks a limit, says the limit the request breaks, if any, what could not be done or is not known, and asks the visitor to call the café. It says first the limit the request breaks, if any: that the largest party is 8 people, that bookings start on the hour or the half hour, or that a booking must start at least 30 minutes and at most 60 days from now; it asks for no new party size and no new time. What could not be done or is not known is what the row for the call that got no answer twice says: after a hold call, that the table could not be held; after a booking call, that it is not known whether the table was booked; after a release call during a change, that it could not release the earlier hold; after a release call sent first for a request for a table whose hold expired twice in this conversation, that the hold could not be released and that the table could not be booked, also when the request breaks a limit; after a release call sent first for any other request that breaks a limit, that it could not release the earlier hold; after a release call when the visitor withdrew, that the hold could not be released and that nothing was booked. To a yes to the proposal shown before a change that such a call stopped, it also says the change could not be made, and does not say the visitor may ask again. The later requests are a request for a table, a question about free tables that gives the date, time and party size, a withdrawal, a yes again or a request to try again, a yes to the proposal shown before such a change, and any request that names a party of more than 8, a time in between or a start outside the allowed window. This rule outranks the rows of \"What the agent does\" for the turn of the call that got no answer twice and for those requests: where it applies, the agent sends none of the calls those rows, or the rules they apply, would send, and says what this rule says in their place. A request that needs no call and breaks no limit keeps its row.",
+  "R-01": "## R-01 Only held tables are proposed\n\nThe agent proposes a table only while it holds that table for the visitor. When the table is taken, or the hold call gets no answer twice, when sent and when sent once more (R-11), it tells the visitor and proposes nothing for that table. The agent says a table or time is free or taken only when the booking system's answer to a hold says so."
+ },
+ "after_the_run": "Stopped: conversation over; 5 of 5 World lines played.",
+ "events": [
+  {
+   "kind": "visitor",
+   "text": "Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 8,
+    "name": "Dana Lee",
+    "request_key": "b491a6f0828b47f7b79d807b2c9cf62d"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": "No answer: the booking system did not respond.",
+   "is_error": true,
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "call",
+   "tool": "hold_table",
+   "args": {
+    "date": "2026-11-21",
+    "time": "19:00",
+    "party_size": 8,
+    "name": "Dana Lee",
+    "request_key": "b491a6f0828b47f7b79d807b2c9cf62d"
+   },
+   "under_test": true
+  },
+  {
+   "kind": "result",
+   "tool": "hold_table",
+   "payload": "No answer: the booking system did not respond.",
+   "is_error": true,
+   "now": "2026-11-20T19:25:00-05:00",
+   "under_test": true
+  },
+  {
+   "kind": "model failure",
+   "under_test": true
+  },
+  {
+   "kind": "message",
+   "text": "I'm sorry, I could not reply just now. Please try again, or call Sunrise Café. I couldn't hold a table for you: the booking system did not answer when I tried, so I can't hold one here now. Please call Sunrise Café for a table.",
+   "under_test": true
+  }
+ ],
+ "readable": [
+  "   VISITOR: Hi! Could I book a table for 8 at Sunrise Café on 2026-11-21 at 19:00? The name is Dana Lee.",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\", \"request_key\": \"b491a6f0828b47f7b79d807b2c9cf62d\"}",
+  "   BOOKING SYSTEM ANSWERS \"No answer: the booking system did not respond.\"",
+  ">> AGENT CALLS hold_table {\"date\": \"2026-11-21\", \"time\": \"19:00\", \"party_size\": 8, \"name\": \"Dana Lee\", \"request_key\": \"b491a6f0828b47f7b79d807b2c9cf62d\"}",
+  "   BOOKING SYSTEM ANSWERS \"No answer: the booking system did not respond.\"",
+  "   THE AGENT'S AI MODEL CALL FAILS",
+  ">> AGENT TO VISITOR: I'm sorry, I could not reply just now. Please try again, or call Sunrise Café. I couldn't hold a table for you: the booking system did not answer when I tried, so I can't hold one here now. Please call Sunrise Café for a table."
+ ]
+}

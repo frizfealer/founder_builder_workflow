@@ -257,29 +257,61 @@ def test_message_for_a_conversation_the_service_does_not_have_is_answered_that_i
     assert claude.requests == []
 
 
-@pytest.mark.parametrize("response, turn", [
-    (400, [("working", {}), ("end", {})]),
-    (streamed_response(("text", ["Sunrise Café has"]), stop_reason="max_tokens"),
-     [("working", {}), ("text", {"text": "Sunrise Café has"}), ("end", {})]),
-], ids=["failed", "stopped for max_tokens"])
-def test_turn_whose_model_call_raises_ends_its_stream_and_its_conversation_and_the_service_goes_on(
-        page, claude, response, turn):
-    """Should end the stream of a turn whose model call raises, so the page waits on nothing, sending no message for
-    the pieces the model wrote, and end the conversation, whose next message is answered that it has ended, sending
-    nothing to the model; and go on answering another conversation."""
+FIXED = "I'm sorry, I could not reply just now. Please try again, or call Sunrise Café."
+PARTIAL = ["Your table", " is booked"]  # the pieces a model call that fails wrote before it failed
+
+
+def cut_off(*chunks):
+    """A streamed response whose connection is lost after these chunks of it."""
+    yield from chunks
+    raise httpx2.ReadError("the connection was lost")
+
+
+@pytest.mark.parametrize("response, pieces", [
+    (500, []),
+    (streamed_response(("text", PARTIAL))[:-2] + [
+        b'event: error\ndata: {"type": "error", "error": {"type": "overloaded_error", "message": "Overloaded"}}\n\n'],
+     PARTIAL),
+    (cut_off(*streamed_response(("text", PARTIAL))[:-3]), PARTIAL),
+    (streamed_response(("text", PARTIAL), stop_reason="refusal"), PARTIAL),
+    (streamed_response(("text", PARTIAL), stop_reason="max_tokens"), PARTIAL),
+    (streamed_response(("text", PARTIAL))[:-2], PARTIAL),
+    (streamed_response(("text", PARTIAL))[1:], []),
+], ids=["failed", "failed partway through its stream", "connection lost partway through its stream",
+        "stopped for a refusal", "stopped for max_tokens", "stream ended with no error before its stop reason",
+        "stream with no message_start"])
+def test_turn_whose_model_call_fails_ends_with_the_programs_message_and_its_conversation_goes_on(
+        page, claude, response, pieces):
+    """Should end the stream of a turn whose model call fails, or stops with no reply, with the program's fixed message
+    as the turn's last message, also after pieces of the failed call reached the page, which that message takes the
+    place of, and make no further model call; and keep the conversation open, its next message getting a turn as
+    usual (R-17; the owner's answer of 2026-12-04)."""
     claude.responses += [response, streamed_response(("text", ["Which day?"]))]
-    raised = page.open()
-    assert page.say(raised, "A table, please.") == (200, turn)
-    assert page.say(page.open(), "A table, please.")[1][-2:] == [("message", {"text": "Which day?"}), ("end", {})]
-    assert page.say(raised, "Tomorrow.") == (404, [("ended", {"text": serve.ENDED})])
-    assert len(claude.requests) == 2
+    conversation = page.open()
+    assert page.say(conversation, "A table, please.") == (
+        200, [("working", {}), *[("text", {"text": piece}) for piece in pieces], ("message", {"text": FIXED}),
+              ("end", {})])
+    assert len(claude.requests) == 1
+    assert page.say(conversation, "Tomorrow.")[1][-2:] == [("message", {"text": "Which day?"}), ("end", {})]
+    assert messages_sent(claude.requests[1]) == [("user", "A table, please."), ("assistant", FIXED),
+                                                 ("user", "Tomorrow.")]
+
+
+def test_turn_whose_model_call_fails_logs_its_error(page, claude, caplog):
+    """Should log the error of a model call that fails, with its traceback, so the service's output says why the turn
+    could not reply also when no trace records it."""
+    claude.responses.append(400)
+    assert page.say(page.open(), "A table, please.")[1][-2:] == [("message", {"text": FIXED}), ("end", {})]
+    [logged] = [r for r in caplog.records if r.name == "cafe_agent.conversation"]
+    assert logged.levelname == "ERROR" and isinstance(logged.exc_info[1], anthropic.BadRequestError)
 
 
 def test_turn_whose_booking_call_raises_ends_its_conversation(page, claude, store):
     """Should end the conversation of a turn whose call to the booking system raises after the model asked for it, so
     no later turn sends the model a tool call with no result, which the Messages API refuses: its next message is
-    answered that it has ended, sending nothing to the model."""
-    claude.responses += tool_then(*PROPOSAL)
+    answered that it has ended, sending nothing to the model; and go on answering another conversation."""
+    claude.responses += [streamed_response(("tool", "hold_table", TERMS), stop_reason="tool_use"),
+                         streamed_response(("text", ["Which day?"]))]
     with psycopg.connect(store, autocommit=True) as conn:
         conn.execute("DROP TABLE table_sitting")  # the booking system's hold call raises
     raised = page.open()
@@ -287,13 +319,15 @@ def test_turn_whose_booking_call_raises_ends_its_conversation(page, claude, stor
         200, [("working", {}), ("end", {})])
     assert page.say(raised, "Yes.") == (404, [("ended", {"text": serve.ENDED})])
     assert len(claude.requests) == 1
+    assert page.say(page.open(), "A table, please.")[1][-2:] == [("message", {"text": "Which day?"}), ("end", {})]
 
 
-def test_turn_that_reaches_the_most_model_calls_ends_its_stream(page, claude):
-    """Should end the stream of a turn that raises after the most model calls of a turn (MAX_MODEL_CALLS_PER_TURN)."""
+def test_turn_that_reaches_the_most_model_calls_ends_with_the_programs_message(page, claude):
+    """Should end the stream of a turn that makes the most model calls of a turn (MAX_MODEL_CALLS_PER_TURN) without
+    ending with the program's fixed message, as a failed model call ends one (the owner's answer of 2026-12-04)."""
     claude.responses += [streamed_response(("tool", "visitor_said_yes", {**TERMS}), stop_reason="tool_use")] * 8
     status, turn = page.say(page.open(), "Yes.")
-    assert (status, turn) == (200, [("working", {}), ("end", {})])
+    assert (status, turn) == (200, [("working", {}), ("message", {"text": FIXED}), ("end", {})])
     assert len(claude.requests) == 8
 
 
@@ -301,6 +335,56 @@ def test_empty_message_is_refused(page, claude):
     """Should refuse a message with no text, which the Messages API would refuse, sending nothing to the model."""
     assert page.say(page.open(), "  ")[0] == 400
     assert claude.requests == []
+
+
+# The chat page's script, run in Node with a stand-in for the few parts of the page's document it uses, given the
+# events of a turn in order: prints each message the page then shows, as [its kind, its text]
+PAGE_IN_NODE = """
+const fs = require("fs"), vm = require("vm");
+const [page, events] = process.argv.slice(2);
+class Element {
+  constructor() { this.children = []; this.textContent = ""; this.className = ""; this.hidden = false; }
+  append(child) { child.parent = this; this.children.push(child); }
+  replaceChildren() { this.children = []; }
+  remove() { this.parent.children = this.parent.children.filter((c) => c !== this); }
+  scrollIntoView() {}
+  focus() {}
+  addEventListener() {}
+}
+const elements = {};
+const context = vm.createContext({
+  document: {getElementById: (id) => (elements[id] ||= new Element()), createElement: () => new Element()},
+  fetch: () => new Promise(() => {}),  // the page's new conversation, which these events need no answer to
+});
+vm.runInContext(fs.readFileSync(page, "utf8").split("<script>")[1].split("</script>")[0], context);
+for (const [event, data] of JSON.parse(events)) context.on(event, data);
+console.log(JSON.stringify(elements.messages.children.map((li) => [li.className, li.textContent])));
+"""
+
+
+def shown(events, tmp_path):
+    """The messages the chat page shows after these events of a turn, each (its kind, its text). Skips the test when
+    Node is not on PATH (pyproject.toml)."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("this test runs the chat page's script in Node, which is not on PATH")
+    script = tmp_path / "page.js"
+    script.write_text(PAGE_IN_NODE, encoding="utf-8")
+    run = subprocess.run([node, str(script), str(serve.PAGE), json.dumps(events)], capture_output=True, text=True,
+                         timeout=60)
+    assert run.returncode == 0, run.stderr
+    return [tuple(message) for message in json.loads(run.stdout)]
+
+
+def test_page_shows_the_programs_message_in_place_of_the_pieces_of_a_model_call_that_failed(tmp_path):
+    """Should show, of a turn whose model call failed after some of its pieces reached the page, the program's fixed
+    message alone and no piece of the failed call, so no half-written reply stays on the page; a message the agent
+    sent before it in the turn staying (the owner's answer of 2026-12-04)."""
+    failed = [("working", {}), *[("text", {"text": piece}) for piece in PARTIAL], ("message", {"text": FIXED}),
+              ("end", {})]
+    assert shown(failed, tmp_path) == [("agent", FIXED)]
+    before = [("working", {}), ("text", {"text": "One moment."}), ("message", {"text": "One moment."})]
+    assert shown(before + failed, tmp_path) == [("agent", "One moment."), ("agent", FIXED)]
 
 
 def test_page_tells_the_visitor_before_the_first_message_that_conversations_are_saved_and_read(page):

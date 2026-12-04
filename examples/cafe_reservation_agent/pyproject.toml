@@ -19,6 +19,8 @@ dependencies = [
 # mlflow-skinny, sqlalchemy and alembic for the local SQLite MLflow store tests/test_tracing.py records to:
 # mlflow-tracing alone sends traces only to a tracking server
 dev = ["pytest>=8", "mlflow-skinny>=3.18.0", "sqlalchemy>=2.1.9", "alembic>=1.20.1"]
+# Not a Python package, so not here: Node on PATH, in which tests/test_serve.py runs the chat page's script. Without it,
+# those tests are skipped.
 
 [tool.uv]
 package = false

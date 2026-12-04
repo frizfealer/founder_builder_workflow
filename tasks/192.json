@@ -24,10 +24,13 @@
     "implementation",
     "bdd"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 842569,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-03",
-  "finished": "",
+  "finished": "2026-12-04",
   "outside_needs": [
     "claude-api"
   ],
@@ -44,5 +47,19 @@
     "risk": "Medium. It builds a product rule; a mistake could tell a visitor nothing was booked when a table was, or the reverse. The guards are tests of each kind of failure with and without a booking, and 3 paid runs of the four scenarios.",
     "cost": "One builder run and one review, plus at most 5 US dollars of Claude API calls (a draft cap you set at Ready), about 1.3 for the paid runs; you label a few new judge cases first. A guess of 600,000 to 1,000,000 agent tokens: task 182, a café build with a paid gate, used 682,015."
   },
-  "draft_note": "Drafted by the builder of task 189 on 2026-12-03 with to-tickets, from the owner's architecture pass of 2026-12-03 (AD-6 to AD-9), the spec as task 188 left it and task 189's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit, outside_needs, priority and the 5 US dollar cap included."
+  "draft_note": "Drafted by the builder of task 189 on 2026-12-03 with to-tickets, from the owner's architecture pass of 2026-12-03 (AD-6 to AD-9), the spec as task 188 left it and task 189's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit, outside_needs, priority and the 5 US dollar cap included.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/192-1.md (job c on line 6)",
+      "rejected": "RULING: FAILS",
+      "why": "Line (6) still proves what it was written to prove: the gate drives the real café agent and the real booking system through each forced model failure, and the four fixed messages are judged by the judge's own data-file route, on answers this branch did not write and that the advisor agrees with on every question asked.",
+      "would_change": "A word of the owner's that the program's messages go to the LLM judge anyway or that he labels these four sentences himself; a reading that 'Please try again, or call the café' does not ask the visitor to call; a could_not_reply* answer in data.json or judge.py changed; or the product's sentences drifting from data.json's."
+    },
+    {
+      "chosen": "No park for new judge cases: the program's fixed messages take data.json's words exactly, so the judge answers them from the data file and the step 'you label a few new judge cases first' in the summary's cost did not happen",
+      "rejected": "Park before the gate for the owner to label judge cases for the four could_not_reply sentences",
+      "why": "The task's notes allow the fixed messages to take data.json's words, and with them the gate asked the LLM judge no question without a recorded case, which the advisor confirmed (tasks/advice/192-1.md).",
+      "would_change": "The owner wanting the program's messages put to the LLM judge, or labelling the data.json answers (written by task 188's builder) himself."
+    }
+  ]
 }
