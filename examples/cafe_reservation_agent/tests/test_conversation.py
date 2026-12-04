@@ -13,7 +13,7 @@ from anthropic.types import Message
 
 import throwaway_store
 from cafe_agent.booking_tools import Answered, SystemCall, Unanswered
-from cafe_agent.conversation import MAX_MODEL_CALLS_PER_TURN, MODEL, Conversation, Say
+from cafe_agent.conversation import MAX_MODEL_CALLS_PER_TURN, MODEL, SYSTEM, Conversation, Say
 from conftest import NOW
 
 TERMS = {"date": "2026-11-21", "time": "19:00", "party_size": 8, "name": "Dana Lee"}
@@ -260,25 +260,54 @@ def test_thinking_block_of_a_response_is_sent_back_unchanged_in_the_turns_next_r
 
     steps = turn(Conversation(create, at_now), "A table for 8 on 21 November at 19:00, for Dana Lee.", HELD)
     assert steps == [hold_call(TERMS), Say("Shall I book it?")]
-    visitor, answer, results = sent[1]
+    visitor, note, answer, results = sent[1]
+    assert note["role"] == "system"
     assert answer == {"role": "assistant", "content": first.content}
     assert answer["content"][0].model_dump() == thinking
     assert [block["type"] for block in results["content"]] == ["tool_result"]
 
 
-def test_instructions_of_each_turn_give_todays_date_with_its_weekday_and_the_time_on_the_cafes_clock():
-    """Should give the model, on each turn, today's date with its weekday and the time now, read from the clock in
-    the café's time zone: at 00:25 UTC on Saturday 21 November it is Friday, 20 November 2026, 19:25 in New York, and
-    five hours on it is Saturday there too (R-15, C-21, C-22)."""
+def test_every_model_call_sends_the_same_instructions_and_tools_and_each_visitor_message_the_date_and_time_now():
+    """Should send, on every model call of a conversation of three turns with tool calls whose clock moves on, the same
+    top-level instructions and the same tools, with no date or time in the instructions; and tell the model, after
+    each visitor message, in a system message of the program's that the visitor neither types nor sees, today's date
+    with its weekday and the time now, read from the clock in the café's time zone when that message came: at 00:25
+    UTC on Saturday 21 November it is Friday, 20 November 2026, 19:25 in New York, and five hours on it is Saturday
+    there too. Each request only adds to the one before it, so nothing a thinking block followed when it was written
+    is changed when it is sent back (R-15, C-21, C-22; task 200)."""
     clock = throwaway_store.Clock(datetime(2026, 11, 21, 0, 25, tzinfo=timezone.utc))
-    model = ScriptedModel(("text", "At what time?"), ("text", "For how many people?"))
+    changed = TERMS | {"party_size": 6}
+    model = ScriptedModel(("tool", "hold_table", TERMS), ("text", "Shall I book it?"),
+                          ("tool", "change_proposal", changed), ("text", "Shall I book it for 6?"),
+                          ("tool", "visitor_said_yes", changed), ("tool", "book_held_table", {}),
+                          ("text", "Your table is booked: SUN-1."))
     conversation = Conversation(model, clock)
-    turn(conversation, "A table tomorrow, please.")
+    turn(conversation, "A table for 8 tomorrow at 19:00, for Dana Lee.", HELD)
     clock.move_on(timedelta(hours=5))
-    turn(conversation, "At 19:00.")
-    first, second = model.systems
-    assert first.endswith("\n\nToday is Friday, 20 November 2026, and the time now is 19:25, on the café's clock.")
-    assert second.endswith("\n\nToday is Saturday, 21 November 2026, and the time now is 00:25, on the café's clock.")
+    turn(conversation, "Make it 6.", Answered({"answer": "released"}),
+         Answered({"answer": "held", "hold_id": "H-1002"}))
+    clock.move_on(timedelta(minutes=3))
+    turn(conversation, "Yes.", BOOKED)
+
+    assert len(model.requests) == 7
+    assert model.systems == [SYSTEM] * 7
+    assert not re.search(r"Today is \w+day, \d|\b20\d\d\b|November|the time now is \d", SYSTEM)
+    assert model.tools == [model.tools[0]] * 7 and [tool["name"] for tool in model.tools[0]] == [
+        "hold_table", "visitor_said_yes", "book_held_table", "release_hold", "change_proposal"]
+    for earlier, later in zip(model.requests, model.requests[1:]):
+        assert later[:len(earlier)] == earlier
+    history = model.requests[-1]
+    visitor = [i for i, m in enumerate(history) if m["role"] == "user" and isinstance(m["content"], str)]
+    assert [history[i]["content"] for i in visitor] == [
+        "A table for 8 tomorrow at 19:00, for Dana Lee.", "Make it 6.", "Yes."]
+    assert [history[i + 1] for i in visitor] == [
+        {"role": "system", "content": "Today is Friday, 20 November 2026, and the time now is 19:25, on the café's "
+                                      "clock."},
+        {"role": "system", "content": "Today is Saturday, 21 November 2026, and the time now is 00:25, on the café's "
+                                      "clock."},
+        {"role": "system", "content": "Today is Saturday, 21 November 2026, and the time now is 00:28, on the café's "
+                                      "clock."}]
+    assert [m["role"] for m in history].count("system") == 3
 
 
 def test_instructions_after_a_tables_last_expiry_let_the_agent_hold_another_table_but_not_that_one():
@@ -302,6 +331,16 @@ def instructions_sent():
     turn(Conversation(model, at_now), "A table, please.")
     [system] = model.systems
     return system
+
+
+def text_of_the_program_sent():
+    """What the model is sent of the program's own on a turn, with every call of the conversation answered so far: the
+    instructions, and then the system message that follows the visitor's message."""
+    model = ScriptedModel(("text", "For how many people?"))
+    turn(Conversation(model, at_now), "A table, please.")
+    [system], [[_, note]] = model.systems, model.requests
+    assert note["role"] == "system"
+    return f"{system}\n{note['content']}"
 
 
 def test_instructions_after_a_call_that_got_no_answer_give_the_limit_what_is_not_known_and_the_cafe():
@@ -377,9 +416,10 @@ def test_instructions_for_a_table_whose_hold_expired_twice_release_a_held_table_
             "days from now, and ask them for another date or time.") in system
 
 
-# Every sentence of the instructions sent at conftest.NOW, word for word, each read against R-14 and AD-1: none has
-# the model work out itself whether a start is inside the window. A sentence is a line, or the part of a line up to a
-# full stop; a list marker such as "1." is a sentence of its own.
+# Every sentence of the instructions, and then of the program's note after the visitor's message, sent at conftest.NOW,
+# word for word, each read against R-14 and AD-1: none has the model work out itself whether a start is inside the
+# window. A sentence is a line, or the part of a line up to a full stop; a list marker such as "1." is a sentence of its
+# own.
 SENTENCES_READ_FOR_THE_WINDOW = (
     "You are the reservation assistant of Sunrise Café.",
     "You talk with one visitor, in a text chat, and you can book them a table.",
@@ -390,7 +430,9 @@ SENTENCES_READ_FOR_THE_WINDOW = (
     "Find out the date, the time, the party size and the name to book under, and ask for whatever is missing.",
     "Once you have all four, call hold_table right away.",
     "Propose nothing before the table is held.",
-    "Today's date and the time now, on the café's clock, are at the end of these instructions.",
+    'Each visitor message is followed by a system message from your program that begins "Today is" and gives '
+    "today's date and the time now, on the café's clock.",
+    "Read them from the latest such message, and do not ask the visitor for today's date.",
     "When the visitor names a day by a word, such as tomorrow or Friday, work out its date from today's date.",
     "The largest party is 8 people.",
     "When the visitor asks for more than 8, also in a question about which tables are free, do not call hold_table: "
@@ -568,13 +610,14 @@ SENTENCES_READ_FOR_THE_WINDOW = (
 
 
 def test_instructions_leave_the_window_to_the_tools():
-    """Should send the model exactly the sentences held word for word in SENTENCES_READ_FOR_THE_WINDOW, each once and
-    in that order, each read against R-14 and AD-1: no sentence has the model work out itself whether a start is
-    inside the window, which the tools check on the café's clock and their answers name (finding 1 of task 159's
-    review). Any other sentence fails, the "Today is" line included: read it against R-14 and AD-1 before adding it to
-    the list. A held sentence no longer sent, such as the one that leaves the check to hold_table, fails too, and so
-    does a change of order. No word in a sentence decides a pass."""
-    sentences = (s.strip() for s in re.split(r"(?<=[.!?])\s+|\n", instructions_sent()))
+    """Should send the model, in its instructions and the program's note after the visitor's message, exactly the
+    sentences held word for word in SENTENCES_READ_FOR_THE_WINDOW, each once and in that order, each read against R-14
+    and AD-1: no sentence has the model work out itself whether a start is inside the window, which the tools check on
+    the café's clock and their answers name (finding 1 of task 159's review). Any other sentence fails, the note's
+    "Today is" line included: read it against R-14 and AD-1 before adding it to the list. A held sentence no longer
+    sent, such as the one that leaves the check to hold_table, fails too, and so does a change of order. No word in a
+    sentence decides a pass."""
+    sentences = (s.strip() for s in re.split(r"(?<=[.!?])\s+|\n", text_of_the_program_sent()))
     sent = [s for s in dict.fromkeys(sentences) if s]
     not_read = [s for s in sent if s not in SENTENCES_READ_FOR_THE_WINDOW]
     not_sent = [s for s in SENTENCES_READ_FOR_THE_WINDOW if s not in sent]
@@ -729,9 +772,10 @@ def test_failed_model_call_in_a_turn_with_no_booking_ends_it_with_the_fixed_mess
     assert len(model.requests) == 2
     assert conversation.tools.held.hold_id == "H-1001"
     assert turn(conversation, "Please try again.") == [Say("Shall I book it?")]
-    *_, hold_result, fixed, again = model.requests[-1]
+    *_, hold_result, fixed, again, note = model.requests[-1]
     assert json.loads(hold_result["content"][0]["content"])["status"] == "succeeded"
     assert (fixed, again) == ({"role": "assistant", "content": FIXED}, {"role": "user", "content": "Please try again."})
+    assert note["role"] == "system"
     assert ("When hold_table or change_proposal succeeded, propose the held table as in step 2 and ask for a yes, and "
             "do not hold it again.") in model.systems[-1]
 
@@ -765,7 +809,8 @@ def test_failed_model_call_after_a_hold_expired_lets_the_next_turn_hold_the_tabl
     assert said(turn(conversation, "Yes.", Answered({"answer": "hold expired"}))) == [FIXED]
     steps = turn(conversation, "Yes, please.", Answered({"answer": "held", "hold_id": "H-1002"}))
     assert steps == [hold_call(TERMS), Say("The hold expired. Shall I book the table now?")]
-    expired = json.loads(model.requests[-2][-3]["content"][-1]["content"])
+    # the tool result before the fixed message, the visitor's "Yes, please." and the program's note after it
+    expired = json.loads(model.requests[-2][-4]["content"][-1]["content"])
     assert (expired["status"], expired["meaning"].endswith("The table may be held again.")) == ("failed", True)
     assert last_tool_result(model)["proposal"] == 2
 
@@ -809,7 +854,8 @@ def test_failed_model_call_after_a_call_that_got_no_answer_twice_adds_what_is_no
     assert steps == [*[step for step in steps if isinstance(step, SystemCall)], Say(message)]
     assert len([step for step in steps if isinstance(step, SystemCall)]) == len(sends)
     assert turn(conversation, "Hello?") == [Say("Please call Sunrise Café.")]
-    assert model.requests[-1][-2:] == [{"role": "assistant", "content": message}, {"role": "user", "content": "Hello?"}]
+    assert model.requests[-1][-3:-1] == [{"role": "assistant", "content": message},
+                                         {"role": "user", "content": "Hello?"}]
 
 
 CHANGED = TERMS | {"party_size": 6}

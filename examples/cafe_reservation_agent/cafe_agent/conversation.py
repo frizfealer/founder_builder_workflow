@@ -76,8 +76,10 @@ How a booking goes, while every call to the booking system in this conversation 
 "unknown", do as "After a call that got no answer" below says instead):
 1. Find out the date, the time, the party size and the name to book under, and ask for whatever is missing. Once you \
 have all four, call hold_table right away. Propose nothing before the table is held.
-   Today's date and the time now, on the café's clock, are at the end of these instructions. When the visitor names \
-a day by a word, such as tomorrow or Friday, work out its date from today's date.
+   Each visitor message is followed by a system message from your program that begins "Today is" and gives \
+today's date and the time now, on the café's clock. Read them from the latest such message, and do not ask the \
+visitor for today's date. When the visitor names a day by a word, such as tomorrow or Friday, work out its date from \
+today's date.
    The largest party is {MAX_PARTY} people. When the visitor asks for more than {MAX_PARTY}, also in a question \
 about which tables are free, do not call hold_table: tell them the largest party is {MAX_PARTY} and ask for a new \
 party size. When they give one of {MAX_PARTY} or fewer, hold the table for it.
@@ -304,13 +306,16 @@ def could_not_reply(tools):
     return " ".join(said)
 
 
-def instructions(now):
-    """The agent's instructions for a turn begun at now, a datetime with a time zone: SYSTEM, and today's date with its
-    weekday and the time now on the café's clock, from which the agent works out a day the visitor names by a word
-    (R-15, C-21)."""
+def clock_note(now):
+    """The program's note that follows each visitor message, for a message that came at now, a datetime with a time
+    zone: today's date with its weekday and the time now on the café's clock, from which the agent works out a day
+    the visitor names by a word (R-15, C-21). It is a mid-conversation system message, which the visitor neither types
+    nor sees, so the top-level instructions, SYSTEM, stay the same for a whole conversation: the model's thinking
+    blocks, sent back, are bound to everything sent before them, and the prompt cache is reused only while that prefix
+    is unchanged (task 200)."""
     now = on_cafe_clock(now)
-    return (f"{SYSTEM}\n\nToday is {now:%A}, {now.day} {now:%B %Y}, and the time now is {now:%H:%M}, on the café's "
-            "clock.")
+    return {"role": "system", "content": f"Today is {now:%A}, {now.day} {now:%B %Y}, and the time now is "
+                                         f"{now:%H:%M}, on the café's clock."}
 
 
 class _Unrecorded:
@@ -360,13 +365,13 @@ class Conversation:
         as the turn's calls left it and the program's message among the model's own (R-17; for the limit of model
         calls, the owner's answer of 2026-12-04)."""
         self.tools.visitor_message()
-        self._messages.append({"role": "user", "content": text})
-        system = instructions(self._clock())
+        # Only ever appended to, so each request sends the one before it unchanged (task 200)
+        self._messages += [{"role": "user", "content": text}, clock_note(self._clock())]
         with self._recorder.turn(text) as turn:
             for _ in range(MAX_MODEL_CALLS_PER_TURN):
                 try:
                     r = turn.model_call(self._create, model=MODEL, max_tokens=MAX_TOKENS, thinking=THINKING,
-                                        output_config={"effort": EFFORT}, system=system, tools=TOOLS,
+                                        output_config={"effort": EFFORT}, system=SYSTEM, tools=TOOLS,
                                         messages=self._messages)
                 except MODEL_CALL_FAILURES:  # the recorder records the error with the model call
                     # Logged too, as an untraced service has no other record of why: with no logging set up, Python

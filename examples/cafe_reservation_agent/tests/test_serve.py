@@ -204,9 +204,12 @@ def page(store, claude):
 
 
 def messages_sent(request):
-    """The visitor's messages and the agent's texts a Messages API request carries, in order."""
+    """The visitor's messages and the agent's texts a Messages API request carries, in order: not the program's
+    system message with the date and time after each visitor message."""
     said = []
     for m in request["messages"]:
+        if m["role"] == "system":
+            continue
         content = m["content"] if isinstance(m["content"], list) else [{"type": "text", "text": m["content"]}]
         said += [(m["role"], b["text"]) for b in content if b["type"] == "text"]
     return said
