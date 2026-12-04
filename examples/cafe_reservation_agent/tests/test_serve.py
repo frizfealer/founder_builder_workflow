@@ -322,6 +322,25 @@ def test_turn_whose_booking_call_raises_ends_its_conversation(page, claude, stor
     assert page.say(page.open(), "A table, please.")[1][-2:] == [("message", {"text": "Which day?"}), ("end", {})]
 
 
+def test_turn_whose_database_cannot_be_reached_tells_the_model_its_call_got_no_answer_and_its_conversation_goes_on(
+        claude, caplog):
+    """Should give the model, for a booking call the database could not be reached for, the booking tools' unknown
+    outcome after the call and its repeat both got no answer, logging why, rather than end the turn's conversation;
+    its next message gets a turn as usual (D9, AD-7)."""
+    claude.responses += [streamed_response(("tool", "hold_table", TERMS), stop_reason="tool_use"),
+                         streamed_response(("text", ["Please call the café."])),
+                         streamed_response(("text", ["Please call the café."]))]
+    with running(serve.Service("host=/no-such-folder port=5432 user=postgres dbname=none",  # no server there
+                               claude.client.messages.stream)) as page:
+        conversation = page.open()
+        assert page.say(conversation, "A table for 4 a week from today at 19:00, for Dana Lee.")[1][-2:] == [
+            ("message", {"text": "Please call the café."}), ("end", {})]
+        assert json.loads(claude.requests[1]["messages"][-1]["content"][0]["content"])["status"] == "unknown"
+        assert page.say(conversation, "Thanks.")[1][-2:] == [("message", {"text": "Please call the café."}),
+                                                             ("end", {})]
+    assert [r.levelname for r in caplog.records if r.name == "cafe_agent.booking_system"] == ["ERROR", "ERROR"]
+
+
 def test_turn_that_reaches_the_most_model_calls_ends_with_the_programs_message(page, claude):
     """Should end the stream of a turn that makes the most model calls of a turn (MAX_MODEL_CALLS_PER_TURN) without
     ending with the program's fixed message, as a failed model call ends one (the owner's answer of 2026-12-04)."""

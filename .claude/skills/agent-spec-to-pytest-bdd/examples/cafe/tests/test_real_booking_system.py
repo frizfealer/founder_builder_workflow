@@ -198,6 +198,20 @@ def test_world_line_answer_the_booking_system_does_not_give_fails_the_run(bookin
         system.call(tool("hold")["name"], hold_args())
 
 
+@pytest.mark.parametrize("forced", [None, Outcome("hold", NO_ANSWER, True)],
+                         ids=["answered", "withheld after its work"])
+def test_call_whose_database_fails_fails_the_run_naming_the_call(clock, forced):
+    """Should fail the run, naming the call that got no answer, when the booking system's database fails on a call
+    the run sends it, rather than fail on its missing payload or leave the store without the work a World line says
+    was done: a call the booking system answers, and one whose answer a World line withholds after it did its work."""
+    system = RealBookingSystem(BookingSystem("host=/no-such-folder port=5432 user=postgres dbname=none",  # no server
+                                             clock=clock), clock)
+    if forced:
+        system.force_next(forced)
+    with pytest.raises(AssertionError, match=f"gave the (withheld )?{tool('hold')['name']} call no answer"):
+        system.call(tool("hold")["name"], hold_args())
+
+
 def test_booking_the_world_says_expired_is_hold_expired_from_the_booking_system_once_its_clock_moves_on(
         booking_system, clock, store):
     """Should, for a World line that says a booking answers "hold expired", move the booking system's clock on by

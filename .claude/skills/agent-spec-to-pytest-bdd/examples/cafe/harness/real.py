@@ -52,7 +52,8 @@ from pathlib import Path
 from harness import cafe  # noqa: F401  puts examples/cafe_reservation_agent on the import path
 import throwaway_store  # noqa: E402, I001
 from cafe_agent.booking_system import FIRST_TABLES, HOLD_LIFETIME, BookingSystem  # noqa: E402
-from cafe_agent.booking_tools import BOOK, HELD, HOLD, HOLD_EXPIRED, TAKEN, SystemCall, Unanswered  # noqa: E402
+from cafe_agent.booking_tools import (BOOK, HELD, HOLD, HOLD_EXPIRED, TAKEN, Answered, SystemCall,  # noqa: E402
+                                     Unanswered)
 from harness import window  # noqa: E402
 from harness.data import data, render, tool_kind, values  # noqa: E402
 
@@ -111,7 +112,7 @@ class RealBookingSystem:
         if (kind, said) == ("book", HOLD_EXPIRED):
             self._clock.move_on(HOLD_LIFETIME)
         try:
-            payload = self._system.call(sent).payload
+            payload = self._answer(sent)
         except INPUT_ERRORS:
             return self._result(name, REFUSED, render(data()["answers"][REFUSED]["value"]), False)
         if said is not None and payload["answer"] != said:
@@ -125,6 +126,15 @@ class RealBookingSystem:
         return {"kind": "result", "tool": name, "answer": answer, "payload": payload, "is_error": is_error,
                 "ids": ids or {}, "now": self.now().isoformat()}
 
+    def _answer(self, sent):
+        """The payload of the booking system's answer to sent. A run forces a call to get no answer only by a World
+        line (`call`), so a call whose database failed is a fault of the run's store, not of the agent, and fails
+        the run; the booking system's log has the error that caused it."""
+        reply = self._system.call(sent)
+        assert isinstance(reply, Answered), (f"the booking system gave the {sent.tool} call no answer: the run's "
+                                             "store failed, as the booking system's logged error says")
+        return reply.payload
+
     def _another_visitor_books(self, date, time, party_size):
         """Another visitor holds and books, through the booking system, every table still free that seats
         party_size for the sitting at date and time, until the booking system answers their hold "taken". Each of their
@@ -133,8 +143,8 @@ class RealBookingSystem:
             return SystemCall(HOLD, {"date": date, "time": time, "party_size": party_size, "name": ANOTHER_VISITOR,
                                      "request_key": uuid.uuid4().hex})
 
-        while (held := self._system.call(hold()).payload)["answer"] == HELD:
-            self._system.call(SystemCall(BOOK, {"hold_id": held["hold_id"]}))
+        while (held := self._answer(hold()))["answer"] == HELD:
+            self._answer(SystemCall(BOOK, {"hold_id": held["hold_id"]}))
 
 
 @cache

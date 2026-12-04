@@ -51,7 +51,7 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
 from cafe_agent.booking_system import create_store
-from cafe_agent.booking_tools import Unanswered
+from cafe_agent.booking_tools import Answered, Unanswered
 
 BINARIES = ("initdb", "pg_ctl")  # pg_ctl starts the postgres binary installed beside it
 PACKAGED = Path("/usr/lib/postgresql")  # a Debian or Ubuntu package puts each version's binaries in <version>/bin
@@ -238,9 +238,14 @@ class Clock:
 
 def withhold(booking_system, system_call, did_work):
     """The call with its answer withheld: sent to booking_system only when did_work, so the store shows the work done
-    or not, and Unanswered either way, in place of the booking system's answer."""
+    or not, and Unanswered either way, in place of the booking system's answer. A call it sends whose database fails,
+    which the booking system answers Unanswered itself, fails here, since the store may then lack the work did_work
+    says was done; the booking system's log has the error that caused it."""
     if did_work:
-        booking_system.call(system_call)
+        reply = booking_system.call(system_call)
+        assert isinstance(reply, Answered), (f"the booking system gave the withheld {system_call.tool} call no answer "
+                                             "of its own: its store failed, as its logged error says, and may lack "
+                                             "the work the call was to do")
     return Unanswered()
 
 

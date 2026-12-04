@@ -4,7 +4,8 @@ store, and it knows nothing of conversations, yeses or re-hold counts: those are
 
 The booking tools reach it by a direct call through the interface they call now: `call` takes one of their
 SystemCalls (cafe_agent.booking_tools: HOLD, BOOK or RELEASE, with the arguments the tools send) and returns its
-Answered, so the tools did not change but by a hold call's request key (AD-3). Its answers:
+Answered, or Unanswered when its database failed (below), so the tools did not change but by a hold call's request
+key (AD-3). Its answers:
 - a hold gets the smallest free table that seats the party, for one sitting: from the start time to the start time
   plus SITTING (claims.md C-14, C-15, C-18). It answers {"answer": "held", "hold_id": ...}, or {"answer": "taken"}
   when no table that seats the party is free for the whole sitting. A table is free when no hold or reservation of
@@ -29,8 +30,17 @@ hold whose start time is not on the hour or the half hour (C-16), whose start is
 clock (cafe_agent.window, R-14), or whose request key the store has with other terms, raises ValueError, an input
 error that stores nothing, not an answer: the booking tools refuse such a hold before calling, and send a new key for
 each hold they ask for, so this is only a safety net, and C-01 keeps its three answers (AD-3). A
-booking does not check the window: a hold placed inside it is booked while the hold lasts (C-26). Every call is
-answered: a call gets no answer only when a test's switch withholds it (throwaway_store.withhold; AD-4).
+booking does not check the window: a hold placed inside it is booked while the hold lasts (C-26).
+
+A call whose database fails gets no answer: `call` returns Unanswered when one of the call's statements runs past
+STATEMENT_TIME_LIMIT, or the call's connection or the server fails (psycopg's OperationalError), as on a hosted
+Postgres that drops a connection, restarts or cannot be reached (D9, AD-7). It may have done its work before its answer
+was lost, so the booking tools send it once more and, when that too gets no answer, report it as not known (AD-5,
+R-16): a failure that did nothing is reported as one that may have done its work. A connection that failed is
+replaced at the next call, so one failure fails no later call; a connection the server ended is known to have failed
+only once a call uses it, so that call gets no answer. Each BookingSystem has a connection of its own, made at its
+first call. Any other error, as of a statement the store's schema does not fit, is a fault of the program and raises.
+A call also gets no answer when a test's switch withholds it (throwaway_store.withhold; AD-4).
 
 A hold expires with no job to remove it (AD-3): its expiry is compared with the clock, in the call's transaction,
 when the hold or its table is used. An expired hold lapses, leaving the store, when a booking of it is asked for, or
@@ -50,18 +60,40 @@ The café's tables are data in the store, which set_tables changes with no chang
 The ids come from the store's sequences, so a fresh store issues H-1, H-2, ... and SUN-1, SUN-2, ...; a hold that
 loses a race uses up a hold id, so the ids can skip one.
 """
+import logging
 from datetime import datetime, timedelta
 
 import psycopg
+from psycopg.conninfo import conninfo_to_dict
 
 from cafe_agent import window
 from cafe_agent.booking_tools import (BOOK, BOOKED, HELD, HOLD, HOLD_EXPIRED, RELEASE, RELEASED, TAKEN, Answered,
-                                     is_start_time)
+                                     Unanswered, is_start_time)
+
+log = logging.getLogger(__name__)
 
 SITTING = timedelta(minutes=90)  # how long a hold or a booking keeps its table (claims.md C-15)
 HOLD_LIFETIME = timedelta(minutes=10)  # an unconfirmed hold expires this long after it was placed (claims.md C-03)
 FIRST_TABLES = ((1, 2), (2, 2), (3, 4), (4, 4), (5, 8))  # (table number, seats): the café's tables (claims.md C-14)
 HOLD_TRIES = 10  # a hold that loses this many races for a table in a row fails, rather than retry forever (_hold)
+# The longest one statement of a call may run, its waits for locks included, before the server ends it and the call
+# gets no answer (D9, AD-7). Long enough for the waits the booking system has by design, each well under it: a second
+# booking of one hold waits for the first to commit (SITTING_SQL, FOR UPDATE), a few milliseconds, and a deadlock
+# between two holds is ended by Postgres after its deadlock_timeout, 1 s by default, and tried again (_hold), so the
+# limit ends neither. Short enough that a call that hangs, sent twice (AD-5), keeps the visitor's turn waiting about
+# 10 s, not without end; a statement that ran past it on a busy server costs a visitor "not known" when it did nothing.
+STATEMENT_TIME_LIMIT = timedelta(seconds=5)
+# The longest making a connection may take before the call gets no answer, so a server that cannot be reached does
+# not keep the turn waiting minutes on the network's own timeout. Whole seconds, as libpq takes it; as long as
+# STATEMENT_TIME_LIMIT, for the same turn.
+CONNECT_TIME_LIMIT = 5
+# How a connection that was lost with no reset, as by a network partition or a server's host gone while a statement
+# runs, is found out: once a connection has been silent 5 s, the client probes the server's host each second, and
+# after 3 probes unanswered the connection fails and the call gets no answer, about 8 s after the host was last heard
+# from. The server's own STATEMENT_TIME_LIMIT cannot end such a wait, and the system's keepalive defaults (about 2 hours
+# on Linux) would keep the turn waiting. A live host answers the probes however long a statement runs, so they end no
+# call a server is still answering. Seconds, as libpq takes them; they apply to TCP, not to a Unix socket.
+KEEPALIVES = {"keepalives": 1, "keepalives_idle": 5, "keepalives_interval": 1, "keepalives_count": 3}
 
 # A hold and the reservation it is booked as are one row of table_sitting, so the one exclusion constraint covers
 # both: a reservation in a table of its own would leave a moment, while a hold is booked, when a second hold of the
@@ -157,24 +189,49 @@ def create_store(conninfo, tables=FIRST_TABLES):
 
 class BookingSystem:
     """The booking system on the store at conninfo (one made by create_store). clock() gives the time now, as a
-    datetime with a time zone; it is given, so a test can set it. close() closes its connection."""
+    datetime with a time zone; it is given, so a test can set it. It connects at its first call, and close() closes
+    its connection. For one thread at a time."""
 
     def __init__(self, conninfo, clock):
-        self._conn = psycopg.connect(conninfo, autocommit=True)
+        self._conninfo = conninfo
+        self._conn = None  # none until the first call
         self._clock = clock
 
     def close(self):
-        self._conn.close()
+        if self._conn is not None:
+            self._conn.close()
 
     def call(self, system_call):
-        """Answer one call of the booking tools (a cafe_agent.booking_tools.SystemCall) with its Answered."""
+        """Answer one call of the booking tools (a cafe_agent.booking_tools.SystemCall) with its Answered, or with
+        Unanswered when the database failed (D9, AD-7)."""
         answer = {HOLD: self._hold, BOOK: self._book, RELEASE: self._release}[system_call.tool]
-        return Answered(answer(**system_call.args))
+        try:
+            self._connect()
+            return Answered(answer(**system_call.args))
+        except psycopg.OperationalError:
+            # Logged, as the service has no other record of why: the trace shows only that the call got no answer
+            log.exception("The database failed in a %s call, which gets no answer", system_call.tool)
+            return Unanswered()
+
+    def _connect(self):
+        """Make the connection the calls use, when there is none yet or the one there is failed (psycopg has it
+        closed), with the time limits and KEEPALIVES set as it is made, the statement time limit after the options
+        conninfo names, such as the throwaway store's search_path. A connection that cannot be made raises
+        OperationalError, as a failed call does."""
+        if self._conn is not None and not self._conn.closed:
+            return
+        if self._conn is not None:
+            self._conn.close()
+        limit = f"-c statement_timeout={int(STATEMENT_TIME_LIMIT / timedelta(milliseconds=1))}"
+        options = f"{conninfo_to_dict(self._conninfo).get('options', '')} {limit}".strip()
+        self._conn = psycopg.connect(self._conninfo, autocommit=True, connect_timeout=CONNECT_TIME_LIMIT,
+                                     options=options, **KEEPALIVES)
 
     def set_tables(self, tables):
         """The café's tables become `tables`, (number, seats) pairs (C-14): a new number adds a table, a number the
         list has gets its new seats, and a table left out is removed. A hold or reservation keeps its table, so a
         list that leaves out a table one is for raises psycopg.errors.ForeignKeyViolation and changes nothing."""
+        self._connect()
         with self._conn.transaction():
             self._conn.execute("DELETE FROM cafe_table WHERE number <> ALL(%s)", ([n for n, _ in tables],))
             with self._conn.cursor() as cur:
