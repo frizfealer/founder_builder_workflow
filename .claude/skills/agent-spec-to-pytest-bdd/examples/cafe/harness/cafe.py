@@ -6,6 +6,10 @@ system's result (harness/real.py) back to the agent. The agent is given what a t
 payload and is_error, and nothing a checker reads. A result marked as an error is an unanswered call: harness/real.py
 gives "no answer" so, and the café agent sends only data.json's tools (tests/test_cafe_slot.py checks their names and
 arguments against data.json).
+
+The slot's 'model failure' event, the World line in which the agent's AI model call fails (R-17), is forced here, at
+the boundary with the Claude API, an outside system: the agent's next model call raises the Anthropic SDK's error, as
+the SDK raises it after its own retries, and costs nothing. The agent's program then answers as it would in service.
 """
 import sys
 
@@ -15,6 +19,9 @@ CAFE_AGENT = HERE.parents[4] / "examples" / "cafe_reservation_agent"
 if str(CAFE_AGENT) not in sys.path:
     sys.path.insert(0, str(CAFE_AGENT))
 
+import anthropic  # noqa: E402
+import httpx2  # noqa: E402  (the Anthropic SDK's HTTP client)
+
 from cafe_agent.booking_tools import Answered, SystemCall, Unanswered  # noqa: E402
 from cafe_agent.conversation import MODEL, Conversation, Say, streamed  # noqa: E402
 
@@ -22,20 +29,33 @@ NAME = "cafe"
 
 
 class CafeAgentInSlot:
+    """The café agent on the Messages API call `create` (cafe_agent.conversation.Conversation), reading the café's
+    clock `clock`."""
     name = NAME
 
-    def __init__(self, conversation):
-        self.conversation = conversation
+    def __init__(self, create, clock):
+        self._create = create
+        self._model_fails = False  # the slot played a 'model failure' event, which the agent's next model call meets
+        self.conversation = Conversation(self._model_call, clock)
         self._turn = None  # the agent's turn in progress: a Conversation.reply generator
 
     def act(self, events):
         last = events[-1]
+        if last["kind"] == "model failure":  # the agent goes on from the event before it, and its next model call fails
+            self._model_fails = True
+            return self.act(events[:-1])
         if last["kind"] == "visitor":
             assert self._turn is None, "the visitor spoke while the café agent's turn was not over"
             self._turn = self.conversation.reply(last["text"])
             return self._next(None)
         assert last["kind"] == "result" and self._turn is not None, f"no call of the café agent is waiting for {last}"
         return self._next(Unanswered() if last["is_error"] else Answered(last["payload"]))
+
+    def _model_call(self, **request):
+        if self._model_fails:
+            self._model_fails = False
+            raise anthropic.APIConnectionError(request=httpx2.Request("POST", "https://api.anthropic.com/v1/messages"))
+        return self._create(**request)
 
     def _next(self, sent):
         """The next action: what the agent says up to its next call to the booking system, and that call; or, when
@@ -71,4 +91,4 @@ def in_slot(clock):
         assert model == llm.model, f"the café agent asked for {model}, the ledger prices {llm.model}"
         return llm.stream("agent", **request)
 
-    return CafeAgentInSlot(Conversation(streamed(stream), clock))
+    return CafeAgentInSlot(streamed(stream), clock)

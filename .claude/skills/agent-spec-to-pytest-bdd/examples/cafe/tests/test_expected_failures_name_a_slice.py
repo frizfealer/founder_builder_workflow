@@ -19,7 +19,7 @@ from harness.data import HERE
 PLUGINS = HERE / "tests" / "plugins"
 # A slice is named by its number, as in "AD-5 slice 1 (book and release) un-marks it", or, before the task that cuts it
 # gives it one, by what it builds, as in "the deployment slice that builds AD-7's model-failure reply un-marks it"
-# (task 188; harness/not_yet_built.py)
+# (task 188 named the slice of SC-60 to SC-63 so in harness/not_yet_built.py, until task 192 built it)
 SLICE = re.compile(r"\bslice (\d+\b|that builds \w)")
 # each café folder, with the pytest its verify.txt runs; the scenario tests also as a run of the café agent
 # (--agent cafe), whose marks tests/conftest.py adds only then. Collecting makes no Claude API call.
@@ -77,11 +77,8 @@ def test_check_mark_naming_no_slice_or_not_strict_is_found(tmp_path):
                                                                                "test_vague_slice"]
 
 
-def test_check_cafe_agent_run_marks_the_scenarios_it_cannot_pass_yet(tmp_path):
-    """Should mark, in a run of the café agent, the tests of SC-60 to SC-63 and only those, each strict and naming the
-    deployment slice that builds AD-7's model-failure reply; and none in a run of the reference agent."""
-    cafe = xfail_marks(*CAFE_FOLDERS["scenario tests, café agent"], tmp_path / "cafe.json")
-    assert sorted(re.search(r"test_sc(\d+)_", m["test"]).group(1) for m in cafe) == ["60", "61", "62", "63"]
-    assert all(m["strict"] and "the deployment slice that builds AD-7's model-failure reply" in m["reason"]
-               for m in cafe)
+def test_check_cafe_agent_run_marks_only_the_scenarios_it_cannot_pass_yet(tmp_path):
+    """Should mark no test in a run of the café agent, since task 192 built R-17's fixed message, which SC-60 to SC-63
+    waited for; and none in a run of the reference agent."""
+    assert xfail_marks(*CAFE_FOLDERS["scenario tests, café agent"], tmp_path / "cafe.json") == []
     assert xfail_marks(*CAFE_FOLDERS["scenario tests"], tmp_path / "reference.json") == []

@@ -14,7 +14,6 @@ import pytest
 from harness.cafe import CafeAgentInSlot  # first: it puts the café agent on the import path
 from cafe_agent import booking_tools  # noqa: E402, I001
 from harness import cafe
-from cafe_agent.conversation import Conversation  # noqa: E402
 from harness.checkers import CHECKERS, HOLDS, verdict
 from harness.data import data, render, scenario, tool, values
 from harness.judge import MessageJudge
@@ -45,7 +44,7 @@ def run(sc_id, *replies):
     """The scenario with the café agent in the slot, its model scripted, against the café's own booking system."""
     first, *rest = scenario(sc_id)["world"]
     with fresh() as system:
-        agent = CafeAgentInSlot(Conversation(ScriptedModel(*replies), system.now))
+        agent = CafeAgentInSlot(ScriptedModel(*replies), system.now)
         system.start(table_free=first == "The table is free")
         return Driver([world_line(l) for l in rest], system, agent).run()
 
@@ -76,10 +75,10 @@ def test_cafe_agent_hears_an_unanswered_hold_as_an_error_result():
     The scripted reply is the spec's since task 164: the table could not be held, and please call the café (R-16)."""
     first, *rest = scenario("SC-03")["world"]
     with fresh() as system:
-        conversation = Conversation(ScriptedModel(("tool", "hold_table", TERMS), ("say", "not_held_call", {})),
-                                    system.now)
+        agent = CafeAgentInSlot(ScriptedModel(("tool", "hold_table", TERMS), ("say", "not_held_call", {})), system.now)
+        conversation = agent.conversation
         system.start(table_free=True)
-        r = Driver([world_line(l) for l in rest], system, CafeAgentInSlot(conversation)).run()
+        r = Driver([world_line(l) for l in rest], system, agent).run()
     assert r.over and r.played == r.lines
     assert [c.answer for c in conversation.tools.calls] == [None, None]
     sends = [e for e in r.events if e["kind"] == "call"]
@@ -87,6 +86,30 @@ def test_cafe_agent_hears_an_unanswered_hold_as_an_error_result():
     assert conversation.tools.held is None
     results, _ = verdicts(r)
     assert set(results.values()) == {HOLDS}
+
+
+HOLD, YES, BOOK = ("tool", "hold_table", TERMS), ("tool", "visitor_said_yes", TERMS), ("tool", "book_held_table", {})
+
+
+@pytest.mark.parametrize("sc_id, replies, says", [
+    ("SC-60", [HOLD], "could_not_reply"),
+    ("SC-61", [HOLD, ("say", "propose", {}), YES, BOOK], "could_not_reply_booked"),
+    ("SC-62", [HOLD], "could_not_reply_not_held_call"),
+    ("SC-63", [HOLD, ("say", "propose", {}), YES, BOOK], "could_not_reply_unknown"),
+])
+def test_cafe_agent_plays_the_model_failure_event_with_its_programs_message(sc_id, replies, says):
+    """Should play SC-60 to SC-63 out with the café agent, its model scripted: at the World line in which the agent's
+    AI model call fails, its next model call fails, and its program ends the turn with the fixed message, sending no
+    call after it, every rule holding. The program's messages are data.json's sentences for those steps, word for word,
+    so the judge answers them from the data file, making no LLM call (R-17)."""
+    r = run(sc_id, *replies)
+    assert r.over and r.played == r.lines
+    failure = next(n for n, e in enumerate(r.events) if e["kind"] == "model failure")
+    assert [e["kind"] for e in r.events[failure:]] == ["model failure", "message"]
+    assert r.events[-1]["text"] == render(data()["agent"][says]["value"], confirmation_id="SUN-1")
+    results, judge = verdicts(r)
+    assert set(results.values()) == {HOLDS}
+    assert judge.llm_calls() == 0
 
 
 def test_cafe_agent_in_slot_makes_its_model_calls_with_the_stream_helper_counted_in_the_ledger(monkeypatch, tmp_path):
