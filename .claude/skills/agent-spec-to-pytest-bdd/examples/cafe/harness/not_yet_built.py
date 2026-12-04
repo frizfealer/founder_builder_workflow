@@ -20,7 +20,11 @@ NOT_YET_BUILT = {}
 # AD-7's model-failure reply is built: when an AI model call of a turn fails, the agent's program, not the model, ends
 # the turn with R-17's fixed message (task 188; the slice has no number yet, as task 189 cuts the deployment's slices).
 # The reference agent and its variants play them today, so they are marked only in a run with --agent cafe
-# (tests/conftest.py), and every other test plays them. The slice that builds the reply removes them here.
+# (tests/conftest.py), and every other test plays them. Their strict marks fail only in that run, which makes Claude API
+# calls and is paid, so the default run of this folder's suite never finds them stale: it keeps requiring them
+# (tests/test_expected_failures_name_a_slice.py, test_check_cafe_agent_run_marks_the_scenarios_it_cannot_pass_yet).
+# The slice that builds the reply therefore, in one change, removes the four entries here, changes that test, which
+# names SC-60 to SC-63, and teaches harness/cafe.py the "model failure" event, which CafeAgentInSlot.act refuses today.
 DEPLOYMENT_SLICE = "the deployment slice that builds AD-7's model-failure reply un-marks it (R-17)"
 NOT_YET_BUILT_BY_CAFE_AGENT = {sc: DEPLOYMENT_SLICE for sc in ("SC-60", "SC-61", "SC-62", "SC-63")}
 

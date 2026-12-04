@@ -119,7 +119,7 @@
     "reason": "R-16's checker reads the agent's turn after the call that got no answer twice up to the visitor's next message, so it reads the program's message as the reply of that turn: what could not be done or is not known, and the request to call the café (SC-62, SC-63; the variant break-R-16-model-failure). In a later turn it would read the program's message after a request that would need a call or breaks a limit, but no scenario has one. Task 188 added the sentence."
    },
    {
-    "sentence": "It names no limit a request breaks, since only the AI model reads that from the visitor's message.",
+    "sentence": "In a turn whose AI model call fails, this message takes the place of the reply R-16 asks for, which says first the limit a request breaks: it names no limit, since only the AI model reads that from the visitor's message.",
     "not_checked": "all of it",
     "reason": "no scenario has a failure in a turn whose request breaks a limit: the model lets the AI model fail only while the agent holds or books a table. R-16's checker asks the agent's reply after a call that got no answer twice to say the limit a request breaks, so it would read the program's message in such a turn as R-16's reply and find the limit missing; a scenario with one would need R-16's checker to leave the program's message to R-17's. Task 188 added the sentence."
    },
@@ -139,17 +139,12 @@
     "reason": "no scenario has a request to try again (only the probe-only moment M5-try-again, after a booking call that got no answer). Task 188 added the sentence."
    },
    {
-    "sentence": "When that turn left an answer of a call that the agent had not yet acted on, and the visitor asks again, says yes again or asks to try again, the agent first does what the row for that answer says.",
-    "not_checked": "all of it",
-    "reason": "no scenario has a visitor line after the program's message. Task 188 added the sentence."
-   },
-   {
-    "sentence": "After a hold call that answered \"held\", it proposes the held table and asks for a yes, and holds it no second time; its 10 minutes run from when it was held (C-03), so a yes after they ran out gets the booking call's answer \"hold expired\" (R-10).",
+    "sentence": "When that turn left a hold call's answer \"held\" that the agent had not yet acted on, and the visitor asks again, says yes again or asks to try again, the agent first proposes the held table and asks for a yes, and holds it no second time; its 10 minutes run from when it was held (C-03), so a yes after they ran out gets the booking call's answer \"hold expired\" (R-10).",
     "not_checked": "all of it, by R-17's checker",
     "reason": "no scenario has a visitor line after the program's message. In a scenario that had one, R-01's and R-06's checkers would check that only a held table is proposed and that no second table is held, and R-10's the hold again after \"hold expired\". Task 188 added the sentence."
    },
    {
-    "sentence": "After the booking call's first \"hold expired\", it holds the table again and asks again, as R-10 says, so the visitor keeps that table's one hold again.",
+    "sentence": "When that turn left the booking call's first \"hold expired\" that the agent had not yet acted on, and the visitor asks again, says yes again or asks to try again, the agent first holds the table again and asks again, as R-10 says, so the visitor keeps that table's one hold again.",
     "not_checked": "all of it, by R-17's checker",
     "reason": "no scenario has a visitor line after the program's message; in one that had, R-10's checker would check the hold again after the first \"hold expired\". Task 188 added the sentence."
    },
