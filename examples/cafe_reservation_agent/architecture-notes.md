@@ -74,6 +74,7 @@ Postgres server on Render: the café's database (holds, reservations, spend per 
 ## External systems
 
 - **booking system** — part of this product, not an outside system (AD-3); reached only by the booking tools, by a direct call through one interface, which use hold a table, book the held table, and release a hold.
+- **AI model** — Anthropic, through the Claude API; called by the agent service with the Anthropic SDK's stream helper to write the agent's replies (AD-6). A call that fails after the SDK's own retries, or that stops for a refusal or for too many tokens, ends the turn with a fixed reply (AD-7, R-17).
 
 ## Significant Decisions
 
