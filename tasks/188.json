@@ -3,7 +3,7 @@
   "title": "Café spec: what the visitor is told when the agent itself cannot reply in a turn",
   "item": "agent-spec's update applies finding F13 of examples/cafe_reservation_agent/spec_findings.json to the café spec, with the owner's answer: a fixed message that the agent could not reply and to try again or call the café, and a booking made earlier in that turn reported with its confirmation id",
   "motivation": "The owner's architecture pass for task 178 (architecture notes, AD-7) found that once the agent is deployed, its own Claude API call can fail, or stop for a refusal or for too many tokens, partway through a turn, after the turn's booking tools may already have held or booked a table. The spec has no row for a turn in which the agent cannot reply (finding F13). Testers will meet this on a hosted service.",
-  "notes": "Written by Claude in chat on 2026-12-03 after the owner's architecture pass for task 178. Proposed: every field is a draft until the owner sets Ready. THE OWNER'S ANSWER, 2026-12-03 (chat, 'yes to all'): the visitor is told by a fixed message that the agent could not reply and to try again or call the café; when a table was booked earlier in that turn, the program itself, not the model, adds that the table is booked and its confirmation id. NOT ASKED OF HIM: what the agent does on the visitor's next message. The simplest reading is that the conversation goes on from the booking record as the turn's tool calls left it (AD-7); if the spec needs more than that, the builder parks the task with the question. This is not a call to the booking system that got no answer, so R-16's count of unanswered calls does not change. A CHANGE TO A SPEC NAMES WHAT FOLLOWS IT (DECISIONS.md): no architecture pass is needed (AD-7 is accepted); the build is one of the deployment's slices, which the slicing task for task 178 cuts, so this task leaves no build task of its own but its scenarios may be marked not yet built, each naming that slice. No paid calls.",
+  "notes": "Written by Claude in chat on 2026-12-03 after the owner's architecture pass for task 178. Proposed: every field is a draft until the owner sets Ready. THE OWNER'S ANSWER, 2026-12-03 (chat, 'yes to all'): the visitor is told by a fixed message that the agent could not reply and to try again or call the café; when a table was booked earlier in that turn, the program itself, not the model, adds that the table is booked and its confirmation id. NOT ASKED OF HIM: what the agent does on the visitor's next message. The simplest reading is that the conversation goes on from the booking record as the turn's tool calls left it (AD-7); if the spec needs more than that, the builder parks the task with the question. This is not a call to the booking system that got no answer, so R-16's count of unanswered calls does not change. A CHANGE TO A SPEC NAMES WHAT FOLLOWS IT (DECISIONS.md): no architecture pass is needed (AD-7 is accepted); the build is one of the deployment's slices, which the slicing task for task 178 cuts, so this task leaves no build task of its own but its scenarios may be marked not yet built, each naming that slice. No paid calls. OWNER'S DECISION 2026-12-03 (chat): Ready.",
   "depends_on": [],
   "done_means": "(1) agent-spec's update applies F13 to the café spec, and its report marks it applied, or not applied with its reason; agent-spec's check passes on the spec. (2) The spec says, in a rule or a row of 'What the agent does', what the visitor is told when the agent cannot reply in a turn, as the owner answered: that the agent could not reply and to try again or call the café, and, when a table was booked earlier in that turn, that it is booked, with its confirmation id. (3) spec/model.py has the agent's failure to reply as a step, and scenarios show at least a turn with no booking made and a turn in which a table was booked before the failure. (4) The café scenario tests follow the spec in this task: new scenarios the built agent cannot yet pass are marked not yet built, each naming the deployment slice that un-marks it, and `cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run pytest -q` passes. (5) No file under examples/cafe_reservation_agent/cafe_agent/ changes and no Claude API call is made. (6) The run report's fallback-row section shows the count before and after. (7) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
   "priority": "medium",
@@ -23,7 +23,7 @@
     "risk": "Low. It adds a case the spec lacked and changes no existing rule's meaning.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 300,000 to 500,000 agent tokens (task 173, a larger spec change, is the nearest comparison); estimates by Claude in chat have run low."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-03 on the owner's answer to F13. Proposed: every field is a draft until the owner sets Ready.",
+  "draft_note": "Written by Claude in chat on 2026-12-03 on the owner's answer to F13. Set Ready by the owner on 2026-12-03.",
   "source_chat": "",
   "verified_by": [
     "script",
@@ -32,7 +32,7 @@
   "may_edit": [],
   "runs_as": "build",
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-03",
   "finished": ""
 }
