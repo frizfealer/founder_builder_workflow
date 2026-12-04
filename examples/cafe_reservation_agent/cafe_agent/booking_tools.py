@@ -2,7 +2,8 @@
 
 They keep one conversation's booking record, the held table and its terms, the visitor's yes and the proposal it
 answers, whether that proposal was withdrawn, how many times each table's hold expired, how each call ended, and the
-table booked last with its confirmation id, and they refuse what the rules forbid, so a rule holds even when the conversation agent's model errs:
+table booked last with its confirmation id, and they refuse what the rules forbid, so a rule holds even when the
+conversation agent's model errs:
 - a hold is refused for a party of more than MAX_PARTY, the largest table (D5, R-02), and so is a change to one,
   before the held table is released. The refusal asks for a new party size;
 - a hold is refused for a start time that is not on the hour or the half hour (C-16, R-13). A change to one lets go

@@ -13,6 +13,7 @@ yes to the proposal just shown is the yes, and the model reports it with visitor
 reply in a turn, the agent's program, not the model, tells the visitor so, from the booking record (R-17, AD-7).
 """
 import json
+import logging
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 
@@ -23,6 +24,8 @@ from cafe_agent.booking_tools import (BOOKING_NO_ANSWER, CHANGE_NO_ANSWER, GIVEN
                                       MAX_EXPIRIES, MAX_PARTY, WITHDRAWAL_NO_ANSWER, BookingTools, Terms)
 from cafe_agent.window import WINDOW, on_cafe_clock
 
+log = logging.getLogger(__name__)
+
 MODEL = "claude-sonnet-5-5"
 EFFORT = "low"  # a chat turn with at most a few tool calls
 MAX_TOKENS = 4000
@@ -31,9 +34,18 @@ MAX_TOKENS = 4000
 # back with empty text; the thinking is billed the same under either display.
 THINKING = {"type": "adaptive", "display": "summarized"}
 MAX_MODEL_CALLS_PER_TURN = 8  # a refused tool call reaches no booking system, so nothing else bounds a turn
+
+
+class IncompleteResponse(Exception):
+    """A streamed response that ended with no error before its whole message came (streamed): with no message_start
+    event, which the SDK's stream helper then has no message for, or with no message_stop, the message then having no
+    stop reason."""
+
+
 # How a model call fails, after the Anthropic SDK's own retries: the SDK's errors, an error event in the stream among
-# them, and a connection lost while the response streams, which the SDK passes on from its HTTP client as it is
-MODEL_CALL_FAILURES = (anthropic.APIError, httpx2.TransportError)
+# them, a connection lost while the response streams, which the SDK passes on from its HTTP client as it is, and a
+# stream that ends early with no error
+MODEL_CALL_FAILURES = (anthropic.APIError, httpx2.TransportError, IncompleteResponse)
 # The stop reasons of a response that ends with no reply: a refusal, and too many tokens, for the response or for the
 # model's context window
 NO_REPLY_STOP_REASONS = ("refusal", "max_tokens", "model_context_window_exceeded")
@@ -263,12 +275,17 @@ def streamed(stream, on_text=lambda piece: None):
     """The Messages API call a Conversation is given, made with the Anthropic SDK's stream helper (architecture notes,
     AD-6): `stream(**request)` is `client.messages.stream`, or a call that gives what it gives. Each piece of the
     response's text is given to on_text(piece) as the model writes it, and the call returns the stream's final
-    message, the whole response, as `client.messages.create` would, so a trace records that message (task 177)."""
+    message, the whole response, as `client.messages.create` would, so a trace records that message (task 177). A
+    stream that ends before its whole message came raises IncompleteResponse."""
     def create(**request):
         with stream(**request) as events:
+            seen = set()
             for event in events:
+                seen.add(event.type)
                 if event.type == "text":  # the SDK's event for a piece of a text block, beside the raw events
                     on_text(event.text)
+            if not {"message_start", "message_stop"} <= seen:
+                raise IncompleteResponse(f"the response's stream ended with no error after the events {sorted(seen)}")
             return events.get_final_message()
 
     return create
@@ -352,6 +369,9 @@ class Conversation:
                                         output_config={"effort": EFFORT}, system=system, tools=TOOLS,
                                         messages=self._messages)
                 except MODEL_CALL_FAILURES:  # the recorder records the error with the model call
+                    # Logged too, as an untraced service has no other record of why: with no logging set up, Python
+                    # writes it and its traceback to stderr, as for a key the API refuses
+                    log.exception("The model call failed; the turn ends with the program's message")
                     break
                 if r.stop_reason in NO_REPLY_STOP_REASONS:
                     break

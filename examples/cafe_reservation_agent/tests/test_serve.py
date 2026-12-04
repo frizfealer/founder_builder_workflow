@@ -275,8 +275,11 @@ def cut_off(*chunks):
     (cut_off(*streamed_response(("text", PARTIAL))[:-3]), PARTIAL),
     (streamed_response(("text", PARTIAL), stop_reason="refusal"), PARTIAL),
     (streamed_response(("text", PARTIAL), stop_reason="max_tokens"), PARTIAL),
+    (streamed_response(("text", PARTIAL))[:-2], PARTIAL),
+    (streamed_response(("text", PARTIAL))[1:], []),
 ], ids=["failed", "failed partway through its stream", "connection lost partway through its stream",
-        "stopped for a refusal", "stopped for max_tokens"])
+        "stopped for a refusal", "stopped for max_tokens", "stream ended with no error before its stop reason",
+        "stream with no message_start"])
 def test_turn_whose_model_call_fails_ends_with_the_programs_message_and_its_conversation_goes_on(
         page, claude, response, pieces):
     """Should end the stream of a turn whose model call fails, or stops with no reply, with the program's fixed message
@@ -294,11 +297,21 @@ def test_turn_whose_model_call_fails_ends_with_the_programs_message_and_its_conv
                                                  ("user", "Tomorrow.")]
 
 
+def test_turn_whose_model_call_fails_logs_its_error(page, claude, caplog):
+    """Should log the error of a model call that fails, with its traceback, so the service's output says why the turn
+    could not reply also when no trace records it."""
+    claude.responses.append(400)
+    assert page.say(page.open(), "A table, please.")[1][-2:] == [("message", {"text": FIXED}), ("end", {})]
+    [logged] = [r for r in caplog.records if r.name == "cafe_agent.conversation"]
+    assert logged.levelname == "ERROR" and isinstance(logged.exc_info[1], anthropic.BadRequestError)
+
+
 def test_turn_whose_booking_call_raises_ends_its_conversation(page, claude, store):
     """Should end the conversation of a turn whose call to the booking system raises after the model asked for it, so
     no later turn sends the model a tool call with no result, which the Messages API refuses: its next message is
-    answered that it has ended, sending nothing to the model."""
-    claude.responses += tool_then(*PROPOSAL)
+    answered that it has ended, sending nothing to the model; and go on answering another conversation."""
+    claude.responses += [streamed_response(("tool", "hold_table", TERMS), stop_reason="tool_use"),
+                         streamed_response(("text", ["Which day?"]))]
     with psycopg.connect(store, autocommit=True) as conn:
         conn.execute("DROP TABLE table_sitting")  # the booking system's hold call raises
     raised = page.open()
@@ -306,6 +319,7 @@ def test_turn_whose_booking_call_raises_ends_its_conversation(page, claude, stor
         200, [("working", {}), ("end", {})])
     assert page.say(raised, "Yes.") == (404, [("ended", {"text": serve.ENDED})])
     assert len(claude.requests) == 1
+    assert page.say(page.open(), "A table, please.")[1][-2:] == [("message", {"text": "Which day?"}), ("end", {})]
 
 
 def test_turn_that_reaches_the_most_model_calls_ends_with_the_programs_message(page, claude):
@@ -349,9 +363,11 @@ console.log(JSON.stringify(elements.messages.children.map((li) => [li.className,
 
 
 def shown(events, tmp_path):
-    """The messages the chat page shows after these events of a turn, each (its kind, its text). Needs Node on PATH."""
+    """The messages the chat page shows after these events of a turn, each (its kind, its text). Skips the test when
+    Node is not on PATH (pyproject.toml)."""
     node = shutil.which("node")
-    assert node, "this test runs the chat page's script in Node, which is not on PATH"
+    if node is None:
+        pytest.skip("this test runs the chat page's script in Node, which is not on PATH")
     script = tmp_path / "page.js"
     script.write_text(PAGE_IN_NODE, encoding="utf-8")
     run = subprocess.run([node, str(script), str(serve.PAGE), json.dumps(events)], capture_output=True, text=True,
