@@ -20,10 +20,13 @@
     "manager",
     "agent-spec"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 934263,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-04",
-  "finished": "",
+  "finished": "2026-12-04",
   "summary": {
     "what": [
       "The manager first counts the spec gaps past builds met, and how often a cautious default would have matched what you later answered.",
@@ -36,5 +39,31 @@
     "risk": "Medium. A default you would not have chosen gets built before you see it. The guards are the count first, the three stops, and the report line that lets you reverse it.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 400,000 to 800,000 agent tokens; estimates by Claude in chat have run low, by about three times on task 188."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-04 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Written by Claude in chat on 2026-12-04 on the owner's word. Proposed: every field is a draft until the owner sets Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/198-1.md), job c on line (1): the count leaves out F1, F2, F9 to F13, task 106's findings, design choices and the window limits",
+      "rejected": "RULING: FAILS",
+      "why": "Each exclusion falls outside 'a spec gap a build or slicing task met', and every excluded item the owner answered would lower the match rate, so none can move the count toward the bar.",
+      "would_change": "The owner saying his own architecture passes count as build rounds, a missing answered gap from a build task, or a count that met the bar while defaults were written after reading his answers."
+    },
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/198-2.md), job c on line (2): 'matches' read as the same reply, which decides the bar",
+      "rejected": "RULING: FAILS",
+      "why": "The plain reading is the notes' own words and the cheapest to undo, since a miss writes no rule and the owner's word can reverse it through a follow-up.",
+      "would_change": "The owner's word that 'matches' meant only the same calls and facts, together with which count is 'gaps' and whether G05 counts."
+    },
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/198-3.md), job c on line (2) after the fix pass: the bar fails on a cost under either reading, and G05 and G11 are left out of the match counts (17 of 22 cases, 10 of 15 items)",
+      "rejected": "RULING: FAILS",
+      "why": "Neither decision moves the verdict: over all 24 answered gaps it is 18 of 24, and with the exclusion 17 of 22, both under 4 of 5.",
+      "would_change": "The owner saying both that an in-action-only answer is a match and that 'cost a booking' means only a reservation wrongly made, lost or cancelled, which would meet the bar at 20 of 24."
+    },
+    {
+      "chosen": "No Proposed task file for the follow-up the builder proposed (a narrower trial on failure gaps only, the rule naming the exact reply); it is in the run report",
+      "rejected": "Drafting it as a Proposed task in this merge",
+      "why": "SKILL.md rule 2 lets an agent create a task only for an earlier problem or as a slice, and the follow-up is neither.",
+      "would_change": "The owner asking for the follow-up, or a slicing field on this task."
+    }
+  ]
 }

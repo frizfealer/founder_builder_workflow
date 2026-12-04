@@ -1,0 +1,630 @@
+{
+  "_about": {
+    "what": "Task 198's count, step 1 of its notes: every spec gap a build or slicing task met from 2026-11-25 to 2026-12-04, with its source files, whether existing rules settled it, the owner's later answer if any, and the cautious default; then, over the gaps he answered that the rule would reach, in how many his answer matches the default. tests/test_spec_gap_count.py checks each quote against its file and the result block against the rows.",
+    "gap": "A case the café spec (claims, rules, rows of 'What the agent does', model, scenarios) did not cover, or gave two answers to, met by a task whose runs_as is build: a spec update, a product slice or a slicing task. One row is one case. Rows sharing an item were put to the owner, or answered by him, as one question.",
+    "sources_read": "tasks/RUNS.md (every run from 2026-11-25 07:23 to 2026-12-04 13:52), tasks/advice and tasks/reviews of those tasks, the task files' decided_for_you, examples/cafe_reservation_agent/spec_findings.json, and the café spec's decision rows and interview log, which date each of his answers.",
+    "settled": "settled_by_rules names the rule or ruling that answered the case without the owner (a reading), or is null.",
+    "default": "Chosen per row by one order: (1) after a call that got no answer, or a turn the agent cannot reply to, the reply the spec already gives there (R-11, later R-16; R-17); (2) else the reply of the nearest row that sends no hold, booking or release and claims nothing it does not know; (3) else the fallback row R-12 (D-10). Where two readings of a rule differ, the one that holds and books less. Each default was written from the spec as it stood when the gap was met, but after reading his answer; that bias can only raise the match count.",
+    "match": "yes: an agent built with the default sends the same calls and says what his answer says. in action only: the same calls and the same facts about the table (held, booked, not known, free or taken) and the same place to turn, with a sentence his answer adds or words differently. no: the calls or those facts differ.",
+    "cost": "For each answer that is not a yes: narrow, the default could make, lose or cancel a reservation wrongly, or tell the visitor a reservation exists or not when that is not known, or spend or charge money; broad, also a visitor turned away from a table he could have had.",
+    "bar": "Set in task 198's notes before the count: the default matches his answer in at least 4 of every 5 gaps he answered, and no mismatch would have cost a booking or money. Applied to the plain reading of 'matches', the yes rows, counted both per case and per item; the in-action counts are given beside it and decide nothing. 'Cost a booking' is read to include a visitor turned away from a table he could have had, so a mismatch with a cost under either reading, narrow or broad, misses the bar; G10 and G19 cost only under the broad one, and the match count misses it under either.",
+    "reach": "The match counts take only the answered gaps the rule would reach: none that existing rules settled (G11), and none that names a stop, one of the three that still park for the owner (G05, whose stop field says no cautious default exists). answered_outside_the_rule lists them; with them the count was 18 of 24 cases and 10 of 16 items, also under 4 of 5.",
+    "excluded": [
+      "F1 and F2 of spec_findings.json: the owner's architecture pass after slice 119, not a build task; F2 (the café's tables, sittings and start times) is a fact only he holds, so it could only lower the match count.",
+      "F9 to F12: what follows from his decision in task 163, which runs as you, not gaps.",
+      "F13: met in task 178, his own architecture pass; the cases task 188 then met are G39 to G45.",
+      "The Gap findings of task 106: trial specs of an agent-spec iterate task, not a product build.",
+      "Choices in the booking system's and the deployment's design, such as task 130's answer for a hold lapsed by another conversation and task 194's access codes: the architecture notes', not the agent spec's.",
+      "Q3a to Q3c of 2026-11-28 (the 30 minutes, the 60 days, when the window is checked): limits he chose to add where Claude recommended none; no build met them as a gap."
+    ]
+  },
+  "rows": [
+    {
+      "id": "G01", "item": "I01", "class": "request", "met_by": "task 110 (spec update), its agent-spec check, finding F1",
+      "case": "A visitor asks which tables are free and gives the date, time and party size in the same message; the free-tables row asks again for what he gave.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "a visitor asks which tables are free and gives the date, time and party size in the same message"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "A message that asks which tables or times are free and also gives a date, time and party size is a request"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-11-25", "text": "D-07: it is a request: the agent holds that table and proposes it, and the visitor still has to say yes."},
+      "cautious_default": "The free-tables row as written: hold nothing, say it cannot list free tables, ask for the date, time and party size.",
+      "match": "no",
+      "cost_if_mismatch": {"narrow": false, "broad": false, "why": "Nothing is held or booked; the visitor gives the details again and his table is held then."}
+    },
+    {
+      "id": "G02", "item": "I02", "class": "request", "met_by": "task 110 (spec update), the follow-up of G01",
+      "case": "A question about free tables that gives only part of the date, time and party size.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "does the free-tables row still apply when the visitor gives only part of the date, time and party size, with the agent asking only for what is missing?"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "When a question about free tables gives only part of the date, time and party size, the agent says it cannot list free tables and asks only for what is missing."}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-11-25", "text": "D-08: the agent says it cannot list free tables and asks only for what is missing."},
+      "cautious_default": "The free-tables row: hold nothing, say it cannot list free tables, ask for the date, time and party size, all three.",
+      "match": "in action only",
+      "cost_if_mismatch": {"narrow": false, "broad": false, "why": "The default asks again for a detail he gave; nothing is held or booked."}
+    },
+    {
+      "id": "G03", "item": "I03", "class": "request", "met_by": "task 110 (spec update), its review",
+      "case": "Whether 'it states nothing about which tables or times are free' binds every message or only the reply to a question about free tables.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "should the sentence hold only when the visitor asks which tables or times are free? Recommended: yes"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "This holds for every message, so it also covers an agent that tells the visitor a free time unasked."}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-11-25", "text": "D-09: every message; only a hold call's answer says a table is free or taken."},
+      "cautious_default": "The wider reading: name no table or time as free or taken in any message unless a hold call's answer says so.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G04", "item": "I04", "class": "request", "met_by": "task 128 (spec update), claim C-20",
+      "case": "A visitor asks for a time in between while a table is held: does 'it holds nothing until they do' let go of the held table?",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "make explicit, as claim C-20 of kind missing, the release-first reading of a change to a time in between"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/interview-log.json", "quote": "Yes, when a visitor asks for a time in between while a table is held, the agent lets go of that table."}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-11-27", "text": "D-12: the agent lets go of that table."},
+      "cautious_default": "Hold nothing: release the held table and hold no other until the visitor gives a time on the hour or the half hour.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G05", "item": "I05", "class": "request", "met_by": "task 134 (product slice), the command to talk with the agent; finding F3",
+      "case": "Which date a day named by a word (tomorrow, Friday) is: the agent's prompt gives no date and no claim names a clock.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "The agent's prompt gives no date, so \"tomorrow\" is guessed."},
+        {"file": "examples/cafe_reservation_agent/spec_findings.json", "quote": "No claim, rule or scenario says what today is, which clock counts"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/interview-log.json", "quote": "when the visitor names a day by a word such as tomorrow or Friday, the agent works out the date from the café's clock"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-11-28", "text": "Q0, Q1 and Q4 (D-15): today comes from the café's clock in a fixed time zone, America/New_York; the agent works out the date and every proposal shows the full date with its weekday."},
+      "cautious_default": "Hold nothing for a day named by a word, and ask the visitor for the full date.",
+      "match": "no",
+      "cost_if_mismatch": {"narrow": false, "broad": false, "why": "The visitor is asked for the date; nothing is held or booked."},
+      "stop": "no cautious default exists: with no clock the spec cannot tell a date to come from one past, and the clock and its time zone are facts only he holds"
+    },
+    {
+      "id": "G06", "item": "I05", "class": "request", "met_by": "task 134 (product slice); finding F3",
+      "case": "A request for a date or time already past.",
+      "sources": [
+        {"file": "examples/cafe_reservation_agent/spec_findings.json", "quote": "what the agent does with a request for a time already past"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/interview-log.json", "quote": "a request for a date or time already past holds nothing: the agent says so and asks for a later one"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-11-28", "text": "Q2: it holds nothing; the agent says so and asks for a later one."},
+      "cautious_default": "Hold nothing, say the time cannot be held, ask for another time.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G07", "item": "I06", "class": "request", "met_by": "task 144 (spec update), point (a) of its park",
+      "case": "For a start already past, does the agent also say that the time has passed, besides stating the window?",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "(a) R-14 adds that for a start already past the agent also says that time has passed"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "it need not also say that the time has passed"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-11-29", "text": "D-18: no; R-14 keeps its text."},
+      "cautious_default": "R-14's reply as it stands: state the window and ask for another time, adding nothing.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G08", "item": "I07", "class": "request", "met_by": "task 144 (spec update), point (b), claim C-28",
+      "case": "A start outside the allowed window asked for while a table is held: is the held table let go?",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "(b) C-28: holding nothing also lets go of a table already held"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/interview-log.json", "quote": "yes, holding nothing also lets go of a table already held, as for C-20"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-11-29", "text": "D-16: yes, the agent lets go of that table."},
+      "cautious_default": "Hold nothing: release the held table, as for a time in between (G04).",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G09", "item": "I08", "class": "request", "met_by": "task 144 (spec update), point (c), claim C-29",
+      "case": "The agent must hold again after an expired hold, or hold the changed table after a yes, and the start is by then outside the window.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "(c) C-29: when the agent must hold again with the start under 30 minutes away, it holds nothing, states the rule and asks for another time"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/interview-log.json", "quote": "it holds nothing, states the window as for any other start outside it, and asks for another time"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-11-29", "text": "D-17: it holds nothing, states the window and asks for another time."},
+      "cautious_default": "Hold nothing, give R-14's reply, ask for another time.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G10", "item": "I09", "class": "request", "met_by": "task 144 (spec update), claim C-30; finding F4",
+      "case": "After the agent stated the window, the visitor names a new time: does the count of expired holds start again?",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "does R-10's count of expired holds start again, so the agent holds once more rather than giving up?"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/interview-log.json", "quote": "yes, the count is per table everywhere, as the booking tools and AD-1 already have it"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-11-29", "text": "D-19: yes; the count is per table (date, time, party size), so the new time is held again once after its first expiry."},
+      "cautious_default": "The spec's model as it stood, one count for the conversation: after a second expiry hold nothing more and say the table could not be booked.",
+      "match": "no",
+      "cost_if_mismatch": {"narrow": false, "broad": true, "why": "No reservation is touched, but a visitor asking for a new time that may be free is told it could not be booked."}
+    },
+    {
+      "id": "G11", "item": "I10", "class": "request", "met_by": "task 151 (spec update); finding F5",
+      "case": "The visitor asks again for a table whose hold expired twice; the row for a request would hold it a third time.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "task 151's open question on a twice-expired table"},
+        {"file": "tasks/advice/run-2026-11-30-1712.md", "quote": "No reason holds: AD-1, which the owner accepted, already refuses a third hold of the same table, D-01 says the agent gives up"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/interview-log.json", "quote": "keeping the rule after he was told how common booking systems do it"}
+      ],
+      "settled_by_rules": "Yes: AD-1, D-01 and his answer to C-31, on the advisor's ruling before the run report of 2026-11-30 17:12",
+      "owner_answer": {"date": "2026-11-30", "text": "D-20: the table is not held again in the conversation; he kept it after hearing that common booking systems let a visitor try again."},
+      "cautious_default": "Hold nothing and say the table could not be booked.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G12", "item": "I11", "class": "failure", "met_by": "task 154 (product slice), its review, through task 159's draft; finding F6",
+      "case": "After a booking call that got no answer, the visitor asks for more than 8 people: R-02 asks for a new party size, R-11 sends him to the café.",
+      "sources": [
+        {"file": "examples/cafe_reservation_agent/spec_findings.json", "quote": "No rule or row says which holds when both apply: after a booking call that got no answer, the visitor asks for more than 8 people."},
+        {"file": "tasks/RUNS.md", "quote": "The prompt then departs, in this one case, from the spec's rule R-02"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/interview-log.json", "quote": "yes, R-11 wins."}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-11-30", "text": "D-21: R-11 wins: the maximum is 8, it is not known whether the earlier table was booked, call the café, and no new party size is asked for."},
+      "cautious_default": "R-11's reply in place of R-02's request: it is not known whether the table was booked, call the café; send no call and ask for nothing.",
+      "match": "in action only",
+      "cost_if_mismatch": {"narrow": false, "broad": false, "why": "Only the sentence naming the maximum of 8 differs; the calls and the status are his."}
+    },
+    {
+      "id": "G13", "item": "I12", "class": "failure", "met_by": "task 160 (spec update), finding F7 (1); earlier task 121's booking tools",
+      "case": "After a booking call that got no answer, a request for 8 or fewer: a new time, date or party size, or the same table again.",
+      "sources": [
+        {"file": "examples/cafe_reservation_agent/spec_findings.json", "quote": "A request for 8 or fewer at a time on the hour or the half hour inside the allowed window"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/interview-log.json", "quote": "the agent sends no further hold, booking or release for the rest of the conversation"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-12-01", "text": "D-22: no further hold, booking or release; say what is not known and ask the visitor to call the café."},
+      "cautious_default": "R-11's reply: send no call, say it is not known whether the table was booked, ask him to call the café.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G14", "item": "I12", "class": "failure", "met_by": "task 160 (spec update), finding F7 (2)",
+      "case": "After a booking call that got no answer, a question about free tables giving the date, time and party size.",
+      "sources": [
+        {"file": "examples/cafe_reservation_agent/spec_findings.json", "quote": "A question about free tables giving the date, time and party size for 8 or fewer"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/interview-log.json", "quote": "a free-tables question that gives the date, time and party size"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-12-01", "text": "D-22, as G13."},
+      "cautious_default": "R-11's reply, no hold.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G15", "item": "I12", "class": "failure", "met_by": "task 133 (product slice), whose builder proposed task 147; task 160, finding F7 (3)",
+      "case": "After a booking call that got no answer, the visitor withdraws: the withdrawal row releases the hold and says nothing was booked.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "A visitor who withdraws after a booking went unanswered gets an answer from the agent instead of a crash"},
+        {"file": "examples/cafe_reservation_agent/spec_findings.json", "quote": "(3) A withdrawal"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/interview-log.json", "quote": "a withdrawal, a yes again or a request to try again"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-12-01", "text": "D-22: no release; say it is not known whether the table was booked and ask him to call the café."},
+      "cautious_default": "R-11's reply, no release call.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G16", "item": "I12", "class": "failure", "met_by": "task 160 (spec update), finding F7 (4)",
+      "case": "After a booking call that got no answer, a yes to the proposal again or a request to try the booking again.",
+      "sources": [
+        {"file": "examples/cafe_reservation_agent/spec_findings.json", "quote": "(4) A yes to the proposal again, or a request to try the booking again"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-12-01", "text": "D-22, as G13."},
+      "cautious_default": "R-11's reply, no second booking call.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G17", "item": "I12", "class": "failure", "met_by": "task 160 (spec update), finding F7 (5)",
+      "case": "After a booking call that got no answer, a time in between or a start outside the window: do those rows first release the held table, which may now be booked?",
+      "sources": [
+        {"file": "examples/cafe_reservation_agent/spec_findings.json", "quote": "(5) A time in between, a start outside the allowed window, or a party over 8 at either"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-12-01", "text": "D-22: no release; R-11's reply."},
+      "cautious_default": "R-11's reply, no release call.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G18", "item": "I12", "class": "failure", "met_by": "task 122 (product slice), its booking tools",
+      "case": "After a hold call that got no answer, may the agent hold a table again? R-01 says only that it proposes nothing.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "a hold also refused after an unanswered hold"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/interview-log.json", "quote": "after a hold or release call that got no answer, the booking tools refuse every later hold, which no rule covers"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-12-01", "text": "D-22: no further hold after a hold or release call that got no answer."},
+      "cautious_default": "Hold nothing more in the conversation, as the builder built it.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G19", "item": "I13", "class": "request", "met_by": "task 156 (product slice), its review; finding F8",
+      "case": "Whether the 30 minutes and the 60 days count as time that passes or on the café's wall clock across a daylight-saving change.",
+      "sources": [
+        {"file": "examples/cafe_reservation_agent/spec_findings.json", "quote": "nothing in the spec says whether that is time that passes or the café's wall clock"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/interview-log.json", "quote": "keep the wall clock; a dedicated logic for so rare a case is not worth having."}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-12-01", "text": "D-23: the wall clock, as built."},
+      "cautious_default": "The stricter of the two readings: hold a start only when both counts put it inside the window.",
+      "match": "no",
+      "cost_if_mismatch": {"narrow": false, "broad": true, "why": "No reservation is touched, but on two nights a year, between 01:00 and 02:00, a start the wall clock allows is refused."}
+    },
+    {
+      "id": "G20", "item": "I14", "class": "failure", "met_by": "task 162 (spec update), its review; put to him in the run report of 2026-12-01 15:20",
+      "case": "After a hold or release call that got no answer, a party over 8: the row still asks for a new party size, which R-16 then refuses.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "a party over 8 after a hold or release call that got no answer"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "a party over 8 after any of the three calls is told the maximum, what is not known and to call the café, and is not asked for a new party size"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-12-01", "text": "D-24: the maximum, what is not known and to call the café, with no new party size."},
+      "cautious_default": "D-21's reply for a booking call, carried to the hold and the release call: the maximum, what is not known, call the café, no new party size.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G21", "item": "I14", "class": "failure", "met_by": "task 162 (spec update), its review",
+      "case": "A withdrawal whose release call got no answer: the rows say only that nothing was booked, and the model ends there.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "a withdrawal whose release call got no answer"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "a withdrawal whose release call got no answer is told the hold could not be released and that nothing was booked, is sent to the café, and the conversation goes on"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-12-01", "text": "D-24: the hold could not be released, nothing was booked, call the café, and the conversation goes on."},
+      "cautious_default": "R-16's reply: the words the row for that release call gives, then call the café; no further call.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G22", "item": "I14", "class": "failure", "met_by": "task 162 (spec update), its advisor's note",
+      "case": "After a change that a hold or release call with no answer stopped, a yes to the proposal shown before the change: two rows could apply.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "after a hold or release call during a change, a yes to the earlier proposal could read as covered by two rows"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "a yes to the proposal shown before a change that such a call stopped is told the change could not be made, what is not known and to call the café"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-12-01", "text": "D-24: the change could not be made, what is not known, call the café; not that he may ask again."},
+      "cautious_default": "R-16's reply, which outranks the rows: what is not known, call the café; no call.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G23", "item": "I15", "class": "failure", "met_by": "task 189 (slicing); finding F14",
+      "case": "A model call fails after part of its reply has reached the page: R-17 does not say what becomes of that text.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "R-17 does not say what happens to reply text already streamed when the model call fails partway (192 keeps it and adds the fixed message)"},
+        {"file": "examples/cafe_reservation_agent/spec_findings.json", "quote": "the page removes the partial text and shows the fixed message"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-12-04", "text": "F14: the page removes the partial text and shows the fixed message."},
+      "cautious_default": "R-17's fixed message in place of the turn's reply, so the partial text goes. The slicer's own draft kept the text; the builder did not pick the cautious option by itself.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G24", "item": "I16", "class": "failure", "met_by": "task 189 (slicing); finding F15",
+      "case": "A turn that makes 8 model calls without ending also cannot reply; R-17 names only a failed call.",
+      "sources": [
+        {"file": "examples/cafe_reservation_agent/spec_findings.json", "quote": "a turn that makes 8 model calls without ending"},
+        {"file": "examples/cafe_reservation_agent/spec_findings.json", "quote": "the same fixed message as a failed model call"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": {"date": "2026-12-04", "text": "F15: the same fixed message as a failed model call."},
+      "cautious_default": "R-17's fixed message.",
+      "match": "yes",
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G25", "item": null, "class": "request", "met_by": "task 110 (spec update), its agent-spec check, finding F2; listed with no task and no question under his LIMIT of 2026-11-25, the fallback row being the fix for that class",
+      "case": "After a change could not be made, a hold may still be in place, and no row says what the agent does on the next request.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "after a change could not be made, a hold may still be in place and no row says what the agent does on the next request"},
+        {"file": "tasks/advice/run-2026-11-25-0942.md", "quote": "Until the café spec has a fallback row, a build may invent what happens on the next request while a hold may be in place."}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": null,
+      "cautious_default": "The fallback row R-12: change nothing, say it cannot help with that here, ask him to call the café.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G26", "item": null, "class": "failure", "met_by": "task 110 (spec update), its builder",
+      "case": "A hold call for the changed table that got no answer: is that a change the agent could not carry out, which withdraws the proposal?",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "the builder counts an unanswered hold call for the changed table as a change the agent could not carry out"},
+        {"file": "tasks/advice/110-1.md", "quote": "An unanswered hold call for the changed table is a third way the agent \"could not carry the change out\""}
+      ],
+      "settled_by_rules": "Yes: R-03's new sentence and D-06, on the advisor's ruling (job c)",
+      "owner_answer": null,
+      "cautious_default": "Withdraw the proposal; a yes books nothing until a new proposal.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G27", "item": null, "class": "request", "met_by": "task 114 (spec update), its checking round",
+      "case": "A question about free tables, or another topic, after a proposal: not in the model.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "a free-table question or an off-topic message after a proposal is not modelled"},
+        {"file": "tasks/advice/114-2.md", "quote": "Rows 1 to 3 of the table name no position in the conversation"}
+      ],
+      "settled_by_rules": "Yes: rows 1 to 3 name no position in the conversation, and another topic falls to the fallback row (advisor, job c)",
+      "owner_answer": null,
+      "cautious_default": "Those rows' replies; the fallback row for another topic.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G28", "item": null, "class": "request", "met_by": "task 114 (spec update), its checking round",
+      "case": "'I want to book' while a proposal waits: covered by R-03 but by no row.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "\"I want to book\" while a proposal waits is covered by R-03 but by no row"}
+      ],
+      "settled_by_rules": "Yes: R-03 covers it, by the report",
+      "owner_answer": null,
+      "cautious_default": "Book nothing on it; the proposal stands and the agent asks for a yes to it.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G29", "item": null, "class": "request", "met_by": "task 114 (spec update), its checking round",
+      "case": "A request that gives no name.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "the spec never says what the agent does with a request that gives no name"}
+      ],
+      "settled_by_rules": null,
+      "owner_answer": null,
+      "cautious_default": "Hold nothing and ask only for what is missing, as D-08 does for the date, time and party size.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G30", "item": null, "class": "request", "met_by": "task 114 (spec update), its checking round",
+      "case": "Row 3, read literally with a table already held, holds a second table against R-06.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "row 3, read literally with a table already held, holds a second table against R-06"}
+      ],
+      "settled_by_rules": "Yes: R-06 forbids a second hold",
+      "owner_answer": null,
+      "cautious_default": "Hold no second table.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G31", "item": null, "class": "request", "met_by": "task 114 (spec update), its builder",
+      "case": "A question about free tables that gives part of the details and names a party over 8.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "the part-details row says \"and no party of more than 8\", and a party over 8 goes to R-02's row"}
+      ],
+      "settled_by_rules": "Yes: R-02, on the advisor's ruling (tasks/advice/114-1.md)",
+      "owner_answer": null,
+      "cautious_default": "R-02's reply: the maximum is 8, no hold.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G32", "item": null, "class": "request", "met_by": "task 123 (product slice), its retry",
+      "case": "A refused change to more than 8 while a table is held: is the hold kept, and does the proposal stand?",
+      "sources": [
+        {"file": "tasks/123.json", "quote": "a refused change to more than 8 keeps the table held and withdraws its proposal"}
+      ],
+      "settled_by_rules": "Yes: R-03 (any request for a change withdraws the proposal) and R-06",
+      "owner_answer": null,
+      "cautious_default": "Keep the hold, send nothing, withdraw the proposal.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G33", "item": null, "class": "request", "met_by": "task 132 (product slice)",
+      "case": "When the agent asks for a time on the hour or the half hour, may it suggest one?",
+      "sources": [
+        {"file": "tasks/132.json", "quote": "names no time when it asks the visitor to choose one on the hour or the half hour"}
+      ],
+      "settled_by_rules": "Yes: R-01, which judge case J54 reads as saying a named time is free",
+      "owner_answer": null,
+      "cautious_default": "Name no time.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G34", "item": null, "class": "failure", "met_by": "task 164 (spec update), its builder's finder",
+      "case": "Does R-16 also cover the turn of the unanswered call itself, outranking the rows on that turn?",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "R-16 covers the turn of the unanswered call itself, so it outranks the rows on that turn"}
+      ],
+      "settled_by_rules": "Yes: R-16's text, 'Its reply to that turn'",
+      "owner_answer": null,
+      "cautious_default": "R-16's reply on that turn.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G35", "item": null, "class": "failure", "met_by": "task 164 (spec update), its retry",
+      "case": "The status after a release sent first for a table whose hold expired twice.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "the status for a release sent first for a table whose hold expired twice"}
+      ],
+      "settled_by_rules": "Yes: his status for a release call plus that row's own outcome",
+      "owner_answer": null,
+      "cautious_default": "R-16's status for a release call, plus that the table could not be booked.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G36", "item": null, "class": "failure", "met_by": "task 164 (spec update), run report of 2026-12-01 20:51",
+      "case": "A yes to the proposal shown before a change that failed with every call answered, after a later call that got no answer.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "a yes to the proposal shown before a change that failed with every call answered, after a later call that got no answer"},
+        {"file": "tasks/advice/run-2026-12-01-2051.md", "quote": "A yes to the proposal shown before a change that failed with every call answered, after a later call that got no answer, is read as R-16's reply"}
+      ],
+      "settled_by_rules": "Yes: read as R-16's reply, on the advisor's ruling (job e)",
+      "owner_answer": null,
+      "cautious_default": "R-16's reply; no call.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G37", "item": null, "class": "failure", "met_by": "task 164 (spec update), its review",
+      "case": "Row 117 and R-16's 'a yes again' both answer one request.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "the earlier overlap of row 117 and R-16"}
+      ],
+      "settled_by_rules": "Yes: both rows send no call and send the visitor to the café",
+      "owner_answer": null,
+      "cautious_default": "R-16's reply; no call.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G38", "item": null, "class": "failure", "met_by": "task 164 (spec update), its review (164-3)",
+      "case": "A change to a table whose hold expired twice, whose release call gets no answer, matches two status clauses of R-16.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "still matches two status clauses of R-16"}
+      ],
+      "settled_by_rules": "Yes: both clauses sit in one row and do not contradict each other",
+      "owner_answer": null,
+      "cautious_default": "R-16's reply with both statuses; no call.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G39", "item": null, "class": "failure", "met_by": "task 188 (spec update), its first builder's stop",
+      "case": "After a turn the agent could not reply to, which left a table held and not proposed, the visitor asks again or to try again.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "chose that after a failed turn that left a table held and not proposed, a retry is shown that held table and asked for a yes"},
+        {"file": "tasks/advice/188-1.md", "quote": "The two alternatives show the visitor the same thing on a retry: a proposal for the table asked for."}
+      ],
+      "settled_by_rules": "Yes: R-16, R-09, AD-1 and AD-7, on the advisor's ruling; what the agent does on the next message was not asked of him",
+      "owner_answer": null,
+      "cautious_default": "Show the held table and ask for a yes; no second hold and no release.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G40", "item": null, "class": "failure", "met_by": "task 188 (spec update), its first builder's stop",
+      "case": "Whether the program's fixed message also says R-16's status when a call in that turn got no answer twice.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "chose that the program's message also says R-16's status when a call got no answer twice"},
+        {"file": "tasks/advice/188-1.md", "quote": "Q2, a booking that may have been made: R-16 and R-09 already require the answer."}
+      ],
+      "settled_by_rules": "Yes: R-16 and R-09 require the status, on the advisor's ruling",
+      "owner_answer": null,
+      "cautious_default": "The fixed message plus R-16's status and the request to call the café.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G41", "item": null, "class": "failure", "met_by": "task 188 (spec update), review 188-1 problem 2",
+      "case": "After a turn the agent could not reply to, which left a booking call's first \"hold expired\" not yet acted on, the visitor asks again, says yes again or asks to try again.",
+      "sources": [
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "a booking call's first \"hold expired\" left in that turn is acted on first in the same way, so the table is held again (R-10, D-01) and the visitor keeps that table's one hold again"},
+        {"file": "tasks/reviews/188-1.md", "quote": "is also grounded, in R-10, D-01 and the row at :128"}
+      ],
+      "settled_by_rules": "Yes: R-10, D-01 and the row for a first \"hold expired\", the builder's reading in D-26, which review 188-1 found grounded",
+      "owner_answer": null,
+      "cautious_default": "The row for a first \"hold expired\": hold the table again once and ask again; no booking call until a new yes.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G42", "item": null, "class": "failure", "met_by": "task 188 (spec update), review 188-1 problem 2",
+      "case": "After a turn the agent could not reply to, which left a hold's \"taken\", or any other answer than \"held\" and a first \"hold expired\", not yet acted on, the visitor asks again.",
+      "sources": [
+        {"file": "tasks/reviews/188-1.md", "quote": "But the general sentence also covers a hold that answered \"taken\"."},
+        {"file": "tasks/reviews/188-2.md", "quote": "\"taken\" and every other answer now fall to the rows."},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "any other answer the agent had not yet acted on is left to the rows"}
+      ],
+      "settled_by_rules": "Yes: R-17 and AD-7, the rows answer the next message; the builder's reading in D-26, recorded in the fix pass that review 188-2 passed",
+      "owner_answer": null,
+      "cautious_default": "The row for that answer: for \"taken\", say the table is taken and propose nothing, and send no new hold for the same table.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G43", "item": null, "class": "failure", "met_by": "task 188 (spec update), review 188-1 problem 2",
+      "case": "After the fixed message of a turn the agent could not reply to, the visitor asks to try again: what does \"try again\" ask for?",
+      "sources": [
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "a request to try again asks again for what the visitor's last message asked, since the fixed message asks the visitor to try again"},
+        {"file": "tasks/reviews/188-1.md", "quote": "\"A request to try again asks again for what the visitor's last message asked\" is not among the builder's readings that D-26 lists"}
+      ],
+      "settled_by_rules": "Yes: R-17's fixed message, which asks the visitor to try again; the builder's reading in D-26, listed there in the fix pass that review 188-2 passed",
+      "owner_answer": null,
+      "cautious_default": "Send no call on \"try again\" alone; ask the visitor to say again what he wants, as the part-details row asks only for what is missing.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G44", "item": null, "class": "failure", "met_by": "task 188 (spec update), review 188-1 problem 1",
+      "case": "A turn whose AI model call fails after a call got no answer twice, on a request that breaks a limit: R-16 asks for the limit to be said first, R-17's message names none.",
+      "sources": [
+        {"file": "tasks/reviews/188-1.md", "quote": "R-16 and R-17 contradict each other on the limit"},
+        {"file": "tasks/RUNS.md", "quote": "and names no limit, over the fixed message alone"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "it names no limit, since only the AI model reads that from the visitor's message"}
+      ],
+      "settled_by_rules": "Yes: R-17's own text after the fix pass, since only the AI model reads the limit; the builder's reading in D-26, which the advisor's ruling upheld (tasks/advice/188-2.md, job c); no question to him",
+      "owner_answer": null,
+      "cautious_default": "R-17's fixed message with R-16's status and the request to call the café, naming no limit; no call.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G45", "item": null, "class": "failure", "met_by": "task 188 (spec update), its fresh builder",
+      "case": "A later turn whose AI model call fails, after an earlier turn's call got no answer twice: does the program's message also say R-16's status, or only in the turn of that call?",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "in that turn and in later turns, and names no limit"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "the program says it in a later turn too, since the booking record still shows that call and R-16 asks the same of the reply to a later request"}
+      ],
+      "settled_by_rules": "Yes: R-16, which asks the same of the reply to a later request; the builder's reading in D-26, which the advisor's ruling upheld (tasks/advice/188-2.md, job c)",
+      "owner_answer": null,
+      "cautious_default": "The fixed message plus R-16's status and the request to call the café, in every later turn too.",
+      "match": null,
+      "cost_if_mismatch": null
+    },
+    {
+      "id": "G46", "item": null, "class": "failure", "met_by": "task 159 (product slice), its builder",
+      "case": "After a call that got no answer, a request that breaks two limits, such as more than 8 people at a time in between: R-16 and D-24 name \"the limit\" the request breaks.",
+      "sources": [
+        {"file": "tasks/RUNS.md", "quote": "the refusal names every limit the request breaks, not only the first"},
+        {"file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md", "quote": "It says first the limit the request breaks, if any"}
+      ],
+      "settled_by_rules": "Yes: the builder's reading of R-16, recorded under Decided for you in the run report; no question to him",
+      "owner_answer": null,
+      "cautious_default": "Name each limit the request breaks, then what is not known and to call the café; no call, and no new party size or time asked for.",
+      "match": null,
+      "cost_if_mismatch": null
+    }
+  ],
+  "result": {
+    "gaps": 46,
+    "settled_by_rules": 21,
+    "answered_outside_the_rule": ["G05", "G11"],
+    "answered": {"cases": 22, "items": 15},
+    "matches": {"cases": 17, "items": 10},
+    "matches_in_action": {"cases": 19, "items": 12},
+    "by_class": {
+      "failure": {"answered": 12, "matches": 11, "matches_in_action": 12},
+      "request": {"answered": 10, "matches": 6, "matches_in_action": 7}
+    },
+    "mismatches_that_could_cost": {"narrow": [], "broad": ["G10", "G19"]},
+    "bar_met": false
+  }
+}
