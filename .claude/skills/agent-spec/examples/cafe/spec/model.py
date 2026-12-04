@@ -49,14 +49,16 @@ time. The repeat's answer is the call's, and only the repeat's no answer is "a c
 R-16 applies.
 The AI model call of a turn can fail, or stop for a refusal or for too many tokens (C-40), before any step the agent's
 AI model would take next: the agent's program then tells the visitor it could not reply, and adds the booking with its
-confirmation id when a booking call answered "booked" earlier in that turn (R-17). The booking tools' call sent once
-more is code, not a model step, so the failure never comes between a first send and its repeat. What the program says
-depends only on whether a booking call answered "booked" in that turn, so the model lets the AI model fail only while
-the agent holds or books a table (the chart states "Holding a table" and "Booking"), where a booking call is made or
-answered, and leaves the other places out to stay finite: there the program says what it says after a failure with
-nothing booked. After the program's message the conversation goes on from the booking record as the turn left it, and
-the rows answer the visitor's next message (R-17, C-42); the model leaves that message out to stay finite, and the
-visitor stops answering.
+confirmation id when a booking call answered "booked" earlier in that turn, and what R-16 says when a hold, booking or
+release call got no answer twice in that turn (R-17). The booking tools' call sent once more is code, not a model step,
+so the failure never comes between a first send and its repeat. What the program says depends on whether a booking
+call answered "booked" in that turn and on which call, if any, got no answer twice, so the model lets the AI model fail
+only while the agent holds or books a table (the chart states "Holding a table" and "Booking"), where a booking call is
+made or answered and a hold or booking call can get no answer twice, and leaves the other places out to stay finite:
+there the program says what it says after a failure with nothing booked, or, after a release call or in a later turn
+that R-16 answers, adds R-16's words for that call and request, as the agent's own reply there does. After the
+program's message the conversation goes on from the booking record as the turn left it, and the rows answer the
+visitor's next message (R-17, C-42); the model leaves that message out to stay finite, and the visitor stops answering.
 Standard library only.
 """
 from dataclasses import dataclass, replace
@@ -307,8 +309,9 @@ def model_steps(s):
 
 def could_not_reply(s):
     """R-17: the agent's program, not the AI model, ends the turn with a fixed message, and adds the booking when a
-    booking call answered "booked" earlier in that turn."""
-    claims = ("could_not_reply", "booked") if s.book_last == "booked" else ("could_not_reply",)
+    booking call answered "booked" earlier in that turn, and R-16's words when a call got no answer twice in it."""
+    claims = ("could_not_reply",) + (("booked",) if s.book_last == "booked" else ()) + (
+        not_known(s) if s.no_answer else ())
     words = "; ".join(SAYS[c] for c in claims)
     return (Step("agent", f"agent's program tells the visitor: {words}",
                  "agent's program tells the visitor it could not reply"),
@@ -328,7 +331,7 @@ def call(s, tool, label, **changes):
 def agent_steps(s):
     if s.loc != "agent" or s.pending:
         return []
-    if s.model_failed:  # R-17 outranks every row for the turn: no call, the program's message
+    if s.model_failed:  # R-17: no further call in the turn; the program's message
         return [could_not_reply(s)]
     if s.unanswered_once:  # R-11: the same call once more, before the agent says anything
         return [call(s, s.unanswered_once, "agent's booking tools send the same call once more", unanswered_once="",
@@ -560,7 +563,7 @@ def r14_step(s, st, t):
 
 
 def r16_step(s, st, t):
-    if st.actor != "agent" or s.model_failed:  # R-17 outranks R-16 on the turn the AI model call failed
+    if st.actor != "agent":
         return None
     if s.no_answer and t.pending:
         return "sent a call after a call that got no answer"
@@ -584,6 +587,8 @@ def r17_step(s, st, t):
     if (s.book_last == "booked") != ("booked" in t.told - s.told):
         return ("did not add the booking with its confirmation id after a booking call answered booked in the turn"
                 if s.book_last == "booked" else "said the table is booked though no booking call answered booked")
+    if s.no_answer and not set(not_known(s)) <= t.told - s.told:
+        return "did not say what R-16 says after a call that got no answer twice in the turn the AI model call failed"
     return None
 
 

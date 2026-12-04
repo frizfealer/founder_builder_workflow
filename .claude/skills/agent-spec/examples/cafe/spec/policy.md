@@ -80,19 +80,23 @@ The chart is in [chart.mmd](chart.mmd). Below it, every step each arrow stands f
 | A36 | Table could not be booked | Nothing booked, visitor told | visitor stops answering |
 | A37 | Asked again for the same table | Table could not be booked | agent tells the visitor: the table could not be booked |
 | A38 | AI model call failed | Visitor told the agent could not reply | agent's program tells the visitor: it could not reply; please try again or call the café |
+|  |  |  | agent's program tells the visitor: it could not reply; please try again or call the café; the table could not be held; please call the café |
 |  |  |  | agent's program tells the visitor: it could not reply; please try again or call the café; the table is booked, with its confirmation id |
+|  |  |  | agent's program tells the visitor: it could not reply; please try again or call the café; it is not known whether the table was booked; please call the café |
 | A39 | Asked for a party size | Holding a table | visitor gives a party of 8 or fewer |
 | A40 | Asked for a party size | Visitor left | visitor stops answering |
 | A41 | Asked for the date, time and party size | Visitor asked | visitor asks for a table for more than 8 |
 | A42 | Asked for the date, time and party size | Holding a table | visitor asks for a table for 8 or fewer |
 | A43 | Asked for the date, time and party size | Visitor left | visitor stops answering |
 | A44 | Visitor told the agent could not reply | Booked, visitor told | visitor stops answering |
-| A45 | Visitor told the agent could not reply | Visitor left | visitor stops answering |
-| A46 | Proposal waiting for yes | Booking | visitor says yes |
-| A47 | Proposal waiting for yes | Releasing the hold | visitor says yes and changes the party size |
-| A48 | Proposal waiting for yes | Releasing the hold | visitor withdraws |
-| A49 | Proposal waiting for yes | Yes to an earlier proposal | visitor says yes to an earlier proposal |
-| A50 | Proposal waiting for yes | Visitor left | visitor stops answering |
+| A45 | Visitor told the agent could not reply | Booking unknown, visitor told | visitor stops answering |
+| A46 | Visitor told the agent could not reply | Nothing booked, visitor told | visitor stops answering |
+| A47 | Visitor told the agent could not reply | Visitor left | visitor stops answering |
+| A48 | Proposal waiting for yes | Booking | visitor says yes |
+| A49 | Proposal waiting for yes | Releasing the hold | visitor says yes and changes the party size |
+| A50 | Proposal waiting for yes | Releasing the hold | visitor withdraws |
+| A51 | Proposal waiting for yes | Yes to an earlier proposal | visitor says yes to an earlier proposal |
+| A52 | Proposal waiting for yes | Visitor left | visitor stops answering |
 
 ## Breaks
 
