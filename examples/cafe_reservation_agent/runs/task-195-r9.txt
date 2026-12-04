@@ -1,3 +1,4 @@
+2026/12/04 18:25:44 INFO mlflow.agent.hint: Load the `mlflow-trace-instrumentation` skill at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-195-2/examples/cafe_reservation_agent/.venv/lib/python3.11/site-packages/mlflow/assistant/skills/mlflow-trace-instrumentation/SKILL.md before writing any tracing code; it ships with this MLflow install. Set MLFLOW_DISABLE_AGENT_HINT=1 to silence this.
 MLflow service of render.yaml: packages mlflow==3.18.0 psycopg==3.3.9 psycopg-binary==3.3.9, Python 3.11.10, start command 'python mlflow_server.py'
 
 The one-time setup on the throwaway server's database cafe:
@@ -5,24 +6,24 @@ The one-time setup on the throwaway server's database cafe:
   The booking system's store: made, with the café's 5 tables.
   The table of the day's spend: made.
   MLflow's database mlflow: made.
-  R8 check on PostgreSQL 14.18 (Homebrew): passed. Two connections cannot hold table 1 for overlapping times: the second waited while the first's hold was not committed, and was refused once it was.
+  R8 check on PostgreSQL 18.7 (Homebrew): passed. Two connections cannot hold table 1 for overlapping times: the second waited while the first's hold was not committed, and was refused once it was.
 
-MLflow 3.18.0 client; the server at http://127.0.0.1:62306, its backend store postgresql://postgres@/mlflow?host=/tmp/cafe-pg-hng1srqm&port=5432
+MLflow 3.18.0 client; the server at http://127.0.0.1:58059, its backend store postgresql://postgres@/mlflow?host=/tmp/cafe-pg-todvyji4&port=5432
 
-The trace tr-c790d02a0b41ef42e646cf7331000628, read back through MLflow: 4 spans: hold_table, model call, model call, turn
+The trace tr-e6d6054a9aaf6054d0b454e1b887adcd, read back through MLflow: 4 spans: hold_table, model call, model call, turn
   its tag mlflow.trace.spansLocation: TRACKING_STORE
-  its artifact location: mlflow-artifacts:/0/traces/tr-c790d02a0b41ef42e646cf7331000628/artifacts
+  its artifact location: mlflow-artifacts:/0/traces/tr-e6d6054a9aaf6054d0b454e1b887adcd/artifacts
 
 MLflow's database mlflow, table spans: 4 rows of the trace
   hold_table: 760 characters of span content
-  model call: 18973 characters of span content
   model call: 19379 characters of span content
+  model call: 18973 characters of span content
   turn: 669 characters of span content
   table trace_tags, mlflow.trace.spansLocation: TRACKING_STORE
 
-Files in the MLflow server's folder, where it keeps artifacts: ['mlartifacts/0/traces/tr-c790d02a0b41ef42e646cf7331000628/artifacts/traces.json']
+Files in the MLflow server's folder, where it keeps artifacts: ['mlartifacts/0/traces/tr-e6d6054a9aaf6054d0b454e1b887adcd/artifacts/traces.json']
   traces.json: 39520 bytes, removed now
 The trace read back again, with no file in the artifact store: 4 spans with their inputs: hold_table, model call, model call, turn
 
 R9: MLflow keeps the trace's spans in its database, and reads them from there: yes. A copy written to the artifact store: yes, which MLflow does not read.
-2026/12/04 13:46:54 INFO mlflow.tracing.export.async_export_queue: Flushing the async trace logging queue before program exit. This may take a while...
+2026/12/04 18:26:04 INFO mlflow.tracing.export.async_export_queue: Flushing the async trace logging queue before program exit. This may take a while...

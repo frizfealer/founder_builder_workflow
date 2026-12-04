@@ -9,9 +9,12 @@
 #
 # The three are in one region: a service reaches the database by its internal URL only from that region
 # (https://render.com/docs/postgresql-creating-connecting#internal-connections). A region cannot be changed later.
+#
+# What each plan costs a month is in DEPLOY.md alone; tests/test_deployment.py checks that it prices each plan and the
+# database's storage size here.
 
 services:
-  # The agent service: serve.py, one process, on the café's database (AD-6). Plan 0.5c-512mb: 7 US dollars a month.
+  # The agent service: serve.py, one process, on the café's database (AD-6).
   - type: web
     name: cafe-agent
     runtime: python
@@ -30,7 +33,13 @@ services:
         fromDatabase:
           name: cafe-db
           property: connectionString
-      - key: CAFE_TRACING_URI  # the MLflow server, by its onrender.com URL
+      # The MLflow server, by its onrender.com URL: RENDER_EXTERNAL_URL, which Render sets on every web service
+      # (https://render.com/docs/environment-variables#all-runtimes), taken with envVarKey, as a Blueprint takes a
+      # setting of another service (https://render.com/docs/blueprint-spec#referencing-service-properties, read
+      # 2026-12-04). The spec's only example of a setting Render sets is a service taking its own; it does not say in
+      # so many words that one service can take another's. If Render leaves this one empty, the owner enters it
+      # (DEPLOY.md, step 4).
+      - key: CAFE_TRACING_URI
         fromService:
           type: web
           name: cafe-mlflow
@@ -53,7 +62,7 @@ services:
   # The MLflow tracking server, MLflow 3.18 (AD-8), started by mlflow_server.py. It keeps its data in a database of its
   # own on the café's Postgres server, which setup_database.py makes, and reads every span of a trace from there, so it
   # has no disk (risk R9, runs/task-195-r9.txt): the copy of each trace it also keeps in its own filesystem, which it
-  # does not read, goes at each deploy or restart. Plan 0.5c-512mb: 7 US dollars a month.
+  # does not read, goes at each deploy or restart.
   - type: web
     name: cafe-mlflow
     runtime: python
@@ -78,12 +87,12 @@ services:
 
 databases:
   # The café's Postgres: the booking system's store and the day's spend (AD-3, AD-9), and MLflow's database beside it.
-  # Plan 0.1c-256mb: 6 US dollars a month, and 5 GB of storage at 0.30 US dollars a GB: 1.50 a month.
   # PostgreSQL 18, Render's default major version, which a database cannot change once made
   # (https://render.com/docs/blueprint-spec, postgresMajorVersion;
-  # https://render.com/docs/postgresql-creating-connecting, read 2026-12-04). Render lists btree_gist, which the booking system's store needs (D8), among the extensions of
-  # every database on PostgreSQL 13 or later, made by CREATE EXTENSION (https://render.com/docs/postgresql-extensions,
-  # read 2026-12-04); setup_database.py makes it, and its R8 check ran on PostgreSQL 18 in runs/task-195-r8.txt.
+  # https://render.com/docs/postgresql-creating-connecting, read 2026-12-04). Render lists btree_gist, which the
+  # booking system's store needs (D8), among the extensions of every database on PostgreSQL 13 or later, made by
+  # CREATE EXTENSION (https://render.com/docs/postgresql-extensions, read 2026-12-04); setup_database.py makes it, and
+  # its R8 check ran on PostgreSQL 18 in runs/task-195-r8.txt.
   - name: cafe-db
     postgresMajorVersion: "18"
     plan: 0.1c-256mb

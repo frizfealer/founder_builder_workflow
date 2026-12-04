@@ -1,5 +1,5 @@
 """The one-time setup of the café's database on its Postgres server, which the owner runs once the deployment's
-database exists (architecture notes, AD-6 "Store", AD-8 "Where"; DEPLOY.md, step 5), from this folder:
+database exists (architecture notes, AD-6 "Store", AD-8 "Where"; DEPLOY.md, step 4), from this folder:
 
   DATABASE_URL='<the database's External Database URL>' uv run python setup_database.py
 

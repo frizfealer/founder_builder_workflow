@@ -44,8 +44,9 @@ In the Claude Console, create an API key for the agent service, and set your Ant
    - `ANTHROPIC_API_KEY`: the key from step 2;
    - `CAFE_ACCESS_CODES`: `{}` for now, which lets no one in. The testers' codes come in step 6, once the check of
      step 4 has passed;
-   - `MLFLOW_TRACKING_USERNAME`, `MLFLOW_TRACKING_PASSWORD` (the agent service's MLflow login) and
-     `MLFLOW_AUTH_ADMIN_PASSWORD` (your own MLflow login): passwords you choose now. Step 5 says how they are used.
+   - `MLFLOW_TRACKING_USERNAME` and `MLFLOW_TRACKING_PASSWORD`, the user name and the password of the agent
+     service's MLflow login, and `MLFLOW_AUTH_ADMIN_PASSWORD`, the password of your own MLflow login: values you
+     choose now. Step 5 says how they are used.
 4. Click Deploy Blueprint.
 
 Render creates the database and starts deploying both services at once. **Both first deploys fail, and that is
@@ -80,6 +81,12 @@ this step: a region cannot be changed later.
 Task 196 writes this step: your own login to the MLflow server, which only you have, and the agent service's.
 Until it is done the MLflow server has no login, so give no tester a code (step 6) before this step.
 
+MLflow 3.18 keeps its logins in a database of their own, by default the file `basic_auth.db` in the folder the server
+starts in (https://mlflow.org/docs/3.18.0/self-hosting/security/basic-http-auth, "Permissions Database"). `cafe-mlflow`
+has no disk, and Render loses a service's local files at each deploy or restart (https://render.com/docs/disks), so
+task 196 puts that database in Postgres ("Connecting to a Centralized Database", on the same MLflow page) or on a
+disk. Left as it is, each deploy of `cafe-mlflow` would erase the logins you make here.
+
 ### 6. Give each tester an access code (the notes' step 6)
 
 1. Choose a code and a label for each tester, such as `{"<a code>": "tester 1", "<another code>": "tester 2"}`.
@@ -101,15 +108,18 @@ only when no tester is in a conversation.
 
 ### 8. Delete the round's data 90 days after it ends (the notes' step 8)
 
-Task 196 writes this step: the deletion of the round's traces and its holds and reservations.
+Task 196 writes this step: the deletion of the round's traces and its holds and reservations. The MLflow server
+also keeps a copy of each trace in its own files, which it never reads and which stay until its next deploy or
+restart (`mlflow_server.py`); the deletion clears those copies too.
 
 ## Changes from the notes' order
 
 1. **The API key (the notes' step 3) comes before the Blueprint (step 2).** Render asks for the value of each secret
    setting while it creates the Blueprint, and takes a value from the Blueprint only then; a secret added later is
    set by hand on the service's Environment page (https://render.com/docs/blueprint-spec#prompting-for-secret-values,
-   https://render.com/docs/infrastructure-as-code#providing-secret-values). So the key must exist first, and is
-   entered within step 3, as are the access codes (set to `{}` there) and the MLflow passwords.
+   https://render.com/docs/infrastructure-as-code#providing-secret-values). Neither page requires the key at that
+   prompt; this guide makes it first so that you enter it there, within step 3, with the access codes (set to `{}`
+   there) and the MLflow logins, rather than later by hand.
 2. **The first deploy (the notes' step 7) happens within step 3.** Deploy Blueprint creates the services and starts
    deploying them at once (https://render.com/docs/infrastructure-as-code#setup). Both fail until step 4. `mlflow
    server` keeps its data in the database its backend store URI names

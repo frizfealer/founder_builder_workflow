@@ -4,6 +4,7 @@ throwaway Postgres server of the test's own (AD-4). No API call, and no Render a
 import io
 import os
 import re
+import sys
 import tomllib
 from pathlib import Path
 
@@ -59,22 +60,29 @@ def settings(name):
 
 
 class RecordedEnviron(dict):
-    """An environment that records the name of each setting read from it."""
+    """An environment that records the name of each setting read from it, in read, and in read_by_cafe those that this
+    folder's own code reads, not a package installed in its .venv."""
 
     def __init__(self, values):
         super().__init__(values)
-        self.read = set()
+        self.read, self.read_by_cafe = set(), set()
+
+    def _record(self, key):
+        self.read.add(key)
+        reader = Path(sys._getframe(2).f_globals.get("__file__") or "/")  # the code that called get, [] or in
+        if reader.is_relative_to(HERE) and ".venv" not in reader.relative_to(HERE).parts:
+            self.read_by_cafe.add(key)
 
     def get(self, key, default=None):
-        self.read.add(key)
+        self._record(key)
         return super().get(key, default)
 
     def __getitem__(self, key):
-        self.read.add(key)
+        self._record(key)
         return super().__getitem__(key)
 
     def __contains__(self, key):
-        self.read.add(key)
+        self._record(key)
         return super().__contains__(key)
 
 
@@ -92,7 +100,8 @@ def test_mlflow_server_is_given_exactly_the_settings_it_reads():
 def test_agent_service_starts_with_the_deployment_files_settings_and_reads_each_of_its_own(monkeypatch):
     """Should start serve.py's service with only the settings the file gives it, each value the file holds as it is
     written there, the prices included, and the others as Render or the owner fill them in; and the service should
-    read each of serve.py's settings and the SDK's key among them, and no setting of the café's the file lacks."""
+    read each of serve.py's settings and the SDK's key among them, and read no setting of its own, whatever its name,
+    that the file lacks, beside Render's PORT."""
     given = {name: setting.get("value", STAND_INS.get(name)) for name, setting in settings("cafe-agent").items()}
     environ = RecordedEnviron(given)
     started = []
@@ -103,7 +112,7 @@ def test_agent_service_starts_with_the_deployment_files_settings_and_reads_each_
     serve.main()  # exits, naming the setting, when one it needs is missing or does not parse
     assert started == [(serve.EVERY_INTERFACE, serve.DEFAULT_PORT)]
     assert environ.read >= {serve.DATABASE, serve.TRACING, serve.ACCESS_CODES, serve.PRICES, ANTHROPIC_KEY}
-    assert {name for name in environ.read if name.startswith("CAFE_")} <= set(given)
+    assert environ.read_by_cafe <= set(given) | {serve.PORT}
 
 
 def test_file_gives_the_model_prices_of_the_agents_model():
@@ -161,13 +170,15 @@ def test_mlflow_server_starts_on_its_own_database_of_the_cafes_server_for_its_ho
 
 
 def test_guide_lists_each_of_the_owners_eight_steps_once_and_the_cost_of_each_plan_the_file_names():
-    """Should give each of the owner's steps 1 to 8 of task 195's notes a step of the guide, and price each plan the
-    file names, so a change of plan in the file shows in the guide's cost."""
+    """Should give each of the owner's steps 1 to 8 of task 195's notes a step of the guide, and price each plan and
+    the database's storage size the file names, so a change of either in the file shows in the guide's cost."""
     guide = (HERE / "DEPLOY.md").read_text(encoding="utf-8")
     steps = re.findall(r"^### \d\. .*\(the notes' step (\d)", guide, flags=re.MULTILINE)
     assert sorted(steps) == [str(n) for n in range(1, 9)]
     for plan in {s["plan"] for s in blueprint()["services"] + blueprint()["databases"]}:
         assert re.search(rf"^\| .* \| `{re.escape(plan)}` ", guide, flags=re.MULTILINE), plan
+    [database] = blueprint()["databases"]
+    assert re.search(rf"^\| Its storage \| {database['diskSizeGB']} GB at ", guide, flags=re.MULTILINE)
 
 
 @pytest.fixture

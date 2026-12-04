@@ -2,10 +2,12 @@
 artifact store, shown by a trace sent through cafe_agent/tracing.py to a local MLflow 3.18 server whose backend store
 is a Postgres database, as render.yaml's MLflow service has it.
 
-  uv run python runs/task-195-r9.py
+  PATH=<the bin folder of that version's Postgres>:$PATH \\
+      uv run python runs/task-195-r9.py > runs/task-195-r9.txt 2>&1
 
-Run from examples/cafe_reservation_agent. It makes no Claude API call, a stand-in model answers, and needs no Render
-account. It
+Run from examples/cafe_reservation_agent, where the initdb and pg_ctl of the Postgres major version render.yaml names
+are first on PATH, as for runs/task-195-r8.py; the saved output names the server's version. It makes no Claude API
+call, a stand-in model answers, and needs no Render account. It
 1. starts a throwaway Postgres server (throwaway_store.py) holding the database cafe, and runs the one-time setup
    (setup_database.py) on it, as the owner does on Render, which makes MLflow's database beside the café's;
 2. starts the MLflow server as render.yaml's MLflow service builds and starts it: the packages its build command
