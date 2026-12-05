@@ -1,5 +1,82 @@
 # Manager runs
 
+## Run 2026-12-04 20:20
+
+Stopped because: no task to take.
+
+### Done
+- task 198: Manager: a spec gap found while building gets the spec's most cautious behaviour and a line in the run report, not a stop for the owner; merge c6e53ec; tokens 934263 (task total 934263; main session: not recorded)
+- branch task/198 deleted, last commit 517438d9d89ef50d6702d6b27fc13bd44cdb39d2
+- task 195: Café: the files and one-time setup that put the agent service, its Postgres and an MLflow server on Render, with risks R8 and R9 checked first; merge 0464097; tokens 577197 (task total 943821; main session: not recorded)
+- branch task/195 deleted, last commit 986a7fe89daac4c9c64dfecf0c219e4b0c25275f, kept as tag kept/task-195
+- branch task/195-2 deleted, last commit b0d64dfcc438c934e5bae228c7799886faf11c12
+- task 200: Café: the agent's instructions change on every turn, which breaks the AI model's check that a conversation's history is only appended to; merge d7be10f; tokens 503322 (task total 503322; main session: not recorded)
+- branch task/200 deleted, last commit 780200bc5833f4480cffa2fd386bb4e38b144658
+- task 199: Café architecture notes: the External systems section names the booking system only, not the AI model the spec's Systems table now holds; merge 7758d6a; tokens 95973 (task total 95973; main session: not recorded)
+- branch task/199 deleted, last commit a1f2532e338c5d12f2e5a0cb99ea26ca47c00e6b
+- task 201: Manager: every task put to the owner says why it is needed; merge 34ed81a; tokens 674484 (task total 674484; main session: not recorded)
+- branch task/201 deleted, last commit 2373b8df7c9ac173781fbc0d67e1288c90e8c4ed
+- task 196: Café: only the owner reads the MLflow traces on Render, and a deletion step removes a round's traces and bookings 90 days after it; merge 945324e; tokens 867672 (task total 867672; main session: not recorded)
+- branch task/196 deleted, last commit d875b1d2ab36255cd6233dff96a372d40c1cb1a6
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 198: the count found 46 spec gaps since 2026-11-25; your answers matched the cautious default in 17 of 22 cases (10 of 15 items), under the bar of 4 in 5, so no rule changed. By kind: failure gaps 11 of 12, request gaps 6 of 10. The count is saved in .claude/skills/manage/measurements/spec-gaps-2026-12-04.json with its test.
+
+Task 195 (slice 5): render.yaml, the database setup, the MLflow server's start and DEPLOY.md, your step-by-step guide. R8 checked: the booking system's tests pass on PostgreSQL 18.7 (340 passed, runs/task-195-r8.txt). R9 checked: MLflow 3.18 keeps a trace's spans in its Postgres database (runs/task-195-r9.txt). Nothing was deployed and no account was touched.
+
+Task 200: the agent's instructions now stay the same for a whole conversation; today's date and time go in a note after each visitor message. Paid runs: 0.86 USD, the history check and the scenario gate.
+
+Task 199: the café's architecture notes list the AI model among the outside systems. Its review found the cause in the architecture-notes skill, now task 202.
+
+Task 201: from task 203 on, every Proposed or Ready task needs a summary why; the run report and the board show it first. Its first cutoff, 202, would have failed task 202, drafted this run without one; the advisor ruled FAILS, and the cutoff moved to 203.
+
+Task 196 (slice 6): MLflow's login is on, its logins are kept in Postgres, and only your login and the service's exist. delete_round.py deletes a round's traces and bookings, and DEPLOY.md's steps 5 and 8 are yours. A re-check crashed when the test server stopped on macOS; the retry fixed that, and one more builder, on the advisor's NO PARK (tasks/advice/196-1.md), made its new tests read Linux's process state.
+
+Each merged task's minor findings got one fix pass, and each re-check passed. What stays open is in the review files: 195-3.md, 198-3.md, 200-2.md, 201-2.md (docs/cafe-slices/check_done_means.py still looks for "five-part summary", outside task 201's files) and 196-3.md (one test does not exercise the stop's SIGKILL fallback; the café suite needs the network the first time to install mlflow[auth]).
+
+### Tokens
+- task 198: 934263
+- task 195: 577197
+- task 200: 503322
+- task 199: 95973
+- task 201: 674484
+- task 196: 867672
+- total: 3652911
+- run report advisor (job e): 78915, not in the total
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 198: chose to read "matches" as the same reply to the visitor over a match in what the agent does alone, because it is the notes' plain wording and writes no rule (advisor, tasks/advice/198-2.md and 198-3.md, HOLDS); would change if you say both that a match in action counts and that "cost a booking" means only a reservation wrongly made, lost or cancelled, which would meet the bar at 20 of 24.
+- task 198's follow-up (a cautious-default rule for failure gaps only, naming the exact reply): not taken up as a task, since rule 2 does not let an agent create it; the advisor ruled TASK because a problem a new task would fix is a Proposed task, not a question (tasks/advice/run-2026-12-04-2020.md). Your notes foresaw a Proposed follow-up. The split into failure and request gaps was made after the count, so 11 of 12 is not a bar set in advance. Ask for it and the manager drafts it.
+- task 198's reading of "matches": settled on the advisor's ruling (tasks/advice/run-2026-12-04-2020.md): keep the count's reading and the bar stays missed, because the reading alone does not flip the verdict, the broad cost of G10 and G19 still misses it.
+- task 195: chose a new branch task/195-2 with task/195's work brought over, over building on task/195 itself, because the manager cuts a new branch when the name exists; would change if you wanted the old branch built on.
+- task 195: chose to keep render.yaml's reference to the agent service's RENDER_EXTERNAL_URL, with DEPLOY.md step 4 telling you to enter the address by hand when the setting is empty, over removing it, because Render's blueprint spec documents the reference; would change if Render rejects the Blueprint at your step 2.
+- task 195: the manager confirmed the plan IDs 0.5c-512mb and 0.1c-256mb on https://render.com/docs/blueprint-spec, which review 195-3 could not; would change if Render renames its plans before you deploy.
+- task 200: chose to merge with the paid history check run once on an earlier wording of one instruction sentence over running it again, because a refusal depends on the instructions staying the same and the history only growing, which the final code keeps (advisor, tasks/advice/200-1.md, HOLDS); would change if anything else changed between the paid run and the merged code; one more run costs about 0.08 USD.
+- task 201: chose the id cutoff 203 over 202, because task 202 was drafted before task 201 merged (advisor, tasks/advice/201-1.md FAILS, then 201-2.md HOLDS); would change if you want task 202 to carry a why too.
+- task 201: chose to show no why row on the board for tasks up to 202 over showing their motivation in its place, because those tasks hold no why; would change if you want the board to show something for older tasks.
+- task 196: chose one more builder over a park after its retry's review failed, because the fix was one line of a test file only the branch has (advisor, tasks/advice/196-1.md, NO PARK); would change if you want a task parked once its retry fails.
+- task 196: chose to merge on this Mac's verify with no Linux run of its new tests over parking for one, because no line asks for one and task 149 set the same standard; would change if the café suite fails in a cloud session. To run it there: `cd examples/cafe_reservation_agent && ANTHROPIC_BASE_URL=http://127.0.0.1:9 uv run pytest -q`.
+- task 196's Linux run: settled on the advisor's ruling (tasks/advice/run-2026-12-04-2020.md): ask you for no run, because nothing waits on it and the cost of a failure there is one small task on a test file.
+- task 196: chose to leave the café suite needing the network the first time it installs mlflow[auth] over skipping those tests without it, because a skip would let verify pass with them unrun; would change if you want the suite to run with only the project's own environment cached.
+- task 200: chose to leave runs/task-186-check.sh, which task 200's change broke, as task 186's record over editing it, because it lies outside task 200's files and no check runs it; would change if you want saved checks kept rerunnable.
+
+### Parked
+- none.
+
+### Needs you
+- task 202 (Proposed): Develop-architecture-notes: step 3 asks for one External systems line per system the agent's tools reach, while its done-when line and check_systems.py ask for one per row of the Systems table. Ready, change or drop.
+  - Why: Task 199's reviewer found it on 2026-12-04 (tasks/reviews/199-1.md): the café's AI model is in the spec's Systems table but no tool reaches it, so an agent following step 3 would leave it out of the notes and the skill's own check would fail, as it did before task 199. It was observed once; dropped, the next architecture pass may repeat it.
+  - What:
+    - Step 3 of the architecture-notes skill says to list every system of the spec's Systems table under External systems, not only the systems the agent's tools reach.
+  - Outcome: The skill gives one rule for External systems, the one its own check already enforces, so a later architecture pass does not leave out a system like the AI model.
+  - Scope: Changes one sentence of the develop-architecture-notes skill. Leaves its check, the café notes and every other skill alone.
+  - Risk: Medium. It changes how a skill decides what the architecture notes list; the worst case is a notes file that lists a system the design does not need, which the skill's check and a review would show.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 50,000 to 150,000 agent tokens: task 199, a one-line change to the café notes, used about 96,000.
+
 ## Run 2026-12-04 13:52
 
 Stopped because: no task to take.
