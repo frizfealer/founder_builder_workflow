@@ -62,7 +62,7 @@ nowhere; name each instruction that has none. A line that leaves a choice to the
 only when a reason of What needs the owner in `.claude/skills/manage/SKILL.md` holds for the
 choice, and then name the reason; a choice for which none holds does not fail the line, and you
 name it as one the manager settles. Check the draft's `summary` against its pass lines: each of
-its five parts, what, outcome, scope, risk and cost, is there and non-empty, and the summary
+its six parts, why, what, outcome, scope, risk and cost, is there and non-empty, and the summary
 promises nothing the lines do not check and leaves out nothing they change. Its `what`, the list
 of the changes the task makes, agrees with the pass lines and names no change the pass lines do
 not hold; a sentence of it that restates a pass line's test instead of saying what is done is

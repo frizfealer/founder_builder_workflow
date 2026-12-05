@@ -56,11 +56,13 @@ on; an entry never stops a merge or a park.
 **Every task you draft.** This holds for every task the manager drafts: the fields of a Proposed
 task drafted after a merge (step 7), and a Proposed task for an earlier problem (step 5),
 including one the builder added, which you complete in the merge or park commit.
-- Write its `summary`, the five parts what, outcome, scope, risk and cost, to the standard of
-  `references/task-fields.md`: `what` is the list of the changes the task makes, one plain
-  sentence each, saying what is done and not how it is checked; after a merge, rewrite it so it
-  says what the drafted pass lines say, no more and no less. Its `risk` starts with `Low.`,
-  `Medium.` or `High.`, the level whose meaning `references/task-fields.md` gives.
+- Write its `summary`, the six parts why, what, outcome, scope, risk and cost, to the standard of
+  `references/task-fields.md`: `why` tells the owner, in one to three plain sentences, the problem,
+  how it was found (which task, run or review showed it), what happens if the task is not done, and
+  whether the problem was observed or is only a risk; `what` is the list of the changes the task
+  makes, one plain sentence each, saying what is done and not how it is checked; after a merge,
+  rewrite it so it says what the drafted pass lines say, no more and no less. Its `risk` starts
+  with `Low.`, `Medium.` or `High.`, the level whose meaning `references/task-fields.md` gives.
 - Put each choice the draft would leave open to the four reasons of SKILL.md (What needs the
   owner). When none holds, take the option that is cheapest to undo, write the draft with it, and
   log it in that task's `decided_for_you` with its why. When one holds, leave the choice open,
@@ -584,6 +586,7 @@ A deleted branch is restored with `git branch <name> <id>` while git still holds
 
 ### Needs you
 - task <id> (Proposed): <title>. Ready, change or drop.
+  - Why: <summary's why>
   - What:
     - <summary's what, one entry per line>
   - Outcome: <summary's outcome>
@@ -648,9 +651,10 @@ Under Needs you goes only an item for which one of the four reasons of SKILL.md 
 owner) holds, each with the reason named. An item for which none holds is not there: you settled
 it, and it sits under Decided for you. A problem a new task would fix is no reason: it is a
 Proposed task. A Proposed task is shown by its
-`summary`, in the order What, Outcome, Scope, Risk, Cost,
-with What as a list, and no pass line. The slices a task whose `adds_tasks` is true added are
-each shown so, every one of them, under the ids `checks.py new-tasks` gave them, blockers first;
+`summary`, in the order Why, What, Outcome, Scope, Risk, Cost,
+with What as a list, and no pass line. A task up to 201, written before its summary had a why,
+shows Why written from its `motivation`, to the same standard. The slices a task whose
+`adds_tasks` is true added are each shown so, every one of them, under the ids `checks.py new-tasks` gave them, blockers first;
 the first of them carries one more sub-bullet, `- Slicing:`, with the builder's **Slices** line
 (the to-tickets quiz's questions, the slices that need new judge cases, the spec findings), its
 ids changed to the new ones. Every other item has five parts, each a sub-bullet of the
@@ -677,7 +681,7 @@ judges and trials inside an iterate task.
 
 Report in one message, the closing message to the owner, with the same split as the report:
 tasks merged; tasks parked; Needs you as it stands after the advisor's rulings, each Proposed task
-by its summary, What first and as a list, and each other item for which a reason holds, with the
-reason named, in its five parts; Decided for you, the items the advisor settled included; and the
+by its summary, Why first, then What as a list, and each other item for which a reason holds,
+with the reason named, in its five parts; Decided for you, the items the advisor settled included; and the
 path of `tasks/RUNS.md`. Call nothing his call that sits under Decided for you: you made that
 choice, and he can reverse it.

@@ -18,9 +18,11 @@ write a ticket.
   end state a script or a reviewer can check.
 - **Title and what to build:** the title goes in `title`; "what to build" goes in `item`, one
   sentence of the behaviour the ticket makes work.
-- **Summary:** it carries the five-part `summary` (what, outcome, scope, risk, cost) to the
-  standard of task-fields.md: `what` a list of 1 to 6 plain sentences, and `risk` starting
-  `Low.`, `Medium.` or `High.`.
+- **Summary:** it carries the six-part `summary` (why, what, outcome, scope, risk, cost) to the
+  standard of task-fields.md: `why` one to three plain sentences for the owner on the problem the
+  ticket solves, how it was found (the spec, the architecture notes or the run that showed it),
+  what happens if the task is not done, and whether the problem was observed or is only a risk;
+  `what` a list of 1 to 6 plain sentences; and `risk` starting `Low.`, `Medium.` or `High.`.
 - **Runs as:** `runs_as` is `build`.
 - **Notes:** `notes` name the architecture notes the tickets were cut from, and say the builder
   follows them and the coding-principles skill.

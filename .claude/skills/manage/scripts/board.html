@@ -125,7 +125,8 @@ function card(t) {
     const tokens = t.tokens ? `agents ${t.tokens.agents}, main session ${t.tokens.main_session}` : "";
     const sm = t.summary;
     const rows = sm
-      ? [...(sm.what ? [["what", sm.what.map(s => "• " + s).join("\n")]] : []),
+      ? [...(sm.why ? [["why", sm.why]] : []),
+         ...(sm.what ? [["what", sm.what.map(s => "• " + s).join("\n")]] : []),
          ["outcome", sm.outcome], ["scope", sm.scope], ["risk", sm.risk], ["cost", sm.cost],
          ["depends on", t.depends_on.map(depLine).join("\n")]]
       : [["done means", t.done_means], ["verification", t.verified_by.join(", ")],

@@ -136,6 +136,38 @@ def test_report_form_holds_a_proposed_task_without_its_summary_to_the_five_parts
     assert code == 1 and "item 1 (task 82 (Proposed)" in out and "lacks Question" in out, out
 
 
+# --- task 201: a Proposed task shows its why first --------------------------------------------------
+
+WHY_LINE = ("  - Why: The owner could not tell from task 200's summary why it was needed; seen in the run report "
+            "of 2026-12-04. Without it he decides blind.\n")
+PROPOSED_202 = PROPOSED.replace("task 82 (Proposed)", "task 202 (Proposed)").replace("  - What:\n", WHY_LINE + "  - What:\n", 1)
+
+
+def test_report_form_passes_a_proposed_task_with_its_why_first(repo):
+    """Should exit 0 for a Proposed task added after task 201 shown by its summary with Why as its first part."""
+    code, out = form(repo, PROPOSED_202)
+    assert code == 0 and "holds 1 item(s)" in out, out
+
+
+@pytest.mark.parametrize("entry", [
+    PROPOSED_202.replace(WHY_LINE, ""),
+    PROPOSED_202.replace(WHY_LINE, "  - Why:   \n"),
+    PROPOSED_202.replace(WHY_LINE, "") + WHY_LINE,
+    PROPOSED_202.replace(WHY_LINE, "  - Reason: the owner could not tell why.\n"),
+])
+def test_report_form_refuses_a_proposed_task_without_its_why_first(repo, entry):
+    """Should exit 1 naming the item when a Proposed task added after task 201 lacks Why, holds an empty one, or shows it after What, and still ask no question of it."""
+    code, out = form(repo, entry)
+    assert code == 1 and "item 1 (task 202 (Proposed)" in out and "lacks Why" in out, out
+    assert "lacks Question" not in out, out
+
+
+def test_report_form_passes_a_proposed_task_written_before_task_201_without_why(repo):
+    """Should exit 0 for a Proposed task of id 201 or below shown without Why, since its summary was written before it had one, so a run report written before task 201 keeps passing."""
+    assert form(repo, PROPOSED)[0] == 0
+    assert form(repo, PROPOSED.replace("task 82 (Proposed)", "task 201 (Proposed)"))[0] == 0
+
+
 @pytest.mark.parametrize("needs", ["- none.\n", "- None\n", "None.\n", ""])
 def test_report_form_passes_a_run_with_no_item(repo, needs):
     """Should exit 0 for a newest run whose Needs you holds no item."""
@@ -182,7 +214,7 @@ def test_report_form_exits_2_when_it_cannot_read_a_run(repo, content):
 def test_report_template_is_in_the_form_report_form_checks():
     """Should have step 9's template pass report-form, so the form the manager is shown and the form the script checks are one."""
     filled = (report_template().replace("<date> <time>", "2026-11-22 16:12").replace("Reason: <the reason>,", "Reason: owner-fact,")
-              .replace("task <id> (Proposed)", "task 82 (Proposed)"))
+              .replace("task <id> (Proposed)", "task 202 (Proposed)"))
     run_key, items, fails = checks.report_form(filled)
     assert fails == [] and run_key == "2026-11-22-1612"
     kinds = [checks.item_faults(i) for i in items]
