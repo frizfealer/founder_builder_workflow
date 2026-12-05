@@ -1,0 +1,53 @@
+{
+  "id": 210,
+  "title": "Habit tracker tracer: one check-in saved and shown again on the live address, with one test that clicks through it and a clock the test can move",
+  "item": "A user checks in one habit for today, reloads the page and still sees it, on the live address; one browser test does the same and moves the product's clock a day forward",
+  "motivation": "The owner chose to build the use case on a tracer, a thin slice of real code through every layer, and to keep the prototype for the look only, because a prototype's data and flow are mocked and cannot show a habit kept over days (chat, 2026-12-05). The reviewer agent has the tools Read, Grep and Glob only, and the café's verify.txt runs pytest only, so nothing in the workflow can open a page today. On learning/merge-trend.html a failing test caught 1 of the 59 fixed errors, and the first deploy on Render took seven problems that each reached the owner (task 204).",
+  "notes": "Proposed: every field is a draft until the owner sets Ready. REDRAFTED AFTER THE ARCHITECTURE PASS: the stack, the host and the paths are not chosen yet, so the pass lines name behaviour only, and gain their commands and paths when task 209 is done. THE SLICE: one fixed user, one habit, no login and no payment; those are the second and third slices and are not drafted. Page, service, database, live address. THE TEST: Playwright, a tool that drives a browser as a user would. It runs with no person against a local start of the product and, given an address, against the live one. It becomes a command of the product's verify.txt, so every later slice runs it. A SCREENSHOT of the page after the check-in is saved where the reviewer, who cannot run a browser, and the owner can read it. THE CLOCK: the product reads the time from one place a test can set; the test checks in, moves a day forward, and sees yesterday's check-in and an empty today. THE OWNER'S STEPS, named as his: the host account and its services, any key, the first deploy. No builder creates an account, enters a key or deploys. THE LOOK is plain; the look the owner picks from the prototype (task 211) is put on by a later slice. THE BUILDER follows the architecture notes, the decisions page and the coding-principles skill; where the pages are silent it follows the gap rule of the decisions page.",
+  "depends_on": [
+    {
+      "id": 209,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) Started locally by one command, the product shows one habit; a check-in for today is still shown after a reload and is held in the database. (2) A browser test with no person does (1) and passes, and is a command of the product's verify.txt. (3) The same test moves the product's clock one day forward and then sees yesterday's check-in and no check-in for today. (4) A screenshot the test takes after the check-in is saved with the task's records. (5) The same test, given the live address, passes against the deployed product. (6) A deploy guide lists the owner's steps in order, and no step has a builder create an account, enter a key or deploy. (7) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer",
+    "you"
+  ],
+  "may_edit": [
+    "examples/habit_tracker/verify.txt",
+    "examples/habit_tracker/reads.txt"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "examples",
+    "implementation",
+    "deployment"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-05",
+  "finished": "",
+  "summary": {
+    "why": "Nothing in the workflow can open a page today: the reviewer can only read files, and the café's checks run no browser. That was seen by reading the agents' files and the check lists on 2026-12-05. If dropped, the product's first errors are found by you clicking, as the seven Render problems were.",
+    "what": [
+      "One check-in of one habit is saved and still shown after a reload, on the live address.",
+      "One browser test clicks through it with no person, locally and against the live address.",
+      "The product reads the time from a clock a test can move, so a change of day is tested in seconds.",
+      "The test becomes a check every later slice must pass, and it saves a screenshot for the reviewer and for you.",
+      "Your own steps, such as the host account and the first deploy, are listed in order."
+    ],
+    "outcome": "The habit tracker runs end to end on a live address with a test that proves it, and you can start using it daily.",
+    "scope": "Adds the first product code, its test and a deploy guide. No login, no payment and no chosen look yet; no skill changes.",
+    "risk": "Medium. Later slices build on this one, so once they exist a poor choice here is not undone by reverting one merge; the guards are your architecture pass before it and the test against the live address.",
+    "cost": "One builder run and one review, no Claude API calls. The café's tracer (task 119) used 599,145 agent tokens and its first web slice (task 191) 574,808; estimates by Claude in chat have run low. Hosting cost is named in the architecture pass."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-05 on the owner's word ('Yes, please'). Proposed: every field is a draft until the owner sets Ready.",
+  "verifier_of_line": {
+    "5": "you"
+  }
+}
