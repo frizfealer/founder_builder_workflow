@@ -7,3 +7,5 @@ examples
 repo
 architecture-notes
 implementation
+deployment
+library

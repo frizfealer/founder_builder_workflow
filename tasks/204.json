@@ -1,0 +1,34 @@
+{
+  "id": 204,
+  "title": "Deployment: fewer steps back and forth between the owner and the hosting provider",
+  "item": "Find how the café deployment can be made and checked with fewer manual steps and failed attempts: by driving Render from a tool an agent can use (its API, its command line, or an MCP server if Render has one), by checking a deployment before it is made, or by another hosting provider",
+  "motivation": "The owner, 2026-12-04, after the first deploy on Render: 'Using render, we have many back and forth in this session. Wondering how can we improve that? maybe by MCP or choosing other vendor.' WHAT HAPPENED IN THAT DEPLOY, each found only by trying on Render: the guide named the branch main, which does not hold the files; a password shorter than 12 characters failed the MLflow server's start; that failure made Render cancel the creation of cafe-agent, which the guide said would exist; the second sync created cafe-agent without its four secrets; the /signup page answered 'Cross-origin request blocked' (the owner made the login on MLflow's admin page); the MLflow server ran out of memory on the 512 MB plan; and the reply does not stream on Render (task 203). The builders could not test on Render, so each of these reached the owner.",
+  "notes": "Written by Claude in chat on 2026-12-04 on the owner's word, as Backlog: nothing is asked of him until it leaves Backlog. Tag 'deployment' is new, on his word ('We should create a tag deployment'). WHAT TO LOOK AT, when the task is taken up: (a) what an agent could do itself with Render's API or command line (create from a Blueprint, set secrets, read deploy logs, trigger a deploy), and what would stay the owner's, since a builder may create no account and enter no key; (b) whether Render or another provider offers an MCP server, and what it can do, checked on the provider's own pages at that time; (c) checks that would have caught each of the seven problems above before the deploy: a local run of the whole Blueprint in containers, a memory measurement of each service against its plan, a check of every secret's rules before it is entered; (d) other providers, by the same measure: how many of the seven would not have happened. It starts as a study with a count, not a build. THE MEASURE to set when it is drafted for Ready: the number of manual steps and of failed attempts in a deploy from nothing, against the first deploy's.",
+  "priority": "medium",
+  "tags": [
+    "deployment",
+    "examples"
+  ],
+  "summary": {
+    "why": "The first deploy on Render took seven problems that only showed up by trying, each needing you and a round of chat. This was seen on 2026-12-04. If dropped, the next deploy, or a student's, costs the same back and forth.",
+    "what": [
+      "A study of how the deployment can be made and checked with fewer manual steps: tools an agent can drive, checks before deploying, or another provider.",
+      "It counts how many of the first deploy's seven problems each option would have avoided."
+    ],
+    "outcome": "You know which change cuts the most back and forth, with a count behind it, before anything is built.",
+    "scope": "A study first. Nothing is built or deployed until it leaves Backlog and is drafted for Ready.",
+    "risk": "Low. It reads and counts.",
+    "cost": "Not estimated until it leaves Backlog."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-04 on the owner's word, as Backlog.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "tokens": null,
+  "status": "Backlog",
+  "added": "2026-12-04",
+  "finished": ""
+}

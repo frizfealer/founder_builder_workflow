@@ -1,0 +1,34 @@
+{
+  "id": 205,
+  "title": "Tracing: a lighter tool than the MLflow server for recording conversations",
+  "item": "Find whether another tracing tool, or another way to run MLflow, records the café agent's conversations as task 177 does with less memory and less cost than the MLflow server on Render",
+  "motivation": "The owner, 2026-12-04: 'mlflow causes many memory. Is there a better lib doing the same thing?' The MLflow 3.18 server ran out of memory on Render's 512 MB plan in his first deploy and had to move to the 2 GB plan, 25 US dollars a month against 7, which took hosting from 21.50 to 39.50 US dollars a month. He chose MLflow on 2026-12-02 because it is well-known open source and the project is partly for teaching; its memory on a small host was not measured then.",
+  "notes": "Written by Claude in chat on 2026-12-04 on the owner's word, as Backlog: nothing is asked of him until it leaves Backlog. Tag 'library' is new, on his word ('maybe system or libary'). WHAT TO LOOK AT, when the task is taken up: (a) what the MLflow server uses its memory for, measured, and whether a setting brings it under 512 MB (one worker is already set); (b) recording without a server of our own: the agent already writes through MLflow's light tracing package and through OpenTelemetry-style spans, so traces could go to a hosted tracing service's free tier, or to tables in the café's own Postgres read with plain queries (the plan before MLflow, dropped on 2026-12-02); (c) other open-source tools he weighed then: Langfuse (heavier to self-host: Postgres, ClickHouse, Redis, object storage), Arize Phoenix (not an open-source licence in the strict sense), Laminar; each one's memory on one small host, measured or from its own documentation. THE CONSTRAINTS that stand: only the owner reads the traces (AD-8), testers' names stay off third parties unless he decides otherwise, and a well-known open-source tool is preferred for teaching. A change of tool is an architecture decision (AD-8), so it starts with his architecture pass.",
+  "priority": "low",
+  "tags": [
+    "library",
+    "deployment"
+  ],
+  "summary": {
+    "why": "The MLflow server needed 2 GB of memory on Render, which raised hosting from 21.50 to 39.50 US dollars a month. This was seen on 2026-12-04. If dropped, you keep paying the larger plan for as long as the server runs.",
+    "what": [
+      "A study of lighter ways to record conversations: a leaner MLflow setup, a hosted tracing service, tables in the café's own database, or another open-source tool.",
+      "Each option's memory and monthly cost, against MLflow's today."
+    ],
+    "outcome": "You know whether the same record can be kept for less, and what it would cost to switch.",
+    "scope": "A study first. The tracing choice is an architecture decision of yours, so nothing changes until your pass.",
+    "risk": "Low. It reads and measures.",
+    "cost": "Not estimated until it leaves Backlog."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-04 on the owner's word, as Backlog.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "tokens": null,
+  "status": "Backlog",
+  "added": "2026-12-04",
+  "finished": ""
+}
