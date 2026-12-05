@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The develop-architecture-notes skill</title>
+<style>
+:root {
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --bg: #fafaf8; --bg-surface: #ffffff; --bg-code: #1e1e2e; --bg-nav: #2c2c3a;
+  --bg-tab: #e8e6e1; --bg-tab-active: #ffffff; --bg-badge-pass: #ddf4dd; --bg-badge-fail: #fdd;
+  --bg-badge-pending: #fff3cd; --bg-copy: #f0eeeb; --bg-highlight: #fff9e6;
+  --text: #2c2c2c; --text-muted: #6b6b6b; --text-label: #4a4a4a; --text-nav: #e8e6e1;
+  --text-code: #cdd6f4; --text-badge-pass: #1a7a1a; --text-badge-fail: #a33; --text-badge-pending: #856404;
+  --border: #d4d0c8; --border-light: #eae7e0; --accent: #4a6fa5; --accent-hover: #3a5a8a;
+  --diagram-source: #0f7a6b; --diagram-transform: #a15c00; --diagram-outcome: #6a4c93;
+  --code-comment: #8a8fa3; --code-string: #9ece6a; --code-keyword: #c586c0; --code-literal: #e0af68;
+  --radius: 6px; --shadow-sm: 0 1px 3px rgba(0,0,0,0.06); --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --measure: 68ch;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body { font-family: var(--font-body); color: var(--text); background: var(--bg); line-height: 1.65; margin: 0; padding: 2rem; max-width: 1100px; margin: 0 auto; }
+p, li, blockquote, dt, dd, .prose { max-width: var(--measure); }
+td p, td li, th p, .toc li, .toc p, .full-width { max-width: none; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.25; margin-top: 2.5rem; margin-bottom: 0.75rem; }
+h1 { font-size: 2rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; }
+h2 { font-size: 1.5rem; color: var(--accent); }
+h3 { font-size: 1.15rem; }
+h4 { font-size: 1rem; color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; background: var(--bg-surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+th, td { padding: 0.65rem 1rem; text-align: left; border-bottom: 1px solid var(--border-light); vertical-align: top; }
+th { background: var(--bg-tab); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-label); }
+tr:hover td { background: var(--bg-highlight); }
+details { margin: 0.75rem 0; border: 1px solid var(--border-light); border-radius: var(--radius); background: var(--bg-surface); }
+summary { padding: 0.75rem 1rem; cursor: pointer; font-weight: 600; user-select: none; }
+summary:hover { background: var(--bg-highlight); }
+details[open] summary { border-bottom: 1px solid var(--border-light); }
+details > *:not(summary) { padding: 0 1rem; }
+pre { background: var(--bg-code); color: var(--text-code); padding: 1.25rem; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.55; box-shadow: var(--shadow-md); }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--bg-tab); padding: 0.15em 0.4em; border-radius: 3px; }
+pre code { background: none; padding: 0; font-size: inherit; }
+.badge { display: inline-block; padding: 0.2em 0.7em; border-radius: 999px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
+.badge-pass { background: var(--bg-badge-pass); color: var(--text-badge-pass); }
+.badge-fail { background: var(--bg-badge-fail); color: var(--text-badge-fail); }
+.badge-pending { background: var(--bg-badge-pending); color: var(--text-badge-pending); }
+.eyebrow { font-family: var(--font-body); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.flow-diagram { text-align: center; margin: 1.5rem 0; padding: 1rem; background: var(--bg-surface); border-radius: var(--radius); border: 1px solid var(--border-light); overflow-x: auto; }
+.flow-diagram svg { width: 100%; min-width: 1000px; height: auto; }
+.flow-diagram p { margin-inline: auto; }
+.card { background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 1.25rem; margin: 1rem 0; box-shadow: var(--shadow-sm); }
+@media (max-width: 768px) {
+  body { padding: 1rem; }
+  h1 { font-size: 1.5rem; }
+  table { font-size: 0.88rem; }
+  th, td { padding: 0.5rem 0.65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media print {
+  body { max-width: none; padding: 0; }
+  details { border: none; }
+  .topnav { position: static; }
+  pre { box-shadow: none; border: 1px solid var(--border); }
+  .flow-diagram { overflow-x: visible; }
+  .flow-diagram svg { min-width: 0; }
+}
+
+/* ---- supplemental ---- */
+.topnav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border-light); padding: 0.5rem 0; margin: 0 0 1rem; }
+.topnav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; max-width: none; }
+.topnav li { max-width: none; font-size: 0.88rem; }
+.topnav a { color: var(--text-muted); }
+.topnav a:hover { color: var(--accent); }
+.topnav .sep { color: var(--border); }
+.callout { border-left: 4px solid var(--accent); background: var(--bg-surface); padding: 0.9rem 1.1rem; margin: 1.25rem 0; border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow-sm); }
+.callout p { margin: 0.35rem 0; }
+.callout.warn { border-left-color: var(--text-badge-pending); background: var(--bg-badge-pending); }
+.src { display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); background: var(--bg-copy); border: 1px solid var(--border-light); border-radius: 3px; padding: 0 0.35em; margin-left: 0.25em; white-space: nowrap; font-style: normal; }
+td .src { white-space: normal; }
+.table-wrap { overflow-x: auto; }
+.table-wrap table { min-width: 640px; }
+.muted { color: var(--text-muted); }
+.small { font-size: 0.9rem; }
+figcaption { font-size: 0.92rem; color: var(--text-muted); max-width: var(--measure); margin: 0.5rem auto 0; text-align: left; }
+dl.gloss { display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr; gap: 0.1rem 1.25rem; margin: 1rem 0; }
+dl.gloss dt { font-weight: 700; padding: 0.55rem 0; border-top: 1px solid var(--border-light); }
+dl.gloss dd { margin: 0; padding: 0.55rem 0; border-top: 1px solid var(--border-light); max-width: none; }
+@media (max-width: 640px) { dl.gloss { grid-template-columns: 1fr; } dl.gloss dd { border-top: none; padding-top: 0; } }
+ol.issues li { margin: 0.6rem 0; }
+.path { counter-reset: step; list-style: none; padding: 0; margin: 1rem 0; }
+.path li { counter-increment: step; position: relative; padding: 0.45rem 0 0.45rem 2.4rem; border-top: 1px solid var(--border-light); }
+.path li::before { content: counter(step); position: absolute; left: 0; top: 0.45rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.85rem; text-align: center; line-height: 1.6rem; }
+.checkself { border: 1px dashed var(--accent); border-radius: var(--radius); padding: 0.75rem 1rem; margin: 1.75rem 0; background: var(--bg-surface); }
+.checkself .eyebrow { margin: 0 0 0.5rem; color: var(--accent); }
+details.predict { margin: 0.5rem 0; }
+details.predict p { padding-top: 0.6rem; padding-bottom: 0.6rem; margin: 0; }
+.part { margin-top: 3.5rem; padding-top: 0.5rem; border-top: 3px double var(--border); }
+.part > .eyebrow { margin-bottom: 0; }
+ul.tight li, ol.tight li { margin: 0.35rem 0; }
+.step h3 { margin-top: 2rem; }
+.done { font-size: 0.95rem; border-left: 3px solid var(--text-badge-pass); padding: 0.2rem 0 0.2rem 0.8rem; }
+
+/* ---- version tabs ---- */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin: 0 0 1.25rem; }
+.tab { padding: 0.6rem 1.2rem; cursor: pointer; font-weight: 600; font-size: 0.95rem; font-family: var(--font-body); border: none; background: var(--bg-tab); color: var(--text-label); border-radius: var(--radius) var(--radius) 0 0; margin-right: 2px; }
+.tab:hover { background: var(--bg-surface); color: var(--text); }
+.tab.active { background: var(--bg-surface); color: var(--accent); border-bottom: 2px solid var(--accent); margin-bottom: -2px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+@media print { .tabs { display: none; } .tab-panel { display: block !important; } }
+</style>
+<noscript><style>.tabs { display: none !important; } .tab-panel { display: block !important; } #panel-full { border-top: 2px solid var(--accent); margin-top: 3rem; }</style></noscript>
+</head>
+<body>
+<div class="tabs" role="tablist" aria-label="Page version">
+  <button class="tab" role="tab" type="button" id="tab-simple" aria-controls="panel-simple" data-tab="simple">Simple</button>
+  <button class="tab" role="tab" type="button" id="tab-full" aria-controls="panel-full" data-tab="full">Full guide</button>
+</div>
+
+<!-- ======================================================= SIMPLE ======================================================= -->
+<div class="tab-panel" role="tabpanel" id="panel-simple" aria-labelledby="tab-simple">
+
+<p class="eyebrow">founder-builder-workflow · /develop-architecture-notes · skill v0.6.0</p>
+<h1>The architecture-notes skill, simply</h1>
+
+<nav class="topnav" aria-label="Sections of the simple version">
+  <ul>
+    <li><a href="#s-idea">The idea</a></li>
+    <li><a href="#s-chain">Where it sits</a></li>
+    <li><a href="#s-io">In and out</a></li>
+    <li><a href="#s-steps">Steps</a></li>
+    <li><a href="#s-you">Your part</a></li>
+    <li class="sep" aria-hidden="true">|</li>
+    <li><a href="#s-details">Details</a></li>
+    <li><a href="#f-overview">Full guide →</a></li>
+  </ul>
+</nav>
+
+<section id="s-idea">
+<h2>The idea</h2>
+<div class="callout">
+<p><strong>Before a coding agent builds, this skill writes down the few design choices the agent would otherwise make up on its own, and leaves every other choice to the agent.</strong></p>
+<p>The <em>Agent Spec</em> says <strong>what</strong> the agent must do. The <em>Architecture Notes</em> this skill writes say only the <strong>significant how</strong>: who owns which data, where a safety check lives, what talks to what.</p>
+</div>
+<p>It works at two levels of detail:</p>
+<ul class="tight">
+<li><strong>First pass: a low-resolution architecture.</strong> "Low-resolution" means a rough sketch of the 3 to 7 main parts of the product and how they pass control and data, with no classes or functions. It covers every capability in the spec.</li>
+<li><strong>Tracer pass: detail for one thin tracer.</strong> A <em>thin tracer</em> is one narrow slice of the product that works end to end, from the visitor's message to the booking system and back, built early to learn. Each tracer gets just enough design to be built safely.</li>
+</ul>
+</section>
+
+<section id="s-chain">
+<h2>Where it sits</h2>
+<figure class="flow-diagram" role="group" aria-labelledby="s-chain-cap">
+<svg viewBox="0 0 1000 330" role="img" aria-labelledby="s-chain-title s-chain-desc" font-family="'Source Sans 3','Segoe UI',system-ui,sans-serif">
+  <title id="s-chain-title">The chain of skills around develop-architecture-notes</title>
+  <desc id="s-chain-desc">agent-spec writes the spec. agent-spec-to-pytest-bdd turns its scenarios into tests. The first pass of this skill sketches the architecture. to-tickets cuts thin tracers. The tracer pass of this skill adds detail for the next tracer. The tracer is built and reviewed in a /manage task, then the next tracer goes back to the tracer pass. Both passes write the Architecture Notes and spec_findings.json; findings go back to agent-spec.</desc>
+  <defs>
+    <marker id="s-ch-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/>
+    </marker>
+  </defs>
+  <g font-size="14" text-anchor="middle">
+    <rect x="15" y="90" width="140" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="85" y="120" font-weight="700" fill="var(--text)">agent-spec</text>
+    <text x="85" y="140" font-size="12" fill="var(--text-muted)">the WHAT</text>
+
+    <rect x="181" y="90" width="140" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="251" y="120" font-weight="700" fill="var(--text)">BDD tests</text>
+    <text x="251" y="140" font-size="12" fill="var(--text-muted)">spec scenarios as tests</text>
+
+    <rect x="347" y="90" width="140" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="3"/>
+    <text x="417" y="120" font-weight="700" fill="var(--diagram-outcome)">First pass</text>
+    <text x="417" y="140" font-size="12" fill="var(--text-muted)">rough sketch, all of it</text>
+
+    <rect x="513" y="90" width="140" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="583" y="120" font-weight="700" fill="var(--text)">to-tickets</text>
+    <text x="583" y="140" font-size="12" fill="var(--text-muted)">cuts thin tracers</text>
+
+    <rect x="679" y="90" width="140" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="3"/>
+    <text x="749" y="120" font-weight="700" fill="var(--diagram-outcome)">Tracer pass</text>
+    <text x="749" y="140" font-size="12" fill="var(--text-muted)">detail for the next one</text>
+
+    <rect x="845" y="90" width="140" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="915" y="120" font-weight="700" fill="var(--text)">Build &amp; review</text>
+    <text x="915" y="140" font-size="12" fill="var(--text-muted)">a /manage task</text>
+
+    <rect x="347" y="250" width="472" height="56" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <text x="583" y="274" font-weight="700" fill="var(--text)">architecture-notes.md  +  spec_findings.json</text>
+    <text x="583" y="294" font-size="12" fill="var(--text-muted)">the only two files this skill writes</text>
+  </g>
+  <g stroke="var(--text-muted)" stroke-width="1.6" fill="none" marker-end="url(#s-ch-arrow)">
+    <line x1="155" y1="125" x2="179" y2="125"/>
+    <line x1="321" y1="125" x2="345" y2="125"/>
+    <line x1="487" y1="125" x2="511" y2="125"/>
+    <line x1="653" y1="125" x2="677" y2="125"/>
+    <line x1="819" y1="125" x2="843" y2="125"/>
+    <line x1="417" y1="160" x2="417" y2="248"/>
+    <line x1="749" y1="160" x2="749" y2="248"/>
+  </g>
+  <path d="M915,90 C915,35 749,35 749,88" stroke="var(--diagram-transform)" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#s-ch-arrow)"/>
+  <text x="832" y="34" font-size="12" text-anchor="middle" fill="var(--diagram-transform)">tracer done → update notes, next tracer</text>
+  <path d="M347,278 H85 V162" stroke="var(--diagram-source)" stroke-width="1.4" fill="none" stroke-dasharray="5 4" marker-end="url(#s-ch-arrow)"/>
+  <text x="216" y="270" font-size="12" text-anchor="middle" fill="var(--diagram-source)">findings about the spec go back</text>
+  <text x="583" y="210" font-size="12" text-anchor="middle" fill="var(--diagram-outcome)">this skill (purple, thick border)</text>
+</svg>
+<figcaption id="s-chain-cap">The two purple boxes are this skill. The repo's <code>DECISIONS.md</code> puts the BDD tests <em>before</em> the architecture notes (they need only the spec), so the order here differs slightly from "spec → notes → tickets → tests". <code>/manage</code> runs the slicing and building tasks; the architecture passes are yours (see <a href="#f-chain">Full guide</a>).</figcaption>
+</figure>
+</section>
+
+<section id="s-io">
+<h2>What goes in, what comes out</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>In (read only)</th><th>Out (written)</th></tr></thead>
+<tbody><tr>
+<td><ul class="tight">
+<li>The <strong>Agent Spec folder</strong>: its rules, its scenarios, and its <em>Systems table</em> (the list of outside systems the agent reaches, such as the booking system).</li>
+<li>Quality goals and constraints of the project.</li>
+<li>Earlier notes, ADRs (records of past design decisions) and existing code.</li>
+<li>In a tracer pass: the tracer chosen by to-tickets.</li>
+</ul></td>
+<td><ul class="tight">
+<li><code>docs/architecture/architecture-notes.md</code>, or the project's own equivalent, in six sections: Scope, Drivers, Architecture Vision, External systems, Significant Decisions, Risks / Unknowns.</li>
+<li><code>spec_findings.json</code> beside it: problems the design work found in the spec. Often an empty list.</li>
+</ul></td>
+</tr></tbody>
+</table>
+</div>
+<p>It <strong>never</strong> edits the spec, product code, tests, tickets or ADRs.</p>
+</section>
+
+<section id="s-steps">
+<h2>The steps, in plain words</h2>
+<ol class="path">
+<li><strong>Fix the scope.</strong> Every capability (first pass), or the one tracer and what it leaves out.</li>
+<li><strong>Find the pressures.</strong> Each rule or quality goal that forces some structure becomes a <em>driver</em>. Example: "a change after the visitor's yes voids the yes" forces the yes to record exactly which terms it covers.</li>
+<li><strong>Sketch the parts</strong> and how they connect, plus one line per outside system.</li>
+<li><strong>Sort the open questions:</strong> must this be decided now, or can it wait?</li>
+<li><strong>Settle the ones that can't wait</strong>, with you, with research or with a quick prototype.</li>
+<li><strong>Write them down</strong> as decisions, and the rest as risks with a "resolve before" date or event.</li>
+<li><strong>Check and stop.</strong> A script checks the systems list against the spec; then it reports "Ready" and stops, with questions still open on purpose.</li>
+</ol>
+</section>
+
+<section id="s-you">
+<h2>Your part</h2>
+<ul class="tight">
+<li><strong>Start it yourself.</strong> The skill is set so Claude never starts it on its own; you type <code>/develop-architecture-notes</code>.</li>
+<li><strong>Answer its questions</strong>: confirm or reject a guessed requirement, choose between trade-offs it explains in plain words.</li>
+<li><strong>Accept or leave "Proposed" decisions</strong>, the ones Claude chose for you.</li>
+<li><strong>After the first pass</strong>, give to-tickets the paths of the notes and the spec.</li>
+<li><strong>Write any ADR</strong> it recommends, and send <code>spec_findings.json</code> to agent-spec.</li>
+</ul>
+</section>
+
+<section class="part" id="s-details">
+<p class="eyebrow">Details, for when you want more</p>
+<h2>How it decides what to decide</h2>
+<p>A <strong>significant decision</strong> is a choice the coding agent would otherwise have to invent: a boundary, an owner of data, a failure responsibility, a deployment shape, or anything costly to change later. Function names and data structures are not.</p>
+<p>Each pass asks one question of every open issue:</p>
+<ul class="tight">
+<li><strong>First pass:</strong> if this stays open, could two tickets answer it in conflicting ways? (Each ticket is often built by an agent that sees only that ticket.)</li>
+<li><strong>Tracer pass:</strong> would the coding agent have to invent a significant decision to build this tracer?</li>
+</ul>
+<p>Yes means decide now; no means record it as a risk. It aims for 0 to 3 decisions per pass.</p>
+<p>When you can't decide, Claude may pick a <strong>provisional</strong> option, marked "Proposed", only if it is local or test-only, touches no real data or customers, and commits to no provider or owning team.</p>
+<p>After a tracer is built, the default answer is <strong>"No architecture change."</strong> Notes change only when evidence changes a driver, a decision or a risk.</p>
+
+<div class="checkself">
+<p class="eyebrow">Check yourself</p>
+<details class="predict"><summary>The café spec doesn't say which system holds the real reservations. In a tracer that only talks to a local fake, must this be decided?</summary>
+<p>No. The fake commits to no real owner, so the coding agent can build without inventing the answer. It becomes a risk with "resolve before: the first tracer that handles real reservations".</p></details>
+<details class="predict"><summary>The skill finds the booking system can't do something a spec rule needs. Does it fix the spec?</summary>
+<p>No. It writes a finding to <code>spec_findings.json</code>; agent-spec applies it in its findings-file update mode.</p></details>
+</div>
+</section>
+
+</div>
+
+<!-- ======================================================= FULL ======================================================= -->
+<div class="tab-panel" role="tabpanel" id="panel-full" aria-labelledby="tab-full">
+
+<p class="eyebrow">founder-builder-workflow · .claude/skills/develop-architecture-notes · v0.6.0</p>
+<h1>develop-architecture-notes: full guide</h1>
+
+<nav class="topnav" aria-label="Sections of the full guide">
+  <ul>
+    <li><a href="#f-overview">Overview</a></li>
+    <li><a href="#f-chain">Chain</a></li>
+    <li><a href="#f-branch">Which pass</a></li>
+    <li><a href="#f-steps">9 steps</a></li>
+    <li><a href="#f-gate">Decision gate</a></li>
+    <li><a href="#f-files">Files &amp; formats</a></li>
+    <li><a href="#f-checks">Script &amp; checks</a></li>
+    <li><a href="#f-update">After a tracer</a></li>
+    <li><a href="#f-example">Café examples</a></li>
+    <li><a href="#f-rules">Rules &amp; gotchas</a></li>
+    <li><a href="#f-unclear">Unclear points</a></li>
+    <li><a href="#f-glossary">Glossary</a></li>
+    <li class="sep" aria-hidden="true">|</li>
+    <li><a href="#s-idea">← Simple</a></li>
+  </ul>
+</nav>
+
+<section id="f-overview">
+<h2>Overview</h2>
+<p>The skill lives in <code>.claude/skills/develop-architecture-notes/</code>. Its job, in the README's words, <em>"is not to finish the architecture."</em> It keeps <strong>one Architecture Notes file at two resolutions</strong> and stops as soon as the next piece of work can be built <em>"without accidental significant design decisions"</em>. <span class="src">README.md</span></p>
+<ul class="tight">
+<li><strong>First pass</strong>, before to-tickets, across every capability in the Agent Spec. Ends with <strong>"Ready for to-tickets: yes."</strong></li>
+<li><strong>Tracer pass</strong>, once to-tickets has chosen the next thin tracer, for that tracer only. Ends with <strong>"Ready for thin tracer: yes."</strong></li>
+</ul>
+<p>The skill's README states the stopping rule as a question: <em>can the coding agent build this tracer without inventing an important boundary, owner, dependency direction, failure/data responsibility, deployment shape, or choice that would be costly to change later?</em> If yes, stop designing and build. <span class="src">README.md</span></p>
+<p>The design is a synthesis, not a named industry method. It borrows from Simon Brown (drivers, a communicable vision, "just enough up-front design"), Ousterhout (deep modules, avoiding needless complexity), the Pragmatic Programmer's tracer bullets, Richards &amp; Ford's <em>Fundamentals of Software Architecture</em> (architecture characteristics, affirmative decisions with negative consequences recorded), ADRs, and evolutionary architecture. <span class="src">references/sources.md</span></p>
+<p>Front matter: <code>disable-model-invocation: true</code>, so Claude never triggers the skill by itself; <code>agents/openai.yaml</code> sets <code>allow_implicit_invocation: false</code> for the same effect in other agents. <span class="src">SKILL.md</span> <span class="src">agents/openai.yaml</span></p>
+</section>
+
+<section id="f-chain">
+<h2>Where it sits in the chain of skills</h2>
+<p>The order checked against the files:</p>
+<ol class="tight">
+<li><strong>agent-spec</strong> writes the spec folder: what the agent must do. Its update mode takes a findings file from later stages. <span class="src">agent-spec/SKILL.md</span></li>
+<li><strong>agent-spec-to-pytest-bdd</strong> turns the spec's scenarios into tests copied word for word. It reads only the spec folder. <code>DECISIONS.md</code> names the workflow as <em>"agent spec → BDD tests → architecture notes → implementation → agent eval"</em>, so the tests come before the notes. <span class="src">DECISIONS.md</span></li>
+<li><strong>develop-architecture-notes, first pass</strong>: the rough sketch across all capabilities.</li>
+<li><strong>to-tickets</strong> cuts the work into tracer-bullet tickets. In this repo each ticket is a Proposed task file in <code>tasks/</code> whose <code>notes</code> name the architecture notes it was cut from. It reads the notes only when their path is passed to it. <span class="src">docs/agents/issue-tracker.md</span> <span class="src">README.md</span></li>
+<li><strong>develop-architecture-notes, tracer pass</strong> for the tracer to-tickets selected.</li>
+<li><strong>Implementation and review.</strong> "Implementation has no skill; it reuses tdd, coding-principles, to-tickets." <span class="src">DECISIONS.md</span> In practice a <code>/manage</code> task: a builder agent builds, a separate reviewer checks.</li>
+</ol>
+<div class="callout warn">
+<p><strong>Two corrections to the brief's order.</strong> (1) BDD tests sit <em>before</em> the architecture notes, not after to-tickets. (2) <code>/manage</code> does not run this skill like a build step. DECISIONS.md says an architecture pass <em>"is the owner's"</em>. When one appears as a manage task, its <code>runs_as</code> is <code>you</code>: the manager prepares files, options and a recommendation, and the owner runs it (task 163 is an example). Manage's builder <em>does</em> run to-tickets in slicing tasks, passing the spec and notes paths. <span class="src">DECISIONS.md</span> <span class="src">manage/SKILL.md</span> <span class="src">manage/agents/builder.md</span></p>
+</div>
+<p>DECISIONS.md also says a task that changes a spec must state "Architecture pass needed: yes or no", yes only when a driver or a decision changes. <span class="src">DECISIONS.md</span></p>
+</section>
+
+<section id="f-branch">
+<h2>Which pass to run</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Situation</th><th>What the skill does</th></tr></thead>
+<tbody>
+<tr><td>No Architecture Notes exist</td><td>First pass. If a tracer is already selected, the tracer pass right after it.</td></tr>
+<tr><td>The spec gained or changed a capability since the notes were written</td><td>First pass, for that change.</td></tr>
+<tr><td>Notes exist and to-tickets selected the next tracer</td><td>Tracer pass.</td></tr>
+<tr><td>A tracer has just been completed</td><td><a href="#f-update">Updating after a tracer</a>.</td></tr>
+<tr><td>The product goal or scope itself is unclear (either pass)</td><td>Route to <code>wayfinder</code> or another broader planning method first.</td></tr>
+</tbody>
+</table>
+</div>
+<p class="small muted">Source: SKILL.md, "Pick the branch" and step 1.</p>
+</section>
+
+<section id="f-steps">
+<h2>The nine steps</h2>
+<p>Every step ends with a "Done when" line; the skill stops only when all of them hold. <span class="src">SKILL.md</span></p>
+
+<div class="step">
+<h3>1. Scope</h3>
+<p><strong>First pass:</strong> every capability, the one each spec folder's <code>index.md</code> states; mark roadmap capabilities that have no rules in <code>rules.md</code> yet. <strong>Tracer pass:</strong> take the tracer from to-tickets as given (slice, acceptance criteria, non-goals). If it covers more than one end-to-end path, or depends on a ticket that is not done, return it to to-tickets with the reason.</p>
+<p>Read what bears on the scope: the Systems table and claims in <code>claims.md</code>; the rules and the table "What the agent does" in <code>rules.md</code>; <code>policy.md</code>; <code>scenarios.md</code>; then the quality goals ("Quality WHAT"), constraints, existing notes and ADRs, and for an existing codebase ("brownfield") the affected code. Code that differs from accepted notes is reported as a mismatch; the intended architecture is kept unless evidence justifies changing a decision.</p>
+<p class="done">Done when the Scope section names the capabilities covered and, in a tracer pass, the tracer and its non-goals.</p>
+</div>
+
+<div class="step">
+<h3>2. Extract drivers</h3>
+<p>A <strong>driver</strong> states a pressure the design must satisfy while leaving the component choice open. SKILL.md quotes two café rules:</p>
+<ul class="tight">
+<li><code>R-04</code>, "When the visitor changes any part of the proposal after saying yes, the earlier yes no longer counts." Pressure: an authorization must record the terms it covers, and execution must check the action against them. A bare "user said yes" flag would still read as authorized after the party size changes.</li>
+<li><code>R-11</code>, "Only when the repeat also gets no answer has the call got no answer twice; the agent then sends no third call." Pressure: each call must be safe to send twice, the unknown outcome must stay separate from success and failure, and only one repeat is sent.</li>
+</ul>
+<p>Three places to look: <strong>explicit</strong> (rules, quality goals, constraints), <strong>domain concerns</strong> translated into characteristics ("time to market" means testability and deployability), and <strong>implicit</strong> characteristics no document states (availability, security, data integrity).</p>
+<p>A characteristic becomes a driver only when it needs <strong>special structure</strong>, meaning it could change a significant decision. Card data handled by a third-party processor needs only coding hygiene; card data processed in-house needs its own isolated responsibility. An inferred implicit characteristic is a <strong>candidate driver</strong>, sourced <code>implicit, unconfirmed</code>, and its confirmation becomes an open question in step 4.</p>
+<p>Tracer scope limits what is built, not which constraints apply: if inventory is shared across conversations, pick a state owner that allows sharing even when a single-user tracer has no concurrent bookings.</p>
+<p class="done">Done when every explicit rule, quality goal and constraint in scope, and every implicit characteristic the domain suggests, is a driver with its source or judged to need no special structure.</p>
+</div>
+
+<div class="step">
+<h3>3. Sketch the Architecture Vision</h3>
+<p>3 to 7 major responsibilities at container/component level, how control and data flow between them, and the external systems at the edge. Classes, functions and code-level interfaces are the coding agent's choice. Keep the simplest shape the drivers allow: every responsibility and every abstraction traces to a current driver. Parts with clearly different characteristics (many concurrent users vs. a few staff) get separate responsibilities. Build on an existing vision; change it only where this scope shows it is insufficient.</p>
+<p>Fill <strong>External systems</strong>: one line per system, starting with its name in bold exactly as in the Systems table of <code>claims.md</code>. A system the design needs that the table lacks is a finding for step 8, not a line here. <em>(See <a href="#f-unclear">unclear point 2</a> on which systems count.)</em></p>
+<p class="done">Done when every capability touches at least one responsibility, every driver lands on one, and External systems has one line per row of the Systems table.</p>
+</div>
+
+<div class="step">
+<h3>4. Decide what must be decided now</h3>
+<p>List every open architecture question the vision raises and every unconfirmed candidate driver. Ask each the pass's question:</p>
+<ul class="tight">
+<li><strong>First pass:</strong> <em>if this stays open, could two tickets answer it in conflicting ways?</em> Example: a Create ticket keeps reservations in conversation state while a Cancel ticket needs to look them up later.</li>
+<li><strong>Tracer pass:</strong> <em>if this stays open, would the coding agent have to invent a significant decision to build this tracer?</em></li>
+</ul>
+<p>Yes → step 5. No → a risk in step 7. In a tracer pass, also mark yes every <code>Proposed</code> decision whose provisional conditions this tracer would break (e.g. a provisional local store, when this tracer would write real reservations). Aim for 0 to 3 significant decisions per pass; more is a signal to recheck the scope.</p>
+<p class="done">Done when every open question is marked yes or no.</p>
+</div>
+
+<div class="step">
+<h3>5. Resolve blockers</h3>
+<p>First check whether something that exists already answers the question: the spec (its claims in <code>claims.md</code>), the user's statements, or the existing system. If so, record the answer as a <strong>constraint</strong> and stop. A constraint or system owner is stated only when one of those three sources gives it.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Kind of uncertainty</th><th>Resolver</th></tr></thead>
+<tbody>
+<tr><td>A fact about a provider, library, existing system or code</td><td><code>research</code>, ask the user, or read the primary code and docs</td></tr>
+<tr><td>A candidate driver</td><td>Ask the user to confirm it, saying what the design would do differently either way</td></tr>
+<tr><td>A trade-off only the human can make</td><td><code>grilling</code> / <code>grill-me</code>, options in words the user can answer without architecture vocabulary; for priorities, ask for the top three</td></tr>
+<tr><td>A question only running code can answer</td><td><code>prototype</code></td></tr>
+<tr><td>The interface or seam of an already-justified boundary</td><td><code>codebase-design</code></td></tr>
+<tr><td>Ambiguous domain terms that could move a boundary</td><td><code>domain-modeling</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Provisional choice.</strong> If the user cannot decide, Claude may choose provisionally only when all three hold:</p>
+<ol class="tight">
+<li><strong>Non-production only</strong>: used only by a local tracer or a test.</li>
+<li><strong>No real data or effects</strong>: the business's authoritative data is untouched; no table booked, no message sent, no card charged.</li>
+<li><strong>No commitments</strong>: names no production system of record or owning team, commits to no outside provider.</li>
+</ol>
+<p>Its <strong>Revisit when</strong> is the first observable event that would break one of them ("before the tracer receives real reservations"). If any is false, the question stays open as the next blocker.</p>
+<p><strong>Missing resolver skill:</strong> do a small version of its job yourself (a few lines of throwaway code instead of <code>prototype</code>, a direct question instead of <code>grilling</code>). Your own work can establish a fact; a decision still needs the user. The report names each missing resolver and what replaced it; a resolver is named as used only if it actually ran.</p>
+<p class="done">Done when every yes question is answered by an existing fact, decided or confirmed by the user, or covered by a provisional choice meeting the three conditions; or one remains as the next blocker.</p>
+</div>
+
+<div class="step">
+<h3>6. Record significant decisions</h3>
+<p>Each resolved decision becomes an <code>AD</code> entry, the <em>current</em> direction; a changed decision is rewritten in place (git keeps history). The <strong>Decision</strong> is affirmative ("We will …"). <strong>Why / Trade-off</strong> names what it buys, which drivers need it, what it gives up, and what the tracer therefore cannot prove. When several options satisfy every driver, say why this one's cost hurts least. SKILL.md's example:</p>
+<blockquote>We will keep reservations in one in-process shared store, which lowers deployment and debugging cost. We accept that data is lost on restart, so this tracer is no evidence for persistence or for consistency across processes.</blockquote>
+<p><strong>Status</strong>: <code>Accepted</code> when the user made or explicitly confirmed it, or an accepted ADR records it (say which); otherwise <code>Proposed</code>, saying who chose it. Accepted means authorized for its stated scope, not proven. A changed Accepted decision goes back to Proposed until the user confirms. <strong>Revisit when</strong> is an observable event.</p>
+<p><strong>ADRs.</strong> If an ADR covers the decision, give its path instead of restating the reasoning. Recommend a new ADR when it replaces an accepted ADR, or when its reasoning is not visible from the code and it will outlast the tracer or constrain more than one capability. The user writes ADRs, from <code>assets/adr.template.md</code>.</p>
+<p class="done">Done when every resolved decision has an AD entry naming an accepted cost and an observable Revisit when, and every ADR-worthy decision is listed for the report.</p>
+</div>
+
+<div class="step">
+<h3>7. Record risks and unknowns</h3>
+<p>Each "no" question becomes an <code>R</code> entry. <strong>Why safe to defer</strong> gives the reason in the pass's terms (first pass: why tickets can't conflict; tracer pass: why the agent needn't invent the answer). If you can't write the reason, it is a blocker: back to step 4. <strong>Resolve before</strong> names a later tracer or an observable event. <strong>Learn by</strong> is one of the template's methods; <strong>Next evidence</strong> is the specific observation or source that would settle it.</p>
+<p class="done">Done when every "no" question has an R entry with all four fields.</p>
+</div>
+
+<div class="step">
+<h3>8. Write spec findings</h3>
+<p>The skill never edits the spec. Anything that makes the spec wrong or leaves it unsettled becomes a finding in <code>spec_findings.json</code> beside the notes, for agent-spec's findings-file update mode. Example from SKILL.md: the booking system's docs show no call to release a hold, while <code>R-07</code> needs one and <code>claims.md</code> C-05 says it exists. Nothing to report → <code>"findings": []</code>.</p>
+<p class="done">Done when the file sits beside the notes with one finding per defect, or an empty list.</p>
+</div>
+
+<div class="step">
+<h3>9. Stop designing</h3>
+<p>Run the systems check (below) and fix the notes until it exits 0. Stop when every "Done when" holds, the script exits 0, and no "yes" question is open. "No" questions stay open on purpose: tracers are how the remaining architecture gets learned.</p>
+<ul class="tight">
+<li><strong>First pass report:</strong> "Ready for to-tickets: yes", tell the user to pass the notes and spec paths to to-tickets, list the question for each unconfirmed candidate driver.</li>
+<li><strong>Tracer pass report:</strong> "Ready for thin tracer: yes".</li>
+<li><strong>Both:</strong> each ADR recommendation; each Proposed decision with its Revisit when; the path of <code>spec_findings.json</code> and its number of findings.</li>
+<li>If a "yes" question is still open: report the single next blocker and its resolver instead.</li>
+</ul>
+</div>
+</section>
+
+<section id="f-gate">
+<h2>The decision gate (steps 4 to 7) at a glance</h2>
+<figure class="flow-diagram" role="group" aria-labelledby="f-gate-cap">
+<svg viewBox="0 0 1000 340" role="img" aria-labelledby="f-gate-title f-gate-desc" font-family="'Source Sans 3','Segoe UI',system-ui,sans-serif">
+  <title id="f-gate-title">What happens to one open question</title>
+  <desc id="f-gate-desc">An open question meets the pass's test. If it need not be decided now, it becomes a risk entry. If it must, the skill first checks whether an existing fact answers it; if so it is recorded as a constraint. Otherwise a resolver is used; if the user decides, it becomes an AD entry, Accepted. If the user cannot decide, a provisional Proposed AD entry is allowed only when all three conditions hold; otherwise the question is the next blocker and the skill stops and reports it.</desc>
+  <defs>
+    <marker id="f-gt-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/>
+    </marker>
+  </defs>
+  <g font-size="14" text-anchor="middle">
+    <rect x="15" y="40" width="150" height="66" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="90" y="69" font-weight="700" fill="var(--text)">Open question</text>
+    <text x="90" y="89" font-size="12" fill="var(--text-muted)">or candidate driver</text>
+
+    <rect x="215" y="40" width="170" height="66" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="300" y="69" font-weight="700" fill="var(--text)">Decide now?</text>
+    <text x="300" y="89" font-size="12" fill="var(--text-muted)">the pass's question</text>
+
+    <rect x="435" y="40" width="170" height="66" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="520" y="69" font-weight="700" fill="var(--text)">Already a fact?</text>
+    <text x="520" y="89" font-size="12" fill="var(--text-muted)">spec, user, existing system</text>
+
+    <rect x="655" y="40" width="150" height="66" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="730" y="69" font-weight="700" fill="var(--text)">Resolver</text>
+    <text x="730" y="89" font-size="12" fill="var(--text-muted)">ask, research, prototype…</text>
+
+    <rect x="850" y="40" width="135" height="66" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+    <text x="917" y="69" font-weight="700" fill="var(--text)">AD entry</text>
+    <text x="917" y="89" font-size="12" fill="var(--text-muted)">Accepted</text>
+
+    <rect x="215" y="230" width="170" height="66" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+    <text x="300" y="259" font-weight="700" fill="var(--text)">R entry</text>
+    <text x="300" y="279" font-size="12" fill="var(--text-muted)">Risks / Unknowns</text>
+
+    <rect x="435" y="230" width="170" height="66" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+    <text x="520" y="259" font-weight="700" fill="var(--text)">Constraint</text>
+    <text x="520" y="279" font-size="12" fill="var(--text-muted)">recorded, not decided</text>
+
+    <rect x="655" y="230" width="150" height="66" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+    <text x="730" y="259" font-weight="700" fill="var(--text)">AD entry</text>
+    <text x="730" y="279" font-size="12" fill="var(--text-muted)">Proposed, provisional</text>
+
+    <rect x="850" y="230" width="135" height="66" rx="8" fill="var(--bg-surface)" stroke="var(--text-badge-fail)" stroke-width="2" stroke-dasharray="7 4"/>
+    <text x="917" y="259" font-weight="700" fill="var(--text)">Next blocker</text>
+    <text x="917" y="279" font-size="12" fill="var(--text-muted)">stop and report it</text>
+  </g>
+  <g stroke="var(--text-muted)" stroke-width="1.6" fill="none" marker-end="url(#f-gt-arrow)">
+    <line x1="165" y1="73" x2="213" y2="73"/>
+    <line x1="385" y1="73" x2="433" y2="73"/>
+    <line x1="605" y1="73" x2="653" y2="73"/>
+    <line x1="805" y1="73" x2="848" y2="73"/>
+    <line x1="300" y1="106" x2="300" y2="228"/>
+    <line x1="520" y1="106" x2="520" y2="228"/>
+    <line x1="730" y1="106" x2="730" y2="228"/>
+    <path d="M760,106 V170 H917 V228"/>
+  </g>
+  <g font-size="12" fill="var(--text-muted)">
+    <text x="409" y="64" text-anchor="middle">yes</text>
+    <text x="629" y="64" text-anchor="middle">no</text>
+    <text x="828" y="32" text-anchor="middle">user decides</text>
+    <text x="308" y="172" text-anchor="start">no</text>
+    <text x="528" y="172" text-anchor="start">yes</text>
+    <text x="722" y="150" text-anchor="end">user can't decide,</text>
+    <text x="722" y="166" text-anchor="end">all 3 conditions hold</text>
+    <text x="850" y="162" text-anchor="middle">a condition fails</text>
+  </g>
+</svg>
+<figcaption id="f-gate-cap">One open question's path. "Decide now?" is the first-pass or tracer-pass question of step 4. The three conditions are: non-production only, no real data or effects, no commitments (step 5). A risk whose "Why safe to defer" can't be written goes back to "Decide now?" as a yes.</figcaption>
+</figure>
+</section>
+
+<section id="f-files">
+<h2>Files and their formats</h2>
+<h3 id="f-files-tree">What is in the skill folder</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Path</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>SKILL.md</code></td><td>The instructions Claude follows: branch choice, the nine steps, updating after a tracer.</td></tr>
+<tr><td><code>README.md</code></td><td>Human overview: two resolutions, history since v0.2, relation to helper skills, example invocations.</td></tr>
+<tr><td><code>assets/architecture-notes.template.md</code></td><td>The six-section notes template.</td></tr>
+<tr><td><code>assets/spec_findings.template.json</code></td><td>The findings file shape.</td></tr>
+<tr><td><code>assets/adr.template.md</code></td><td>An ADR template for the user (Context, Alternatives considered, Decision, Consequences, Compliance).</td></tr>
+<tr><td><code>scripts/check_systems.py</code></td><td>The one check script (see <a href="#f-checks">below</a>).</td></tr>
+<tr><td><code>tests/</code></td><td>Package-integrity tests, tests of the script, tests of how the skill reads the spec.</td></tr>
+<tr><td><code>evals/cases.yaml</code></td><td>19 authored behaviour scenarios, E01 to E19, <code>status: not-run</code>.</td></tr>
+<tr><td><code>verify.txt</code></td><td>The command that must pass for any change to the skill (used by manage's <code>checks.py verify</code>).</td></tr>
+<tr><td><code>examples/cafe/</code></td><td>A teaching example: a one-file fictional spec, project context, notes, an update walkthrough. Older than v0.6.0.</td></tr>
+<tr><td><code>references/sources.md</code></td><td>Design influences.</td></tr>
+<tr><td><code>CHANGELOG.md</code>, <code>MIGRATION.md</code>, <code>VALIDATION.md</code></td><td>Version history, v0.2 → v0.3 migration, what is and is not tested.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="f-files-notes">The Architecture Notes file</h3>
+<p>Default path <code>docs/architecture/architecture-notes.md</code>; the project's own equivalent file or convention wins. An empty Significant Decisions section is valid.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Section</th><th>Holds</th></tr></thead>
+<tbody>
+<tr><td><strong>Scope</strong></td><td>Capabilities covered by the vision (roadmap ones marked); Next thin tracer (or "not selected yet"); Non-goals for this tracer.</td></tr>
+<tr><td><strong>Drivers</strong></td><td><code>- **D1 — &lt;driver&gt;** — Source: …</code>, the source being a rule/claim id, Quality WHAT, constraint, ADR, <code>implicit, confirmed by &lt;who&gt;</code> or <code>implicit, unconfirmed</code>.</td></tr>
+<tr><td><strong>Architecture Vision</strong></td><td>An optional small text sketch plus 3 to 7 short statements about responsibilities and interactions.</td></tr>
+<tr><td><strong>External systems</strong></td><td><code>- **&lt;system name as in the Systems table&gt;** — &lt;the responsibility that reaches it, and the tools it uses&gt;</code>. Added in v0.6.0.</td></tr>
+<tr><td><strong>Significant Decisions</strong></td><td><code>### AD-n — name</code> with <strong>Decision</strong>, <strong>Why / Trade-off</strong>, <strong>Status</strong> (Proposed | Accepted), <strong>Revisit when</strong>.</td></tr>
+<tr><td><strong>Risks / Unknowns</strong></td><td><code>- **Rn — …**</code> with <strong>Why safe to defer</strong>, <strong>Resolve before</strong>, <strong>Learn by</strong> (research | prototype | tracer evidence | engineering eval | expert review | ask the user | later human decision), <strong>Next evidence</strong>.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3 id="f-files-findings">spec_findings.json</h3>
+<p>Written beside the notes. Its <code>_about</code> names the spec folder; <code>findings</code> is a list in agent-spec's own finding format (<code>references/verification.md</code>) plus one field:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>id</code></td><td>F1, F2, …</td></tr>
+<tr><td><code>class</code></td><td><strong>Lies</strong>: the spec states something the inputs contradict or don't support. <strong>Gap</strong>: something the owner said has no rule, or a case the agent will meet is handled wrongly. <strong>Unclear</strong>: the owner could misread a line.</td></tr>
+<tr><td><code>severity</code></td><td><strong>Important</strong> (an agent built from the spec would behave differently from what the owner asked) or <strong>Nit</strong> (real, changes no behaviour).</td></tr>
+<tr><td><code>where</code>, <code>quote</code></td><td>File and id; the exact spec line, or "absent" for a Gap.</td></tr>
+<tr><td><code>evidence</code>, <code>pattern</code></td><td>What the design work shows; the general form of the defect so every instance can be fixed.</td></tr>
+<tr><td><code>needs_owner</code></td><td>Empty, or <code>owner-fact</code> when only the owner can say what should be true.</td></tr>
+</tbody>
+</table>
+</div>
+<p>Agent-spec, given this file, applies each finding whose fix is to the spec and reports the rest back unapplied with a reason. <span class="src">agent-spec/SKILL.md</span></p>
+</section>
+
+<section id="f-checks">
+<h2>The script and the checks</h2>
+<h3 id="f-checks-script">check_systems.py</h3>
+<pre><code>uv run python .claude/skills/develop-architecture-notes/scripts/check_systems.py &lt;notes file&gt; &lt;spec folder&gt;</code></pre>
+<p>It compares the <strong>External systems</strong> section of the notes with the <strong>Systems table</strong> of the spec's <code>claims.md</code>. It reads the table with agent-spec's own parser (<code>agent-spec/scripts/lint.py</code>), so the two skills can't read it differently; a test asserts it defines no parser of its own. Every top-level line of the section must start <code>- **name**</code>.</p>
+<ul class="tight">
+<li>Exit <strong>0</strong>: the two lists are equal and no name appears twice.</li>
+<li>Exit <strong>1</strong>, naming each difference: no External systems section; no Systems table; a line without a bold name; a system listed twice; a table system missing from the section, or the reverse.</li>
+<li>Exit <strong>2</strong>: wrong number of arguments (prints usage).</li>
+</ul>
+<p>Run now on the real café product notes against the café spec, it exits 0. Run on the skill's own teaching example, it exits 1 ("no '## External systems' section").</p>
+
+<h3 id="f-checks-tests">Tests, evals, verify.txt</h3>
+<ul class="tight">
+<li><code>verify.txt</code>: <code>uv run --with pytest pytest -q .claude/skills/develop-architecture-notes/tests</code>, which must pass for any change to the skill. No command calls a model.</li>
+<li><code>test_package.py</code>: name and version 0.6.0, template headings, example headings, every local link in SKILL.md exists, the old v0.2 validator is gone, eval ids E01 to E19 exist, the stop phrases and helper-skill names appear.</li>
+<li><code>test_check_systems.py</code>: the script against agent-spec's café spec (two systems: booking system, AI model).</li>
+<li><code>test_spec_reading.py</code>: every rule SKILL.md quotes matches <code>rules.md</code> word for word; no file outside <code>examples/</code> names an old <code>CR-</code> rule id; the findings template has exactly the eight fields.</li>
+<li><code>evals/cases.yaml</code>: 19 scenarios with "must" and "must not" lists, for example E12 "seven decisions for a thin tracer → recheck scope" and E19 "provisional choice stays out of production". VALIDATION.md: <em>not yet run against a live agent</em>, so there is no evidence yet that a model stops at sufficiency reliably.</li>
+</ul>
+<p>The deterministic tests check packaging only; they "do <strong>not</strong> judge architecture quality". <span class="src">VALIDATION.md</span></p>
+</section>
+
+<section id="f-update">
+<h2>Updating after a tracer</h2>
+<p>Read the new evidence and check five things:</p>
+<ol class="tight">
+<li>Did a driver change, or did the user confirm or reject a candidate driver?</li>
+<li>Did the implementation show the Architecture Vision is materially wrong?</li>
+<li>Did evidence invalidate a significant decision or create a new one?</li>
+<li>Did the user accept a Proposed decision, or did its Revisit when event happen?</li>
+<li>Did a risk become resolved, newly important, or blocking?</li>
+</ol>
+<p>None → report <strong>"No architecture change."</strong> and leave the notes alone. Otherwise update only the affected driver, vision, decision or risk, then run the tracer pass for the next ticket. The café walkthrough adds: don't add state or decisions just because evidence was collected; when a provider fact becomes blocking, route to <code>research</code> first rather than asking the user to "choose idempotency". <span class="src">examples/cafe/update-walkthrough.md</span></p>
+</section>
+
+<section id="f-example">
+<h2>Two café examples</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th></th><th>Teaching example</th><th>Real product notes</th></tr></thead>
+<tbody>
+<tr><td>Path</td><td><code>.claude/skills/develop-architecture-notes/examples/cafe/architecture-notes.md</code></td><td><code>examples/cafe_reservation_agent/architecture-notes.md</code></td></tr>
+<tr><td>Written from</td><td>An old one-file fictional spec (rules CR-1…, CA-1…)</td><td>The spec folder <code>.claude/skills/agent-spec/examples/cafe/spec/</code></td></tr>
+<tr><td>Size</td><td>5 drivers, 2 decisions, 3 risks</td><td>12 drivers, AD-1 to AD-9, risks R4 to R9; about 7,600 words</td></tr>
+<tr><td>Vision</td><td>Dialogue → Reservation Application → Policy + Booking Provider Boundary → local stub</td><td>Web chat → agent service on Render → conversation agent → booking tools → booking system module → Postgres; traces to an MLflow server</td></tr>
+<tr><td>External systems</td><td>Section absent</td><td>booking system, AI model (check exits 0)</td></tr>
+<tr><td>spec_findings.json</td><td>none</td><td>15 findings (F1 to F15), e.g. F1 "Lies": the Systems table named Sunrise Café as the booking system's owner, while the product builds it</td></tr>
+</tbody>
+</table>
+</div>
+<p>The teaching example shows the method cleanly. Its AD-1 routes every consequential write through one Reservation Application (Accepted, user confirmed in the first pass); AD-2 keeps validation rules in deterministic code (Proposed, provisional, revisit "before the tracer runs against a real booking provider"); R3 leaves the system of record open, safe because the tracer writes only to a stub.</p>
+<p>The real notes show what the file becomes after many passes: decisions carry the owner's dated word and task numbers in their Status, the Scope has a "This update:" line plus "Constraint:" lines and a "Judged to need no special structure" list, and risks R1 to R3 are gone. Example AD-1: <em>"We will give the conversation agent booking tools that check the rules themselves, not plain tools that pass every request on"</em>, with the cost "one more piece of code between the model and the booking system, and some rules written twice".</p>
+</section>
+
+<section id="f-rules">
+<h2>Rules and gotchas</h2>
+<ul class="tight">
+<li><strong>WHAT vs HOW.</strong> The spec is behavioural truth; the notes hold only the significant how. A rule can create pressure without fixing the implementation (eval E02: R-03/R-04 do not "uniquely imply an AuthorizationService").</li>
+<li><strong>Write only two files.</strong> Product code, tests, tickets, ADRs and deployment change only with separate authorization.</li>
+<li><strong>Don't select or split tracers.</strong> That is to-tickets' job; a too-broad tracer goes back to it (E16).</li>
+<li><strong>Fact before choice.</strong> Ask whether the café already uses a booking system before offering options (E18). Don't ask the user to guess provider behaviour (E05).</li>
+<li><strong>No production by default.</strong> Claude never picks a production owner because it judges it low risk (E19).</li>
+<li><strong>Stop early.</strong> Don't keep grilling until every future question is answered (E04). Zero new decisions is a valid result (E03).</li>
+<li><strong>Trade-offs, not just benefits.</strong> "Simpler" alone is not a justification (E15).</li>
+<li><strong>Not a ledger.</strong> v0.3 deliberately removed the v0.2 YAML schema, validator, readiness state machine, hypothesis/check/implementation ledgers and supersession graph. Git and ADRs hold history. <span class="src">README.md</span> <span class="src">MIGRATION.md</span></li>
+<li><strong>to-tickets reads only what it is given</strong>: pass it the notes and spec paths.</li>
+<li><strong>Name resolvers honestly.</strong> Say which helper skills were missing and what was done instead (E11).</li>
+</ul>
+</section>
+
+<section id="f-unclear">
+<h2>Unclear points and contradictions in the files</h2>
+<ol class="issues">
+<li><strong>Chain order.</strong> The brief for this page put BDD tests after to-tickets. <code>DECISIONS.md</code> puts them second, before architecture notes, and agent-spec-to-pytest-bdd reads only the spec. Neither SKILL.md nor to-tickets mentions BDD tests, so nothing in the skill files fixes their place. Also, manage does not run the architecture passes; they are the owner's.</li>
+<li><strong>Which systems go in External systems.</strong> Step 3 says "one line per system the agent's tools reach"; its "Done when" and <code>check_systems.py</code> require one line per row of the Systems table. They differ for the AI model, which the café table lists with tools "none". Task 202 (Ready, 2026-12-04) proposes rewording step 3 to match the script.</li>
+<li><strong>Five or six sections.</strong> The template has six. README says "five sections" then "v0.6.0 adds a sixth"; VALIDATION.md still says "the five required template headings"; the test <code>test_template_has_five_sections</code> checks six; eval E01 lists five.</li>
+<li><strong>The bundled example is out of date.</strong> <code>examples/cafe/</code> predates the spec folder: no External systems section, old rule ids. The check script fails on it, and <code>test_example_has_five_sections</code> doesn't check for that section. SKILL.md and README say this openly.</li>
+<li><strong>Severity values.</strong> The template and agent-spec allow <code>Important | Nit</code>; the real café <code>spec_findings.json</code> uses <code>Minor</code> for F14 and F15.</li>
+<li><strong>Where a constraint goes.</strong> Step 5 says to "record the answer as a constraint", but the template has no Constraints section. The real notes put "Constraint:" lines under Scope.</li>
+<li><strong>"Low-resolution" vs growth.</strong> The skill aims for 0 to 3 decisions per pass and a rough sketch, but says nothing about pruning across passes. The real notes grew to 9 decisions and about 7,600 words; resolved risks were removed although no step says to remove them.</li>
+<li><strong>One spec folder or several.</strong> README says agent-spec writes "one capability per folder"; step 1 speaks of "each spec folder's index.md", yet the check script takes a single spec folder. How a multi-folder product is checked is not said.</li>
+<li><strong>Untested behaviour.</strong> The 19 evals are authored but <code>not-run</code>; whether a model really stops at sufficiency is unknown (VALIDATION.md).</li>
+<li><strong>No staleness check.</strong> Nothing flags notes that a spec change has made stale; task 167 lists this as a "KNOWN LIMIT". DECISIONS.md relies on each spec task stating "Architecture pass needed: yes or no".</li>
+<li><strong>ADR rule under review.</strong> Backlog task 174 questions the second ADR condition ("reasoning not visible from the code").</li>
+</ol>
+</section>
+
+<section id="f-glossary">
+<h2>Glossary</h2>
+<dl class="gloss">
+<dt>Agent Spec</dt><dd>The folder agent-spec writes: <code>index.md</code> (the capability), <code>claims.md</code> (Systems table, claims), <code>rules.md</code> (rules, table "What the agent does"), <code>policy.md</code>, <code>scenarios.md</code>, <code>model.py</code>. The behavioural WHAT.</dd>
+<dt>Architecture Notes</dt><dd>The one Markdown file this skill keeps: the current, significant HOW.</dd>
+<dt>Architecture Vision</dt><dd>The low-resolution sketch: 3 to 7 main responsibilities, how control and data flow, outside systems at the edge. No classes or functions.</dd>
+<dt>Thin tracer</dt><dd>One narrow end-to-end slice chosen by to-tickets, built to learn while keeping a coherent skeleton (from the Pragmatic Programmer's "tracer bullet").</dd>
+<dt>First pass / tracer pass</dt><dd>The rough pass over every capability before to-tickets / the detailed pass for one selected tracer.</dd>
+<dt>Driver</dt><dd>A pressure the design must satisfy, with its source, that leaves the component choice open.</dd>
+<dt>Candidate driver</dt><dd>An inferred implicit characteristic, sourced <code>implicit, unconfirmed</code> until the user confirms it.</dd>
+<dt>Special structure</dt><dd>What makes a characteristic a driver: it could change a significant decision, beyond ordinary coding hygiene.</dd>
+<dt>Significant decision</dt><dd>A choice the coding agent would otherwise invent: boundary, owner, dependency direction, data or failure responsibility, deployment shape, or anything costly to change later.</dd>
+<dt>AD entry</dt><dd>A recorded decision: Decision, Why / Trade-off, Status, Revisit when.</dd>
+<dt>R entry</dt><dd>A recorded risk or unknown: Why safe to defer, Resolve before, Learn by, Next evidence.</dd>
+<dt>Proposed / Accepted</dt><dd>Accepted: the user made or confirmed it, or an accepted ADR holds it. Proposed: anything else, saying who chose it.</dd>
+<dt>Provisional choice</dt><dd>A Proposed decision Claude may make when the user can't decide, only if non-production, no real data or effects, no commitments.</dd>
+<dt>Revisit when</dt><dd>An observable event (test result, new capability, provider constraint) that reopens a decision.</dd>
+<dt>Constraint</dt><dd>An answer already fixed by the spec, the user or the existing system; recorded, not decided.</dd>
+<dt>System of record</dt><dd>The system whose data is the authoritative truth, e.g. the café's real reservation book.</dd>
+<dt>Systems table</dt><dd>The table in <code>claims.md</code> listing each outside system: owner, docs, tools.</dd>
+<dt>Spec finding</dt><dd>A defect in the spec (Lies, Gap, Unclear) written to <code>spec_findings.json</code> for agent-spec.</dd>
+<dt>ADR</dt><dd>Architecture Decision Record: a durable record of why a decision was made, written by the user.</dd>
+<dt>Resolver</dt><dd>The helper used to settle a blocker: research, grilling, prototype, codebase-design, domain-modeling, or asking the user.</dd>
+<dt>wayfinder</dt><dd>A broader planning method for when the product goal or scope itself is unclear.</dd>
+<dt>Brownfield</dt><dd>Work on an existing codebase, whose code counts as evidence of the current architecture.</dd>
+</dl>
+
+<div class="checkself">
+<p class="eyebrow">Check yourself</p>
+<details class="predict"><summary>A tracer finishes, all its tests pass, and the code follows the vision. What does the skill write?</summary>
+<p>Nothing to the notes. It reports "No architecture change." (update walkthrough, case 1; eval E09).</p></details>
+<details class="predict"><summary>The spec's Systems table lists a payment provider that the notes don't mention. What does step 9 do?</summary>
+<p>The check script exits 1 ("in the Systems table of claims.md, not in External systems: payment provider"), and the notes are fixed until it exits 0. If the design thinks the system shouldn't be there, that is a spec finding, not a deletion.</p></details>
+<details class="predict"><summary>The owner can't choose a system of record, and the next tracer writes real reservations. Can Claude pick one provisionally?</summary>
+<p>No. "No real data or effects" and "No commitments" fail, so the question stays open as the next blocker (eval E19).</p></details>
+</div>
+</section>
+
+</div>
+
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.tab[data-tab]');
+  function show(name) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).classList.toggle('active', on);
+    });
+    try { localStorage.setItem('arch-notes-page-tab', name); } catch (e) {}
+  }
+  function panelOf(el) { var p = el && el.closest('.tab-panel'); return p ? p.id.replace('panel-', '') : null; }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(t.getAttribute('data-tab')); window.scrollTo(0, 0); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      n.focus(); n.click();
+    });
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var el = document.getElementById(a.getAttribute('href').slice(1));
+    if (!el) return;
+    var panel = panelOf(el);
+    if (!panel) return;
+    e.preventDefault();
+    show(panel);
+    history.replaceState(null, '', '#' + el.id);
+    el.scrollIntoView();
+  });
+  var start = null, h = location.hash.slice(1);
+  if (h && document.getElementById(h)) start = panelOf(document.getElementById(h));
+  if (!start) { try { start = localStorage.getItem('arch-notes-page-tab'); } catch (e) {} }
+  show(start === 'full' ? 'full' : 'simple');
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>
+</body>
+</html>

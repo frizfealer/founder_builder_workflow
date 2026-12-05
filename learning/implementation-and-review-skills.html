@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implementation and review: coding-principles and reviewing-code</title>
+<style>
+:root {
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  --bg: #fafaf8;
+  --bg-surface: #ffffff;
+  --bg-code: #1e1e2e;
+  --bg-nav: #2c2c3a;
+  --bg-tab: #e8e6e1;
+  --bg-tab-active: #ffffff;
+  --bg-badge-pass: #ddf4dd;
+  --bg-badge-fail: #fdd;
+  --bg-badge-pending: #fff3cd;
+  --bg-copy: #f0eeeb;
+  --bg-highlight: #fff9e6;
+
+  --text: #2c2c2c;
+  --text-muted: #6b6b6b;
+  --text-label: #4a4a4a;
+  --text-nav: #e8e6e1;
+  --text-code: #cdd6f4;
+  --text-badge-pass: #1a7a1a;
+  --text-badge-fail: #a33;
+  --text-badge-pending: #856404;
+
+  --border: #d4d0c8;
+  --border-light: #eae7e0;
+  --accent: #4a6fa5;
+  --accent-hover: #3a5a8a;
+
+  --diagram-source: #0f7a6b;
+  --diagram-transform: #a15c00;
+  --diagram-outcome: #6a4c93;
+
+  --code-comment: #8a8fa3;
+  --code-string: #9ece6a;
+  --code-keyword: #c586c0;
+  --code-literal: #e0af68;
+
+  --radius: 6px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --measure: 68ch;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.65;
+  margin: 0;
+  padding: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Reading measure */
+p, li, blockquote, dt, dd, .prose { max-width: var(--measure); }
+td p, td li, th p, .toc li, .toc p, .full-width { max-width: none; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+}
+h1 { font-size: 2rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; }
+h2 { font-size: 1.5rem; color: var(--accent); }
+h3 { font-size: 1.15rem; }
+h4 { font-size: 1rem; color: var(--text); }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+th, td {
+  padding: 0.65rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-light);
+}
+th {
+  background: var(--bg-tab);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-label);
+}
+tr:hover td { background: var(--bg-highlight); }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-top: 1.5rem; }
+.tab {
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: none;
+  background: var(--bg-tab);
+  color: var(--text-label);
+  border-radius: var(--radius) var(--radius) 0 0;
+  transition: background 0.15s, color 0.15s;
+}
+.tab:hover { background: var(--bg-surface); color: var(--text); }
+.tab.active { background: var(--bg-surface); color: var(--accent); border-bottom: 2px solid var(--accent); margin-bottom: -2px; }
+.tab-panel { display: none; padding: 1.5rem 0; }
+.tab-panel.active { display: block; }
+
+/* Collapsible */
+details {
+  margin: 0.75rem 0;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+}
+summary {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  user-select: none;
+}
+summary:hover { background: var(--bg-highlight); }
+details[open] summary { border-bottom: 1px solid var(--border-light); }
+details > *:not(summary) { padding: 0 1rem; }
+
+/* Code blocks */
+pre {
+  background: var(--bg-code);
+  color: var(--text-code);
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  box-shadow: var(--shadow-md);
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-tab);
+  padding: 0.15em 0.4em;
+  border-radius: 3px;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+
+/* Status badges */
+.badge {
+  display: inline-block;
+  padding: 0.2em 0.7em;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.badge-pass { background: var(--bg-badge-pass); color: var(--text-badge-pass); }
+.badge-fail { background: var(--bg-badge-fail); color: var(--text-badge-fail); }
+.badge-pending { background: var(--bg-badge-pending); color: var(--text-badge-pending); }
+
+.eyebrow { font-family: var(--font-body); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+
+/* Copy button */
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.4em 0.9em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-copy);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.copy-btn:hover { background: var(--bg-surface); border-color: var(--accent); color: var(--accent); }
+.copy-btn.copied { background: var(--bg-badge-pass); color: var(--text-badge-pass); border-color: var(--text-badge-pass); }
+
+/* Sticky TOC */
+.toc {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.toc ul { list-style: none; padding-left: 1rem; margin: 0.3rem 0; }
+.toc > ul { padding-left: 0; }
+.toc li { margin: 0.25rem 0; }
+.toc a { color: var(--text-muted); font-size: 0.88rem; }
+.toc a:hover { color: var(--accent); }
+
+/* Flow diagrams (SVG containers) */
+.flow-diagram {
+  text-align: center;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-light);
+  overflow-x: auto;
+}
+.flow-diagram svg { width: 100%; min-width: 1000px; height: auto; }
+.flow-diagram p { margin-inline: auto; }
+
+/* Coverage matrix highlights */
+.coverage-hit { background: var(--bg-badge-pass); }
+.coverage-miss { background: var(--bg-badge-fail); }
+
+/* Cards / surface blocks */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin: 1rem 0;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  body { padding: 1rem; }
+  h1 { font-size: 1.5rem; }
+  .tabs { flex-wrap: wrap; }
+  .tab { font-size: 0.8rem; padding: 0.5rem 0.8rem; }
+  table { font-size: 0.88rem; }
+  th, td { padding: 0.5rem 0.65rem; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* Print */
+@media print {
+  body { max-width: none; padding: 0; }
+  .tabs, .tab { display: none; }
+  .tab-panel { display: block !important; }
+  details { border: none; }
+  details[open] summary { border-bottom: none; }
+  .copy-btn { display: none; }
+  .toc { display: none; }
+  pre { box-shadow: none; border: 1px solid var(--border); }
+  .flow-diagram { overflow-x: visible; }
+  .flow-diagram svg { min-width: 0; }
+}
+
+/* ---- supplemental ---- */
+.tabs { margin: 0 0 1.25rem; }
+.tab { font-family: var(--font-body); font-size: 0.95rem; margin-right: 2px; }
+.tab-panel { padding: 0; }
+.topnav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border-light); padding: 0.5rem 0; margin: 0 0 1rem; }
+.topnav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; max-width: none; }
+.topnav li { max-width: none; font-size: 0.88rem; }
+.topnav a { color: var(--text-muted); }
+.topnav a:hover { color: var(--accent); }
+.topnav .sep { color: var(--border); }
+.callout { border-left: 4px solid var(--accent); background: var(--bg-surface); padding: 0.9rem 1.1rem; margin: 1.25rem 0; border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow-sm); }
+.callout p { margin: 0.35rem 0; }
+.callout.warn { border-left-color: var(--text-badge-pending); background: var(--bg-badge-pending); }
+.src { display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); background: var(--bg-copy); border: 1px solid var(--border-light); border-radius: 3px; padding: 0 0.35em; margin-left: 0.25em; white-space: nowrap; font-style: normal; }
+td .src { white-space: normal; }
+.table-wrap { overflow-x: auto; }
+.table-wrap table { min-width: 640px; }
+td { vertical-align: top; }
+.muted { color: var(--text-muted); }
+.small { font-size: 0.9rem; }
+.implied { font-size: 0.74rem; font-weight: 700; color: var(--text-badge-pending); background: var(--bg-badge-pending); border-radius: 3px; padding: 0 0.35em; white-space: nowrap; }
+figcaption { font-size: 0.92rem; color: var(--text-muted); max-width: var(--measure); margin: 0.5rem auto 0; text-align: left; }
+dl.gloss { display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr; gap: 0.1rem 1.25rem; margin: 1rem 0; }
+dl.gloss dt { font-weight: 700; padding: 0.55rem 0; border-top: 1px solid var(--border-light); }
+dl.gloss dd { margin: 0; padding: 0.55rem 0; border-top: 1px solid var(--border-light); max-width: none; }
+@media (max-width: 640px) { dl.gloss { grid-template-columns: 1fr; } dl.gloss dd { border-top: none; padding-top: 0; } }
+ol.issues li { margin: 0.6rem 0; }
+.path { counter-reset: step; list-style: none; padding: 0; margin: 1rem 0; }
+.path li { counter-increment: step; position: relative; padding: 0.45rem 0 0.45rem 2.4rem; border-top: 1px solid var(--border-light); }
+.path li::before { content: counter(step); position: absolute; left: 0; top: 0.45rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.85rem; text-align: center; line-height: 1.6rem; }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; margin: 0.75rem 0; padding: 0; list-style: none; max-width: none; }
+.chain li { max-width: none; background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 0.2rem 0.6rem; font-size: 0.92rem; }
+.chain li.here { border: 2px solid var(--diagram-outcome); font-weight: 700; }
+.chain li.arrow { border: none; background: none; padding: 0; color: var(--text-muted); }
+.checkself { border: 1px dashed var(--accent); border-radius: var(--radius); padding: 0.75rem 1rem; margin: 1.75rem 0; background: var(--bg-surface); }
+.checkself .eyebrow { margin: 0 0 0.5rem; color: var(--accent); }
+details.predict summary { font-weight: 600; }
+details.predict p { padding-top: 0.6rem; padding-bottom: 0.6rem; margin: 0; }
+.part { margin-top: 3.5rem; padding-top: 0.5rem; border-top: 3px double var(--border); }
+.part > .eyebrow { margin-bottom: 0; }
+ul.tight li, ol.tight li { margin: 0.35rem 0; }
+blockquote { margin: 1rem 0; padding: 0.4rem 1rem; border-left: 3px solid var(--border); color: var(--text-label); }
+@media print { .topnav { position: static; } }
+</style>
+<noscript><style>.tabs { display: none !important; } .tab-panel { display: block !important; } #panel-full { border-top: 2px solid var(--accent); margin-top: 3rem; }</style></noscript>
+</head>
+<body>
+<div class="tabs" role="tablist" aria-label="Page version">
+  <button class="tab" role="tab" type="button" id="tab-simple" aria-controls="panel-simple" data-tab="simple">Simple</button>
+  <button class="tab" role="tab" type="button" id="tab-full" aria-controls="panel-full" data-tab="full">Full guide</button>
+</div>
+
+<!-- ======================= SIMPLE ======================= -->
+<div class="tab-panel" role="tabpanel" id="panel-simple" aria-labelledby="tab-simple">
+
+<p class="eyebrow">founder-builder-workflow · implementation and review · as of 2026-12-05</p>
+<h1>How code gets written and checked here</h1>
+
+<nav class="topnav" aria-label="Sections">
+  <ul>
+    <li><a href="#s-idea">The idea</a></li>
+    <li><a href="#s-flow">The loop</a></li>
+    <li><a href="#s-rules">Rules that matter most</a></li>
+    <li><a href="#s-review">What a review produces</a></li>
+    <li><a href="#s-you">What you see</a></li>
+    <li class="sep" aria-hidden="true">|</li>
+    <li><a href="#s-chain">Details: where it sits</a></li>
+    <li><a href="#s-copies">Why the skills live in the repo</a></li>
+    <li><a href="#s-check">Check yourself</a></li>
+  </ul>
+</nav>
+
+<section id="s-idea">
+<h2>The idea</h2>
+<div class="callout">
+<p><strong>One rulebook, used twice.</strong> <strong>coding-principles</strong> is the set of rules an agent follows when it writes or changes code. <strong>reviewing-code</strong> has a <em>second, separate</em> agent read the finished change against that same rulebook, so nobody grades their own work.</p>
+</div>
+<p>A <em>skill</em> is a folder of written instructions an agent loads before it works. Both of these were copied unchanged from the <code>frizfealer/coding-agent-skills</code> repo on 2026-11-30.</p>
+</section>
+
+<section id="s-flow">
+<h2>The loop</h2>
+<figure class="flow-diagram" role="group" aria-labelledby="s-flow-cap">
+<svg viewBox="0 0 1000 300" role="img" aria-labelledby="s-flow-title s-flow-desc" font-family="'Source Sans 3','Segoe UI',system-ui,sans-serif">
+  <title id="s-flow-title">Build, review, merge</title>
+  <desc id="s-flow-desc">A task goes to the builder, which writes code following coding-principles. A separate reviewer checks it with reviewing-code. On PASS the work is merged. A blocking problem fails the review and gets one fresh retry; small problems get one fix pass. Failing twice parks the task for the owner.</desc>
+  <defs>
+    <marker id="s-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/>
+    </marker>
+  </defs>
+  <g font-size="14" text-anchor="middle">
+    <rect x="20" y="120" width="170" height="80" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="105" y="153" font-weight="700" fill="var(--text)">A task</text>
+    <text x="105" y="175" font-size="12" fill="var(--text-muted)">says what "done" means</text>
+
+    <rect x="250" y="120" width="200" height="80" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="350" y="153" font-weight="700" fill="var(--text)">Builder writes code</text>
+    <text x="350" y="175" font-size="12" fill="var(--text-muted)">follows coding-principles</text>
+
+    <rect x="510" y="120" width="200" height="80" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="610" y="153" font-weight="700" fill="var(--text)">Reviewer checks it</text>
+    <text x="610" y="175" font-size="12" fill="var(--text-muted)">reviewing-code, read-only</text>
+
+    <rect x="800" y="120" width="180" height="80" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+    <text x="890" y="153" font-weight="700" fill="var(--text)">Merged</text>
+    <text x="890" y="175" font-size="12" fill="var(--text-muted)">into the shared code</text>
+
+    <rect x="780" y="236" width="200" height="54" rx="8" fill="var(--bg-surface)" stroke="var(--text-badge-fail)" stroke-width="2" stroke-dasharray="7 4"/>
+    <text x="880" y="258" font-weight="700" fill="var(--text)">Parked: "Needs you"</text>
+    <text x="880" y="277" font-size="12" fill="var(--text-muted)">waits for the owner</text>
+  </g>
+  <g stroke="var(--text-muted)" stroke-width="1.6" fill="none" marker-end="url(#s-arrow)">
+    <line x1="190" y1="160" x2="248" y2="160"/>
+    <line x1="710" y1="160" x2="798" y2="160"/>
+  </g>
+  <text x="755" y="150" font-size="12" font-weight="700" text-anchor="middle" fill="var(--text-badge-pass)">PASS</text>
+  <path d="M610,120 C610,45 350,45 350,118" stroke="var(--text-badge-fail)" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#s-arrow)"/>
+  <text x="480" y="40" font-size="12" text-anchor="middle" fill="var(--text-badge-fail)">FAIL (a blocking problem): one fresh retry</text>
+  <path d="M590,200 C590,262 370,262 370,202" stroke="var(--diagram-transform)" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#s-arrow)"/>
+  <text x="480" y="284" font-size="12" text-anchor="middle" fill="var(--diagram-transform)">PASS with minor problems: one fix pass, re-checked</text>
+  <path d="M690,200 V263 H778" stroke="var(--text-badge-fail)" stroke-width="1.4" fill="none" marker-end="url(#s-arrow)"/>
+  <text x="735" y="254" font-size="12" text-anchor="middle" fill="var(--text-badge-fail)">fails twice</text>
+</svg>
+<figcaption id="s-flow-cap">Inside a <code>/manage</code> run (the command that builds tasks without you watching). The builder never checks its own work; only a <em>blocking</em> problem can fail a review.</figcaption>
+</figure>
+</section>
+
+<section id="s-rules">
+<h2>The rules that matter most</h2>
+<p>coding-principles has about fifty rules. Six to know first:</p>
+<ol class="tight">
+<li><strong>Stay in scope.</strong> Every changed line must do what was asked or keep the design around it coherent. Leave unrelated code alone, even to tidy it.</li>
+<li><strong>One owner for each rule.</strong> A fact (a file format, a limit) lives in one place, so changing it means changing one place.</li>
+<li><strong>A test must fail when the behavior breaks.</strong> Never pass a check by weakening it: skipping a test, loosening an assertion (the line that compares the result to what is expected), or changing the expected value.</li>
+<li><strong>Build for today.</strong> No settings or layers for needs you only imagine. A helper earns its place only if removing it would make callers learn something new (the "deletion test").</li>
+<li><strong>Check input where it enters, then trust it.</strong> Inside, let "impossible" states fail loudly instead of hiding them.</li>
+<li><strong>Finish with evidence.</strong> Re-read the whole change and report only checks you actually ran.</li>
+</ol>
+</section>
+
+<section id="s-review">
+<h2>What a review produces</h2>
+<p>The reviewer reads the task and the <em>diff</em> (the lines the change adds or removes). It answers with a first line, <code>VERDICT: PASS</code> or <code>VERDICT: FAIL</code>, and a list of problems, each citing a file and line and carrying one of three labels:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Label</th><th>Means</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td><span class="badge badge-fail">blocking</span></td><td>Caused by the change, and the task's pass conditions don't hold, something that passed before now breaks, or it fails on today's data.</td><td>Review fails. A new builder fixes it; a second fail parks the task (it stops and waits for you).</td></tr>
+<tr><td><span class="badge badge-pending">minor</span></td><td>In the change, but not blocking: wording, test strength, a rare input.</td><td>One fix pass before merging. Anything still open is left in the review file.</td></tr>
+<tr><td><span class="badge badge-pass">pre-existing</span></td><td>There before the change, and the change left it as it was.</td><td>Never blocks. May become a new <em>Proposed</em> task (a suggestion you approve or drop).</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="s-you">
+<h2>What you see</h2>
+<ul class="tight">
+<li><strong>The run report</strong>, <code>tasks/RUNS.md</code>: what merged, choices made for you, parked tasks with a question and a recommended answer, and Proposed tasks.</li>
+<li><strong>Every review, word for word</strong>, in <code>tasks/reviews/&lt;task&gt;-&lt;n&gt;.md</code>. Open one when you want to know why something passed or what was left open.</li>
+</ul>
+</section>
+
+<div class="part">
+<p class="eyebrow">Details</p>
+
+<section id="s-chain">
+<h2>Where this sits in the project</h2>
+<p>Implementation and review is the step that turns earlier plans into working code. The other skills come first:</p>
+<ul class="chain" aria-label="Skill chain">
+<li>agent-spec</li><li class="arrow" aria-hidden="true">→</li>
+<li>BDD tests</li><li class="arrow" aria-hidden="true">→</li>
+<li>architecture notes (first pass)</li><li class="arrow" aria-hidden="true">→</li>
+<li>to-tickets</li><li class="arrow" aria-hidden="true">→</li>
+<li>architecture pass per slice</li><li class="arrow" aria-hidden="true">→</li>
+<li class="here">implementation and review</li>
+</ul>
+<p class="small">agent-spec writes what the agent must do. agent-spec-to-pytest-bdd turns the spec's example conversations into tests, reading only the spec. develop-architecture-notes records design choices, first across the whole spec, then again for each thin slice. to-tickets cuts the work into those slices. The <code>/manage</code> command runs the last step. The architecture passes are yours, not an agent's.</p>
+</section>
+
+<section id="s-copies">
+<h2>Why the skills live inside the repo</h2>
+<p>A cloud session loads skills stored in the repo but not ones installed as plugins (add-on packages). One recorded run stopped because the plugin copies were missing. The repo now holds its own copies, and <code>/manage</code> checks they exist before it starts.</p>
+</section>
+
+<section id="s-check" class="checkself">
+<p class="eyebrow">Check yourself</p>
+<details class="predict">
+<summary>A builder adds a second copy of a price limit that already exists elsewhere. Nothing breaks today. Blocking or minor?</summary>
+<p><strong>Minor.</strong> It breaks a coding-principles rule ("one owner for each rule"), but blocking needs a failed pass condition, a broken test, or a failure on today's data. It goes to the fix pass.</p>
+</details>
+<details class="predict">
+<summary>Can the reviewer fix the problem it finds?</summary>
+<p><strong>No.</strong> It has read-only tools, and reviewing-code says "Report findings; don't apply fixes unless asked." A fresh builder makes fixes.</p>
+</details>
+</section>
+<p class="small muted">Every principle, the full review procedure and the open questions are in the <a href="#f-start">Full guide</a> tab.</p>
+</div>
+
+</div>
+
+<!-- ======================= FULL ======================= -->
+<div class="tab-panel" role="tabpanel" id="panel-full" aria-labelledby="tab-full">
+
+<p class="eyebrow">founder-builder-workflow · .claude/skills/coding-principles · .claude/skills/reviewing-code · as of 2026-12-05</p>
+<h1>Implementation and review: the full guide</h1>
+
+<nav class="topnav" aria-label="Sections">
+  <ul>
+    <li><a href="#f-start">Start here</a></li>
+    <li><a href="#f-chain">Where it sits</a></li>
+    <li><a href="#f-pair">The pair</a></li>
+    <li><a href="#f-principles">Every principle</a></li>
+    <li><a href="#f-review">Review procedure</a></li>
+    <li><a href="#f-builder">The builder</a></li>
+    <li><a href="#f-reviewer">The reviewer</a></li>
+    <li><a href="#f-flow">Fail, retry, fix pass</a></li>
+    <li><a href="#f-owner">What you see</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#issues">Unclear points</a></li>
+  </ul>
+</nav>
+
+<section id="f-start">
+<h2>Start here</h2>
+<p>This tab is the reference. It covers four files and how one more uses them:</p>
+<ul class="tight">
+<li><code>.claude/skills/coding-principles/SKILL.md</code>: the rules for writing or changing code.</li>
+<li><code>.claude/skills/reviewing-code/SKILL.md</code> and its <code>tool-checks.md</code>: how to review a change against those rules.</li>
+<li><code>.claude/skills/manage/agents/builder.md</code> and <code>reviewer.md</code>: the two agents the <code>/manage</code> command starts to build and review one task. <code>manage/SKILL.md</code> and <code>manage/commands/manage.md</code> say what happens around them.</li>
+</ul>
+<ol class="path">
+<li><a href="#f-pair"><strong>The pair</strong></a>: what each skill is for and how they connect.</li>
+<li><a href="#f-principles"><strong>Every principle</strong></a>: the rulebook, grouped, each with its reason.</li>
+<li><a href="#f-reviewer"><strong>The reviewer</strong></a> and <a href="#f-flow"><strong>Fail, retry, fix pass</strong></a>: how this repo turns review findings into actions.</li>
+<li><em>Then as needed:</em> <a href="#glossary">Glossary</a>, <a href="#issues">Unclear points</a>.</li>
+</ol>
+<p class="small muted">A reason marked <span class="implied">implied</span> is this page's reading of a rule the file states without a reason. Every other reason is the file's own.</p>
+</section>
+
+<section id="f-chain">
+<h2>Where it sits in the chain of skills</h2>
+<p>The project builds LLM agents from a written spec. <code>DECISIONS.md</code> ("The workflow") names five stages: "agent spec → BDD tests → architecture notes → implementation → agent eval". Inside that order, develop-architecture-notes runs twice and to-tickets sits between its two passes:</p>
+<ul class="chain" aria-label="Skill chain, detailed">
+<li>agent-spec</li><li class="arrow" aria-hidden="true">→</li>
+<li>agent-spec-to-pytest-bdd</li><li class="arrow" aria-hidden="true">→</li>
+<li>develop-architecture-notes (first pass)</li><li class="arrow" aria-hidden="true">→</li>
+<li>to-tickets</li><li class="arrow" aria-hidden="true">→</li>
+<li>develop-architecture-notes (tracer pass)</li><li class="arrow" aria-hidden="true">→</li>
+<li class="here">implementation and review, run by /manage</li>
+</ul>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Step</th><th>What it produces</th><th>Who runs it, and why it sits here</th></tr></thead>
+<tbody>
+<tr><td><strong>agent-spec</strong></td><td>The behavior contract for an agent: claims, rules, a policy model and scenarios (example conversations) derived from it.</td><td>First; everything else reads it.</td></tr>
+<tr><td><strong>agent-spec-to-pytest-bdd</strong></td><td>Tests copied word for word from the spec's scenarios, with fakes of outside systems.</td><td>It reads only the spec folder, so it can come right after it. <code>DECISIONS.md</code> calls it "the gate for a vertical slice".</td></tr>
+<tr><td><strong>develop-architecture-notes</strong>, first pass</td><td>A low-resolution sketch "across every capability in the Agent Spec": the design choices a coding agent would otherwise invent.</td><td>"Before to-tickets". The owner's: <code>DECISIONS.md</code> says an architecture pass "is the owner's", and in <code>/manage</code> such tasks are set <code>runs_as: you</code> (for example tasks 092, 163, 170).</td></tr>
+<tr><td><strong>to-tickets</strong></td><td>Small "tracer-bullet" tickets, each one thin path through the whole system, with which tickets block which.</td><td>In this repo the <code>/manage</code> builder runs it when a task's notes say to cut a build into slices; each slice becomes a Proposed task.</td></tr>
+<tr><td><strong>develop-architecture-notes</strong>, tracer pass</td><td>Detail for the one slice about to be built.</td><td>"Once to-tickets has chosen the next thin tracer, for that tracer." Also the owner's.</td></tr>
+<tr><td><strong>implementation and review</strong></td><td>Working code, checked by a second agent.</td><td>No skill of its own; <code>DECISIONS.md</code>: it "reuses tdd, coding-principles, to-tickets". <code>/manage</code> runs it with the builder and reviewer agents. Agent eval, the fifth stage, has no skill yet.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="f-pair">
+<h2>The pair</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th></th><th>coding-principles</th><th>reviewing-code</th></tr></thead>
+<tbody>
+<tr><td><strong>Job</strong></td><td>"Make a <strong>clean</strong> change, scoped to the request, that fully satisfies it and leaves the system no harder to understand or change."</td><td>"Review a code change for correctness, spec compliance, and design quality, using the coding-principles skill as the criteria."</td></tr>
+<tr><td><strong>When it applies</strong></td><td>Before editing or creating any source file: a change, a bug fix, a feature, a new project. Not for questions, explanations or doc-only edits.</td><td>When asked to review a diff, branch, pull request or work in progress.</td></tr>
+<tr><td><strong>Who loads it here</strong></td><td>The builder (<code>skills: coding-principles</code>) and the reviewer.</td><td>The reviewer (<code>skills: reviewing-code, coding-principles</code>).</td></tr>
+<tr><td><strong>Size</strong></td><td>Five groups of "what good code looks like" and four of "how to make a change", about 50 rules.</td><td>One page of rules, plus <code>tool-checks.md</code> for optional tool runs.</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Where they come from.</strong> Each folder has a <code>SOURCE</code> file: copied from <code>github.com/frizfealer/coding-agent-skills</code>, commit <code>92507729…</code>, on 2026-11-30, "the whole folder, unchanged". To update, copy the folder again and change the commit and date lines.</p>
+<p><strong>Why a copy in the repo.</strong> An agent file lists the skills it loads in its <code>skills:</code> line. Claude Code starts an agent without a listed skill that is missing "and says nothing", and "a cloud session loads the repo's skills but not the plugins" (<code>commands/manage.md</code>). A run on record in <code>tasks/RUNS.md</code> stopped for exactly this: "skill coding-agent-skills:coding-principles is not installed". Today <code>checks.py skills-in-repo</code> ends a run at its start when a skill an agent names has no <code>SKILL.md</code> under <code>.claude/skills/</code>.</p>
+</section>
+
+<section id="f-principles">
+<h2>Every principle in coding-principles</h2>
+<p>The skill opens with its objective: "Working code isn't enough." The rules below apply "to every change, from a one-line fix to a new module; design is not a separate phase." They are paraphrased; quotes are exact.</p>
+
+<h3 id="f-p-design">1. Design for change</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Rule</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>For a nontrivial interface or module change, or a choice expensive to reverse (a schema, a persisted format, a concurrency model), compare at least two designs and briefly state the one you rejected.</td><td><span class="implied">implied</span> These are the choices that cost most to undo; naming the rejected design shows a choice was made and lets a reader check it.</td></tr>
+<tr><td>Prefer simple interfaces that hide complexity. The interface is "everything a caller must know to use it correctly": signature, behavior, side effects, invariants, ordering, error modes, configuration, performance. Default what the module can work out itself.</td><td>"Callers shouldn't need to know a module's internal representation or workflow", and common callers should "never meet rare options".</td></tr>
+<tr><td>Add a helper, class, wrapper or layer only if it hides complexity, owns knowledge or gives a better abstraction. <strong>Deletion test:</strong> without it, what would callers have to know? Nothing new means it is a pass-through.</td><td>A pass-through "mirrors another interface": one more thing to read that hides nothing. Something that owns a vendor's API, an invariant or a policy "earns its keep, however thin".</td></tr>
+<tr><td>Design for present requirements; keep code replaceable, decoupled, cohesive. Add no functionality or configuration for hypothetical needs.</td><td><span class="implied">implied</span> Code for a need that never comes still has to be read, tested and kept working.</td></tr>
+<tr><td>Add an abstract type or injection point only for a present reason: implementations that vary now (a test fake counts), an implementer outside the repo, or keeping core logic from importing infrastructure.</td><td>"Never for an implementation you might write later."</td></tr>
+</tbody></table></div>
+
+<h3 id="f-p-knowledge">2. Put knowledge in one place</h3>
+<p>"Each rule or design decision should have one clear owner."</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Rule</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Put a rule in the module that has the knowledge to enforce it, and pull unavoidable complexity into it.</td><td>Otherwise "each caller" has to handle it.</td></tr>
+<tr><td>Don't split modules by the order steps run in (read, modify, write).</td><td>Knowledge two steps share, "such as a file format, belongs in one module both use".</td></tr>
+<tr><td>Keep use-case-specific rules out of general-purpose mechanisms.</td><td>They belong "in the module that owns that use case".</td></tr>
+<tr><td>Keep one source of truth. Generate a needed copy (docs, a cache, API types) or keep it private; hand-maintain one only for an external system, "with a check that fails on drift".</td><td>Change "the authoritative representation instead of syncing copies".</td></tr>
+<tr><td>DRY (don't repeat yourself) is about knowledge, not appearance: extract shared code only when copies encode the same fact and "must change together".</td><td>Independent code that only looks alike would be wrongly tied together.</td></tr>
+</tbody></table></div>
+
+<h3 id="f-p-contracts">3. Make contracts explicit</h3>
+<p>"Distinguish expected invalid input from broken program assumptions."</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Rule</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Validate untrusted input at the boundary where it enters, and parse it into a form inner code can trust.</td><td>"So it isn't checked again inside."</td></tr>
+<tr><td>Where types allow, prefer data shapes that can't hold invalid states (one variant per state rather than optional fields that must agree).</td><td>Preferred "to checks that reject them".</td></tr>
+<tr><td>Make important preconditions, postconditions and invariants explicit in code, types, assertions, tests or docs.</td><td><span class="implied">implied</span> An unwritten assumption is one the next change can break without noticing.</td></tr>
+<tr><td>Fail fast on a violated invariant: catch only exceptions you can handle.</td><td>"Let states the program says are impossible surface" rather than hide them.</td></tr>
+<tr><td>Where a simpler API can make a special case normal behavior, prefer it.</td><td>Better than "making callers handle an avoidable error".</td></tr>
+<tr><td>An operation that writes persistent or external state and may be retried or interrupted must be safe to rerun (temp path and rename, upsert, skip work already done).</td><td>Running it again, "or after a crash partway, ends in the same state".</td></tr>
+</tbody></table></div>
+
+<h3 id="f-p-obvious">4. Make code obvious, and 5. document what code cannot say</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Rule</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Use precise names that match the repository and domain terminology. Avoid cleverness that saves code but adds cognitive load.</td><td>"Optimize for the next reader, not for fewer keystrokes."</td></tr>
+<tr><td>Document units, cross-module dependencies and non-obvious rationale: <strong>why</strong>, "never what the next line does". Keep documentation next to what it describes.</td><td>These are the things the code itself cannot say.</td></tr>
+<tr><td>An interface comment says what a caller must know, not the steps inside.</td><td>Follows from the interface rule in group 1.</td></tr>
+</tbody></table></div>
+
+<h3 id="f-p-scope">6. Minimize scope, not the diff</h3>
+<p>"Every changed line must either implement the requested behavior or keep the affected design coherent."</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Rule</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Implement only the requested behavior. Leave unrelated code, formatting, comments and APIs alone, "even to clean up".</td><td><span class="implied">implied</span> Unrelated edits make the change harder to review and can break things nobody asked to touch.</td></tr>
+<tr><td>If the request has several reasonable readings that lead to different code, and code and context don't settle it, ask before building; otherwise pick the supported reading and say which.</td><td><span class="implied">implied</span> Building the wrong reading wastes the whole change. (In this repo the builder cannot ask; see <a href="#issues">Unclear points</a>.)</td></tr>
+<tr><td>Before adding a helper, search for existing code that does the same job; reuse it when its contract and dependency direction fit.</td><td><span class="implied">implied</span> A second helper for the same job duplicates knowledge (group 2).</td></tr>
+<tr><td>Follow existing abstractions and conventions unless the change exposes a concrete reason they no longer work.</td><td><span class="implied">implied</span> Consistency keeps the codebase predictable.</td></tr>
+<tr><td>For a large repetitive edit, make the first edit by hand, then a script or codemod that reproduces exactly that edit for the rest.</td><td><span class="implied">implied</span> Hand-editing many sites invites inconsistent edits.</td></tr>
+<tr><td>Remove what your change makes unused, update comments it makes stale, rename what it makes misleading; agree first on renaming a name used outside the repo.</td><td>A name used outside the repo is a "breaking change".</td></tr>
+<tr><td>Aim for the structure the code would have had if designed with this change in mind, not the smallest diff. Fix design problems the change exposes or would worsen (a new special case, duplicated knowledge, leaked details). A broad redesign: explain and agree first.</td><td>This is what "minimize scope, not the diff" means: a tiny diff that adds a special case still leaves the code worse.</td></tr>
+<tr><td>Keep refactoring steps small and verified; separate restructuring from behavior changes when practical.</td><td>"So failures are easy to localize."</td></tr>
+<tr><td>Build a feature spanning layers (schema, API, UI) as tracer bullets: one narrow behavior through all layers, verified, before the next.</td><td><span class="implied">implied</span> Proves the layers fit together early.</td></tr>
+</tbody></table></div>
+
+<h3 id="f-p-verify">7. Verify according to the task</h3>
+<p>"Use the smallest check that proves the requested outcome."</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Situation or rule</th><th>What to do, and why</th></tr></thead>
+<tbody>
+<tr><td>Feature</td><td>Once the interface is settled, write tests of the requested behavior through it first, and see them fail "for the expected reason".</td></tr>
+<tr><td>Bug fix</td><td>Before fixing, reproduce the symptom with a check that fails on this bug: a regression test, or else the smallest script (curl, CLI run, browser script), "reporting the missing seam".</td></tr>
+<tr><td>Two failed fixes</td><td>"Stop patching." State the assumption both relied on and test it directly before another fix; if you can't, report and ask.</td></tr>
+<tr><td>Refactor</td><td>First get behavior tests passing through the interface that will survive, and keep them passing; replace tests of internals you remove.</td></tr>
+<tr><td>Performance</td><td>Measure a baseline first; re-measure after; revert a change that doesn't measurably help "unless it also simplified the code".</td></tr>
+<tr><td>Test behavior, not internals</td><td>Test "observable behavior and contracts, not implementation details". <span class="implied">implied</span> Tests of internals break on every refactor.</td></tr>
+<tr><td>A test must fail when its behavior breaks</td><td>For a test you didn't see fail, break the code briefly and confirm the test catches it. "A test that still passes checks nothing."</td></tr>
+<tr><td>Hard-to-test code</td><td>Treat it as "a possible coupling or interface problem before adding elaborate mocks".</td></tr>
+<tr><td>Fake only what can't run locally</td><td>Test in-process code directly, run a local instance of a real dependency (such as the same database engine production uses), replace external services through an injected dependency.</td></tr>
+<tr><td>Never weaken a check</td><td>No skipping tests, loosening assertions or changing expected values to pass. Change a test only when the intended behavior changed or the test is wrong, "and say so in the report".</td></tr>
+<tr><td>Never disable verification</td><td>No <code>verify=False</code>, no wildcard CORS rule, no widened permissions to make something work: "ask first".</td></tr>
+</tbody></table></div>
+
+<h3 id="f-p-evidence">8. Finish with evidence</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Rule</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Inspect the final diff for unrelated changes, accidental API changes, stale comments, unused code, duplicated knowledge, unnecessary dependencies, new special cases.</td><td><span class="implied">implied</span> The last chance to catch what the scope and design rules forbid.</td></tr>
+<tr><td>Absence claims: search under at least two names before saying something isn't there.</td><td>"One search is not evidence."</td></tr>
+<tr><td>Behavior claims: check source, docs or a quick run of a library or API, "not its name".</td><td><span class="implied">implied</span> Names mislead about ordering, defaults and errors.</td></tr>
+<tr><td>Report what changed and what you verified.</td><td>"Never claim a check passed that you didn't run."</td></tr>
+</tbody></table></div>
+
+<h3 id="f-p-new">9. When there is no existing code</h3>
+<p>In a new project the rules about conventions and baselines have nothing to point at, so apply what they protect until the first working slice exists:</p>
+<ul class="tight">
+<li><strong>Scope:</strong> first a tracer bullet, the thinnest real path through the whole system. It is production code with error handling and tests, "not a throwaway prototype".</li>
+<li><strong>Conventions:</strong> the first instance of each pattern becomes the convention; record it where the next agent reads, such as CLAUDE.md or AGENTS.md.</li>
+<li><strong>Verification:</strong> set up the test harness with the first slice, so later changes have a baseline.</li>
+<li><strong>Names:</strong> take them from the problem domain.</li>
+</ul>
+</section>
+
+<section id="f-review">
+<h2>The review procedure (reviewing-code)</h2>
+<ol class="tight">
+<li><strong>Load coding-principles</strong> and use it as the criteria. Prefer a fresh context (a separate agent or new session) over the one that wrote the code; a separate agent "must load the principles itself".</li>
+<li><strong>Report three things separately</strong>, so "a clean result on one" doesn't hide another:
+  <ol>
+  <li><em>Correctness and security</em>: what breaks.</li>
+  <li><em>Spec</em>: requirements missing, partial or wrong, and behavior nobody asked for. With no spec, say so rather than inferring one from the code.</li>
+  <li><em>Design</em>: whether the change leaves the code understandable and easy to change.</li>
+  </ol></li>
+<li><strong>Look for design red flags:</strong> unrelated changes; duplicated knowledge; rules without one owner; leaked implementation details; pass-throughs that fail the deletion test; use-case rules in general mechanisms; unnecessary coupling; a behavior change with no test that fails when it breaks; changes that contradict nearby comments or documented invariants.</li>
+<li><strong>Precedence:</strong> the repo's documented standards, then coding-principles, then reviewer preference.</li>
+<li><strong>Skip what tools already catch:</strong> don't repeat linter, formatter or type-checker findings the repo already runs. A problem no configured tool catches is still a finding.</li>
+<li><strong>Block only on what the change introduces or makes worse.</strong> Pre-existing problems are non-blocking; don't require redesign the change doesn't need.</li>
+<li><strong>Each finding</strong> cites file and line (for a missing requirement, the spec line), the rule broken, and a concrete scenario: what breaks or which likely change gets harder. No scenario means it is a preference: label it so or drop it.</li>
+<li><strong>Verify each finding against the code</strong>, report each root cause once under the first section it fits. "An empty review is a valid result."</li>
+<li><strong>Report, don't fix</strong>, unless asked.</li>
+</ol>
+<h3 id="f-tools">Optional tool checks (<code>tool-checks.md</code>)</h3>
+<p>Run only when the user asks. Report only on functions the change added or modified, as Design findings, and remove files the run created afterward.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Check</th><th>Tool (example)</th><th>What counts as a finding</th></tr></thead>
+<tbody>
+<tr><td>Test strength</td><td>a mutation tester (mutator): it makes small changes to the code and sees if any test fails</td><td>Uncovered lines and surviving mutants, e.g. "if <code>&lt;=</code> became <code>&lt;</code>, no test would fail", each with an input to add as a test.</td></tr>
+<tr><td>Duplication</td><td>a structural duplicate finder (dryer), run on the whole tree</td><td>Only a pair where one side is in the change and one rule changing would force both to change. Look-alike code is not a finding.</td></tr>
+<tr><td>Complexity</td><td>a CRAP scorer (crapper), which combines complexity and test coverage</td><td>A score of 10+ is "a pointer for review, not a target". Low coverage: tests to add. High complexity: split only if a cleaner abstraction comes out.</td></tr>
+</tbody></table></div>
+<p class="small muted">In <code>/manage</code> the reviewer has only Read, Grep and Glob tools, so it cannot run these.</p>
+</section>
+
+<section id="f-builder">
+<h2>The builder: coding-principles in this repo</h2>
+<p><code>agents/builder.md</code> defines <code>manager-builder</code>: one agent that builds one task on the task's own branch, in its own <em>worktree</em> (a separate checkout folder), from a brief the manager writes. It loads coding-principles at start. It "never verifies, merges or pushes": "Another agent verifies your work after you; you do not judge whether it is done."</p>
+<p>The builder file adds repo rules on top of the principles. Where they touch the same ground:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>coding-principles says</th><th>builder.md says</th></tr></thead>
+<tbody>
+<tr><td>Implement only the requested behavior.</td><td>Do what the task's <code>done_means</code> (its list of pass conditions) says. Change a protected path only if <code>may_edit</code> names it; delete or rename a file only if <code>may_delete</code> names it.</td></tr>
+<tr><td>Verify according to the task; never claim a check you didn't run.</td><td>"Leave behind a check that shows <code>done_means</code> holds: a test, a script, or a command whose output shows it. Run it." Report it under <strong>Check</strong>.</td></tr>
+<tr><td>Ambiguous request: ask before building, or pick and say which.</td><td>"When the brief leaves a choice to you, make it and record it" under <strong>Decided</strong>. A missing fact about the owner's product: stop and say so under <strong>Blocked</strong>; "do not guess it".</td></tr>
+<tr><td>Leave unrelated code alone.</td><td>"A problem in lines your branch added or changed is yours to fix." A problem there before and outside the change: at most one new Proposed task. Anything else noticed goes under <strong>Noticed</strong>.</td></tr>
+<tr><td>(Minimize scope.)</td><td>On a retry or fix pass: "fix those, change nothing else, and commit."</td></tr>
+</tbody></table></div>
+<p>The builder returns: Changed, Check, Decided, Blocked, Proposed, Slices, Helpers, Noticed. The manager has a separate advisor agent check any <strong>Decided</strong> item that changes what a <code>done_means</code> line proves (advisor "job c").</p>
+</section>
+
+<section id="f-reviewer">
+<h2>The reviewer: reviewing-code in this repo</h2>
+<p><code>agents/reviewer.md</code> defines <code>manager-reviewer</code>: fresh context, read-only (Read, Grep, Glob), loads both skills. "You did not build it and have not seen the builder's report. Your job is to find what is wrong; a review that finds nothing must say what it checked." The skill decides <em>what</em> it looks for; the task's <code>done_means</code> is the spec its Spec section checks against; and "wherever the skill asks for another form, this file's verdict line, labels and reply form decide."</p>
+<h3 id="f-rv-input">What it is given</h3>
+<p>The task file's path; the diff of the branch against the working branch; the output of <code>checks.py verify</code> (the cheap checks the manager already ran, with exit codes); the existing test files the diff changes; the worktree; and any <code>done_means</code> lines that belong to another verifier, which it must skip. It never sees the builder's report.</p>
+<h3 id="f-rv-steps">Its steps</h3>
+<ol class="tight">
+<li>Read the task file. "Its <code>done_means</code> is the standard; nothing else is."</li>
+<li>Read the diff, then changed files in full where needed. On a retry, check first that each blocking problem of the previous review is fixed.</li>
+<li>For each existing test file the diff changes, judge each changed assertion. "A weakened assertion that lets the work pass … is blocking." (This is coding-principles' "never weaken a check", enforced.)</li>
+<li>For each <code>done_means</code> part, decide whether it holds and cite the file and line. Look for parts not done, a check that would pass even if the work were wrong, changes outside scope, and edits to protected paths. Label every problem.</li>
+<li>If the task is verified by <code>script</code>, name commands that exit 0 only when their part holds, each citing the line it will match. The manager runs them.</li>
+</ol>
+<h3 id="f-labels">The three labels</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Label</th><th>Definition (reviewer.md)</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><td><span class="badge badge-fail">blocking</span></td><td>In what the diff adds or changes, or caused by it, <strong>and</strong> one of: a <code>done_means</code> part does not hold; the change breaks something that passed before (a test, the task lint); it fails or does damage "in a case that occurs with today's data and default settings".</td><td>Verdict FAIL. Only this label fails a review.</td></tr>
+<tr><td><span class="badge badge-pending">minor</span></td><td>In the change but not blocking: "a non-default config, an input that does not occur today, wording, how strong a test is". Before writing minor, test it against each <code>done_means</code> part clause by clause: if you can quote words of a part the branch does not meet, it is blocking, "however little harm it does today".</td><td>One fix pass if on the branch's own lines.</td></tr>
+<tr><td><span class="badge badge-pass">pre-existing</span></td><td>"There before the branch, and the diff leaves it as it was." A line the branch didn't change that is wrong <em>only because of</em> this change is the task's own problem, never pre-existing.</td><td>Never fails the review. Candidate for one Proposed task.</td></tr>
+</tbody></table></div>
+<h3 id="f-reply">The reply form</h3>
+<pre><code>VERDICT: PASS            <span style="color:var(--code-comment)">(or VERDICT: FAIL, exactly, on the first line)</span>
+**Parts:**          each done_means part: holds or not, with file:line
+**Earlier problems:** after a retry: each earlier blocking problem, fixed or not
+**Changed tests:**  each changed assertion in an existing test: right or not
+**Problems:**       each with its label, path:12-20 and why it is wrong
+**Commands:**       for script: command, the part it tests, the line it matches</code></pre>
+<p>Two other reply forms exist. A <strong>re-check after a fix pass</strong> judges only whether each listed minor finding is fixed and whether a fix broke something. A <strong>command recheck</strong>, when a command the reviewer named exits non-zero, answers <code>RECHECK: COMMAND</code> (the command was wrong; here is a corrected one) or <code>RECHECK: WORK</code> (the work is wrong).</p>
+</section>
+
+<section id="f-flow">
+<h2>Fail, retry, fix pass: what happens to each finding</h2>
+<figure class="flow-diagram" role="group" aria-labelledby="f-flow-cap">
+<svg viewBox="0 0 1000 440" role="img" aria-labelledby="f-flow-title f-flow-desc" font-family="'Source Sans 3','Segoe UI',system-ui,sans-serif">
+  <title id="f-flow-title">From review to merge, retry or park</title>
+  <desc id="f-flow-desc">The builder commits; checks.py verify runs the cheap checks; the reviewer labels problems. PASS with no minor problems on the branch's own lines goes to merge. PASS with such minor problems goes to one fix pass and a re-check, then merge. FAIL goes to one fresh retry builder that fixes only blocking problems, then verify and review again; if that fails, the advisor is consulted and the task parks as failed. Pre-existing problems go to at most one Proposed task.</desc>
+  <defs>
+    <marker id="f-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/>
+    </marker>
+  </defs>
+  <g font-size="14" text-anchor="middle">
+    <rect x="20" y="50" width="170" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="105" y="80" font-weight="700" fill="var(--text)">Builder</text>
+    <text x="105" y="100" font-size="12" fill="var(--text-muted)">coding-principles</text>
+
+    <rect x="230" y="50" width="170" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="315" y="80" font-weight="700" fill="var(--text)">Cheap checks</text>
+    <text x="315" y="100" font-size="12" fill="var(--text-muted)">checks.py verify</text>
+
+    <rect x="440" y="50" width="170" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="525" y="80" font-weight="700" fill="var(--text)">Reviewer</text>
+    <text x="525" y="100" font-size="12" fill="var(--text-muted)">labels each problem</text>
+
+    <rect x="810" y="50" width="170" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+    <text x="895" y="80" font-weight="700" fill="var(--text)">Merge</text>
+    <text x="895" y="100" font-size="12" fill="var(--text-muted)">review saved with it</text>
+
+    <rect x="230" y="210" width="170" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--text-badge-fail)" stroke-width="2"/>
+    <text x="315" y="240" font-weight="700" fill="var(--text)">One fresh retry</text>
+    <text x="315" y="260" font-size="12" fill="var(--text-muted)">fixes blocking only</text>
+
+    <rect x="640" y="210" width="150" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--text-badge-pending)" stroke-width="2"/>
+    <text x="715" y="240" font-weight="700" fill="var(--text)">One fix pass</text>
+    <text x="715" y="260" font-size="12" fill="var(--text-muted)">gets the minor list only</text>
+
+    <rect x="830" y="210" width="150" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--text-badge-pending)" stroke-width="2"/>
+    <text x="905" y="240" font-weight="700" fill="var(--text)">Re-check</text>
+    <text x="905" y="260" font-size="12" fill="var(--text-muted)">only those fixes</text>
+
+    <rect x="200" y="350" width="230" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--text-badge-fail)" stroke-width="2" stroke-dasharray="7 4"/>
+    <text x="315" y="380" font-weight="700" fill="var(--text)">Park: failed</text>
+    <text x="315" y="400" font-size="12" fill="var(--text-muted)">advisor consulted first</text>
+
+    <rect x="640" y="350" width="340" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2" stroke-dasharray="7 4"/>
+    <text x="810" y="380" font-weight="700" fill="var(--text)">At most one Proposed task</text>
+    <text x="810" y="400" font-size="12" fill="var(--text-muted)">bundles earlier problems outside the change</text>
+  </g>
+  <g stroke="var(--text-muted)" stroke-width="1.6" fill="none" marker-end="url(#f-arrow)">
+    <line x1="190" y1="85" x2="228" y2="85"/>
+    <line x1="400" y1="85" x2="438" y2="85"/>
+    <line x1="790" y1="245" x2="828" y2="245"/>
+    <line x1="905" y1="210" x2="905" y2="122"/>
+  </g>
+  <line x1="610" y1="85" x2="808" y2="85" stroke="var(--text-badge-pass)" stroke-width="1.6" marker-end="url(#f-arrow)"/>
+  <text x="710" y="75" font-size="12" text-anchor="middle" fill="var(--text-badge-pass)">PASS, nothing to fix</text>
+  <path d="M590,120 V245 H638" stroke="var(--text-badge-pending)" stroke-width="1.6" fill="none" marker-end="url(#f-arrow)"/>
+  <text x="600" y="160" font-size="12" text-anchor="start" fill="var(--text-badge-pending)">PASS + minor</text>
+  <text x="600" y="176" font-size="12" text-anchor="start" fill="var(--text-badge-pending)">on own lines</text>
+  <path d="M470,120 V245 H402" stroke="var(--text-badge-fail)" stroke-width="1.6" fill="none" marker-end="url(#f-arrow)"/>
+  <text x="460" y="160" font-size="12" text-anchor="end" fill="var(--text-badge-fail)">FAIL</text>
+  <text x="460" y="176" font-size="12" text-anchor="end" fill="var(--text-badge-fail)">(blocking)</text>
+  <line x1="315" y1="210" x2="315" y2="122" stroke="var(--text-badge-fail)" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#f-arrow)"/>
+  <text x="305" y="170" font-size="12" text-anchor="end" fill="var(--text-badge-fail)">verify and review again</text>
+  <line x1="315" y1="280" x2="315" y2="348" stroke="var(--text-badge-fail)" stroke-width="1.4" marker-end="url(#f-arrow)"/>
+  <text x="325" y="320" font-size="12" text-anchor="start" fill="var(--text-badge-fail)">fails again</text>
+  <path d="M530,120 V385 H638" stroke="var(--diagram-source)" stroke-width="1.4" fill="none" stroke-dasharray="5 4" marker-end="url(#f-arrow)"/>
+  <text x="540" y="372" font-size="12" text-anchor="start" fill="var(--diagram-source)">pre-existing</text>
+</svg>
+<figcaption id="f-flow-cap">Simplified from <code>manage/SKILL.md</code> rule 3 and steps 5 and 5a of <code>commands/manage.md</code>. Left out: the advisor's one possible extra builder after a <code>RULING: NO PARK</code>, command rechecks, and the owner's own check.</figcaption>
+</figure>
+<ul class="tight">
+<li><strong>Fail → one fresh retry.</strong> "A fail gets one fresh retry, whose builder fixes the blocking problems and changes nothing else." If the retry fails too, the advisor (another read-only agent) is consulted before the park, and one <code>RULING: NO PARK</code> per task run can send one more fresh builder. Otherwise the task parks with reason <code>failed</code>.</li>
+<li><strong>Which minors get fixed.</strong> A script decides, not the manager's reading: <code>checks.py unmerged &lt;branch&gt; &lt;path&gt;:&lt;lines&gt;</code> exits 0 when a finding is on a file only the branch has or on lines the branch added or changed. Those go on the fix list.</li>
+<li><strong>The one fix pass</strong> has three limits: the builder gets only the minor list ("not the blocking problems, not the pre-existing problems, not the verdict"); the re-check looks only at those fixes; whatever is still open "stays in the review file and creates no task, no second pass".</li>
+<li><strong>Pre-existing</strong> problems, and minors that <code>checks.py unmerged</code> places outside the branch's lines, may be bundled into at most one Proposed task per task run, with <code>outside_problems</code> naming each earlier file and problem. "A finding on lines the branch added or changed never goes there."</li>
+<li><strong>Merge gate.</strong> <code>checks.py review &lt;id&gt;</code> refuses the merge when no reply is saved or the latest reply's first line is not <code>VERDICT: PASS</code>.</li>
+</ul>
+</section>
+
+<section id="f-owner">
+<h2>What you see as the owner</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Where</th><th>What it holds</th><th>When to open it</th></tr></thead>
+<tbody>
+<tr><td><code>tasks/RUNS.md</code></td><td>The run report: Done (with merge and tokens), Decided for you, Parked (question, recommended answer, what it leaves open, what a veto changes), Needs you (Proposed tasks shown by their summary, why first).</td><td>After every run.</td></tr>
+<tr><td><code>tasks/reviews/&lt;id&gt;-&lt;n&gt;.md</code></td><td>Every reviewer reply, verbatim, in order; a command recheck goes to <code>&lt;id&gt;-recheck-&lt;k&gt;.md</code>. Saved in the merge or park commit.</td><td>To see why a task passed, or which minors were left open.</td></tr>
+<tr><td>The task file, <code>tasks/&lt;id&gt;.json</code></td><td>For a parked task: <code>needs_you</code> (the question) and <code>for_retry</code> (blocking problems and the task's own findings, quoted).</td><td>When a task is parked.</td></tr>
+</tbody></table></div>
+<p><strong>A real example.</strong> <code>tasks/reviews/194-2.md</code> is a re-check after a fix pass. It opens <code>VERDICT: PASS</code>, lists three findings as fixed, each with a file and line (one fix widened a database error catch, and a new test covers that case), says "I did not run the checks myself" and cites the <code>checks.py verify</code> output instead, and ends with one pre-existing note about a docstring that names only one error type.</p>
+
+<section class="checkself" id="f-check">
+<p class="eyebrow">Check yourself</p>
+<details class="predict">
+<summary>A task changes an existing test's expected value from 3 to 4 so the new code passes, and the task didn't ask for the behavior to change. What label?</summary>
+<p><strong>Blocking.</strong> reviewer.md step 3: an assertion "made to expect the wrong result" that lets the work pass is blocking. It is the review side of coding-principles' "never weaken a check".</p>
+</details>
+<details class="predict">
+<summary>The fix pass leaves one minor finding unfixed. Does it become a new task?</summary>
+<p><strong>No.</strong> It "stays in the review file and creates no task, no second pass and no <code>for_retry</code>" (step 5a). Only problems from before the branch can become a Proposed task.</p>
+</details>
+<details class="predict">
+<summary>The reviewer finds an old bug in a file the task never touched. Can the review fail because of it?</summary>
+<p><strong>No.</strong> It is pre-existing. reviewing-code: "Block only on problems the change introduces or makes worse." It may go into the run's one Proposed task.</p>
+</details>
+</section>
+</section>
+
+<section id="glossary">
+<h2>Glossary</h2>
+<dl class="gloss">
+<dt>Skill</dt><dd>A folder with a <code>SKILL.md</code> of instructions an agent loads before working.</dd>
+<dt>Builder (<code>manager-builder</code>)</dt><dd>The agent that writes the code for one task. Never verifies, merges or pushes.</dd>
+<dt>Reviewer (<code>manager-reviewer</code>)</dt><dd>A fresh, read-only agent that reviews one task's branch. Never edits.</dd>
+<dt>Advisor (<code>manager-advisor</code>)</dt><dd>Another fresh, read-only agent; among other jobs it checks the builder's decisions and rules before a park.</dd>
+<dt>Manager</dt><dd>The Claude session running <code>/manage</code>; it dispatches the agents, runs commands, and merges.</dd>
+<dt>Fresh context</dt><dd>An agent that starts with no memory of the work, so it can't share the builder's assumptions.</dd>
+<dt>Diff</dt><dd>The lines a change adds and removes, compared with the working branch.</dd>
+<dt>Branch / working branch</dt><dd>Each task is built on its own git branch; passing work merges into the working branch, <code>re-create-from-scratch</code>.</dd>
+<dt>Worktree</dt><dd>A separate checkout folder for one task's branch, under <code>build/worktrees/</code>.</dd>
+<dt><code>done_means</code></dt><dd>The task's pass conditions, set by the owner. The reviewer's spec: "nothing else is".</dd>
+<dt><code>verified_by</code></dt><dd>Which verifiers check a task: <code>reviewer</code>, <code>script</code>, the advisor, or <code>you</code> (the owner).</dd>
+<dt>Protected path</dt><dd>A path listed in <code>protected-paths.txt</code> that a task may change only if its <code>may_edit</code> names it.</dd>
+<dt>Blocking / minor / pre-existing</dt><dd>The reviewer's three labels; see <a href="#f-labels">the labels</a>.</dd>
+<dt>Fix pass</dt><dd>One extra builder run that fixes only the minor findings on the branch's own lines, then a re-check.</dd>
+<dt>Retry</dt><dd>One fresh builder after a failed review, fixing only blocking problems.</dd>
+<dt>Park / Needs you</dt><dd>The task stops and waits for the owner with a question in its file; the run goes on with other tasks.</dd>
+<dt>Proposed task</dt><dd>A task an agent drafts; it does nothing until the owner sets it Ready.</dd>
+<dt>Deletion test</dt><dd>Ask what callers would have to know if a helper were removed; if nothing, it is a pass-through.</dd>
+<dt>Pass-through</dt><dd>A wrapper that mirrors another interface and hides nothing.</dd>
+<dt>Tracer bullet</dt><dd>One thin behavior built through every layer and verified before the next.</dd>
+<dt>Invariant</dt><dd>Something the program assumes is always true; breaking it should fail loudly.</dd>
+<dt><code>checks.py verify</code></dt><dd>The cheap checks the manager runs on the branch before review; its output is evidence the reviewer may cite.</dd>
+<dt><code>checks.py unmerged</code></dt><dd>A script that says whether a finding's file and lines belong to the branch's own change.</dd>
+</dl>
+</section>
+
+<section id="issues">
+<h2>Unclear points and contradictions in the files</h2>
+<ol class="issues">
+<li><strong>Chain order needs both files.</strong> <code>DECISIONS.md</code> lists five stages with one "architecture notes" step after BDD tests and does not mention to-tickets in that line. develop-architecture-notes splits the architecture step in two, a first pass "before to-tickets" and a tracer pass after it. Read together they give the chain on this page; neither file states the whole chain alone.</li>
+<li><strong>DECISIONS.md doesn't name reviewing-code.</strong> It says implementation "reuses tdd, coding-principles, to-tickets". The manage reviewer loads reviewing-code, and no <code>tdd</code> skill exists in <code>.claude/skills/</code>; the builder loads only coding-principles.</li>
+<li><strong>"Block on what the change introduces" vs the reviewer's blocking.</strong> reviewing-code blocks on any problem the change "introduces or makes worse". reviewer.md is narrower: blocking needs a failed <code>done_means</code> part, a broken earlier check, or a failure on today's data. So a design red flag coding-principles cares about (duplicated knowledge, a pass-through) usually lands as <em>minor</em>: one fix pass, and if still open, left in the review file. reviewer.md says its labels decide, so this is a deliberate override, but the skill's wording alone would suggest otherwise.</li>
+<li><strong>"Makes worse" has no label.</strong> reviewing-code treats a pre-existing problem the change makes worse as blocking-eligible. reviewer.md's pre-existing requires that "the diff leaves it as it was", and its own-problem rule covers lines wrong "only because of" the change. A problem that existed and got worse fits neither sentence exactly.</li>
+<li><strong>The three sections disappear from the reply.</strong> reviewing-code asks for Correctness, Spec and Design to be reported separately. reviewer.md's reply form (Parts, Earlier problems, Changed tests, Problems, Commands) has no such sections, and says its form decides. Whether the reviewer still keeps the three apart inside Problems is not stated.</li>
+<li><strong>"Ask first" with nobody to ask.</strong> coding-principles says to ask before building an ambiguous request, before disabling verification, and to "agree first" on a broad redesign or a breaking rename. The builder runs unattended: it records choices under Decided or stops under Blocked. builder.md doesn't say which of these "ask" cases map to Blocked and which to Decided.</li>
+<li><strong>Cleanup vs deletion rights.</strong> coding-principles says remove what the change makes unused and fix design problems the change exposes. builder.md forbids deleting or renaming a file the working branch held unless <code>may_delete</code> names it, and a fix pass must "change nothing else". Which wins for a file made unused is left to the protected-path and <code>may_delete</code> rules, not stated as a principle exception.</li>
+<li><strong>Tests first is not checked.</strong> coding-principles says write feature tests first and see them fail, or reproduce a bug before fixing. builder.md only asks for a check that shows <code>done_means</code> holds, run once. The reviewer judges whether that check "would pass even if the work were wrong", but nothing records that it was seen to fail.</li>
+<li><strong>Tool checks under /manage.</strong> tool-checks.md runs "only when the user asks". In an unattended run there is no user to ask, and the reviewer has no Bash tool, so the mutation, duplication and complexity checks cannot happen in review there.</li>
+<li><strong>"The repo's documented standards".</strong> reviewing-code ranks them above coding-principles but neither file says which documents count in this repo (<code>DECISIONS.md</code>? CLAUDE.md? a skill's own rules?).</li>
+<li><strong>Two names for one skill.</strong> The plugin calls it <code>coding-agent-skills:coding-principles</code>; the agents name plain <code>coding-principles</code>, which resolves to the repo copy. The copies are pinned to one commit, so an upstream change reaches this repo only when someone recopies the folder.</li>
+</ol>
+</section>
+
+</div>
+
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.tab[data-tab]');
+  function show(name) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).classList.toggle('active', on);
+    });
+    try { localStorage.setItem('impl-review-page-tab', name); } catch (e) {}
+  }
+  function panelOf(el) { var p = el && el.closest('.tab-panel'); return p ? p.id.replace('panel-', '') : null; }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(t.getAttribute('data-tab')); window.scrollTo(0, 0); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      n.focus(); n.click();
+    });
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var el = document.getElementById(a.getAttribute('href').slice(1));
+    if (!el) return;
+    e.preventDefault();
+    var p = panelOf(el);
+    if (p) show(p);
+    history.replaceState(null, '', '#' + el.id);
+    el.scrollIntoView();
+  });
+  var start = null, h = location.hash.slice(1);
+  if (h && document.getElementById(h)) start = panelOf(document.getElementById(h));
+  if (!start) { try { start = localStorage.getItem('impl-review-page-tab'); } catch (e) {} }
+  show(start === 'full' ? 'full' : 'simple');
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>
+</body>
+</html>

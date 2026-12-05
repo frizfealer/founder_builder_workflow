@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How /manage verifies a task</title>
+<style>
+:root {
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  --bg: #fafaf8;
+  --bg-surface: #ffffff;
+  --bg-code: #1e1e2e;
+  --bg-nav: #2c2c3a;
+  --bg-tab: #e8e6e1;
+  --bg-tab-active: #ffffff;
+  --bg-badge-pass: #ddf4dd;
+  --bg-badge-fail: #fdd;
+  --bg-badge-pending: #fff3cd;
+  --bg-copy: #f0eeeb;
+  --bg-highlight: #fff9e6;
+
+  --text: #2c2c2c;
+  --text-muted: #6b6b6b;
+  --text-label: #4a4a4a;
+  --text-nav: #e8e6e1;
+  --text-code: #cdd6f4;
+  --text-badge-pass: #1a7a1a;
+  --text-badge-fail: #a33;
+  --text-badge-pending: #856404;
+
+  --border: #d4d0c8;
+  --border-light: #eae7e0;
+  --accent: #4a6fa5;
+  --accent-hover: #3a5a8a;
+
+  --diagram-source: #0f7a6b;
+  --diagram-transform: #a15c00;
+  --diagram-outcome: #6a4c93;
+
+  --code-comment: #8a8fa3;
+  --code-string: #9ece6a;
+  --code-keyword: #c586c0;
+  --code-literal: #e0af68;
+
+  --radius: 6px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --measure: 68ch;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.65;
+  margin: 0;
+  padding: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Reading measure */
+p, li, blockquote, dt, dd, .prose { max-width: var(--measure); }
+td p, td li, th p, .toc li, .toc p, .full-width { max-width: none; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+}
+h1 { font-size: 2rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; }
+h2 { font-size: 1.5rem; color: var(--accent); }
+h3 { font-size: 1.15rem; }
+h4 { font-size: 1rem; color: var(--text); }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+th, td {
+  padding: 0.65rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-light);
+}
+th {
+  background: var(--bg-tab);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-label);
+}
+tr:hover td { background: var(--bg-highlight); }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-top: 1.5rem; }
+.tab {
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: none;
+  background: var(--bg-tab);
+  color: var(--text-label);
+  border-radius: var(--radius) var(--radius) 0 0;
+  transition: background 0.15s, color 0.15s;
+}
+.tab:hover { background: var(--bg-surface); color: var(--text); }
+.tab.active { background: var(--bg-surface); color: var(--accent); border-bottom: 2px solid var(--accent); margin-bottom: -2px; }
+.tab-panel { display: none; padding: 1.5rem 0; }
+.tab-panel.active { display: block; }
+
+/* Collapsible */
+details {
+  margin: 0.75rem 0;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+}
+summary {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  user-select: none;
+}
+summary:hover { background: var(--bg-highlight); }
+details[open] summary { border-bottom: 1px solid var(--border-light); }
+details > *:not(summary) { padding: 0 1rem; }
+
+/* Code blocks */
+pre {
+  background: var(--bg-code);
+  color: var(--text-code);
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  box-shadow: var(--shadow-md);
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-tab);
+  padding: 0.15em 0.4em;
+  border-radius: 3px;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+
+/* Status badges */
+.badge {
+  display: inline-block;
+  padding: 0.2em 0.7em;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.badge-pass { background: var(--bg-badge-pass); color: var(--text-badge-pass); }
+.badge-fail { background: var(--bg-badge-fail); color: var(--text-badge-fail); }
+.badge-pending { background: var(--bg-badge-pending); color: var(--text-badge-pending); }
+
+.eyebrow { font-family: var(--font-body); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+
+/* Copy button */
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.4em 0.9em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-copy);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.copy-btn:hover { background: var(--bg-surface); border-color: var(--accent); color: var(--accent); }
+.copy-btn.copied { background: var(--bg-badge-pass); color: var(--text-badge-pass); border-color: var(--text-badge-pass); }
+
+/* Sticky TOC */
+.toc {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.toc ul { list-style: none; padding-left: 1rem; margin: 0.3rem 0; }
+.toc > ul { padding-left: 0; }
+.toc li { margin: 0.25rem 0; }
+.toc a { color: var(--text-muted); font-size: 0.88rem; }
+.toc a:hover { color: var(--accent); }
+
+/* Flow diagrams (SVG containers) */
+.flow-diagram {
+  text-align: center;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-light);
+  overflow-x: auto;
+}
+.flow-diagram svg { width: 100%; min-width: 1000px; height: auto; }
+.flow-diagram p { margin-inline: auto; }
+
+/* Coverage matrix highlights */
+.coverage-hit { background: var(--bg-badge-pass); }
+.coverage-miss { background: var(--bg-badge-fail); }
+
+/* Cards / surface blocks */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin: 1rem 0;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  body { padding: 1rem; }
+  h1 { font-size: 1.5rem; }
+  .tabs { flex-wrap: wrap; }
+  .tab { font-size: 0.8rem; padding: 0.5rem 0.8rem; }
+  table { font-size: 0.88rem; }
+  th, td { padding: 0.5rem 0.65rem; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* Print */
+@media print {
+  body { max-width: none; padding: 0; }
+  .tabs, .tab { display: none; }
+  .tab-panel { display: block !important; }
+  details { border: none; }
+  details[open] summary { border-bottom: none; }
+  .copy-btn { display: none; }
+  .toc { display: none; }
+  pre { box-shadow: none; border: 1px solid var(--border); }
+  .flow-diagram { overflow-x: visible; }
+  .flow-diagram svg { min-width: 0; }
+}
+
+
+/* ---- supplemental ---- */
+.lede { font-size: 1.1rem; color: var(--text-muted); }
+.callout { background: var(--bg-surface); border: 1px solid var(--border-light); border-left: 4px solid var(--accent);
+  border-radius: var(--radius); padding: 1rem 1.25rem; margin: 1.5rem 0; box-shadow: var(--shadow-sm); }
+.callout ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+.callout li { margin: 0.3rem 0; }
+
+nav.sections { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border);
+  padding: 0.6rem 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; font-size: 0.92rem; }
+nav.sections a { color: var(--text-muted); font-weight: 600; }
+nav.sections a:hover { color: var(--accent); }
+section { scroll-margin-top: 3.5rem; }
+.check { scroll-margin-top: 3.5rem; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; font-size: 0.9rem; color: var(--text-label); margin: 0.5rem 0; }
+.legend span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.swatch { width: 22px; height: 14px; border-radius: 3px; border: 2px solid; background: var(--bg-surface); display: inline-block; }
+.swatch.dash { border-style: dashed; }
+.who { display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+  padding: 0.1em 0.55em; border-radius: 999px; border: 1.5px solid; background: var(--bg-surface); }
+.who.script { color: #0b5e52; border-color: var(--diagram-source); }
+.who.agent { color: #7a4600; border-color: var(--diagram-transform); }
+.who.owner { color: var(--diagram-outcome); border-color: var(--diagram-outcome); }
+.who.builder { color: var(--text-label); border-color: var(--border); }
+
+.flow-diagram a text { text-decoration: none; }
+.flow-diagram a:hover rect.node { fill: var(--bg-highlight); }
+.flow-diagram a:focus-visible rect.node { stroke-width: 4; }
+
+.check { background: var(--bg-surface); border: 1px solid var(--border-light); border-left: 5px solid var(--border);
+  border-radius: var(--radius); padding: 1rem 1.25rem 1.1rem; margin: 1rem 0; box-shadow: var(--shadow-sm); }
+.check.script { border-left-color: var(--diagram-source); }
+.check.agent { border-left-color: var(--diagram-transform); }
+.check.owner { border-left-color: var(--diagram-outcome); }
+.check header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.8rem; }
+.check h3 { margin: 0; font-size: 1.1rem; }
+.check .step { color: var(--text-muted); font-size: 0.85rem; font-weight: 600; }
+.check .cmd { margin: 0.35rem 0 0.6rem; font-size: 0.9rem; color: var(--text-label); }
+.check dl { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.35rem 1rem; margin: 0; }
+.check dt { font-weight: 600; color: var(--text-label); font-size: 0.9rem; padding-top: 0.1rem; }
+.check dd { margin: 0; }
+.check dd ul { margin: 0; padding-left: 1.1rem; }
+.check dd.why { font-weight: 600; }
+.check dd.onfail { color: var(--text-badge-fail); }
+.check .actions { margin-top: 0.75rem; }
+.example { margin-top: 0.9rem; padding: 0.75rem 1rem; background: var(--bg-highlight); border: 1px solid var(--border-light);
+  border-radius: var(--radius); }
+.example .eyebrow { margin: 0 0 0.3rem; }
+.example p { margin: 0.25rem 0; }
+.example blockquote { margin: 0.5rem 0 0.2rem; padding: 0.2rem 0 0.2rem 0.8rem; border-left: 3px solid var(--border);
+  color: var(--text-label); font-size: 0.92rem; }
+.example .src { font-size: 0.82rem; color: var(--text-muted); }
+.copy-fallback { display: block; width: 100%; margin-top: 0.5rem; font-family: var(--font-mono); font-size: 0.8rem;
+  min-height: 5rem; border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem; }
+
+.table-wrap { overflow-x: auto; }
+td code, td { overflow-wrap: anywhere; }
+
+.traces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.trace { background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 1rem 1.1rem; box-shadow: var(--shadow-sm); }
+.trace h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
+.trace ol { margin: 0; padding-left: 1.3rem; }
+.trace li { margin: 0.35rem 0; font-size: 0.95rem; }
+.trace li.bad { color: var(--text-badge-fail); }
+.trace .badge { margin-top: 0.6rem; }
+
+@media (max-width: 768px) {
+  .traces { grid-template-columns: 1fr; }
+  .check dl { grid-template-columns: 1fr; }
+}
+</style>
+<noscript><style>.copy-btn { display: none !important; }</style></noscript>
+</head>
+<body>
+
+<p class="eyebrow">founder-builder-workflow · .claude/skills/manage</p>
+<h1>How <code>/manage</code> verifies a task</h1>
+<p class="lede">Every check a task passes between the builder's commit and the merge into
+<code>re-create-from-scratch</code>, in the order they run.</p>
+
+<div class="callout">
+  <strong>Four rules shape every check below.</strong>
+  <ul>
+    <li><strong>The builder never verifies its own work.</strong> Reviewers and advisors start fresh, with read-only tools, and are briefed from the task file, the diff and the command output, never from the builder's report.</li>
+    <li><strong>Commands run before agents.</strong> No reviewer or advisor is dispatched until <code>checks.py verify</code> passes.</li>
+    <li><strong>Scripts decide what can be decided mechanically.</strong> A merge, a park reason and whether a finding is the task's own are exit codes, not the manager's judgement.</li>
+    <li><strong>A failure gets at most one fresh retry, then the task parks.</strong> Parking sets the task to <em>Needs you</em> with a named reason, and the run moves on to other tasks.</li>
+  </ul>
+</div>
+
+<nav class="sections" aria-label="Sections">
+  <a href="#flow">The flow</a>
+  <a href="#checks">Each check</a>
+  <a href="#verifiers">Verifiers per line</a>
+  <a href="#retries">Second chances</a>
+  <a href="#examples">Worked examples</a>
+  <a href="#records">Records</a>
+</nav>
+
+<section id="flow">
+<h2>The flow</h2>
+<p>A task moves down the middle column. A first failure on the left goes back to a fresh builder once.
+A failure on the right parks the task. Click a box to jump to its details.</p>
+<div class="legend">
+  <span><i class="swatch" style="border-color:var(--diagram-source)"></i>script: a command decides by its exit code</span>
+  <span><i class="swatch" style="border-color:var(--diagram-transform)"></i>agent: a fresh read-only agent gives a verdict</span>
+  <span><i class="swatch" style="border-color:var(--diagram-outcome)"></i>owner: only you can pass it</span>
+  <span><i class="swatch dash" style="border-color:var(--text-badge-fail)"></i>failure path</span>
+</div>
+
+<div class="flow-diagram">
+<svg viewBox="0 0 1000 980" role="img" aria-labelledby="flowTitle flowDesc" font-family="'Source Sans 3', 'Segoe UI', system-ui, sans-serif">
+  <title id="flowTitle">Verification flow of a /manage task</title>
+  <desc id="flowDesc">Eleven checks in order from outside needs to the merge hook, ending in a merge. Five checks send a first failure back to one fresh builder retry and a second failure to park. The other checks park on their first failure.</desc>
+  <defs>
+    <marker id="flowArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/>
+    </marker>
+    <marker id="flowArrowFail" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-badge-fail)"/>
+    </marker>
+  </defs>
+  <g id="flowNodes"></g>
+  <g id="flowEdges"></g>
+</svg>
+</div>
+<p>Before a <code>failed</code> park, advisor job (b) rules whether the task can go on without you. One
+<code>RULING: NO PARK</code> per task run buys one more fresh builder. A <code>permission</code> or
+<code>your-action</code> park skips the advisor.</p>
+</section>
+
+<section id="checks">
+<h2>Each check</h2>
+<p>Source: <code>SKILL.md</code> rules 3, 6, 7 and 8, and steps 4 to 7 of <code>commands/manage.md</code>.
+Each card ends with a real case from this repo's run records, and a <em>Copy as prompt</em> button that copies a request to diagnose a task stopped at that check.</p>
+
+<article class="check script" id="c-needs" data-step="steps 1 to 3">
+  <header><span class="step">Before the build, every task</span><h3>Outside needs met</h3><span class="who script">script</span></header>
+  <p class="cmd"><code>checks.py needs &lt;id&gt;</code>, before any branch or builder</p>
+  <dl>
+    <dt>Why</dt><dd class="why">Without it, a task whose API credentials or credit are missing starts building and fails partway through, as task 049 did, so the builder's work and tokens are wasted.</dd>
+    <dt>Checks</dt><dd>One check per entry of the task's <code>outside_needs</code>, the things outside the repo it depends on. Today the only one is <code>claude-api</code>: one call with one output token to the smallest model, with the credentials a builder would use, costing under 0.01 USD.</dd>
+    <dt>Passes when</dt><dd>Every check passes, or the task has no <code>outside_needs</code>.</dd>
+    <dt>On a fail</dt><dd class="onfail">Park at once, reason <code>your-action</code>, with the script's reason as the question.</dd>
+  </dl>
+  <div class="example"><p class="eyebrow">No failure on record: the case it was built for, task 049</p><p>Task 049 ran before this check existed. Its builder started work, then the API refused its calls with "credit balance is too low", and the task parked after the build had begun. With <code>checks.py needs</code>, the same task would park before any branch is cut, and nothing would be spent on it.</p><p class="src">tasks/RUNS.md line 2458, run 2026-11-17.</p></div>
+  <div class="actions"><button class="copy-btn" type="button">Copy as prompt</button></div>
+</article>
+
+<article class="check script" id="c-stale" data-step="step 4, iterate">
+  <header><span class="step">Before the build, iterate tasks only</span><h3>Kept result still current</h3><span class="who script">script</span></header>
+  <p class="cmd"><code>checks.py stale &lt;skill&gt; &lt;kept branch&gt;</code>, before any trial, edit, review or advisor call</p>
+  <dl>
+    <dt>Why</dt><dd class="why">An iterate result measures one version of a skill, so if the skill changed since, its numbers no longer describe what would be merged.</dd>
+    <dt>Runs when</dt><dd>An iterate task has a result branch kept from an earlier run: a retry, or a task set Ready again after a park.</dd>
+    <dt>Checks</dt><dd>Whether the working branch changed what the result was measured on since the result branch was cut: the eval folder, and the skill files its <code>reads.txt</code> lists.</dd>
+    <dt>Passes when</dt><dd>Exit 0: nothing the result watches has changed.</dd>
+    <dt>On a fail</dt><dd class="onfail">Park at once, reason <code>failed</code>, with the changed files as the cause. Nothing else is spent on the task.</dd>
+    <dt>Also</dt><dd>It runs again at the <a href="#c-gates">merge gates</a>, in case a task that merged during the run changed the skill.</dd>
+  </dl>
+  <div class="example"><p class="eyebrow">Real example: task 106</p><p>The task came back with its result branch <code>iterate/agent-spec/it6</code> kept from an earlier run. Before any work, <code>checks.py stale</code> found that task 110 had since changed the café example the result was measured on. The task parked as <code>failed</code>. You allowed merging the working branch into it6 with no new trial, and the task then merged.</p><blockquote>checks.py stale failed: re-create-from-scratch changed agent-spec since iterate/agent-spec/it6 left it, so its result was measured on an older version</blockquote><p class="src">tasks/RUNS.md line 1494, run 2026-11-25 16:39.</p></div>
+  <div class="actions"><button class="copy-btn" type="button">Copy as prompt</button></div>
+</article>
+
+<article class="check builder" id="c-build" data-step="step 4">
+  <header><span class="step">Step 4</span><h3>Builder commits</h3><span class="who builder">builder</span></header>
+  <p class="cmd">A fresh <code>manager-builder</code> in the task's own worktree, <code>build/worktrees/task-&lt;id&gt;</code></p>
+  <dl>
+    <dt>Why</dt><dd class="why">An agent checking its own work tends to confirm it, so the builder's report is never treated as proof, and everything after this box is done by someone else.</dd>
+    <dt>Returns</dt><dd>What it changed, the check it wrote or ran for <code>done_means</code>, its decisions, and at most one Proposed task for a problem that existed before its branch.</dd>
+    <dt>Not a verifier</dt><dd>Nothing the builder reports counts as evidence. Every check below is run by a script or by another agent.</dd>
+  </dl>
+  <div class="example"><p class="eyebrow">Real example: task 195</p><p>Line (2) needed the booking system's tests run on Postgres 18. Docker did not answer, and the permission check refused the binaries the builder downloaded. The builder committed what it had on <code>task/195</code> and stopped instead of claiming the line. The task parked as <code>permission</code>. You installed Postgres 18 with Homebrew, the next builder ran the check, and the task merged.</p><blockquote>this machine has no Postgres 18 the builder may run: Docker did not answer, and the permission check refused running the official Postgres 18.7 binaries</blockquote><p class="src">tasks/RUNS.md line 129, run 2026-12-04 13:52.</p></div>
+  <div class="actions"><button class="copy-btn" type="button">Copy as prompt</button></div>
+</article>
+
+<article class="check script" id="c-verify" data-step="step 4, The commands first">
+  <header><span class="step">Step 4</span><h3>The commands</h3><span class="who script">script</span></header>
+  <p class="cmd"><code>checks.py verify &lt;id&gt; &lt;branch&gt; &lt;worktree&gt; '&lt;builder's check&gt;'</code></p>
+  <dl>
+    <dt>Why</dt><dd class="why">Commands are cheap and give a definite answer while agent reviews cost tokens, so running them first means no review is spent on work that already fails.</dd>
+    <dt>Checks</dt><dd><ul>
+      <li>Finds each skill, eval and product folder the diff touches, directly or through a path its <code>reads.txt</code> lists.</li>
+      <li>Runs every command in each folder's <code>verify.txt</code>, read from the working branch, so a task cannot shorten the list that judges it.</li>
+      <li>Runs the check the builder reported.</li>
+      <li>Prints each existing test file the diff changed, so the reviewer sees edited tests.</li>
+      <li>Writes the verify record: the branch's last commit, and passed or failed.</li></ul></dd>
+    <dt>Passes when</dt><dd>Exit 0. The output goes into the reviewer's brief.</dd>
+    <dt>On a fail</dt><dd class="onfail">Exit 1: no reviewer or advisor is dispatched. One fresh retry gets the output as the fault, then park (<code>failed</code>). Exit 2, cannot run: park (<code>failed</code>).</dd>
+    <dt>For this skill</dt><dd>Its <code>verify.txt</code> runs the pytest suite, <code>tasks.py lint</code> and <code>checks.py glossary</code>. No command in any <code>verify.txt</code> calls a model.</dd>
+  </dl>
+  <div class="example"><p class="eyebrow">Real example: task 173</p><p><code>checks.py verify</code> failed on the branch: the café BDD run gave 90 failed and 3023 passed. No reviewer was dispatched. Every failure came from scenarios that need booking-system slices not built yet, so the advisor ruled the park and it went to you as <code>owner-fact</code>. You said to mark those tests as strict expected failures. A fresh builder did that, verify passed, and the task merged.</p><blockquote>checks.py verify failed on task/173 (348ba50): the café BDD run gives 90 failed, 3023 passed</blockquote><p class="src">tasks/RUNS.md line 540, run 2026-12-02 16:29.</p></div>
+  <div class="actions"><button class="copy-btn" type="button">Copy as prompt</button></div>
+</article>
+
+<article class="check agent" id="c-decisions" data-step="step 4, The builder's decisions">
+  <header><span class="step">Step 4</span><h3>Builder's decisions</h3><span class="who agent">agent</span></header>
+  <p class="cmd">Advisor job (c), only after <code>checks.py verify</code> exited 0</p>
+  <dl>
+    <dt>Why</dt><dd class="why">A builder can make a pass line easier to pass by changing its inputs or threshold, and every later check would then confirm the weakened line, as in task 053.</dd>
+    <dt>Checks</dt><dd>For each builder decision that changes what a <code>done_means</code> line proves (what it measures, its inputs, its threshold, or what counts as a pass), whether the line still proves what it was written to prove. This stops a builder from passing a line by weakening it.</dd>
+    <dt>Passes when</dt><dd><code>RULING: HOLDS</code>, or no decision touched a line.</dd>
+    <dt>On a fail</dt><dd class="onfail"><code>RULING: FAILS</code> sends it to one fresh builder, then verify and job (c) again. A second <code>FAILS</code> parks it (<code>failed</code>).</dd>
+  </dl>
+  <div class="example"><p class="eyebrow">Real example: task 053</p><p>Line (4) tested checkers against 25 deliberately broken variants. The builder wrote those variants itself, the same hand that planned the checkers, so the checkers could pass by matching their author's own mistakes. Advisor job (c) ruled <code>FAILS</code>. A fresh builder rewrote the 25 variants blind, and the task later merged.</p><blockquote>RULING: FAILS / JOB: c (4) … Line 4, built with variants written by the hand that planned the checkers, no longer proves what it was written to prove.</blockquote><p class="src">tasks/advice/053-2.md; tasks/RUNS.md line 2098, run 2026-11-21 13:58.</p></div>
+  <div class="actions"><button class="copy-btn" type="button">Copy as prompt</button></div>
+</article>
+
+<article class="check agent" id="c-verifiers" data-step="step 5">
+  <header><span class="step">Step 5</span><h3>Verifiers per <code>done_means</code> line</h3><span class="who agent">agent</span><span class="who script">script</span></header>
+  <p class="cmd">Reviewer, script commands, advisor job (a), labels or metrics, as <a href="#verifiers">the verifier table</a> lists</p>
+  <dl>
+    <dt>Why</dt><dd class="why">Since the builder's report is not evidence, each pass line needs a verifier other than the builder to confirm that it holds.</dd>
+    <dt>Checks</dt><dd>Each line by the verifier <code>verifier_of_line</code> names, or else by every verifier in <code>verified_by</code>. The reviewer labels each problem <em>blocking</em>, <em>minor</em> or <em>pre-existing</em>.</dd>
+    <dt>Passes when</dt><dd>Every verifier with a line passes. Only a blocking problem fails a review.</dd>
+    <dt>On a fail</dt><dd class="onfail">One fresh retry, given only the blocking problems and the failed replies, then every check again from <a href="#c-verify">the commands</a>. A second fail parks (<code>failed</code>).</dd>
+    <dt>Command recheck</dt><dd>A reviewer's command that exits non-zero gets one recheck: a fresh reviewer answers <code>RECHECK: COMMAND</code> with a corrected command, or <code>RECHECK: WORK</code>. The manager never fixes a command itself.</dd>
+  </dl>
+  <div class="example"><p class="eyebrow">Real examples: tasks 183 and 113</p><p><b>Reviewer fail (task 183).</b> The reviewer found that <code>checks.py fallback</code> printed a false 0, with exit 0, for a folder that is not a product spec. That is a blocking problem, so line (1) failed. One fresh retry fixed it, and review 183-2 passed.</p><p><b>Command recheck (task 113).</b> After the fix pass split a line, the reviewer's <code>grep</code> exited 1. A fresh reviewer ruled the command wrong, not the work, and its corrected command replaced the original in <code>try-merge</code>.</p><blockquote>VERDICT: FAIL … prints a false 0, exit 0, for a spec folder that is not a product spec. So part (1) does not hold.</blockquote><p class="src">tasks/reviews/183-1.md, RUNS.md line 370 (2026-12-02); tasks/reviews/113-recheck-1.md, RUNS.md line 1442 (2026-11-25).</p></div>
+  <div class="actions"><button class="copy-btn" type="button">Copy as prompt</button></div>
+</article>
+
+<article class="check agent" id="c-fix" data-step="step 5a">
+  <header><span class="step">Step 5a</span><h3>One fix pass</h3><span class="who agent">agent</span><span class="who script">script</span></header>
+  <p class="cmd"><code>checks.py unmerged &lt;branch&gt; &lt;path&gt;:&lt;lines&gt;</code> per minor problem, once every verifier but you has passed</p>
+  <dl>
+    <dt>Why</dt><dd class="why">Minor problems the task itself introduced are cheapest to fix while its branch is still open, and allowing only one pass keeps polishing from looping.</dd>
+    <dt>Checks</dt><dd>Minor problems on lines the branch added or changed go on the fix list. Others are earlier problems, for at most one Proposed task. A fresh builder fixes only the list. <code>checks.py verify</code> and the script commands run again, and a fresh reviewer judges only whether each fix landed and broke nothing.</dd>
+    <dt>Passes when</dt><dd>The re-check starts <code>VERDICT: PASS</code>. What is still open stays in the review file, with no second pass and no new task. An empty fix list skips the step.</dd>
+    <dt>On a fail</dt><dd class="onfail">A blocking problem in the fixes, or a failing command, fails step 5: its retry if unused, else park.</dd>
+  </dl>
+  <div class="example"><p class="eyebrow">Real example: task 090</p><p>Review 090-1 passed with four minor problems. <code>checks.py unmerged</code> sorted them by the lines they name. For one finding at <code>model.py:269</code> it called one of three lines unchanged, but the manager kept it on the fix list because line 269 is new on the branch, and logged that choice. One fix pass fixed two model faults, re-check 090-2 passed, and the task merged.</p><blockquote>chose to put the review's finding at model.py:269 on the fix pass, though `checks.py unmerged` called one of its three lines unchanged</blockquote><p class="src">tasks/reviews/090-1.md and 090-2.md; tasks/RUNS.md lines 1809 and 1830, run 2026-11-22 19:12.</p></div>
+  <div class="actions"><button class="copy-btn" type="button">Copy as prompt</button></div>
+</article>
+
+<article class="check owner" id="c-owner" data-step="step 5, verifier you">
+  <header><span class="step">Step 5, last</span><h3>Owner's lines</h3><span class="who owner">owner</span></header>
+  <p class="cmd"><code>checks.py owner &lt;id&gt;</code></p>
+  <dl>
+    <dt>Why</dt><dd class="why">Some lines are judgements only you can make, such as approving judge cases, and the manager must not guess or infer your approval.</dd>
+    <dt>Checks</dt><dd>Whether a line verified by <code>you</code> still has <code>owner_verified</code> empty.</dd>
+    <dt>Passes when</dt><dd>No line is yours, or you have set <code>owner_verified</code>.</dd>
+    <dt>On a fail</dt><dd class="onfail">Park (<code>your-action</code>) with no advisor. The question names only your lines. Once you set the field, the task is not parked for you again.</dd>
+    <dt>Never</dt><dd>The manager never sets <code>owner_verified</code> and never infers it from other text.</dd>
+  </dl>
+  <div class="example"><p class="eyebrow">Real example: task 144</p><p>Verify, review 144-1 and re-check 144-2 all passed. Line (8) was yours alone: approve 21 drafted judge cases. <code>checks.py owner</code> found <code>owner_verified</code> empty, so the task parked as <code>your-action</code> with no advisor. You answered the next day, and the task merged.</p><blockquote>checks.py owner: task 144 waits for your check of lines (1) to (10); owner_verified is empty. Every other verifier passed</blockquote><p class="src">tasks/RUNS.md line 1030, run 2026-11-28 20:42.</p></div>
+  <div class="actions"><button class="copy-btn" type="button">Copy as prompt</button></div>
+</article>
+
+<article class="check script" id="c-protected" data-step="step 6">
+  <header><span class="step">Step 6</span><h3>Protected paths</h3><span class="who script">script</span></header>
+  <p class="cmd"><code>checks.py protected &lt;id&gt; &lt;branch&gt;</code></p>
+  <dl>
+    <dt>Why</dt><dd class="why">Files like <code>DECISIONS.md</code>, the <code>verify.txt</code> lists and the saved reviews define how tasks are judged, so a task that changed them unasked could rewrite the rules it is judged by.</dd>
+    <dt>Checks</dt><dd>The branch changed only paths its <code>may_edit</code> allows, deleted only what <code>may_delete</code> names, touched only its own status fields in <code>tasks/</code>, and added at most one Proposed task with <code>outside_problems</code>. Every <code>verify.txt</code> and <code>reads.txt</code> is protected, so a task cannot edit the checks that judge it.</dd>
+    <dt>Passes when</dt><dd>Exit 0.</dd>
+    <dt>On a fail</dt><dd class="onfail">Park (<code>permission</code>).</dd>
+  </dl>
+  <div class="example"><p class="eyebrow">Real example: task 180</p><p>The builder's change made two tests fail in <code>.claude/skills/manage/tests/test_verify_reads.py</code>. Fixing them meant editing that file, a protected path the task's <code>may_edit</code> did not name. The task parked as <code>permission</code>, with no retry and no advisor. You added the path to <code>may_edit</code>, and the task merged.</p><blockquote>a protected path the task's may_edit does not name … May task 180 also edit .claude/skills/manage/tests/test_verify_reads.py?</blockquote><p class="src">tasks/RUNS.md line 404, run 2026-12-02 18:56. Also task 189, lines 279 and 290.</p></div>
+  <div class="actions"><button class="copy-btn" type="button">Copy as prompt</button></div>
+</article>
+
+<article class="check script" id="c-gates" data-step="step 7">
+  <header><span class="step">Step 7</span><h3>Merge gates</h3><span class="who script">script</span></header>
+  <p class="cmd">One task at a time</p>
+  <dl>
+    <dt>Why</dt><dd class="why">Each task was verified alone on its own branch, so another task that merged meanwhile can break it, as task 156's duplicate F6 did, and the saved verdicts must exist before they can allow a merge.</dd>
+    <dt>Checks</dt><dd><ul>
+      <li><code>checks.py merge-limit</code>: merges left before your next review tag.</li>
+      <li><code>checks.py stale</code>, for an iterate result.</li>
+      <li><code>checks.py try-merge</code>, before each merge after the first of the run: every command from steps 4 and 5, run on the branch merged with the updated working branch.</li>
+      <li><code>checks.py review</code> and <code>checks.py advice</code>: the saved replies start <code>VERDICT: PASS</code> and <code>RULING: HOLDS</code>.</li>
+      <li><code>checks.py read</code> and <code>checks.py miss</code> refuse nothing. They report whether a reply read the branch's last commit, and whether an advisor later failed a commit a review passed.</li></ul></dd>
+    <dt>Passes when</dt><dd>All pass.</dd>
+    <dt>On a fail</dt><dd class="onfail"><code>try-merge</code> exit 1: rebuild once on a new branch. Exit 3 or 2, or <code>review</code> or <code>advice</code> refusing: park (<code>failed</code>). Merge limit reached: park (<code>your-action</code>).</dd>
+  </dl>
+  <div class="example"><p class="eyebrow">Real example: task 156</p><p>Another task merged first in the same run. <code>checks.py try-merge</code> then found a conflict: both tasks had added a finding numbered F6 to the café spec findings file. The task was rebuilt once on <code>task/156-2</code> with its finding renumbered F8, and it merged.</p><blockquote>try-merge found a conflict in the café's spec findings file (both tasks added an F6), so the task was rebuilt once on task/156-2</blockquote><p class="src">tasks/RUNS.md line 735, run 2026-11-30 20:24.</p></div>
+  <div class="actions"><button class="copy-btn" type="button">Copy as prompt</button></div>
+</article>
+
+<article class="check script" id="c-hook" data-step="step 7, the git merge">
+  <header><span class="step">Step 7</span><h3>Merge hook</h3><span class="who script">script</span></header>
+  <p class="cmd"><code>checks.py push-hook</code>, the PreToolUse hook in <code>.claude/settings.json</code>, while a run is active</p>
+  <dl>
+    <dt>Why</dt><dd class="why">The manager is an agent following written steps, so a hook that refuses the merge command itself still stops a bad merge when the manager skips or misreads a step.</dd>
+    <dt>Checks</dt><dd>Refuses <code>git merge</code> of a task branch unless <code>protected</code>, <code>owner</code>, <code>review</code>, <code>advice</code> and <code>merge-limit</code> pass, and the verify record says passed on the branch's last commit.</dd>
+    <dt>Passes when</dt><dd>The merge opens. <code>checks.py new-tasks</code> renumbers added tasks, and the merge commit sets the task to Done.</dd>
+    <dt>On a fail</dt><dd class="onfail">If only the verify record is missing or on another commit, run <code>checks.py verify</code> once and retry. Otherwise park under the reason of the check that refused.</dd>
+    <dt>Limit</dt><dd>The hook reads command text, so it is an early stop, not proof. It misses aliases, scripts and <code>git pull</code>, among others.</dd>
+  </dl>
+  <div class="example"><p class="eyebrow">Real example: task 144</p><p>In a later run the manager tried to merge the earlier branch <code>task/144</code>. The hook refused it, because a new run starts with no verify records and that branch had none. The manager brought the earlier work over by applying its diff instead, and the task merged.</p><blockquote>the run's hook refused that merge, since task/144 had no verify record in this run</blockquote><p class="src">tasks/RUNS.md line 960, run 2026-11-29 08:47. Also line 1130: a merge command holding more than one git call was refused.</p></div>
+  <div class="actions"><button class="copy-btn" type="button">Copy as prompt</button></div>
+</article>
+
+<article class="check agent" id="c-draft" data-step="step 7, Draft the next task">
+  <header><span class="step">After the merge</span><h3>Next task's draft</h3><span class="who agent">agent</span></header>
+  <p class="cmd">Advisor job (d), for each task <code>checks.py drafts &lt;id&gt;</code> lists</p>
+  <dl>
+    <dt>Why</dt><dd class="why">The next task's pass lines decide what its verification will check, so a vague or overreaching line would weaken every check run on that task later.</dd>
+    <dt>Checks</dt><dd>For a Proposed task that hard-depends on the merged one and has empty <code>done_means</code>, the manager drafts the pass lines. The advisor checks that each line can be verified, traces to a finding or result, and adds no new scope.</dd>
+    <dt>Passes when</dt><dd><code>RULING: HOLDS</code>: the draft is written in. The task stays Proposed until you set Ready.</dd>
+    <dt>On a fail</dt><dd class="onfail"><code>RULING: FAILS</code>: only the lines it holds are kept.</dd>
+  </dl>
+  <div class="example"><p class="eyebrow">Real example: task 126</p><p>After a merge, the manager drafted <code>done_means</code> for the next task in the chain. Advisor job (d) ruled <code>FAILS</code>: one line handed your architecture decision to a builder, and another could not be checked at the task's end state. Only the seven lines that held were written into the task.</p><blockquote>RULING: FAILS / JOB: d … Line (2) leaves the booking system's architecture decision to the owner, for which `owner-fact` holds</blockquote><p class="src">tasks/advice/126-1.md; tasks/RUNS.md line 1299, run 2026-11-26 18:55.</p></div>
+  <div class="actions"><button class="copy-btn" type="button">Copy as prompt</button></div>
+</article>
+</section>
+
+<section id="verifiers">
+<h2>Who verifies each <code>done_means</code> line</h2>
+<p>A task's <code>done_means</code> is its numbered list of pass lines. Every verifier with a line runs,
+and <code>you</code> always runs last.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Verifier</th><th>What it is given</th><th>When the line passes</th></tr></thead>
+  <tbody>
+    <tr><td><span class="who agent">reviewer</span></td>
+        <td>The task file, the diff, the <code>checks.py verify</code> output, and the worktree to read files in full. Told to look for what is wrong.</td>
+        <td>The reply starts <code>VERDICT: PASS</code> and labels no problem blocking.</td></tr>
+    <tr><td><span class="who script">script</span></td>
+        <td>The reviewer names the commands that prove the line. The manager runs exactly those and never edits one.</td>
+        <td>Every command exits 0, after one command recheck for a command that fails.</td></tr>
+    <tr><td><span class="who agent">advisor</span></td>
+        <td>Job (a): only the line's text and the paths it names. Not the task file, the diff or another reply, so the check stays blind.</td>
+        <td>The reply starts <code>RULING: HOLDS</code>.</td></tr>
+    <tr><td><span class="who agent">advisor, labels</span></td>
+        <td>Only the inputs to label (the transcripts, never the verdicts) and the form of the labels file.</td>
+        <td><code>RULING: HOLDS</code>, and the line's comparison command exits 0 on those labels.</td></tr>
+    <tr><td><span class="who script">metrics</span></td>
+        <td>For an iterate task: <code>grade.py eval/&lt;skill&gt; --set &lt;set&gt; --gate</code> in the worktree.</td>
+        <td>The command exits 0.</td></tr>
+    <tr><td><span class="who owner">you</span></td>
+        <td>Nothing is dispatched. <code>checks.py owner</code> reads <code>owner_verified</code>.</td>
+        <td>You have set <code>owner_verified</code>.</td></tr>
+  </tbody>
+</table></div>
+</section>
+
+<section id="retries">
+<h2>Second chances</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>What failed</th><th>Second chance</th><th>If it fails again</th></tr></thead>
+  <tbody>
+    <tr><td><code>checks.py verify</code> exits 1</td><td>One fresh builder, given the output as the fault to fix.</td><td><span class="badge badge-fail">park</span> <code>failed</code></td></tr>
+    <tr><td>A review or advisor line fails</td><td>One fresh builder, given only the blocking problems and the failed replies.</td><td><span class="badge badge-fail">park</span> <code>failed</code>, unless advisor job (b) rules <code>NO PARK</code>, once per task run</td></tr>
+    <tr><td>A reviewer's command exits non-zero</td><td>One command recheck. A corrected command runs once.</td><td>A failed step 5. A <code>verify.txt</code> command gets no recheck, since its failure is always the work's.</td></tr>
+    <tr><td>Advisor job (c) rules <code>FAILS</code></td><td>One fresh builder, told to make the line prove what it was written to prove.</td><td><span class="badge badge-fail">park</span> <code>failed</code></td></tr>
+    <tr><td><code>checks.py try-merge</code> exits 1</td><td>Rebuild once on a branch cut from the updated working branch, then steps 4 to 7 again.</td><td><span class="badge badge-fail">park</span> <code>failed</code> (exit 3)</td></tr>
+    <tr><td>A blocking problem fixable only in a protected path the task may not edit</td><td>None.</td><td><span class="badge badge-fail">park</span> <code>permission</code>, at once</td></tr>
+  </tbody>
+</table></div>
+</section>
+
+<section id="examples">
+<h2>Worked examples</h2>
+<div class="traces">
+  <div class="trace">
+    <h3>Clean pass with minor problems</h3>
+    <ol>
+      <li><code>checks.py needs</code> passes. The builder commits A.</li>
+      <li><code>checks.py verify</code> exits 0 and records passed on A.</li>
+      <li>No decision changes a line, so job (c) is not needed.</li>
+      <li>The reviewer replies <code>VERDICT: PASS</code> with two minor problems.</li>
+      <li><code>checks.py unmerged</code> puts both on the fix list. A fresh builder fixes them as commit B.</li>
+      <li>Verify exits 0 on B, and the re-check replies <code>VERDICT: PASS</code>.</li>
+      <li><code>owner</code> and <code>protected</code> pass. The merge gates pass, and the hook finds the record on B.</li>
+    </ol>
+    <span class="badge badge-pass">merged, Done</span>
+  </div>
+  <div class="trace">
+    <h3>Tests fail twice</h3>
+    <ol>
+      <li>The builder commits.</li>
+      <li class="bad"><code>checks.py verify</code> exits 1 on one pytest. No reviewer is dispatched.</li>
+      <li>A fresh builder gets the failing output as the fault to fix.</li>
+      <li class="bad"><code>checks.py verify</code> exits 1 again.</li>
+      <li><code>checks.py consult</code> allows the advisor for <code>failed</code>. Job (b) rules <code>RULING: PARK</code>.</li>
+    </ol>
+    <span class="badge badge-fail">parked, failed</span>
+  </div>
+  <div class="trace">
+    <h3>The reviewer's command is wrong</h3>
+    <ol>
+      <li>Verify exits 0. The reviewer passes and names a command for a script line.</li>
+      <li class="bad">The manager runs it in the worktree, and it exits 2.</li>
+      <li>A fresh reviewer replies <code>RECHECK: COMMAND</code> with a corrected path.</li>
+      <li>The corrected command exits 0. It replaces the original in the fix pass and in <code>try-merge</code>.</li>
+      <li>The task continues to the fix pass.</li>
+    </ol>
+    <span class="badge badge-pass">continues</span>
+  </div>
+  <div class="trace">
+    <h3>A line only you can check</h3>
+    <ol>
+      <li>Every other verifier has passed, and the fix pass is done.</li>
+      <li class="bad"><code>checks.py owner</code> exits 1: line (3) is yours and <code>owner_verified</code> is empty.</li>
+      <li>Park (<code>your-action</code>) with no advisor. The question names only line (3).</li>
+      <li>You check line (3), set <code>owner_verified</code>, and set the task Ready.</li>
+      <li>Next run, <code>owner</code> passes. The new run has no verify record, so step 7 runs verify once, then merges.</li>
+    </ol>
+    <span class="badge badge-pending">waits for you</span>
+  </div>
+</div>
+</section>
+
+<section id="records">
+<h2>Records</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Record</th><th>What it holds</th></tr></thead>
+  <tbody>
+    <tr><td><code>tasks/reviews/&lt;id&gt;-&lt;n&gt;.md</code></td><td>Every reviewer reply, word for word, in the merge or park commit. The fix pass's re-check is saved last, so it is the one <code>checks.py review</code> reads.</td></tr>
+    <tr><td><code>tasks/reviews/&lt;id&gt;-recheck-&lt;k&gt;.md</code></td><td>Each command recheck reply.</td></tr>
+    <tr><td><code>tasks/advice/&lt;id&gt;-&lt;n&gt;.md</code></td><td>Every advisor reply, word for word. Its ruling is also logged under the task's <code>decided_for_you</code>.</td></tr>
+    <tr><td><code>read.json</code></td><td>In each of those folders: the commit each reply read, written by <code>checks.py record-read</code>.</td></tr>
+    <tr><td><code>tasks/misses/&lt;date&gt;-&lt;id&gt;.md</code></td><td>A problem found after a review of the same commit passed, one file per line <code>checks.py miss</code> prints.</td></tr>
+    <tr><td><code>.git/manage-run-active</code></td><td>The run's state, including each task's verify record. Only <code>checks.py verify</code> writes the record, and the merge hook reads it.</td></tr>
+  </tbody>
+</table></div>
+</section>
+
+<script>
+(function () {
+  // ---- Flow diagram ----
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var colors = { script: 'var(--diagram-source)', agent: 'var(--diagram-transform)', owner: 'var(--diagram-outcome)',
+                 builder: 'var(--border)', done: 'var(--text-badge-pass)' };
+  // fail: 'retry' (left first, right after retry), 'park' (right only), null
+  var nodes = [
+    { id: 'c-needs',     label: 'Outside needs met',          sub: 'script: checks.py needs',            who: 'script', fail: 'park' },
+    { id: 'c-stale',     label: 'Kept result still current',  sub: 'script: checks.py stale, iterate only', who: 'script', fail: 'park' },
+    { id: 'c-build',     label: 'Builder commits',            sub: 'builder, not a verifier',            who: 'builder', fail: null },
+    { id: 'c-verify',    label: 'The commands',               sub: 'script: checks.py verify',           who: 'script', fail: 'retry' },
+    { id: 'c-decisions', label: "Builder's decisions",        sub: 'agent: advisor job (c)',             who: 'agent',  fail: 'retry' },
+    { id: 'c-verifiers', label: 'Verifiers per line',         sub: 'agent + script: reviewer, advisor',  who: 'agent',  fail: 'retry' },
+    { id: 'c-fix',       label: 'One fix pass',               sub: 'agent + script: minor problems only', who: 'agent', fail: 'retry' },
+    { id: 'c-owner',     label: "Owner's lines",              sub: 'owner: checks.py owner',             who: 'owner',  fail: 'park' },
+    { id: 'c-protected', label: 'Protected paths',            sub: 'script: checks.py protected',        who: 'script', fail: 'park' },
+    { id: 'c-gates',     label: 'Merge gates',                sub: 'script: try-merge, review, advice',  who: 'script', fail: 'retry' },
+    { id: 'c-hook',      label: 'Merge hook',                 sub: 'script: verify record on last commit', who: 'script', fail: 'park' },
+    { id: null,          label: 'Merged, task Done',          sub: 'then advisor job (d) on the next task', who: 'done', fail: null },
+  ];
+  var X = 300, W = 380, H = 50, STEP = 80, TOP = 20;
+  var RETRY_X = 200, PARK_X = 850;
+  var gN = document.getElementById('flowNodes'), gE = document.getElementById('flowEdges');
+  function el(name, attrs, parent, text) {
+    var e = document.createElementNS(SVGNS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    (parent || gN).appendChild(e);
+    return e;
+  }
+  function cy(i) { return TOP + i * STEP + H / 2; }
+
+  nodes.forEach(function (n, i) {
+    var y = TOP + i * STEP;
+    var parent = gN;
+    if (n.id) { parent = el('a', { href: '#' + n.id, 'aria-label': n.label }, gN); }
+    el('rect', { 'class': 'node', x: X, y: y, width: W, height: H, rx: 6, fill: 'var(--bg-surface)',
+                 stroke: colors[n.who], 'stroke-width': 2.5 }, parent);
+    el('text', { x: X + 18, y: y + 21, 'font-size': 15, 'font-weight': 700, fill: 'var(--text)' }, parent, n.label);
+    el('text', { x: X + 18, y: y + 39, 'font-size': 12.5, fill: 'var(--text-muted)' }, parent, n.sub);
+    if (i < nodes.length - 1) {
+      el('line', { x1: X + W / 2, y1: y + H, x2: X + W / 2, y2: y + STEP - 2, stroke: 'var(--text-muted)',
+                   'stroke-width': 1.5, 'marker-end': 'url(#flowArrow)' }, gE);
+    }
+  });
+
+  var dash = { stroke: 'var(--text-badge-fail)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4', fill: 'none' };
+  function merge(a, b) { var o = {}; for (var k in a) o[k] = a[k]; for (var k2 in b) o[k2] = b[k2]; return o; }
+  var retryIdx = [], parkIdx = [];
+  var buildIdx = nodes.findIndex(function (n) { return n.id === 'c-build'; });
+  nodes.forEach(function (n, i) {
+    if (n.fail === 'retry') { retryIdx.push(i); parkIdx.push(i); }
+    if (n.fail === 'park') parkIdx.push(i);
+  });
+
+  // Retry lane (left): stubs into the lane, lane up to the builder.
+  retryIdx.forEach(function (i) {
+    el('line', merge(dash, { x1: X, y1: cy(i), x2: RETRY_X, y2: cy(i) }), gE);
+    el('text', { x: (X + RETRY_X) / 2, y: cy(i) - 6, 'font-size': 12, 'text-anchor': 'middle', fill: 'var(--text-badge-fail)' }, gE, '1st fail');
+  });
+  var lastRetry = retryIdx[retryIdx.length - 1];
+  el('path', merge(dash, { d: 'M' + RETRY_X + ',' + cy(lastRetry) + ' V' + cy(buildIdx) + ' H' + (X - 2), 'marker-end': 'url(#flowArrowFail)' }), gE);
+  var lx = 30, ly = cy(5) - 20;
+  ['One fresh', 'builder retry,', 'once per task,', 'back to step 4'].forEach(function (t, k) {
+    el('text', { x: lx, y: ly + k * 18, 'font-size': 14, 'font-weight': k === 0 ? 700 : 400, fill: 'var(--text-badge-fail)' }, gE, t);
+  });
+
+  // Park lane (right): stubs into the lane, lane down to the park box.
+  parkIdx.forEach(function (i) {
+    el('line', merge(dash, { x1: X + W, y1: cy(i), x2: PARK_X, y2: cy(i) }), gE);
+    var txt = nodes[i].fail === 'retry' ? (nodes[i].id === 'c-gates' ? 'fails after rebuild' : 'fails after retry') : 'fail';
+    el('text', { x: (X + W + PARK_X) / 2, y: cy(i) - 6, 'font-size': 12, 'text-anchor': 'middle', fill: 'var(--text-badge-fail)' }, gE, txt);
+  });
+  var parkY = TOP + (nodes.length - 1) * STEP;
+  el('path', merge(dash, { d: 'M' + PARK_X + ',' + cy(parkIdx[0]) + ' V' + (parkY - 2), 'marker-end': 'url(#flowArrowFail)' }), gE);
+  el('rect', { x: PARK_X - 120, y: parkY, width: 240, height: H, rx: 6, fill: 'var(--bg-badge-fail)', stroke: 'var(--text-badge-fail)', 'stroke-width': 2 }, gE);
+  el('text', { x: PARK_X, y: parkY + 21, 'font-size': 15, 'font-weight': 700, 'text-anchor': 'middle', fill: 'var(--text-badge-fail)' }, gE, 'Park: Needs you');
+  el('text', { x: PARK_X, y: parkY + 39, 'font-size': 12.5, 'text-anchor': 'middle', fill: 'var(--text-badge-fail)' }, gE, 'with a named reason');
+
+  // ---- Copy as prompt ----
+  function promptFor(card) {
+    var title = card.querySelector('h3').textContent.trim();
+    var cmd = card.querySelector('.cmd').textContent.trim();
+    var step = card.getAttribute('data-step');
+    return 'A /manage task in this repo stopped at the "' + title + '" check (' + cmd + ').\n' +
+      'Read .claude/skills/manage/commands/manage.md (' + step + ') and .claude/skills/manage/SKILL.md, ' +
+      'then the task\'s file under tasks/, its latest replies in tasks/reviews/ and tasks/advice/, and the latest run in tasks/RUNS.md.\n' +
+      'Tell me which condition of this check failed, the evidence for it, and what the task needs before it can pass. ' +
+      'Task id: <fill in>.';
+  }
+  document.querySelectorAll('.check .copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var card = btn.closest('.check');
+      var text = promptFor(card);
+      function fallback() {
+        var ta = card.querySelector('.copy-fallback');
+        if (!ta) { ta = document.createElement('textarea'); ta.className = 'copy-fallback'; ta.readOnly = true;
+                   ta.setAttribute('aria-label', 'Prompt to copy'); btn.parentNode.appendChild(ta); }
+        ta.value = text; ta.focus(); ta.select();
+        btn.textContent = 'Press Cmd+C to copy';
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.classList.add('copied'); btn.textContent = 'Copied';
+          setTimeout(function () { btn.classList.remove('copied'); btn.textContent = 'Copy as prompt'; }, 1800);
+        }, fallback);
+      } else { fallback(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
