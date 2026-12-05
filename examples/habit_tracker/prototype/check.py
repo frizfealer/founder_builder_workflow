@@ -3,8 +3,9 @@
 Run from the repo root:
     uv run --no-project --with playwright python examples/habit_tracker/prototype/check.py
 
-1. The two copied skill folders hold exactly the source's files at the commit their SOURCE names
-   (git blob ids taken with `git ls-tree -r` from the source repos at those commits).
+1. The two copied skill folders hold exactly the source's files at the commit their SOURCE names:
+   the repo, folder and commit are read from SOURCE, and each file's git blob id is compared with
+   the one in GitHub's tree of that commit (needs the network; two GitHub API calls).
 2. checks.py skills-in-repo exits 0.
 3. main-screen.html opens from the file with no server, shows three versions behind one switcher
    (arrows and keys, wrapping, ?variant= kept in the URL), each with the same six habits and 90
@@ -16,9 +17,11 @@ Run from the repo root:
 7. tasks.py lint and checks.py glossary exit 0.
 """
 import hashlib
+import json
 import re
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -28,22 +31,8 @@ ROOT = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_outp
 HERE = ROOT / "examples/habit_tracker/prototype"
 SCRIPTS = ROOT / ".claude/skills/manage/scripts"
 
-# git ls-tree -r f72828b skills/engineering/prototype LICENSE  (mattpocock/skills)
-# git ls-tree -r c82f95b skills/frontend-design                (anthropics/skills)
-SOURCE_BLOBS = {
-    ".claude/skills/prototype": {
-        "LICENSE": "f1dd2c09108dde1a5f56097cee8461b3ea834499",
-        "LOGIC.md": "32be86a0a5d9928db84b3988e55f9debe476ab40",
-        "SKILL.md": "ef68f24204c3062ddf76c6450f7fa0713854f77d",
-        "UI.md": "3977951663490882c2632b40695d9f59a2fe2408",
-        "agents/openai.yaml": "1618b147965bc729b7bf3e8da5f130132067aadc",
-    },
-    ".claude/skills/frontend-design": {
-        "LICENSE.txt": "f433b1a53f5b830a205fd2df78e2b34974656c7b",
-        "SKILL.md": "a5333457c414d20d625f307df945842c0952ecc3",
-    },
-}
-SOURCE_COMMITS = {".claude/skills/prototype": "f72828b", ".claude/skills/frontend-design": "c82f95b"}
+# per copied folder, the files it takes from the source repo's root besides the folder: its licence
+COPIES = {".claude/skills/prototype": {"LICENSE"}, ".claude/skills/frontend-design": set()}
 # sha256 of the reference app's name, lowercased with no space, so this file does not hold the name
 REFERENCE_NAME = "13c8a9579e7bcdfc6a07f102a9313ec3d892d02570ceb1821826791553f5700e"
 HABITS = ["Walk 20 minutes", "Glass of water first thing", "Read 10 pages", "Stretch before bed",
@@ -69,14 +58,36 @@ def blob(path):
                           check=True).stdout.strip()
 
 
-# 1. the copies
-for folder, blobs in SOURCE_BLOBS.items():
+def source_blobs(repo, commit, folder, extra):
+    """{path in the copy: git blob id} of the source's files, read from GitHub's tree of the commit."""
+    url = f"https://api.github.com/repos/{repo}/git/trees/{commit}?recursive=1"
+    with urllib.request.urlopen(url, timeout=30) as response:
+        tree = json.load(response)
+    assert not tree["truncated"], f"GitHub cut the tree of {repo} at {commit} short"
+    blobs = {t["path"]: t["sha"] for t in tree["tree"] if t["type"] == "blob"}
+    files = {p.removeprefix(folder + "/"): b for p, b in blobs.items() if p.startswith(folder + "/")}
+    return files | {p: blobs[p] for p in extra}
+
+
+# 1. the copies, against the source itself at the repo, folder and commit SOURCE names
+for folder, extra in COPIES.items():
+    source = (ROOT / folder / "SOURCE").read_text()
+    named = re.search(r"^Source: https://github\.com/([\w.-]+/[\w.-]+), folder (\S+?)/?$", source, re.M)
+    commit = re.search(r"\bcommit ([0-9a-f]{40})\b", source)
+    expect(bool(named and commit), f"{folder}/SOURCE names the source repo, its folder and a full commit")
+    if not (named and commit):
+        continue
+    repo, source_folder = named.groups()
+    try:
+        blobs = source_blobs(repo, commit[1], source_folder, extra)
+    except OSError as e:  # no network, or GitHub refused (its unauthenticated limit is 60 calls an hour)
+        expect(False, f"{folder}: read the source's files from GitHub ({e})")
+        continue
     files = {p.relative_to(ROOT / folder).as_posix() for p in (ROOT / folder).rglob("*") if p.is_file()}
-    expect(files == set(blobs) | {"SOURCE"}, f"{folder} holds the source's files and SOURCE, nothing else")
-    expect(all(blob(ROOT / folder / f) == b for f, b in blobs.items()),
-           f"{folder}: every file is the source's text at {SOURCE_COMMITS[folder]}")
-    expect(SOURCE_COMMITS[folder] in (ROOT / folder / "SOURCE").read_text(),
-           f"{folder}/SOURCE names commit {SOURCE_COMMITS[folder]}")
+    expect(files == set(blobs) | {"SOURCE"},
+           f"{folder} holds {repo} {source_folder}'s files and SOURCE, nothing else")
+    expect(all(blob(ROOT / folder / f) == b for f, b in blobs.items() if f in files),
+           f"{folder}: every file is {repo}'s text at {commit[1][:7]}")
 
 
 # 2 and 7. the repo's own checks
