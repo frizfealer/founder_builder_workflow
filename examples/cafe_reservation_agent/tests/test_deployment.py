@@ -1,9 +1,11 @@
 """The deployment on Render (architecture notes, AD-6, AD-8): render.yaml, the Blueprint, against the settings the
 agent service and the MLflow server read; and the one-time setup of the café's database (setup_database.py), run on a
 throwaway Postgres server of the test's own (AD-4). No API call, and no Render account."""
+import configparser
 import io
 import os
 import re
+import shlex
 import sys
 import tomllib
 from pathlib import Path
@@ -148,25 +150,48 @@ def test_postgres_and_services_share_one_region_and_name_a_postgres_version():
 
 
 def test_mlflow_server_is_the_mlflow_version_the_agent_records_with_and_has_no_disk():
-    """Should install the MLflow server at the version of the MLflow client this folder's lock pins, and give it no
-    disk, since MLflow keeps every span of a trace in its database (R9, runs/task-195-r9.txt)."""
+    """Should install the MLflow server, with its login's packages, at the version of the MLflow client this folder's
+    lock pins, and give it no disk, since MLflow keeps every span of a trace and every login in its database (R9,
+    runs/task-195-r9.txt; runs/task-196-logins.txt)."""
     lock = tomllib.loads((HERE / "uv.lock").read_text(encoding="utf-8"))
     [client] = [p["version"] for p in lock["package"] if p["name"] == "mlflow-tracing"]
     mlflow = service("cafe-mlflow")
-    assert f"mlflow=={client}" in mlflow["buildCommand"].split()
+    assert f"mlflow[auth]=={client}" in shlex.split(mlflow["buildCommand"])
     assert "disk" not in mlflow
 
 
-def test_mlflow_server_starts_on_its_own_database_of_the_cafes_server_for_its_host_name_alone():
+def test_mlflow_server_starts_on_its_own_database_of_the_cafes_server_for_its_host_name_alone_with_its_login():
     """Should start MLflow on Render's port with its backend store the database setup_database.py makes, on the
-    server of the café's database, and accept requests for the service's own host name."""
+    server of the café's database, accept requests for the service's own host name, and run MLflow's login."""
     command = mlflow_server.command({"PORT": "10000", "CAFE_DATABASE_URL": "postgresql://cafe:secret@dpg-1-a/cafe",
                                      "RENDER_EXTERNAL_HOSTNAME": "cafe-mlflow.onrender.com"})
     assert command[1:4] == ["-m", "mlflow", "server"]
     options = dict(zip(command[4::2], command[5::2]))
     assert options == {"--host": "0.0.0.0", "--port": "10000", "--workers": "1",
                        "--backend-store-uri": "postgresql://cafe:secret@dpg-1-a/mlflow",
-                       "--allowed-hosts": "cafe-mlflow.onrender.com"}
+                       "--allowed-hosts": "cafe-mlflow.onrender.com", "--app-name": "basic-auth"}
+
+
+def test_mlflow_login_keeps_its_logins_in_mlflows_database_with_the_owner_as_its_admin():
+    """Should give MLflow's login a configuration, in a file only this user reads, that keeps the logins in MLflow's
+    own database, as MLflow reads the file, a % of the database's password included; make the owner's login its
+    admin; give every other login EDIT; and set a secret key of its own at each start."""
+    password = "se%cr%25et"  # a % in the URL, as when a password's character is escaped
+    environ = {"CAFE_DATABASE_URL": f"postgresql://cafe:{password}@dpg-1-a/cafe"}
+    first, second = mlflow_server.environment(environ), mlflow_server.environment(environ)
+    try:
+        path = Path(first[mlflow_settings.MLFLOW_AUTH_CONFIG_PATH.name])
+        assert path.stat().st_mode & 0o777 == 0o600
+        config = configparser.ConfigParser()
+        config.read(path)
+        assert dict(config["mlflow"]) == {"default_permission": "EDIT", "admin_username": mlflow_server.OWNER,
+                                          "database_uri": f"postgresql://cafe:{password}@dpg-1-a/mlflow"}
+        assert first[mlflow_settings.MLFLOW_FLASK_SERVER_SECRET_KEY.name] != \
+            second[mlflow_settings.MLFLOW_FLASK_SERVER_SECRET_KEY.name]
+        assert {k: v for k, v in first.items() if k in environ} == environ
+    finally:
+        for made in (first, second):
+            os.unlink(made[mlflow_settings.MLFLOW_AUTH_CONFIG_PATH.name])
 
 
 def test_guide_lists_each_of_the_owners_eight_steps_once_and_the_cost_of_each_plan_the_file_names():

@@ -2,8 +2,8 @@
 
 The steps that put the café agent online for 3 to 5 testers: the agent service, its Postgres database and the MLflow
 server that records every conversation, all on Render (architecture notes, AD-6 to AD-9). `render.yaml` in this folder
-is the Render Blueprint that describes them. Every step below is yours, the owner's: the builder of this guide
-(task 195) created no account, entered no key and deployed nothing.
+is the Render Blueprint that describes them. Every step below is yours, the owner's: the builders of this guide
+(tasks 195 and 196) created no account, entered no key and deployed nothing.
 
 ## What it costs each month
 
@@ -46,7 +46,8 @@ In the Claude Console, create an API key for the agent service, and set your Ant
      step 4 has passed;
    - `MLFLOW_TRACKING_USERNAME` and `MLFLOW_TRACKING_PASSWORD`, the user name and the password of the agent
      service's MLflow login, and `MLFLOW_AUTH_ADMIN_PASSWORD`, the password of your own MLflow login: values you
-     choose now. Step 5 says how they are used.
+     choose now, a user name such as `cafe-agent` and each password at least 12 characters long, which MLflow
+     requires. Keep both passwords where only you can read them. Step 5 says how they are used.
 4. Click Deploy Blueprint.
 
 Render creates the database and starts deploying both services at once. **Both first deploys fail, and that is
@@ -75,17 +76,34 @@ this step: a region cannot be changed later.
 4. Deploy `cafe-mlflow` (its page, Manual Deploy > Deploy latest commit), and once it is live, deploy `cafe-agent` the
    same way. On `cafe-agent`'s Environment page, `CAFE_TRACING_URI` shows the MLflow server's `onrender.com` address.
    If it is empty, enter that address there yourself (on `cafe-mlflow`'s page, at the top), with Save and deploy.
+   If `cafe-mlflow`'s deploy fails with a message about the admin user's password, its `MLFLOW_AUTH_ADMIN_PASSWORD`
+   is shorter than 12 characters: set a longer one on its Environment page, with Save and deploy.
 
 ### 5. Create the MLflow logins (the notes' step 4)
 
-Task 196 writes this step: your own login to the MLflow server, which only you have, and the agent service's.
-Until it is done the MLflow server has no login, so give no tester a code (step 6) before this step.
+The MLflow server answers no request without a login, and has two logins, no more (AD-8):
+- **Yours**, user name `owner`. MLflow made it when `cafe-mlflow` first started, in step 4, with the password you
+  entered for `MLFLOW_AUTH_ADMIN_PASSWORD` in step 3; it reads that setting only then. With it you read the traces in
+  the MLflow server's pages, at its `onrender.com` address, and only it makes logins.
+- **The agent service's**, with which the service records each conversation. You make it now:
+  1. In your browser, open the MLflow server's `onrender.com` address followed by `/signup`. The browser asks for a
+     login: enter `owner` and your password.
+  2. Enter the user name and the password you entered for `MLFLOW_TRACKING_USERNAME` and `MLFLOW_TRACKING_PASSWORD`
+     in step 3, exactly as there, and click Sign up. The page says `Successfully signed up user:` and the user name.
+     The agent service already has them as its settings, so it records with this login from the next conversation
+     on, with no deploy.
+  3. Make no other login: MLflow lets every login but yours read every trace, the agent service's too, as MLflow has
+     no login that writes without reading.
 
-MLflow 3.18 keeps its logins in a database of their own, by default the file `basic_auth.db` in the folder the server
-starts in (https://mlflow.org/docs/3.18.0/self-hosting/security/basic-http-auth, "Permissions Database"). `cafe-mlflow`
-has no disk, and Render loses a service's local files at each deploy or restart (https://render.com/docs/disks), so
-task 196 puts that database in Postgres ("Connecting to a Centralized Database", on the same MLflow page) or on a
-disk. Left as it is, each deploy of `cafe-mlflow` would erase the logins you make here.
+Give no tester a code (step 6) before this step: until then the MLflow server refuses the agent service's traces, and
+conversations go unrecorded. If the password you enter here differs from the agent service's setting, the same
+happens, and `cafe-agent`'s log shows that MLflow refused a trace because of an authentication error.
+
+MLflow keeps the logins in its database on the café's Postgres server, so a deploy or a restart of `cafe-mlflow`
+keeps them (`mlflow_server.py`; `runs/task-196-logins.txt` shows both logins working after a restart). To change your
+password later, use MLflow's update-password endpoint
+(https://mlflow.org/docs/3.18.0/self-hosting/security/basic-http-auth): a new `MLFLOW_AUTH_ADMIN_PASSWORD` changes
+nothing once your login exists.
 
 ### 6. Give each tester an access code (the notes' step 6)
 
@@ -108,9 +126,29 @@ only when no tester is in a conversation.
 
 ### 8. Delete the round's data 90 days after it ends (the notes' step 8)
 
-Task 196 writes this step: the deletion of the round's traces and its holds and reservations. The MLflow server
-also keeps a copy of each trace in its own files, which it never reads and which stay until its next deploy or
-restart (`mlflow_server.py`); the deletion clears those copies too.
+The testers are told that their conversations are deleted 90 days after the test ends (D10). The traces and the
+bookings hold their names and words.
+
+1. When the round ends, record the date it ended where you will see it 90 days later, such as in your calendar with
+   a reminder. The date is yours to record: nothing in the deployment keeps it.
+2. On the 90th day after it, in your terminal, from this folder of the repository, run:
+
+   ```
+   DATABASE_URL='<the External Database URL>' CAFE_TRACING_URI='<the MLflow server's onrender.com address>' \
+       uv run python delete_round.py
+   ```
+
+   with the External Database URL of step 4. It asks for the password of your MLflow login, `owner`, then deletes,
+   and says what it deleted in each place:
+   - every trace on the MLflow server, with its spans, from MLflow's database;
+   - the copy of each trace that the MLflow server also keeps in its own files and never reads (`mlflow_server.py`),
+     which otherwise stays until its next deploy or restart;
+   - every hold and reservation in the café's database, with the ids of the holds that were released or lapsed.
+3. Run it once more: it deletes nothing and says `Nothing to delete:`. If a run stops on an error, run it again once
+   the error is put right; it goes on from what is left.
+
+It deletes everything the MLflow server and the café's database hold, of every date, as both serve this round alone:
+run it only while no later round has started on them. It keeps the logins, the café's 5 tables and the day's spend.
 
 ## Changes from the notes' order
 

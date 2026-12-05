@@ -23,10 +23,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 867672,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-03",
-  "finished": "",
+  "finished": "2026-12-04",
   "summary": {
     "what": [
       "The MLflow server on Render asks for a login: you have one to read the recorded conversations, and the agent service has one of its own to write them.",
@@ -38,5 +41,25 @@
     "risk": "Medium. A mistake could leave the recorded conversations readable without your login, or the deletion could miss some data; the guards are a local check that a request with no login is refused, and a test that the deletion leaves nothing behind.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 300,000 to 600,000 agent tokens: task 186, a smaller MLflow change, used 495,193."
   },
-  "draft_note": "Drafted by the builder of task 189 on 2026-12-03 with to-tickets, from the owner's architecture pass of 2026-12-03 (AD-6 to AD-9) and task 189's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit and priority included."
+  "draft_note": "Drafted by the builder of task 189 on 2026-12-03 with to-tickets, from the owner's architecture pass of 2026-12-03 (AD-6 to AD-9) and task 189's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit and priority included.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: NO PARK (tasks/advice/196-1.md), job b before a failed park: one more fresh builder fixed the retry's one blocking problem, the test's ps state read that would see Zs on Linux",
+      "rejected": "RULING: PARK",
+      "why": "The fix was small and in a test file only the branch has; no reason of What needs the owner held, and no line of done_means asks for a Linux run before the merge.",
+      "would_change": "A NO PARK already followed for the task, the fix needing a file beyond that test or a protected path, or a line or word of the owner asking for a Linux run before the merge."
+    },
+    {
+      "chosen": "Merge on this Mac's verify and the reviewer's reading, with no Linux run of the new tests in test_throwaway_mlflow.py",
+      "rejected": "Park the task for a run in a Linux cloud session",
+      "why": "No line of done_means asks for one, and task 149 set the same standard: the Mac shows what it can and the owner's cloud session after the merge is the real proof.",
+      "would_change": "The café suite failing in a Linux cloud session."
+    },
+    {
+      "chosen": "Leave the network need of throwaway_mlflow.py as it is (review 196-1 minor 4, kept by the fix pass)",
+      "rejected": "Skip the login and deletion tests when the MLflow server cannot be installed, or add mlflow[auth] to the project's dev dependencies",
+      "why": "A skip would let verify pass with those tests unrun, and a dev dependency would no longer install exactly what render.yaml's build installs.",
+      "would_change": "The owner wanting the suite to run with only the project's own environment cached."
+    }
+  ]
 }

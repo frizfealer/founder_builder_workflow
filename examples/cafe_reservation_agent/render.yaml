@@ -59,10 +59,12 @@ services:
       - key: MLFLOW_DISABLE_TELEMETRY  # MLflow sends no usage telemetry
         value: "true"
 
-  # The MLflow tracking server, MLflow 3.18 (AD-8), started by mlflow_server.py. It keeps its data in a database of its
-  # own on the café's Postgres server, which setup_database.py makes, and reads every span of a trace from there, so it
-  # has no disk (risk R9, runs/task-195-r9.txt): the copy of each trace it also keeps in its own filesystem, which it
-  # does not read, goes at each deploy or restart.
+  # The MLflow tracking server, MLflow 3.18 (AD-8), started by mlflow_server.py, behind MLflow's login, which the build
+  # installs with the extra auth. It keeps its data in a database of its own on the café's Postgres server, which
+  # setup_database.py makes, and reads every span of a trace from there, so it has no disk (risk R9,
+  # runs/task-195-r9.txt): the copy of each trace it also keeps in its own filesystem, which it does not read, goes at
+  # each deploy or restart, or with delete_round.py. It keeps its logins in that database too
+  # (runs/task-196-logins.txt).
   - type: web
     name: cafe-mlflow
     runtime: python
@@ -71,7 +73,7 @@ services:
     numInstances: 1
     autoDeployTrigger: "off"
     rootDir: examples/cafe_reservation_agent
-    buildCommand: pip install mlflow==3.18.0 psycopg==3.3.9 psycopg-binary==3.3.9
+    buildCommand: pip install 'mlflow[auth]==3.18.0' psycopg==3.3.9 psycopg-binary==3.3.9
     startCommand: python mlflow_server.py
     envVars:
       - key: PYTHON_VERSION
@@ -80,7 +82,8 @@ services:
         fromDatabase:
           name: cafe-db
           property: connectionString
-      - key: MLFLOW_AUTH_ADMIN_PASSWORD  # the owner's MLflow login, read by MLflow's login (task 196)
+      # The password of the owner's MLflow login, which MLflow's login reads to make that login at its first start alone
+      - key: MLFLOW_AUTH_ADMIN_PASSWORD
         sync: false
       - key: MLFLOW_DISABLE_TELEMETRY
         value: "true"

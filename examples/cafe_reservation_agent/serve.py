@@ -23,6 +23,8 @@ and seen in a browser at the address it shows. It reads every setting from the e
 - PORT, the port it listens on, DEFAULT_PORT when not set (Render sets it).
 - CAFE_TRACING_URI, the MLflow tracking server every conversation is recorded to, one trace for each turn, as
   talk.py records (task 177, AD-8); when not set, nothing is recorded. Locally, start the server as talk.py says.
+- MLFLOW_TRACKING_USERNAME and MLFLOW_TRACKING_PASSWORD, the service's login to that server, which MLflow's client
+  reads itself, for a server that asks for one, as the deployed server does (mlflow_server.py, AD-8).
 - ANTHROPIC_API_KEY, the Claude API key, which the Anthropic SDK reads itself; locally, the SDK also reads the
   owner's `ant auth login`.
 
