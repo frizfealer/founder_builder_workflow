@@ -418,33 +418,33 @@ FULL = LEVELLED | {"risk": "Low. " + SUMMARY["risk"]}
 
 @pytest.mark.parametrize("status", ["Proposed", "Ready"])
 def test_lint_new_proposed_or_ready_task_needs_why(status):
-    """Should reject a Proposed or Ready task added after task 201 whose summary has no why, and name why in the parts a task with no summary needs."""
-    errs = tasks.lint(as_files(task(tasks.WHY_FROM_ID, status=status) | {"summary": FULL}), TAGS)
-    assert any(f"a {status} task with an id above 201 needs a summary why" in e for e in errs), errs
-    errs = tasks.lint(as_files(task(tasks.WHY_FROM_ID, status=status)), TAGS)
+    """Should reject a Proposed or Ready task added after task 201 merged, from id 203 on, whose summary has no why, and name why in the parts a task with no summary needs."""
+    errs = tasks.lint(as_files(task(203, status=status) | {"summary": FULL}), TAGS)
+    assert any(f"a {status} task with an id above 202 needs a summary why" in e for e in errs), errs
+    errs = tasks.lint(as_files(task(203, status=status)), TAGS)
     assert any(f"a {status} task with an id above 71 needs a summary (why, what, outcome" in e for e in errs), errs
-    assert tasks.lint(as_files(task(tasks.WHY_FROM_ID, status=status) | {"summary": FULL | {"why": WHY}}), TAGS) == []
+    assert tasks.lint(as_files(task(203, status=status) | {"summary": FULL | {"why": WHY}}), TAGS) == []
 
 
 @pytest.mark.parametrize("empty", ["", "   ", None, 3, ["text"], {"problem": "x"}])
 def test_lint_summary_with_an_empty_why(empty):
     """Should reject a why that is not non-empty text, whatever the task's id or status."""
-    for t in (task(tasks.WHY_FROM_ID), task(201), task(5, status="Done") | {"finished": "2026-11-20"}):
+    for t in (task(tasks.WHY_FROM_ID), task(202), task(5, status="Done") | {"finished": "2026-11-20"}):
         errs = tasks.lint(as_files(t | {"summary": FULL | {"why": empty}}), TAGS)
         assert any("summary why must be non-empty text" in e for e in errs), (t["id"], empty)
 
 
-@pytest.mark.parametrize("task_id", [1, 100, 201])
+@pytest.mark.parametrize("task_id", [1, 100, 202])
 @pytest.mark.parametrize("status", ["Proposed", "Ready"])
-def test_lint_task_up_to_201_passes_with_or_without_why(task_id, status):
-    """Should pass a Proposed or Ready task with an id of 201 or below, written before task 201 merged, with a why or without one."""
+def test_lint_task_up_to_202_passes_with_or_without_why(task_id, status):
+    """Should pass a Proposed or Ready task with an id of 202 or below, written before task 201 merged, with a why or without one."""
     assert tasks.lint(as_files(task(task_id, status=status) | {"summary": FULL}), TAGS) == []
     assert tasks.lint(as_files(task(task_id, status=status) | {"summary": FULL | {"why": WHY}}), TAGS) == []
 
 
 @pytest.mark.parametrize("status", ["Backlog", "In progress", "Done", "Dropped"])
-def test_lint_task_above_201_of_other_status_passes_without_why(status):
-    """Should not ask a task above 201 for a why unless it is Proposed or Ready."""
+def test_lint_task_above_202_of_other_status_passes_without_why(status):
+    """Should not ask a task above 202 for a why unless it is Proposed or Ready."""
     t = task(tasks.WHY_FROM_ID, status=status) | ({"finished": "2026-11-20"} if status in tasks.CLOSED else {})
     assert tasks.lint(as_files(t | {"summary": FULL}), TAGS) == []
 

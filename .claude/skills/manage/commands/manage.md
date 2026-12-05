@@ -652,7 +652,7 @@ owner) holds, each with the reason named. An item for which none holds is not th
 it, and it sits under Decided for you. A problem a new task would fix is no reason: it is a
 Proposed task. A Proposed task is shown by its
 `summary`, in the order Why, What, Outcome, Scope, Risk, Cost,
-with What as a list, and no pass line. A task up to 201, written before its summary had a why,
+with What as a list, and no pass line. A task up to 202, written before its summary had a why,
 shows Why written from its `motivation`, to the same standard. The slices a task whose
 `adds_tasks` is true added are each shown so, every one of them, under the ids `checks.py new-tasks` gave them, blockers first;
 the first of them carries one more sub-bullet, `- Slicing:`, with the builder's **Slices** line

@@ -102,11 +102,11 @@ WHAT_FROM_ID = 74
 RISK_LEVELS = ["Low.", "Medium.", "High."]
 RISK_FROM_ID = 100
 # why: the reason the task is needed, non-empty text, shown first wherever a summary is shown. A Proposed
-# or Ready task with an id from this one on needs it; tasks up to 201 were written before task 201 merged
+# or Ready task with an id from this one on needs it; tasks up to 202 were written before task 201 merged
 # and pass with or without it. The id, not the added date, marks a task as later: the manager gives every
-# task its id, one above the highest, and 201 was the highest when task 201 was built (task 201).
+# task its id, one above the highest, and 202 was the highest when task 201 merged (task 201).
 WHY = "why"
-WHY_FROM_ID = 202
+WHY_FROM_ID = 203
 
 
 def task_path(root, task_id):

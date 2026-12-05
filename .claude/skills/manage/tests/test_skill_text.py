@@ -631,10 +631,10 @@ def test_task_fields_documents_why_and_which_tasks_need_it():
     """Should document summary.why in references/task-fields.md with its standard, an example, its place first, and which tasks need it."""
     t = text("references/task-fields.md")
     for s in ["- **Why:** why the task is needed, in plain words for the owner",
-              "A Proposed or Ready task with an id above 201 needs it; a task up to 201, written before task 201 merged, "
+              "A Proposed or Ready task with an id above 202 needs it; a task up to 202, written before task 201 merged, "
               "passes with or without it.",
-              "It rejects a `why` that is not non-empty text, and a Proposed or Ready task with an id above 201 whose "
-              "summary has no `why`; a task up to 201 passes with or without one"]:
+              "It rejects a `why` that is not non-empty text, and a Proposed or Ready task with an id above 202 whose "
+              "summary has no `why`; a task up to 202 passes with or without one"]:
         assert s in t, s
 
 
@@ -643,7 +643,7 @@ def test_run_report_shows_why_first():
     report = report_template()
     needs = report[report.index("### Needs you"):]
     assert "(Proposed): <title>. Ready, change or drop.\n  - Why: <summary's why>\n  - What:\n" in needs
-    assert ("A task up to 201, written before its summary had a why, shows Why written from its `motivation`"
+    assert ("A task up to 202, written before its summary had a why, shows Why written from its `motivation`"
             in text("commands/manage.md"))
 
 
