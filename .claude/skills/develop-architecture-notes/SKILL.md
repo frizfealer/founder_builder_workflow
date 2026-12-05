@@ -73,7 +73,7 @@ Done when every explicit rule, quality goal, and constraint in scope, and every 
 
 Show the 3–7 major responsibilities at container/component level, how control and data flow between them, and the external systems at the edge. Classes, functions, and code-level interfaces are the coding agent's choice.
 
-Fill the External systems section: one line per system the agent's tools reach, starting with the system's name in bold, exactly as its row of the Systems table in `claims.md` has it. A system the design needs that the table lacks is a finding for step 8, not a line here.
+Fill the External systems section: one line per row of the Systems table in `claims.md`, starting with the system's name in bold, exactly as its row has it. A system the design needs that the table lacks is a finding for step 8, not a line here.
 
 Keep the simplest shape the drivers allow: every responsibility, and every abstraction between them, traces to a current driver. When two parts need clearly different architecture characteristics, give each its own responsibility. For example, a part that must scale to many concurrent users and a part that serves a few staff need different scalability, so they are separate responsibilities.
 
