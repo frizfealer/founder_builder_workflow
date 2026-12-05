@@ -68,7 +68,8 @@ services:
   - type: web
     name: cafe-mlflow
     runtime: python
-    plan: 0.5c-512mb
+    # 2 GB: on the 512 MB plan the MLflow server ran out of memory on Render (the owner's deploy of 2026-12-04)
+    plan: 1c-2g
     region: oregon
     numInstances: 1
     autoDeployTrigger: "off"

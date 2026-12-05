@@ -12,11 +12,14 @@ The plans `render.yaml` names, at Render's prices (https://render.com/pricing, r
 | What | Plan | US dollars a month |
 | --- | --- | --- |
 | Agent service | `0.5c-512mb` (0.5 CPU, 512 MB) | 7.00 |
-| MLflow server | `0.5c-512mb` (0.5 CPU, 512 MB) | 7.00 |
+| MLflow server | `1c-2g` (1 CPU, 2 GB) | 25.00 |
 | Postgres database | `0.1c-256mb` (256 MB) | 6.00 |
 | Its storage | 5 GB at 0.30 a GB | 1.50 |
 | Render workspace | Hobby | 0.00 |
-| **Hosting in all** | | **21.50** |
+| **Hosting in all** | | **39.50** |
+
+The MLflow server needs the 2 GB plan: on the 512 MB plan it ran out of memory in the owner's first deploy
+(2026-12-04). Its price is the one Render showed him that day.
 
 The Claude API spend comes on top, on your Anthropic account: at most 10 US dollars a day by the agent's own cap
 (AD-9), and at most the monthly limit you set in step 2.
@@ -50,9 +53,10 @@ In the Claude Console, create an API key for the agent service, and set your Ant
      requires. Keep both passwords where only you can read them. Step 5 says how they are used.
 4. Click Deploy Blueprint.
 
-Render creates the database and starts deploying both services at once. **Both first deploys fail, and that is
-expected:** the MLflow server stops because its database does not exist yet (step 4 makes it), and the agent service
-refuses to start while no MLflow server answers. Nothing is lost; you deploy both again in step 4.
+Render creates the database and starts deploying `cafe-mlflow`. **That first deploy fails, and that is expected:**
+the MLflow server stops because its database does not exist yet (step 4 makes it). Because it failed, Render cancels
+the creation of `cafe-agent` ("canceled: another action failed"), so `cafe-agent` does not exist yet. This is how the
+owner's first deploy went on 2026-12-04; step 4 creates it.
 
 The three are in the region `oregon`. To choose another, change `region` in all three places of `render.yaml` before
 this step: a region cannot be changed later.
@@ -73,8 +77,11 @@ this step: a region cannot be changed later.
    there, and says so.
 3. **The check must pass before any tester gets a code (risk R8).** If the setup stops at btree_gist, or its last line
    says FAILED, stop here and bring its output to Claude.
-4. Deploy `cafe-mlflow` (its page, Manual Deploy > Deploy latest commit), and once it is live, deploy `cafe-agent` the
-   same way. On `cafe-agent`'s Environment page, `CAFE_TRACING_URI` shows the MLflow server's `onrender.com` address.
+4. Deploy `cafe-mlflow` (its page, Manual Deploy > Deploy latest commit). Once it is live, open the Blueprint's page
+   (Blueprints, then its name) and sync it again: Render now creates `cafe-agent`. Render does not carry the four
+   secrets of step 3 over to a service made on a later sync, so enter them on `cafe-agent`'s Environment page
+   (`CAFE_ACCESS_CODES`, `ANTHROPIC_API_KEY`, `MLFLOW_TRACKING_USERNAME`, `MLFLOW_TRACKING_PASSWORD`), all four at
+   once, with Save and deploy. On `cafe-agent`'s Environment page, `CAFE_TRACING_URI` shows the MLflow server's `onrender.com` address.
    If it is empty, enter that address there yourself (on `cafe-mlflow`'s page, at the top), with Save and deploy.
    If `cafe-mlflow`'s deploy fails with a message about the admin user's password, its `MLFLOW_AUTH_ADMIN_PASSWORD`
    is shorter than 12 characters: set a longer one on its Environment page, with Save and deploy.
