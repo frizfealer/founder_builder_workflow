@@ -136,6 +136,9 @@ for path in tracked:
     if any(hashlib.sha256(w.encode()).hexdigest() == REFERENCE_NAME for w in candidates):
         hits.append(path)
 expect(not hits, f"the reference app's name is in no tracked file outside tasks/ {hits or ''}")
+here = HERE.relative_to(ROOT).as_posix()
+expect({f"{here}/{p.name}" for p in HERE.iterdir() if p.is_file()} <= set(tracked),
+       "every file of the prototype folder is tracked by git")
 pictures = sorted(p.name for p in HERE.iterdir() if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico"})
 expect(pictures == ["version-a.png", "version-b.png", "version-c.png"],
        "the prototype folder holds no picture but the three screenshots")
