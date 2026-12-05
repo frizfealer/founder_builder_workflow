@@ -1,0 +1,11 @@
+Source: https://github.com/anthropics/skills, folder skills/frontend-design/
+Version: commit c82f95bc9d46711013adb11f692bcd915f559ce0 (2026-12-04); the folder last changed on
+2026-09-03
+Copied: 2026-12-05, the whole folder, with no edit (task 211): SKILL.md and LICENSE.txt are the
+source's text unchanged.
+Licence: Apache License 2.0. LICENSE.txt beside this file is the licence the source keeps in
+this folder, copied unchanged; SKILL.md's frontmatter points to it. The licence allows the copy
+and asks that the licence go with it and that a changed file say it was changed; nothing here is
+changed.
+To update: copy the folder again from the source at a newer commit, then change the version line
+above.
