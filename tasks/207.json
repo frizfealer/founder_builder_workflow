@@ -1,0 +1,42 @@
+{
+  "id": 207,
+  "title": "agent-spec: the skill carries the Harbor Goods spec as a second example, and a trial's copy leaves out the example of the product it writes",
+  "item": "The agent-spec skill's folder holds the Harbor Goods spec beside the café spec as finished examples, SKILL.md points at both, and each trial kind of eval/agent-spec runs on a copy of the skill without the example of its own product",
+  "motivation": "The owner, 2026-12-05 (chat), on what the café replay's copy of the skill should hold as its example: 'Can we have both? We can put all our previous building as the examples'. Today the skill has one example, the café spec (.claude/skills/agent-spec/examples/cafe/), and SKILL.md tells the agent to match its shape and detail. The Harbor Goods spec exists outside the skill (examples/order_support_agent/spec/) and is kept up to date (tasks 85 to 104). Two examples of different products show the agent what belongs to the format and what belongs to one product. The limit: an example of the product a trial writes is the answer to that trial, so the build2 trials (Harbor Goods) cannot run on a skill copy that holds the Harbor Goods example, nor the café replay of task 206 on one that holds the café example.",
+  "notes": "Drafted by Claude in chat on 2026-12-05 on the owner's yes. Proposed: every field is a draft until he sets Ready. THE RULE, already written into task 206 for its own kind: a trial's copy of the skill holds every example except the product the trial writes. This task makes it the eval's rule for both kinds and puts the second example into the skill. TWO PARTS, which skill-iterate's rule 5 keeps apart: (a) THE MEASUREMENT, with the owner: the run prompts of build2 and of task 206's kind say which example the trial's copy leaves out, and a test checks the copy; the run prompts are frozen, so this is his change. (b) THE SKILL, one /iterate round: the Harbor Goods spec joins the skill's examples and SKILL.md names both. WHAT IT COSTS TO MEASURE: with (b), the build2 copy holds the café example only, as today, so build2 should not move; the café replay's copy already holds Harbor Goods under task 206. So the trials check that nothing got worse, and the gain, an agent that reads two examples when it writes a third product, is not measured by either kind: Backlog task 17 (a fresh example with the owner unprepared) is where it would show. TO SETTLE BEFORE READY: whether the skill keeps a copy of the Harbor Goods spec or points at examples/order_support_agent/spec/, since a copy can fall out of step and reads.txt and the stale check watch the skill's folder; and whether the gain is worth a round whose trials cannot show it. Waits for task 206, which builds the second kind and its copy rule.",
+  "depends_on": [
+    {
+      "id": 206,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "Draft, rewritten when the task is taken up. (1) The skill's folder holds or points at the Harbor Goods spec as a finished example, and SKILL.md names both examples once. (2) Each trial kind's run prompt says which example its copy of the skill leaves out, and a test fails when a trial's copy holds the example of the product it writes. (3) PASS OR FAIL, set before the run: no gated count of build2 or of task 206's kind is worse than its baseline. (4) eval/agent-spec/EXPERIMENTS.md records the round. (5) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "metrics",
+    "script"
+  ],
+  "may_edit": [],
+  "runs_as": "iterate",
+  "priority": "low",
+  "tags": [
+    "agent-spec",
+    "skill-iterate"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-05",
+  "finished": "",
+  "summary": {
+    "why": "You asked on 2026-12-05 whether the spec-writing skill can show every earlier build as an example, not the café alone. Nothing has gone wrong; this is an improvement you proposed. If dropped, the skill keeps one example and works as it does today.",
+    "what": [
+      "The Harbor Goods spec becomes a second finished example the spec-writing skill shows its agent.",
+      "Each test run of the skill hides the example of the product it is asked to write, so it cannot copy the answer."
+    ],
+    "outcome": "An agent writing a spec for a new product sees two finished specs of different products, and the skill's tests stay honest.",
+    "scope": "Would change the agent-spec skill's examples and one paragraph of its instructions, and the run prompts of its two trial kinds, which are frozen and change only on your word.",
+    "risk": "Low. The trials can show that nothing got worse; they cannot show the gain, since each run hides one of the two examples.",
+    "cost": "One round of trials, about 3 million agent tokens for both kinds. No Claude API calls beyond the trials' own."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-12-05 on the owner's yes. Proposed: every field is a draft until the owner sets Ready."
+}
