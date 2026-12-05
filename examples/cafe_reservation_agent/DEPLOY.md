@@ -38,7 +38,7 @@ In the Claude Console, create an API key for the agent service, and set your Ant
 
 ### 3. Create the database and both services from the Blueprint (the notes' step 2, with the rest of step 3)
 
-1. In the Render Dashboard, click New > Blueprint, connect this repository, and choose the branch `main`.
+1. In the Render Dashboard, click New > Blueprint, connect this repository, and choose the branch `re-create-from-scratch`, the branch this work is on (`main` does not hold these files). Push the branch to GitHub first, so Render reads its latest commit.
 2. In Blueprint Path, enter `examples/cafe_reservation_agent/render.yaml`.
 3. Render shows the database `cafe-db` and the services `cafe-agent` and `cafe-mlflow`, and asks for each secret:
    - `ANTHROPIC_API_KEY`: the key from step 2;
@@ -121,7 +121,7 @@ nothing once your login exists.
 
 A deploy or a restart of `cafe-agent` ends every open conversation (AD-6). Render does not deploy it by itself at
 each commit (`autoDeployTrigger: "off"`), so it deploys only when you click Manual Deploy, save a setting with a
-deploy, or push a change to `render.yaml` on `main`, which Render applies to the services it changes. Do each of these
+deploy, or push a change to `render.yaml` on the branch chosen in step 3, which Render applies to the services it changes. Do each of these
 only when no tester is in a conversation.
 
 ### 8. Delete the round's data 90 days after it ends (the notes' step 8)
