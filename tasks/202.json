@@ -19,10 +19,13 @@
   "tags": [
     "architecture-notes"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 92418,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-04",
-  "finished": "",
+  "finished": "2026-12-05",
   "outside_problems": [
     {
       "file": ".claude/skills/develop-architecture-notes/SKILL.md",
@@ -38,5 +41,19 @@
     "risk": "Medium. It changes how a skill decides what the architecture notes list; the worst case is a notes file that lists a system the design does not need, which the skill's check and a review would show.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 50,000 to 150,000 agent tokens: task 199, a one-line change to the café notes, used about 96,000."
   },
-  "draft_note": "Drafted by the manager on 2026-12-04 from the pre-existing problem in task 199's review. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by the manager on 2026-12-04 from the pre-existing problem in task 199's review. Proposed: every field is a draft until the owner sets Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "no fix pass for the reviewer's minor finding that the builder's check catches only the old phrase 'tools reach' (tasks/reviews/202-1.md)",
+      "rejected": "a fix pass on it",
+      "why": "The finding names the builder's check command, not a file of the branch, and the reviewer's broader grep, which passes, stands for line (1) in its place.",
+      "would_change": "if the check were saved in the repo as a test."
+    },
+    {
+      "chosen": "one Proposed task, 212, for the two pre-existing problems of tasks/reviews/202-1.md",
+      "rejected": "no task",
+      "why": "agent-spec's Systems table definition and the notes template's placeholder disagree with the café spec and with step 3 as task 202 left it.",
+      "would_change": "if you drop task 212."
+    }
+  ]
 }
