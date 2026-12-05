@@ -96,9 +96,12 @@ def _stop(process):
         os.killpg(process.pid, signal.SIGTERM)
         while time.monotonic() < deadline:
             process.poll()  # reaps uv's process once it ends, so the group can end
-            os.killpg(process.pid, 0)  # raises once no process of the group is left
+            os.killpg(process.pid, 0)  # raises once no running process of the group is left
             time.sleep(0.2)
         os.killpg(process.pid, signal.SIGKILL)
-    except ProcessLookupError:  # the group has ended
+    # The group has ended: ESRCH once none of its processes is left, and on macOS EPERM while those left have ended
+    # but are not yet reaped, as uv's process is between its end and process.poll(). A running process of this user
+    # can always be signalled, so EPERM never hides one.
+    except (ProcessLookupError, PermissionError):
         pass
     process.wait()
