@@ -17,7 +17,7 @@
     "examples"
   ],
   "tokens": null,
-  "status": "In progress",
+  "status": "Needs you",
   "added": "2026-12-05",
   "finished": "",
   "summary": {
@@ -32,5 +32,19 @@
     "risk": "Low. The worst case is a wrong or missing rule, which a later slice shows and one edit corrects; nothing you decided or measured before changes.",
     "cost": "Your time in chat, about one sitting, and no agent run. No Claude API calls."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-05 on the owner's word ('Yes, please'). Set Ready by the owner on 2026-12-05 ('ready for 208 and 211')."
+  "draft_note": "Written by Claude in chat on 2026-12-05 on the owner's word ('Yes, please'). Set Ready by the owner on 2026-12-05 ('ready for 208 and 211').",
+  "needs_you": {
+    "question": "checks.py consult: always park as your-action, the task runs as you, and lines (1) to (4) of done_means wait for your check (owner_verified is empty). Branch task/208 (commit 81bdf1f) holds a draft of examples/habit_tracker/decisions.md, every line marked as a recommendation not yet decided, and a skeleton of examples/habit_tracker/reference-flows.md. Will you finish both pages with Claude in chat, starting from that branch?",
+    "recommendation": "Yes. In chat, go section by section through decisions.md, correct or accept each recommended line so it names who decided it, describe each flow in reference-flows.md from your screenshots in your own words, then set owner_verified and Ready so the next run merges task/208.",
+    "leaves_open": "The draft's recommendations (a web sign-in with server-side data, Stripe for payment, a day in the browser's time zone) frame the conversation, so a choice you never question may stand by default. Follow-up: should chat ask you each section's lines one by one rather than in a block? Recommended: yes, one by one, since section (c) holds the rules no screen shows.",
+    "if_vetoed": "If you would rather start from an empty page, delete branch task/208 and write both pages in chat on a new branch; nothing else changes."
+  },
+  "decided_for_you": [
+    {
+      "chosen": "prepared a draft decisions.md with a recommended line for each of the five sections and a reference-flows.md skeleton, on branch task/208",
+      "rejected": "parking with no prepared files",
+      "why": "runs_as you asks the manager to prepare the files, options and a recommendation before parking.",
+      "would_change": "if you want the page written from an empty start in chat."
+    }
+  ]
 }
