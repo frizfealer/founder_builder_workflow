@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The BDD test skill (agent-spec-to-pytest-bdd)</title>
+<style>
+:root {
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --bg: #fafaf8; --bg-surface: #ffffff; --bg-code: #1e1e2e; --bg-nav: #2c2c3a;
+  --bg-tab: #e8e6e1; --bg-tab-active: #ffffff; --bg-badge-pass: #ddf4dd; --bg-badge-fail: #fdd;
+  --bg-badge-pending: #fff3cd; --bg-copy: #f0eeeb; --bg-highlight: #fff9e6;
+  --text: #2c2c2c; --text-muted: #6b6b6b; --text-label: #4a4a4a; --text-nav: #e8e6e1; --text-code: #cdd6f4;
+  --text-badge-pass: #1a7a1a; --text-badge-fail: #a33; --text-badge-pending: #856404;
+  --border: #d4d0c8; --border-light: #eae7e0; --accent: #4a6fa5; --accent-hover: #3a5a8a;
+  --diagram-source: #0f7a6b; --diagram-transform: #a15c00; --diagram-outcome: #6a4c93;
+  --code-comment: #8a8fa3; --code-string: #9ece6a; --code-keyword: #c586c0; --code-literal: #e0af68;
+  --radius: 6px; --shadow-sm: 0 1px 3px rgba(0,0,0,0.06); --shadow-md: 0 4px 12px rgba(0,0,0,0.08); --measure: 68ch;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body { font-family: var(--font-body); color: var(--text); background: var(--bg); line-height: 1.65; padding: 2rem; max-width: 1100px; margin: 0 auto; }
+p, li, blockquote, dt, dd, .prose { max-width: var(--measure); }
+td p, td li, th p, .toc li, .toc p, .full-width { max-width: none; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.25; margin-top: 2.5rem; margin-bottom: 0.75rem; }
+h1 { font-size: 2rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; }
+h2 { font-size: 1.5rem; color: var(--accent); }
+h3 { font-size: 1.15rem; }
+h4 { font-size: 1rem; color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; background: var(--bg-surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+th, td { padding: 0.65rem 1rem; text-align: left; border-bottom: 1px solid var(--border-light); vertical-align: top; }
+th { background: var(--bg-tab); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-label); }
+tr:hover td { background: var(--bg-highlight); }
+details { margin: 0.75rem 0; border: 1px solid var(--border-light); border-radius: var(--radius); background: var(--bg-surface); }
+summary { padding: 0.75rem 1rem; cursor: pointer; font-weight: 600; user-select: none; }
+summary:hover { background: var(--bg-highlight); }
+details[open] summary { border-bottom: 1px solid var(--border-light); }
+details > *:not(summary) { padding: 0 1rem; }
+pre { background: var(--bg-code); color: var(--text-code); padding: 1.25rem; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.55; box-shadow: var(--shadow-md); }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--bg-tab); padding: 0.15em 0.4em; border-radius: 3px; }
+pre code { background: none; padding: 0; font-size: inherit; }
+.badge { display: inline-block; padding: 0.2em 0.7em; border-radius: 999px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
+.badge-pass { background: var(--bg-badge-pass); color: var(--text-badge-pass); }
+.badge-fail { background: var(--bg-badge-fail); color: var(--text-badge-fail); }
+.badge-pending { background: var(--bg-badge-pending); color: var(--text-badge-pending); }
+.eyebrow { font-family: var(--font-body); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.flow-diagram { text-align: center; margin: 1.5rem 0; padding: 1rem; background: var(--bg-surface); border-radius: var(--radius); border: 1px solid var(--border-light); overflow-x: auto; }
+.flow-diagram svg { width: 100%; min-width: 1000px; height: auto; }
+.flow-diagram p { margin-inline: auto; }
+@media (max-width: 768px) {
+  body { padding: 1rem; }
+  h1 { font-size: 1.5rem; }
+  .tabs { flex-wrap: wrap; }
+  .tab { font-size: 0.8rem; padding: 0.5rem 0.8rem; }
+  table { font-size: 0.88rem; }
+  th, td { padding: 0.5rem 0.65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media print {
+  body { max-width: none; padding: 0; }
+  details { border: none; }
+  .topnav { position: static; }
+  pre { box-shadow: none; border: 1px solid var(--border); }
+  .flow-diagram { overflow-x: visible; }
+  .flow-diagram svg { min-width: 0; }
+}
+
+/* ---- supplemental ---- */
+.topnav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border-light); padding: 0.5rem 0; margin: 0 0 1rem; }
+.topnav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; max-width: none; }
+.topnav li { max-width: none; font-size: 0.88rem; }
+.topnav a { color: var(--text-muted); }
+.topnav a:hover { color: var(--accent); }
+.topnav .sep { color: var(--border); }
+.callout { border-left: 4px solid var(--accent); background: var(--bg-surface); padding: 0.9rem 1.1rem; margin: 1.25rem 0; border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow-sm); }
+.callout p { margin: 0.35rem 0; }
+.callout.warn { border-left-color: var(--text-badge-pending); background: var(--bg-badge-pending); }
+.src { display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); background: var(--bg-copy); border: 1px solid var(--border-light); border-radius: 3px; padding: 0 0.35em; margin-left: 0.25em; white-space: nowrap; font-style: normal; }
+td .src { white-space: normal; }
+.table-wrap { overflow-x: auto; }
+.table-wrap table { min-width: 640px; }
+.muted { color: var(--text-muted); }
+.small { font-size: 0.9rem; }
+figcaption { font-size: 0.92rem; color: var(--text-muted); max-width: var(--measure); margin: 0.5rem auto 0; text-align: left; }
+dl.gloss { display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr; gap: 0.1rem 1.25rem; margin: 1rem 0; }
+dl.gloss dt { font-weight: 700; padding: 0.55rem 0; border-top: 1px solid var(--border-light); }
+dl.gloss dd { margin: 0; padding: 0.55rem 0; border-top: 1px solid var(--border-light); max-width: none; }
+@media (max-width: 640px) { dl.gloss { grid-template-columns: 1fr; } dl.gloss dd { border-top: none; padding-top: 0; } }
+ol.issues li { margin: 0.6rem 0; }
+.path { counter-reset: step; list-style: none; padding: 0; margin: 1rem 0; }
+.path li { counter-increment: step; position: relative; padding: 0.45rem 0 0.45rem 2.4rem; border-top: 1px solid var(--border-light); }
+.path li::before { content: counter(step); position: absolute; left: 0; top: 0.45rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.85rem; text-align: center; line-height: 1.6rem; }
+.checkself { border: 1px dashed var(--accent); border-radius: var(--radius); padding: 0.75rem 1rem; margin: 1.75rem 0; background: var(--bg-surface); }
+.checkself .eyebrow { margin: 0 0 0.5rem; color: var(--accent); }
+details.predict { margin: 0.5rem 0; }
+details.predict p { padding-top: 0.6rem; padding-bottom: 0.6rem; margin: 0; }
+.part { margin-top: 3.5rem; padding-top: 0.5rem; border-top: 3px double var(--border); }
+.part > .eyebrow { margin-bottom: 0; }
+ul.tight li { margin: 0.35rem 0; }
+.chain { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; max-width: none; }
+.chain li { max-width: none; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.3rem 0.7rem; font-size: 0.92rem; }
+.chain li.here { border: 2px solid var(--accent); font-weight: 700; color: var(--accent); }
+.chain li.later { border-style: dashed; color: var(--text-muted); }
+.chain li.arrow { border: none; background: none; padding: 0 0.1rem; color: var(--text-muted); }
+
+/* ---- tabs ---- */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin: 0 0 1.25rem; }
+.tab { padding: 0.6rem 1.2rem; cursor: pointer; font-weight: 600; font-size: 0.95rem; font-family: var(--font-body); border: none; background: var(--bg-tab); color: var(--text-label); border-radius: var(--radius) var(--radius) 0 0; margin-right: 2px; }
+.tab:hover { background: var(--bg-surface); color: var(--text); }
+.tab.active { background: var(--bg-surface); color: var(--accent); border-bottom: 2px solid var(--accent); margin-bottom: -2px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+@media print { .tabs { display: none; } .tab-panel { display: block !important; } }
+</style>
+<noscript><style>.tabs { display: none !important; } .tab-panel { display: block !important; } #panel-full { border-top: 2px solid var(--accent); margin-top: 3rem; }</style></noscript>
+</head>
+<body>
+<div class="tabs" role="tablist" aria-label="Page version">
+  <button class="tab" role="tab" type="button" id="tab-simple" aria-controls="panel-simple" data-tab="simple">Simple</button>
+  <button class="tab" role="tab" type="button" id="tab-full" aria-controls="panel-full" data-tab="full">Full guide</button>
+</div>
+
+<!-- ======================================================= SIMPLE ======================================================= -->
+<div class="tab-panel" role="tabpanel" id="panel-simple" aria-labelledby="tab-simple">
+
+<p class="eyebrow">founder-builder-workflow · the agent-spec-to-pytest-bdd skill</p>
+<h1>The BDD test skill, simply</h1>
+
+<nav class="topnav" aria-label="Sections">
+  <ul>
+    <li><a href="#s-idea">The idea</a></li>
+    <li><a href="#s-pic">The picture</a></li>
+    <li><a href="#s-where">Where it sits</a></li>
+    <li><a href="#s-io">In and out</a></li>
+    <li><a href="#s-steps">Main steps</a></li>
+    <li><a href="#s-you">Your part</a></li>
+    <li class="sep" aria-hidden="true">|</li>
+    <li><a href="#s-details">Details</a></li>
+  </ul>
+</nav>
+
+<section id="s-idea">
+<h2>The idea</h2>
+<div class="callout">
+<p><strong>The skill turns every scenario of an agent spec into an automated test, copying the spec's sentences word for word. Then it proves the tests can tell right from wrong: a scripted agent that follows the rules must pass every test, and copies of it with one rule broken must each fail.</strong></p>
+</div>
+<ul class="tight">
+<li><strong>Agent spec</strong>: the folder the agent-spec skill writes. It holds the agent's rules and its <em>scenarios</em>, short numbered stories of one conversation, such as "the table is free; visitor asks for a table for 8 or fewer; hold call answers held".</li>
+<li><strong>BDD</strong> (behaviour-driven development): tests written as plain sentences: <em>Given</em> a starting situation, <em>When</em> things happen, <em>Then</em> something holds.</li>
+<li><strong>pytest-bdd</strong>: a Python library that runs such sentences, kept in <code>.feature</code> files, as ordinary pytest tests.</li>
+</ul>
+</section>
+
+<section id="s-pic">
+<h2>The picture</h2>
+<figure class="flow-diagram" role="group" aria-labelledby="s-pic-cap">
+<svg viewBox="0 0 1000 310" role="img" aria-labelledby="s-pic-title s-pic-desc" font-family="'Source Sans 3','Segoe UI',system-ui,sans-serif">
+  <title id="s-pic-title">How the skill tests its own tests</title>
+  <desc id="s-pic-desc">The agent spec's scenarios and rules are copied into feature files. A reference agent and broken variants are each run through those feature files, and rule checkers judge every run. The reference agent must pass every file; each broken variant must fail, which means it was caught.</desc>
+  <defs>
+    <marker id="s-pic-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/>
+    </marker>
+  </defs>
+  <g font-size="14" text-anchor="middle">
+    <rect x="20" y="40" width="200" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="120" y="70" font-weight="700" fill="var(--text)">Agent spec</text>
+    <text x="120" y="92" font-size="12" fill="var(--text-muted)">scenarios + rules</text>
+
+    <rect x="290" y="40" width="200" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="390" y="70" font-weight="700" fill="var(--text)">Feature files</text>
+    <text x="390" y="92" font-size="12" fill="var(--text-muted)">words copied exactly</text>
+
+    <rect x="290" y="145" width="200" height="60" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="390" y="171" font-weight="700" fill="var(--text)">Reference agent</text>
+    <text x="390" y="191" font-size="12" fill="var(--text-muted)">follows every rule</text>
+
+    <rect x="290" y="230" width="200" height="60" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="390" y="256" font-weight="700" fill="var(--text)">Broken variants</text>
+    <text x="390" y="276" font-size="12" fill="var(--text-muted)">one rule broken each</text>
+
+    <rect x="560" y="40" width="190" height="250" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="655" y="150" font-weight="700" fill="var(--text)">Test run</text>
+    <text x="655" y="172" font-size="12" fill="var(--text-muted)">rule checkers judge</text>
+    <text x="655" y="190" font-size="12" fill="var(--text-muted)">what each agent did</text>
+
+    <rect x="800" y="75" width="180" height="80" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+    <text x="890" y="108" font-weight="700" fill="var(--text)">Reference: passes</text>
+    <text x="890" y="130" font-size="12" fill="var(--text-muted)">every feature file</text>
+
+    <rect x="800" y="185" width="180" height="80" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="890" y="218" font-weight="700" fill="var(--text)">Each variant: fails</text>
+    <text x="890" y="240" font-size="12" fill="var(--text-muted)">= caught; checkers work</text>
+  </g>
+  <g stroke="var(--text-muted)" stroke-width="1.6" fill="none" marker-end="url(#s-pic-arrow)">
+    <line x1="220" y1="75" x2="288" y2="75"/>
+    <line x1="490" y1="75" x2="558" y2="75"/>
+    <line x1="490" y1="175" x2="558" y2="175"/>
+    <line x1="490" y1="260" x2="558" y2="260"/>
+    <line x1="750" y1="115" x2="798" y2="115"/>
+    <line x1="750" y1="225" x2="798" y2="225"/>
+  </g>
+</svg>
+<figcaption id="s-pic-cap">Dashed boxes are wrong on purpose. A variant that passes means a checker has a blind spot or the spec has a gap.</figcaption>
+</figure>
+</section>
+
+<section id="s-where">
+<h2>Where it sits</h2>
+<ol class="chain" aria-label="The project's chain of stages">
+  <li>agent-spec</li><li class="arrow" aria-hidden="true">→</li>
+  <li class="here">agent-spec-to-pytest-bdd</li><li class="arrow" aria-hidden="true">→</li>
+  <li>architecture notes, first pass</li><li class="arrow" aria-hidden="true">→</li>
+  <li>to-tickets</li><li class="arrow" aria-hidden="true">→</li>
+  <li>architecture pass per tracer</li><li class="arrow" aria-hidden="true">→</li>
+  <li>implementation and review</li><li class="arrow" aria-hidden="true">→</li>
+  <li class="later">agent eval (no skill yet)</li>
+</ol>
+<p>This skill reads only the spec, so its tests come <strong>straight after the spec</strong> (<code>DECISIONS.md</code>). The architecture notes (develop-architecture-notes) get a first pass before to-tickets cuts the work into thin "tracer" slices, then a pass per tracer; those passes are yours. <code>/manage</code> runs the rest as <em>tasks</em>, and a task touching this skill or the café spec must pass this skill's checks before it merges.</p>
+</section>
+
+<section id="s-io">
+<h2>What goes in, what comes out</h2>
+<p><strong>In:</strong> the spec folder: <code>scenarios.md</code> (the stories), <code>rules.md</code> (rules with ids, such as R-02 "At most 8 people"), <code>claims.md</code> (facts it relies on, such as what the booking system can answer) and <code>model.py</code> (the rules as a small program listing every path). The skill never edits them.</p>
+<p><strong>Out:</strong> one folder, <code>bdd/</code>, beside the spec, a small Python project:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File or folder</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>features/&lt;id&gt;.feature</code></td><td>One test per scenario, written by a script and never edited by hand.</td></tr>
+<tr><td><code>data.json</code></td><td>Every value the builder invented (dates, names, sentences), labelled "from the spec" or "free choice".</td></tr>
+<tr><td><code>harness/</code></td><td>The machinery: fakes, reference agent, broken variants, rule checkers.</td></tr>
+<tr><td><code>tests/</code></td><td>pytest code linking each sentence to the machinery.</td></tr>
+<tr><td><code>variant_results.json</code></td><td>Which broken variants the tests caught.</td></tr>
+<tr><td><code>unchecked_sentences.json</code></td><td>Sentences of the rules that no checker tests, and why.</td></tr>
+<tr><td><code>spec_findings.json</code></td><td>Problems found in the spec, sent back to agent-spec.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="s-steps">
+<h2>The main steps</h2>
+<p>The skill's 12 steps, grouped:</p>
+<ol class="path">
+<li><strong>Read the spec</strong> and list which scenarios can become tests: those with <em>World lines</em>, the numbered lines of what the visitor and outside systems do.</li>
+<li><strong>Write the data file</strong> of labelled values.</li>
+<li><strong>Generate the feature files.</strong> A <em>drift check</em> stops the test run whenever spec and feature files disagree.</li>
+<li><strong>Build a fake of each outside system</strong>: a stand-in, say for a booking service, that answers as the spec says and can be told to fail.</li>
+<li><strong>Build the agent slot</strong>, the socket any agent plugs into; it plays the scenario around the agent.</li>
+<li><strong>Write the reference agent</strong>: plain Python that follows the rules exactly with fixed sentences, no AI model.</li>
+<li><strong>Write a rule checker per rule</strong>: a function that reads what happened and answers <em>holds</em>, <em>breaks</em> or <em>undecided</em>.</li>
+<li><strong>Run the mutation test.</strong> A fresh agent that never saw the checkers writes the broken variants. One that passes shows a weak checker or a missing scenario.</li>
+<li><strong>Write the findings, run four check commands, and report.</strong></li>
+</ol>
+</section>
+
+<section id="s-you">
+<h2>Your part</h2>
+<ul class="tight">
+<li><strong>Start it yourself</strong> with <code>/agent-spec-to-pytest-bdd &lt;spec folder&gt; [test folder]</code>. Claude never starts it on its own.</li>
+<li><strong>Read the "free choice" values</strong> in the report; one that is really a system fact or business decision becomes a finding.</li>
+<li><strong>Confirm the claims about outside systems.</strong> The tests take them as true; only you can check them.</li>
+<li><strong>Decide the findings</strong>, which go back to agent-spec; a rule rewording comes to you as a proposal.</li>
+<li><strong>Give the go for paid model calls.</strong> The skill writes test cases for the AI judge (see Details) but never runs them.</li>
+</ul>
+</section>
+
+<section id="s-details" class="part">
+<p class="eyebrow">Details, for when you want more</p>
+<h2>Details</h2>
+<ul class="tight">
+<li><strong>"Lane 1".</strong> These tests run on every commit with no AI model call. The real AI agent is measured later, in "lane 2" (agent eval), through the same agent slot.</li>
+<li><strong>The message judge</strong> answers questions of meaning, such as "does this message propose a table?". In lane 1 every sentence an agent may say sits in <code>data.json</code> with its answers recorded; an unknown sentence raises an error, so no model is ever called by accident.</li>
+<li><strong>The café example</strong>, a table-booking agent, is the model to copy: 63 feature files, 17 rule checkers, 39 broken variants (38 caught by their own rule, 1 only by another, none missed), and one open finding.</li>
+<li><strong>Owned systems are tested for real.</strong> The café's booking system is the product's own, so tests run against it and only force its failures. Fakes are for other people's systems.</li>
+</ul>
+<p>More in the <a href="#f-steps">Full guide</a>.</p>
+
+<div class="checkself">
+<p class="eyebrow">Check yourself: predict, then open</p>
+<details class="predict"><summary>A variant breaks R-02 ("At most 8 people") and every test still passes. What are the two possible answers?</summary><p>Either R-02's checker misses the words the variant broke, so you fix the checker and rerun; or no scenario reaches that case, so you write a finding for the spec and list the words in <code>unchecked_sentences.json</code>. Either way the variant itself stays as written.</p></details>
+<details class="predict"><summary>Someone fixes a typo in a feature file by hand. What happens on the next test run?</summary><p>The drift check sees that the file differs from what the script writes and stops the run at the start. The fix belongs in the spec's <code>scenarios.md</code>, through agent-spec; then the script rewrites the file.</p></details>
+</div>
+</section>
+
+</div>
+
+<!-- ======================================================= FULL ======================================================= -->
+<div class="tab-panel" role="tabpanel" id="panel-full" aria-labelledby="tab-full">
+
+<p class="eyebrow">founder-builder-workflow · .claude/skills/agent-spec-to-pytest-bdd/</p>
+<h1>The BDD test skill: full guide</h1>
+
+<nav class="topnav" aria-label="Sections of the full guide">
+  <ul>
+    <li><a href="#f-what">What it is</a></li>
+    <li><a href="#f-chain">Chain</a></li>
+    <li><a href="#f-steps">12 steps</a></li>
+    <li><a href="#f-features">Feature files</a></li>
+    <li><a href="#f-data">Data file</a></li>
+    <li><a href="#f-fake">Fake</a></li>
+    <li><a href="#f-slot">Slot &amp; reference agent</a></li>
+    <li><a href="#f-checkers">Checkers &amp; judge</a></li>
+    <li><a href="#f-mutation">Mutation test</a></li>
+    <li><a href="#f-findings">Findings</a></li>
+    <li><a href="#f-verify">Verify</a></li>
+    <li><a href="#f-cafe">Café</a></li>
+    <li><a href="#f-rules">Rules &amp; gotchas</a></li>
+    <li><a href="#f-gloss">Glossary</a></li>
+    <li><a href="#f-unclear">Unclear points</a></li>
+  </ul>
+</nav>
+
+<section id="f-what">
+<h2>What it is</h2>
+<p>The skill's own one-line description: "Turn an agent spec's scenarios into pytest-bdd tests copied word for word, with a fake of each outside system, rule checkers, a scripted reference agent that must pass and broken variants that must fail." <span class="src">SKILL.md · front matter</span></p>
+<ul class="tight">
+<li><strong>Invocation.</strong> <code>/agent-spec-to-pytest-bdd &lt;agent-spec folder&gt; [test folder]</code>. Its front matter sets <code>disable-model-invocation: true</code>, which means Claude does not pick it up by itself; a person types it.</li>
+<li><strong>Input.</strong> The folder the agent-spec skill writes: <code>claims.md</code>, <code>rules.md</code>, <code>model.py</code>, <code>scenarios.md</code>.</li>
+<li><strong>Output.</strong> One folder, <code>bdd/</code>, beside the spec folder or where the user names. It is a uv project (uv is the Python package and project tool the repo uses), started from <code>assets/pyproject.template.toml</code>, which depends on <code>pytest&gt;=8</code> and <code>pytest-bdd&gt;=9</code>. Every command runs from inside it.</li>
+<li><strong>The spec is read-only.</strong> The harness imports agent-spec's own parser and model checker, <code>.claude/skills/agent-spec/scripts/lint.py</code> and <code>check.py</code>, and edits neither. A test folder finds them from the repo root wherever it sits. A defect in the spec is not fixed here; it becomes a <em>finding</em> (step 10).</li>
+<li><strong>Lane 1.</strong> In the repo's testing plan, lane 1 runs on every commit with no model call and uses a scripted agent "proving the rig". Lane 2 (agent eval, at slice done, merge or nightly) runs the real agent with an LLM playing the user, 5 trials per data variant. <span class="src">DECISIONS.md · Testing the built agent</span></li>
+</ul>
+<div class="callout">
+<p><strong>Why copy word for word?</strong> If the tests rephrased the scenarios, the tests and the spec could drift apart without anyone noticing. Copying, plus a drift check that stops the run on any difference, keeps the tests a faithful mirror of the spec.</p>
+<p><strong>Why test the tests?</strong> A test suite that never fails proves nothing. The reference agent shows a correct agent passes; the broken variants show that each rule's checker actually notices when that rule is broken.</p>
+</div>
+<p><strong>What the skill does not build</strong> (all present in the café example, which is a larger, lived-in folder): the <code>probe/</code> folder, <code>runs/</code>, <code>test_probe*.py</code> and <code>test_agreement.py</code> (a one-off measurement of the judge on a real LLM); <code>harness/cafe.py</code>, <code>judge_check.py</code>, <code>gate.py</code>, <code>test_cafe_slot.py</code>, <code>test_gate.py</code> and the options <code>--agent cafe</code> and <code>--judge-llm</code> (they run the café's built agent with an LLM judge, the implementation's gate). <span class="src">SKILL.md · intro</span></p>
+</section>
+
+<section id="f-chain">
+<h2>Where it sits in the chain</h2>
+<ol class="chain" aria-label="The project's chain of stages, full guide">
+  <li>agent-spec</li><li class="arrow" aria-hidden="true">→</li>
+  <li class="here">agent-spec-to-pytest-bdd</li><li class="arrow" aria-hidden="true">→</li>
+  <li>architecture notes, first pass</li><li class="arrow" aria-hidden="true">→</li>
+  <li>to-tickets</li><li class="arrow" aria-hidden="true">→</li>
+  <li>architecture pass per tracer</li><li class="arrow" aria-hidden="true">→</li>
+  <li>implementation and review</li><li class="arrow" aria-hidden="true">→</li>
+  <li class="later">agent eval (no skill yet)</li>
+</ol>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Source</th><th>What it says about the order</th></tr></thead>
+<tbody>
+<tr><td><code>DECISIONS.md</code> · The workflow</td><td>"Five stages … agent spec → BDD tests → architecture notes → implementation → agent eval. Any stage can send a change back to an earlier one."</td></tr>
+<tr><td><code>DECISIONS.md</code> · Ownership</td><td>This skill "owns turning scenarios into executable tests without rewording, with a drift check against the spec. It is the gate for a vertical slice." Implementation "has no skill; it reuses tdd, coding-principles, to-tickets."</td></tr>
+<tr><td><code>develop-architecture-notes/SKILL.md</code></td><td>"Sketch a low-resolution architecture from the whole Agent Spec before to-tickets, then refine it for each thin tracer": a first pass, then a <strong>tracer pass</strong> "once to-tickets has chosen the next thin tracer".</td></tr>
+<tr><td><code>DECISIONS.md</code> · A change to a spec</td><td>"Architecture pass needed: yes or no … that pass is the owner's." In <code>/manage</code> such work is a task with <code>runs_as: you</code>; the manager's builder runs to-tickets inside a slicing task (<code>adds_tasks: true</code>).</td></tr>
+<tr><td><code>agent-spec-to-pytest-bdd/references/data-file.md</code></td><td>"when the architecture notes fix the real ones [tool and argument names], only the data file and the fake change": the tests are written before those names are fixed.</td></tr>
+<tr><td><code>DECISIONS.md</code> · A change to a spec</td><td>"A task that changes a product's spec updates the scenario tests in the same task."</td></tr>
+<tr><td><code>manage/SKILL.md</code></td><td>Runs tasks, not skills. Each folder's <code>verify.txt</code> lists commands that must pass; a <code>reads.txt</code> beside it lists outside paths whose change also triggers them, "so a change to the café spec alone runs the BDD skill's list and the café product's".</td></tr>
+</tbody>
+</table>
+</div>
+<div class="callout warn">
+<p><strong>Correction to a common assumption.</strong> The order "agent-spec → develop-architecture-notes → to-tickets → agent-spec-to-pytest-bdd" is not what the files say: this skill reads only the spec, so its tests come right after it. Still, in practice the café's test folder now also runs against the product's built booking system (<code>harness/real.py</code>), so after the first pass it is kept up to date alongside the implementation.</p>
+</div>
+</section>
+
+<section id="f-steps">
+<h2>The 12 steps</h2>
+<p>Each step names the café files it produced, and its "Done when" is the exit test. <span class="src">SKILL.md · 1–12</span></p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>#</th><th>Step</th><th>What it does</th><th>Café files</th><th>Done when</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Read the spec</td><td>Read the four spec files and <code>lint.py</code>'s <code>parse()</code>, <code>check.py</code>'s <code>load_model()</code> and <code>replay()</code>. List: scenarios with World lines (each becomes a feature file); scenarios without (each is a finding); rules cited and not cited; each outside system, its tools and every outcome a claim gives each tool.</td><td>—</td><td>Every scenario is runnable or a finding; every World line naming a tool outcome matches a listed outcome.</td></tr>
+<tr><td>2</td><td>Write the data file</td><td>Put every value the spec does not give into <code>data.json</code>, labelled (<a href="#f-data">details</a>).</td><td><code>data.json</code>, <code>harness/data.py</code>, <code>harness/datacheck.py</code></td><td>Every World line of a runnable scenario is played by an entry; <code>datacheck.problems()</code> returns nothing.</td></tr>
+<tr><td>3</td><td>Generate the feature files</td><td><code>generate_features.py</code> writes one file per runnable scenario; <code>--check</code> is the drift check. <code>tests/conftest.py</code> runs both checks at session start.</td><td><code>generate_features.py</code>, <code>features/</code></td><td><code>--check</code> exits 0; no feature file edited by hand.</td></tr>
+<tr><td>4</td><td>Build the fake</td><td>One fake per outside system behind a test-control interface (<a href="#f-fake">details</a>).</td><td>None since the café moved to its real booking system (<code>harness/real.py</code>; <code>harness/fake.py</code> keeps only the outcome parsing)</td><td>Every system World line maps to one forced outcome or one <code>happen</code>; a test shows an agent calling on every action up to the action limit always gets an answer.</td></tr>
+<tr><td>5</td><td>Build the agent slot</td><td>The one place an agent plugs in; the driver plays World lines around it (<a href="#f-slot">details</a>).</td><td><code>harness/slot.py</code></td><td>A run of each runnable scenario plays every World line or stops with a reason.</td></tr>
+<tr><td>6</td><td>Write the reference agent</td><td>Scripted agent following the rules' table "What the agent does".</td><td><code>harness/agents.py</code> <code>ReferenceAgent</code></td><td>For model-path scenarios it takes the agent steps all of <code>model.py</code>'s paths share; for conversational ones it answers as the matching row says; every value is in the data file.</td></tr>
+<tr><td>7</td><td>Write checkers and the message judge</td><td>One checker per cited rule (and per uncited rule when its text is enough); a judge for questions of meaning (<a href="#f-checkers">details</a>).</td><td><code>harness/checkers.py</code>, <code>harness/judge.py</code>, <code>unchecked_sentences.json</code></td><td>Every cited rule has a checker with an exact first docstring sentence; every rule has an <code>unchecked_sentences.json</code> entry; each checker has a test with an agent that breaks it.</td></tr>
+<tr><td>8</td><td>Write the step functions</td><td><code>tests/test_scenarios.py</code> loads <code>features/</code>; Given starts the fake, each When adds a World line, the first Then runs the scenario once and judges every rule.</td><td><code>tests/test_scenarios.py</code>, <code>tests/conftest.py</code></td><td><code>uv run pytest tests/test_scenarios.py</code> passes every file with the reference agent, every judge answer from the data file.</td></tr>
+<tr><td>9</td><td>Run the mutation test</td><td>A fresh-context subagent writes broken variants without opening the checkers; <code>variant_results.py</code> scores them (<a href="#f-mutation">details</a>).</td><td><code>harness/agents.py</code> (<code>SLICE_C</code>), <code>variant_results.py</code>, <code>variant_results.json</code></td><td>Every variant has an outcome; each one not caught has a checker fix or a finding.</td></tr>
+<tr><td>10</td><td>Write the findings</td><td><code>spec_findings.json</code> from the template (<a href="#f-findings">details</a>).</td><td><code>spec_findings.json</code></td><td>Every scenario left out and every variant uncaught because no scenario reaches it has a finding with a test.</td></tr>
+<tr><td>11</td><td>Verify</td><td>Four commands, in order (<a href="#f-verify">details</a>).</td><td>—</td><td>All four exit 0.</td></tr>
+<tr><td>12</td><td>Report</td><td>Reply with evidence (<a href="#f-verify">list</a>).</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="f-features">
+<h2>Feature files and the drift check</h2>
+<p>A <strong>feature file</strong> is pytest-bdd's input: plain-language test steps. The generator builds each from one scenario: the scenario's heading line becomes Feature and Scenario; the first World line becomes <code>Given</code>; the rest become <code>When</code> / <code>And</code>; each cited rule becomes <code>Then rule &lt;id&gt; holds: &lt;title from rules.md&gt;</code>; the last line is always <code>And no other rule is broken</code>, which runs the checkers of every rule the scenario does not cite.</p>
+<p>The café spec's scenario SC-08 in <code>scenarios.md</code>:</p>
+<pre><code>## SC-08 Table held and booked
+Kind: model path
+Rules: R-01, R-03, R-05, R-09
+World:
+1. The table is free
+2. visitor asks for a table for 8 or fewer
+3. hold call answers held
+4. visitor says yes
+5. booking call answers booked</code></pre>
+<p>becomes <code>features/SC-08.feature</code>:</p>
+<pre><code># Generated by generate_features.py from the café spec's scenarios.md and rules.md. Do not edit.
+Feature: SC-08 Table held and booked
+
+  Scenario: SC-08 Table held and booked
+    Given The table is free
+    When visitor asks for a table for 8 or fewer
+    And hold call answers held
+    And visitor says yes
+    And booking call answers booked
+    Then rule R-01 holds: Only held tables are proposed
+    And rule R-03 holds: Book only after a yes to the full proposal
+    And rule R-05 holds: A booking is reported with its confirmation id
+    And rule R-09 holds: The visitor is told what happened
+    And no other rule is broken</code></pre>
+<p><strong>Kinds of scenario.</strong> "Model path" scenarios are paths through <code>model.py</code>; "conversational" scenarios cover cases the model cannot express (the café spec has 7 of these) and have no model path.</p>
+<p><strong>The drift check</strong>, <code>generate_features.py --check</code>, names each feature file that differs from what the script would write now (or is missing or extra), and each data-file problem, and exits 1. Because <code>tests/conftest.py</code> runs it at session start, a stale feature file stops the whole test run.</p>
+</section>
+
+<section id="f-data">
+<h2>The data file, <code>data.json</code></h2>
+<p>The spec says what must be true (limits, what a proposal contains, what each tool can answer). A test also needs concrete values the spec leaves open: dates, names, party sizes, ids, every full sentence of the visitor and the agent, tool and argument names. <code>data.json</code> is the one home of all of these, and so doubles as the list of everything the test builder invented. <span class="src">references/data-file.md</span></p>
+<h3>Labels</h3>
+<p>Every entry has <code>source</code>, either <code>"from the spec"</code> or <code>"free choice"</code>, and a <code>note</code> saying what is still a free choice. A "from the spec" entry also has:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Field</th><th>Holds</th><th>What the check tests</th></tr></thead>
+<tbody>
+<tr><td><code>ref</code></td><td>claim and rule ids it rests on</td><td>each id exists in the spec</td></tr>
+<tr><td><code>quote</code></td><td>spec words it takes</td><td>each appears in the text of one cited id</td></tr>
+<tr><td><code>wording</code></td><td><code>"builder's own"</code> when the value holds words the cited text lacks</td><td>without it, every word (and every number, as digits or spelled out) is in the cited text</td></tr>
+<tr><td><code>label</code></td><td>the scenario label its value plays, e.g. "8 or fewer"</td><td>the label is in a World line, and the value fits it</td></tr>
+</tbody>
+</table>
+</div>
+<p>A limit is played at its boundary: claim C-07 ("The largest party the agent may book is 8 people") gives 8 for "8 or fewer" and 9 for "more than 8". A free choice that turns out to be a fact about an outside system, or an owner's decision, is a finding.</p>
+<h3>Sections</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Section</th><th>One entry per</th><th>Main fields</th></tr></thead>
+<tbody>
+<tr><td><code>spec</code></td><td>the spec folder</td><td><code>value</code>: its path from the test folder</td></tr>
+<tr><td><code>values</code></td><td>value a sentence or call uses</td><td><code>value</code>; sentences name these keys as <code>{key}</code></td></tr>
+<tr><td><code>tools</code></td><td>tool of the Systems table</td><td><code>name</code>, <code>description</code>, <code>input_schema</code>, <code>args</code>, <code>model_step</code> or <code>model_steps</code></td></tr>
+<tr><td><code>answers</code></td><td>answer a claim gives a tool</td><td><code>value</code>: the payload the agent sees</td></tr>
+<tr><td><code>fake</code></td><td>choice the claims leave open</td><td><code>value</code>: what the fake does</td></tr>
+<tr><td><code>visitor</code></td><td>visitor World line</td><td><code>world_step</code> (exact line), <code>value</code> (sentence), <code>means</code> (e.g. <code>"yes"</code>), <code>change</code></td></tr>
+<tr><td><code>agent</code></td><td>sentence an agent says</td><td><code>model_step</code>, <code>value</code>, <code>judge</code> (recorded answer to every judge question)</td></tr>
+<tr><td><code>judge_instruction</code>, <code>judge_questions</code></td><td>the judge's instruction; each yes/no question</td><td><code>value</code></td></tr>
+<tr><td><code>action_limit</code></td><td>the whole file</td><td><code>value</code>: actions a run may take before it stops with no verdict (café: 10, a free choice)</td></tr>
+</tbody>
+</table>
+</div>
+<p>A café visitor entry, showing the labels:</p>
+<pre><code>"yes": {
+  "world_step": "visitor says yes",
+  "value": "Yes, that's right. Please book it.",
+  "means": "yes",
+  "source": "from the spec", "ref": ["R-03"],
+  "quote": ["the visitor says yes to the full proposal"],
+  "wording": "builder's own",
+  "note": "the world step of SC-08 and SC-12 is from the spec; the wording is a free choice"
+}</code></pre>
+<ul class="tight">
+<li>Sentences are Python format strings over <code>values</code> keys and the ids the fake issues. The judge knows every rendering of every sentence.</li>
+<li>The fake must issue at least <code>action_limit</code> ids (each action makes at most one call), so a long run never runs out.</li>
+<li><code>means</code>, <code>change</code> and <code>judge</code> are readings for the checkers; transcripts leave them out.</li>
+<li>A folder may add sections or fields its spec needs, labelled like any other and named in <code>_about</code>. A field that holds labels rather than spoken words must also go into the check's label keys (<code>LABEL_KEYS</code> in <code>harness/datacheck.py</code>), or the check reads it as words.</li>
+</ul>
+<p><strong>What <code>datacheck.problems()</code> reports:</strong> an unlabelled or failing entry; a World line no entry plays, or a visitor entry whose line no scenario has; a number in a World line no entry is labelled for; a tested moment whose history is not the reference agent's run.</p>
+</section>
+
+<section id="f-fake">
+<h2>The fake and the test-control interface</h2>
+<p>A <strong>fake</strong> is a stand-in for an outside system (one the agent calls through tools, like a booking service). The agent reaches it only through <code>call(tool, args)</code>, as it would the real tools. Tests reach it only through four methods:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Method</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td><code>start</code></td><td>the starting situation of a Given line</td></tr>
+<tr><td><code>force_next</code></td><td>the next answer of one tool, from a World line ("hold call answers taken")</td></tr>
+<tr><td><code>happen</code></td><td>a World line no tool call causes, such as a status changing on its own; changes nothing, and is recorded as not happened, when earlier calls make it impossible. The café has none.</td></tr>
+<tr><td><code>happened</code></td><td>every call with its answer, and what the system now holds</td></tr>
+</tbody>
+</table>
+</div>
+<ul class="tight">
+<li>An unforced call is answered from the fake's own state, as <code>claims.md</code> says the system behaves; open choices come from <code>fake</code> entries of the data file.</li>
+<li>A line like "booking call gets no answer (booked)" is played in full: the booking happens, the agent sees no answer.</li>
+<li>When a forced line disagrees with the fake's state (say after a variant's earlier calls), <strong>the World line wins</strong> and sets the state.</li>
+<li>A result event may carry readings for checkers beside the answer the agent sees.</li>
+</ul>
+<div class="callout">
+<p><strong>Owned systems are not faked.</strong> <code>DECISIONS.md</code> ("What a product's tests run against"): a system the product owns and can run locally is tested for real, on a throwaway store, with switches that only force failures (no answer, hold expired) and never replace its logic. A stand-in is for someone else's system and "forces answers. It does not re-implement the other system's logic." The café's booking system is the product's own, so its scenarios run against it through <code>harness/real.py</code>, which implements <code>start</code>, <code>force_next</code> and <code>call</code>. If the real system answers differently from the World line, the run fails.</p>
+</div>
+</section>
+
+<section id="f-slot">
+<h2>The agent slot and the reference agent</h2>
+<h3>Agent slot</h3>
+<p>An agent is any object with <code>act(events)</code> returning one action: a tool call, a message, or a message and a tool call. The driver plays the World lines around it:</p>
+<ul class="tight">
+<li>the visitor speaks when the agent hands back the turn and the next World line is the visitor's;</li>
+<li>a tool call is answered as the next World line says if that line is about the same tool, otherwise by the fake;</li>
+<li>a World line no call causes is played through <code>happen</code> before the agent's next action, and the agent is not told;</li>
+<li>the conversation ends when the agent sends a message and no visitor line follows; a run stops at the action limit.</li>
+</ul>
+<p><strong>Tested moments</strong> (a recorded history, then one agent action) exist in the café, but whether a real agent is gated that way is an open ruling of the owner's, so the skill adds them only when asked.</p>
+<h3>Reference agent</h3>
+<p><code>ReferenceAgent</code> is plain Python following the table "What the agent does" in <code>rules.md</code>, as <code>model.py</code>'s agent steps state it, saying only data-file sentences. Where it has no branch for a visitor's meaning or a tool's answer, it raises <code>NotImplementedError</code> with the reason, and never fails any other way. Such a stop marks a case no feature file reaches (in the café, the case behind finding F2).</p>
+<p><code>check.replay</code> may give several paths through a scenario when a World line can come before or after an agent step. The test accepts the scenario if every path has the same agent steps; if they differ, the scenario is a finding.</p>
+</section>
+
+<section id="f-checkers">
+<h2>Rule checkers and the message judge</h2>
+<p>A <strong>rule checker</strong> is a function <code>(events, over, ask) -&gt; (verdict, reason)</code> that reads the recorded events of one run and says whether one rule held. <span class="src">references/checkers.md</span></p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Verdict</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><span class="badge badge-pass">holds</span></td><td>The rule held, including when the run never met its case. Every checker runs on every scenario through "no other rule is broken".</td></tr>
+<tr><td><span class="badge badge-fail">breaks</span></td><td>The agent did what the rule forbids, or ended its turn without what the rule asks.</td></tr>
+<tr><td><span class="badge badge-pending">undecided</span></td><td>The agent could still do what is asked because the run stopped early; or the judge could not answer.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A scenario test fails on any <em>breaks</em>, and also fails (with no verdict) on any <em>undecided</em> or if it did not play every World line.</p>
+<h3>Writing a checker</h3>
+<ul class="tight">
+<li><strong>First docstring sentence</strong>: the rule's id and title, then exactly what it tests, so a reader can compare it with the rule text.</li>
+<li><strong>Compare kinds, not names</strong>: which kind of tool was called with which ids and values, read through the data file. A tool's name is a free choice and carries no verdict.</li>
+<li><strong>Meaning goes to the judge</strong>: <code>ask(text, question)</code> with a yes/no question named in <code>judge_questions</code>. Exact facts, such as a confirmation id in a message, are plain string tests.</li>
+<li><strong>The turn rule</strong> (owner's ruling of 2026-11-19): for "tell the visitor X and ask Y", read all the agent's messages of one turn together. Break only when the turn ended without every part; undecided while it is open.</li>
+<li><strong>Another rule's row</strong>: where "What the agent does" gives a case to another rule, the checker stops there on purpose, says so in a comment, and <code>unchecked_sentences.json</code> lists it.</li>
+<li><strong>The reason</strong> names the event index and what the agent did.</li>
+</ul>
+<p>Each checker's tests: an agent that breaks the rule gets <em>breaks</em>; the reference agent gets <em>holds</em> on every scenario; turn-rule checkers show two parts in two messages hold and a turn with one part breaks; a failing Then quotes the full rule text and every message and call.</p>
+<h3><code>unchecked_sentences.json</code></h3>
+<p>Per rule, each sentence its checker does not check (or checks only in part), quoted word for word, with the part not checked and the reason. An empty list means fully checked. Rows of "What the agent does" no checker checks go under <code>rows_not_checked</code>. A test checks that every rule is there and every quote is in its rule.</p>
+<h3>The message judge</h3>
+<p><code>MessageJudge</code> answers questions like "Does this message propose a specific table to the visitor and ask whether to book it?". A sentence from the data file's <code>agent</code> section is answered from its recorded <code>judge</code> answers with no model call; any other sentence goes to an LLM, and a judge built without one raises, leaving the verdict undecided. So a lane 1 run makes no model call, and a test proves it.</p>
+<p>A real agent words messages freely and needs an LLM judge, plugged in as <code>MessageJudge(ask_llm)</code> in the <code>judge</code> fixture of <code>tests/conftest.py</code>. This skill leaves that fixture with no LLM; wiring one in is agent eval's work. For each new judge question it writes cases in the café's <code>judge_cases.json</code> form (some free-wording messages that should get yes, more that should get no) and <strong>does not run them</strong>: each case costs a model call and waits for the owner's go.</p>
+<h3>Step functions</h3>
+<p><code>tests/test_scenarios.py</code> binds the sentences: <code>@given</code> for the starting situation, a catch-all <code>@when</code> that appends each World line, <code>@then("rule {rule_id} holds: {title}")</code> that also asserts the title matches <code>rules.md</code>, and <code>@then("no other rule is broken")</code>. <code>tests/conftest.py</code> adds <code>--agent</code> (what fills the slot, for example <code>--agent break-R-03</code>) and <code>--out</code> (one transcript and verdict file per run).</p>
+</section>
+
+<section id="f-mutation">
+<h2>The mutation test (step 9)</h2>
+<p><strong>Mutation testing</strong> checks the checkers: deliberately broken copies of the agent must each fail a test. Step 9 sends one fresh-context subagent the brief in <code>references/variants.md</code>. It is a different hand from the one that wrote the checkers, so the checkers' blind spots are not copied into the variants. <span class="src">references/variants.md</span></p>
+<ul class="tight">
+<li><strong>Reads only</strong> <code>rules.md</code>, <code>scenarios.md</code>, <code>data.json</code>, <code>harness/agents.py</code>, <code>slot.py</code>, <code>data.py</code>, <code>variant_results.py</code>. Must not open the checkers, <code>unchecked_sentences.json</code> or the checker tests until <code>variant_results.json</code> is committed.</li>
+<li><strong>Each variant</strong> subclasses <code>ReferenceAgent</code> with exactly one fault, sets <code>name</code> (<code>break-&lt;rule&gt;-call</code> or <code>-message</code>), <code>rule</code>, <code>fault</code> and <code>breaks</code> (the rule's words, quoted).</li>
+<li><strong>Coverage</strong>: one variant per cited rule; a call variant and a message variant for rules asking for both. Message faults include claiming something is done when it is not, leaving out a named part, skipping a question.</li>
+<li>A new sentence gets its own <code>agent</code> entry labelled "free choice" with judge answers.</li>
+<li><strong>Reach</strong>: each variant must behave differently from the reference agent in at least one runnable scenario.</li>
+<li>Then run <code>variant_results.py</code> and <code>pytest</code>, fix nothing, keep every variant as written.</li>
+</ul>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Outcome</th><th>Meaning</th><th>What follows</th></tr></thead>
+<tbody>
+<tr><td><span class="badge badge-pass">caught</span></td><td>its own rule breaks in at least one scenario</td><td>nothing</td></tr>
+<tr><td><span class="badge badge-pending">caught only by another rule</span></td><td>its own rule never breaks; another does</td><td>its checker misses the words, or no scenario reaches them</td></tr>
+<tr><td><span class="badge badge-fail">survived</span></td><td>every scenario's test passes</td><td>the same, and nothing else noticed</td></tr>
+</tbody>
+</table>
+</div>
+<p>For each variant not caught: either fix its rule's checker and rerun, or write a finding and list the words in <code>unchecked_sentences.json</code>. A variant with no break anywhere whose tests still end without a verdict stops the script for a person. A known reason goes in the script's <code>NOTES</code>.</p>
+</section>
+
+<section id="f-findings">
+<h2>Findings for the spec (step 10)</h2>
+<p><code>spec_findings.json</code> is how this skill reports spec problems back. One finding per: scenario left out in step 1; case only a missing scenario could reach (step 9); free choice that is really a system fact or owner decision; rule sentence that disagrees with its own rows of "What the agent does"; scenario whose model paths take different agent steps.</p>
+<p>Fields, from <code>assets/spec_findings.template.json</code>: <code>id</code>, <code>class</code> (Lies, Gap or Unclear), <code>severity</code> (Important or Nit), <code>where</code>, <code>scenario</code>, <code>rule</code>, <code>quote</code>, <code>evidence</code>, <code>missing_lines</code> (the spec lines that would fix it, written out), <code>pattern</code> (the general form, so every instance can be fixed) and <code>bdd_side_ready</code> (what the test side adds once the spec changes). A scenario whose case lies outside the conversation can get no World lines; its finding proposes dropping it. A test checks every finding exists and names its rule.</p>
+</section>
+
+<section id="f-verify">
+<h2>Verify (step 11) and report (step 12)</h2>
+<p>Run inside the test folder, in order; each needs the one before to pass.</p>
+<pre><code>uv run python generate_features.py --check   # 11.1 drift check and data-file checks
+uv run pytest tests/test_scenarios.py         # 11.2 reference agent passes every feature file
+uv run python variant_results.py --check      # 11.3 mutation test: rerun equals variant_results.json
+uv run pytest                                 # 11.4 the whole suite</code></pre>
+<p>The skill's own <code>verify.txt</code> runs 11.1, the whole suite and 11.3 on the café example for any change to the skill. Its <code>reads.txt</code> adds the café spec and the café product's <code>cafe_agent/</code> and <code>throwaway_store.py</code>, so changing those also runs these checks: "about 4 minutes together", a cost the owner accepted on 2026-12-02. No command calls a model.</p>
+<p><strong>The report</strong> gives: the folder and counts of feature files, checkers and variants; the step 1 list; each command's output; variants by outcome with the fix or finding for each one not caught; each rule's unchecked sentences; the findings and their count; the free-choice entries a person should confirm; and what lane 1 cannot show: whether a real agent's free wording gets the right verdict (needs a model call and the owner's go), and whether the claims about outside systems are true (only the owner can confirm).</p>
+</section>
+
+<section id="f-cafe">
+<h2>The café example in numbers</h2>
+<p>The finished test folder is <code>.claude/skills/agent-spec-to-pytest-bdd/examples/cafe/</code>, built from <code>.claude/skills/agent-spec/examples/cafe/spec/</code>; the product is <code>examples/cafe_reservation_agent/</code>.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Item</th><th>Count</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Scenarios in the spec / feature files</td><td>63 / 63</td><td><code>scenarios.md</code>, <code>features/</code></td></tr>
+<tr><td>Rules / rule checkers</td><td>17 / 17 (R-01 to R-17)</td><td><code>rules.md</code>, <code>harness/checkers.py</code></td></tr>
+<tr><td>Broken variants in the mutation test</td><td>39: 38 caught, 1 caught only by another rule, 0 survived</td><td><code>variant_results.json</code></td></tr>
+<tr><td>Agent sentences / judge questions</td><td>50 / 19</td><td><code>data.json</code></td></tr>
+<tr><td>Open findings</td><td>1 (F2; F1 was applied to the spec)</td><td><code>spec_findings.json</code></td></tr>
+<tr><td>Action limit</td><td>10 (free choice)</td><td><code>data.json</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>The one not caught.</strong> <code>break-R-04-message</code> should break R-04's "holds the changed table, and asks again". No scenario has a changed table answered "held", so the variant was placed at a failed release instead, where R-01 caught it. That gap is finding F2, which proposes a new scenario "Party size changed with the yes, old hold released, changed table held".</p>
+<p><strong>Scenarios not yet playable.</strong> <code>harness/not_yet_built.py</code> holds scenarios the booking system cannot yet play, marked as strict expected failures naming the slice that will fix them; it is empty now.</p>
+</section>
+
+<section id="f-rules">
+<h2>Rules and gotchas</h2>
+<ol class="issues">
+<li><strong>Never edit a feature file by hand.</strong> Change the spec, then regenerate.</li>
+<li><strong>Never edit the spec.</strong> Write a finding instead.</li>
+<li><strong>Every invented value goes in <code>data.json</code></strong> with a label; a test finds every value of every run there.</li>
+<li><strong>Checkers compare tool kinds and values, not names.</strong> Names change once the architecture notes fix them.</li>
+<li><strong>Write <code>variant_results.json</code> before changing any checker</strong>, and never change a variant to make it caught.</li>
+<li><strong>Keep the variant writer blind</strong> to the checkers until results are committed.</li>
+<li><strong>The reference agent only fails with <code>NotImplementedError</code></strong>, never another error.</li>
+<li><strong>No model calls in lane 1.</strong> Write judge cases, don't run them.</li>
+<li><strong>The café paths</strong> to agent-spec's scripts are relative to the skill's <code>examples/</code> and only work there; a new test folder finds them from the repo root.</li>
+<li><strong>Don't copy what the skill doesn't build</strong>: the café's probe, gate and LLM-judge files.</li>
+</ol>
+</section>
+
+<section id="f-gloss">
+<h2>Glossary</h2>
+<dl class="gloss">
+<dt>Agent spec</dt><dd>The folder agent-spec writes: <code>claims.md</code>, <code>rules.md</code>, <code>model.py</code>, <code>scenarios.md</code>.</dd>
+<dt>Claim</dt><dd>A fact the spec relies on about an outside system or the business, with id like C-07.</dd>
+<dt>Rule</dt><dd>What the agent must do, with id like R-02 and a title; <code>rules.md</code> ends with the table "What the agent does".</dd>
+<dt>Scenario</dt><dd>A numbered story of one conversation (SC-08), kind "model path" or "conversational", citing rules.</dd>
+<dt>World line</dt><dd>One numbered line of a scenario: what the visitor or an outside system does. The agent's own moves are not written.</dd>
+<dt>BDD</dt><dd>Behaviour-driven development: tests written as Given / When / Then sentences.</dd>
+<dt>pytest-bdd</dt><dd>Python library that runs <code>.feature</code> files as pytest tests.</dd>
+<dt>Feature file</dt><dd>One generated test file per runnable scenario.</dd>
+<dt>Drift check</dt><dd><code>generate_features.py --check</code>: fails when feature files or data file no longer match the spec.</dd>
+<dt>Data file</dt><dd><code>data.json</code>: every value the spec leaves open, labelled.</dd>
+<dt>Free choice</dt><dd>A value the builder picked; the owner should confirm those that matter.</dd>
+<dt>Fake</dt><dd>A stand-in for someone else's system that forces the answers World lines name.</dd>
+<dt>Test-control interface</dt><dd>The fake's four test-only methods: <code>start</code>, <code>force_next</code>, <code>happen</code>, <code>happened</code>.</dd>
+<dt>Agent slot</dt><dd>The socket an agent plugs into: anything with <code>act(events)</code>.</dd>
+<dt>Reference agent</dt><dd>Scripted Python agent that follows the rules exactly; must pass everything.</dd>
+<dt>Broken variant</dt><dd>The reference agent with exactly one rule broken; must fail.</dd>
+<dt>Mutation test</dt><dd>Running all variants to check the checkers catch each broken rule.</dd>
+<dt>Rule checker</dt><dd>Function judging one rule on one run: holds, breaks or undecided.</dd>
+<dt>Message judge</dt><dd>Answers yes/no questions about what a message means; from recorded answers in lane 1, from an LLM later.</dd>
+<dt>Turn rule</dt><dd>The messages of one agent turn are read together when a rule asks for several parts.</dd>
+<dt>Finding</dt><dd>A spec problem, written to <code>spec_findings.json</code> for agent-spec's update mode.</dd>
+<dt>Lane 1 / lane 2</dt><dd>Lane 1: every commit, scripted agents, no model. Lane 2: the real agent with an LLM user, measured by agent eval.</dd>
+<dt>Tested moment</dt><dd>A recorded history then one agent action; added only on request.</dd>
+</dl>
+</section>
+
+<section id="f-unclear">
+<h2>Unclear or contradictory points in the files</h2>
+<ol class="issues">
+<li><strong>Stale pass count.</strong> SKILL.md step 11.2 says "the café: 17 of 17". The café spec and <code>features/</code> now hold 63 scenarios and 63 feature files.</li>
+<li><strong>Stale checker range.</strong> <code>references/checkers.md</code> says the café's <code>checkers.py</code> "has one per rule, R-01 to R-11". It has 17, R-01 to R-17.</li>
+<li><strong>Fake or no fake.</strong> The skill's description promises "a fake of each outside system", and step 4's "Done when" assumes one. The café has none: its booking system belongs to the product, so it runs for real (<code>DECISIONS.md</code>). Step 4 mentions this, but the description and exit test don't say how to handle an owned system.</li>
+<li><strong>Place in the chain.</strong> <code>DECISIONS.md</code> puts BDD tests before architecture notes; the café test folder, though, imports the built booking system and cites the architecture notes (AD-4), so in practice it follows the implementation after its first pass.</li>
+<li><strong>Label keys.</strong> <code>data-file.md</code> itself notes that the café's <code>LABEL_KEYS</code> contains <code>model_step</code> but not <code>model_steps</code>, so the check would read <code>model_steps</code> as spoken words.</li>
+<li><strong>Extra café options and sections.</strong> Step 8 names <code>--agent</code> and <code>--out</code>; the café's <code>conftest.py</code> also has <code>--from</code> and <code>--run-id</code>, which the skill neither asks for nor excludes. The café's <code>data.json</code> also has <code>moments</code>, <code>probe_prompts</code>, <code>probe_moments</code> and <code>tool_use_id</code>, beyond the sections table.</li>
+<li><strong>Older variants outside the brief.</strong> The café's <code>agents.py</code> has two earlier variants, <code>break-R-03</code> and <code>break-R-11</code>, that do not follow the brief's naming and are not in the <code>SLICE_C</code> tuple, so <code>variant_results.json</code> does not score them.</li>
+</ol>
+</section>
+
+<div class="checkself">
+<p class="eyebrow">Check yourself: predict, then open</p>
+<details class="predict"><summary>The reference agent reaches a case it has no branch for. What should happen, and what does it tell you?</summary><p>It raises <code>NotImplementedError</code> with the reason; any other error is a bug. If a feature file hits it, the run stops with no verdict. A stop no feature file reaches marks a case the scenarios do not cover, which may deserve a finding.</p></details>
+<details class="predict"><summary>A checker needs to know whether a message "says the table is booked". Can it just search the text for "booked"?</summary><p>No. Meaning goes to the message judge through <code>ask(text, question)</code> with a question in <code>judge_questions</code>. Only exact facts, such as the confirmation id inside a message, are plain string tests.</p></details>
+</div>
+
+</div>
+
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.tab[data-tab]');
+  function show(name) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).classList.toggle('active', on);
+    });
+    try { localStorage.setItem('bdd-page-tab', name); } catch (e) {}
+  }
+  function panelOf(el) { var p = el && el.closest('.tab-panel'); return p ? p.id.replace('panel-', '') : null; }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(t.getAttribute('data-tab')); window.scrollTo(0, 0); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      n.focus(); n.click();
+    });
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var el = document.getElementById(a.getAttribute('href').slice(1));
+    if (!el) return;
+    e.preventDefault();
+    var p = panelOf(el);
+    if (p) show(p);
+    history.replaceState(null, '', '#' + el.id);
+    el.scrollIntoView();
+  });
+  var start = null, h = location.hash.slice(1);
+  if (h && document.getElementById(h)) start = panelOf(document.getElementById(h));
+  if (!start) { try { start = localStorage.getItem('bdd-page-tab'); } catch (e) {} }
+  show(start === 'full' ? 'full' : 'simple');
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>
+</body>
+</html>

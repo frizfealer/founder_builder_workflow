@@ -1,0 +1,1594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The manage skill</title>
+<style>
+:root {
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --bg: #fafaf8; --bg-surface: #ffffff; --bg-code: #1e1e2e; --bg-nav: #2c2c3a;
+  --bg-tab: #e8e6e1; --bg-tab-active: #ffffff; --bg-badge-pass: #ddf4dd; --bg-badge-fail: #fdd;
+  --bg-badge-pending: #fff3cd; --bg-copy: #f0eeeb; --bg-highlight: #fff9e6;
+  --text: #2c2c2c; --text-muted: #6b6b6b; --text-label: #4a4a4a; --text-nav: #e8e6e1;
+  --text-code: #cdd6f4; --text-badge-pass: #1a7a1a; --text-badge-fail: #a33; --text-badge-pending: #856404;
+  --border: #d4d0c8; --border-light: #eae7e0; --accent: #4a6fa5; --accent-hover: #3a5a8a;
+  --diagram-source: #0f7a6b; --diagram-transform: #a15c00; --diagram-outcome: #6a4c93;
+  --code-comment: #8a8fa3; --code-string: #9ece6a; --code-keyword: #c586c0; --code-literal: #e0af68;
+  --radius: 6px; --shadow-sm: 0 1px 3px rgba(0,0,0,0.06); --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --measure: 68ch;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body { font-family: var(--font-body); color: var(--text); background: var(--bg); line-height: 1.65; margin: 0; padding: 2rem; max-width: 1100px; margin: 0 auto; }
+p, li, blockquote, dt, dd, .prose { max-width: var(--measure); }
+td p, td li, th p, .toc li, .toc p, .full-width { max-width: none; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.25; margin-top: 2.5rem; margin-bottom: 0.75rem; }
+h1 { font-size: 2rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; }
+h2 { font-size: 1.5rem; color: var(--accent); }
+h3 { font-size: 1.15rem; }
+h4 { font-size: 1rem; color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; background: var(--bg-surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+th, td { padding: 0.65rem 1rem; text-align: left; border-bottom: 1px solid var(--border-light); vertical-align: top; }
+th { background: var(--bg-tab); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-label); }
+tr:hover td { background: var(--bg-highlight); }
+details { margin: 0.75rem 0; border: 1px solid var(--border-light); border-radius: var(--radius); background: var(--bg-surface); }
+summary { padding: 0.75rem 1rem; cursor: pointer; font-weight: 600; user-select: none; }
+summary:hover { background: var(--bg-highlight); }
+details[open] summary { border-bottom: 1px solid var(--border-light); }
+details > *:not(summary) { padding: 0 1rem; }
+pre { background: var(--bg-code); color: var(--text-code); padding: 1.25rem; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.55; box-shadow: var(--shadow-md); }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--bg-tab); padding: 0.15em 0.4em; border-radius: 3px; }
+pre code { background: none; padding: 0; font-size: inherit; }
+.badge { display: inline-block; padding: 0.2em 0.7em; border-radius: 999px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
+.badge-pass { background: var(--bg-badge-pass); color: var(--text-badge-pass); }
+.badge-fail { background: var(--bg-badge-fail); color: var(--text-badge-fail); }
+.badge-pending { background: var(--bg-badge-pending); color: var(--text-badge-pending); }
+.eyebrow { font-family: var(--font-body); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.copy-btn { display: inline-flex; align-items: center; gap: 0.4em; padding: 0.4em 0.9em; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-copy); color: var(--text-muted); font-family: var(--font-body); font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.copy-btn:hover { background: var(--bg-surface); border-color: var(--accent); color: var(--accent); }
+.copy-btn.copied { background: var(--bg-badge-pass); color: var(--text-badge-pass); border-color: var(--text-badge-pass); }
+.flow-diagram { text-align: center; margin: 1.5rem 0; padding: 1rem; background: var(--bg-surface); border-radius: var(--radius); border: 1px solid var(--border-light); overflow-x: auto; }
+.flow-diagram svg { width: 100%; min-width: 1000px; height: auto; }
+.flow-diagram p { margin-inline: auto; }
+.card { background: var(--bg-surface); border: 1px solid var(--border-light); border-radius: var(--radius); padding: 1.25rem; margin: 1rem 0; box-shadow: var(--shadow-sm); }
+@media (max-width: 768px) {
+  body { padding: 1rem; }
+  h1 { font-size: 1.5rem; }
+  table { font-size: 0.88rem; }
+  th, td { padding: 0.5rem 0.65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media print {
+  body { max-width: none; padding: 0; }
+  details { border: none; }
+  .copy-btn { display: none; }
+  .topnav { position: static; }
+  pre { box-shadow: none; border: 1px solid var(--border); }
+  .flow-diagram { overflow-x: visible; }
+  .flow-diagram svg { min-width: 0; }
+}
+
+/* ---- supplemental ---- */
+.topnav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border-light); padding: 0.5rem 0; margin: 0 0 1rem; }
+.topnav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; max-width: none; }
+.topnav li { max-width: none; font-size: 0.88rem; }
+.topnav a { color: var(--text-muted); }
+.topnav a:hover { color: var(--accent); }
+.callout { border-left: 4px solid var(--accent); background: var(--bg-surface); padding: 0.9rem 1.1rem; margin: 1.25rem 0; border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow-sm); }
+.callout p { margin: 0.35rem 0; }
+.callout.warn { border-left-color: var(--text-badge-pending); background: var(--bg-badge-pending); }
+.src { display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); background: var(--bg-copy); border: 1px solid var(--border-light); border-radius: 3px; padding: 0 0.35em; margin-left: 0.25em; white-space: nowrap; font-style: normal; }
+td .src { white-space: normal; }
+.table-wrap { overflow-x: auto; }
+.table-wrap table { min-width: 640px; }
+.muted { color: var(--text-muted); }
+.small { font-size: 0.9rem; }
+figcaption { font-size: 0.9rem; color: var(--text-muted); max-width: var(--measure); margin: 0.5rem auto 0; text-align: left; }
+.btnrow { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin: 0.5rem 0 1rem; }
+dl.gloss { display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr; gap: 0.1rem 1.25rem; margin: 1rem 0; }
+dl.gloss dt { font-weight: 700; padding: 0.55rem 0; border-top: 1px solid var(--border-light); }
+dl.gloss dd { margin: 0; padding: 0.55rem 0; border-top: 1px solid var(--border-light); max-width: none; }
+@media (max-width: 640px) { dl.gloss { grid-template-columns: 1fr; } dl.gloss dd { border-top: none; padding-top: 0; } }
+ol.issues li { margin: 0.5rem 0; }
+.path { counter-reset: step; list-style: none; padding: 0; margin: 1rem 0; }
+.path li { counter-increment: step; position: relative; padding: 0.45rem 0 0.45rem 2.4rem; border-top: 1px solid var(--border-light); }
+.path li::before { content: counter(step); position: absolute; left: 0; top: 0.45rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.85rem; text-align: center; line-height: 1.6rem; }
+.checkself { border: 1px dashed var(--accent); border-radius: var(--radius); padding: 0.75rem 1rem; margin: 1.75rem 0; background: var(--bg-surface); }
+.checkself .eyebrow { margin: 0 0 0.5rem; color: var(--accent); }
+details.predict { margin: 0.5rem 0; }
+details.predict summary { font-weight: 600; }
+details.predict p { padding-top: 0.6rem; padding-bottom: 0.6rem; margin: 0; }
+.copy-fallback { width: 100%; min-height: 8rem; font-family: var(--font-mono); font-size: 0.8rem; margin-top: 0.5rem; display: none; }
+.copy-fallback.show { display: block; }
+
+/* ---- language switch ---- */
+.lang-zh { display: none; }
+html.zh .lang-en { display: none; }
+html.zh .lang-zh { display: block; }
+:lang(zh-Hant) { font-family: var(--font-body), 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif; }
+:lang(zh-Hant) h1, :lang(zh-Hant) h2, :lang(zh-Hant) h3, :lang(zh-Hant) h4 { font-family: var(--font-display), 'PingFang TC', 'Noto Serif TC', 'Microsoft JhengHei', serif; }
+:lang(zh-Hant) p, :lang(zh-Hant) li, :lang(zh-Hant) .prose, :lang(zh-Hant) figcaption { max-width: 42em; }
+:lang(zh-Hant) td p, :lang(zh-Hant) td li, :lang(zh-Hant) .toc li, :lang(zh-Hant) .topnav li, :lang(zh-Hant) .eyebrow { max-width: none; }
+.langswitch { display: flex; justify-content: flex-end; gap: 0; margin: 0 0 0.5rem; }
+.langswitch button { font-family: var(--font-body); font-size: 0.85rem; font-weight: 600; padding: 0.35em 0.9em; border: 1px solid var(--border); background: var(--bg-copy); color: var(--text-label); cursor: pointer; }
+.langswitch button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.langswitch button:last-child { border-radius: 0 var(--radius) var(--radius) 0; border-left: none; }
+.langswitch button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.topnav .langlink { margin-left: auto; }
+.linklike { font: inherit; font-size: 0.88rem; font-weight: 600; background: none; border: 1px solid var(--border); border-radius: var(--radius); padding: 0 0.6em; color: var(--accent); cursor: pointer; }
+.linklike:hover { border-color: var(--accent); }
+@media print { .langswitch, .langlink { display: none; } }
+
+/* ---- version tabs ---- */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin: 0 0 1.25rem; }
+.tab { padding: 0.6rem 1.2rem; cursor: pointer; font-weight: 600; font-size: 0.95rem; font-family: var(--font-body); border: none; background: var(--bg-tab); color: var(--text-label); border-radius: var(--radius) var(--radius) 0 0; margin-right: 2px; }
+.tab:hover { background: var(--bg-surface); color: var(--text); }
+.tab.active { background: var(--bg-surface); color: var(--accent); border-bottom: 2px solid var(--accent); margin-bottom: -2px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+/* simple view */
+.topnav .sep { color: var(--border); }
+.part { margin-top: 3.5rem; padding-top: 0.5rem; border-top: 3px double var(--border); }
+.part > .eyebrow { margin-bottom: 0; }
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 1rem 0; }
+.role { background: var(--bg-surface); border: 1px solid var(--border-light); border-top: 3px solid var(--accent); border-radius: var(--radius); padding: 0.8rem 1rem; }
+.role h3 { margin: 0 0 0.3rem; font-size: 1.05rem; }
+.role p { margin: 0; font-size: 0.95rem; }
+.role .ro { font-size: 0.8rem; color: var(--text-muted); }
+ol.jobs li, ul.tight li { margin: 0.35rem 0; }
+#panel-simple figcaption { font-size: 0.92rem; }
+@media print { .tabs { display: none; } .tab-panel { display: block !important; } }
+</style>
+<noscript><style>.copy-btn, .langswitch, .langlink, .tabs { display: none !important; } .tab-panel { display: block !important; } #panel-full { border-top: 2px solid var(--accent); margin-top: 3rem; } .lang-zh { display: block !important; border-top: 2px solid var(--accent); margin-top: 3rem; }</style></noscript>
+</head>
+<body>
+<div class="tabs" role="tablist" aria-label="Page version">
+  <button class="tab" role="tab" type="button" id="tab-simple" aria-controls="panel-simple" data-tab="simple">Simple</button>
+  <button class="tab" role="tab" type="button" id="tab-full" aria-controls="panel-full" data-tab="full">Full guide · 完整版</button>
+</div>
+<div class="tab-panel" role="tabpanel" id="panel-simple" aria-labelledby="tab-simple" lang="en">
+
+<p class="eyebrow">founder-builder-workflow · the /manage command · 2026-12-04</p>
+<h1>The manage skill, simply</h1>
+
+<nav class="topnav" aria-label="Sections">
+  <ul>
+    <li><a href="#s-idea">The idea</a></li>
+    <li><a href="#s-flow">How a run goes</a></li>
+    <li><a href="#s-who">Who does what</a></li>
+    <li><a href="#s-stops">When it needs you</a></li>
+    <li><a href="#s-you">Your part</a></li>
+    <li class="sep" aria-hidden="true">|</li>
+    <li><a href="#s-steps">Details: the 9 steps</a></li>
+    <li><a href="#s-retries">Retries</a></li>
+    <li><a href="#s-taskfile">Task file</a></li>
+    <li><a href="#s-safety">Safety</a></li>
+    <li><a href="#s-records">Records</a></li>
+    <li><a href="#s-words">Words</a></li>
+  </ul>
+</nav>
+
+<!-- ================= PART 1 ================= -->
+
+<section id="s-idea">
+<h2>The idea</h2>
+<div class="callout">
+<p><strong>You decide <em>what</em> to build. The manager builds it without you watching, and never stops to ask.</strong></p>
+<p>You write tasks and mark the ones you want done as <strong>Ready</strong>. Running <code>/manage</code> starts a <em>manager</em> (a Claude session) that builds those tasks. Separate agents check each one, and passing work is merged. When something truly needs you, the manager <strong>parks</strong> that task: it writes your question into the task and moves on to the next. Afterwards you read one report, <code>tasks/RUNS.md</code>.</p>
+</div>
+<p>Three ideas carry the whole design:</p>
+<ul class="tight">
+<li><strong>Nobody grades their own work.</strong> The agent that builds a task never checks it.</li>
+<li><strong>Rules are enforced by scripts, not by memory.</strong> Anything a script can decide (is this file protected? did the tests pass?), a script decides.</li>
+<li><strong>Park, don't ask.</strong> A blocked task waits for you; the other tasks keep going.</li>
+</ul>
+</section>
+
+<section id="s-flow">
+<h2>How a run goes</h2>
+<figure class="flow-diagram" role="group" aria-labelledby="s-flow-cap">
+<svg viewBox="0 0 1000 330" role="img" aria-labelledby="s-flow-title s-flow-desc" font-family="'Source Sans 3','Segoe UI',system-ui,sans-serif">
+  <title id="s-flow-title">One /manage run</title>
+  <desc id="s-flow-desc">You set tasks Ready. The manager picks up to 3, builds each in its own copy of the repo, has another agent check it, and merges passing tasks one at a time, then writes a report. A failed check gets one retry. Build, check or merge can instead park a task as Needs you, which also goes into the report.</desc>
+  <defs>
+    <marker id="s-fl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/>
+    </marker>
+  </defs>
+  <g font-size="14" text-anchor="middle">
+    <rect x="15" y="90" width="140" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="85" y="120" font-weight="700" fill="var(--text)">You</text>
+    <text x="85" y="140" font-size="12" fill="var(--text-muted)">mark tasks Ready</text>
+
+    <rect x="181" y="90" width="140" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="251" y="120" font-weight="700" fill="var(--text)">Pick</text>
+    <text x="251" y="140" font-size="12" fill="var(--text-muted)">up to 3 tasks</text>
+
+    <rect x="347" y="90" width="140" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="417" y="120" font-weight="700" fill="var(--text)">Build</text>
+    <text x="417" y="140" font-size="12" fill="var(--text-muted)">each in its own copy</text>
+
+    <rect x="513" y="90" width="140" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="583" y="120" font-weight="700" fill="var(--text)">Check</text>
+    <text x="583" y="140" font-size="12" fill="var(--text-muted)">by a different agent</text>
+
+    <rect x="679" y="90" width="140" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+    <text x="749" y="120" font-weight="700" fill="var(--text)">Merge</text>
+    <text x="749" y="140" font-size="12" fill="var(--text-muted)">one at a time</text>
+
+    <rect x="845" y="90" width="140" height="70" rx="8" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+    <text x="915" y="120" font-weight="700" fill="var(--text)">Report</text>
+    <text x="915" y="140" font-size="12" fill="var(--text-muted)">tasks/RUNS.md</text>
+
+    <rect x="430" y="250" width="306" height="62" rx="8" fill="var(--bg-surface)" stroke="var(--text-badge-fail)" stroke-width="2" stroke-dasharray="7 4"/>
+    <text x="583" y="276" font-weight="700" fill="var(--text)">Park → "Needs you"</text>
+    <text x="583" y="296" font-size="12" fill="var(--text-muted)">question saved in the task; others keep going</text>
+  </g>
+  <g stroke="var(--text-muted)" stroke-width="1.6" fill="none" marker-end="url(#s-fl-arrow)">
+    <line x1="155" y1="125" x2="179" y2="125"/>
+    <line x1="321" y1="125" x2="345" y2="125"/>
+    <line x1="487" y1="125" x2="511" y2="125"/>
+    <line x1="653" y1="125" x2="677" y2="125"/>
+    <line x1="819" y1="125" x2="843" y2="125"/>
+  </g>
+  <path d="M583,90 C583,40 417,40 417,88" stroke="var(--diagram-transform)" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#s-fl-arrow)"/>
+  <text x="500" y="38" font-size="12" text-anchor="middle" fill="var(--diagram-transform)">fails → one fresh retry</text>
+  <g stroke="var(--text-badge-fail)" stroke-width="1.4" fill="none" marker-end="url(#s-fl-arrow)">
+    <path d="M417,160 V205 H520 V248"/>
+    <line x1="583" y1="160" x2="583" y2="248"/>
+    <path d="M749,160 V205 H646 V248"/>
+  </g>
+  <path d="M736,281 H915 V162" stroke="var(--text-badge-fail)" stroke-width="1.4" fill="none" marker-end="url(#s-fl-arrow)"/>
+  <text x="430" y="200" font-size="12" fill="var(--text-badge-fail)">needs you</text>
+</svg>
+<figcaption id="s-flow-cap">Tasks are built side by side, but merged one at a time, each re-tested on top of what merged before it. "Its own copy" is a git <em>worktree</em>: a separate folder on the task's own branch, so parallel tasks never touch each other's files.</figcaption>
+</figure>
+<p>The run ends when no Ready task is left, or after 10 merges since your last review (see <a href="#s-you">Your part</a>).</p>
+<div class="btnrow">
+  <button class="copy-btn" type="button" data-copy="s-dryrun">Copy prompt: preview the next run</button>
+</div>
+<textarea class="copy-fallback" id="fb-s-dryrun" readonly aria-label="Copy this text manually"></textarea>
+<template id="cp-s-dryrun">Run /manage --dry-run in this repo and tell me in plain words: which Ready tasks the next run would take together, which it leaves out and why, and how many merges are left before I need to set a review tag.</template>
+</section>
+
+<section id="s-who">
+<h2>Who does what</h2>
+<div class="roles">
+  <div class="role"><h3>You</h3><p>Write tasks, mark them Ready, answer parked questions, read the report.</p></div>
+  <div class="role"><h3>Manager</h3><p>Runs the steps: hands out work, runs the checks, merges, parks, writes the report. The only one that commits to your working branch (<code>re-create-from-scratch</code>).</p></div>
+  <div class="role"><h3>Builder</h3><p>Builds one task in its own copy and writes a test that proves it's done.</p><p class="ro">can edit</p></div>
+  <div class="role"><h3>Reviewer</h3><p>A fresh agent that checks the change against the task's goal. Sees the diff, not the builder's own story.</p><p class="ro">read-only</p></div>
+  <div class="role"><h3>Advisor</h3><p>A second opinion: checks some goals, and decides whether a stuck task can go on without you.</p><p class="ro">read-only</p></div>
+  <div class="role"><h3>Scripts</h3><p><code>tasks.py</code> and <code>checks.py</code> decide every yes/no rule. A hook blocks dangerous commands like <code>git push</code>.</p></div>
+</div>
+</section>
+
+<section id="s-stops">
+<h2>When it needs you</h2>
+<p>Only four reasons ever stop a task for you. Anything else, the manager decides itself, choosing whatever is easiest to undo and noting it under "Decided for you" in the report.</p>
+<table>
+<thead><tr><th>Reason</th><th>Plain meaning</th><th>Example</th><th>Second opinion first?</th></tr></thead>
+<tbody>
+<tr><td><code>owner-fact</code></td><td>Only you know the answer.</td><td>"Which booking system does the café use?"</td><td><span class="badge badge-pending">advisor asked</span></td></tr>
+<tr><td><code>permission</code></td><td>It needs your OK.</td><td>Spending money, deleting files, editing a protected file like <code>DECISIONS.md</code>.</td><td><span class="badge badge-fail">parks at once</span></td></tr>
+<tr><td><code>your-action</code></td><td>Only you can do the next step.</td><td>Log in again, top up credit, check something by hand.</td><td><span class="badge badge-fail">parks at once</span></td></tr>
+<tr><td><code>failed</code></td><td>It still fails after its retry.</td><td>Review fails twice.</td><td><span class="badge badge-pending">advisor asked</span></td></tr>
+</tbody>
+</table>
+<p class="small muted">"Advisor asked" means the advisor first looks for a way to continue without you. If it finds one, the task goes on once more.</p>
+</section>
+
+<section id="s-you">
+<h2>Your part</h2>
+<ol class="jobs">
+<li><strong>Write tasks and mark them Ready.</strong> A task is one file, <code>tasks/&lt;id&gt;.json</code>, that says what "done" means and who checks it. Once a task is Ready, its goal is locked: only you change it.</li>
+<li><strong>Read <code>tasks/RUNS.md</code></strong> after a run. It lists what merged, what was parked and why, and what was decided for you.</li>
+<li><strong>Answer parked tasks</strong> (status "Needs you"), then mark them Ready again. The next run picks up where it left off.</li>
+<li><strong>Approve proposed tasks.</strong> Agents may suggest new tasks for problems they found. Each starts with a short <em>why</em>. You choose Ready, change or drop.</li>
+<li><strong>Set a review tag</strong> after you've looked at merged work: <code>git tag review/2026-12-05 re-create-from-scratch</code>. Without it, runs stop merging after 10 merges. This is your brake.</li>
+</ol>
+<div class="callout warn">
+<p><strong>During a run, don't commit in the main folder.</strong> The manager notices and stops the run safely (nothing is lost). To work in parallel, use your own worktree: <code>git worktree add ../my-work -b my-work</code>.</p>
+</div>
+</section>
+
+<!-- ================= PART 2 ================= -->
+
+<div class="part">
+<p class="eyebrow">Part 2 · Details</p>
+<p class="small muted">Read these when the report mentions something you don't recognise. The full rules live in <code>.claude/skills/manage/SKILL.md</code> and <code>commands/manage.md</code>. For everything else, see the <a href="#gist" data-tab="full">Full guide</a> tab (also in 繁體中文).</p>
+</div>
+
+<section id="s-steps">
+<h2>The 9 steps</h2>
+<table>
+<thead><tr><th>Step</th><th>What happens</th><th>Parks if…</th></tr></thead>
+<tbody>
+<tr><td><strong>1 Start</strong></td><td>Lint the task files, count merges left, check the agents' skills exist, mark the run as active.</td><td>— (a failure ends the run)</td></tr>
+<tr><td><strong>2 Take</strong></td><td>Pick up to 3 Ready tasks that don't depend on each other or edit the same protected file.</td><td>— (none left → step 9)</td></tr>
+<tr><td><strong>3 Branch</strong></td><td>Make the task's own branch and worktree.</td><td>a needed login or API key doesn't work</td></tr>
+<tr><td><strong>4 Build</strong></td><td>A builder does the task, then the folder's test list (<code>verify.txt</code>) runs.</td><td>it needs a fact, an OK, or money</td></tr>
+<tr><td><strong>5 Check</strong></td><td>Reviewer and/or advisor check each "done" line. Only a <em>blocking</em> problem fails.</td><td>it fails again after one retry</td></tr>
+<tr><td><strong>5a Fix pass</strong></td><td>Small problems in the new code get one fixing round.</td><td>a line only you can check is unchecked</td></tr>
+<tr><td><strong>6 Protected files</strong></td><td>A script checks the task only changed files it was allowed to.</td><td>it touched something off-limits</td></tr>
+<tr><td><strong>7 Merge</strong></td><td>Re-test on top of earlier merges, merge, delete the finished branch.</td><td>the re-test fails twice</td></tr>
+<tr><td><strong>9 End</strong></td><td>Write and commit the report. (Step 8 is "park".)</td><td>—</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s-retries">
+<h2>Retries: how many chances a task gets</h2>
+<p>Every kind of failure gets <strong>one</strong> more try, never a loop:</p>
+<ul class="tight">
+<li><strong>Check fails</strong> → a <em>new</em> builder fixes only the blocking problems.</li>
+<li><strong>Small problems</strong> → one fix pass; anything left is just noted.</li>
+<li><strong>Re-test before merge fails</strong> → rebuilt once on the latest code.</li>
+<li><strong>Advisor says "don't park"</strong> → one more attempt, its suggested way.</li>
+</ul>
+<p>A second failure parks the task.</p>
+</section>
+
+<section id="s-taskfile">
+<h2>The task file</h2>
+<p>One JSON file per task. The fields that matter most:</p>
+<table>
+<thead><tr><th>Field</th><th>What it says</th><th>Set by</th></tr></thead>
+<tbody>
+<tr><td><code>done_means</code></td><td>Numbered lines that must all be true for the task to be done.</td><td>you</td></tr>
+<tr><td><code>verified_by</code></td><td>Who checks those lines: <code>reviewer</code>, <code>script</code>, <code>advisor</code>, <code>metrics</code>, or <code>you</code>.</td><td>you</td></tr>
+<tr><td><code>may_edit</code> / <code>may_delete</code></td><td>Protected files this task is allowed to change or delete.</td><td>you</td></tr>
+<tr><td><code>depends_on</code></td><td>Tasks that must be Done first.</td><td>you</td></tr>
+<tr><td><code>summary</code></td><td>What you read to approve it: why, what, outcome, scope, risk, cost.</td><td>whoever drafts it</td></tr>
+<tr><td><code>status</code></td><td>Proposed → Ready → In progress → Done, or Needs you.</td><td>you set Ready; the manager the rest</td></tr>
+<tr><td><code>needs_you</code></td><td>The question, a recommended answer, and what happens if you say no.</td><td>manager, when parked</td></tr>
+<tr><td><code>decided_for_you</code></td><td>Choices the manager made alone, and why.</td><td>manager</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s-safety">
+<h2>Safety</h2>
+<p>The manager never pushes, never runs <code>git clean</code>, and never deletes a branch until a script confirms its work is merged. It never edits protected files unless the task allows it, and never marks tasks Ready.</p>
+<p>A hook (a script that runs before every shell command) blocks <code>git push</code>, unconfirmed branch deletes, merges whose checks didn't pass, and paid AI calls from tasks not allowed to spend. It reads the command's text, so it is a safety net, not a guarantee.</p>
+<p class="small muted">Protected files include <code>DECISIONS.md</code>, the eval scripts and baselines, every folder's <code>verify.txt</code>, and the manage skill itself. The full list is <code>.claude/skills/manage/protected-paths.txt</code>.</p>
+</section>
+
+<section id="s-records">
+<h2>Records: where to look</h2>
+<table>
+<thead><tr><th>Look in</th><th>To find</th></tr></thead>
+<tbody>
+<tr><td><code>tasks/RUNS.md</code></td><td>Each run's report, newest first.</td></tr>
+<tr><td><code>tasks/&lt;id&gt;.json</code></td><td>A task's status, its question for you, and its decisions.</td></tr>
+<tr><td><code>tasks/reviews/</code>, <code>tasks/advice/</code></td><td>Every reviewer and advisor reply, word for word.</td></tr>
+<tr><td><code>tasks/misses/</code></td><td>Bugs found after a review had passed (used to improve the reviewer).</td></tr>
+</tbody>
+</table>
+<p class="small muted">A run that crashed leaves <code>.git/manage-run-active</code> behind; delete it before the next run.</p>
+</section>
+
+<section id="s-words">
+<h2>Words you'll see in the report</h2>
+<dl class="gloss">
+<dt>Working branch</dt><dd><code>re-create-from-scratch</code>: the branch every task starts from and merges back into.</dd>
+<dt>Worktree</dt><dd>A task's own folder (under <code>build/worktrees/</code>) on its own branch.</dd>
+<dt>Batch</dt><dd>The up-to-3 tasks a run handles together.</dd>
+<dt>Park</dt><dd>Set a task to "Needs you" with the question written in it, and move on.</dd>
+<dt>Proposed task</dt><dd>A task an agent suggests for a problem it found. It waits for your Ready.</dd>
+<dt>Blocking / minor</dt><dd>A reviewer's labels. Blocking means a "done" line isn't met: the check fails. Minor issues only get a fix pass.</dd>
+<dt>Protected file</dt><dd>A file a task may change only if its <code>may_edit</code> names it.</dd>
+<dt>Review tag</dt><dd><code>review/&lt;date&gt;</code>: your "I've looked at the work" marker. It resets the 10-merge limit.</dd>
+<dt>Decided for you</dt><dd>A small choice the manager made alone, picking whatever is easiest to undo.</dd>
+<dt>Fallback row</dt><dd>A report-only count of how often a product spec falls back to its default step. Never a question for you.</dd>
+</dl>
+</section>
+
+</div>
+
+<div class="tab-panel" role="tabpanel" id="panel-full" aria-labelledby="tab-full">
+<div class="langswitch" role="group" aria-label="Language / 語言">
+  <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+  <button type="button" data-lang="zh" lang="zh-Hant" aria-pressed="false">繁體中文</button>
+</div>
+<div class="lang-en" lang="en">
+
+<p class="eyebrow">founder-builder-workflow · .claude/skills/manage · as of 2026-12-04</p>
+<h1>The manage skill: one <code>/manage</code> run, explained</h1>
+
+<nav class="topnav" aria-label="Sections">
+  <ul>
+    <li><a href="#start">Start here</a></li>
+    <li><a href="#gist">The gist</a></li>
+    <li><a href="#run">One run</a></li>
+    <li><a href="#chances">Second chances</a></li>
+    <li><a href="#roles">Who does what</a></li>
+    <li><a href="#tasks">Task files &amp; states</a></li>
+    <li><a href="#owner">When you get asked</a></li>
+    <li><a href="#rails">Safety rails</a></li>
+    <li><a href="#records">Records</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+    <li><a href="#issues">Unclear spots</a></li>
+    <li><a href="#changed">What changed</a></li>
+    <li class="langlink"><button type="button" class="linklike" data-lang="zh" lang="zh-Hant">繁體中文</button></li>
+  </ul>
+</nav>
+
+<section id="start">
+<h2>Start here: a reading path</h2>
+<p>The page has two halves. The first four stops teach the idea in order; everything after them is reference you look up when a run report puzzles you.</p>
+<ol class="path">
+<li><a href="#gist"><strong>The gist</strong></a>: two sentences: you set Ready, the manager runs unattended and <em>parks</em> instead of asking.</li>
+<li><a href="#run"><strong>One run</strong></a>: read only the diagram first. Follow one task down the middle column, then notice the red lines: every way out to Park.</li>
+<li><a href="#owner"><strong>When you get asked</strong></a>: the four reasons. This is the one list that decides both when a task parks and what reaches you.</li>
+<li><a href="#roles"><strong>Who does what</strong></a>: why the builder never checks its own work, and which agents can only read.</li>
+<li><em>Then as needed:</em> <a href="#chances">Second chances</a>, <a href="#tasks">Task files</a>, <a href="#rails">Safety rails</a>, <a href="#records">Records</a>, <a href="#glossary">Glossary</a>.</li>
+</ol>
+<p class="small muted">Three "Check yourself" boxes sit at the ends of One run, Task files and When you get asked. Guess before you open each one; the answer cites where the rule lives.</p>
+</section>
+
+<section id="gist">
+<h2>The gist</h2>
+<div class="callout">
+<p><strong>You set tasks to Ready. One run takes up to 3 independent Ready tasks, builds each on its own branch in its own worktree, has a different agent check it, and merges them into <code>re-create-from-scratch</code> one at a time.</strong> <span class="src">SKILL.md · intro, Terms</span> <span class="src">limits.json</span></p>
+<p><strong>It never asks you anything during a run.</strong> Anything that needs you is <em>parked</em>: the task goes to "Needs you" with the question written in its file, and the manager moves on. You read one report, <code>tasks/RUNS.md</code>, at your review. <span class="src">SKILL.md · intro</span> <span class="src">manage.md · step 9</span></p>
+</div>
+<p><strong>How to read the source tags.</strong> <code>SKILL.md</code> is <code>.claude/skills/manage/SKILL.md</code>; <code>manage.md</code> is <code>commands/manage.md</code> in that folder (linked as <code>/manage</code>); <code>builder.md</code>, <code>reviewer.md</code>, <code>advisor.md</code> are in its <code>agents/</code> (linked as <code>manager-builder</code>, <code>manager-reviewer</code>, <code>manager-advisor</code> in <code>.claude/agents/</code>); <code>task-fields.md</code> is in its <code>references/</code>.</p>
+<p>The limits today: <code>tasks_at_once</code> = <strong>3</strong>, <code>task_merges_per_review</code> = <strong>10</strong>. <span class="src">limits.json</span> <code>/manage --dry-run</code> only runs lint, the merge limit and the batch, prints them and changes nothing. <span class="src">manage.md · intro</span></p>
+<div class="btnrow">
+  <button class="copy-btn" type="button" data-copy="dryrun">Copy: dry-run prompt</button>
+</div>
+<textarea class="copy-fallback" id="fb-dryrun" readonly aria-label="Copy this text manually"></textarea>
+<template id="cp-dryrun">Run /manage --dry-run in this repo and tell me, in plain words: which Ready tasks the next run would take together, which takeable tasks it leaves out and why (the batch's why: line), and how many task merges are left before I need to set a review tag.</template>
+</section>
+
+<section id="run">
+<h2>One run, start to finish</h2>
+
+<figure class="flow-diagram" role="group" aria-labelledby="run-cap">
+<svg viewBox="0 0 1000 900" role="img" aria-labelledby="run-title run-desc" font-family="'Source Sans 3','Segoe UI',system-ui,sans-serif">
+  <title id="run-title">Flowchart of one /manage run</title>
+  <desc id="run-desc">Steps 1 Start and 2 Take, then for each task of the batch side by side steps 3 Branch, 4 Work, verify and advisor job c, 5 Verify, 5a fix pass and owner check, 6 protected paths; then 7 Merge one at a time and back to 2. Any step from 3 to 7 can send the task to 8 Park. Step 2 with no task or at the merge limit goes to 9 End.</desc>
+  <defs>
+    <marker id="rf-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/>
+    </marker>
+  </defs>
+
+  <!-- parallel group -->
+  <rect x="64" y="184" width="398" height="518" rx="8" fill="none" stroke="var(--border)" stroke-dasharray="6 5"/>
+  <text x="272" y="203" font-size="12" fill="var(--text-muted)">side by side, one worktree per task</text>
+
+  <!-- main column nodes -->
+  <g font-size="14">
+    <rect x="70" y="20" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="260" y="44" text-anchor="middle" font-weight="700" fill="var(--text)">1 Start</text>
+    <text x="260" y="64" text-anchor="middle" font-size="12" fill="var(--text-muted)">lint · merge-limit · skills in repo · run-start</text>
+
+    <rect x="70" y="108" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="260" y="132" text-anchor="middle" font-weight="700" fill="var(--text)">2 Take</text>
+    <text x="260" y="152" text-anchor="middle" font-size="12" fill="var(--text-muted)">tasks.py batch: up to 3 independent Ready tasks</text>
+
+    <rect x="70" y="214" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="260" y="238" text-anchor="middle" font-weight="700" fill="var(--text)">3 Branch</text>
+    <text x="260" y="258" text-anchor="middle" font-size="12" fill="var(--text-muted)">outside needs met? · In progress · worktree + branch</text>
+
+    <rect x="70" y="296" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="260" y="320" text-anchor="middle" font-weight="700" fill="var(--text)">4 Work, by runs_as</text>
+    <text x="260" y="340" text-anchor="middle" font-size="12" fill="var(--text-muted)">builder · or /iterate · or prepare for you</text>
+
+    <rect x="70" y="378" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="260" y="402" text-anchor="middle" font-weight="700" fill="var(--text)">The commands first</text>
+    <text x="260" y="422" text-anchor="middle" font-size="12" fill="var(--text-muted)">checks.py verify · then advisor job (c) on decisions</text>
+
+    <rect x="70" y="460" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="260" y="484" text-anchor="middle" font-weight="700" fill="var(--text)">5 Verify</text>
+    <text x="260" y="504" text-anchor="middle" font-size="12" fill="var(--text-muted)">reviewer · script · advisor (a) · metrics</text>
+
+    <rect x="70" y="542" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="260" y="566" text-anchor="middle" font-weight="700" fill="var(--text)">5a One fix pass, then "you"</text>
+    <text x="260" y="586" text-anchor="middle" font-size="12" fill="var(--text-muted)">minor findings on the task's own lines · owner check</text>
+
+    <rect x="70" y="624" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="260" y="648" text-anchor="middle" font-weight="700" fill="var(--text)">6 Protected paths</text>
+    <text x="260" y="668" text-anchor="middle" font-size="12" fill="var(--text-muted)">checks.py protected: may_edit, may_delete</text>
+
+    <rect x="70" y="726" width="380" height="76" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+    <text x="260" y="750" text-anchor="middle" font-weight="700" fill="var(--text)">7 Merge, one task at a time</text>
+    <text x="260" y="770" text-anchor="middle" font-size="12" fill="var(--text-muted)">merge-limit · try-merge · save replies · git merge</text>
+    <text x="260" y="788" text-anchor="middle" font-size="12" fill="var(--text-muted)">remove worktree · delete superseded branch · draft next</text>
+  </g>
+
+  <!-- forward arrows -->
+  <g stroke="var(--text-muted)" stroke-width="1.6" fill="none" marker-end="url(#rf-arrow)">
+    <line x1="260" y1="78" x2="260" y2="106"/>
+    <line x1="260" y1="166" x2="260" y2="212"/>
+    <line x1="260" y1="272" x2="260" y2="294"/>
+    <line x1="260" y1="354" x2="260" y2="376"/>
+    <line x1="260" y1="436" x2="260" y2="458"/>
+    <line x1="260" y1="518" x2="260" y2="540"/>
+    <line x1="260" y1="600" x2="260" y2="622"/>
+    <line x1="260" y1="682" x2="260" y2="724"/>
+  </g>
+
+  <!-- loops on the left -->
+  <path d="M70,764 H22 V137 H68" stroke="var(--text-muted)" stroke-width="1.6" fill="none" marker-end="url(#rf-arrow)"/>
+  <text x="15" y="450" font-size="12" fill="var(--text-muted)" text-anchor="middle" transform="rotate(-90 15 450)">batch all merged or parked → take again</text>
+  <path d="M70,489 H44 V325 H68" stroke="var(--diagram-transform)" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#rf-arrow)"/>
+  <text x="61" y="407" font-size="12" fill="var(--diagram-transform)" text-anchor="middle" transform="rotate(-90 61 407)">fail → one fresh retry</text>
+
+  <!-- bus to park -->
+  <g stroke="var(--text-badge-fail)" stroke-width="1.4" fill="none">
+    <line x1="450" y1="243" x2="505" y2="243"/>
+    <line x1="450" y1="325" x2="505" y2="325"/>
+    <line x1="450" y1="407" x2="505" y2="407"/>
+    <line x1="450" y1="489" x2="505" y2="489"/>
+    <line x1="450" y1="571" x2="505" y2="571"/>
+    <line x1="450" y1="653" x2="505" y2="653"/>
+    <line x1="450" y1="764" x2="505" y2="764"/>
+    <line x1="505" y1="243" x2="505" y2="764"/>
+  </g>
+  <line x1="505" y1="420" x2="558" y2="420" stroke="var(--text-badge-fail)" stroke-width="1.6" marker-end="url(#rf-arrow)"/>
+  <text x="512" y="232" font-size="12" fill="var(--text-badge-fail)">a reason holds</text>
+
+  <!-- park -->
+  <rect x="560" y="316" width="380" height="208" rx="6" fill="var(--bg-surface)" stroke="var(--text-badge-fail)" stroke-width="2" stroke-dasharray="7 4"/>
+  <g font-size="12" fill="var(--text)">
+    <text x="580" y="342" font-size="14" font-weight="700">8 Park</text>
+    <text x="580" y="366">checks.py consult &lt;id&gt; &lt;reason&gt; [&lt;branch&gt;]</text>
+    <text x="580" y="388">permission / your-action → park, no advisor</text>
+    <text x="580" y="410">owner-fact / failed → advisor job (b) first</text>
+    <text x="580" y="432">NO PARK (once per task run) → back to a step</text>
+    <text x="580" y="454">else: status Needs you, question in needs_you</text>
+    <text x="580" y="476">branch kept, worktree removed, park commit</text>
+    <text x="580" y="498" fill="var(--text-muted)">then the batch's other tasks go on</text>
+  </g>
+
+  <!-- take → end -->
+  <path d="M450,137 H975 V838 H942" stroke="var(--text-muted)" stroke-width="1.6" fill="none" marker-end="url(#rf-arrow)"/>
+  <text x="712" y="128" font-size="12" text-anchor="middle" fill="var(--text-muted)">no task to take, or merge limit reached</text>
+
+  <!-- end -->
+  <rect x="560" y="802" width="380" height="76" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+  <text x="750" y="826" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">9 End</text>
+  <text x="750" y="846" text-anchor="middle" font-size="12" fill="var(--text-muted)">advisor job (e) on Needs you · prepend tasks/RUNS.md</text>
+  <text x="750" y="864" text-anchor="middle" font-size="12" fill="var(--text-muted)">commit report · run-end · also reached at once if main-folder fails</text>
+</svg>
+<figcaption id="run-cap" class="prose">Steps 3 to 6 run for all of the batch's tasks at once (agents for the same step go out in one message); step 7 merges them one at a time, in the order they reach it. <span class="src">manage.md · step 2</span> The red lines are every point where a task can park. The dashed left loop is the single fresh retry after a failed verification. <span class="src">SKILL.md · Rules 3</span></figcaption>
+</figure>
+
+<h3>Step by step</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Step</th><th>What happens</th><th>Stops / parks when</th></tr></thead>
+<tbody>
+<tr><td><strong>1 Start</strong></td><td>On the working branch, clean. Runs <code>tasks.py lint</code>, <code>checks.py merge-limit</code>, <code>checks.py skills-in-repo</code> (every skill the agent files name must have a <code>SKILL.md</code> in the repo's own <code>.claude/skills/</code>; a <code>plugin:skill</code> name counts as missing, because a cloud session loads the repo's skills but not plugins), then <code>checks.py run-start</code>: writes the run marker <code>.git/manage-run-active</code>, removes leftover clean worktrees (branches stay), reports dirty worktrees and tasks left In progress. <span class="src">manage.md · step 1</span> <span class="src">SKILL.md · What the scripts enforce</span></td><td>Any of these fails: the run ends with that output as the one-line reason. Exception: <code>merge-limit</code> exit 2 means the review tags are missing in this clone, so the manager runs the <code>git fetch</code> it names and counts again. run-start's report lines go under Needs you.</td></tr>
+<tr><td><strong>2 Take</strong></td><td><code>tasks.py batch</code>: Ready tasks whose hard dependencies are Done, ordered by priority, then most open dependents, then lowest id. A task joins only if independent of those already taken: no hard dependency either way, no protected path named in both <code>may_edit</code>, at most one iterate task per skill. Never more tasks than merges left before the next review tag. <span class="src">SKILL.md · Rules 8; What the scripts enforce</span></td><td>No task, or merge limit reached → step 9.</td></tr>
+<tr><td><strong>3 Branch</strong></td><td><code>checks.py needs &lt;id&gt;</code> for outside needs (today only <code>claude-api</code>). Then set In progress and commit <code>task &lt;id&gt;: in progress</code> on the working branch, and <code>git worktree add build/worktrees/task-&lt;id&gt; -b task/&lt;id&gt;</code>. A repeat branch name gets <code>-2</code>, <code>-3</code>. <span class="src">manage.md · step 3</span></td><td>Outside need unmet → park at once (<code>your-action</code>), no branch, no builder.</td></tr>
+<tr><td><strong>4 Work</strong></td><td><code>build</code>/<code>measurement</code>: a <code>manager-builder</code> with a complete brief (task file, <code>done_means</code>, <code>may_edit</code>, worktree path, earlier branch, <code>for_retry</code>, <code>DECISIONS.md</code>). <code>iterate</code>: <code>checks.py stale</code> on a kept result branch, then <code>/iterate</code> in the worktree. <code>you</code>: prepare files, options, recommendation, then park. A <em>slicing task</em> (<code>adds_tasks: true</code>) has its builder cut the build into slices with <code>to-tickets</code>, each slice a new Proposed task file. <span class="src">manage.md · step 4</span> <span class="src">builder.md</span></td><td>Builder stops on an owner fact (<code>owner-fact</code>), a helper it can't start (<code>your-action</code>), a protected path or money it isn't allowed (<code>permission</code>). Iterate result not kept, or stale (<code>failed</code>).</td></tr>
+<tr><td><strong>The commands first</strong></td><td><code>checks.py verify &lt;id&gt; &lt;branch&gt; &lt;worktree&gt; '&lt;check&gt;'</code>: runs the <code>verify.txt</code> of every skill folder, <code>eval/</code> folder and product folder (an <code>examples/</code> folder with a <code>verify.txt</code>) the diff touches, either inside the folder or at a path its <code>reads.txt</code> lists. Both lists are read from the <em>working branch</em>, so a task can't shorten the list that judges it. Then it runs the builder's check and writes the verify record the merge hook reads. Then, for each builder decision that changes what a <code>done_means</code> line proves, advisor job (c). <span class="src">manage.md · step 4, The commands first; The builder's decisions</span></td><td>verify exit 1 → a failed step 5 (retry, or park if retried). Exit 2 → park <code>failed</code>. Second job (c) FAILS → park <code>failed</code>.</td></tr>
+<tr><td><strong>5 Verify</strong></td><td>Each <code>done_means</code> line is checked by its <code>verifier_of_line</code> verifier, or else by every verifier in <code>verified_by</code>; <code>you</code> last. Reviewer gets task file + diff + verify output, <em>not</em> the builder's report. Only a <strong>blocking</strong> problem fails. <span class="src">manage.md · step 5</span> <span class="src">SKILL.md · Rules 3</span></td><td>Blocking fix needs an unnamed protected path → park <code>permission</code> at once. Otherwise one fresh retry; fails again → park <code>failed</code>.</td></tr>
+<tr><td><strong>5a Fix pass</strong></td><td>Minor findings that <code>checks.py unmerged</code> says are on the branch's own lines go to one fix-pass builder, re-checked by verify, the script commands and a fresh reviewer looking only at those fixes. Leftovers stay in the review file. Then <code>checks.py owner</code> for any line verified by <code>you</code>. <span class="src">manage.md · step 5a, step 5 (you)</span></td><td>Owner's line unchecked (<code>owner_verified</code> empty) → park <code>your-action</code>.</td></tr>
+<tr><td><strong>6 Protected</strong></td><td><code>checks.py protected &lt;id&gt; &lt;branch&gt;</code>: changes against <code>protected-paths.txt</code>, <code>may_edit</code>, <code>may_delete</code>, and the narrow set of task-file fields a branch may touch. <span class="src">manage.md · step 6</span></td><td>Fails → park <code>permission</code>.</td></tr>
+<tr><td><strong>7 Merge</strong></td><td>One at a time. <code>merge-limit</code>; <code>stale</code> for iterate; <code>try-merge</code> (merge the updated working branch into the worktree without committing, run the checks, undo) for every merge after the run's first. Save reviewer/advisor replies verbatim, <code>record-read</code>, <code>review</code>, <code>advice</code>, <code>read</code>, <code>miss</code>. <code>git merge --no-ff --no-commit</code>, then <code>checks.py new-tasks &lt;branch&gt;</code> gives each task file the branch adds the next free id (two builders may have picked the same id), set Done/<code>finished</code>/<code>tokens</code>, commit <code>Merge task &lt;id&gt;: &lt;title&gt;</code> via <code>-F</code> file. Remove worktree; delete branches <code>checks.py superseded</code> confirms (tagging <code>kept/…</code> first if needed). Draft fields of Proposed tasks that hard-depend on it (advisor job d). <span class="src">manage.md · step 7</span></td><td>try-merge exit 1 → rebuild once on <code>task/&lt;id&gt;-&lt;n&gt;</code>; exit 3 or 2 → park <code>failed</code>. Hook refuses → park under the failing check's reason.</td></tr>
+<tr><td><strong>8 Park</strong></td><td>See <a href="#owner">When you get asked</a>. <span class="src">manage.md · step 8</span></td><td>—</td></tr>
+<tr><td><strong>9 End</strong></td><td><code>checks.py tokens</code>; <code>checks.py fallback</code> for the <strong>Fallback row</strong> lines (for each product spec a merged task changed: how many chart states fall to the spec's fallback row, before and after — a report, never a question); list Needs-you items; advisor job (e) rules on each; prepend the run to <code>tasks/RUNS.md</code>; <code>report-form</code>; commit report (+ job e reply) naming only those files; <code>run-end</code>. <span class="src">manage.md · step 9</span></td><td>Hook refuses the report commit twice → commit nothing, give the report in the final message.</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<p><strong>Your own work during a run.</strong> A commit of yours on the working branch, or an edit to a tracked file in the main folder, ends the run at the next <code>checks.py main-folder</code>: nothing more is dispatched, merged or parked; branches and worktrees stay for the next run. Work in your own worktree outside <code>build/worktrees/</code>, or another clone. <span class="src">SKILL.md · intro</span> <span class="src">manage.md · Agents and tokens</span></p>
+</div>
+<div class="checkself">
+<p class="eyebrow">Check yourself: predict, then open</p>
+<details class="predict"><summary>Two tasks of a batch are both built. Do they merge at the same moment?</summary><p>No. Steps 3 to 6 run side by side, but merges go one at a time. Before every merge after the run's first, <code>try-merge</code> re-runs the task's checks against the working branch as it is <em>now</em>, so the second task is tested on top of the first. <span class="src">SKILL.md · Rules 8</span></p></details>
+<details class="predict"><summary>A builder's work fails review. What happens next, and what if the retry fails too?</summary><p>One fresh retry: a <em>new</em> builder gets only the blocking problems and changes nothing else. If that fails, the task heads to Park with reason <code>failed</code>. Because <code>failed</code> isn't an always-park reason, the advisor (job b) is asked first and may rule <code>NO PARK</code> once, with a concrete way forward. <span class="src">SKILL.md · Rules 3, 7</span></p></details>
+<details class="predict"><summary>You fix a typo and commit on the working branch while a run is going. What happens?</summary><p>The run ends at the next <code>checks.py main-folder</code>: nothing more is dispatched, merged or parked. Nothing is lost: branches and worktrees stay for the next run. Work in your own worktree outside <code>build/worktrees/</code> instead. <span class="src">SKILL.md · intro</span></p></details>
+</div>
+</section>
+
+<section id="chances">
+<h2>Second chances: how many tries a task gets</h2>
+<p>Each kind of failure has its own small budget, stated in a different place. <span class="src">SKILL.md · Rules 3, 7, 8</span></p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Failure</th><th>What it gets</th><th>Then</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Verification fails (blocking problem, advisor line not HOLDS, verify exit 1)</td><td>One fresh retry builder, given <em>only</em> the blocking problems and failed outputs, told to change nothing else</td><td>Fails again → park <code>failed</code> (advisor job b first)</td><td><span class="src">manage.md · step 5, On a fail</span></td></tr>
+<tr><td>Advisor rules <code>NO PARK</code> on that park</td><td>One more fresh builder (or a logged choice, or a re-run verifier) per task run; the failed check runs again</td><td>A second NO PARK is not followed → park</td><td><span class="src">SKILL.md · Rules 3, 7(b)</span> <span class="src">manage.md · step 8</span></td></tr>
+<tr><td>Advisor job (c) rules a builder decision FAILS</td><td>Back to a fresh builder once</td><td>Second FAILS → park <code>failed</code></td><td><span class="src">manage.md · step 4</span></td></tr>
+<tr><td>A command the reviewer named exits non-zero</td><td>One command recheck: a fresh reviewer says <code>RECHECK: COMMAND</code> (with a corrected command, run once) or <code>RECHECK: WORK</code></td><td>WORK or the corrected command fails → failed step 5. <code>verify.txt</code> commands get no recheck.</td><td><span class="src">manage.md · step 5, command recheck</span></td></tr>
+<tr><td>Minor problems on the task's own lines</td><td>One fix pass</td><td>Whatever is still open stays in the review file; no task, no second pass</td><td><span class="src">SKILL.md · Rules 3</span> <span class="src">manage.md · step 5a</span></td></tr>
+<tr><td><code>try-merge</code> conflict or failing check</td><td>Rebuild once on a new branch cut from the updated working branch</td><td>Second failure (exit 3) → park <code>failed</code></td><td><span class="src">SKILL.md · Rules 8</span> <span class="src">manage.md · step 7</span></td></tr>
+<tr><td>Merge hook refuses: verify record missing or on another commit</td><td>Run <code>checks.py verify</code> once more, merge again</td><td>Second refusal → park <code>failed</code></td><td><span class="src">manage.md · step 7</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="roles">
+<h2>Who does what</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th style="width:15%">Who</th><th style="width:30%">Does</th><th style="width:27%">May</th><th style="width:28%">May not</th></tr></thead>
+<tbody>
+<tr><td><strong>You (owner)</strong></td><td>Writes tasks, sets Ready, answers parks, sets <code>owner_verified</code>, sets the review tag, reads <code>RUNS.md</code>.</td><td>Everything. Your fields on a Ready task are yours alone. <span class="src">SKILL.md · Rules 1</span></td><td>Work in the main folder during a run without ending it. <span class="src">SKILL.md · intro</span></td></tr>
+<tr><td><strong>Manager</strong> (the <code>/manage</code> session)</td><td>Runs the steps, writes every brief, runs every command a reviewer names, saves replies, merges, parks, drafts Proposed tasks, writes the report. Only it commits in the main folder, only on the working branch. <span class="src">SKILL.md · Rules 8</span></td><td>Delete a task's branch only with <code>git branch -D</code> after <code>checks.py superseded</code> passes; settle a choice no reason covers, cheapest to undo, logged in <code>decided_for_you</code>. <span class="src">SKILL.md · Never; What reaches the owner</span></td><td>Push, <code>git clean</code>, set Ready, change your fields on a Ready task, set <code>owner_verified</code>, edit a reviewer's command, switch the main folder's branch, <code>worktree remove --force</code>, start a task whose hard dependency isn't Done. <span class="src">SKILL.md · Never; manage.md · step 5</span></td></tr>
+<tr><td><strong>manager-builder</strong><br><span class="muted small">opus, high effort; Read, Edit, Write, Grep, Glob, Bash, Skill, Agent</span></td><td>Builds one task in its worktree, leaves and runs a check that <code>done_means</code> holds, commits <code>task &lt;id&gt;: …</code>, reports Changed / Check / Decided / Blocked / Proposed / Helpers / Noticed. <span class="src">builder.md</span></td><td>Change a protected path <code>may_edit</code> names; delete what <code>may_delete</code> names or what it added; add at most one Proposed task for an earlier problem; start helpers (level 2) only when a skill step, <code>done_means</code> or <code>notes</code> says so. Must use <code>writing-for-agents</code> when editing a skill. On a slicing task, add several Proposed tasks via <code>to-tickets</code>. Use Docker only when the notes allow it and <code>docker info</code> answers within 10 s; remove everything it created. <span class="src">builder.md · 2, Helpers, Apps and Docker</span></td><td>Verify its own work; push, merge, switch or delete branches; edit owner fields; touch the main folder; start, quit or restart Docker Desktop or any app or service; touch a container or image it didn't create; spend money unless <code>outside_needs</code> names it; guess an owner fact (it stops). <span class="src">builder.md</span> <span class="src">SKILL.md · Rules 3</span></td></tr>
+<tr><td><strong>manager-reviewer</strong><br><span class="muted small">opus, high effort; Read, Grep, Glob</span></td><td>Fresh context. Reviews the diff against <code>done_means</code> with <code>reviewing-code</code> + <code>coding-principles</code>; labels each problem blocking / minor / pre-existing (before calling one minor, it sets it against each clause of <code>done_means</code>: if it can quote words the branch doesn't meet, it is blocking); for <code>script</code> lines, names commands (with the file:line each will match). Replies <code>VERDICT: PASS|FAIL</code>. Also does command rechecks and fix-pass re-checks. <span class="src">reviewer.md</span></td><td>Read the branch's files in the worktree.</td><td>Edit anything; see the builder's report; judge lines that belong to another verifier. <span class="src">reviewer.md</span></td></tr>
+<tr><td><strong>manager-advisor</strong><br><span class="muted small">fable, high effort; Read, Grep, Glob</span></td><td>Fresh context, one ruling per job:<br>(a) verify a <code>done_means</code> line, blind to all but its paths<br>(b) before a park: can it go on without you?<br>(c) does a builder's decision still let a line prove what it should?<br>(d) review the manager's draft of the next task in a chain<br>(e) second reader on every Needs-you item <span class="src">advisor.md</span> <span class="src">SKILL.md · Rules 7</span></td><td>Stand in for you only where none of the four reasons holds.</td><td>Edit anything or write a field; rule on a <code>you</code> line; rule NO PARK for <code>permission</code>/<code>your-action</code> or past a failed check without saying how it passes; rule SETTLE on a hard-to-undo or paid permission, the review tag, or a script's Needs-you line. <span class="src">advisor.md · Never, (e)</span></td></tr>
+<tr><td><strong>Builder's helpers</strong></td><td>Level-2 agents a builder starts for a skill step. <span class="src">builder.md · Helpers</span></td><td>What their brief gives; model set explicitly (never inherited).</td><td>Start agents (depth cap <code>CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=2</code>), spend money, leave the worktree. <span class="src">SKILL.md · Installing</span></td></tr>
+<tr><td><strong>Scripts &amp; hook</strong></td><td><code>tasks.py</code> and <code>checks.py</code> decide anything mechanical; the <code>PreToolUse</code> hook (<code>checks.py push-hook</code>) reads every Bash command while a run is active. <span class="src">SKILL.md · Rules 6; What the scripts enforce</span></td><td colspan="2">"A stop or choice that can be decided mechanically is decided by a script, not by the manager reading text." <span class="src">SKILL.md · Rules 6</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Where each one works</h3>
+<p>The <strong>main folder</strong> stays on <code>re-create-from-scratch</code> for the whole run; only the manager commits there. Each task lives in <code>build/worktrees/task-&lt;id&gt;</code> on <code>task/&lt;id&gt;</code> (iterate: <code>iterate/&lt;skill&gt;/&lt;set&gt;</code>). <code>build/</code> is git-ignored. Every brief tells the agent to start each Bash command with <code>cd &lt;worktree&gt; &amp;&amp;</code>; the Agent tool's <code>cwd</code> and <code>isolation: "worktree"</code> are <em>not</em> used, because on 2026-11-17 neither kept builders' Bash out of the main folder. <span class="src">SKILL.md · Terms, Rules 8</span> <span class="src">manage.md · step 4</span></p>
+</section>
+
+<section id="tasks">
+<h2>Task files and the states a task moves through</h2>
+
+<figure class="flow-diagram" role="group" aria-labelledby="st-cap">
+<svg viewBox="0 0 1000 320" role="img" aria-labelledby="st-title st-desc" font-family="'Source Sans 3','Segoe UI',system-ui,sans-serif">
+  <title id="st-title">Task status transitions</title>
+  <desc id="st-desc">Proposed or Backlog to Ready by the owner (a Proposed task comes from the owner, from an agent for an earlier problem, or from a slicing task); Ready to In progress at step 3; In progress to Done at merge or to Needs you at park; Ready can go straight to Needs you when an outside need is unmet; Needs you goes back to Ready when the owner answers; Dropped has no stated setter.</desc>
+  <defs>
+    <marker id="st-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/>
+    </marker>
+  </defs>
+  <g font-size="14" font-weight="700" text-anchor="middle">
+    <rect x="20" y="60" width="150" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="95" y="90" fill="var(--text)">Proposed</text>
+    <rect x="215" y="60" width="150" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="290" y="90" fill="var(--text)">Backlog</text>
+    <rect x="410" y="60" width="150" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="3"/>
+    <text x="485" y="90" fill="var(--text)">Ready</text>
+    <rect x="605" y="60" width="150" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="680" y="90" fill="var(--text)">In progress</text>
+    <rect x="820" y="60" width="160" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+    <text x="900" y="90" fill="var(--text)">Done</text>
+    <rect x="605" y="215" width="150" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--text-badge-fail)" stroke-width="2" stroke-dasharray="7 4"/>
+    <text x="680" y="245" fill="var(--text)">Needs you</text>
+    <rect x="820" y="215" width="160" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="2"/>
+    <text x="900" y="245" fill="var(--text-muted)">Dropped</text>
+  </g>
+  <g stroke="var(--text-muted)" stroke-width="1.6" fill="none" marker-end="url(#st-arrow)">
+    <line x1="170" y1="85" x2="213" y2="85" stroke-dasharray="4 4"/>
+    <line x1="365" y1="85" x2="408" y2="85"/>
+    <path d="M95,60 C95,14 485,14 485,58"/>
+    <line x1="560" y1="85" x2="603" y2="85"/>
+    <line x1="755" y1="85" x2="818" y2="85"/>
+    <line x1="680" y1="110" x2="680" y2="213"/>
+    <path d="M505,110 V232 H603"/>
+    <path d="M605,252 H455 V112"/>
+    <line x1="755" y1="240" x2="818" y2="240" stroke-dasharray="4 4"/>
+  </g>
+  <g font-size="12" fill="var(--text-muted)">
+    <text x="290" y="16" text-anchor="middle">owner sets Ready (only the owner)</text>
+    <text x="582" y="76" text-anchor="middle">step 3</text>
+    <text x="787" y="76" text-anchor="middle">merge</text>
+    <text x="688" y="166">park (step 8)</text>
+    <text x="512" y="190">outside need</text>
+    <text x="512" y="204">unmet (step 3)</text>
+    <text x="530" y="282" text-anchor="middle">owner answers, sets Ready again</text>
+    <text x="787" y="232" text-anchor="middle">drop</text>
+    <text x="20" y="134">new: owner, or a builder /</text>
+    <text x="20" y="150">manager for an earlier</text>
+    <text x="20" y="166">problem, or slices (rule 2)</text>
+  </g>
+</svg>
+<figcaption id="st-cap" class="prose">Solid arrows are stated in the skill; dashed ones (into Backlog, into Dropped) are statuses the files list without naming who sets them. Today's list: 145 Done, 31 Backlog, 26 Dropped, 2 Ready, 1 Proposed, 0 Needs you. <span class="src">task-fields.md · status</span> <span class="src">manage.md · steps 3, 7, 8</span> <span class="src">tasks/*.json</span></figcaption>
+</figure>
+
+<ul>
+<li>A task left <strong>In progress</strong> by a run that ended early is reported by the next <code>run-start</code>, with the question "Set task &lt;id&gt; to Ready again?" under Needs you. <span class="src">manage.md · step 1, step 9 template</span></li>
+<li>A <strong>Ready</strong> task must have <code>done_means</code>, <code>verified_by</code>, <code>runs_as</code> and <code>priority</code>. A draft only counts once you set Ready; after that the manager changes none of your fields. <span class="src">task-fields.md</span></li>
+</ul>
+
+<h3>The task file</h3>
+<p>One JSON file per task, <code>tasks/&lt;id&gt;.json</code>, id zero-padded to 3. <code>tasks.py lint</code> checks every rule a script can. Abridged from <code>tasks/134.json</code>: <span class="src">task-fields.md</span></p>
+<pre><code>{
+  "id": 134,
+  "title": "Café: one command to talk with the agent against the real booking system",
+  "status": "Done",
+  "done_means": "(1) One command starts a text conversation ... (2) The command refuses to start
+                 unless a usage ledger is named ... (6) tasks.py lint passes ...",
+  "verified_by": ["script", "reviewer"],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": ["examples", "bdd", "implementation"],
+  "depends_on": [{"id": 129, "soft": false}],
+  "outside_needs": ["claude-api"],
+  "summary": {"why": "...", "what": [...], "outcome": "...", "scope": "...", "risk": "Low. ...", "cost": "..."},
+  "tokens": {"agents": 284536, "main_session": "not recorded"},
+  "decided_for_you": [{"chosen": "...", "rejected": "...", "why": "...", "would_change": "..."}]
+}</code></pre>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Field group</th><th>Fields</th><th>Who sets it</th></tr></thead>
+<tbody>
+<tr><td>Your fields (locked once Ready)</td><td><code>done_means</code>, <code>verified_by</code>, <code>verifier_of_line</code>, <code>may_edit</code>, <code>may_delete</code>, <code>adds_tasks</code>, <code>runs_as</code>, <code>priority</code>, <code>depends_on</code>, <code>tags</code></td><td>Owner; manager may draft before Ready. <span class="src">SKILL.md · Rules 1</span></td></tr>
+<tr><td>Description</td><td><code>title</code>, <code>item</code>, <code>motivation</code>, <code>notes</code>, <code>source_chat</code>, <code>added</code>, <code>summary</code>, <code>draft_note</code></td><td>Owner, or whoever drafts a Proposed task. <span class="src">task-fields.md</span></td></tr>
+<tr><td>Run bookkeeping</td><td><code>status</code> (In progress, Needs you, Done), <code>finished</code>, <code>tokens</code>, <code>needs_you</code>, <code>decided_for_you</code>, <code>for_retry</code></td><td>Manager. <span class="src">task-fields.md</span></td></tr>
+<tr><td>Owner-only signal</td><td><code>owner_verified</code> (date you checked your <code>you</code> lines)</td><td>Owner, or on his instruction; never the manager, never inferred. <span class="src">task-fields.md</span> <span class="src">SKILL.md · Rules 6</span></td></tr>
+<tr><td>Gates</td><td><code>outside_needs</code> (only <code>claude-api</code> today), <code>outside_problems</code> (required on a Proposed task a branch adds)</td><td>Owner / proposer. <span class="src">task-fields.md</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Four details that matter</h3>
+<ul>
+<li><strong>Slicing tasks.</strong> <code>adds_tasks: true</code> lets one task's branch add several Proposed tasks (the slices), each passing lint, with no <code>outside_problems</code>. Without it a branch adds at most one Proposed task. <span class="src">task-fields.md · adds_tasks</span> <span class="src">SKILL.md · Rules 2</span></li>
+<li><strong>Numbered lines.</strong> <code>(n)</code> starts a line of <code>done_means</code> only at the start of text or after <code>. : ; ! ?</code>; not after <code>e.g.</code>, <code>i.e.</code>, <code>cf.</code>, <code>vs.</code>, <code>viz.</code>. No number at all = one line, line 1. <code>verifier_of_line</code> like <code>{"3": "advisor"}</code> gives line 3 to one verifier alone. <span class="src">task-fields.md</span></li>
+<li><strong>Verifiers.</strong> <code>script</code> (reviewer names commands, manager runs them), <code>reviewer</code>, <code>advisor</code> (job a), <code>metrics</code> (<code>grade.py … --gate</code>), <code>you</code> (waits for <code>owner_verified</code>). Never the agent that built it; lint rejects <code>advisor</code> and <code>you</code> together on an unassigned line. <span class="src">task-fields.md</span> <span class="src">manage.md · step 5</span></li>
+<li><strong>The summary</strong> is what you read to say Ready, change or drop. It has six parts, always in this order: <em>why</em> (1–3 sentences for you: the problem, how it was found, what happens if it isn't done, and whether it was <em>seen</em> or is only a <em>risk</em>; required for ids above 202), <em>what</em> (1–6 plain sentences), <em>outcome</em>, <em>scope</em>, <em>risk</em> (starts <code>Low.</code> / <code>Medium.</code> / <code>High.</code>), <em>cost</em>. High = touches a protected measuring file, a baseline or your recorded answers, spends money uncapped or over your cap, or can't be undone by reverting one merge. <span class="src">task-fields.md · summary</span></li>
+</ul>
+<div class="checkself">
+<p class="eyebrow">Check yourself: predict, then open</p>
+<details class="predict"><summary>The reviewer finds a bug in a line the task's branch never touched. Fix pass, or a new task?</summary><p>A new <em>Proposed</em> task for an earlier problem (at most one per task run, with <code>outside_problems</code> naming the file). <code>checks.py unmerged</code> decides it from the lines, not by judgment. Exception: if the line is wrong <em>only because of</em> this branch's change, it is the task's own problem and goes to the fix pass. <span class="src">SKILL.md · Rules 2, 6</span></p></details>
+<details class="predict"><summary>A task has <code>adds_tasks: true</code> and two builders both wrote task file 205. Who loses?</summary><p>Neither. At the merge, <code>checks.py new-tasks</code> gives each added task file the next free id on the working branch and rewrites the <code>depends_on</code> between them. <span class="src">SKILL.md · What the scripts enforce (new-tasks)</span></p></details>
+</div>
+</section>
+
+<section id="owner">
+<h2>When you get asked, and what a park means</h2>
+<p><strong>One list decides both</strong> what parks a task and what reaches you in the report: four reasons. <span class="src">SKILL.md · What needs the owner</span></p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Reason</th><th>Advisor first?</th><th>Holds when…</th><th>You…</th></tr></thead>
+<tbody>
+<tr><td><code>owner-fact</code></td><td><span class="badge badge-pending">yes, job (b)</span></td><td>Only you know: a fact about your product or an outside system the repo doesn't hold, or your taste the first time a format appears.</td><td>give the answer</td></tr>
+<tr><td><code>permission</code></td><td><span class="badge badge-fail">always parks</span></td><td>Hard to undo (deletions included), money or an account, changes a Ready/Done task's outcome or scope, a protected path <code>may_edit</code> doesn't name, an owner field or Ready, anything on the never list. Shows as: protected check fails; a blocking fix needs such a path; builder stops on such a path or unlisted spend.</td><td>allow or refuse</td></tr>
+<tr><td><code>your-action</code></td><td><span class="badge badge-fail">always parks</span></td><td>Only you can do the next step: check your line (<code>checks.py owner</code>), fix a login/credit (<code>checks.py needs</code>), <code>runs_as: you</code>, merge limit hit at a merge.</td><td>do it</td></tr>
+<tr><td><code>failed</code></td><td><span class="badge badge-pending">yes, job (b)</span></td><td>Still fails after its one retry; iterate result not kept; <code>review</code>/<code>advice</code> refuse the merge; second <code>try-merge</code> failure; <code>stale</code>.</td><td>change, retry or drop the task</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>How a park works</h3>
+<ol>
+<li>The manager runs <code>checks.py consult &lt;id&gt; &lt;reason&gt; [&lt;branch&gt;]</code>. Exit 1: always-park, no advisor (the script also detects always-park conditions itself, whatever reason was given). Exit 0: ask the advisor (job b). Exit 3: can't decide, park without advisor. <span class="src">SKILL.md · Park, never ask</span> <span class="src">manage.md · step 8</span></li>
+<li>On the first <code>RULING: NO PARK</code> in a task run, the manager follows its <em>How</em> through normal steps only; the failed check runs again before any merge. The advisor never overrides a check. <span class="src">SKILL.md · Park, never ask</span></li>
+<li>Otherwise: status <code>Needs you</code>; <code>needs_you</code> holds <code>question</code> (starting with the specific cause), <code>recommendation</code> (one answer you can veto), <code>leaves_open</code>, <code>if_vetoed</code>. Open blocking findings and the task's own minor findings go into <code>for_retry</code> for the next builder. Replies saved, commit <code>task &lt;id&gt;: parked</code>. <strong>Branch kept, worktree removed.</strong> <span class="src">manage.md · step 8</span></li>
+</ol>
+<p>A park doesn't stop the run: the batch's other tasks go on. When you answer, set the task Ready again; a later run picks it up and brings the old branch's work over. <span class="src">manage.md · step 4, step 8</span></p>
+
+<h3>What reaches you in the run report</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Report section</th><th>What's in it</th></tr></thead>
+<tbody>
+<tr><td><strong>Parked</strong></td><td>Each parked task with its reason and its <code>needs_you</code>. Decided by Park, never ask; not sent to the job (e) advisor. <span class="src">manage.md · step 9</span></td></tr>
+<tr><td><strong>Needs you</strong></td><td>Proposed tasks shown by their six-part summary, <strong>Why first</strong> ("Ready, change or drop"); a slicing task's slices each appear this way, blockers first. Every other item in five parts: <code>Question:</code> (yes/no, ends in <code>?</code>), <code>Recommended:</code> (one answer, never "x or y"), <code>Leaves open:</code> (or <code>nothing</code>), <code>If you say no:</code>, <code>Reason:</code> + <code>Why:</code>. Only after advisor job (e) ruled <code>REACHES HIM</code>; <code>report-form</code> and the hook enforce the form. <span class="src">SKILL.md · What reaches the owner</span> <span class="src">manage.md · step 9</span></td></tr>
+<tr><td><strong>Decided for you</strong></td><td>Choices where no reason held: the manager took the cheapest-to-undo option and logged why and what would change it. Never framed as your call; you can reverse any. <span class="src">SKILL.md · What reaches the owner</span></td></tr>
+<tr><td><strong>Fallback row</strong></td><td>For each product spec a merged task changed: the number of chart states where the spec's fallback row is the agent's only step, before and after the run. A report only — nothing here reaches Needs you until you set a threshold. <span class="src">SKILL.md · What reaches the owner</span> <span class="src">manage.md · step 9</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="small muted">A problem a new task would fix is never a question to you: it becomes a Proposed task. <span class="src">SKILL.md · What reaches the owner</span></p>
+
+<h3>Your recurring chores</h3>
+<ul>
+<li><strong>Review tag</strong> after reading merged work: <code>git tag review/&lt;date&gt; re-create-from-scratch</code> (add <code>-2</code> for a second that day). Without it, after 10 task merges the next run merges nothing. <span class="src">SKILL.md · Terms</span> <span class="src">manage.md · step 9 template</span></li>
+<li><strong><code>owner_verified</code></strong> on tasks with a <code>you</code> line, once checked. <span class="src">task-fields.md</span></li>
+<li><strong>A crashed run</strong> leaves <code>.git/manage-run-active</code>; you delete it. <span class="src">SKILL.md · What the scripts enforce (run-start)</span></li>
+</ul>
+<div class="checkself">
+<p class="eyebrow">Check yourself: predict, then open</p>
+<details class="predict"><summary>A builder needs to edit <code>DECISIONS.md</code>, which the task's <code>may_edit</code> doesn't name. Is the advisor consulted before parking?</summary><p>No. That is <code>permission</code>, an <em>always</em> reason: <code>checks.py consult</code> exits 1 and the task parks with no advisor. The builder does not propose a task for it either. <span class="src">SKILL.md · Rules 2; Park, never ask</span></p></details>
+<details class="predict"><summary>The manager has to pick between two file names, and no one of the four reasons holds. Do you get asked?</summary><p>No. The manager takes the option cheapest to undo and logs it in <code>decided_for_you</code>. It shows under <em>Decided for you</em> in the report, never as your call. <span class="src">SKILL.md · What reaches the owner</span></p></details>
+<details class="predict"><summary>The Fallback row says a spec went from 3 to 5 fallback states. Is that a question for you?</summary><p>No. It is a report. Nothing there reaches Needs you until you set a threshold for it (owner, 2026-12-02). <span class="src">SKILL.md · What reaches the owner</span></p></details>
+</div>
+</section>
+
+<section id="rails">
+<h2>Safety rails</h2>
+<h3>The never list</h3>
+<p>Push. Delete a branch (except a confirmed superseded one). <code>git clean</code>. Delete or rename a file the working branch held unless <code>may_delete</code> names it. Delete anything outside the task's branch. Change a protected path <code>may_edit</code> doesn't name. Set Ready or change your fields on a Ready task. Start a task whose hard dependency isn't Done. Let the builder verify itself. Switch the main folder's branch. <code>worktree remove --force</code>, or remove one outside <code>build/worktrees/</code>. <span class="src">SKILL.md · Never</span></p>
+
+<h3>What the Bash hook refuses while a run is active</h3>
+<ul>
+<li><code>git push</code>, <code>git clean</code>.</li>
+<li>Forced branch deletion, except <code>git branch -D &lt;name&gt;</code> alone after <code>superseded</code> passes (no <code>$</code>, backtick, <code>-C</code>, <code>--git-dir</code>, <code>GIT_DIR=</code>).</li>
+<li><code>git merge</code> of a task branch unless <code>protected</code>, <code>owner</code>, <code>review</code>, <code>advice</code>, <code>merge-limit</code> pass and the verify record says passed on the branch's last commit.</li>
+<li>The run-report commit if <code>report-form</code> fails or a Needs-you item lacks this run's job (e) reply.</li>
+<li><code>claude -p</code> / <code>ant</code> outside the worktree of a task whose <code>outside_needs</code> has <code>claude-api</code>.</li>
+</ul>
+<p><span class="src">SKILL.md · What the scripts enforce (run-start | run-end)</span></p>
+<div class="callout warn">
+<p><strong>The hook reads command text, so it is an early stop, not proof.</strong> The skill names what it misses: aliases, scripts, SDK calls, <code>gh</code>, <code>find -exec</code>, a merge written as a commit id or <code>git pull</code>, iterate-branch merges, a report committed without naming <code>tasks/RUNS.md</code>, and some <code>-m</code> forms. It also over-refuses quoted text. <span class="src">SKILL.md · What the scripts enforce</span></p>
+</div>
+
+<h3>Protected paths</h3>
+<p><code>protected-paths.txt</code> has two rules: <code>named</code> (change only if <code>may_edit</code> names it) and <code>append-only</code> (new files only). Protected: <code>DECISIONS.md</code>, the measurement scripts and grading files, frozen trial inputs, calibration, every skill's, eval's and product's <code>verify.txt</code> and <code>reads.txt</code>, the whole manage skill folder and its four links, <code>.claude/settings*.json</code>, <code>.git/hooks/</code>, <code>tasks/reviews/</code>, <code>tasks/advice/</code>. Append-only: eval baselines, results, <code>EXPERIMENTS.md</code>, <code>tasks/misses/</code>. <span class="src">protected-paths.txt</span></p>
+</section>
+
+<section id="records">
+<h2>Records: where to look afterwards</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>File</th><th>Holds</th></tr></thead>
+<tbody>
+<tr><td><code>tasks/RUNS.md</code></td><td>One report per run, newest first: Stopped because, Done (merges, deleted branches with restore ids), Tokens, Fallback row, Decided for you, Parked, Needs you.</td></tr>
+<tr><td><code>tasks/&lt;id&gt;.json</code></td><td><code>decided_for_you</code>, <code>needs_you</code>, <code>for_retry</code>, <code>tokens</code>.</td></tr>
+<tr><td><code>tasks/reviews/&lt;id&gt;-&lt;n&gt;.md</code></td><td>Every reviewer reply, verbatim; command rechecks as <code>&lt;id&gt;-recheck-&lt;k&gt;.md</code>.</td></tr>
+<tr><td><code>tasks/advice/&lt;id&gt;-&lt;n&gt;.md</code></td><td>Every advisor reply, verbatim; job (e) as <code>run-&lt;date&gt;-&lt;time&gt;.md</code>.</td></tr>
+<tr><td><code>tasks/{reviews,advice}/read.json</code></td><td>Which commit each reply read.</td></tr>
+<tr><td><code>tasks/misses/&lt;date&gt;-&lt;id&gt;.md</code></td><td>A problem found after a review passed (append-only), cases for testing the reviewer later.</td></tr>
+<tr><td><code>.git/manage-run-active</code></td><td>The run marker and the run's state: start commit, failed try-merges, tokens, verify records.</td></tr>
+</tbody>
+</table>
+</div>
+<p><span class="src">SKILL.md · Records</span> <span class="src">tasks/misses/README.md</span> Board: <code>python3 .claude/skills/manage/scripts/tasks.py board --open</code> writes <code>build/task-board.html</code>. <span class="src">tasks.py docstring</span></p>
+</section>
+
+<section id="glossary">
+<h2>Glossary</h2>
+<p class="small muted">The skill's own words, defined plainly. Ctrl-F friendly.</p>
+<dl class="gloss">
+<dt>Task</dt><dd>One file <code>tasks/&lt;id&gt;.json</code>. <span class="src">SKILL.md · Terms</span></dd>
+<dt>Ready</dt><dd>The status by which you commit to a task. Only you set it. <span class="src">SKILL.md · Rules 1</span></dd>
+<dt>Working branch</dt><dd><code>re-create-from-scratch</code>; every task branch is cut from it and merged back into it. <span class="src">SKILL.md · Terms</span></dd>
+<dt>Main folder</dt><dd>The repo's own folder; stays on the working branch all run; only the manager commits there. <span class="src">SKILL.md · Terms</span></dd>
+<dt>Worktree</dt><dd>A task's own git checkout at <code>build/worktrees/&lt;branch with / as -&gt;</code>. <span class="src">SKILL.md · Terms</span></dd>
+<dt>Batch</dt><dd>The tasks a run takes together, at most <code>tasks_at_once</code> (3). <span class="src">SKILL.md · Terms</span></dd>
+<dt>Independent</dt><dd>No hard dependency either way, no shared protected path in <code>may_edit</code>, at most one iterate task per skill. Tags don't count. <span class="src">SKILL.md · Rules 8</span></dd>
+<dt>Task run</dt><dd>One task's pass through steps 3–8 within a run; several budgets ("one per task run") count per task run. <span class="src">SKILL.md · Rules 2, 3</span></dd>
+<dt>Park / parked</dt><dd>Set the task to Needs you with the question in its file and move on, instead of asking. <span class="src">SKILL.md · intro, Park, never ask</span></dd>
+<dt>The four reasons</dt><dd><code>owner-fact</code>, <code>permission</code>, <code>your-action</code>, <code>failed</code>: the only grounds for parking or for reaching you. <span class="src">SKILL.md · What needs the owner</span></dd>
+<dt>Always (park)</dt><dd><code>permission</code> and <code>your-action</code>: park without asking the advisor. <span class="src">SKILL.md · What needs the owner</span></dd>
+<dt>Decided for you</dt><dd>A choice no reason covers, settled by the manager on the cheapest-to-undo option and logged. <span class="src">SKILL.md · What reaches the owner</span></dd>
+<dt>Leaves open</dt><dd>What the recommended answer removes, changes or commits you to, with any follow-up question, or <code>nothing</code>. <span class="src">SKILL.md · What reaches the owner</span></dd>
+<dt>Protected path</dt><dd>A pattern in <code>protected-paths.txt</code> a task may change only when <code>may_edit</code> names it; history paths are append-only. <span class="src">SKILL.md · Terms</span></dd>
+<dt>Proposed task</dt><dd>A task an agent created for an earlier problem (at most one per task run; needs <code>outside_problems</code>), or one of a slicing task's slices. <span class="src">SKILL.md · Rules 2</span></dd>
+<dt>Earlier problem</dt><dd>One that existed before the task's branch and lies outside its change. Only these can become Proposed tasks. <span class="src">SKILL.md · Rules 2</span></dd>
+<dt>The task's own problem</dt><dd>A finding on a file only the branch has or on lines it added/changed (<code>checks.py unmerged</code> exit 0), or a line wrong only because of the change. Goes to the fix pass or <code>for_retry</code>. <span class="src">SKILL.md · Rules 2, 6</span></dd>
+<dt>Blocking / minor / pre-existing</dt><dd>Reviewer's labels. Blocking: a <code>done_means</code> part fails, something that passed breaks, or it fails on today's data. Minor: in the change but not blocking. Pre-existing: there before and untouched. Only blocking fails. <span class="src">reviewer.md · 4</span></dd>
+<dt>Fresh retry</dt><dd>A new builder given only the blocking problems and failed outputs, told to change nothing else. One per failure. <span class="src">SKILL.md · Rules 3</span></dd>
+<dt>Fix pass</dt><dd>One builder pass on the minor findings that are the task's own, before the merge. <span class="src">manage.md · step 5a</span></dd>
+<dt>Command recheck</dt><dd>When a reviewer-named command fails, a fresh reviewer asks: is the command at fault (<code>RECHECK: COMMAND</code>) or the work (<code>RECHECK: WORK</code>)? <span class="src">manage.md · step 5</span></dd>
+<dt>Verify record</dt><dd>What <code>checks.py verify</code> writes into the run state: the branch's last commit and passed/failed. The merge hook reads it. <span class="src">SKILL.md · What the scripts enforce</span></dd>
+<dt><code>verify.txt</code></dt><dd>A skill's, eval folder's or product folder's list of commands that must pass for any change to it; read from the working branch. <span class="src">verify.txt</span></dd>
+<dt><code>reads.txt</code></dt><dd>Beside a skill's or product's <code>verify.txt</code>: paths outside the folder its checks read, so changing one runs that list too. In an eval folder: the paths of its skill the trials read, which <code>stale</code> and the batch wait-rule watch. <span class="src">SKILL.md · What the scripts enforce (verify)</span></dd>
+<dt>Slicing task</dt><dd>A task with <code>adds_tasks: true</code>: its builder cuts a build into slices with <code>to-tickets</code>, each a Proposed task. <span class="src">task-fields.md</span></dd>
+<dt>new-tasks</dt><dd>At the merge, renumbers the task files a branch added to the next free ids and rewrites their <code>depends_on</code>. <span class="src">SKILL.md · What the scripts enforce</span></dd>
+<dt>Why</dt><dd>The first part of a task's summary: the problem in your words, how it was found, and whether it was seen or is only a risk. <span class="src">task-fields.md · summary</span></dd>
+<dt>Fallback row</dt><dd>The run report's count, per changed product spec, of chart states whose only step is the spec's fallback. A report, not a question. <span class="src">SKILL.md · What reaches the owner</span></dd>
+<dt>try-merge</dt><dd>Trial merge of the updated working branch into the task's worktree, run its checks, undo. <span class="src">SKILL.md · Rules 8</span></dd>
+<dt>Stale</dt><dd>An iterate result measured on an older version of its skill; it parks. <span class="src">SKILL.md · Rules 8</span></dd>
+<dt>Task merge</dt><dd>A merge commit whose subject starts <code>Merge task &lt;id&gt;:</code>. <span class="src">SKILL.md · Terms</span></dd>
+<dt>Task limit / merge limit</dt><dd><code>task_merges_per_review</code> (10) task merges since the latest review tag. <span class="src">SKILL.md · What the scripts enforce</span></dd>
+<dt>Review tag</dt><dd><code>review/&lt;date&gt;</code>, set by you after each review; resets the merge count. <span class="src">SKILL.md · Terms</span></dd>
+<dt>Kept tag</dt><dd><code>kept/&lt;branch&gt;</code>, set by the manager so git keeps a deleted branch's unreachable last commit. <span class="src">SKILL.md · Terms</span></dd>
+<dt>Superseded</dt><dd>A task branch that may be deleted: task Done, merged, checked out nowhere (<code>checks.py superseded</code>). <span class="src">SKILL.md · What the scripts enforce</span></dd>
+<dt>Miss</dt><dd>A problem in a task's change found after its review passed; filed in <code>tasks/misses/</code>. <span class="src">SKILL.md · Records</span></dd>
+<dt>Helper</dt><dd>An agent a builder starts, level 2, with no Agent tool of its own. <span class="src">builder.md · Helpers</span></dd>
+<dt>RULING / VERDICT</dt><dd>First line of an advisor reply (<code>HOLDS|FAILS</code>, <code>PARK|NO PARK</code>, <code>RULINGS: k</code>) or a reviewer reply (<code>PASS|FAIL</code>); scripts read them. <span class="src">advisor.md · Return</span> <span class="src">reviewer.md · Return</span></dd>
+<dt>REACHES HIM / SETTLE / TASK</dt><dd>Job (e)'s three rulings per Needs-you item. <span class="src">advisor.md · (e)</span></dd>
+</dl>
+</section>
+
+<section id="issues">
+<h2>Where the files disagree or are unclear</h2>
+<p class="small muted">Found while reading. None is a hard contradiction that would make a run do two different things; these are gaps and wording a reader could take two ways.</p>
+<ol class="issues">
+<li><strong>Who sets Backlog and Dropped is not stated.</strong> task-fields.md's status row names only Ready (owner) and In progress / Needs you / Done / Proposed (manager). <span class="src">task-fields.md · status</span></li>
+<li><strong>SKILL.md's script list is incomplete.</strong> "What the scripts enforce" omits <code>checks.py glossary</code> (run by <code>verify.txt</code> on every change to this skill) and <code>tasks.py board</code> (which step 3's "so the board shows it" relies on). <span class="src">SKILL.md · What the scripts enforce</span> <span class="src">verify.txt</span> <span class="src">manage.md · step 3</span></li>
+<li><strong>"Park at once" for a stale iterate branch still goes through the advisor.</strong> manage.md step 4 says "park (reason <code>failed</code>) at once" and in the next sentence "the park goes through step 8, its advisor job (b) included"; "at once" seems to mean "spend nothing more", not "skip the advisor". <span class="src">manage.md · step 4 (iterate)</span></li>
+<li><strong>No overall cap on builders per task.</strong> The retry, job (c) FAILS rebuild, try-merge rebuild and NO PARK builder each grant one more builder, stated in separate places; the most a single task can use in one run is never stated. <span class="src">SKILL.md · Rules 3, 7, 8</span> <span class="src">manage.md · steps 4, 5, 7, 8</span></li>
+<li><strong>Job (e) TASK vs. "at most one per task run".</strong> Rule 2 caps Proposed tasks per task run; job (e)'s <code>TASK</code> ruling drafts one at run end, outside any task run, and how many a run may add that way is not said. <span class="src">SKILL.md · Rules 2, 7(e)</span> <span class="src">manage.md · step 9</span></li>
+<li><strong>Who writes a miss file.</strong> tasks/misses/README.md says "a task branch adds one and changes none", while SKILL.md says the manager writes them on the working branch in the merge or park commit (and the owner or Claude in chat adds others). <span class="src">tasks/misses/README.md</span> <span class="src">SKILL.md · Records</span></li>
+<li><strong>The run-report commit is not on <code>main-folder</code>'s allowed list.</strong> It accepts only task merges and <code>task &lt;id&gt;: in progress | parked | drafted from task &lt;id&gt;</code> commits. That's harmless now, since step 9 never runs it after the report commit, but it would fail if it did. <span class="src">SKILL.md · What the scripts enforce (main-folder)</span> <span class="src">manage.md · step 9</span></li>
+<li><strong>Rules that depend on the task id.</strong> Lint exempts tasks up to 71/73/99 from summary rules, tasks up to 202 from the summary's <code>why</code>, and tasks 106 and 110 from <code>leaves_open</code>. They are correct as history, but a reader can't tell from a task's file which rules apply to it. <span class="src">task-fields.md</span></li>
+</ol>
+<div class="btnrow">
+  <button class="copy-btn" type="button" data-copy="issues">Copy: ask Claude to check these</button>
+</div>
+<textarea class="copy-fallback" id="fb-issues" readonly aria-label="Copy this text manually"></textarea>
+<template id="cp-issues">Read .claude/skills/manage/SKILL.md, commands/manage.md, references/task-fields.md, agents/*.md and tasks/misses/README.md. For each point below, say whether it is a real gap or contradiction, quote the lines, and propose the smallest wording fix. Do not edit any file.
+1. Who sets Backlog and Dropped is not stated in task-fields.md.
+2. SKILL.md "What the scripts enforce" omits checks.py glossary and tasks.py board.
+3. manage.md step 4: a stale iterate branch "parks at once" but goes through advisor job (b).
+4. No overall cap on builder dispatches per task in one run (retry, job c rebuild, try-merge rebuild, NO PARK).
+5. Job (e) TASK rulings vs rule 2's "at most one Proposed task per task run".
+6. tasks/misses/README.md says a task branch adds a miss; SKILL.md says the manager writes them on the working branch.
+7. checks.py main-folder's allowed commits omit the run-report commit.
+8. Task-id-dependent lint exemptions (71, 73, 99, 202, 106, 110).</template>
+</section>
+
+<section id="changed">
+<h2>What changed since the 2026-11-28 version of this page</h2>
+<p class="small muted">From the skill's <code>git log</code>, 2026-11-28 to 2026-12-04. Each change is already folded into the sections above.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Change</th><th>What it means for you</th><th>Task</th></tr></thead>
+<tbody>
+<tr><td>Summaries gain a <strong>why</strong>, shown first</td><td>Every Proposed task in the report starts with why it's needed and whether the problem was seen or is only a risk. Required for ids above 202.</td><td>201</td></tr>
+<tr><td><strong>Slicing tasks</strong> (<code>adds_tasks</code>) and <code>checks.py new-tasks</code></td><td>One task can cut a build into several Proposed slices with <code>to-tickets</code>; ids are fixed at the merge so parallel builders don't collide.</td><td>158</td></tr>
+<tr><td><code>reads.txt</code>, and product folders with a <code>verify.txt</code></td><td>Changing a file that a skill's or product's checks read now runs those checks, e.g. a change to the café spec runs the BDD skill's list.</td><td>157, 180</td></tr>
+<tr><td><code>stale</code> and the batch wait watch only what an eval's trials read</td><td>Fewer tasks wait behind an iterate task; a name the script can't resolve fails closed.</td><td>143, 146</td></tr>
+<tr><td><code>checks.py skills-in-repo</code> at step 1</td><td>The run ends if an agent names a skill with no copy in the repo, so cloud sessions get the same skills.</td><td>153</td></tr>
+<tr><td><code>merge-limit</code> exit 2 when review tags are missing in a clone</td><td>The manager fetches the tags and counts again instead of miscounting from a shallow clone.</td><td>176</td></tr>
+<tr><td>Fallback row in the run report</td><td>A new report-only section; never a question.</td><td>183</td></tr>
+<tr><td>Builder: Apps and Docker rule</td><td>Builders leave Docker Desktop and other apps alone and clean up their own containers.</td><td>152</td></tr>
+<tr><td>Reviewer: quote <code>done_means</code> before calling a problem minor</td><td>A problem that breaks words of a <code>done_means</code> part is blocking, however small.</td><td>125</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<details>
+<summary>Files this page was built from</summary>
+<ul class="small">
+<li><code>.claude/skills/manage/SKILL.md</code>, <code>commands/manage.md</code>, <code>references/task-fields.md</code></li>
+<li><code>agents/builder.md</code>, <code>agents/reviewer.md</code>, <code>agents/advisor.md</code> (the targets of the <code>.claude/agents/manager-*.md</code> links)</li>
+<li><code>limits.json</code>, <code>verify.txt</code>, <code>protected-paths.txt</code>, the docstrings of <code>scripts/tasks.py</code> and <code>scripts/checks.py</code></li>
+<li><code>.claude/settings.json</code>, <code>tasks/134.json</code>, <code>git log</code> of the skill since 2026-11-28, <code>tasks/RUNS.md</code> (latest run), <code>tasks/misses/README.md</code></li>
+</ul>
+</details>
+
+</div>
+
+<div class="lang-zh" lang="zh-Hant">
+<p class="eyebrow">founder-builder-workflow · .claude/skills/manage · 更新於 2026-12-04</p>
+<h1><code>manage</code> skill：一次 <code>/manage</code> run 的完整說明</h1>
+
+<nav class="topnav" aria-label="章節">
+  <ul>
+    <li><a href="#start-zh">從這裡開始</a></li>
+    <li><a href="#gist-zh">重點</a></li>
+    <li><a href="#run-zh">一次 run</a></li>
+    <li><a href="#chances-zh">第二次機會</a></li>
+    <li><a href="#roles-zh">誰做什麼</a></li>
+    <li><a href="#tasks-zh">Task 檔案與狀態</a></li>
+    <li><a href="#owner-zh">什麼時候會問你</a></li>
+    <li><a href="#rails-zh">安全護欄</a></li>
+    <li><a href="#records-zh">紀錄</a></li>
+    <li><a href="#glossary-zh">詞彙表</a></li>
+    <li><a href="#issues-zh">不清楚之處</a></li>
+    <li><a href="#changed-zh">有什麼改變</a></li>
+    <li class="langlink"><button type="button" class="linklike" data-lang="en" lang="en">English</button></li>
+  </ul>
+</nav>
+
+<section id="start-zh">
+<h2>從這裡開始：閱讀路線</h2>
+<p>這一頁分成兩半。前四站依序教你核心概念；其後的內容都是參考資料，等 run report 讓你看不懂時再查。</p>
+<ol class="path">
+<li><a href="#gist-zh"><strong>重點</strong></a>：兩句話：你設定 Ready，manager 無人看管地執行，遇到需要你的事就 <em>park（擱置）</em>，而不是問你。</li>
+<li><a href="#run-zh"><strong>一次 run</strong></a>：先只看圖。沿著中間那一欄跟著一個 task 往下走，再留意紅線：每一條都是通往 Park 的出口。</li>
+<li><a href="#owner-zh"><strong>什麼時候會問你</strong></a>：四個理由。這是唯一一份清單，同時決定 task 何時被擱置，以及什麼會送到你面前。</li>
+<li><a href="#roles-zh"><strong>誰做什麼</strong></a>：為什麼 builder 從不檢查自己的成果，以及哪些 agent 只能讀。</li>
+<li><em>其餘視需要閱讀：</em><a href="#chances-zh">第二次機會</a>、<a href="#tasks-zh">Task 檔案</a>、<a href="#rails-zh">安全護欄</a>、<a href="#records-zh">紀錄</a>、<a href="#glossary-zh">詞彙表</a>。</li>
+</ol>
+<p class="small muted">「自我檢查」方塊放在「一次 run」、「Task 檔案」和「什麼時候會問你」的結尾。打開之前先猜答案；答案會註明規則出自哪裡。</p>
+</section>
+
+<section id="gist-zh">
+<h2>重點</h2>
+<div class="callout">
+<p><strong>你把 task 設為 Ready。一次 run 最多同時取 3 個彼此獨立的 Ready task，每個都在自己的 branch、自己的 worktree 裡建造，交給另一個 agent 檢查，然後一次一個合併進 <code>re-create-from-scratch</code>。</strong> <span class="src">SKILL.md · intro, Terms</span> <span class="src">limits.json</span></p>
+<p><strong>run 進行中它從不問你任何事。</strong>任何需要你的事都會被 <em>park（擱置）</em>：task 變成「Needs you」，問題寫在它的檔案裡，manager 接著處理別的。你在 review 時只讀一份報告：<code>tasks/RUNS.md</code>。 <span class="src">SKILL.md · intro</span> <span class="src">manage.md · step 9</span></p>
+</div>
+<p><strong>來源標籤怎麼讀。</strong><code>SKILL.md</code> 指 <code>.claude/skills/manage/SKILL.md</code>；<code>manage.md</code> 指該資料夾中的 <code>commands/manage.md</code>（連結為 <code>/manage</code>）；<code>builder.md</code>、<code>reviewer.md</code>、<code>advisor.md</code> 在它的 <code>agents/</code> 裡（在 <code>.claude/agents/</code> 中連結為 <code>manager-builder</code>、<code>manager-reviewer</code>、<code>manager-advisor</code>）；<code>task-fields.md</code> 在它的 <code>references/</code> 裡。</p>
+<p>目前的上限：<code>tasks_at_once</code> = <strong>3</strong>，<code>task_merges_per_review</code> = <strong>10</strong>。 <span class="src">limits.json</span> <code>/manage --dry-run</code> 只執行 lint、merge limit 與 batch，印出結果，不改任何東西。 <span class="src">manage.md · intro</span></p>
+<div class="btnrow">
+  <button class="copy-btn" type="button" data-copy="dryrun-zh">複製：dry-run 提示詞</button>
+</div>
+<textarea class="copy-fallback" id="fb-dryrun-zh" readonly aria-label="請手動複製這段文字"></textarea>
+<template id="cp-dryrun-zh">在這個 repo 執行 /manage --dry-run，並用淺白的話告訴我：下一次 run 會一起取哪些 Ready task、哪些可取的 task 被排除以及原因（batch 的 why: 那一行），還有在我需要設定 review tag 之前還剩幾次 task merge。</template>
+</section>
+
+<section id="run-zh">
+<h2>一次 run，從頭到尾</h2>
+
+<figure class="flow-diagram" role="group" aria-labelledby="run-cap-zh">
+<svg viewBox="0 0 1000 900" role="img" aria-labelledby="run-title-zh run-desc-zh" font-family="'Source Sans 3','Segoe UI',system-ui,sans-serif">
+  <title id="run-title-zh">一次 /manage run 的流程圖</title>
+  <desc id="run-desc-zh">步驟 1 開始、2 取 task；接著 batch 中每個 task 並行執行步驟 3 建 branch、4 工作（verify 與 advisor job c）、5 驗證、5a 修正輪與擁有者檢查、6 受保護路徑；然後 7 一次合併一個，再回到 2。步驟 3 到 7 的任何一步都可能把 task 送到 8 Park。步驟 2 沒有 task 或達到 merge 上限時進入 9 結束。</desc>
+  <defs>
+    <marker id="rf-arrow-zh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/>
+    </marker>
+  </defs>
+
+  <rect x="64" y="184" width="398" height="518" rx="8" fill="none" stroke="var(--border)" stroke-dasharray="6 5"/>
+  <text x="272" y="203" font-size="12" fill="var(--text-muted)">並行，每個 task 一個 worktree</text>
+
+  <g font-size="14">
+    <rect x="70" y="20" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="260" y="44" text-anchor="middle" font-weight="700" fill="var(--text)">1 開始</text>
+    <text x="260" y="64" text-anchor="middle" font-size="12" fill="var(--text-muted)">lint · merge-limit · skills in repo · run-start</text>
+
+    <rect x="70" y="108" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="260" y="132" text-anchor="middle" font-weight="700" fill="var(--text)">2 取 task</text>
+    <text x="260" y="152" text-anchor="middle" font-size="12" fill="var(--text-muted)">tasks.py batch：最多 3 個彼此獨立的 Ready task</text>
+
+    <rect x="70" y="214" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="260" y="238" text-anchor="middle" font-weight="700" fill="var(--text)">3 建 branch</text>
+    <text x="260" y="258" text-anchor="middle" font-size="12" fill="var(--text-muted)">外部需求滿足？· In progress · worktree + branch</text>
+
+    <rect x="70" y="296" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="260" y="320" text-anchor="middle" font-weight="700" fill="var(--text)">4 工作，依 runs_as</text>
+    <text x="260" y="340" text-anchor="middle" font-size="12" fill="var(--text-muted)">builder · 或 /iterate · 或替你準備好</text>
+
+    <rect x="70" y="378" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="260" y="402" text-anchor="middle" font-weight="700" fill="var(--text)">先跑指令</text>
+    <text x="260" y="422" text-anchor="middle" font-size="12" fill="var(--text-muted)">checks.py verify · 再由 advisor job (c) 審決定</text>
+
+    <rect x="70" y="460" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="260" y="484" text-anchor="middle" font-weight="700" fill="var(--text)">5 驗證</text>
+    <text x="260" y="504" text-anchor="middle" font-size="12" fill="var(--text-muted)">reviewer · script · advisor (a) · metrics</text>
+
+    <rect x="70" y="542" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="260" y="566" text-anchor="middle" font-weight="700" fill="var(--text)">5a 一次修正輪，再輪到「you」</text>
+    <text x="260" y="586" text-anchor="middle" font-size="12" fill="var(--text-muted)">task 自己那幾行的 minor 問題 · 擁有者檢查</text>
+
+    <rect x="70" y="624" width="380" height="58" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="260" y="648" text-anchor="middle" font-weight="700" fill="var(--text)">6 受保護路徑</text>
+    <text x="260" y="668" text-anchor="middle" font-size="12" fill="var(--text-muted)">checks.py protected：may_edit、may_delete</text>
+
+    <rect x="70" y="726" width="380" height="76" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+    <text x="260" y="750" text-anchor="middle" font-weight="700" fill="var(--text)">7 合併，一次一個 task</text>
+    <text x="260" y="770" text-anchor="middle" font-size="12" fill="var(--text-muted)">merge-limit · try-merge · 存回覆 · git merge</text>
+    <text x="260" y="788" text-anchor="middle" font-size="12" fill="var(--text-muted)">移除 worktree · 刪除 superseded branch · 起草下一個</text>
+  </g>
+
+  <g stroke="var(--text-muted)" stroke-width="1.6" fill="none" marker-end="url(#rf-arrow-zh)">
+    <line x1="260" y1="78" x2="260" y2="106"/>
+    <line x1="260" y1="166" x2="260" y2="212"/>
+    <line x1="260" y1="272" x2="260" y2="294"/>
+    <line x1="260" y1="354" x2="260" y2="376"/>
+    <line x1="260" y1="436" x2="260" y2="458"/>
+    <line x1="260" y1="518" x2="260" y2="540"/>
+    <line x1="260" y1="600" x2="260" y2="622"/>
+    <line x1="260" y1="682" x2="260" y2="724"/>
+  </g>
+
+  <path d="M70,764 H22 V137 H68" stroke="var(--text-muted)" stroke-width="1.6" fill="none" marker-end="url(#rf-arrow-zh)"/>
+  <text x="15" y="450" font-size="12" fill="var(--text-muted)" text-anchor="middle" transform="rotate(-90 15 450)">batch 全部合併或擱置 → 再取</text>
+  <path d="M70,489 H44 V325 H68" stroke="var(--diagram-transform)" stroke-width="1.6" fill="none" stroke-dasharray="5 4" marker-end="url(#rf-arrow-zh)"/>
+  <text x="61" y="407" font-size="12" fill="var(--diagram-transform)" text-anchor="middle" transform="rotate(-90 61 407)">失敗 → 一次全新重試</text>
+
+  <g stroke="var(--text-badge-fail)" stroke-width="1.4" fill="none">
+    <line x1="450" y1="243" x2="505" y2="243"/>
+    <line x1="450" y1="325" x2="505" y2="325"/>
+    <line x1="450" y1="407" x2="505" y2="407"/>
+    <line x1="450" y1="489" x2="505" y2="489"/>
+    <line x1="450" y1="571" x2="505" y2="571"/>
+    <line x1="450" y1="653" x2="505" y2="653"/>
+    <line x1="450" y1="764" x2="505" y2="764"/>
+    <line x1="505" y1="243" x2="505" y2="764"/>
+  </g>
+  <line x1="505" y1="420" x2="558" y2="420" stroke="var(--text-badge-fail)" stroke-width="1.6" marker-end="url(#rf-arrow-zh)"/>
+  <text x="512" y="232" font-size="12" fill="var(--text-badge-fail)">某個理由成立</text>
+
+  <rect x="560" y="316" width="380" height="208" rx="6" fill="var(--bg-surface)" stroke="var(--text-badge-fail)" stroke-width="2" stroke-dasharray="7 4"/>
+  <g font-size="12" fill="var(--text)">
+    <text x="580" y="342" font-size="14" font-weight="700">8 Park（擱置）</text>
+    <text x="580" y="366">checks.py consult &lt;id&gt; &lt;reason&gt; [&lt;branch&gt;]</text>
+    <text x="580" y="388">permission / your-action → 直接擱置，不問 advisor</text>
+    <text x="580" y="410">owner-fact / failed → 先問 advisor job (b)</text>
+    <text x="580" y="432">NO PARK（每個 task run 一次）→ 回到某一步</text>
+    <text x="580" y="454">否則：狀態 Needs you，問題寫在 needs_you</text>
+    <text x="580" y="476">保留 branch，移除 worktree，park commit</text>
+    <text x="580" y="498" fill="var(--text-muted)">接著 batch 中其他 task 繼續</text>
+  </g>
+
+  <path d="M450,137 H975 V838 H942" stroke="var(--text-muted)" stroke-width="1.6" fill="none" marker-end="url(#rf-arrow-zh)"/>
+  <text x="712" y="128" font-size="12" text-anchor="middle" fill="var(--text-muted)">沒有可取的 task，或已達 merge 上限</text>
+
+  <rect x="560" y="802" width="380" height="76" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+  <text x="750" y="826" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">9 結束</text>
+  <text x="750" y="846" text-anchor="middle" font-size="12" fill="var(--text-muted)">advisor job (e) 審 Needs you · 寫在 tasks/RUNS.md 最前面</text>
+  <text x="750" y="864" text-anchor="middle" font-size="12" fill="var(--text-muted)">commit 報告 · run-end · main-folder 失敗時也立即來此</text>
+</svg>
+<figcaption id="run-cap-zh" class="prose">步驟 3 到 6 對 batch 中所有 task 同時進行（同一步驟的 agent 在同一則訊息中派出）；步驟 7 依到達順序一次合併一個。 <span class="src">manage.md · step 2</span> 紅線是 task 可能被擱置的每一個點。左側虛線迴圈是驗證失敗後唯一一次的全新重試。 <span class="src">SKILL.md · Rules 3</span></figcaption>
+</figure>
+
+<h3>逐步說明</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>步驟</th><th>發生什麼</th><th>何時停止／擱置</th></tr></thead>
+<tbody>
+<tr><td><strong>1 開始</strong></td><td>在 working branch 上，且乾淨。執行 <code>tasks.py lint</code>、<code>checks.py merge-limit</code>、<code>checks.py skills-in-repo</code>（agent 檔案點名的每個 skill，都必須在 repo 自己的 <code>.claude/skills/</code> 裡有 <code>SKILL.md</code>；<code>plugin:skill</code> 形式的名稱算作缺少，因為 cloud session 只載入 repo 的 skills，不載入 plugins），然後 <code>checks.py run-start</code>：寫入 run 標記 <code>.git/manage-run-active</code>，移除殘留的乾淨 worktree（branch 保留），回報有未提交變更的 worktree 與仍處於 In progress 的 task。 <span class="src">manage.md · step 1</span> <span class="src">SKILL.md · What the scripts enforce</span></td><td>任一項失敗：run 結束，以該輸出作為一行理由。例外：<code>merge-limit</code> exit 2 代表這個 clone 裡缺少 review tag，manager 會執行它指出的 <code>git fetch</code> 再重新計算。run-start 的回報行放在 Needs you 底下。</td></tr>
+<tr><td><strong>2 取 task</strong></td><td><code>tasks.py batch</code>：hard dependency 都已 Done 的 Ready task，依 priority、再依開放中的下游 task 數、再依最小 id 排序。只有與已取的 task 彼此獨立時才加入：雙向都沒有 hard dependency、<code>may_edit</code> 中沒有同時點名的受保護路徑、每個 skill 最多一個 iterate task。取的數量絕不超過下一個 review tag 前剩下的 merge 數。 <span class="src">SKILL.md · Rules 8; What the scripts enforce</span></td><td>沒有 task，或已達 merge 上限 → 步驟 9。</td></tr>
+<tr><td><strong>3 建 branch</strong></td><td><code>checks.py needs &lt;id&gt;</code> 檢查外部需求（目前只有 <code>claude-api</code>）。接著設為 In progress，並在 working branch 上 commit <code>task &lt;id&gt;: in progress</code>，再執行 <code>git worktree add build/worktrees/task-&lt;id&gt; -b task/&lt;id&gt;</code>。branch 名稱重複時加上 <code>-2</code>、<code>-3</code>。 <span class="src">manage.md · step 3</span></td><td>外部需求未滿足 → 立即擱置（<code>your-action</code>），不建 branch，不派 builder。</td></tr>
+<tr><td><strong>4 工作</strong></td><td><code>build</code>/<code>measurement</code>：派一個 <code>manager-builder</code>，附上完整 brief（task 檔、<code>done_means</code>、<code>may_edit</code>、worktree 路徑、先前的 branch、<code>for_retry</code>、<code>DECISIONS.md</code>）。<code>iterate</code>：對保留的結果 branch 跑 <code>checks.py stale</code>，再於 worktree 中執行 <code>/iterate</code>。<code>you</code>：準備檔案、選項與建議，然後擱置。<em>切片 task</em>（<code>adds_tasks: true</code>）的 builder 會用 <code>to-tickets</code> 把一項建造切成多個切片，每個切片是一個新的 Proposed task 檔。 <span class="src">manage.md · step 4</span> <span class="src">builder.md</span></td><td>builder 遇到只有擁有者知道的事實而停下（<code>owner-fact</code>）、無法啟動 helper（<code>your-action</code>）、遇到不允許的受保護路徑或花費（<code>permission</code>）。iterate 結果未被保留，或已 stale（<code>failed</code>）。</td></tr>
+<tr><td><strong>先跑指令</strong></td><td><code>checks.py verify &lt;id&gt; &lt;branch&gt; &lt;worktree&gt; '&lt;check&gt;'</code>：對 diff 觸及的每個 skill 資料夾、<code>eval/</code> 資料夾和 product 資料夾（有 <code>verify.txt</code> 的 <code>examples/</code> 資料夾），不論是觸及資料夾內部，或是其 <code>reads.txt</code> 列出的路徑，都執行其 <code>verify.txt</code>。兩份清單都從 <em>working branch</em> 讀取，所以 task 無法縮短評判自己的清單。接著執行 builder 的檢查，並寫入 merge hook 會讀的 verify record。之後，對 builder 每個會改變某行 <code>done_means</code> 所證明內容的決定，交由 advisor job (c) 審查。 <span class="src">manage.md · step 4, The commands first; The builder's decisions</span></td><td>verify exit 1 → 視為步驟 5 失敗（重試，若已重試則擱置）。exit 2 → 擱置 <code>failed</code>。job (c) 第二次 FAILS → 擱置 <code>failed</code>。</td></tr>
+<tr><td><strong>5 驗證</strong></td><td>每行 <code>done_means</code> 由其 <code>verifier_of_line</code> 指定的 verifier 檢查，否則由 <code>verified_by</code> 中每個 verifier 檢查；<code>you</code> 最後。reviewer 拿到的是 task 檔 + diff + verify 輸出，<em>不是</em> builder 的報告。只有 <strong>blocking</strong> 問題會使驗證失敗。 <span class="src">manage.md · step 5</span> <span class="src">SKILL.md · Rules 3</span></td><td>blocking 問題只能在未點名的受保護路徑中修正 → 立即擱置 <code>permission</code>。否則一次全新重試；再失敗 → 擱置 <code>failed</code>。</td></tr>
+<tr><td><strong>5a 修正輪</strong></td><td><code>checks.py unmerged</code> 判定落在 branch 自己那幾行的 minor 問題，交給一個修正輪 builder，再由 verify、script 指令與一個只看這些修正的全新 reviewer 重新檢查。剩下沒修完的留在 review 檔中。接著對由 <code>you</code> 驗證的行執行 <code>checks.py owner</code>。 <span class="src">manage.md · step 5a, step 5 (you)</span></td><td>擁有者那行尚未檢查（<code>owner_verified</code> 為空）→ 擱置 <code>your-action</code>。</td></tr>
+<tr><td><strong>6 受保護路徑</strong></td><td><code>checks.py protected &lt;id&gt; &lt;branch&gt;</code>：把變更對照 <code>protected-paths.txt</code>、<code>may_edit</code>、<code>may_delete</code>，以及 branch 可以修改的少數 task 檔欄位。 <span class="src">manage.md · step 6</span></td><td>失敗 → 擱置 <code>permission</code>。</td></tr>
+<tr><td><strong>7 合併</strong></td><td>一次一個。<code>merge-limit</code>；iterate 要跑 <code>stale</code>；run 的第一次之後的每次合併都要跑 <code>try-merge</code>（把更新後的 working branch 不提交地合併進 worktree，跑檢查，再還原）。逐字保存 reviewer/advisor 回覆，<code>record-read</code>、<code>review</code>、<code>advice</code>、<code>read</code>、<code>miss</code>。<code>git merge --no-ff --no-commit</code>，接著 <code>checks.py new-tasks &lt;branch&gt;</code> 為 branch 新增的每個 task 檔分配下一個可用 id（兩個 builder 可能選了同一個 id），設定 Done/<code>finished</code>/<code>tokens</code>，以 <code>-F</code> 檔案 commit <code>Merge task &lt;id&gt;: &lt;title&gt;</code>。移除 worktree；刪除 <code>checks.py superseded</code> 確認過的 branch（必要時先打 <code>kept/…</code> tag）。起草 hard-depend 於它的 Proposed task 欄位（advisor job d）。 <span class="src">manage.md · step 7</span></td><td>try-merge exit 1 → 在 <code>task/&lt;id&gt;-&lt;n&gt;</code> 上重建一次；exit 3 或 2 → 擱置 <code>failed</code>。hook 拒絕 → 以失敗檢查對應的理由擱置。</td></tr>
+<tr><td><strong>8 Park</strong></td><td>見<a href="#owner-zh">什麼時候會問你</a>。 <span class="src">manage.md · step 8</span></td><td>—</td></tr>
+<tr><td><strong>9 結束</strong></td><td><code>checks.py tokens</code>；<code>checks.py fallback</code> 產生 <strong>Fallback row</strong> 各行（對每個被合併 task 改動過的 product spec：有多少 chart state 落到 spec 的 fallback row，run 前後各多少——只是報告，絕不是問題）；列出 Needs you 項目；advisor job (e) 逐項裁決；把這次 run 加到 <code>tasks/RUNS.md</code> 最前面；<code>report-form</code>；commit 報告（+ job e 回覆），只點名這些檔案；<code>run-end</code>。 <span class="src">manage.md · step 9</span></td><td>hook 兩次拒絕報告 commit → 什麼都不 commit，把報告放在最後的訊息裡。</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout warn">
+<p><strong>run 進行中你自己的工作。</strong>你在 working branch 上的 commit，或在 main folder 中對已追蹤檔案的編輯，會讓 run 在下一次 <code>checks.py main-folder</code> 時結束：不再派出、合併或擱置任何東西；branch 和 worktree 都保留給下一次 run。請在 <code>build/worktrees/</code> 以外你自己的 worktree，或另一個 clone 裡工作。 <span class="src">SKILL.md · intro</span> <span class="src">manage.md · Agents and tokens</span></p>
+</div>
+<div class="checkself">
+<p class="eyebrow">自我檢查：先預測，再打開</p>
+<details class="predict"><summary>一個 batch 裡的兩個 task 都建好了。它們會同時合併嗎？</summary><p>不會。步驟 3 到 6 並行，但合併一次一個。run 的第一次之後，每次合併前 <code>try-merge</code> 都會針對 working branch <em>現在</em>的狀態重跑 task 的檢查，所以第二個 task 是疊在第一個之上測試的。 <span class="src">SKILL.md · Rules 8</span></p></details>
+<details class="predict"><summary>builder 的成果沒通過 review。接下來會怎樣？如果重試也失敗呢？</summary><p>一次全新重試：一個<em>新的</em> builder 只拿到 blocking 問題，其他什麼都不改。若仍失敗，task 進入 Park，理由是 <code>failed</code>。因為 <code>failed</code> 不是「一律擱置」的理由，會先問 advisor（job b），advisor 可以裁決一次 <code>NO PARK</code>，並給出具體的前進方式。 <span class="src">SKILL.md · Rules 3, 7</span></p></details>
+<details class="predict"><summary>run 進行中，你修了一個錯字並 commit 到 working branch。會發生什麼？</summary><p>run 會在下一次 <code>checks.py main-folder</code> 時結束：不再派出、合併或擱置任何東西。沒有東西遺失：branch 和 worktree 都保留給下一次 run。請改在 <code>build/worktrees/</code> 以外你自己的 worktree 裡工作。 <span class="src">SKILL.md · intro</span></p></details>
+</div>
+</section>
+
+<section id="chances-zh">
+<h2>第二次機會：一個 task 能試幾次</h2>
+<p>每一種失敗都有自己的小額度，寫在不同地方。 <span class="src">SKILL.md · Rules 3, 7, 8</span></p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>失敗</th><th>得到什麼</th><th>然後</th><th>來源</th></tr></thead>
+<tbody>
+<tr><td>驗證失敗（blocking 問題、advisor 那行不是 HOLDS、verify exit 1）</td><td>一個全新重試的 builder，<em>只</em>拿到 blocking 問題與失敗輸出，被告知其他什麼都不改</td><td>再失敗 → 擱置 <code>failed</code>（先問 advisor job b）</td><td><span class="src">manage.md · step 5, On a fail</span></td></tr>
+<tr><td>advisor 對該次擱置裁決 <code>NO PARK</code></td><td>每個 task run 多一個全新 builder（或一個記錄下的選擇，或重跑 verifier）；失敗的檢查會再跑一次</td><td>第二次 NO PARK 不採納 → 擱置</td><td><span class="src">SKILL.md · Rules 3, 7(b)</span> <span class="src">manage.md · step 8</span></td></tr>
+<tr><td>advisor job (c) 裁決 builder 的決定 FAILS</td><td>交回給全新 builder 一次</td><td>第二次 FAILS → 擱置 <code>failed</code></td><td><span class="src">manage.md · step 4</span></td></tr>
+<tr><td>reviewer 指定的指令以非零值結束</td><td>一次指令重檢：全新 reviewer 回答 <code>RECHECK: COMMAND</code>（附上修正後的指令，只跑一次）或 <code>RECHECK: WORK</code></td><td>WORK，或修正後的指令失敗 → 步驟 5 失敗。<code>verify.txt</code> 的指令沒有重檢。</td><td><span class="src">manage.md · step 5, command recheck</span></td></tr>
+<tr><td>task 自己那幾行的 minor 問題</td><td>一次修正輪</td><td>仍未解決的留在 review 檔；不開 task，沒有第二輪</td><td><span class="src">SKILL.md · Rules 3</span> <span class="src">manage.md · step 5a</span></td></tr>
+<tr><td><code>try-merge</code> 衝突或檢查失敗</td><td>在從更新後 working branch 切出的新 branch 上重建一次</td><td>第二次失敗（exit 3）→ 擱置 <code>failed</code></td><td><span class="src">SKILL.md · Rules 8</span> <span class="src">manage.md · step 7</span></td></tr>
+<tr><td>merge hook 拒絕：verify record 不存在或在另一個 commit 上</td><td>再跑一次 <code>checks.py verify</code>，再合併</td><td>第二次拒絕 → 擱置 <code>failed</code></td><td><span class="src">manage.md · step 7</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="roles-zh">
+<h2>誰做什麼</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th style="width:15%">誰</th><th style="width:30%">做什麼</th><th style="width:27%">可以</th><th style="width:28%">不可以</th></tr></thead>
+<tbody>
+<tr><td><strong>你（擁有者）</strong></td><td>撰寫 task、設定 Ready、回答被擱置的問題、設定 <code>owner_verified</code>、設定 review tag、閱讀 <code>RUNS.md</code>。</td><td>所有事。Ready task 上屬於你的欄位只有你能改。 <span class="src">SKILL.md · Rules 1</span></td><td>run 進行中在 main folder 工作而不讓 run 結束。 <span class="src">SKILL.md · intro</span></td></tr>
+<tr><td><strong>Manager</strong>（<code>/manage</code> session）</td><td>執行各步驟、撰寫每份 brief、執行 reviewer 指定的每個指令、保存回覆、合併、擱置、起草 Proposed task、撰寫報告。只有它能在 main folder 中 commit，而且只在 working branch 上。 <span class="src">SKILL.md · Rules 8</span></td><td>只在 <code>checks.py superseded</code> 通過後用 <code>git branch -D</code> 刪除 task 的 branch；遇到沒有任何理由涵蓋的選擇時自行決定，選最容易還原的，並記在 <code>decided_for_you</code>。 <span class="src">SKILL.md · Never; What reaches the owner</span></td><td>Push、<code>git clean</code>、設定 Ready、改動 Ready task 上你的欄位、設定 <code>owner_verified</code>、修改 reviewer 的指令、切換 main folder 的 branch、<code>worktree remove --force</code>、啟動 hard dependency 尚未 Done 的 task。 <span class="src">SKILL.md · Never; manage.md · step 5</span></td></tr>
+<tr><td><strong>manager-builder</strong><br><span class="muted small">opus, high effort; Read, Edit, Write, Grep, Glob, Bash, Skill, Agent</span></td><td>在自己的 worktree 中建造一個 task，留下並執行一個證明 <code>done_means</code> 成立的檢查，commit <code>task &lt;id&gt;: …</code>，回報 Changed / Check / Decided / Blocked / Proposed / Helpers / Noticed。 <span class="src">builder.md</span></td><td>修改 <code>may_edit</code> 點名的受保護路徑；刪除 <code>may_delete</code> 點名的或自己新增的東西；為既有問題最多新增一個 Proposed task；只有在 skill 步驟、<code>done_means</code> 或 <code>notes</code> 要求時才啟動 helper（level 2）。編輯 skill 時必須使用 <code>writing-for-agents</code>。切片 task 可透過 <code>to-tickets</code> 新增多個 Proposed task。只有在 notes 允許且 <code>docker info</code> 10 秒內有回應時才用 Docker；結束前移除自己建立的一切。 <span class="src">builder.md · 2, Helpers, Apps and Docker</span></td><td>驗證自己的成果；push、merge、切換或刪除 branch；編輯擁有者欄位；碰 main folder；啟動、關閉或重啟 Docker Desktop 或任何 app、服務；碰不是自己建立的 container 或 image；除非 <code>outside_needs</code> 點名，否則不得花錢；猜測只有擁有者知道的事實（它會停下）。 <span class="src">builder.md</span> <span class="src">SKILL.md · Rules 3</span></td></tr>
+<tr><td><strong>manager-reviewer</strong><br><span class="muted small">opus, high effort; Read, Grep, Glob</span></td><td>全新 context。以 <code>reviewing-code</code> + <code>coding-principles</code> 對照 <code>done_means</code> 審查 diff；把每個問題標為 blocking / minor / pre-existing（標為 minor 之前，先逐條對照 <code>done_means</code>：若能引用 branch 沒做到的字句，就是 blocking）；對 <code>script</code> 行指定要跑的指令（附上每個會對應到的 file:line）。回覆 <code>VERDICT: PASS|FAIL</code>。也負責指令重檢與修正輪的重新檢查。 <span class="src">reviewer.md</span></td><td>讀取 worktree 中 branch 的檔案。</td><td>編輯任何東西；看 builder 的報告；評判屬於其他 verifier 的行。 <span class="src">reviewer.md</span></td></tr>
+<tr><td><strong>manager-advisor</strong><br><span class="muted small">fable, high effort; Read, Grep, Glob</span></td><td>全新 context，每個 job 一個裁決：<br>(a) 驗證一行 <code>done_means</code>，只看該行點名的路徑<br>(b) 擱置之前：不需要你也能繼續嗎？<br>(c) builder 的決定是否仍讓那一行證明它該證明的？<br>(d) 審查 manager 為鏈中下一個 task 起草的內容<br>(e) 每個 Needs you 項目的第二位讀者 <span class="src">advisor.md</span> <span class="src">SKILL.md · Rules 7</span></td><td>只在四個理由都不成立時代替你決定。</td><td>編輯任何東西或寫入欄位；對 <code>you</code> 行裁決；對 <code>permission</code>/<code>your-action</code> 裁決 NO PARK，或在沒說明如何通過的情況下越過失敗的檢查；對難以還原或要花錢的 permission、review tag，或 script 產生的 Needs you 行裁決 SETTLE。 <span class="src">advisor.md · Never, (e)</span></td></tr>
+<tr><td><strong>Builder 的 helper</strong></td><td>builder 為某個 skill 步驟啟動的 level 2 agent。 <span class="src">builder.md · Helpers</span></td><td>brief 給它的事；明確指定 model（絕不繼承）。</td><td>啟動 agent（深度上限 <code>CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=2</code>）、花錢、離開 worktree。 <span class="src">SKILL.md · Installing</span></td></tr>
+<tr><td><strong>Script 與 hook</strong></td><td><code>tasks.py</code> 和 <code>checks.py</code> 決定一切機械性的事；run 進行中，<code>PreToolUse</code> hook（<code>checks.py push-hook</code>）會讀每一個 Bash 指令。 <span class="src">SKILL.md · Rules 6; What the scripts enforce</span></td><td colspan="2">「能以機械方式決定的停止或選擇，由 script 決定，而不是由 manager 讀文字決定。」 <span class="src">SKILL.md · Rules 6</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>各自在哪裡工作</h3>
+<p><strong>main folder</strong> 整個 run 都停在 <code>re-create-from-scratch</code>；只有 manager 在那裡 commit。每個 task 住在 <code>build/worktrees/task-&lt;id&gt;</code>，位於 <code>task/&lt;id&gt;</code>（iterate：<code>iterate/&lt;skill&gt;/&lt;set&gt;</code>）。<code>build/</code> 被 git 忽略。每份 brief 都要求 agent 每個 Bash 指令以 <code>cd &lt;worktree&gt; &amp;&amp;</code> 開頭；<em>不</em>使用 Agent 工具的 <code>cwd</code> 和 <code>isolation: "worktree"</code>，因為在 2026-11-17 這兩者都沒能讓 builder 的 Bash 離開 main folder。 <span class="src">SKILL.md · Terms, Rules 8</span> <span class="src">manage.md · step 4</span></p>
+</section>
+
+<section id="tasks-zh">
+<h2>Task 檔案，以及 task 經過的狀態</h2>
+
+<figure class="flow-diagram" role="group" aria-labelledby="st-cap-zh">
+<svg viewBox="0 0 1000 320" role="img" aria-labelledby="st-title-zh st-desc-zh" font-family="'Source Sans 3','Segoe UI',system-ui,sans-serif">
+  <title id="st-title-zh">Task 狀態轉換</title>
+  <desc id="st-desc-zh">Proposed 或 Backlog 由擁有者設為 Ready（Proposed task 來自擁有者、為既有問題而建的 agent，或切片 task）；Ready 在步驟 3 變成 In progress；In progress 在合併時變成 Done，或在擱置時變成 Needs you；外部需求未滿足時 Ready 可直接變成 Needs you；擁有者回答後 Needs you 回到 Ready；Dropped 沒有寫明由誰設定。</desc>
+  <defs>
+    <marker id="st-arrow-zh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/>
+    </marker>
+  </defs>
+  <g font-size="14" font-weight="700" text-anchor="middle">
+    <rect x="20" y="60" width="150" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="95" y="90" fill="var(--text)">Proposed</text>
+    <rect x="215" y="60" width="150" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="290" y="90" fill="var(--text)">Backlog</text>
+    <rect x="410" y="60" width="150" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="3"/>
+    <text x="485" y="90" fill="var(--text)">Ready</text>
+    <rect x="605" y="60" width="150" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="680" y="90" fill="var(--text)">In progress</text>
+    <rect x="820" y="60" width="160" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2"/>
+    <text x="900" y="90" fill="var(--text)">Done</text>
+    <rect x="605" y="215" width="150" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--text-badge-fail)" stroke-width="2" stroke-dasharray="7 4"/>
+    <text x="680" y="245" fill="var(--text)">Needs you</text>
+    <rect x="820" y="215" width="160" height="50" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="2"/>
+    <text x="900" y="245" fill="var(--text-muted)">Dropped</text>
+  </g>
+  <g stroke="var(--text-muted)" stroke-width="1.6" fill="none" marker-end="url(#st-arrow-zh)">
+    <line x1="170" y1="85" x2="213" y2="85" stroke-dasharray="4 4"/>
+    <line x1="365" y1="85" x2="408" y2="85"/>
+    <path d="M95,60 C95,14 485,14 485,58"/>
+    <line x1="560" y1="85" x2="603" y2="85"/>
+    <line x1="755" y1="85" x2="818" y2="85"/>
+    <line x1="680" y1="110" x2="680" y2="213"/>
+    <path d="M505,110 V232 H603"/>
+    <path d="M605,252 H455 V112"/>
+    <line x1="755" y1="240" x2="818" y2="240" stroke-dasharray="4 4"/>
+  </g>
+  <g font-size="12" fill="var(--text-muted)">
+    <text x="290" y="16" text-anchor="middle">擁有者設定 Ready（只有擁有者能設）</text>
+    <text x="582" y="76" text-anchor="middle">步驟 3</text>
+    <text x="787" y="76" text-anchor="middle">合併</text>
+    <text x="688" y="166">擱置（步驟 8）</text>
+    <text x="512" y="190">外部需求</text>
+    <text x="512" y="204">未滿足（步驟 3）</text>
+    <text x="530" y="282" text-anchor="middle">擁有者回答後再設為 Ready</text>
+    <text x="787" y="232" text-anchor="middle">放棄</text>
+    <text x="20" y="134">新建：擁有者，或 builder /</text>
+    <text x="20" y="150">manager 為既有問題，</text>
+    <text x="20" y="166">或切片（rule 2）</text>
+  </g>
+</svg>
+<figcaption id="st-cap-zh" class="prose">實線箭頭是 skill 中明文寫出的；虛線（進入 Backlog、進入 Dropped）是檔案中列出、但沒寫明由誰設定的狀態。目前清單：145 Done、31 Backlog、26 Dropped、2 Ready、1 Proposed、0 Needs you。 <span class="src">task-fields.md · status</span> <span class="src">manage.md · steps 3, 7, 8</span> <span class="src">tasks/*.json</span></figcaption>
+</figure>
+
+<ul>
+<li>被提早結束的 run 留在 <strong>In progress</strong> 的 task，會由下一次的 <code>run-start</code> 回報，並在 Needs you 底下問「Set task &lt;id&gt; to Ready again?」。 <span class="src">manage.md · step 1, step 9 template</span></li>
+<li><strong>Ready</strong> task 必須有 <code>done_means</code>、<code>verified_by</code>、<code>runs_as</code> 和 <code>priority</code>。草稿只有在你設為 Ready 之後才算數；之後 manager 不會改你的任何欄位。 <span class="src">task-fields.md</span></li>
+</ul>
+
+<h3>Task 檔案</h3>
+<p>每個 task 一個 JSON 檔，<code>tasks/&lt;id&gt;.json</code>，id 補零到 3 位。<code>tasks.py lint</code> 檢查所有能用 script 檢查的規則。節錄自 <code>tasks/134.json</code>： <span class="src">task-fields.md</span></p>
+<pre><code>{
+  "id": 134,
+  "title": "Café: one command to talk with the agent against the real booking system",
+  "status": "Done",
+  "done_means": "(1) One command starts a text conversation ... (2) The command refuses to start
+                 unless a usage ledger is named ... (6) tasks.py lint passes ...",
+  "verified_by": ["script", "reviewer"],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": ["examples", "bdd", "implementation"],
+  "depends_on": [{"id": 129, "soft": false}],
+  "outside_needs": ["claude-api"],
+  "summary": {"why": "...", "what": [...], "outcome": "...", "scope": "...", "risk": "Low. ...", "cost": "..."},
+  "tokens": {"agents": 284536, "main_session": "not recorded"},
+  "decided_for_you": [{"chosen": "...", "rejected": "...", "why": "...", "would_change": "..."}]
+}</code></pre>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>欄位群組</th><th>欄位</th><th>誰設定</th></tr></thead>
+<tbody>
+<tr><td>你的欄位（Ready 後鎖定）</td><td><code>done_means</code>, <code>verified_by</code>, <code>verifier_of_line</code>, <code>may_edit</code>, <code>may_delete</code>, <code>adds_tasks</code>, <code>runs_as</code>, <code>priority</code>, <code>depends_on</code>, <code>tags</code></td><td>擁有者；Ready 之前 manager 可以起草。 <span class="src">SKILL.md · Rules 1</span></td></tr>
+<tr><td>描述</td><td><code>title</code>, <code>item</code>, <code>motivation</code>, <code>notes</code>, <code>source_chat</code>, <code>added</code>, <code>summary</code>, <code>draft_note</code></td><td>擁有者，或起草 Proposed task 的人。 <span class="src">task-fields.md</span></td></tr>
+<tr><td>Run 記帳</td><td><code>status</code>（In progress、Needs you、Done）, <code>finished</code>, <code>tokens</code>, <code>needs_you</code>, <code>decided_for_you</code>, <code>for_retry</code></td><td>Manager。 <span class="src">task-fields.md</span></td></tr>
+<tr><td>只有擁有者能給的訊號</td><td><code>owner_verified</code>（你檢查完自己 <code>you</code> 行的日期）</td><td>擁有者，或依他的指示；絕不是 manager，也絕不推斷。 <span class="src">task-fields.md</span> <span class="src">SKILL.md · Rules 6</span></td></tr>
+<tr><td>關卡</td><td><code>outside_needs</code>（目前只有 <code>claude-api</code>）, <code>outside_problems</code>（branch 新增的 Proposed task 必須有）</td><td>擁有者／提出者。 <span class="src">task-fields.md</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>四個重要細節</h3>
+<ul>
+<li><strong>切片 task。</strong><code>adds_tasks: true</code> 讓一個 task 的 branch 可以新增多個 Proposed task（即切片），每個都通過 lint，且不需要 <code>outside_problems</code>。沒有它時，一個 branch 最多新增一個 Proposed task。 <span class="src">task-fields.md · adds_tasks</span> <span class="src">SKILL.md · Rules 2</span></li>
+<li><strong>編號行。</strong><code>(n)</code> 只有出現在文字開頭，或在 <code>. : ; ! ?</code> 之後，才算開始新的一行 <code>done_means</code>；在 <code>e.g.</code>、<code>i.e.</code>、<code>cf.</code>、<code>vs.</code>、<code>viz.</code> 之後不算。完全沒有編號 = 一行，即第 1 行。像 <code>{"3": "advisor"}</code> 這樣的 <code>verifier_of_line</code> 會把第 3 行只交給一個 verifier。 <span class="src">task-fields.md</span></li>
+<li><strong>Verifier。</strong><code>script</code>（reviewer 指定指令，manager 執行）、<code>reviewer</code>、<code>advisor</code>（job a）、<code>metrics</code>（<code>grade.py … --gate</code>）、<code>you</code>（等待 <code>owner_verified</code>）。絕不是建造它的 agent；lint 會拒絕在未指定的行上同時使用 <code>advisor</code> 和 <code>you</code>。 <span class="src">task-fields.md</span> <span class="src">manage.md · step 5</span></li>
+<li><strong>Summary</strong> 是你用來決定 Ready、修改或放棄的依據。它有六個部分，順序固定：<em>why</em>（1–3 句，寫給你：問題是什麼、怎麼發現的、不做會怎樣，以及是<em>已觀察到</em>還是只是<em>風險</em>；id 大於 202 時必填）、<em>what</em>（1–6 句淺白的話）、<em>outcome</em>、<em>scope</em>、<em>risk</em>（以 <code>Low.</code> / <code>Medium.</code> / <code>High.</code> 開頭）、<em>cost</em>。High = 碰到受保護的量測檔、baseline 或你記錄的答案，花費沒有上限或超過你的上限，或無法靠 revert 一次 merge 還原。 <span class="src">task-fields.md · summary</span></li>
+</ul>
+<div class="checkself">
+<p class="eyebrow">自我檢查：先預測，再打開</p>
+<details class="predict"><summary>reviewer 在 task 的 branch 從未碰過的一行發現 bug。是進修正輪，還是開新 task？</summary><p>開一個新的 <em>Proposed</em> task，處理既有問題（每個 task run 最多一個，並以 <code>outside_problems</code> 點名該檔案）。這由 <code>checks.py unmerged</code> 依行號決定，不靠判斷。例外：如果那一行<em>只因為</em>這個 branch 的變更才出錯，它就是 task 自己的問題，進修正輪。 <span class="src">SKILL.md · Rules 2, 6</span></p></details>
+<details class="predict"><summary>一個 task 有 <code>adds_tasks: true</code>，而兩個 builder 都寫了 task 檔 205。誰輸？</summary><p>都不會輸。合併時，<code>checks.py new-tasks</code> 會為每個新增的 task 檔分配 working branch 上下一個可用的 id，並改寫它們之間的 <code>depends_on</code>。 <span class="src">SKILL.md · What the scripts enforce (new-tasks)</span></p></details>
+</div>
+</section>
+
+<section id="owner-zh">
+<h2>什麼時候會問你，以及擱置代表什麼</h2>
+<p><strong>同一份清單同時決定</strong>什麼會讓 task 被擱置，以及什麼會出現在報告中給你：四個理由。 <span class="src">SKILL.md · What needs the owner</span></p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>理由</th><th>先問 advisor？</th><th>何時成立…</th><th>你要…</th></tr></thead>
+<tbody>
+<tr><td><code>owner-fact</code></td><td><span class="badge badge-pending">是，job (b)</span></td><td>只有你知道：關於你的產品或外部系統、repo 裡沒有的事實，或某種格式第一次出現時你的偏好。</td><td>給出答案</td></tr>
+<tr><td><code>permission</code></td><td><span class="badge badge-fail">一律擱置</span></td><td>難以還原（包括刪除）、花錢或動到帳號、改變 Ready/Done task 的結果或範圍、<code>may_edit</code> 沒點名的受保護路徑、擁有者欄位或 Ready、never 清單上的任何事。表現為：protected 檢查失敗；blocking 問題只能在這種路徑中修正；builder 因這種路徑或未列出的花費而停下。</td><td>允許或拒絕</td></tr>
+<tr><td><code>your-action</code></td><td><span class="badge badge-fail">一律擱置</span></td><td>下一步只有你能做：檢查你那行（<code>checks.py owner</code>）、修好登入或額度（<code>checks.py needs</code>）、<code>runs_as: you</code>、合併時剛好達到 merge 上限。</td><td>去做</td></tr>
+<tr><td><code>failed</code></td><td><span class="badge badge-pending">是，job (b)</span></td><td>一次重試後仍失敗；iterate 結果未被保留；<code>review</code>/<code>advice</code> 拒絕合併；第二次 <code>try-merge</code> 失敗；<code>stale</code>。</td><td>修改、重試或放棄這個 task</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>擱置怎麼運作</h3>
+<ol>
+<li>manager 執行 <code>checks.py consult &lt;id&gt; &lt;reason&gt; [&lt;branch&gt;]</code>。exit 1：一律擱置，不問 advisor（script 也會自行偵測一律擱置的條件，不論給的是什麼理由）。exit 0：問 advisor（job b）。exit 3：無法判斷，不問 advisor 直接擱置。 <span class="src">SKILL.md · Park, never ask</span> <span class="src">manage.md · step 8</span></li>
+<li>在一個 task run 中第一次收到 <code>RULING: NO PARK</code> 時，manager 只透過正常步驟依照它的 <em>How</em> 行事；失敗的檢查在任何合併前都會再跑一次。advisor 永遠不能推翻檢查。 <span class="src">SKILL.md · Park, never ask</span></li>
+<li>否則：狀態 <code>Needs you</code>；<code>needs_you</code> 包含 <code>question</code>（以具體原因開頭）、<code>recommendation</code>（一個你可以否決的答案）、<code>leaves_open</code>、<code>if_vetoed</code>。尚未解決的 blocking 問題與 task 自己的 minor 問題放進 <code>for_retry</code> 給下一個 builder。保存回覆，commit <code>task &lt;id&gt;: parked</code>。<strong>保留 branch，移除 worktree。</strong> <span class="src">manage.md · step 8</span></li>
+</ol>
+<p>擱置不會停止 run：batch 中其他 task 繼續。你回答後，把 task 再設為 Ready；之後的 run 會接手，並把舊 branch 的成果帶過來。 <span class="src">manage.md · step 4, step 8</span></p>
+
+<h3>run report 中會送到你面前的內容</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>報告區段</th><th>內容</th></tr></thead>
+<tbody>
+<tr><td><strong>Parked</strong></td><td>每個被擱置的 task，附上理由和 <code>needs_you</code>。由「Park, never ask」決定；不送給 job (e) advisor。 <span class="src">manage.md · step 9</span></td></tr>
+<tr><td><strong>Needs you</strong></td><td>Proposed task 以六部分 summary 呈現，<strong>Why 在最前面</strong>（「Ready、修改或放棄」）；切片 task 的每個切片都這樣呈現，blocker 優先。其他每個項目分五部分：<code>Question:</code>（是非題，以 <code>?</code> 結尾）、<code>Recommended:</code>（一個答案，絕不是「x 或 y」）、<code>Leaves open:</code>（或 <code>nothing</code>）、<code>If you say no:</code>、<code>Reason:</code> + <code>Why:</code>。只有在 advisor job (e) 裁決 <code>REACHES HIM</code> 後才出現；<code>report-form</code> 和 hook 會強制這個格式。 <span class="src">SKILL.md · What reaches the owner</span> <span class="src">manage.md · step 9</span></td></tr>
+<tr><td><strong>Decided for you</strong></td><td>沒有任何理由成立的選擇：manager 選了最容易還原的選項，並記錄原因及什麼情況會改變它。絕不被包裝成你的決定；任何一項你都可以推翻。 <span class="src">SKILL.md · What reaches the owner</span></td></tr>
+<tr><td><strong>Fallback row</strong></td><td>對每個被合併 task 改動過的 product spec：spec 的 fallback row 是 agent 唯一步驟的 chart state 數量，run 前後各多少。只是報告——在你設定門檻之前，這裡的任何東西都不會進入 Needs you。 <span class="src">SKILL.md · What reaches the owner</span> <span class="src">manage.md · step 9</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="small muted">一個新 task 就能修好的問題，絕不會變成問你的問題：它會成為一個 Proposed task。 <span class="src">SKILL.md · What reaches the owner</span></p>
+
+<h3>你的例行工作</h3>
+<ul>
+<li>讀完已合併的成果後打 <strong>review tag</strong>：<code>git tag review/&lt;date&gt; re-create-from-scratch</code>（同一天第二次加 <code>-2</code>）。沒有它，10 次 task merge 之後，下一次 run 什麼都不會合併。 <span class="src">SKILL.md · Terms</span> <span class="src">manage.md · step 9 template</span></li>
+<li>檢查完有 <code>you</code> 行的 task 後，設定 <strong><code>owner_verified</code></strong>。 <span class="src">task-fields.md</span></li>
+<li><strong>當掉的 run</strong> 會留下 <code>.git/manage-run-active</code>；由你刪除。 <span class="src">SKILL.md · What the scripts enforce (run-start)</span></li>
+</ul>
+<div class="checkself">
+<p class="eyebrow">自我檢查：先預測，再打開</p>
+<details class="predict"><summary>builder 需要編輯 <code>DECISIONS.md</code>，但 task 的 <code>may_edit</code> 沒有點名它。擱置前會問 advisor 嗎？</summary><p>不會。這是 <code>permission</code>，屬於<em>一律</em>擱置的理由：<code>checks.py consult</code> exit 1，task 直接擱置，不問 advisor。builder 也不會為此提出新 task。 <span class="src">SKILL.md · Rules 2; Park, never ask</span></p></details>
+<details class="predict"><summary>manager 必須在兩個檔名之間選一個，而四個理由都不成立。會問你嗎？</summary><p>不會。manager 選最容易還原的選項，並記在 <code>decided_for_you</code>。它會出現在報告的 <em>Decided for you</em> 底下，絕不被當成你的決定。 <span class="src">SKILL.md · What reaches the owner</span></p></details>
+<details class="predict"><summary>Fallback row 顯示某個 spec 的 fallback state 從 3 變成 5。這是要問你的問題嗎？</summary><p>不是。這是報告。在你為它設定門檻之前，這裡的任何東西都不會進入 Needs you（擁有者，2026-12-02）。 <span class="src">SKILL.md · What reaches the owner</span></p></details>
+</div>
+</section>
+
+<section id="rails-zh">
+<h2>安全護欄</h2>
+<h3>Never 清單</h3>
+<p>Push。刪除 branch（已確認 superseded 的除外）。<code>git clean</code>。刪除或改名 working branch 原有的檔案，除非 <code>may_delete</code> 點名它。刪除 task 自己 branch 以外的任何東西。修改 <code>may_edit</code> 沒點名的受保護路徑。設定 Ready，或改動 Ready task 上你的欄位。啟動 hard dependency 尚未 Done 的 task。讓 builder 驗證自己。切換 main folder 的 branch。<code>worktree remove --force</code>，或移除 <code>build/worktrees/</code> 以外的 worktree。 <span class="src">SKILL.md · Never</span></p>
+
+<h3>run 進行中 Bash hook 會拒絕什麼</h3>
+<ul>
+<li><code>git push</code>、<code>git clean</code>。</li>
+<li>強制刪除 branch，除了在 <code>superseded</code> 通過後單獨執行的 <code>git branch -D &lt;name&gt;</code>（不能含 <code>$</code>、反引號、<code>-C</code>、<code>--git-dir</code>、<code>GIT_DIR=</code>）。</li>
+<li>task branch 的 <code>git merge</code>，除非 <code>protected</code>、<code>owner</code>、<code>review</code>、<code>advice</code>、<code>merge-limit</code> 都通過，且 verify record 顯示在 branch 最新 commit 上 passed。</li>
+<li><code>report-form</code> 失敗，或 Needs you 項目缺少本次 run 的 job (e) 回覆時的 run report commit。</li>
+<li>在 <code>outside_needs</code> 含 <code>claude-api</code> 的 task 的 worktree 以外執行 <code>claude -p</code> / <code>ant</code>。</li>
+</ul>
+<p><span class="src">SKILL.md · What the scripts enforce (run-start | run-end)</span></p>
+<div class="callout warn">
+<p><strong>hook 讀的是指令文字，所以它是提早攔截，不是保證。</strong>skill 列出了它攔不到的：alias、script、SDK 呼叫、<code>gh</code>、<code>find -exec</code>、以 commit id 或 <code>git pull</code> 寫成的 merge、iterate branch 的 merge、沒點名 <code>tasks/RUNS.md</code> 就 commit 的報告，以及某些 <code>-m</code> 形式。它也會過度拒絕只是引用這些指令的文字。 <span class="src">SKILL.md · What the scripts enforce</span></p>
+</div>
+
+<h3>受保護路徑</h3>
+<p><code>protected-paths.txt</code> 有兩種規則：<code>named</code>（只有 <code>may_edit</code> 點名時才能改）和 <code>append-only</code>（只能新增檔案）。受保護的有：<code>DECISIONS.md</code>、量測 script 與評分檔、凍結的 trial 輸入、校準資料、每個 skill、eval 和 product 的 <code>verify.txt</code> 與 <code>reads.txt</code>、整個 manage skill 資料夾及其四個連結、<code>.claude/settings*.json</code>、<code>.git/hooks/</code>、<code>tasks/reviews/</code>、<code>tasks/advice/</code>。只能新增：eval baseline、結果、<code>EXPERIMENTS.md</code>、<code>tasks/misses/</code>。 <span class="src">protected-paths.txt</span></p>
+</section>
+
+<section id="records-zh">
+<h2>紀錄：事後去哪裡看</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>檔案</th><th>內容</th></tr></thead>
+<tbody>
+<tr><td><code>tasks/RUNS.md</code></td><td>每次 run 一份報告，最新的在最前面：Stopped because、Done（merge、已刪除的 branch 及還原用 id）、Tokens、Fallback row、Decided for you、Parked、Needs you。</td></tr>
+<tr><td><code>tasks/&lt;id&gt;.json</code></td><td><code>decided_for_you</code>、<code>needs_you</code>、<code>for_retry</code>、<code>tokens</code>。</td></tr>
+<tr><td><code>tasks/reviews/&lt;id&gt;-&lt;n&gt;.md</code></td><td>每個 reviewer 回覆，逐字保存；指令重檢存為 <code>&lt;id&gt;-recheck-&lt;k&gt;.md</code>。</td></tr>
+<tr><td><code>tasks/advice/&lt;id&gt;-&lt;n&gt;.md</code></td><td>每個 advisor 回覆，逐字保存；job (e) 存為 <code>run-&lt;date&gt;-&lt;time&gt;.md</code>。</td></tr>
+<tr><td><code>tasks/{reviews,advice}/read.json</code></td><td>每個回覆讀的是哪個 commit。</td></tr>
+<tr><td><code>tasks/misses/&lt;date&gt;-&lt;id&gt;.md</code></td><td>review 通過後才發現的問題（只能新增），日後用來測試 reviewer 的案例。</td></tr>
+<tr><td><code>.git/manage-run-active</code></td><td>run 標記與 run 的狀態：起始 commit、失敗的 try-merge、tokens、verify record。</td></tr>
+</tbody>
+</table>
+</div>
+<p><span class="src">SKILL.md · Records</span> <span class="src">tasks/misses/README.md</span> 看板：<code>python3 .claude/skills/manage/scripts/tasks.py board --open</code> 會產生 <code>build/task-board.html</code>。 <span class="src">tasks.py docstring</span></p>
+</section>
+
+<section id="glossary-zh">
+<h2>詞彙表</h2>
+<p class="small muted">skill 自己的用詞，以淺白方式定義。可用 Ctrl-F 搜尋。</p>
+<dl class="gloss">
+<dt>Task</dt><dd>一個檔案 <code>tasks/&lt;id&gt;.json</code>。 <span class="src">SKILL.md · Terms</span></dd>
+<dt>Ready</dt><dd>你藉以承諾要做某個 task 的狀態。只有你能設定。 <span class="src">SKILL.md · Rules 1</span></dd>
+<dt>Working branch</dt><dd><code>re-create-from-scratch</code>；每個 task branch 都從它切出，也合併回它。 <span class="src">SKILL.md · Terms</span></dd>
+<dt>Main folder</dt><dd>repo 本身的資料夾；整個 run 都停在 working branch；只有 manager 在那裡 commit。 <span class="src">SKILL.md · Terms</span></dd>
+<dt>Worktree</dt><dd>task 自己的 git checkout，位於 <code>build/worktrees/&lt;branch，/ 換成 -&gt;</code>。 <span class="src">SKILL.md · Terms</span></dd>
+<dt>Batch</dt><dd>一次 run 一起取的 task，最多 <code>tasks_at_once</code>（3）個。 <span class="src">SKILL.md · Terms</span></dd>
+<dt>獨立（Independent）</dt><dd>雙向都沒有 hard dependency、<code>may_edit</code> 中沒有共同的受保護路徑、每個 skill 最多一個 iterate task。tag 不算。 <span class="src">SKILL.md · Rules 8</span></dd>
+<dt>Task run</dt><dd>一個 task 在一次 run 中走過步驟 3–8 的一輪；好幾個額度（「每個 task run 一次」）以 task run 計算。 <span class="src">SKILL.md · Rules 2, 3</span></dd>
+<dt>Park / parked（擱置）</dt><dd>把 task 設為 Needs you，把問題寫進它的檔案，然後繼續，而不是發問。 <span class="src">SKILL.md · intro, Park, never ask</span></dd>
+<dt>四個理由</dt><dd><code>owner-fact</code>、<code>permission</code>、<code>your-action</code>、<code>failed</code>：擱置或送到你面前的唯一依據。 <span class="src">SKILL.md · What needs the owner</span></dd>
+<dt>一律（擱置）</dt><dd><code>permission</code> 和 <code>your-action</code>：不問 advisor 就擱置。 <span class="src">SKILL.md · What needs the owner</span></dd>
+<dt>Decided for you</dt><dd>沒有任何理由涵蓋的選擇，由 manager 選最容易還原的選項並記錄。 <span class="src">SKILL.md · What reaches the owner</span></dd>
+<dt>Leaves open</dt><dd>建議答案會移除、改變或讓你承諾什麼，以及隨之而來的後續問題，或 <code>nothing</code>。 <span class="src">SKILL.md · What reaches the owner</span></dd>
+<dt>受保護路徑（Protected path）</dt><dd><code>protected-paths.txt</code> 中的 pattern，只有 <code>may_edit</code> 點名時 task 才能修改；歷史路徑只能新增。 <span class="src">SKILL.md · Terms</span></dd>
+<dt>Proposed task</dt><dd>agent 為既有問題建立的 task（每個 task run 最多一個；需要 <code>outside_problems</code>），或切片 task 的其中一個切片。 <span class="src">SKILL.md · Rules 2</span></dd>
+<dt>既有問題（Earlier problem）</dt><dd>在 task 的 branch 之前就存在、且位於其變更之外的問題。只有這種問題能變成 Proposed task。 <span class="src">SKILL.md · Rules 2</span></dd>
+<dt>Task 自己的問題</dt><dd>落在只有 branch 有的檔案上，或 branch 新增/修改的行上的發現（<code>checks.py unmerged</code> exit 0），或只因這次變更才出錯的行。進修正輪或 <code>for_retry</code>。 <span class="src">SKILL.md · Rules 2, 6</span></dd>
+<dt>Blocking / minor / pre-existing</dt><dd>reviewer 的標籤。Blocking：某部分 <code>done_means</code> 不成立、原本通過的東西壞了，或在今天的資料上失敗。Minor：在變更中但不是 blocking。Pre-existing：原本就在且未被碰過。只有 blocking 會導致失敗。 <span class="src">reviewer.md · 4</span></dd>
+<dt>全新重試（Fresh retry）</dt><dd>一個新的 builder，只拿到 blocking 問題與失敗輸出，被告知其他什麼都不改。每種失敗一次。 <span class="src">SKILL.md · Rules 3</span></dd>
+<dt>修正輪（Fix pass）</dt><dd>合併前，針對屬於 task 自己的 minor 問題跑一輪 builder。 <span class="src">manage.md · step 5a</span></dd>
+<dt>指令重檢（Command recheck）</dt><dd>reviewer 指定的指令失敗時，由全新 reviewer 判斷：是指令有問題（<code>RECHECK: COMMAND</code>）還是成果有問題（<code>RECHECK: WORK</code>）？ <span class="src">manage.md · step 5</span></dd>
+<dt>Verify record</dt><dd><code>checks.py verify</code> 寫進 run 狀態的內容：branch 的最新 commit，以及 passed/failed。merge hook 會讀它。 <span class="src">SKILL.md · What the scripts enforce</span></dd>
+<dt><code>verify.txt</code></dt><dd>skill、eval 資料夾或 product 資料夾的指令清單，任何對它的變更都必須全部通過；從 working branch 讀取。 <span class="src">verify.txt</span></dd>
+<dt><code>reads.txt</code></dt><dd>放在 skill 或 product 的 <code>verify.txt</code> 旁：其檢查會讀到的資料夾外路徑，改動其中之一也會觸發那份清單。放在 eval 資料夾中：trial 會讀到的該 skill 路徑，<code>stale</code> 與 batch 的等待規則會監看它們。 <span class="src">SKILL.md · What the scripts enforce (verify)</span></dd>
+<dt>切片 task（Slicing task）</dt><dd><code>adds_tasks: true</code> 的 task：它的 builder 用 <code>to-tickets</code> 把一項建造切成多個切片，每個切片是一個 Proposed task。 <span class="src">task-fields.md</span></dd>
+<dt>new-tasks</dt><dd>合併時，把 branch 新增的 task 檔重新編到下一個可用 id，並改寫它們的 <code>depends_on</code>。 <span class="src">SKILL.md · What the scripts enforce</span></dd>
+<dt>Why</dt><dd>task summary 的第一部分：用你的話說明問題、怎麼發現的，以及是已觀察到還是只是風險。 <span class="src">task-fields.md · summary</span></dd>
+<dt>Fallback row</dt><dd>run report 中，對每個有變更的 product spec，計算唯一步驟是 spec fallback 的 chart state 數量。是報告，不是問題。 <span class="src">SKILL.md · What reaches the owner</span></dd>
+<dt>try-merge</dt><dd>把更新後的 working branch 試合併進 task 的 worktree，跑檢查，再還原。 <span class="src">SKILL.md · Rules 8</span></dd>
+<dt>Stale</dt><dd>在舊版 skill 上量測的 iterate 結果；會被擱置。 <span class="src">SKILL.md · Rules 8</span></dd>
+<dt>Task merge</dt><dd>subject 以 <code>Merge task &lt;id&gt;:</code> 開頭的 merge commit。 <span class="src">SKILL.md · Terms</span></dd>
+<dt>Task limit / merge limit</dt><dd>自最近一個 review tag 以來的 <code>task_merges_per_review</code>（10）次 task merge。 <span class="src">SKILL.md · What the scripts enforce</span></dd>
+<dt>Review tag</dt><dd><code>review/&lt;date&gt;</code>，每次 review 後由你設定；重置 merge 計數。 <span class="src">SKILL.md · Terms</span></dd>
+<dt>Kept tag</dt><dd><code>kept/&lt;branch&gt;</code>，由 manager 設定，讓 git 保留已刪除 branch 那個無法到達的最新 commit。 <span class="src">SKILL.md · Terms</span></dd>
+<dt>Superseded</dt><dd>可以刪除的 task branch：task 已 Done、已合併、沒有任何地方 checkout 它（<code>checks.py superseded</code>）。 <span class="src">SKILL.md · What the scripts enforce</span></dd>
+<dt>Miss</dt><dd>task 的變更在 review 通過後才被發現的問題；記錄在 <code>tasks/misses/</code>。 <span class="src">SKILL.md · Records</span></dd>
+<dt>Helper</dt><dd>builder 啟動的 agent，level 2，自己沒有 Agent 工具。 <span class="src">builder.md · Helpers</span></dd>
+<dt>RULING / VERDICT</dt><dd>advisor 回覆的第一行（<code>HOLDS|FAILS</code>、<code>PARK|NO PARK</code>、<code>RULINGS: k</code>）或 reviewer 回覆的第一行（<code>PASS|FAIL</code>）；由 script 讀取。 <span class="src">advisor.md · Return</span> <span class="src">reviewer.md · Return</span></dd>
+<dt>REACHES HIM / SETTLE / TASK</dt><dd>job (e) 對每個 Needs you 項目的三種裁決。 <span class="src">advisor.md · (e)</span></dd>
+</dl>
+</section>
+
+<section id="issues-zh">
+<h2>檔案之間不一致或不清楚之處</h2>
+<p class="small muted">閱讀時發現的。沒有一個是會讓 run 做出兩種不同行為的硬性矛盾；這些是缺漏，以及讀者可能有兩種理解的措辭。</p>
+<ol class="issues">
+<li><strong>沒寫明誰設定 Backlog 和 Dropped。</strong>task-fields.md 的 status 那一列只寫了 Ready（擁有者）和 In progress / Needs you / Done / Proposed（manager）。 <span class="src">task-fields.md · status</span></li>
+<li><strong>SKILL.md 的 script 清單不完整。</strong>「What the scripts enforce」漏了 <code>checks.py glossary</code>（每次改動這個 skill 時由 <code>verify.txt</code> 執行）和 <code>tasks.py board</code>（步驟 3 的「so the board shows it」依賴它）。 <span class="src">SKILL.md · What the scripts enforce</span> <span class="src">verify.txt</span> <span class="src">manage.md · step 3</span></li>
+<li><strong>stale 的 iterate branch「立即擱置」卻仍要經過 advisor。</strong>manage.md 步驟 4 說「park (reason <code>failed</code>) at once」，下一句又說「the park goes through step 8, its advisor job (b) included」；「at once」似乎是指「不再花任何資源」，而不是「跳過 advisor」。 <span class="src">manage.md · step 4 (iterate)</span></li>
+<li><strong>每個 task 的 builder 數量沒有總上限。</strong>重試、job (c) FAILS 重建、try-merge 重建和 NO PARK builder 各自多給一個 builder，寫在不同地方；單一 task 在一次 run 中最多能用幾個，從未寫明。 <span class="src">SKILL.md · Rules 3, 7, 8</span> <span class="src">manage.md · steps 4, 5, 7, 8</span></li>
+<li><strong>Job (e) 的 TASK 與「每個 task run 最多一個」。</strong>Rule 2 限制每個 task run 的 Proposed task 數；job (e) 的 <code>TASK</code> 裁決在 run 結束時、不在任何 task run 內起草一個，一次 run 能以這種方式新增幾個沒有寫明。 <span class="src">SKILL.md · Rules 2, 7(e)</span> <span class="src">manage.md · step 9</span></li>
+<li><strong>誰寫 miss 檔。</strong>tasks/misses/README.md 說「a task branch adds one and changes none」，而 SKILL.md 說是 manager 在 working branch 上、於 merge 或 park commit 中寫入（另外由擁有者或 chat 中的 Claude 補其他的）。 <span class="src">tasks/misses/README.md</span> <span class="src">SKILL.md · Records</span></li>
+<li><strong>run report commit 不在 <code>main-folder</code> 的允許清單上。</strong>它只接受 task merge 和 <code>task &lt;id&gt;: in progress | parked | drafted from task &lt;id&gt;</code> commit。目前無害，因為步驟 9 在 report commit 之後不會再跑它，但如果跑了就會失敗。 <span class="src">SKILL.md · What the scripts enforce (main-folder)</span> <span class="src">manage.md · step 9</span></li>
+<li><strong>依 task id 而定的規則。</strong>lint 讓 id 不超過 71/73/99 的 task 免除 summary 規則、不超過 202 的免除 summary 的 <code>why</code>，並讓 task 106 和 110 免除 <code>leaves_open</code>。作為歷史它們是對的，但讀者無法從 task 檔看出哪些規則適用。 <span class="src">task-fields.md</span></li>
+</ol>
+<div class="btnrow">
+  <button class="copy-btn" type="button" data-copy="issues-zh">複製：請 Claude 檢查這些</button>
+</div>
+<textarea class="copy-fallback" id="fb-issues-zh" readonly aria-label="請手動複製這段文字"></textarea>
+<template id="cp-issues-zh">閱讀 .claude/skills/manage/SKILL.md、commands/manage.md、references/task-fields.md、agents/*.md 和 tasks/misses/README.md。對下面每一點，說明它是否真的是缺漏或矛盾，引用相關行，並提出最小的措辭修正。不要編輯任何檔案。
+1. task-fields.md 沒寫明誰設定 Backlog 和 Dropped。
+2. SKILL.md「What the scripts enforce」漏了 checks.py glossary 和 tasks.py board。
+3. manage.md 步驟 4：stale 的 iterate branch「parks at once」卻要經過 advisor job (b)。
+4. 一次 run 中每個 task 的 builder 派出次數沒有總上限（重試、job c 重建、try-merge 重建、NO PARK）。
+5. Job (e) 的 TASK 裁決與 rule 2 的「每個 task run 最多一個 Proposed task」。
+6. tasks/misses/README.md 說 task branch 新增 miss；SKILL.md 說是 manager 在 working branch 上寫入。
+7. checks.py main-folder 允許的 commit 不包含 run report commit。
+8. 依 task id 而定的 lint 豁免（71、73、99、202、106、110）。</template>
+</section>
+
+<section id="changed-zh">
+<h2>自 2026-11-28 版以來的變更</h2>
+<p class="small muted">來自 skill 的 <code>git log</code>，2026-11-28 至 2026-12-04。每項變更都已併入上面各節。</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>變更</th><th>對你的意義</th><th>Task</th></tr></thead>
+<tbody>
+<tr><td>Summary 多了 <strong>why</strong>，放在最前面</td><td>報告中每個 Proposed task 都先說明為什麼需要它，以及問題是已觀察到還是只是風險。id 大於 202 時必填。</td><td>201</td></tr>
+<tr><td><strong>切片 task</strong>（<code>adds_tasks</code>）與 <code>checks.py new-tasks</code></td><td>一個 task 可以用 <code>to-tickets</code> 把建造切成多個 Proposed 切片；id 在合併時才確定，所以並行的 builder 不會撞號。</td><td>158</td></tr>
+<tr><td><code>reads.txt</code>，以及有 <code>verify.txt</code> 的 product 資料夾</td><td>改動某個 skill 或 product 的檢查會讀到的檔案，現在會觸發那些檢查，例如改 café spec 會執行 BDD skill 的清單。</td><td>157, 180</td></tr>
+<tr><td><code>stale</code> 與 batch 等待規則只監看 eval trial 會讀的東西</td><td>排在 iterate task 後面等待的 task 變少；script 解析不了的名稱會以失敗收場（fail closed）。</td><td>143, 146</td></tr>
+<tr><td>步驟 1 的 <code>checks.py skills-in-repo</code></td><td>如果 agent 點名的 skill 在 repo 中沒有副本，run 就結束，讓 cloud session 拿到相同的 skills。</td><td>153</td></tr>
+<tr><td>clone 中缺少 review tag 時 <code>merge-limit</code> exit 2</td><td>manager 會 fetch tag 後重新計算，而不是從 shallow clone 算錯。</td><td>176</td></tr>
+<tr><td>run report 中的 Fallback row</td><td>新的只報告區段；絕不是問題。</td><td>183</td></tr>
+<tr><td>Builder：Apps 與 Docker 規則</td><td>builder 不碰 Docker Desktop 和其他 app，並清理自己建立的 container。</td><td>152</td></tr>
+<tr><td>Reviewer：標為 minor 前先引用 <code>done_means</code></td><td>違反某部分 <code>done_means</code> 字句的問題就是 blocking，不論多小。</td><td>125</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<details>
+<summary>這一頁的資料來源</summary>
+<ul class="small">
+<li><code>.claude/skills/manage/SKILL.md</code>、<code>commands/manage.md</code>、<code>references/task-fields.md</code></li>
+<li><code>agents/builder.md</code>、<code>agents/reviewer.md</code>、<code>agents/advisor.md</code>（<code>.claude/agents/manager-*.md</code> 連結的目標）</li>
+<li><code>limits.json</code>、<code>verify.txt</code>、<code>protected-paths.txt</code>、<code>scripts/tasks.py</code> 與 <code>scripts/checks.py</code> 的 docstring</li>
+<li><code>.claude/settings.json</code>、<code>tasks/134.json</code>、skill 自 2026-11-28 以來的 <code>git log</code>、<code>tasks/RUNS.md</code>（最新一次 run）、<code>tasks/misses/README.md</code></li>
+</ul>
+</details>
+</div>
+
+</div>
+
+<script>
+(function () {
+  function showFallback(key, text) {
+    var ta = document.getElementById('fb-' + key);
+    if (!ta) return;
+    ta.value = text;
+    ta.classList.add('show');
+    ta.focus();
+    ta.select();
+  }
+  document.querySelectorAll('.copy-btn[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-copy');
+      var tpl = document.getElementById('cp-' + key);
+      var text = tpl ? tpl.innerHTML.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') : '';
+      var done = function () {
+        var old = btn.textContent;
+        btn.classList.add('copied');
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.classList.remove('copied'); btn.textContent = old; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { showFallback(key, text); });
+      } else {
+        showFallback(key, text);
+      }
+    });
+  });
+})();
+</script>
+<script>
+(function () {
+  var root = document.documentElement;
+  var titles = { en: 'The manage skill', zh: 'manage skill 說明' };
+  function setLang(l, scroll) {
+    root.classList.toggle('zh', l === 'zh');
+    root.lang = l === 'zh' ? 'zh-Hant' : 'en';
+    document.title = titles[l];
+    document.querySelectorAll('.langswitch button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === l ? 'true' : 'false');
+    });
+    try { localStorage.setItem('manage-page-lang', l); } catch (e) {}
+    var h = location.hash.slice(1);
+    if (h) {
+      var base = h.replace(/-zh$/, '');
+      var target = l === 'zh' ? base + '-zh' : base;
+      if (target !== h && document.getElementById(target)) {
+        history.replaceState(null, '', '#' + target);
+      }
+      if (scroll !== false && document.getElementById(target)) document.getElementById(target).scrollIntoView();
+    }
+  }
+  document.querySelectorAll('[data-lang]').forEach(function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); });
+  });
+  var start = 'en';
+  try { start = localStorage.getItem('manage-page-lang') || ''; } catch (e) { start = ''; }
+  if (/-zh$/.test(location.hash)) start = 'zh';
+  if (!start) start = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
+  setLang(start, true);
+})();
+</script>
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.tab[data-tab]');
+  function show(name) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).classList.toggle('active', on);
+    });
+    try { localStorage.setItem('manage-page-tab', name); } catch (e) {}
+  }
+  function panelOf(el) { var p = el && el.closest('.tab-panel'); return p ? p.id.replace('panel-', '') : null; }
+  function resolve(id) {
+    var zh = document.documentElement.classList.contains('zh');
+    var el = document.getElementById(id);
+    if (el && panelOf(el) === 'full') {
+      var alt = zh ? (/-zh$/.test(id) ? id : id + '-zh') : id.replace(/-zh$/, '');
+      if (document.getElementById(alt)) el = document.getElementById(alt);
+    }
+    return el;
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(t.getAttribute('data-tab')); window.scrollTo(0, 0); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      n.focus(); n.click();
+    });
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var el = resolve(a.getAttribute('href').slice(1));
+    if (!el) return;
+    e.preventDefault();
+    show(panelOf(el));
+    history.replaceState(null, '', '#' + el.id);
+    el.scrollIntoView();
+  });
+  var start = null, h = location.hash.slice(1);
+  if (h && document.getElementById(h)) start = panelOf(document.getElementById(h));
+  if (!start) { try { start = localStorage.getItem('manage-page-tab'); } catch (e) {} }
+  show(start === 'full' ? 'full' : 'simple');
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>
+</body>
+</html>

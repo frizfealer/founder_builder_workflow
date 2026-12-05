@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The agent-spec skill: steps and files</title>
+<style>
+:root {
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+
+  --bg: #fafaf8;
+  --bg-surface: #ffffff;
+  --bg-code: #1e1e2e;
+  --bg-nav: #2c2c3a;
+  --bg-tab: #e8e6e1;
+  --bg-tab-active: #ffffff;
+  --bg-badge-pass: #ddf4dd;
+  --bg-badge-fail: #fdd;
+  --bg-badge-pending: #fff3cd;
+  --bg-copy: #f0eeeb;
+  --bg-highlight: #fff9e6;
+
+  --text: #2c2c2c;
+  --text-muted: #6b6b6b;
+  --text-label: #4a4a4a;
+  --text-nav: #e8e6e1;
+  --text-code: #cdd6f4;
+  --text-badge-pass: #1a7a1a;
+  --text-badge-fail: #a33;
+  --text-badge-pending: #856404;
+
+  --border: #d4d0c8;
+  --border-light: #eae7e0;
+  --accent: #4a6fa5;
+  --accent-hover: #3a5a8a;
+
+  --diagram-source: #0f7a6b;
+  --diagram-transform: #a15c00;
+  --diagram-outcome: #6a4c93;
+
+  --code-comment: #8a8fa3;
+  --code-string: #9ece6a;
+  --code-keyword: #c586c0;
+  --code-literal: #e0af68;
+
+  --radius: 6px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --measure: 68ch;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.65;
+  margin: 0;
+  padding: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* Reading measure */
+p, li, blockquote, dt, dd, .prose { max-width: var(--measure); }
+td p, td li, th p, .toc li, .toc p, .full-width { max-width: none; }
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+}
+h1 { font-size: 2rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; }
+h2 { font-size: 1.5rem; color: var(--accent); }
+h3 { font-size: 1.15rem; }
+h4 { font-size: 1rem; color: var(--text); }
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+th, td {
+  padding: 0.65rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-light);
+}
+th {
+  background: var(--bg-tab);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-label);
+}
+tr:hover td { background: var(--bg-highlight); }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-top: 1.5rem; }
+.tab {
+  padding: 0.6rem 1.2rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: none;
+  background: var(--bg-tab);
+  color: var(--text-label);
+  border-radius: var(--radius) var(--radius) 0 0;
+  transition: background 0.15s, color 0.15s;
+}
+.tab:hover { background: var(--bg-surface); color: var(--text); }
+.tab.active { background: var(--bg-surface); color: var(--accent); border-bottom: 2px solid var(--accent); margin-bottom: -2px; }
+.tab-panel { display: none; padding: 1.5rem 0; }
+.tab-panel.active { display: block; }
+
+/* Collapsible */
+details {
+  margin: 0.75rem 0;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+}
+summary {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  user-select: none;
+}
+summary:hover { background: var(--bg-highlight); }
+details[open] summary { border-bottom: 1px solid var(--border-light); }
+details > *:not(summary) { padding: 0 1rem; }
+
+/* Code blocks */
+pre {
+  background: var(--bg-code);
+  color: var(--text-code);
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  box-shadow: var(--shadow-md);
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--bg-tab);
+  padding: 0.15em 0.4em;
+  border-radius: 3px;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+
+/* Status badges */
+.badge {
+  display: inline-block;
+  padding: 0.2em 0.7em;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.badge-pass { background: var(--bg-badge-pass); color: var(--text-badge-pass); }
+.badge-fail { background: var(--bg-badge-fail); color: var(--text-badge-fail); }
+.badge-pending { background: var(--bg-badge-pending); color: var(--text-badge-pending); }
+
+.eyebrow { font-family: var(--font-body); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+
+/* Copy button */
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.4em 0.9em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-copy);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.copy-btn:hover { background: var(--bg-surface); border-color: var(--accent); color: var(--accent); }
+.copy-btn.copied { background: var(--bg-badge-pass); color: var(--text-badge-pass); border-color: var(--text-badge-pass); }
+
+/* Sticky TOC */
+.toc {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.toc ul { list-style: none; padding-left: 1rem; margin: 0.3rem 0; }
+.toc > ul { padding-left: 0; }
+.toc li { margin: 0.25rem 0; }
+.toc a { color: var(--text-muted); font-size: 0.88rem; }
+.toc a:hover { color: var(--accent); }
+
+/* Flow diagrams (SVG containers) */
+.flow-diagram {
+  text-align: center;
+  margin: 1.5rem 0;
+  padding: 1rem;
+  background: var(--bg-surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-light);
+  overflow-x: auto;
+}
+.flow-diagram svg { width: 100%; min-width: 1000px; height: auto; }
+.flow-diagram p { margin-inline: auto; }
+
+/* Coverage matrix highlights */
+.coverage-hit { background: var(--bg-badge-pass); }
+.coverage-miss { background: var(--bg-badge-fail); }
+
+/* Cards / surface blocks */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  margin: 1rem 0;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  body { padding: 1rem; }
+  h1 { font-size: 1.5rem; }
+  .tabs { flex-wrap: wrap; }
+  .tab { font-size: 0.8rem; padding: 0.5rem 0.8rem; }
+  table { font-size: 0.88rem; }
+  th, td { padding: 0.5rem 0.65rem; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* Print */
+@media print {
+  body { max-width: none; padding: 0; }
+  .tabs, .tab { display: none; }
+  .tab-panel { display: block !important; }
+  details { border: none; }
+  details[open] summary { border-bottom: none; }
+  .copy-btn { display: none; }
+  .toc { display: none; }
+  pre { box-shadow: none; border: 1px solid var(--border); }
+  .flow-diagram { overflow-x: visible; }
+  .flow-diagram svg { min-width: 0; }
+}
+
+/* Supplemental */
+.topnav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border-light); padding: 0.5rem 0; margin: 0 0 1rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; }
+.topnav a { font-size: 0.85rem; color: var(--text-muted); }
+.topnav a:hover { color: var(--accent); }
+.callout { border-left: 4px solid var(--accent); background: var(--bg-surface); padding: 0.9rem 1.2rem; border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow-sm); margin: 1.25rem 0; }
+.callout p { margin: 0.35rem 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; font-size: 0.88rem; color: var(--text-label); margin: 0.5rem 0 0; justify-content: center; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border: 2.5px solid; border-radius: 3px; margin-right: 0.4rem; vertical-align: -2px; }
+.lg-agent::before { border-color: var(--text-muted); }
+.lg-owner::before { border-color: var(--diagram-source); }
+.lg-script::before { border-color: var(--diagram-transform); }
+.lg-sub::before { border-color: var(--diagram-outcome); }
+.scroll { overflow-x: auto; }
+td { vertical-align: top; font-size: 0.93rem; }
+td.step { font-weight: 700; white-space: nowrap; }
+tr.group td { background: var(--bg-tab); font-family: var(--font-display); font-weight: 700; font-size: 1rem; }
+.who { display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 0.1em 0.55em; border-radius: 999px; border: 1.5px solid; margin: 0.1rem 0.2rem 0.1rem 0; white-space: nowrap; }
+.who-agent { color: var(--text-label); border-color: var(--text-muted); }
+.who-owner { color: var(--diagram-source); border-color: var(--diagram-source); }
+.who-script { color: var(--diagram-transform); border-color: var(--diagram-transform); }
+.who-sub { color: var(--diagram-outcome); border-color: var(--diagram-outcome); }
+.cmd { position: relative; }
+.cmd .copy-btn { position: absolute; top: 0.6rem; right: 0.6rem; }
+.cmd pre { padding-right: 6rem; }
+.copy-fallback { font-size: 0.82rem; color: var(--text-badge-pending); margin: 0.3rem 0 0; }
+.trace { list-style: none; padding: 0; margin: 1rem 0; max-width: none; counter-reset: t; }
+.trace li { max-width: none; display: grid; grid-template-columns: 11rem 1fr; gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--border-light); }
+.trace .where { font-weight: 700; color: var(--text-label); }
+.trace .where code { font-weight: 400; }
+.trace blockquote { margin: 0; font-style: normal; }
+.tree { font-family: var(--font-mono); font-size: 0.86rem; line-height: 1.7; }
+@media (max-width: 768px) { .trace li { grid-template-columns: 1fr; gap: 0.2rem; } }
+</style>
+<noscript><style>.copy-btn { display: none !important; }</style></noscript>
+</head>
+<body>
+
+<p class="eyebrow">Learning guide · <code>.claude/skills/agent-spec/SKILL.md</code></p>
+<h1>The agent-spec skill: its steps and its files</h1>
+
+<nav class="topnav" aria-label="Sections">
+  <a href="#owner">What the owner reviews</a>
+  <a href="#what">What it makes</a>
+  <a href="#flow">The steps at a glance</a>
+  <a href="#steps">Each step</a>
+  <a href="#output">Files it writes</a>
+  <a href="#skilldir">Files the skill owns</a>
+  <a href="#trace">One answer, end to end</a>
+  <a href="#rules">Rules behind every step</a>
+  <a href="#updates">Update runs</a>
+</nav>
+
+<div class="callout">
+  <p><strong>The skill interviews the owner, writes an <code>agent-spec/</code> folder, has two scripts test it, and has two fresh subagents review it.</strong></p>
+  <p><strong>The final artifacts for the owner are four files: <code>index.md</code>, <code>claims.md</code>, <code>rules.md</code> and <code>policy.md</code>.</strong> The other files in the folder are for programs.</p>
+  <p>It writes 5 files by hand (plus an interview log beside the folder). The checker script writes 2 more. Nothing outside that folder changes: product code, tests and tickets belong to other skills.</p>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="owner">The owner reviews four files; everything else is for programs</h2>
+
+<p>These are the final artifacts. The owner reads them in this order, starting from <code>index.md</code>. Programs and reviewers have checked the structure and that the spec matches the interview. Only the owner can confirm two things: that the rules are the business's real rules, and that the claims about systems with no docs are true.</p>
+
+<div class="scroll">
+<table>
+  <thead><tr><th>Order</th><th>File</th><th>What the owner checks there</th></tr></thead>
+  <tbody>
+    <tr><td class="step">0</td><td><code>index.md</code></td><td>The one-paragraph summary describes the right agent. It also lists the actions the agent may take that change something real, such as booking or cancelling. The owner checks that this list has nothing they did not mean to allow. For example, the café's says the agent may hold a table, book it, and release its own hold, and that it changes no other reservation.</td></tr>
+    <tr><td class="step">1</td><td><code>claims.md</code></td><td>Each claim about a system or the business is true. Every claim has a <em>source</em> column saying who backs it. Most claims are backed by the owner's own words or by a system's docs. Three kinds have nobody behind them, so check them first:
+<ul>
+<li><strong>Claims about a system with no docs.</strong> The skill compared the system with similar systems, so these may be guesses.</li>
+<li><strong>Source <em>spec only</em>.</strong> The skill wrote the claim and nobody confirmed it. Café example: C-01, "A call to hold a table answers 'held', answers 'taken', or gets no answer."</li>
+<li><strong>Kind <em>missing</em>.</strong> A question nobody answered. The spec has a hole there.</li>
+</ul></td></tr>
+    <tr><td class="step">2</td><td><code>rules.md</code></td><td>Each rule is a real business rule. The table "What the agent does" covers every situation the agent will meet. Its last row (the case no rule covers) is acceptable. At the bottom of <code>rules.md</code>, the Decisions table lists every choice credited to the owner, with who decided it and why. The owner checks that they really made each one. Café example: D-01, "After a hold expires, the agent holds again once, then gives up", decided by "the owner, accepting the recommendation".</td></tr>
+    <tr><td class="step">3</td><td><code>policy.md</code> (with <code>chart.mmd</code>)</td><td>The chart matches how the owner pictures a conversation. Each break listed there is an <strong>open decision</strong> that the owner still has to settle.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The owner does not need to read <code>model.py</code>, <code>scenarios.md</code> or <code>interview-log.json</code>. The checker and later skills use them. The step 5 report goes alongside the four files. It lists the open breaks, the claims put to the owner, the claims still <em>missing</em>, the open questions, and the chart states where only the fallback row applies.</p>
+
+<!-- ================================================================ -->
+<h2 id="what">It makes a behavior contract for one agent capability</h2>
+
+<p>An <strong>Agent Spec</strong> is a behavior contract for an LLM agent. It says three things: what the agent relies on about outside systems and the business, what the agent must and must not do, and the owner's decisions behind each rule.</p>
+<p>The <strong>owner</strong> is the person who decides the business rules, for example the café owner in the bundled example. The skill finds facts itself and asks the owner only for decisions.</p>
+<p>A small Python <strong>policy model</strong> (<code>model.py</code>) restates the rules as states and steps. A checker script walks every state the model can reach and tests every rule in each one. A rule that fails in some reachable state is a <strong>break</strong>: two rules disagree, or the model does something no rule allows.</p>
+<p>One folder holds one <strong>capability</strong>, meaning one customer goal finished in one conversation, such as "book a table". A second capability gets its own folder, because <code>model.py</code> is one model.</p>
+
+<!-- ================================================================ -->
+<h2 id="flow">Five steps, with the checker rerun after every change</h2>
+
+<div class="flow-diagram">
+<svg viewBox="0 0 1000 470" role="img" aria-labelledby="flow-title flow-desc" font-family="'Source Sans 3', 'Segoe UI', system-ui, sans-serif">
+  <title id="flow-title">The agent-spec skill's steps</title>
+  <desc id="flow-desc">Five main steps left to right: collect inputs, interview, write the spec, verify, report. Step 3 expands into claims and rules, model, check, decision turn, scenarios, with a loop from the decision turn back to check. Step 4 expands into check again, review packet, find, verify findings, answer findings.</desc>
+  <defs>
+    <marker id="flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/>
+    </marker>
+  </defs>
+
+  <!-- Row 1: main steps -->
+  <text x="20" y="22" font-size="13" font-weight="700" fill="var(--text-muted)" letter-spacing="0.5">MAIN STEPS</text>
+  <g font-size="14" text-anchor="middle">
+    <rect x="20"  y="34" width="160" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--text-muted)" stroke-width="2"/>
+    <text x="100" y="60" font-weight="700" fill="var(--text)">1 Collect inputs</text>
+    <text x="100" y="80" font-size="12" fill="var(--text-muted)">input ledger</text>
+
+    <rect x="220" y="34" width="160" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2.5"/>
+    <text x="300" y="60" font-weight="700" fill="var(--text)">2 Interview</text>
+    <text x="300" y="80" font-size="12" fill="var(--diagram-source)">asks the owner</text>
+
+    <rect x="420" y="34" width="160" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="500" y="60" font-weight="700" fill="var(--text)">3 Write the spec</text>
+    <text x="500" y="80" font-size="12" fill="var(--text-muted)">5 sub-steps, below</text>
+
+    <rect x="620" y="34" width="160" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="700" y="60" font-weight="700" fill="var(--text)">4 Verify</text>
+    <text x="700" y="80" font-size="12" fill="var(--text-muted)">5 sub-steps, below</text>
+
+    <rect x="820" y="34" width="160" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--text-muted)" stroke-width="2"/>
+    <text x="900" y="60" font-weight="700" fill="var(--text)">5 Report</text>
+    <text x="900" y="80" font-size="12" fill="var(--text-muted)">reply in chat</text>
+  </g>
+  <g stroke="var(--text-muted)" stroke-width="1.6" marker-end="url(#flow-arrow)">
+    <line x1="180" y1="65" x2="218" y2="65"/>
+    <line x1="380" y1="65" x2="418" y2="65"/>
+    <line x1="580" y1="65" x2="618" y2="65"/>
+    <line x1="780" y1="65" x2="818" y2="65"/>
+  </g>
+
+  <!-- Row 2: step 3 -->
+  <text x="20" y="150" font-size="13" font-weight="700" fill="var(--text-muted)" letter-spacing="0.5">STEP 3 IN DETAIL: WRITE THE SPEC</text>
+  <g font-size="14" text-anchor="middle">
+    <rect x="20"  y="162" width="172" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--text-muted)" stroke-width="2"/>
+    <text x="106" y="188" font-weight="700" fill="var(--text)">3.1 Claims, rules</text>
+    <text x="106" y="208" font-size="12" fill="var(--text-muted)">from the templates</text>
+
+    <rect x="217" y="162" width="172" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--text-muted)" stroke-width="2"/>
+    <text x="303" y="188" font-weight="700" fill="var(--text)">3.2 The model</text>
+    <text x="303" y="208" font-size="12" fill="var(--text-muted)">model.py</text>
+
+    <rect x="414" y="162" width="172" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2.5"/>
+    <text x="500" y="188" font-weight="700" fill="var(--text)">3.3 Check</text>
+    <text x="500" y="208" font-size="12" fill="var(--diagram-transform)">check.py --write</text>
+
+    <rect x="611" y="162" width="172" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2.5"/>
+    <text x="697" y="188" font-weight="700" fill="var(--text)">3.4 Decision turn</text>
+    <text x="697" y="208" font-size="12" fill="var(--diagram-source)">asks the owner</text>
+
+    <rect x="808" y="162" width="172" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2.5"/>
+    <text x="894" y="188" font-weight="700" fill="var(--text)">3.5 Scenarios</text>
+    <text x="894" y="208" font-size="12" fill="var(--diagram-transform)">check.py --derive</text>
+  </g>
+  <g stroke="var(--text-muted)" stroke-width="1.6" marker-end="url(#flow-arrow)" fill="none">
+    <line x1="192" y1="193" x2="215" y2="193"/>
+    <line x1="389" y1="193" x2="412" y2="193"/>
+    <line x1="586" y1="193" x2="609" y2="193"/>
+    <line x1="783" y1="193" x2="806" y2="193"/>
+    <!-- loop 3.4 back to 3.3 -->
+    <path d="M697,224 C697,262 500,262 500,226"/>
+  </g>
+  <text x="598" y="272" font-size="12" text-anchor="middle" fill="var(--text-muted)">rerun 3.3 after each owner answer</text>
+
+  <!-- Row 3: step 4 -->
+  <text x="20" y="320" font-size="13" font-weight="700" fill="var(--text-muted)" letter-spacing="0.5">STEP 4 IN DETAIL: VERIFY</text>
+  <g font-size="14" text-anchor="middle">
+    <rect x="20"  y="332" width="172" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2.5"/>
+    <text x="106" y="358" font-weight="700" fill="var(--text)">4.1 Check again</text>
+    <text x="106" y="378" font-size="12" fill="var(--diagram-transform)">check.py</text>
+
+    <rect x="217" y="332" width="172" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--text-muted)" stroke-width="2"/>
+    <text x="303" y="358" font-weight="700" fill="var(--text)">4.2 Review packet</text>
+    <text x="303" y="378" font-size="12" fill="var(--text-muted)">inputs, no reasoning</text>
+
+    <rect x="414" y="332" width="172" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2.5"/>
+    <text x="500" y="358" font-weight="700" fill="var(--text)">4.3 Find</text>
+    <text x="500" y="378" font-size="12" fill="var(--diagram-outcome)">finder subagent</text>
+
+    <rect x="611" y="332" width="172" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-outcome)" stroke-width="2.5"/>
+    <text x="697" y="358" font-weight="700" fill="var(--text)">4.4 Verify findings</text>
+    <text x="697" y="378" font-size="12" fill="var(--diagram-outcome)">verifier subagent</text>
+
+    <rect x="808" y="332" width="172" height="62" rx="6" fill="var(--bg-surface)" stroke="var(--text-muted)" stroke-width="2"/>
+    <text x="894" y="358" font-weight="700" fill="var(--text)">4.5 Answer findings</text>
+    <text x="894" y="378" font-size="12" fill="var(--text-muted)">fix, or record why</text>
+  </g>
+  <g stroke="var(--text-muted)" stroke-width="1.6" marker-end="url(#flow-arrow)">
+    <line x1="192" y1="363" x2="215" y2="363"/>
+    <line x1="389" y1="363" x2="412" y2="363"/>
+    <line x1="586" y1="363" x2="609" y2="363"/>
+    <line x1="783" y1="363" x2="806" y2="363"/>
+  </g>
+  <text x="697" y="416" font-size="12" text-anchor="middle" fill="var(--text-muted)">skipped when the finder reports 0 findings</text>
+  <text x="894" y="416" font-size="12" text-anchor="middle" fill="var(--text-muted)">then reruns 3.3 and 3.5 once;</text>
+  <text x="894" y="432" font-size="12" text-anchor="middle" fill="var(--text-muted)">no second review round</text>
+</svg>
+<div class="legend" aria-hidden="true">
+  <span class="lg-agent">the skill's agent works alone</span>
+  <span class="lg-owner">the owner answers</span>
+  <span class="lg-script">a script runs</span>
+  <span class="lg-sub">a fresh subagent runs</span>
+</div>
+</div>
+
+<p>Every step ends with a "Done when" line in <code>SKILL.md</code>. The skill does not move on until it holds. The strongest one is the checker's first output line, which must read <code>0 errors</code> at the end of 3.3, 3.4, 3.5, 4.1 and 4.5.</p>
+
+<!-- ================================================================ -->
+<h2 id="steps">Each step reads some files and writes others</h2>
+
+<p><span class="who who-agent">agent</span> the skill's own agent · <span class="who who-owner">owner</span> asked a question · <span class="who who-script">script</span> <code>check.py</code> or <code>lint.py</code> · <span class="who who-sub">subagent</span> a fresh-context reviewer</p>
+
+<div class="scroll">
+<table>
+  <thead><tr><th>Step</th><th>What happens</th><th>Reads</th><th>Writes</th><th>Done when</th></tr></thead>
+  <tbody>
+    <tr class="group"><td colspan="5">1. Collect the inputs</td></tr>
+    <tr>
+      <td class="step">1</td>
+      <td><span class="who who-agent">agent</span> Reads every document and code path the user passed, before asking anything. Fills a 6-row <strong>input ledger</strong>: capability, systems and tools, data, authorization, domain rules, known failures. Each row is found, partial, missing, or (tools only) proposed.</td>
+      <td>User's docs and code; <code>references/cockburn-checklist.md</code> (user-goal tests)</td>
+      <td>The ledger, shown to the user (not a file)</td>
+      <td>Every row has a status and a source or a one-line gap</td>
+    </tr>
+    <tr class="group"><td colspan="5">2. Interview</td></tr>
+    <tr>
+      <td class="step">2</td>
+      <td><span class="who who-owner">owner</span> First question is always the systems: which systems the tools reach, who owns each, where the docs are. Then the ledger gaps, most blocking first. Always asks what the agent does in a case no rule covers (the <strong>fallback</strong>). At most 4 questions a turn, each with a recommended answer.</td>
+      <td>System docs, to settle claims without asking</td>
+      <td><code>interview-log.json</code>, beside the folder: every question, recommendation and reply, verbatim</td>
+      <td>Systems table complete; rows 1 and 3 found; optional rows found or "none"; fallback answered</td>
+    </tr>
+    <tr class="group"><td colspan="5">3. Write the spec</td></tr>
+    <tr>
+      <td class="step">3.1</td>
+      <td><span class="who who-agent">agent</span> Brainstorms every tool outcome first (timeouts, unknown results, races), then writes claims, rules, and the table <strong>"What the agent does"</strong>: one row per situation, in conversation order, last row the fallback.</td>
+      <td><code>assets/*.template.md</code>; cockburn checklist</td>
+      <td><code>claims.md</code>, <code>rules.md</code>, <code>index.md</code></td>
+      <td>Every answer is carried by a claim or rule; every rule rests on something</td>
+    </tr>
+    <tr>
+      <td class="step">3.2</td>
+      <td><span class="who who-agent">agent</span> Encodes the table as a model: one setup step per starting situation, one system step per tool outcome, one agent step per table row. Each rule becomes a check function in <code>RULES</code>.</td>
+      <td><code>assets/model.template.py</code></td>
+      <td><code>model.py</code></td>
+      <td>It imports; every row has an agent step; <code>FALLBACK</code> names the last row</td>
+    </tr>
+    <tr>
+      <td class="step">3.3</td>
+      <td><span class="who who-script">script</span> Runs the lint, then walks every reachable state and tests every rule. Fix errors and rerun. A break where rules disagree goes to the owner in 3.4.</td>
+      <td>The whole folder; <code>interview-log.json</code></td>
+      <td><code>policy.md</code>, <code>chart.mmd</code></td>
+      <td>First line reads <code>0 errors</code></td>
+    </tr>
+    <tr>
+      <td class="step">3.4</td>
+      <td><span class="who who-owner">owner</span> At most two turns: each break left as its shortest path with a recommended fix, claims that pass the decision filter, limits with no end, money with no mismatch handling, and the proposed tool set.</td>
+      <td><code>policy.md</code></td>
+      <td>Updates claims, rules, decisions, model; reruns 3.3</td>
+      <td>Every question answered; <code>0 errors</code></td>
+    </tr>
+    <tr>
+      <td class="step">3.5</td>
+      <td><span class="who who-script">script</span> <span class="who who-agent">agent</span> The script prints one scenario per model step no scenario takes yet. The agent appends them, titles them, fills Rules lines, and adds hand-written <strong>conversational</strong> scenarios for cases the model cannot express.</td>
+      <td><code>model.py</code></td>
+      <td><code>scenarios.md</code></td>
+      <td><code>0 errors</code> and "Steps no scenario takes: 0"</td>
+    </tr>
+    <tr class="group"><td colspan="5">4. Verify</td></tr>
+    <tr>
+      <td class="step">4.1</td>
+      <td><span class="who who-script">script</span> Same check, without <code>--write</code>. Output kept for the report.</td>
+      <td>The folder</td>
+      <td>nothing</td>
+      <td><code>0 errors</code></td>
+    </tr>
+    <tr>
+      <td class="step">4.2</td>
+      <td><span class="who who-agent">agent</span> Packs the inputs for reviewers: ledger, every Q&amp;A verbatim, docs read, source paths. Leaves out its own reasoning, so reviewers are not anchored on it.</td>
+      <td>Log, ledger, sources</td>
+      <td><code>&lt;scratch&gt;/review-packet.md</code>, <code>&lt;scratch&gt;/round0/</code></td>
+      <td>A reviewer could rebuild every input from it</td>
+    </tr>
+    <tr>
+      <td class="step">4.3</td>
+      <td><span class="who who-sub">subagent</span> One <strong>finder</strong> checks the spec says what the owner said. Findings are Lies (unsupported or contradicted), Gap (something said has no rule), or Unclear (owner could misread).</td>
+      <td>Packet, sources, spec; brief from <code>references/verification.md</code></td>
+      <td>A findings report starting with a count line</td>
+      <td>The finder has returned</td>
+    </tr>
+    <tr>
+      <td class="step">4.4</td>
+      <td><span class="who who-sub">subagent</span> One <strong>verifier</strong> tries to refute each finding. It reports; the main agent decides each drop and records why.</td>
+      <td>Same, plus the findings</td>
+      <td><code>&lt;scratch&gt;/round1-to-verify.md</code></td>
+      <td>Every finding is kept or dropped with a reason</td>
+    </tr>
+    <tr>
+      <td class="step">4.5</td>
+      <td><span class="who who-agent">agent</span> <span class="who who-owner">owner</span> Fixes the pattern, not only the line. A fix that changes a rule's text goes to the owner as a proposal. Reruns 3.3 and 3.5 once.</td>
+      <td>Kept findings</td>
+      <td>Spec edits; <code>&lt;scratch&gt;/round1/</code></td>
+      <td>Every finding fixed, answered, or open; <code>0 errors</code></td>
+    </tr>
+    <tr class="group"><td colspan="5">5. Report</td></tr>
+    <tr>
+      <td class="step">5</td>
+      <td><span class="who who-agent">agent</span> Replies with evidence: folder link, scenario counts, checker output, open breaks, claims put to the owner, final ledger, findings with drop rates, open questions, and what verification cannot catch.</td>
+      <td>Everything above</td>
+      <td>A chat reply (not a file)</td>
+      <td>n/a</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p>The two commands the skill runs, from the repository root:</p>
+<div class="cmd">
+  <button class="copy-btn" type="button" data-copy="cmd-write">Copy</button>
+  <pre id="cmd-write"><code>uv run python .claude/skills/agent-spec/scripts/check.py &lt;product dir&gt;/agent-spec --write</code></pre>
+</div>
+<div class="cmd">
+  <button class="copy-btn" type="button" data-copy="cmd-derive">Copy</button>
+  <pre id="cmd-derive"><code>uv run python .claude/skills/agent-spec/scripts/check.py &lt;product dir&gt;/agent-spec --derive</code></pre>
+</div>
+
+<!-- ================================================================ -->
+<h2 id="output">The folder it writes has three pages for the owner and two files for programs</h2>
+
+<p>The skill writes <code>agent-spec/</code> in the product directory the user named. The owner reads <code>index.md</code>, then three pages in order. The rest is for the checker and for later skills, such as <code>agent-spec-to-pytest-bdd</code>, which turns scenarios into tests.</p>
+
+<div class="scroll">
+<table>
+  <thead><tr><th>File</th><th>Written by</th><th>Read by</th><th>Its own job</th></tr></thead>
+  <tbody>
+    <tr><td><code>index.md</code></td><td>agent, step 3.1</td><td>owner, first</td><td>What the agent is for, and the actions it may take that change something real</td></tr>
+    <tr><td><code>claims.md</code></td><td>agent, step 3.1</td><td>owner, page 1</td><td>Facts about the systems and the business, with who backs each one</td></tr>
+    <tr><td><code>rules.md</code></td><td>agent, step 3.1</td><td>owner, page 2</td><td>What the agent must and must not do, and the owner's decisions behind each rule</td></tr>
+    <tr><td><code>policy.md</code></td><td><code>check.py --write</code> only, step 3.3</td><td>owner, page 3</td><td>A view generated from <code>model.py</code>: what the agent does in each state, and each break left for the owner to decide. Never edited by hand</td></tr>
+    <tr><td><code>chart.mmd</code></td><td><code>check.py --write</code> only, step 3.3</td><td>owner, via <code>policy.md</code></td><td>The same view as a state chart. Never edited by hand</td></tr>
+    <tr><td><code>model.py</code></td><td>agent, step 3.2</td><td><code>check.py</code></td><td>The rules as states and steps, so a program can test every rule in every state</td></tr>
+    <tr><td><code>scenarios.md</code></td><td><code>check.py --derive</code> plus agent, step 3.5</td><td>later skills that build tests</td><td>Test cases: what the outside world does in each case, leaving the agent free</td></tr>
+    <tr><td><code>../interview-log.json</code></td><td>agent, step 2</td><td><code>lint.py</code>, reviewers</td><td>The record of what the owner said, word for word. It sits beside the folder, not inside it</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Scratch files from step 4 (<code>review-packet.md</code>, <code>round0/</code>, <code>round1-to-verify.md</code>, <code>round1/</code>) go in a scratch directory outside the product directory.</p>
+
+<!-- ================================================================ -->
+<h2 id="skilldir">The skill owns templates, two scripts, two checklists and a worked example</h2>
+
+<div class="scroll">
+<table>
+  <thead><tr><th>Path under <code>.claude/skills/agent-spec/</code></th><th>Used in step</th><th>Role</th></tr></thead>
+  <tbody>
+    <tr><td><code>SKILL.md</code></td><td>all</td><td>The steps, the interview rules, the done conditions</td></tr>
+    <tr><td><code>assets/claims.template.md</code></td><td>3.1</td><td>Systems and Claims tables, with the allowed kinds and sources in comments</td></tr>
+    <tr><td><code>assets/rules.template.md</code></td><td>3.1</td><td>Rule sections, "What the agent does", Decisions</td></tr>
+    <tr><td><code>assets/index.template.md</code></td><td>3.1</td><td>Front page with the reading order</td></tr>
+    <tr><td><code>assets/scenarios.template.md</code></td><td>3.5</td><td>Model-path and conversational scenario shapes</td></tr>
+    <tr><td><code>assets/model.template.py</code></td><td>3.2</td><td>Its docstring is the interface <code>check.py</code> uses: <code>INITIAL</code>, <code>successors</code>, <code>is_end</code>, <code>chart</code>, <code>RULES</code>, <code>SELFTEST</code>, <code>PHASES</code>, <code>FALLBACK</code></td></tr>
+    <tr><td><code>references/cockburn-checklist.md</code></td><td>1, 3.1, 3.2</td><td>Use-case checks from Cockburn: one user goal, rules as promises, the tool-outcome brainstorm</td></tr>
+    <tr><td><code>references/verification.md</code></td><td>4.3, 4.4</td><td>The three defect classes, the finding format, the finder and verifier briefs</td></tr>
+    <tr><td><code>scripts/lint.py</code></td><td>3.3, 4.1 (via <code>check.py</code>)</td><td>Structure checks: files present, table headers, ids unique and resolving, every rule resting on something, quotes found verbatim in the log, at most 10 claims put to the owner</td></tr>
+    <tr><td><code>scripts/check.py</code></td><td>3.3, 3.5, 4.1</td><td>Model checker: breadth-first walk, rule breaks with shortest paths, self-test, scenario replay, uncovered steps; <code>--write</code> and <code>--derive</code></td></tr>
+    <tr><td><code>examples/cafe/</code></td><td>all</td><td>A finished spec (Sunrise Café table booking, 45 scenarios) and its interview log. The skill matches its shape</td></tr>
+    <tr><td><code>tests/</code></td><td>none (for maintainers)</td><td>pytest for the scripts and templates, with toy fixtures</td></tr>
+    <tr><td><code>verify.txt</code></td><td>none (for maintainers)</td><td>The commands any change to this skill must pass: the tests, and <code>check.py</code> on the café example</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>What makes <code>check.py</code> report an error, as opposed to a break: a lint error, a model that fails to load, a self-test that does not break, a break <code>policy.md</code> does not list, or a model-path scenario that matches no path. A break is not an error. It is an owner decision.</p>
+
+<!-- ================================================================ -->
+<h2 id="trace">One owner answer travels through six files</h2>
+
+<p>From the café example. The owner said the largest table seats 8. Here is where that answer ends up.</p>
+
+<ol class="trace">
+  <li><span class="where"><code>interview-log.json</code><br>question 2</span><blockquote>Q: "What is the largest party the agent may book?" Recommended: "8 people…". Reply: <strong>"Yes. The largest table seats 8."</strong></blockquote></li>
+  <li><span class="where"><code>claims.md</code> C-07</span><div>"The largest party the agent may book is 8 people." Kind <em>limit</em>, source <em>owner's words</em>, quote copied verbatim from the reply. The lint checks the quote is in the log.</div></li>
+  <li><span class="where"><code>rules.md</code> R-02</span><div>"At most 8 people. The agent holds and proposes a table for at most 8 people. For a larger party it tells the visitor the maximum is 8 and asks for a new party size."</div></li>
+  <li><span class="where"><code>rules.md</code> table row</span><div>"the visitor asks for more than 8 people …" | "says the maximum is 8 and asks for a new party size" | R-02</div></li>
+  <li><span class="where"><code>model.py</code> <code>r02_step</code></span><div>Returns <code>"held a table for more than 8 people"</code> if the agent ever holds for a big party. The checker runs this on every reachable step.</div></li>
+  <li><span class="where"><code>policy.md</code> arrow A3</span><div>Visitor asked → Asked for a party size: "agent tells the visitor: the largest party is 8 people, and asks for a new party size".</div></li>
+  <li><span class="where"><code>scenarios.md</code> SC-01</span><div>Rules: R-02. World: 1. The table is free · 2. visitor asks for a table for more than 8 · 3. visitor stops answering.</div></li>
+</ol>
+
+<!-- ================================================================ -->
+<h2 id="rules">Five rules shape every step</h2>
+
+<table>
+  <thead><tr><th>Rule</th><th>What it means in practice</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Facts are the agent's job; decisions are the owner's</strong></td><td>If a system has docs, the agent reads them and settles the claim itself. It asks the owner only for choices. At most 4 questions a turn, each with a recommended answer that "yes" accepts.</td></tr>
+    <tr><td><strong>The decision filter</strong></td><td>A claim goes to the owner only when no source settles it, a rule rests on it, and the other answer would change a step of <code>model.py</code>. At most 10 such claims; the rest are recorded as <em>missing</em>.</td></tr>
+    <tr><td><strong>Show consequences, not labels</strong></td><td>The agent never calls a policy choice "unusual" or "risky". It shows the shortest path where the choice changes what the agent does.</td></tr>
+    <tr><td><strong>Everything repeated has an end; every amount has a mismatch rule</strong></td><td>Retries and follow-ups get a bound in the claim's "what ends it" cell. Money from a tool gets an "if it differs" answer, recommended: change nothing, tell the customer, hand to staff.</td></tr>
+    <tr><td><strong>A rule change stops at the rule</strong></td><td>In any run, a fix that changes a rule's text is shown to the owner before and after, as a proposal. Only an accepted change is applied, and logged as a Decision.</td></tr>
+  </tbody>
+</table>
+
+<!-- ================================================================ -->
+<h2 id="updates">Update runs skip to step 3.3</h2>
+
+<p>When the folder already exists, the skill does not interview from scratch.</p>
+<ul>
+  <li>If the user names a change to the capability, it edits only the claims, rules, model lines and scenarios the change touches, keeps every id, and runs steps 3.3 to 5.</li>
+  <li>If the user passes a findings file, it applies each finding whose fix is in the spec, reports the others back with the reason, and runs steps 3.3 to 5.</li>
+</ul>
+<p>In an update run, the finder in step 4.3 reviews only the claims and rules the change touched.</p>
+
+<script>
+(function () {
+  document.querySelectorAll('.copy-btn[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var src = document.getElementById(btn.getAttribute('data-copy'));
+      var text = src.innerText.trim();
+      function done() {
+        btn.classList.add('copied'); btn.textContent = 'Copied';
+        setTimeout(function () { btn.classList.remove('copied'); btn.textContent = 'Copy'; }, 1600);
+      }
+      function fallback() {
+        var range = document.createRange(); range.selectNodeContents(src);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        if (ok) { done(); return; }
+        if (!btn.parentNode.querySelector('.copy-fallback')) {
+          var p = document.createElement('p'); p.className = 'copy-fallback';
+          p.textContent = 'Text selected. Press Ctrl+C or Cmd+C to copy.';
+          btn.parentNode.appendChild(p);
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

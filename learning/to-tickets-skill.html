@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The to-tickets skill</title>
+<style>
+:root {
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  --bg: #fafaf8; --bg-surface: #ffffff; --bg-code: #1e1e2e; --bg-nav: #2c2c3a;
+  --bg-tab: #e8e6e1; --bg-tab-active: #ffffff; --bg-badge-pass: #ddf4dd; --bg-badge-fail: #fdd;
+  --bg-badge-pending: #fff3cd; --bg-copy: #f0eeeb; --bg-highlight: #fff9e6;
+  --text: #2c2c2c; --text-muted: #6b6b6b; --text-label: #4a4a4a; --text-nav: #e8e6e1;
+  --text-code: #cdd6f4; --text-badge-pass: #1a7a1a; --text-badge-fail: #a33; --text-badge-pending: #856404;
+  --border: #d4d0c8; --border-light: #eae7e0; --accent: #4a6fa5; --accent-hover: #3a5a8a;
+  --diagram-source: #0f7a6b; --diagram-transform: #a15c00; --diagram-outcome: #6a4c93;
+  --code-comment: #8a8fa3; --code-string: #9ece6a; --code-keyword: #c586c0; --code-literal: #e0af68;
+  --radius: 6px; --shadow-sm: 0 1px 3px rgba(0,0,0,0.06); --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --measure: 68ch;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; scroll-behavior: smooth; }
+body { font-family: var(--font-body); color: var(--text); background: var(--bg); line-height: 1.65; margin: 0; padding: 2rem; max-width: 1100px; margin: 0 auto; }
+p, li, blockquote, dt, dd, .prose { max-width: var(--measure); }
+td p, td li, th p, .toc li, .toc p, .full-width { max-width: none; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.25; margin-top: 2.5rem; margin-bottom: 0.75rem; }
+h1 { font-size: 2rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; }
+h2 { font-size: 1.5rem; color: var(--accent); }
+h3 { font-size: 1.15rem; }
+h4 { font-size: 1rem; color: var(--text); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { color: var(--accent-hover); text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; background: var(--bg-surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+th, td { padding: 0.65rem 1rem; text-align: left; border-bottom: 1px solid var(--border-light); vertical-align: top; }
+th { background: var(--bg-tab); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-label); }
+tr:hover td { background: var(--bg-highlight); }
+details { margin: 0.75rem 0; border: 1px solid var(--border-light); border-radius: var(--radius); background: var(--bg-surface); }
+summary { padding: 0.75rem 1rem; cursor: pointer; font-weight: 600; user-select: none; }
+summary:hover { background: var(--bg-highlight); }
+details[open] summary { border-bottom: 1px solid var(--border-light); }
+details > *:not(summary) { padding: 0 1rem; }
+pre { background: var(--bg-code); color: var(--text-code); padding: 1.25rem; border-radius: var(--radius); overflow-x: auto; font-family: var(--font-mono); font-size: 0.85rem; line-height: 1.55; box-shadow: var(--shadow-md); }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--bg-tab); padding: 0.15em 0.4em; border-radius: 3px; overflow-wrap: anywhere; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.tok-c { color: var(--code-comment); } .tok-s { color: var(--code-string); } .tok-k { color: var(--code-keyword); } .tok-l { color: var(--code-literal); }
+.eyebrow { font-family: var(--font-body); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+.badge { display: inline-block; padding: 0.2em 0.7em; border-radius: 999px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
+.badge-pending { background: var(--bg-badge-pending); color: var(--text-badge-pending); }
+.badge-pass { background: var(--bg-badge-pass); color: var(--text-badge-pass); }
+.flow-diagram { text-align: center; margin: 1.5rem 0; padding: 1rem; background: var(--bg-surface); border-radius: var(--radius); border: 1px solid var(--border-light); overflow-x: auto; }
+.flow-diagram svg { width: 100%; min-width: 1000px; height: auto; }
+@media (max-width: 768px) {
+  body { padding: 1rem; }
+  h1 { font-size: 1.5rem; }
+  table { font-size: 0.88rem; }
+  th, td { padding: 0.5rem 0.65rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+@media print {
+  body { max-width: none; padding: 0; }
+  details { border: none; }
+  .topnav { position: static; }
+  pre { box-shadow: none; border: 1px solid var(--border); }
+  .flow-diagram { overflow-x: visible; }
+  .flow-diagram svg { min-width: 0; }
+}
+
+/* ---- supplemental ---- */
+.topnav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--border-light); padding: 0.5rem 0; margin: 0 0 1rem; }
+.topnav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; max-width: none; }
+.topnav li { max-width: none; font-size: 0.88rem; }
+.topnav a { color: var(--text-muted); }
+.topnav a:hover { color: var(--accent); }
+.topnav .sep { color: var(--border); }
+.callout { border-left: 4px solid var(--accent); background: var(--bg-surface); padding: 0.9rem 1.1rem; margin: 1.25rem 0; border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow-sm); max-width: calc(var(--measure) + 2.5rem); }
+.callout p { margin: 0.35rem 0; }
+.callout.warn { border-left-color: var(--text-badge-pending); background: var(--bg-badge-pending); }
+.src { display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); background: var(--bg-copy); border: 1px solid var(--border-light); border-radius: 3px; padding: 0 0.35em; overflow-wrap: anywhere; }
+td .src { white-space: normal; }
+.table-wrap { overflow-x: auto; }
+.table-wrap table { min-width: 640px; }
+.muted { color: var(--text-muted); }
+figcaption { font-size: 0.9rem; color: var(--text-muted); max-width: var(--measure); margin: 0.5rem auto 0; text-align: left; }
+dl.gloss { display: grid; grid-template-columns: minmax(10rem, 14rem) 1fr; gap: 0.1rem 1.25rem; margin: 1rem 0; }
+dl.gloss dt { font-weight: 700; padding: 0.55rem 0; border-top: 1px solid var(--border-light); }
+dl.gloss dd { margin: 0; padding: 0.55rem 0; border-top: 1px solid var(--border-light); max-width: none; }
+@media (max-width: 640px) { dl.gloss { grid-template-columns: 1fr; } dl.gloss dd { border-top: none; padding-top: 0; } }
+ol.issues li { margin: 0.6rem 0; }
+.path { counter-reset: step; list-style: none; padding: 0; margin: 1rem 0; }
+.path li { counter-increment: step; position: relative; padding: 0.45rem 0 0.45rem 2.4rem; border-top: 1px solid var(--border-light); }
+.path li::before { content: counter(step); position: absolute; left: 0; top: 0.45rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.85rem; text-align: center; line-height: 1.6rem; }
+.checkself { border: 1px dashed var(--accent); border-radius: var(--radius); padding: 0.75rem 1rem; margin: 1.75rem 0; background: var(--bg-surface); }
+.checkself .eyebrow { margin: 0 0 0.5rem; color: var(--accent); }
+details.predict { margin: 0.5rem 0; }
+details.predict summary { font-weight: 600; }
+details.predict p { padding-top: 0.6rem; padding-bottom: 0.6rem; margin: 0; }
+.part { margin-top: 3.5rem; padding-top: 0.5rem; border-top: 3px double var(--border); }
+.part > .eyebrow { margin-bottom: 0; }
+ul.tight li, ol.tight li { margin: 0.35rem 0; }
+
+/* ---- version tabs ---- */
+.tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin: 0 0 1.25rem; }
+.tab { padding: 0.6rem 1.2rem; cursor: pointer; font-weight: 600; font-size: 0.95rem; font-family: var(--font-body); border: none; background: var(--bg-tab); color: var(--text-label); border-radius: var(--radius) var(--radius) 0 0; margin-right: 2px; }
+.tab:hover { background: var(--bg-surface); color: var(--text); }
+.tab.active { background: var(--bg-surface); color: var(--accent); border-bottom: 2px solid var(--accent); margin-bottom: -2px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+@media print { .tabs { display: none; } .tab-panel { display: block !important; } }
+</style>
+<noscript><style>.tabs { display: none !important; } .tab-panel { display: block !important; } #panel-full { border-top: 2px solid var(--accent); margin-top: 3rem; }</style></noscript>
+</head>
+<body>
+<div class="tabs" role="tablist" aria-label="Page version">
+  <button class="tab" role="tab" type="button" id="tab-simple" aria-controls="panel-simple" data-tab="simple">Simple</button>
+  <button class="tab" role="tab" type="button" id="tab-full" aria-controls="panel-full" data-tab="full">Full guide</button>
+</div>
+
+<!-- ======================================================= SIMPLE ======================================================= -->
+<div class="tab-panel" role="tabpanel" id="panel-simple" aria-labelledby="tab-simple">
+
+<p class="eyebrow">founder-builder-workflow · .claude/skills/to-tickets · 2026-12-05</p>
+<h1>The to-tickets skill, simply</h1>
+
+<nav class="topnav" aria-label="Sections of the simple version">
+  <ul>
+    <li><a href="#s-idea">The idea</a></li>
+    <li><a href="#s-chain">Where it sits</a></li>
+    <li><a href="#s-inout">In and out</a></li>
+    <li><a href="#s-steps">The steps</a></li>
+    <li><a href="#s-you">Your part</a></li>
+    <li class="sep" aria-hidden="true">|</li>
+    <li><a href="#s-details">Details</a></li>
+    <li><a href="#s-check">Check yourself</a></li>
+  </ul>
+</nav>
+
+<section id="s-idea">
+<h2>The idea</h2>
+<div class="callout">
+<p><strong>to-tickets cuts one big piece of work into a short list of small tickets that can be built one at a time.</strong> Each ticket is a thin piece of the product that works from end to end, and each lists the other tickets that must be finished before it can start.</p>
+<p>In this repo a ticket is a task file in <code>tasks/</code>, written as <strong>Proposed</strong>: a suggestion that waits until you approve it by setting it <strong>Ready</strong>.</p>
+</div>
+</section>
+
+<section id="s-chain">
+<h2>Where it sits</h2>
+<figure class="flow-diagram" role="group" aria-labelledby="s-chain-cap">
+<svg viewBox="0 0 1000 250" role="img" aria-labelledby="s-chain-title s-chain-desc" font-family="'Source Sans 3','Segoe UI',system-ui,sans-serif">
+  <title id="s-chain-title">The chain of skills around to-tickets</title>
+  <desc id="s-chain-desc">Six stages left to right: agent-spec writes the spec; agent-spec-to-pytest-bdd turns its scenarios into tests; the first architecture pass records the big design choices; to-tickets cuts the build into tickets; an architecture pass for each ticket adds detail; builders build and reviewers check each ticket. The owner does the architecture passes; /manage runs to-tickets and the builds.</desc>
+  <defs>
+    <marker id="s-chain-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/></marker>
+  </defs>
+  <g font-size="14">
+    <rect x="6" y="40" width="128" height="84" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="70" y="74" text-anchor="middle" font-weight="700" fill="var(--text)">agent-spec</text>
+    <text x="70" y="98" text-anchor="middle" font-size="12" fill="var(--text-muted)">what the agent does</text>
+
+    <rect x="178" y="40" width="128" height="84" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="242" y="74" text-anchor="middle" font-weight="700" fill="var(--text)">BDD tests</text>
+    <text x="242" y="98" text-anchor="middle" font-size="12" fill="var(--text-muted)">scenario tests</text>
+
+    <rect x="350" y="40" width="128" height="84" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="414" y="66" text-anchor="middle" font-weight="700" fill="var(--text)">architecture</text>
+    <text x="414" y="84" text-anchor="middle" font-weight="700" fill="var(--text)">first pass</text>
+    <text x="414" y="106" text-anchor="middle" font-size="12" fill="var(--text-muted)">big design choices</text>
+
+    <rect x="522" y="34" width="128" height="96" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="3"/>
+    <text x="586" y="72" text-anchor="middle" font-weight="700" fill="var(--diagram-transform)">to-tickets</text>
+    <text x="586" y="94" text-anchor="middle" font-size="12" fill="var(--text)">Proposed tickets</text>
+    <text x="586" y="112" text-anchor="middle" font-size="12" fill="var(--text-muted)">(this page)</text>
+
+    <rect x="694" y="40" width="128" height="84" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="758" y="66" text-anchor="middle" font-weight="700" fill="var(--text)">architecture</text>
+    <text x="758" y="84" text-anchor="middle" font-weight="700" fill="var(--text)">per ticket</text>
+    <text x="758" y="106" text-anchor="middle" font-size="12" fill="var(--text-muted)">detail for one ticket</text>
+
+    <rect x="866" y="40" width="128" height="84" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="930" y="74" text-anchor="middle" font-weight="700" fill="var(--text)">build, review</text>
+    <text x="930" y="98" text-anchor="middle" font-size="12" fill="var(--text-muted)">one ticket at a time</text>
+  </g>
+  <g stroke="var(--text-muted)" stroke-width="1.5" fill="none">
+    <line x1="136" y1="82" x2="174" y2="82" marker-end="url(#s-chain-arrow)"/>
+    <line x1="308" y1="82" x2="346" y2="82" marker-end="url(#s-chain-arrow)"/>
+    <line x1="480" y1="82" x2="518" y2="82" marker-end="url(#s-chain-arrow)"/>
+    <line x1="652" y1="82" x2="690" y2="82" marker-end="url(#s-chain-arrow)"/>
+    <line x1="824" y1="82" x2="862" y2="82" marker-end="url(#s-chain-arrow)"/>
+  </g>
+  <g fill="none" stroke-width="2">
+    <path d="M350,160 L350,170 L478,170 L478,160" stroke="var(--diagram-outcome)"/>
+    <path d="M694,160 L694,170 L822,170 L822,160" stroke="var(--diagram-outcome)"/>
+    <path d="M522,160 L522,170 L650,170 L650,160" stroke="var(--diagram-source)"/>
+    <path d="M866,160 L866,170 L994,170 L994,160" stroke="var(--diagram-source)"/>
+  </g>
+  <g font-size="14" font-weight="700" text-anchor="middle">
+    <text x="414" y="192" fill="var(--diagram-outcome)">you</text>
+    <text x="758" y="192" fill="var(--diagram-outcome)">you</text>
+    <text x="586" y="192" fill="var(--diagram-source)">/manage</text>
+    <text x="930" y="192" fill="var(--diagram-source)">/manage</text>
+  </g>
+  <text x="500" y="230" text-anchor="middle" font-size="12" fill="var(--text-muted)">Brackets show who does each step: the architecture passes are yours; /manage runs to-tickets (in a slicing task) and the builds.</text>
+</svg>
+<figcaption id="s-chain-cap">The project's chain of skills, left to right. The second line in each box is what that step produces. The <code>/manage</code> skill (the manager that builds Ready tasks without you watching) runs to-tickets and the builds; the architecture passes are your own tasks.</figcaption>
+</figure>
+<p><strong>Order:</strong> the scenario tests come right after the spec, since they are made from the spec alone (<span class="src">DECISIONS.md</span>: agent spec → BDD tests → architecture notes → implementation → agent eval). The architecture skill runs twice: a first pass over the whole spec before to-tickets, and a pass for each ticket after it. So the tests already exist when to-tickets runs, and each ticket names the tests that prove it works.</p>
+</section>
+
+<section id="s-inout">
+<h2>What goes in, what comes out</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Goes in</th><th>Comes out</th></tr></thead>
+<tbody><tr>
+<td><ul class="tight">
+<li><strong>The agent spec</strong>: the folder that says what the AI agent must do.</li>
+<li><strong>The architecture notes</strong>: the design choices a builder would otherwise invent.</li>
+<li><strong>The tracker note</strong>, <code>docs/agents/issue-tracker.md</code>: what a ticket looks like in this repo.</li>
+</ul>
+<p class="muted">It reads only the files it is given.</p></td>
+<td><ul class="tight">
+<li><strong>A few task files</strong>, <code>tasks/&lt;id&gt;.json</code>, each Proposed, with a title, what to build, numbered checks of "done", its blockers, and a plain summary for you.</li>
+<li><strong>A report</strong> with the breakdown and the questions it wants you to answer.</li>
+</ul></td>
+</tr></tbody>
+</table>
+</div>
+</section>
+
+<section id="s-steps">
+<h2>The steps, in plain words</h2>
+<ol class="path">
+<li><strong>Gather.</strong> Read the plan files it was given.</li>
+<li><strong>Look at the code</strong> (optional). Learn the project's words, and spot code worth tidying first so the change becomes easy.</li>
+<li><strong>Draft the tickets.</strong> Cut the work into thin end-to-end slices, and give each the list of tickets that must finish before it.</li>
+<li><strong>Quiz.</strong> Ask: is the size right, are the blockers right, should any be merged or split? In this repo it does not wait for answers: the questions go into its report.</li>
+<li><strong>Publish.</strong> Write one task file per ticket, blockers first, each Proposed.</li>
+</ol>
+</section>
+
+<section id="s-you">
+<h2>Your part</h2>
+<ul class="tight">
+<li><strong>Before:</strong> write a <em>slicing task</em>, a task whose job is to run to-tickets, set its <code>adds_tasks</code> field to <code>true</code>, and set it Ready. Without that field the manager's check refuses a branch that adds more than one task.</li>
+<li><strong>After the run:</strong> open <code>tasks/RUNS.md</code>, the manager's report. Under "Needs you" each new ticket is shown by its summary; the first one carries a <code>Slicing:</code> line with the quiz questions.</li>
+<li><strong>Answer the quiz by acting:</strong> set a ticket Ready, or ask for it to be merged, split or changed.</li>
+<li><strong>Settle what it could not:</strong> approve new test examples for the AI grader it lists, in one batch, and decide each spec problem it found. A ticket never changes the spec.</li>
+</ul>
+</section>
+
+<section class="part" id="s-details">
+<p class="eyebrow">Details, for the reader who wants more</p>
+<h2>Details</h2>
+
+<h3 id="s-words">Four words</h3>
+<ul class="tight">
+<li><strong>Tracer-bullet ticket</strong> (also <em>vertical slice</em>): a ticket that builds a narrow path through every layer (data, logic, interface, tests), so that when it is done something works and can be shown. Its opposite is a horizontal ticket, such as "all the database tables", which shows nothing alone.</li>
+<li><strong>Blocking edge:</strong> a link that says "ticket B cannot start until ticket A is done". Here it is written in B's <code>depends_on</code> field as <code>{"id": A, "soft": false}</code>.</li>
+<li><strong>Frontier:</strong> the tickets whose blockers are all done, so they can start now.</li>
+<li><strong>Proposed / Ready:</strong> Proposed waits for you; only you set Ready, which lets the manager build it.</li>
+</ul>
+
+<h3 id="s-rules">This repo's five extra rules</h3>
+<p>Learned from earlier runs and written in the tracker note:</p>
+<ol class="tight">
+<li>No ticket that only builds test helpers; fold that into the first ticket that needs it.</li>
+<li>A ticket that runs the real agent or an AI grader carries a spending cap (5 US dollars) and must pass 3 runs out of 3.</li>
+<li>Two tickets that change the same file are chained, so two builders never edit it at once.</li>
+<li>The report lists every ticket that needs new grader examples, so you approve them in one go.</li>
+<li>A needed spec change is reported as a finding, never written as a ticket.</li>
+</ol>
+
+<h3 id="s-ids">The ticket numbers can change</h3>
+<p>Tickets are numbered from the next free task number. If another branch takes those numbers first, the manager renumbers the tickets when it merges and fixes their blocker links to match. Use the numbers in <code>RUNS.md</code>.</p>
+
+<h3 id="s-real">Real runs</h3>
+<p>Task 179 cut a change into two tickets (181, then 182). Task 189 cut the deployment for testers into six tickets (191 to 196) in one chain.</p>
+</section>
+
+<section class="checkself" id="s-check">
+<p class="eyebrow">Check yourself: predict, then open</p>
+<details class="predict">
+<summary>A slicing task's branch adds four Proposed tasks, but you forgot to set <code>adds_tasks</code>. What happens?</summary>
+<p>The manager's check refuses the branch: without the field a task may add at most one Proposed task. Task 189 parked for exactly this before you set the field.</p>
+</details>
+<details class="predict">
+<summary>to-tickets finds that the spec itself is wrong. Does it write a ticket to fix the spec?</summary>
+<p>No. It reports a spec finding in its report, for you to decide (rule 5).</p>
+</details>
+</section>
+</div>
+
+<!-- ======================================================= FULL ======================================================= -->
+<div class="tab-panel" role="tabpanel" id="panel-full" aria-labelledby="tab-full">
+
+<p class="eyebrow">founder-builder-workflow · .claude/skills/to-tickets · full guide · 2026-12-05</p>
+<h1>The to-tickets skill: full guide</h1>
+
+<nav class="topnav" aria-label="Sections of the full guide">
+  <ul>
+    <li><a href="#f-what">What it is</a></li>
+    <li><a href="#f-chain">The chain</a></li>
+    <li><a href="#f-origin">Origin</a></li>
+    <li><a href="#f-steps">Every step</a></li>
+    <li><a href="#f-slices">Slicing rules</a></li>
+    <li><a href="#f-format">Ticket format</a></li>
+    <li><a href="#f-tasks">Tickets to tasks</a></li>
+    <li><a href="#f-runs">Real runs</a></li>
+    <li><a href="#f-gotchas">Gotchas</a></li>
+    <li><a href="#f-unclear">Unclear points</a></li>
+    <li><a href="#f-glossary">Glossary</a></li>
+  </ul>
+</nav>
+
+<section id="f-what">
+<h2>What it is</h2>
+<p>to-tickets is a skill (a written procedure an AI agent follows) that breaks "a plan, spec, or conversation" into <strong>tickets</strong>: tracer-bullet vertical slices, "each declaring the tickets that block it" <span class="src">to-tickets/SKILL.md</span>. A tracer bullet is a slice that runs through every layer of the product, so it can be shown or checked on its own; a blocking edge is the link from a ticket to one that must finish before it.</p>
+<p>The skill itself is generic: it was written for any project and any issue tracker. Almost everything specific to this repo lives in two other places: the <strong>tracker note</strong> <code>docs/agents/issue-tracker.md</code>, which says what a ticket is here, and the <strong>manage skill</strong>, which runs the skill inside a <em>slicing task</em> and merges what it writes. This guide covers all three.</p>
+<div class="callout">
+<p><strong>One sentence:</strong> a builder agent, started by <code>/manage</code> for a task whose <code>adds_tasks</code> is true, runs to-tickets on the spec and architecture notes and writes each slice as a Proposed task file; the manager renumbers them at the merge, shows them to you under "Needs you", and you set each one Ready.</p>
+</div>
+</section>
+
+<section id="f-chain">
+<h2>Where it sits in the chain</h2>
+<p>The order is: agent-spec → BDD tests (agent-spec-to-pytest-bdd) → architecture notes, first pass → to-tickets → an architecture pass for each thin tracer → implementation and review, run by <code>/manage</code>. Two points are easy to get wrong:</p>
+<figure class="flow-diagram" role="group" aria-labelledby="f-chain-cap">
+<svg viewBox="0 0 1000 300" role="img" aria-labelledby="f-chain-title f-chain-desc" font-family="'Source Sans 3','Segoe UI',system-ui,sans-serif">
+  <title id="f-chain-title">The chain of skills as the files describe it</title>
+  <desc id="f-chain-desc">Six stages: agent-spec, agent-spec-to-pytest-bdd, develop-architecture-notes first pass, to-tickets, develop-architecture-notes tracer pass for each ticket, then build and review. A return arrow from the tracer pass back to to-tickets marks a ticket that covers more than one path. Brackets mark the two architecture passes as the owner’s, and to-tickets and the builds as run by /manage.</desc>
+  <defs>
+    <marker id="f-chain-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/></marker>
+  </defs>
+  <g font-size="14">
+    <rect x="6" y="50" width="128" height="84" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="70" y="84" text-anchor="middle" font-weight="700" fill="var(--text)">agent-spec</text>
+    <text x="70" y="106" text-anchor="middle" font-size="12" fill="var(--text-muted)">the spec folder</text>
+
+    <rect x="178" y="50" width="128" height="84" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="242" y="76" text-anchor="middle" font-weight="700" fill="var(--text)">agent-spec-to-</text>
+    <text x="242" y="94" text-anchor="middle" font-weight="700" fill="var(--text)">pytest-bdd</text>
+    <text x="242" y="116" text-anchor="middle" font-size="12" fill="var(--text-muted)">scenario tests</text>
+
+    <rect x="350" y="50" width="128" height="84" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="414" y="76" text-anchor="middle" font-weight="700" fill="var(--text)">architecture</text>
+    <text x="414" y="94" text-anchor="middle" font-weight="700" fill="var(--text)">first pass</text>
+    <text x="414" y="116" text-anchor="middle" font-size="12" fill="var(--text-muted)">sketch, all capabilities</text>
+
+    <rect x="522" y="44" width="128" height="96" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="3"/>
+    <text x="586" y="84" text-anchor="middle" font-weight="700" fill="var(--diagram-transform)">to-tickets</text>
+    <text x="586" y="106" text-anchor="middle" font-size="12" fill="var(--text)">Proposed tickets</text>
+
+    <rect x="694" y="50" width="128" height="84" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="758" y="76" text-anchor="middle" font-weight="700" fill="var(--text)">architecture</text>
+    <text x="758" y="94" text-anchor="middle" font-weight="700" fill="var(--text)">tracer pass</text>
+    <text x="758" y="116" text-anchor="middle" font-size="12" fill="var(--text-muted)">detail, one ticket</text>
+
+    <rect x="866" y="50" width="128" height="84" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="930" y="84" text-anchor="middle" font-weight="700" fill="var(--text)">build, review</text>
+    <text x="930" y="106" text-anchor="middle" font-size="12" fill="var(--text-muted)">one ticket</text>
+  </g>
+  <g stroke="var(--text-muted)" stroke-width="1.5" fill="none">
+    <line x1="136" y1="92" x2="174" y2="92" marker-end="url(#f-chain-arrow)"/>
+    <line x1="308" y1="92" x2="346" y2="92" marker-end="url(#f-chain-arrow)"/>
+    <line x1="480" y1="92" x2="518" y2="92" marker-end="url(#f-chain-arrow)"/>
+    <line x1="652" y1="92" x2="690" y2="92" marker-end="url(#f-chain-arrow)"/>
+    <line x1="824" y1="92" x2="862" y2="92" marker-end="url(#f-chain-arrow)"/>
+    <path d="M758,48 L758,22 L600,22 L600,40" marker-end="url(#f-chain-arrow)"/>
+  </g>
+  <text x="679" y="16" text-anchor="middle" font-size="12" fill="var(--text-muted)">ticket too wide: sent back</text>
+  <g fill="none" stroke-width="2">
+    <path d="M350,180 L350,190 L478,190 L478,180" stroke="var(--diagram-outcome)"/>
+    <path d="M694,180 L694,190 L822,190 L822,180" stroke="var(--diagram-outcome)"/>
+    <path d="M522,180 L522,190 L650,190 L650,180" stroke="var(--diagram-source)"/>
+    <path d="M866,180 L866,190 L994,190 L994,180" stroke="var(--diagram-source)"/>
+  </g>
+  <g font-size="14" font-weight="700" text-anchor="middle">
+    <text x="414" y="212" fill="var(--diagram-outcome)">owner</text>
+    <text x="758" y="212" fill="var(--diagram-outcome)">owner</text>
+    <text x="586" y="212" fill="var(--diagram-source)">/manage</text>
+    <text x="930" y="212" fill="var(--diagram-source)">/manage</text>
+  </g>
+  <text x="500" y="250" text-anchor="middle" font-size="12" fill="var(--text-muted)">Architecture passes are the owner's tasks (runs_as "you", for example tasks 92 and 163);</text>
+  <text x="500" y="268" text-anchor="middle" font-size="12" fill="var(--text-muted)">/manage's builder runs to-tickets inside a slicing task, and each ticket becomes a build task.</text>
+</svg>
+<figcaption id="f-chain-cap">The chain as <span class="src">DECISIONS.md</span> and <span class="src">develop-architecture-notes/SKILL.md</span> describe it. The architecture skill runs twice: a first pass before to-tickets and a tracer pass for each ticket after it.</figcaption>
+</figure>
+<ol class="tight">
+<li><strong>Tests come before the architecture notes.</strong> <span class="src">DECISIONS.md</span>: "agent spec → BDD tests → architecture notes → implementation → agent eval". The BDD skill "is the gate for a vertical slice": a ticket names the scenarios that prove it, and those scenarios already exist. Some exist as tests marked "not yet built" that a slice must un-mark (task 181 un-marks SC-55 and SC-58).</li>
+<li><strong>The architecture skill sits on both sides of to-tickets.</strong> Its first pass ends with "Ready for to-tickets: yes" and tells you to pass the notes' and spec's paths to to-tickets "because to-tickets reads only the references it is given". Its tracer pass then takes "the next thin tracer from to-tickets" and, if the ticket covers more than one end-to-end path or depends on an unfinished ticket, returns it to to-tickets.</li>
+</ol>
+<p><strong>Who runs what.</strong> DECISIONS.md also says "Implementation has no skill; it reuses tdd, coding-principles, to-tickets", and that a spec change needing several build slices becomes "one Proposed task that cuts them with to-tickets, run by the manager". Architecture passes in this repo are the owner's own tasks (<code>runs_as: "you"</code>), for example tasks 92 and 163.</p>
+</section>
+
+<section id="f-origin">
+<h2>Where the skill came from</h2>
+<p>The folder is a copy of <code>skills/engineering/to-tickets/</code> from mattpocock/skills, plugin version 1.3.1, commit <code>49dd158</code>, copied on 2026-11-30 by task 158 <span class="src">to-tickets/SOURCE</span>. It holds <code>SKILL.md</code>, <code>agents/openai.yaml</code> (display settings for OpenAI's Codex agent), <code>LICENSE</code> (MIT, Matt Pocock) and <code>SOURCE</code>. Two edits were made to <code>SKILL.md</code>, both by the owner:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Edit</th><th>Source text</th><th>This repo's text</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>1. Frontmatter</td><td><code>disable-model-invocation: true</code></td><td>line removed</td><td>An agent (the builder) may now start the skill with the Skill tool; before, only a person could.</td></tr>
+<tr><td>2. Step 4</td><td>"Iterate until the user approves the breakdown."</td><td>publish in step 5 "without waiting for an answer: as Proposed tasks, with the breakdown and these questions in your report"</td><td>The builder runs unattended, so it cannot wait for you. Your answers come later, on the Proposed tasks.</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>A test guards the copy.</strong> <code>.claude/skills/manage/tests/test_adds_tasks.py</code> undoes the two edits and checks that <code>SKILL.md</code> is then byte for byte the source file, by its git blob id, and that <code>openai.yaml</code> and <code>LICENSE</code> are unchanged. The manage skill's <code>reads.txt</code> lists <code>.claude/skills/to-tickets/</code>, so any change to the folder runs the manage skill's checks, this test included. To update, SOURCE says: copy the folder again at a newer version, redo the two edits, change the version line.</p>
+</section>
+
+<section id="f-steps">
+<h2>Every step</h2>
+<p>The skill has five steps. The middle column is the skill's text; the right column is what happens in this repo.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Step</th><th>The skill says</th><th>In this repo</th></tr></thead>
+<tbody>
+<tr><td><strong>0. Setup</strong></td><td>"The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run <code>/setup-matt-pocock-skills</code>."</td><td>The builder passes <code>docs/agents/issue-tracker.md</code>, the tracker note, which also maps the triage labels to task statuses. The note says this repo is that setup skill's "Other" tracker.</td></tr>
+<tr><td><strong>1. Gather context</strong></td><td>Work from the conversation; if given a reference (a spec path, an issue), fetch it and read its full body.</td><td>The builder gives the paths of the spec and of the architecture notes the task's <code>notes</code> name, and the tracker note: "it reads only what it is given" <span class="src">agents/builder.md</span>.</td></tr>
+<tr><td><strong>2. Explore the codebase</strong> (optional)</td><td>Learn the current code; use the project's glossary words; respect its ADRs (architecture decision records). Look for <em>prefactoring</em>: "Make the change easy, then make the easy change."</td><td>The builder works in its own git worktree of the repo, so the code is there to read. <code>GLOSSARY.md</code> exists at the repo root.</td></tr>
+<tr><td><strong>3. Draft vertical slices</strong></td><td>Tracer-bullet tickets, each with its blocking edges; the vertical-slice rules and the wide-refactor exception (see <a href="#f-slices">Slicing rules</a>).</td><td>The tracker note's five <a href="#f-house">house rules</a> apply on top.</td></tr>
+<tr><td><strong>4. Quiz the user</strong></td><td>Show a numbered list: title, blocked by, what it delivers. Ask: granularity right? blocking edges right? merge or split?</td><td>Not asked live. The questions go in the builder's <strong>Slices</strong> report line, and the manager copies them into a <code>Slicing:</code> sub-bullet in <code>RUNS.md</code>. You answer by setting Ready, or asking for a merge, split or change.</td></tr>
+<tr><td><strong>5. Publish</strong></td><td>Local files under <code>.scratch/&lt;feature&gt;/issues/</code>, or a real tracker (GitHub, Linear) with native blocking links and the <code>ready-for-agent</code> label. Blockers first. "Work the frontier." "Do NOT close or modify any parent issue."</td><td>Neither: one JSON task file per ticket in <code>tasks/</code>, status Proposed, no <code>ready-for-agent</code>, blockers first, consecutive ids from the next free id <span class="src">issue-tracker.md</span>.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="f-slices">
+<h2>Slicing rules</h2>
+<h3 id="f-vertical">The skill's own rules</h3>
+<ul class="tight">
+<li>Each slice "cuts a narrow but COMPLETE path through every layer (schema, API, UI, tests)": vertical, not one layer.</li>
+<li>A finished slice is "demoable or verifiable on its own".</li>
+<li>Each slice fits "in a single fresh context window": one agent session can hold all it needs.</li>
+<li>Any prefactoring is done first.</li>
+<li>A ticket with no blockers "can start immediately".</li>
+<li>Avoid file paths and code snippets in tickets, since they "go stale fast". Exception: a snippet from a prototype that settles a decision (a state machine, a schema, a type) may be inlined, trimmed, and marked as from a prototype.</li>
+</ul>
+<h3 id="f-wide">The exception: wide refactors</h3>
+<p>A <strong>wide refactor</strong> is one mechanical change, such as renaming a column, whose <strong>blast radius</strong> (the set of places it breaks) spreads across the codebase, so no thin slice can land with the tests passing. The skill sequences it as <strong>expand–contract</strong>:</p>
+<ol class="tight">
+<li><strong>Expand:</strong> add the new form beside the old, so nothing breaks.</li>
+<li><strong>Migrate</strong> callers in batches (per package or folder), each batch a ticket blocked by the expand; the old form still exists, so tests stay green.</li>
+<li><strong>Contract:</strong> delete the old form, in a ticket blocked by every batch.</li>
+</ol>
+<p>If even the batches cannot pass alone, they share an integration branch and all block a final integrate-and-verify ticket; tests are promised green only there. No real run in this repo has used this path yet, as far as the task files show.</p>
+
+<h3 id="f-house">This repo's five house rules</h3>
+<p>From the tracker note, "learned from the café run (task 93) and the booking-system run (task 126)". They apply to every set of slices, beside the skill's rules, and a test (<code>test_tracker_note_holds_the_five_slicing_rules</code>) checks they stay in the note.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>#</th><th>Rule</th><th>What it means and why</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>No slice of test plumbing alone</td><td>A slice that only builds a harness, a stand-in or a fixture delivers no behaviour; fold it into the first slice that needs it. The first café run put such a slice first, and the owner had it merged into the tracer.</td></tr>
+<tr><td>2</td><td>A slice with paid runs carries its cap</td><td>If its check runs the real agent or an LLM judge (an AI model that grades the agent's replies), its <code>notes</code> hold a cap of 5 US dollars of Claude API calls, past which it stops and parks; <code>outside_needs</code> is <code>["claude-api"]</code>; its pass line asks for 3 passes in 3 runs with the real agent.</td></tr>
+<tr><td>3</td><td>Two slices that change the same file are ordered</td><td>The later one hard-depends on the earlier, so two builders never change one file at the same time (task 132 waits on 140, task 148 on 149).</td></tr>
+<tr><td>4</td><td>Name each slice that needs new judge cases</td><td>A <em>judge case</em> is a recorded message with the answer you approved, used to check the LLM judge. The report lists every slice whose scenarios need cases you have not approved, so you approve them in one batch.</td></tr>
+<tr><td>5</td><td>A spec change is a spec finding, not a slice</td><td>If a slice would need the spec to change, the report says so as a spec finding, and no slice changes the spec. The spec is changed by its own task, through the agent-spec skill.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="f-format">
+<h2>The ticket format</h2>
+<p>The skill offers two templates. This repo replaces both with a task file, field by field:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Ticket part</th><th>Skill's local template</th><th>Skill's issue template</th><th>This repo's task file</th></tr></thead>
+<tbody>
+<tr><td>Where</td><td><code>.scratch/&lt;slug&gt;/issues/&lt;NN&gt;-&lt;slug&gt;.md</code></td><td>an issue on GitHub, Linear…</td><td><code>tasks/&lt;id&gt;.json</code>, id zero-padded to 3</td></tr>
+<tr><td>Title</td><td><code># NN: title</code></td><td>issue title</td><td><code>title</code></td></tr>
+<tr><td>What to build</td><td><strong>What to build:</strong></td><td>## What to build</td><td><code>item</code>, one sentence of the behaviour</td></tr>
+<tr><td>Acceptance criteria</td><td>checkboxes</td><td>## Acceptance criteria</td><td><code>done_means</code>, numbered <code>(1) … (2) …</code>, each an end state a script or reviewer can check</td></tr>
+<tr><td>Blocked by</td><td><strong>Blocked by:</strong> numbers/titles</td><td>native link, or ## Blocked by</td><td><code>depends_on</code>: <code>[{"id": N, "soft": false}]</code>, or <code>[]</code></td></tr>
+<tr><td>Status</td><td><code>ready-for-agent</code></td><td>label <code>ready-for-agent</code></td><td><code>status: "Proposed"</code>; never Ready</td></tr>
+<tr><td>Parent</td><td>—</td><td>## Parent</td><td>the slicing task, named in <code>notes</code> ("cut by task 179 with to-tickets")</td></tr>
+<tr><td>Only here</td><td colspan="2">—</td><td><code>summary</code> (why, what, outcome, scope, risk, cost), <code>runs_as: "build"</code>, <code>notes</code> naming the architecture notes and saying the builder follows them and the coding-principles skill, <code>added</code>, <code>finished: ""</code>, <code>tokens: null</code>, 1–3 <code>tags</code> from <code>tasks/tags.txt</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Every file must pass <code>python3 .claude/skills/manage/scripts/tasks.py lint</code>. Fields the owner sets (<code>priority</code>, <code>verified_by</code>, <code>may_edit</code>) are drafts until you set Ready. The <code>summary</code>'s <code>risk</code> starts with <code>Low.</code>, <code>Medium.</code> or <code>High.</code>; <code>what</code> is 1 to 6 plain sentences.</p>
+<p>The shape of a real slice, task 181, with values shortened:</p>
+<pre><code>{
+  <span class="tok-s">"id"</span>: <span class="tok-l">181</span>,
+  <span class="tok-s">"title"</span>: <span class="tok-s">"Café: a booking or release call that got no answer is sent once more, …"</span>,
+  <span class="tok-s">"item"</span>: <span class="tok-s">"The café's booking system answers a booking call for a hold … with 'booked' …"</span>,
+  <span class="tok-s">"status"</span>: <span class="tok-s">"Proposed"</span>,            <span class="tok-c">// as written; Done today</span>
+  <span class="tok-s">"runs_as"</span>: <span class="tok-s">"build"</span>,
+  <span class="tok-s">"depends_on"</span>: [{<span class="tok-s">"id"</span>: <span class="tok-l">173</span>, <span class="tok-s">"soft"</span>: <span class="tok-k">false</span>}, {<span class="tok-s">"id"</span>: <span class="tok-l">180</span>, <span class="tok-s">"soft"</span>: <span class="tok-k">true</span>}],
+  <span class="tok-s">"done_means"</span>: <span class="tok-s">"(1) … (2) … (3) … (4) SC-55 and SC-58 … pass … (5) …"</span>,
+  <span class="tok-s">"notes"</span>: <span class="tok-s">"Slice 1 of 2 of AD-5, cut by task 179 with to-tickets … The builder follows
+            the architecture notes and the coding-principles skill. …"</span>,
+  <span class="tok-s">"outside_needs"</span>: [<span class="tok-s">"claude-api"</span>],
+  <span class="tok-s">"summary"</span>: {<span class="tok-s">"what"</span>: [<span class="tok-s">"…"</span>], <span class="tok-s">"outcome"</span>: <span class="tok-s">"…"</span>, <span class="tok-s">"scope"</span>: <span class="tok-s">"…"</span>,
+              <span class="tok-s">"risk"</span>: <span class="tok-s">"Medium. …"</span>, <span class="tok-s">"cost"</span>: <span class="tok-s">"… at most 5 US dollars of Claude API calls …"</span>},
+  …
+}</code></pre>
+<p class="muted">Task 181's summary has no <code>why</code>: it was written before task 201 added that part (see <a href="#f-unclear">Unclear points</a>).</p>
+</section>
+
+<section id="f-tasks">
+<h2>How tickets become tasks</h2>
+<figure class="flow-diagram" role="group" aria-labelledby="f-flow-cap">
+<svg viewBox="0 0 1000 220" role="img" aria-labelledby="f-flow-title f-flow-desc" font-family="'Source Sans 3','Segoe UI',system-ui,sans-serif">
+  <title id="f-flow-title">The life of a slicing task</title>
+  <desc id="f-flow-desc">Six stages: the owner sets adds_tasks true and Ready; a builder runs to-tickets and writes Proposed task files; checks.py protected and a reviewer check the branch; at the merge checks.py new-tasks renumbers the files; RUNS.md shows each slice under Needs you; the owner sets each slice Ready.</desc>
+  <defs>
+    <marker id="f-flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--text-muted)"/></marker>
+  </defs>
+  <g font-size="14">
+    <rect x="6" y="40" width="128" height="110" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="70" y="66" text-anchor="middle" font-weight="700" fill="var(--diagram-source)">You</text>
+    <text x="70" y="90" text-anchor="middle" font-size="12" fill="var(--text)">adds_tasks: true</text>
+    <text x="70" y="108" text-anchor="middle" font-size="12" fill="var(--text)">and Ready</text>
+
+    <rect x="178" y="40" width="128" height="110" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-transform)" stroke-width="2"/>
+    <text x="242" y="66" text-anchor="middle" font-weight="700" fill="var(--diagram-transform)">Builder</text>
+    <text x="242" y="90" text-anchor="middle" font-size="12" fill="var(--text)">runs to-tickets,</text>
+    <text x="242" y="108" text-anchor="middle" font-size="12" fill="var(--text)">writes Proposed</text>
+    <text x="242" y="126" text-anchor="middle" font-size="12" fill="var(--text)">task files</text>
+
+    <rect x="350" y="40" width="128" height="110" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="414" y="66" text-anchor="middle" font-weight="700" fill="var(--text)">Checks</text>
+    <text x="414" y="90" text-anchor="middle" font-size="12" fill="var(--text)">checks.py protected,</text>
+    <text x="414" y="108" text-anchor="middle" font-size="12" fill="var(--text)">tasks.py lint,</text>
+    <text x="414" y="126" text-anchor="middle" font-size="12" fill="var(--text)">reviewer</text>
+
+    <rect x="522" y="40" width="128" height="110" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="586" y="66" text-anchor="middle" font-weight="700" fill="var(--text)">Merge</text>
+    <text x="586" y="90" text-anchor="middle" font-size="12" fill="var(--text)">checks.py new-tasks</text>
+    <text x="586" y="108" text-anchor="middle" font-size="12" fill="var(--text)">gives next free ids,</text>
+    <text x="586" y="126" text-anchor="middle" font-size="12" fill="var(--text)">fixes depends_on</text>
+
+    <rect x="694" y="40" width="128" height="110" rx="6" fill="var(--bg-surface)" stroke="var(--border)" stroke-width="1.5"/>
+    <text x="758" y="66" text-anchor="middle" font-weight="700" fill="var(--text)">RUNS.md</text>
+    <text x="758" y="90" text-anchor="middle" font-size="12" fill="var(--text)">each slice under</text>
+    <text x="758" y="108" text-anchor="middle" font-size="12" fill="var(--text)">Needs you; first</text>
+    <text x="758" y="126" text-anchor="middle" font-size="12" fill="var(--text)">has Slicing: line</text>
+
+    <rect x="866" y="40" width="128" height="110" rx="6" fill="var(--bg-surface)" stroke="var(--diagram-source)" stroke-width="2"/>
+    <text x="930" y="66" text-anchor="middle" font-weight="700" fill="var(--diagram-source)">You</text>
+    <text x="930" y="90" text-anchor="middle" font-size="12" fill="var(--text)">set each slice</text>
+    <text x="930" y="108" text-anchor="middle" font-size="12" fill="var(--text)">Ready, or ask for</text>
+    <text x="930" y="126" text-anchor="middle" font-size="12" fill="var(--text)">merge, split, change</text>
+  </g>
+  <g stroke="var(--text-muted)" stroke-width="1.5" fill="none">
+    <line x1="136" y1="95" x2="174" y2="95" marker-end="url(#f-flow-arrow)"/>
+    <line x1="308" y1="95" x2="346" y2="95" marker-end="url(#f-flow-arrow)"/>
+    <line x1="480" y1="95" x2="518" y2="95" marker-end="url(#f-flow-arrow)"/>
+    <line x1="652" y1="95" x2="690" y2="95" marker-end="url(#f-flow-arrow)"/>
+    <line x1="824" y1="95" x2="862" y2="95" marker-end="url(#f-flow-arrow)"/>
+  </g>
+  <text x="500" y="190" text-anchor="middle" font-size="12" fill="var(--text-muted)">Green outline: your steps. Orange outline: where to-tickets runs. Grey: the manager's scripts and agents.</text>
+</svg>
+<figcaption id="f-flow-cap">A slicing task from start to finish, from <span class="src">manage/SKILL.md</span>, <span class="src">agents/builder.md</span> and <span class="src">commands/manage.md</span>.</figcaption>
+</figure>
+
+<h3 id="f-slicing-task">1. The slicing task</h3>
+<p>A <strong>slicing task</strong> is a task whose <code>adds_tasks</code> field is <code>true</code>. The field is optional, false when absent, and it is an <strong>owner field</strong>: yours, read from the working branch, so a builder cannot grant it to itself (a test checks a branch that sets it on its own task fails). Normally a task branch may add at most one Proposed task, and only for a problem that existed before the branch (<code>outside_problems</code>, manage rule 2). With <code>adds_tasks</code> true it may add any number, which "together pass <code>tasks.py lint</code>" and need no <code>outside_problems</code>. The one-task allowance for earlier problems stays separate: a slice never carries one.</p>
+
+<h3 id="f-builder">2. The builder runs it</h3>
+<p>"When the task's <code>notes</code> say to cut a build into slices, invoke the skill <code>to-tickets</code> with the Skill tool, and give it the paths of the spec and of the architecture notes the notes name, and <code>docs/agents/issue-tracker.md</code>" <span class="src">agents/builder.md</span>. It writes each slice as a Proposed task file "without waiting for an answer". Its report has a <strong>Slices</strong> line: each slice's id and title, blockers first; the quiz's questions; each slice needing new judge cases; each spec finding.</p>
+
+<h3 id="f-checks">3. The checks</h3>
+<p><code>checks.py protected</code> compares the branch with the working branch. For a slicing task it accepts several new task files, but each must have status Proposed (a test fails a slice set Ready) and they must pass lint together, against the working branch's tags and tasks. A reviewer with a fresh context checks the task's <code>done_means</code>; the builder never checks its own work.</p>
+
+<h3 id="f-ids">4. Ids given at the merge</h3>
+<p>The builder numbers slices "from the next free id in your worktree". Another branch may have taken those ids in the meantime. So in step 7, once the merge is open, the manager runs <code>checks.py new-tasks &lt;branch&gt;</code>: each task file the branch adds "takes the next free id on the working branch, in the order of their ids, with each <code>depends_on</code> among them rewritten to match"; a path it leaves gets the working branch's file back. Before each merge after a run's first, <code>checks.py try-merge</code> gives the ids the same way in the task's worktree, so the checks run against the final numbering. Example from the test suite:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Branch wrote</th><th>Meanwhile</th><th>After new-tasks</th></tr></thead>
+<tbody><tr>
+<td>3 (no blockers), 4 (blocked by 3), 5 (blocked by 4 and 2)</td>
+<td>another branch merged its own task 3</td>
+<td>4, 5 (blocked by 4), 6 (blocked by 5 and 2): links among slices rewritten, the link to 2 kept</td>
+</tr></tbody>
+</table>
+</div>
+<p>Exit codes: 1 when a conflict is left in another file, 2 when no merge of the branch is open; either way the task parks. "From then on use the new ids."</p>
+
+<h3 id="f-report">5. The report and your answer</h3>
+<p>In <code>tasks/RUNS.md</code>, the slices are shown under "Needs you", "every one of them, under the ids <code>checks.py new-tasks</code> gave them, blockers first", each by its summary. The first slice has one more sub-bullet, <code>- Slicing:</code>, with the quiz questions, the slices needing judge cases and the spec findings. Real example (task 189): "is six slices the right size (should 195 and 196 merge, or 194 split codes and cap from the 30-message limit)? Are the blocking edges right? 193 and 194 depend on 192 only because of gate.py's package hash, not shared code."</p>
+<p>You answer on the tickets: set Ready, or ask for a merge, split or change. Spending caps in a slice's notes are drafts "the owner sets at Ready".</p>
+</section>
+
+<section id="f-runs">
+<h2>Real runs</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Task</th><th>What it cut</th><th>Slices</th><th>Shape of the blocking edges</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>93</td><td>The café agent's first build</td><td>119–124, drafted in <code>docs/cafe-slices/</code></td><td>119 is the tracer; 120–124 each blocked by 119 only (a fan-out)</td><td>Before <code>adds_tasks</code> existed: parked once for permission, since a branch could add only one task, so drafts went to <code>docs/</code>. Wrote the tracker note. Owner's answers merged the prefactor slice into the tracer.</td></tr>
+<tr><td>126</td><td>The café booking system</td><td>128–134, drafted in <code>docs/booking-slices/</code></td><td>128 → 129 → 130 → 131; 132 after 128 and 129; 133 after 130, 131, 132; 134 after 129</td><td>Ids checked by hand against the branch. Its slice 132 is house rule 3's example: it waits on task 140, which changes the same file.</td></tr>
+<tr><td>179</td><td>Sending an unanswered call once more</td><td>181, 182</td><td>182 hard-depends on 181</td><td>"The first real use of a slicing task (adds_tasks, task 158)." The owner had decided two slices in advance.</td></tr>
+<tr><td>189</td><td>The deployment for 3 to 5 testers</td><td>191–196</td><td>A straight chain 191 → … → 196; 191 also on 190, a task outside the set</td><td>Parked first because <code>adds_tasks</code> was left out; Ready again once set. 191–194 are chained because <code>gate.py</code> hashes the whole café agent package, not because they share code.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="f-gotchas">
+<h2>Rules and gotchas</h2>
+<ul class="tight">
+<li><strong>Forgetting <code>adds_tasks</code></strong> wastes a run: the branch can never merge. Task 189 was parked for this before any builder started, to avoid spending 200,000 to 400,000 tokens on a branch that could not merge (its decided-for-you entry).</li>
+<li><strong>Never Ready, never <code>ready-for-agent</code>.</strong> The skill's templates say <code>ready-for-agent</code>; the tracker note overrides it with Proposed.</li>
+<li><strong>Ids are provisional</strong> until the merge. Text inside a slice that names a sibling by id can go stale; task 189's fix pass "named the slices by slice number instead of id in their text".</li>
+<li><strong>Don't edit <code>SKILL.md</code> casually.</strong> The byte-for-byte test fails on any change beyond the two recorded edits; an update goes through SOURCE's procedure.</li>
+<li><strong>Blockers are hard.</strong> The tracker note writes every blocker as <code>"soft": false</code>. A soft link (task 181 on 180) exists in practice but is not a blocking edge.</li>
+<li><strong>Edges can come from tooling, not code.</strong> Rule 3 covers a shared file; task 189 chained slices because of a shared hash in <code>gate.py</code>, and said so in the quiz so you could judge it.</li>
+<li><strong>It reads only what it is given.</strong> Missing the architecture notes' path means the slices ignore the design choices.</li>
+<li><strong>A slicing task builds nothing.</strong> Tasks 179 and 189 have "Adds task files only" scopes and no paid calls; the cost lives in the slices.</li>
+</ul>
+</section>
+
+<section class="checkself" id="f-check">
+<p class="eyebrow">Check yourself: predict, then open</p>
+<details class="predict">
+<summary>A builder writes slices 210, 211, 212 (212 blocked by 211). Before the merge, another branch merges task 210. What ids do the slices end with, and what does 212 depend on?</summary>
+<p>211, 212, 213; the last depends on 212. <code>checks.py new-tasks</code> moves each added file to the next free id in order and rewrites <code>depends_on</code> among them.</p>
+</details>
+<details class="predict">
+<summary>Two slices both add code to the booking tools module. What must the tracker note's rules make the cut say?</summary>
+<p>The later slice hard-depends on the earlier (house rule 3), so two builders never change that file at once.</p>
+</details>
+</section>
+
+<section id="f-unclear">
+<h2>Unclear points and contradictions in the files</h2>
+<p>Places where the files disagree with each other or leave a reader guessing. None is resolved here; each says which file says what.</p>
+<ol class="issues">
+<li><strong>When the per-tracer architecture pass happens.</strong> <span class="src">develop-architecture-notes/SKILL.md</span> puts a tracer pass <em>after</em> to-tickets, for each ticket it chooses. In the two real slicing tasks, though, the owner’s architecture pass came first (task 189’s motivation quotes the notes: "Ready for thin tracer: yes" before any slice was cut), and the task files show no separate pass per slice. So in practice the per-tracer pass seems folded into the owner’s pass before slicing; no file says whether that is intended.</li>
+<li><strong>"Publish the approved tickets."</strong> Step 5 still says "approved", but the edited step 4 publishes without waiting for approval. The edit left this word from the source.</li>
+<li><strong>Neither tracker in step 5 fits.</strong> Step 5 offers local <code>.scratch/</code> files or a real tracker. This repo is neither; the tracker note calls it the setup skill's "Other" tracker, and <code>SKILL.md</code> never mentions that option. The agent must notice that the note overrides step 5.</li>
+<li><strong><code>ready-for-agent</code> versus Proposed.</strong> The skill's local template sets <code>Status: ready-for-agent</code> and step 5 applies that label "unless instructed otherwise"; the tracker note instructs otherwise. Two sources, opposite defaults.</li>
+<li><strong>File paths in tickets.</strong> The skill says avoid file paths, "they go stale fast". The tracker note asks <code>notes</code> to name the architecture notes, and real slices name many paths (task 181 names <code>harness/not_yet_built.py</code> and a test command). No file says which rule wins.</li>
+<li><strong>Six-part or five-part summary.</strong> The tracker note asks for a six-part <code>summary</code> (why, what, outcome, scope, risk, cost). Slices 181–196 and tasks 179 and 189 say "five-part summary" and have no <code>why</code>; <code>commands/manage.md</code> explains that tasks up to 202 predate <code>why</code>. RUNS.md also notes <code>docs/cafe-slices/check_done_means.py</code> "still looks for 'five-part summary'".</li>
+<li><strong>Invocation settings disagree.</strong> SOURCE removes <code>disable-model-invocation</code> so a builder may start the skill, but <code>agents/openai.yaml</code> keeps <code>allow_implicit_invocation: false</code> unchanged. In Claude Code the builder invokes it explicitly, so this likely matters only on Codex; no file says.</li>
+<li><strong>"Work the frontier."</strong> This sentence sits inside the publishing step but is about build order. In this repo the manager decides what to build from Ready status and <code>depends_on</code>; to-tickets builds nothing. Its meaning here is unclear.</li>
+<li><strong>"Every layer (schema, API, UI, tests)."</strong> These are web-app layers. For an AI agent product, the layers the café slices actually cut through are the booking system, booking tools, prompt and scenario tests; the skill gives no mapping.</li>
+<li><strong>"Parent issue."</strong> The skill says not to close or modify a parent issue. Here the closest thing is the slicing task, which the manager marks Done at the merge. Probably harmless, but the mapping is not written down.</li>
+</ol>
+</section>
+
+<section id="f-glossary">
+<h2>Glossary</h2>
+<dl class="gloss">
+<dt>Ticket</dt><dd>One unit of work to be built. Here, one task file <code>tasks/&lt;id&gt;.json</code>.</dd>
+<dt>Tracer bullet / vertical slice</dt><dd>A ticket that builds a narrow path through every layer, so the result works and can be shown or checked alone. The first one is "the tracer" (task 119 for the café).</dd>
+<dt>Horizontal slice</dt><dd>A ticket that builds one layer only; the skill forbids it except for wide refactors.</dd>
+<dt>Blocking edge</dt><dd>"B cannot start until A is done", written in B's <code>depends_on</code> as <code>{"id": A, "soft": false}</code>.</dd>
+<dt>Frontier</dt><dd>The tickets whose blockers are all done.</dd>
+<dt>Prefactoring</dt><dd>Tidying code before a change so the change becomes easy; done first.</dd>
+<dt>Wide refactor, blast radius</dt><dd>A mechanical change that breaks many call sites at once; the set it breaks is its blast radius.</dd>
+<dt>Expand–contract</dt><dd>Add the new form, migrate callers in batches, then delete the old form.</dd>
+<dt>Quiz</dt><dd>Step 4's questions on size, blocking edges and merge/split. Here they go into the report, and you answer on the tickets.</dd>
+<dt>Tracker note</dt><dd><code>docs/agents/issue-tracker.md</code>: what a ticket is in this repo, the five house rules, the label mapping.</dd>
+<dt>Proposed, Ready</dt><dd>Task statuses. Proposed waits for you; only you set Ready, which lets <code>/manage</code> build it. The label <code>needs-triage</code> maps to Proposed and <code>ready-for-agent</code> to Ready.</dd>
+<dt>Slicing task</dt><dd>A task whose <code>adds_tasks</code> is true: its builder runs to-tickets and its branch may add several Proposed tasks.</dd>
+<dt><code>adds_tasks</code></dt><dd>Optional owner field, true or false. Added by task 158.</dd>
+<dt>Builder, reviewer</dt><dd>The agents <code>/manage</code> starts: one builds a task in its own worktree, a fresh one checks it.</dd>
+<dt><code>checks.py new-tasks</code></dt><dd>The merge-step script that gives added task files the next free ids and rewrites their <code>depends_on</code>.</dd>
+<dt>Spec finding</dt><dd>A problem in the spec found while slicing, reported for you instead of written as a slice.</dd>
+<dt>Judge, judge case</dt><dd>The judge is an AI model that grades the agent's replies in scenario tests; a judge case is a recorded message with the answer you approved, used to check the judge.</dd>
+<dt>Paid gate, cap</dt><dd>A slice's check that runs the real agent with Claude API calls, and its spending limit (draft 5 US dollars).</dd>
+<dt>Architecture notes</dt><dd>The file of significant design decisions (for the café: <code>examples/cafe_reservation_agent/architecture-notes.md</code>, decisions AD-1 to AD-9).</dd>
+</dl>
+</section>
+</div>
+
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.tab[data-tab]');
+  function show(name) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).classList.toggle('active', on);
+    });
+    try { localStorage.setItem('to-tickets-page-tab', name); } catch (e) {}
+  }
+  function panelOf(el) { var p = el && el.closest('.tab-panel'); return p ? p.id.replace('panel-', '') : null; }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(t.getAttribute('data-tab')); window.scrollTo(0, 0); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      var n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      n.focus(); n.click();
+    });
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var el = document.getElementById(a.getAttribute('href').slice(1));
+    if (!el) return;
+    var p = panelOf(el);
+    if (!p) return;
+    e.preventDefault();
+    show(p);
+    history.replaceState(null, '', '#' + el.id);
+    el.scrollIntoView();
+  });
+  var start = null, h = location.hash.slice(1);
+  if (h && document.getElementById(h)) start = panelOf(document.getElementById(h));
+  if (!start) { try { start = localStorage.getItem('to-tickets-page-tab'); } catch (e) {} }
+  show(start === 'full' ? 'full' : 'simple');
+  if (h && document.getElementById(h)) document.getElementById(h).scrollIntoView();
+})();
+</script>
+</body>
+</html>
