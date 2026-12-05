@@ -1020,9 +1020,9 @@ RUN_HEADING = re.compile(r"^## Run (.*)$", re.M)  # "## Run <YYYY-MM-DD> <H:MM>"
 # A Proposed task shown by its summary: its first line names it, its sub-bullets hold the summary,
 # Why first in a run after WHY_AFTER_RUN (why_faults).
 PROPOSED_ITEM = re.compile(r"^task \d+ \(Proposed\):")
-# The last run written before the report showed a Proposed task's why (task 201), as newest_run
-# names a run, a name whose text order is its time order: in each later run every Proposed task shows Why first, whatever its id, since the
-# manager writes the report fresh in each run.
+# The last run written before the report showed a Proposed task's why (task 201), named the way
+# newest_run names a run, so that text order is time order. In each later run every Proposed task
+# shows Why first, whatever its id, since the manager writes the report fresh in each run.
 WHY_AFTER_RUN = "2026-12-04-1352"
 SUMMARY_PARTS = ("What", "Outcome", "Scope", "Risk", "Cost")
 # An item's last part, "Reason: <reason>, <its condition>. Why: <the manager's reason>": the

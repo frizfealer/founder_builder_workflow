@@ -473,7 +473,7 @@ def test_manage_puts_each_open_choice_of_a_draft_to_the_four_reasons():
 
 
 def test_manage_writes_the_summary_in_every_draft():
-    """Should have the manager write the five-part summary in every draft: the Proposed task of step 5, the builder's, and the fields drafted after a merge."""
+    """Should have the manager write the six-part summary in every draft: the Proposed task of step 5, the builder's, and the fields drafted after a merge."""
     d = step("commands/manage.md", "**Every task you draft.**", "## 1. Start")
     assert "Write its `summary`, the six parts why, what, outcome, scope, risk and cost, to the standard of `references/task-fields.md`" in d
     five = step("commands/manage.md", "## 5. Verify", "## 5a. One fix pass")
@@ -495,7 +495,7 @@ def test_advisor_job_d_fails_an_owner_choice_only_on_a_reason_and_checks_the_sum
 
 
 def test_task_fields_documents_the_summary_with_the_standard_of_each_part():
-    """Should document the five-part summary (what, outcome, scope, risk, cost) in references/task-fields.md with the notes' standard for outcome, scope, risk and cost, and what lint rejects."""
+    """Should document the six-part summary (why, what, outcome, scope, risk, cost) in references/task-fields.md with the notes' standard for outcome, scope, risk and cost, and what lint rejects."""
     t = text("references/task-fields.md")
     assert '| `summary` | optional; `{"why", "what", "outcome", "scope", "risk", "cost"}`' in t
     assert "the other four each non-empty text" in t
@@ -512,7 +512,7 @@ def test_task_fields_documents_the_summary_with_the_standard_of_each_part():
 
 
 def test_run_report_shows_proposed_by_summary_and_names_a_reason_under_needs_you():
-    """Should have the report template show each Proposed task by its five-part summary and no pass line, name a reason of the list on every other Needs you item (task 81: in a sub-bullet, and none on the Proposed task; task 88: a reason in place of a test), and keep parked tasks out of Needs you."""
+    """Should have the report template show each Proposed task by its six-part summary and no pass line, name a reason of the list on every other Needs you item (task 81: in a sub-bullet, and none on the Proposed task; task 88: a reason in place of a test), and keep parked tasks out of Needs you."""
     report = report_template()
     needs = report[report.index("### Needs you"):]
     for part in ["Outcome: <summary's outcome>", "Scope: <summary's scope>", "Risk: <summary's risk>",

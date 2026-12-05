@@ -124,7 +124,7 @@ def test_report_form_leaves_a_run_written_before_task_111_unread(repo):
 
 
 def test_report_form_passes_a_proposed_task_shown_by_its_summary(repo):
-    """Should exit 0 for a Proposed task shown by its five-part summary, which has no question of its own, and still check the items beside it."""
+    """Should exit 0 for a Proposed task shown by its six-part summary, which has no question of its own, and still check the items beside it."""
     assert form(repo, PROPOSED)[0] == 0
     code, out = form(repo, PROPOSED + ITEM.replace("  - Recommended: yes\n", ""))
     assert code == 1 and "item 2 " in out and "item 1 " not in out, out
@@ -217,10 +217,10 @@ def test_report_form_exits_2_when_it_cannot_read_a_run(repo, content):
 
 def test_report_template_is_in_the_form_report_form_checks():
     """Should have step 9's template pass report-form, so the form the manager is shown and the form the script checks are one."""
-    filled = (report_template().replace("<date> <time>", "2026-11-22 16:12").replace("Reason: <the reason>,", "Reason: owner-fact,")
+    filled = (report_template().replace("<date> <time>", "2026-12-05 9:30").replace("Reason: <the reason>,", "Reason: owner-fact,")
               .replace("task <id> (Proposed)", "task 203 (Proposed)"))
     run_key, items, fails = checks.report_form(filled)
-    assert fails == [] and run_key == "2026-11-22-1612"
+    assert fails == [] and run_key == "2026-12-05-0930" and run_key > checks.WHY_AFTER_RUN
     kinds = [checks.item_faults(i) for i in items]
     assert kinds.count(None) == 1 and len(kinds) >= 6, items  # one Proposed task, the rest five-part
 
