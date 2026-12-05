@@ -1,0 +1,42 @@
+{
+  "id": 202,
+  "title": "Develop-architecture-notes: step 3 asks for one External systems line per system the agent's tools reach, while its done-when line and check_systems.py ask for one per row of the Systems table",
+  "item": "Make step 3 of the develop-architecture-notes skill say one rule for the External systems section: one line per row of the spec's Systems table, which its own done-when line and check_systems.py already require.",
+  "motivation": "Found by the reviewer of task 199 on 2026-12-04 (tasks/reviews/199-1.md, pre-existing). The café's AI model is a row of the Systems table but is not reached by the agent's tools, so an agent reading step 3's first sentence would leave it out and check_systems.py would fail, as it did before task 199.",
+  "notes": "Drafted by the manager on 2026-12-04 from task 199's review. Proposed: every field is a draft until the owner sets Ready. The likely fix is one sentence of .claude/skills/develop-architecture-notes/SKILL.md, step 3 ('one line per system the agent's tools reach' becomes one line per row of the Systems table in claims.md), so that it agrees with the step's done-when line and with scripts/check_systems.py. No paid call.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) Step 3 of .claude/skills/develop-architecture-notes/SKILL.md asks for one External systems line per row of the Systems table in claims.md, and no sentence of the skill asks for one line per system the agent's tools reach. (2) The skill's verify.txt commands and tasks.py lint pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/develop-architecture-notes/SKILL.md"
+  ],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "architecture-notes"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-04",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/develop-architecture-notes/SKILL.md",
+      "problem": "Step 3 asks for 'one line per system the agent's tools reach' in External systems, while the same step's done-when line and scripts/check_systems.py require one line per row of the Systems table, which can hold a system the tools do not reach, such as the café's AI model."
+    }
+  ],
+  "summary": {
+    "what": [
+      "Step 3 of the architecture-notes skill says to list every system of the spec's Systems table under External systems, not only the systems the agent's tools reach."
+    ],
+    "outcome": "The skill gives one rule for External systems, the one its own check already enforces, so a later architecture pass does not leave out a system like the AI model.",
+    "scope": "Changes one sentence of the develop-architecture-notes skill. Leaves its check, the café notes and every other skill alone.",
+    "risk": "Medium. It changes how a skill decides what the architecture notes list; the worst case is a notes file that lists a system the design does not need, which the skill's check and a review would show.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 50,000 to 150,000 agent tokens: task 199, a one-line change to the café notes, used about 96,000."
+  },
+  "draft_note": "Drafted by the manager on 2026-12-04 from the pre-existing problem in task 199's review. Proposed: every field is a draft until the owner sets Ready."
+}
