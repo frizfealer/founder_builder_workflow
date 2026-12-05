@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 from contextlib import contextmanager
 from datetime import timedelta
 from decimal import Decimal
@@ -252,6 +253,18 @@ def test_each_piece_of_a_message_reaches_the_page_before_the_model_writes_the_ne
         seen[k].set()
         assert next(stream) == ("text", {"text": piece})
     assert [e for e, _ in stream] == ["message", "end"]
+
+
+def test_turn_asks_every_proxy_in_between_not_to_compress_or_hold_its_events(page, claude):
+    """Should answer a turn's event stream with no-transform, which forbids a proxy to compress it (RFC 9110, 7.7; RFC
+    9111, 5.2.2.6), as Render's load balancers compress responses (render.com/docs/web-services), and a compressor
+    may hold the events back; beside no-cache and X-Accel-Buffering: no (task 203)."""
+    claude.responses.append(streamed_response(("text", PROPOSAL)))
+    response = page.send(page.open(), "A table, please.")
+    assert response.getheader("Content-Type") == "text/event-stream"
+    assert set(response.getheader("Cache-Control").split(", ")) == {"no-cache", "no-transform"}
+    assert response.getheader("X-Accel-Buffering") == "no"
+    response.read()
 
 
 def test_two_conversations_are_kept_apart(page, claude, store):
@@ -657,6 +670,35 @@ def test_command_runs_on_the_database_the_environment_names_with_no_server_of_it
     assert talk.store_state(store).splitlines()[1].startswith(HELD)
     with psycopg.connect(store) as conn:  # 2 calls of 1000 input and 30 output tokens, at 2 and 10 USD a million
         assert conn.execute("SELECT sum(usd) FROM day_spend").fetchone()[0] == Decimal("0.0046")
+
+
+PIECE_GAP = 0.25  # seconds between two pieces the stand-in model writes (task 203: at least 200 ms)
+
+
+def test_command_passes_each_piece_on_before_the_model_writes_the_next(store, temp_folder):
+    """Should give the page each 'text' event of the reply before the model writes the reply's next piece, the pieces
+    written PIECE_GAP apart: the command as Render runs it, on the database the environment names, its model calls made
+    by the Anthropic SDK over HTTP to a stand-in Claude API, read as the page reads it (task 203)."""
+    written = []  # the time each piece of the reply left the stand-in model
+
+    def written_slowly():
+        for chunk in streamed_response(("text", PROPOSAL)):
+            if b"text_delta" in chunk:
+                if written:
+                    time.sleep(PIECE_GAP)
+                written.append(time.monotonic())
+            yield chunk
+
+    claude = StandInClaude(written_slowly())
+    with claude.listening() as api, command({"DATABASE_URL": database_url(store), "ANTHROPIC_API_KEY": "the-key",
+                                             "ANTHROPIC_BASE_URL": api, "TMPDIR": str(temp_folder), **SETTINGS}) as (
+            _, page):
+        read = [(event, data, time.monotonic()) for event, data in events(page.send(page.open(), "A table, please."))]
+    texts = [(data["text"], at) for event, data, at in read if event == "text"]
+    assert [text for text, _ in texts] == PROPOSAL
+    for k, (_, at) in enumerate(texts[:-1]):
+        assert at < written[k + 1], f"piece {k} reached the page {at - written[k]:.3f} s after the model wrote it, " \
+                                    "once the model had written the next"
 
 
 def test_command_runs_locally_on_a_throwaway_server_counting_its_calls_in_the_ledger(temp_folder, tmp_path):
