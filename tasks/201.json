@@ -20,10 +20,13 @@
   "tags": [
     "manager"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 674484,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-04",
-  "finished": "",
+  "finished": "2026-12-04",
   "summary": {
     "what": [
       "Every task the manager proposes says why it is needed: the problem, how it was found, and what happens if it is not done.",
@@ -35,5 +38,25 @@
     "risk": "Low. It adds a field and a check; the worst case is a why that is too long, which you see and can have shortened.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 400,000 to 700,000 agent tokens; estimates by Claude in chat have run low."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-04 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Written by Claude in chat on 2026-12-04 on the owner's word. Proposed: every field is a draft until the owner sets Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: FAILS (tasks/advice/201-1.md), job c on line (1): the builder's id cutoff WHY_FROM_ID = 202 would fail task 202, a Proposed task added before this task's merge",
+      "rejected": "RULING: HOLDS",
+      "why": "Task 202 reached the working branch after the branch was cut, from task 199's merge, and could not carry a why under the old lint; the cut the line names is the merge. A fresh builder merged the working branch in and moved the cutoff to 203.",
+      "would_change": "The owner rewording line (1) to cut from id 202 and accepting a why written into task 202."
+    },
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/201-2.md), job c on line (1): with WHY_FROM_ID = 203 the lint asks for a why from 203 on and leaves task 202, the highest id at merge, alone",
+      "rejected": "RULING: FAILS",
+      "why": "202 is the highest task id on the working branch, task 202 is unchanged, and the tests pin the boundary with the literal ids 202 and 203.",
+      "would_change": "A branch adding a task merging before 201, or tasks/202.json changed in this merge."
+    },
+    {
+      "chosen": "Leave the board without a why row for tasks up to 202 (review 201-2 minor, left by the fix pass; re-check 201-3 agreed)",
+      "rejected": "Show the motivation field or 'why: none' in its place",
+      "why": "Those tasks hold no summary.why, and line (4) asks the board to show the why a task has; substituting another field is new behaviour.",
+      "would_change": "The owner asking the board to show something for older tasks."
+    }
+  ]
 }

@@ -473,15 +473,15 @@ def test_manage_puts_each_open_choice_of_a_draft_to_the_four_reasons():
 
 
 def test_manage_writes_the_summary_in_every_draft():
-    """Should have the manager write the five-part summary in every draft: the Proposed task of step 5, the builder's, and the fields drafted after a merge."""
+    """Should have the manager write the six-part summary in every draft: the Proposed task of step 5, the builder's, and the fields drafted after a merge."""
     d = step("commands/manage.md", "**Every task you draft.**", "## 1. Start")
-    assert "Write its `summary`, the five parts what, outcome, scope, risk and cost, to the standard of `references/task-fields.md`" in d
+    assert "Write its `summary`, the six parts why, what, outcome, scope, risk and cost, to the standard of `references/task-fields.md`" in d
     five = step("commands/manage.md", "## 5. Verify", "## 5a. One fix pass")
     assert "and its `summary`" in five and "write its `summary` the same way" in five
     seven = step("commands/manage.md", "**Draft the next task (manager; advisor, job d).**", "## 8. Park")
     assert "`may_edit`, `runs_as` and `summary` yourself" in seven
     assert "the `summary` rewritten to say what those lines say" in seven
-    assert "`summary`: its five parts what, outcome, scope, risk and cost" in text("agents/builder.md")
+    assert "`summary`: its six parts why, what, outcome, scope, risk and cost" in text("agents/builder.md")
 
 
 def test_advisor_job_d_fails_an_owner_choice_only_on_a_reason_and_checks_the_summary():
@@ -495,9 +495,9 @@ def test_advisor_job_d_fails_an_owner_choice_only_on_a_reason_and_checks_the_sum
 
 
 def test_task_fields_documents_the_summary_with_the_standard_of_each_part():
-    """Should document the five-part summary (what, outcome, scope, risk, cost) in references/task-fields.md with the notes' standard for outcome, scope, risk and cost, and what lint rejects."""
+    """Should document the six-part summary (why, what, outcome, scope, risk, cost) in references/task-fields.md with the notes' standard for outcome, scope, risk and cost, and what lint rejects."""
     t = text("references/task-fields.md")
-    assert '| `summary` | optional; `{"what", "outcome", "scope", "risk", "cost"}`' in t
+    assert '| `summary` | optional; `{"why", "what", "outcome", "scope", "risk", "cost"}`' in t
     assert "the other four each non-empty text" in t
     assert ("rejects a summary that lacks one of the other four parts or holds an empty one, and a Proposed or Ready task with an id "
             "above 71 that has none; a task up to 71 passes with or without one") in t
@@ -512,7 +512,7 @@ def test_task_fields_documents_the_summary_with_the_standard_of_each_part():
 
 
 def test_run_report_shows_proposed_by_summary_and_names_a_reason_under_needs_you():
-    """Should have the report template show each Proposed task by its five-part summary and no pass line, name a reason of the list on every other Needs you item (task 81: in a sub-bullet, and none on the Proposed task; task 88: a reason in place of a test), and keep parked tasks out of Needs you."""
+    """Should have the report template show each Proposed task by its six-part summary and no pass line, name a reason of the list on every other Needs you item (task 81: in a sub-bullet, and none on the Proposed task; task 88: a reason in place of a test), and keep parked tasks out of Needs you."""
     report = report_template()
     needs = report[report.index("### Needs you"):]
     for part in ["Outcome: <summary's outcome>", "Scope: <summary's scope>", "Risk: <summary's risk>",
@@ -531,7 +531,7 @@ def test_run_report_shows_proposed_by_summary_and_names_a_reason_under_needs_you
     t = text("commands/manage.md")
     assert ("Under Needs you goes only an item for which one of the four reasons of SKILL.md (What needs the "
             "owner) holds, each with the reason named") in t
-    assert ("A Proposed task is shown by its `summary`, in the order What, Outcome, Scope, Risk, Cost, with What "
+    assert ("A Proposed task is shown by its `summary`, in the order Why, What, Outcome, Scope, Risk, Cost, with What "
             "as a list, and no pass line.") in t
 
 
@@ -540,7 +540,7 @@ def test_closing_message_uses_the_split_and_calls_nothing_decided_his_call():
     t = text("commands/manage.md")
     closing = t[t.index("Report in one message, the closing message to the owner"):]
     assert "with the same split as the report" in closing
-    assert ("each Proposed task by its summary, What first and as a list, and each other item for which a reason "
+    assert ("each Proposed task by its summary, Why first, then What as a list, and each other item for which a reason "
             "holds, with the reason named") in closing
     assert "Call nothing his call that sits under Decided for you" in closing
 
@@ -558,8 +558,8 @@ def test_merge_checks_could_not_run_parks_as_failed():
 def test_task_fields_documents_what_with_its_standard_example_and_which_tasks_need_it():
     """Should document summary.what in references/task-fields.md with the notes' standard, task 72's example, the order shown, and which tasks need it."""
     t = text("references/task-fields.md")
-    assert ("shown in this order wherever a summary is shown: what, outcome, scope, risk, cost. What is a list; the "
-            "other four are each one or two sentences") in t
+    assert ("shown in this order wherever a summary is shown: why, what, outcome, scope, risk, cost. Why is one to "
+            "three sentences; what is a list; the other four are each one or two sentences") in t
     for s in ["- **What:** the changes the task makes, one plain sentence each, 1 to 6 of them, in the order a reader would follow",
               "It holds the same standard as scope: words the owner already knows, no file name or field name unless the same sentence explains it.",
               "It says what is done, not how it is checked; a sentence that restates a pass line's test is badly written.",
@@ -578,10 +578,11 @@ def test_manage_builder_and_advisor_write_and_check_what():
     d = step("commands/manage.md", "**Every task you draft.**", "## 1. Start")
     assert "`what` is the list of the changes the task makes, one plain sentence each, saying what is done and not how it is checked" in d
     b = text("agents/builder.md")
-    assert ("with `what` the list of the changes the task makes, one plain sentence each, saying what is done and not "
-            "how it is checked (`tasks.py lint` rejects a new Proposed task without a summary or without its `what`)") in b
+    assert ("`what` the list of the changes the task makes, one plain sentence each, saying what is done and not "
+            "how it is checked (`tasks.py lint` rejects a new Proposed task without a summary or without its `why` or its "
+            "`what`)") in b
     a = step("agents/advisor.md", "## (d)", "## Never")
-    assert "each of its five parts, what, outcome, scope, risk and cost, is there and non-empty" in a
+    assert "each of its six parts, why, what, outcome, scope, risk and cost, is there and non-empty" in a
     assert ("Its `what`, the list of the changes the task makes, agrees with the pass lines and names no change the "
             "pass lines do not hold") in a
 
@@ -603,7 +604,47 @@ def test_no_doc_counts_the_summary_as_four_parts():
         for gone in ["four-part summary", "four-part `summary`", "`summary` in four parts", "summary has four parts",
                      "four parts outcome, scope, risk and cost", "its four parts, outcome, scope, risk and cost"]:
             assert gone not in t, (doc, gone)
-    assert "carries a `summary` in five parts, what, outcome, scope, risk and cost" in text("SKILL.md")
+    assert "carries a `summary` in six parts, why, what, outcome, scope, risk and cost" in text("SKILL.md")
+
+
+# --- task 201: the summary's why -----------------------------------------------------------------
+
+WHY_HOLDS = ["the problem", "how it was found", "what happens if the task is not done",
+             "whether the problem was observed or is only a risk"]
+
+
+def test_manager_builder_and_tracker_say_what_why_holds():
+    """Should have the manager's instructions, the builder's brief and docs/agents/issue-tracker.md each say what a why holds: the problem, how it was found, what happens if the task is not done, and whether the problem was observed or is only a risk."""
+    tracker = " ".join((SKILL.parents[2] / "docs/agents/issue-tracker.md").read_text().split())
+    tracker = tracker[tracker.index("- **Summary:**"):tracker.index("- **Runs as:**")]
+    for name, t in [("commands/manage.md", step("commands/manage.md", "**Every task you draft.**", "## 1. Start")),
+                    ("SKILL.md", step("SKILL.md", "Every task the manager drafts", "Every other item reaches him")),
+                    ("agents/builder.md", text("agents/builder.md")),
+                    ("references/task-fields.md", text("references/task-fields.md")),
+                    ("docs/agents/issue-tracker.md", tracker)]:
+        for part in WHY_HOLDS:
+            assert part in t, (name, part)
+    assert "six-part `summary` (why, what, outcome, scope, risk, cost)" in tracker
+
+
+def test_task_fields_documents_why_and_which_tasks_need_it():
+    """Should document summary.why in references/task-fields.md with its standard, an example, its place first, and which tasks need it."""
+    t = text("references/task-fields.md")
+    for s in ["- **Why:** why the task is needed, in plain words for the owner",
+              "A Proposed or Ready task with an id above 202 needs it; a task up to 202, written before task 201 merged, "
+              "passes with or without it.",
+              "It rejects a `why` that is not non-empty text, and a Proposed or Ready task with an id above 202 whose "
+              "summary has no `why`; a task up to 202 passes with or without one"]:
+        assert s in t, s
+
+
+def test_run_report_shows_why_first():
+    """Should have the report template show each Proposed task with Why as its first part, before What, and step 9 say an older task's Why comes from its motivation."""
+    report = report_template()
+    needs = report[report.index("### Needs you"):]
+    assert "(Proposed): <title>. Ready, change or drop.\n  - Why: <summary's why>\n  - What:\n" in needs
+    assert ("A task up to 202, written before its summary had a why, shows Why written from its `motivation`"
+            in text("commands/manage.md"))
 
 
 # --- task 79: the owner's skills, named once, and one set of review words --------------------------

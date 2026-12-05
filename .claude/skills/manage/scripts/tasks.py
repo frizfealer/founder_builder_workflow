@@ -70,7 +70,7 @@ REQUIRED = ["id", "title", "item", "motivation", "status", "added", "finished", 
 # may_delete: the paths a task branch may delete or rename that existed when it left the working branch.
 # outside_problems: for a Proposed task, each earlier file and the problem in it the task is about.
 # summary: the parts the owner reads to say Ready, change or drop (task 71; what, task 73; risk's level,
-# task 99).
+# task 99; why, task 201).
 # adds_tasks: true lets the task's branch add several Proposed tasks, a slicing task's slices (task 158).
 OPTIONAL = ["draft_note", "needs_you", "decided_for_you", "outside_needs", "for_retry", "owner_verified",
             "verifier_of_line", "may_delete", "adds_tasks", "outside_problems", "summary"]
@@ -101,6 +101,12 @@ WHAT_FROM_ID = 74
 # are (task 99).
 RISK_LEVELS = ["Low.", "Medium.", "High."]
 RISK_FROM_ID = 100
+# why: the reason the task is needed, non-empty text, shown first wherever a summary is shown. A Proposed
+# or Ready task with an id from this one on needs it; tasks up to 202 were written before task 201 merged
+# and pass with or without it. The id, not the added date, marks a task as later: the manager gives every
+# task its id, one above the highest, and 202 was the highest when task 201 merged (task 201).
+WHY = "why"
+WHY_FROM_ID = 203
 
 
 def task_path(root, task_id):
@@ -273,20 +279,28 @@ def lint_task(name, t, allowed_tags):
         e(f"{name}: outside_problems must be a non-empty list of {{\"file\": <path>, \"problem\": <text>}}")
     new_draft = (isinstance(status, str) and status in {"Proposed", "Ready"} and isinstance(t["id"], int)
                  and not isinstance(t["id"], bool))
+    all_parts = [WHY, WHAT] + SUMMARY_PARTS
     if "summary" in t:
         sm = t["summary"]
         if not isinstance(sm, dict):
-            e(f"{name}: summary must be an object with the parts {[WHAT] + SUMMARY_PARTS}")
+            e(f"{name}: summary must be an object with the parts {all_parts}")
         else:
             lacking = [k for k in SUMMARY_PARTS if k not in sm]
             empty = [k for k in SUMMARY_PARTS if k in sm and not (isinstance(sm[k], str) and sm[k].strip())]
-            extra = [k for k in sm if k not in SUMMARY_PARTS and k != WHAT]
+            extra = [k for k in sm if k not in all_parts]
             if lacking:
                 e(f"{name}: summary lacks the part(s) {lacking}")
             if empty:
                 e(f"{name}: summary part(s) {empty} must be non-empty text")
             if extra:
-                e(f"{name}: summary has part(s) {extra}; its parts are {[WHAT] + SUMMARY_PARTS}")
+                e(f"{name}: summary has part(s) {extra}; its parts are {all_parts}")
+            if WHY in sm:
+                if not (isinstance(sm[WHY], str) and sm[WHY].strip()):
+                    e(f"{name}: summary {WHY} must be non-empty text")
+            elif new_draft and t["id"] >= WHY_FROM_ID:
+                e(f"{name}: a {status} task with an id above {WHY_FROM_ID - 1} needs a summary {WHY}: the "
+                  f"problem, how it was found, what happens if the task is not done, and whether the problem "
+                  f"was observed or is only a risk")
             if WHAT in sm:
                 w = sm[WHAT]
                 if not (isinstance(w, list) and 1 <= len(w) <= WHAT_MAX
@@ -301,8 +315,9 @@ def lint_task(name, t, allowed_tags):
                 e(f"{name}: a {status} task with an id above {RISK_FROM_ID - 1} needs a summary risk that "
                   f"starts with {', '.join(RISK_LEVELS[:-1])} or {RISK_LEVELS[-1]}")
     elif new_draft and t["id"] >= SUMMARY_FROM_ID:
+        needed = ([WHY] if t["id"] >= WHY_FROM_ID else []) + ([WHAT] if t["id"] >= WHAT_FROM_ID else [])
         e(f"{name}: a {status} task with an id above {SUMMARY_FROM_ID - 1} needs a summary "
-          f"({', '.join(([WHAT] if t['id'] >= WHAT_FROM_ID else []) + SUMMARY_PARTS)})")
+          f"({', '.join(needed + SUMMARY_PARTS)})")
     ov = t.get("owner_verified", "")
     if not (isinstance(ov, str) and (ov == "" or DATE.match(ov))):
         e(f"{name}: owner_verified must be YYYY-MM-DD, or empty")

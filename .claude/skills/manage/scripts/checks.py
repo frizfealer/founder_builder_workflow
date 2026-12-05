@@ -74,8 +74,10 @@
                                            (Question, Recommended, Leaves open, If you say no,
                                            Reason naming one of the four reasons, with its Why) or
                                            whose Recommended holds two answers joined by
-                                           " or "; while a run is active, also naming each product
-                                           spec a merged task changed whose fallback line, as it
+                                           " or ", and, in a run after 2026-12-04 13:52, each
+                                           Proposed task shown by its summary whose first part
+                                           is not a non-empty Why; while a run is active, also naming each
+                                           product spec a merged task changed whose fallback line, as it
                                            is, the newest run lacks under "### Fallback row"; 0
                                            otherwise, a Needs you with no item included; 2 when it
                                            cannot read the file or a run in it, a newest run with
@@ -1015,8 +1017,13 @@ def check_miss(repo, task_id):
 
 RUNS_FILE = f"{TASKS_DIR}/RUNS.md"  # one report per run, newest first (commands/manage.md, step 9)
 RUN_HEADING = re.compile(r"^## Run (.*)$", re.M)  # "## Run <YYYY-MM-DD> <H:MM>"
-# A Proposed task shown by its summary: its first line names it, its sub-bullets hold the summary.
+# A Proposed task shown by its summary: its first line names it, its sub-bullets hold the summary,
+# Why first in a run after WHY_AFTER_RUN (why_faults).
 PROPOSED_ITEM = re.compile(r"^task \d+ \(Proposed\):")
+# The last run written before the report showed a Proposed task's why (task 201), named the way
+# newest_run names a run, so that text order is time order. In each later run every Proposed task
+# shows Why first, whatever its id, since the manager writes the report fresh in each run.
+WHY_AFTER_RUN = "2026-12-04-1352"
 SUMMARY_PARTS = ("What", "Outcome", "Scope", "Risk", "Cost")
 # An item's last part, "Reason: <reason>, <its condition>. Why: <the manager's reason>": the
 # reason is one of the four of SKILL.md (What needs the owner), the words consult reads.
@@ -1101,6 +1108,15 @@ def item_faults(item):
     return faults
 
 
+def why_faults(item):
+    """For a Proposed task shown by its summary (item_faults gives None): [] when its first part is
+    "- Why: <text>", the summary's why; else the fault."""
+    label, _, value = item[1][2:].partition(":") if item[1].startswith("- ") else ("", "", "")
+    if label.strip() == "Why" and value.strip():
+        return []
+    return ["lacks Why: the summary's why, as its first part, before What"]
+
+
 def report_form(text):
     """(run, items, fails) for the newest run of a run report's text: run and items as
     needs_you_items gives them, and one line for each item with a fault, naming the item and its
@@ -1109,6 +1125,8 @@ def report_form(text):
     fails = []
     for k, item in enumerate(items, 1):
         faults = item_faults(item)
+        if faults is None:
+            faults = why_faults(item) if run > WHY_AFTER_RUN else []
         if faults:
             head = item[0] if len(item[0]) <= 80 else item[0][:77] + "..."
             fails.append(f"item {k} ({head}): {'; '.join(faults)}")

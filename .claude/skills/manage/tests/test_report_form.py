@@ -30,9 +30,9 @@ PROPOSED = """- task 82 (Proposed): Settle the BDD skill's text on judge cases. 
 """
 
 
-def report(needs, older="- none.\n", time="16:12"):
+def report(needs, older="- none.\n", time="16:12", date="2026-11-22"):
     """A run report with two runs, newest first: the newest one's Needs you holds needs."""
-    return (f"# Manager runs\n\n## Run 2026-11-22 {time}\n\nStopped because: no task to take.\n\n"
+    return (f"# Manager runs\n\n## Run {date} {time}\n\nStopped because: no task to take.\n\n"
             f"### Decided for you\n- none.\n\n### Parked\n- none.\n\n### Needs you\n{needs}\n"
             f"## Run 2026-11-21 09:00\n\nStopped because: no task to take.\n\n### Needs you\n{older}")
 
@@ -124,7 +124,7 @@ def test_report_form_leaves_a_run_written_before_task_111_unread(repo):
 
 
 def test_report_form_passes_a_proposed_task_shown_by_its_summary(repo):
-    """Should exit 0 for a Proposed task shown by its five-part summary, which has no question of its own, and still check the items beside it."""
+    """Should exit 0 for a Proposed task shown by its six-part summary, which has no question of its own, and still check the items beside it."""
     assert form(repo, PROPOSED)[0] == 0
     code, out = form(repo, PROPOSED + ITEM.replace("  - Recommended: yes\n", ""))
     assert code == 1 and "item 2 " in out and "item 1 " not in out, out
@@ -134,6 +134,42 @@ def test_report_form_holds_a_proposed_task_without_its_summary_to_the_five_parts
     """Should read a (Proposed) item that lacks its summary as an item of the five-part form, and name what it lacks."""
     code, out = form(repo, PROPOSED.split("  - Outcome")[0])
     assert code == 1 and "item 1 (task 82 (Proposed)" in out and "lacks Question" in out, out
+
+
+# --- task 201: a Proposed task shows its why first --------------------------------------------------
+
+WHY_LINE = ("  - Why: The owner could not tell from task 200's summary why it was needed; seen in the run report "
+            "of 2026-12-04. Without it he decides blind.\n")
+PROPOSED_WHY = PROPOSED.replace("  - What:\n", WHY_LINE + "  - What:\n", 1)
+AFTER = {"date": "2026-12-05", "time": "10:00"}  # a run after 2026-12-04 13:52, the last without Why
+
+
+@pytest.mark.parametrize("task_id", [82, 202, 203])
+def test_report_form_passes_a_proposed_task_with_its_why_first(repo, task_id):
+    """Should exit 0 for a Proposed task of any id shown by its summary with Why as its first part in a run after 2026-12-04 13:52."""
+    code, out = form(repo, PROPOSED_WHY.replace("task 82 ", f"task {task_id} "), **AFTER)
+    assert code == 0 and "holds 1 item(s)" in out, out
+
+
+@pytest.mark.parametrize("task_id", [82, 202, 203])
+@pytest.mark.parametrize("entry", [
+    PROPOSED_WHY.replace(WHY_LINE, ""),
+    PROPOSED_WHY.replace(WHY_LINE, "  - Why:   \n"),
+    PROPOSED_WHY.replace(WHY_LINE, "") + WHY_LINE,
+    PROPOSED_WHY.replace(WHY_LINE, "  - Reason: the owner could not tell why.\n"),
+])
+def test_report_form_refuses_a_proposed_task_without_its_why_first(repo, entry, task_id):
+    """Should exit 1 naming the item when, in a run after 2026-12-04 13:52, a Proposed task of any id lacks Why, holds an empty one, or shows it after What, and still ask no question of it."""
+    code, out = form(repo, entry.replace("task 82 ", f"task {task_id} "), **AFTER)
+    assert code == 1 and f"item 1 (task {task_id} (Proposed)" in out and "lacks Why" in out, out
+    assert "lacks Question" not in out, out
+
+
+def test_report_form_holds_only_runs_after_2026_12_04_13_52_to_the_why(repo):
+    """Should exit 0 for a Proposed task shown without Why in a run up to 2026-12-04 13:52, the last written before the report showed a why, so tasks/RUNS.md as it is keeps passing, and exit 1 in the next minute's run."""
+    assert form(repo, PROPOSED)[0] == 0
+    assert form(repo, PROPOSED, date="2026-12-04", time="13:52")[0] == 0
+    assert form(repo, PROPOSED, date="2026-12-04", time="13:53")[0] == 1
 
 
 @pytest.mark.parametrize("needs", ["- none.\n", "- None\n", "None.\n", ""])
@@ -181,10 +217,10 @@ def test_report_form_exits_2_when_it_cannot_read_a_run(repo, content):
 
 def test_report_template_is_in_the_form_report_form_checks():
     """Should have step 9's template pass report-form, so the form the manager is shown and the form the script checks are one."""
-    filled = (report_template().replace("<date> <time>", "2026-11-22 16:12").replace("Reason: <the reason>,", "Reason: owner-fact,")
-              .replace("task <id> (Proposed)", "task 82 (Proposed)"))
+    filled = (report_template().replace("<date> <time>", "2026-12-05 9:30").replace("Reason: <the reason>,", "Reason: owner-fact,")
+              .replace("task <id> (Proposed)", "task 203 (Proposed)"))
     run_key, items, fails = checks.report_form(filled)
-    assert fails == [] and run_key == "2026-11-22-1612"
+    assert fails == [] and run_key == "2026-12-05-0930" and run_key > checks.WHY_AFTER_RUN
     kinds = [checks.item_faults(i) for i in items]
     assert kinds.count(None) == 1 and len(kinds) >= 6, items  # one Proposed task, the rest five-part
 

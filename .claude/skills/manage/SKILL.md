@@ -197,10 +197,11 @@ manager settles the choice itself: it takes the option that is cheapest to
 undo and logs it in the task's `decided_for_you` with its why, and the run report shows it under
 Decided for you, never as his call. This decides what goes under Needs you in the run report; it
 does not change when a task parks, which Park, never ask decides. Every task the
-manager drafts carries a `summary` in five parts, what, outcome, scope, risk and cost
-(`references/task-fields.md`), and the run report shows a Proposed task by that summary, what
-first, not by its pass lines. Every other item reaches him as a yes-or-no question in the five
-parts of step 9 of `commands/manage.md`, and only after a second reader agreed: before the report
+manager drafts carries a `summary` in six parts, why, what, outcome, scope, risk and cost
+(`references/task-fields.md`), and the run report shows a Proposed task by that summary, why
+first, not by its pass lines. The why tells him the problem, how it was found, what happens if the
+task is not done, and whether the problem was observed or is only a risk. Every other item
+reaches him as a yes-or-no question in the five parts of step 9 of `commands/manage.md`, and only after a second reader agreed: before the report
 is written, the advisor rules on each item the manager would put to him (rule 7, job e).
 Every question put to him, a park's `needs_you` and an item under Needs you alike, says after its
 recommended answer what that answer leaves open (`leaves_open`, `Leaves open:`): what it removes,
@@ -356,7 +357,8 @@ All from the repo root, all with `python3`:
   of step 9 of `commands/manage.md` (`Question:` ending in `?`, `Recommended:`, `Leaves open:`,
   `If you say no:`, `Reason:` naming a reason of What needs the owner, with its `Why:`), or whose Recommended holds
   two answers joined by ` or `; a
-  Proposed task shown by its five-part summary needs no question. While a run is active it also
+  Proposed task shown by its summary needs no question, and in a run after 2026-12-04 13:52 needs
+  its `Why:` as its first part, whatever its id. While a run is active it also
   names each product spec whose line the newest run lacks, as it is, under `### Fallback row`: the
   line `checks.py fallback` gives for each product spec a merged task changed. It exits 0 otherwise,
   a Needs you with no item included, and 2 when it cannot read the file or a run in it, a newest run

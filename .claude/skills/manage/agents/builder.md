@@ -41,10 +41,12 @@ in one case only: a problem that existed before your branch and lies outside you
 add at most one, as a new file with status Proposed, the next free id, `outside_problems`
 naming each earlier file and the problem in it (`[{"file": "<path>", "problem": "<text>"}]`), and
 `tags`: 1 to 3 lines of `tasks/tags.txt` that fit its title, notes and `may_edit` (`repo` when
-none fits), and `summary`: its five parts what, outcome, scope, risk and cost, to the standard
-of `.claude/skills/manage/references/task-fields.md`, with `what` the list of the changes the
-task makes, one plain sentence each, saying what is done and not how it is checked
-(`tasks.py lint` rejects a new Proposed task without a summary or without its `what`), and `risk`
+none fits), and `summary`: its six parts why, what, outcome, scope, risk and cost, to the standard
+of `.claude/skills/manage/references/task-fields.md`, with `why` telling the owner, in one to
+three plain sentences, the problem, how it was found, what happens if the task is not done, and
+whether the problem was observed or is only a risk, `what` the list of the changes the task
+makes, one plain sentence each, saying what is done and not how it is checked (`tasks.py lint`
+rejects a new Proposed task without a summary or without its `why` or its `what`), and `risk`
 starting with `Low.`, `Medium.` or `High.`, the level whose meaning that reference gives.
 `checks.py protected` refuses a branch whose Proposed task's `outside_problems` does not name an
 earlier file and its problem. Report

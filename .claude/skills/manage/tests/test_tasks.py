@@ -185,6 +185,23 @@ def test_board_escapes_script_end_in_data(tmp_path, capsys):
     assert "</script><b>" not in html
 
 
+def test_board_shows_a_summary_why_first(tmp_path):
+    """Should embed a task's summary why in the board page and list it as the first row of an opened card's summary, before what (task 201)."""
+    (tmp_path / "tasks").mkdir()
+    (tmp_path / "tasks" / "tags.txt").write_text("\n".join(TAGS) + "\n")
+    why = "The owner could not tell why task 200 was needed; seen in the run report."
+    tasks.write(tmp_path, task(1) | {"summary": SUMMARY | {"why": why}})
+    assert tasks.main(["--root", str(tmp_path), "board"]) == 0
+    html = (tmp_path / "build" / "task-board.html").read_text()
+    blob = re.search(r'<script type="application/json" id="data">(.*?)</script>', html, re.S).group(1)
+    assert json.loads(blob)["tasks"][0]["summary"]["why"] == why
+    rows = html[html.index("const rows = sm"):html.index("depends on")]
+    order = ['["why", sm.why]', '["what", ', '["outcome", sm.outcome]', '["scope", sm.scope]',
+             '["risk", sm.risk]', '["cost", sm.cost]']
+    at = [rows.index(o) for o in order]
+    assert at == sorted(at), at
+
+
 def test_board_server_reads_task_files_per_request(tmp_path):
     """Should serve a changed task title on the next request, and an error once the tasks stop linting."""
     (tmp_path / "tasks").mkdir()
@@ -268,9 +285,9 @@ def test_lint_summary_with_an_empty_part(part, empty):
     assert any(f"summary part(s) ['{part}'] must be non-empty text" in e for e in errs)
 
 
-@pytest.mark.parametrize("bad", ["Outcome: x. Scope: y.", ["x"], {}, None, SUMMARY | {"why": "x"}])
+@pytest.mark.parametrize("bad", ["Outcome: x. Scope: y.", ["x"], {}, None, SUMMARY | {"how": "x"}])
 def test_lint_summary_not_an_object_of_the_four_parts(bad):
-    """Should reject a summary that is not an object, and one with a part outside the four."""
+    """Should reject a summary that is not an object, and one with a part outside its parts."""
     assert any("summary" in e for e in tasks.lint(as_files(task(5) | {"summary": bad}), TAGS))
 
 
@@ -390,6 +407,46 @@ def test_lint_task_up_to_99_passes_with_or_without_a_level(task_id, status):
     """Should lint a Proposed or Ready task with an id of 99 or below as before: its risk passes with a level or without one."""
     for risk in (SUMMARY["risk"], "Low. " + SUMMARY["risk"]):
         assert tasks.lint(as_files(task(task_id, status=status) | {"summary": LEVELLED | {"risk": risk}}), TAGS) == []
+
+
+# --- task 201: the summary's why ------------------------------------------------------------------
+
+WHY = ("The owner could not tell from task 200's summary why it was needed, as the run report of "
+       "2026-12-04 showed it; without a why he decides blind. Seen happening, not only feared.")
+FULL = LEVELLED | {"risk": "Low. " + SUMMARY["risk"]}
+
+
+@pytest.mark.parametrize("status", ["Proposed", "Ready"])
+def test_lint_new_proposed_or_ready_task_needs_why(status):
+    """Should reject a Proposed or Ready task added after task 201 merged, from id 203 on, whose summary has no why, and name why in the parts a task with no summary needs."""
+    errs = tasks.lint(as_files(task(203, status=status) | {"summary": FULL}), TAGS)
+    assert any(f"a {status} task with an id above 202 needs a summary why" in e for e in errs), errs
+    errs = tasks.lint(as_files(task(203, status=status)), TAGS)
+    assert any(f"a {status} task with an id above 71 needs a summary (why, what, outcome" in e for e in errs), errs
+    assert tasks.lint(as_files(task(203, status=status) | {"summary": FULL | {"why": WHY}}), TAGS) == []
+
+
+@pytest.mark.parametrize("empty", ["", "   ", None, 3, ["text"], {"problem": "x"}])
+def test_lint_summary_with_an_empty_why(empty):
+    """Should reject a why that is not non-empty text, whatever the task's id or status."""
+    for t in (task(tasks.WHY_FROM_ID), task(202), task(5, status="Done") | {"finished": "2026-11-20"}):
+        errs = tasks.lint(as_files(t | {"summary": FULL | {"why": empty}}), TAGS)
+        assert any("summary why must be non-empty text" in e for e in errs), (t["id"], empty)
+
+
+@pytest.mark.parametrize("task_id", [1, 100, 202])
+@pytest.mark.parametrize("status", ["Proposed", "Ready"])
+def test_lint_task_up_to_202_passes_with_or_without_why(task_id, status):
+    """Should pass a Proposed or Ready task with an id of 202 or below, written before task 201 merged, with a why or without one."""
+    assert tasks.lint(as_files(task(task_id, status=status) | {"summary": FULL}), TAGS) == []
+    assert tasks.lint(as_files(task(task_id, status=status) | {"summary": FULL | {"why": WHY}}), TAGS) == []
+
+
+@pytest.mark.parametrize("status", ["Backlog", "In progress", "Done", "Dropped"])
+def test_lint_task_above_202_of_other_status_passes_without_why(status):
+    """Should not ask a task above 202 for a why unless it is Proposed or Ready."""
+    t = task(tasks.WHY_FROM_ID, status=status) | ({"finished": "2026-11-20"} if status in tasks.CLOSED else {})
+    assert tasks.lint(as_files(t | {"summary": FULL}), TAGS) == []
 
 
 def test_lint_for_retry_strings():
