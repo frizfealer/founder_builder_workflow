@@ -30,9 +30,9 @@ PROPOSED = """- task 82 (Proposed): Settle the BDD skill's text on judge cases. 
 """
 
 
-def report(needs, older="- none.\n", time="16:12"):
+def report(needs, older="- none.\n", time="16:12", date="2026-11-22"):
     """A run report with two runs, newest first: the newest one's Needs you holds needs."""
-    return (f"# Manager runs\n\n## Run 2026-11-22 {time}\n\nStopped because: no task to take.\n\n"
+    return (f"# Manager runs\n\n## Run {date} {time}\n\nStopped because: no task to take.\n\n"
             f"### Decided for you\n- none.\n\n### Parked\n- none.\n\n### Needs you\n{needs}\n"
             f"## Run 2026-11-21 09:00\n\nStopped because: no task to take.\n\n### Needs you\n{older}")
 
@@ -140,32 +140,36 @@ def test_report_form_holds_a_proposed_task_without_its_summary_to_the_five_parts
 
 WHY_LINE = ("  - Why: The owner could not tell from task 200's summary why it was needed; seen in the run report "
             "of 2026-12-04. Without it he decides blind.\n")
-PROPOSED_203 = PROPOSED.replace("task 82 (Proposed)", "task 203 (Proposed)").replace("  - What:\n", WHY_LINE + "  - What:\n", 1)
+PROPOSED_WHY = PROPOSED.replace("  - What:\n", WHY_LINE + "  - What:\n", 1)
+AFTER = {"date": "2026-12-05", "time": "10:00"}  # a run after 2026-12-04 13:52, the last without Why
 
 
-def test_report_form_passes_a_proposed_task_with_its_why_first(repo):
-    """Should exit 0 for a Proposed task added after task 201 merged shown by its summary with Why as its first part."""
-    code, out = form(repo, PROPOSED_203)
+@pytest.mark.parametrize("task_id", [82, 202, 203])
+def test_report_form_passes_a_proposed_task_with_its_why_first(repo, task_id):
+    """Should exit 0 for a Proposed task of any id shown by its summary with Why as its first part in a run after 2026-12-04 13:52."""
+    code, out = form(repo, PROPOSED_WHY.replace("task 82 ", f"task {task_id} "), **AFTER)
     assert code == 0 and "holds 1 item(s)" in out, out
 
 
+@pytest.mark.parametrize("task_id", [82, 202, 203])
 @pytest.mark.parametrize("entry", [
-    PROPOSED_203.replace(WHY_LINE, ""),
-    PROPOSED_203.replace(WHY_LINE, "  - Why:   \n"),
-    PROPOSED_203.replace(WHY_LINE, "") + WHY_LINE,
-    PROPOSED_203.replace(WHY_LINE, "  - Reason: the owner could not tell why.\n"),
+    PROPOSED_WHY.replace(WHY_LINE, ""),
+    PROPOSED_WHY.replace(WHY_LINE, "  - Why:   \n"),
+    PROPOSED_WHY.replace(WHY_LINE, "") + WHY_LINE,
+    PROPOSED_WHY.replace(WHY_LINE, "  - Reason: the owner could not tell why.\n"),
 ])
-def test_report_form_refuses_a_proposed_task_without_its_why_first(repo, entry):
-    """Should exit 1 naming the item when a Proposed task added after task 201 merged lacks Why, holds an empty one, or shows it after What, and still ask no question of it."""
-    code, out = form(repo, entry)
-    assert code == 1 and "item 1 (task 203 (Proposed)" in out and "lacks Why" in out, out
+def test_report_form_refuses_a_proposed_task_without_its_why_first(repo, entry, task_id):
+    """Should exit 1 naming the item when, in a run after 2026-12-04 13:52, a Proposed task of any id lacks Why, holds an empty one, or shows it after What, and still ask no question of it."""
+    code, out = form(repo, entry.replace("task 82 ", f"task {task_id} "), **AFTER)
+    assert code == 1 and f"item 1 (task {task_id} (Proposed)" in out and "lacks Why" in out, out
     assert "lacks Question" not in out, out
 
 
-def test_report_form_passes_a_proposed_task_written_before_task_201_without_why(repo):
-    """Should exit 0 for a Proposed task of id 202 or below shown without Why, since its summary was written before it had one, so a run report written before task 201 keeps passing."""
+def test_report_form_holds_only_runs_after_2026_12_04_13_52_to_the_why(repo):
+    """Should exit 0 for a Proposed task shown without Why in a run up to 2026-12-04 13:52, the last written before the report showed a why, so tasks/RUNS.md as it is keeps passing, and exit 1 in the next minute's run."""
     assert form(repo, PROPOSED)[0] == 0
-    assert form(repo, PROPOSED.replace("task 82 (Proposed)", "task 202 (Proposed)"))[0] == 0
+    assert form(repo, PROPOSED, date="2026-12-04", time="13:52")[0] == 0
+    assert form(repo, PROPOSED, date="2026-12-04", time="13:53")[0] == 1
 
 
 @pytest.mark.parametrize("needs", ["- none.\n", "- None\n", "None.\n", ""])

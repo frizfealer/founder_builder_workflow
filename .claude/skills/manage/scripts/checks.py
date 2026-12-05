@@ -74,9 +74,9 @@
                                            (Question, Recommended, Leaves open, If you say no,
                                            Reason naming one of the four reasons, with its Why) or
                                            whose Recommended holds two answers joined by
-                                           " or ", and each Proposed task with an id above 202
-                                           shown by its summary whose first part is not a
-                                           non-empty Why; while a run is active, also naming each
+                                           " or ", and, in a run after 2026-12-04 13:52, each
+                                           Proposed task shown by its summary whose first part
+                                           is not a non-empty Why; while a run is active, also naming each
                                            product spec a merged task changed whose fallback line, as it
                                            is, the newest run lacks under "### Fallback row"; 0
                                            otherwise, a Needs you with no item included; 2 when it
@@ -191,8 +191,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from tasks import (TAGS_FILE, TRIAL_READS, WHY_FROM_ID, line_verifiers, lint, load_all, parse_tags, watched_paths,
-                   written_lines)
+from tasks import TAGS_FILE, TRIAL_READS, line_verifiers, lint, load_all, parse_tags, watched_paths, written_lines
 from tasks import write as write_task
 
 WORKING_BRANCH = "re-create-from-scratch"
@@ -1019,8 +1018,12 @@ def check_miss(repo, task_id):
 RUNS_FILE = f"{TASKS_DIR}/RUNS.md"  # one report per run, newest first (commands/manage.md, step 9)
 RUN_HEADING = re.compile(r"^## Run (.*)$", re.M)  # "## Run <YYYY-MM-DD> <H:MM>"
 # A Proposed task shown by its summary: its first line names it, its sub-bullets hold the summary,
-# Why first for a task whose summary has one by tasks.py lint's rule (why_faults).
-PROPOSED_ITEM = re.compile(r"^task (\d+) \(Proposed\):")
+# Why first in a run after WHY_AFTER_RUN (why_faults).
+PROPOSED_ITEM = re.compile(r"^task \d+ \(Proposed\):")
+# The last run written before the report showed a Proposed task's why (task 201), as newest_run
+# names a run, a name whose text order is its time order: in each later run every Proposed task shows Why first, whatever its id, since the
+# manager writes the report fresh in each run.
+WHY_AFTER_RUN = "2026-12-04-1352"
 SUMMARY_PARTS = ("What", "Outcome", "Scope", "Risk", "Cost")
 # An item's last part, "Reason: <reason>, <its condition>. Why: <the manager's reason>": the
 # reason is one of the four of SKILL.md (What needs the owner), the words consult reads.
@@ -1107,10 +1110,7 @@ def item_faults(item):
 
 def why_faults(item):
     """For a Proposed task shown by its summary (item_faults gives None): [] when its first part is
-    "- Why: <text>", the summary's why, or when its id is below WHY_FROM_ID, a task whose summary
-    was written before it had a why (task 201); else the fault."""
-    if int(PROPOSED_ITEM.match(item[0]).group(1)) < WHY_FROM_ID:
-        return []
+    "- Why: <text>", the summary's why; else the fault."""
     label, _, value = item[1][2:].partition(":") if item[1].startswith("- ") else ("", "", "")
     if label.strip() == "Why" and value.strip():
         return []
@@ -1126,7 +1126,7 @@ def report_form(text):
     for k, item in enumerate(items, 1):
         faults = item_faults(item)
         if faults is None:
-            faults = why_faults(item)
+            faults = why_faults(item) if run > WHY_AFTER_RUN else []
         if faults:
             head = item[0] if len(item[0]) <= 80 else item[0][:77] + "..."
             fails.append(f"item {k} ({head}): {'; '.join(faults)}")
