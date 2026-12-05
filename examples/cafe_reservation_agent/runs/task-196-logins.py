@@ -27,6 +27,7 @@ after the restart.
 import os
 
 os.environ["MLFLOW_DISABLE_TELEMETRY"] = "true"  # before mlflow is imported, as render.yaml sets it for both services
+os.environ["MLFLOW_DISABLE_AGENT_HINT"] = "1"  # else importing mlflow logs a hint naming this machine's folders
 
 import base64  # noqa: E402
 import http.cookiejar  # noqa: E402

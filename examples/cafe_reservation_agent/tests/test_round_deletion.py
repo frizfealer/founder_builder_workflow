@@ -192,3 +192,31 @@ def test_deletion_refuses_to_start_without_both_its_settings(monkeypatch):
     with pytest.raises(SystemExit) as refused:
         delete_round.main()
     assert "DATABASE_URL" in str(refused.value) and "CAFE_TRACING_URI" in str(refused.value)
+
+
+NOWHERE = "127.0.0.1:9"  # an address where nothing listens
+
+
+def test_deletion_stops_saying_to_run_it_again_when_the_mlflow_server_cannot_be_reached(monkeypatch):
+    """Should exit, naming the MLflow server it could not reach and saying to run it again, when CAFE_TRACING_URI is
+    mistyped."""
+    monkeypatch.setenv("DATABASE_URL", "postgresql://cafe@cafe-db/cafe")
+    monkeypatch.setenv("CAFE_TRACING_URI", f"http://{NOWHERE}")
+    monkeypatch.setattr(delete_round.getpass, "getpass", lambda prompt: OWNER[1])
+    with pytest.raises(SystemExit) as stopped:
+        delete_round.main()
+    assert f"the MLflow server at http://{NOWHERE} could not be reached" in str(stopped.value)
+    assert "Run it again once that is put right" in str(stopped.value)
+
+
+def test_deletion_stops_saying_to_run_it_again_when_the_cafes_database_cannot_be_reached(deployed, monkeypatch):
+    """Should exit, naming the café's database it could not reach and saying to run it again, when DATABASE_URL is
+    wrong."""
+    _, _, uri = deployed
+    monkeypatch.setenv("DATABASE_URL", f"postgresql://cafe@{NOWHERE}/cafe")
+    monkeypatch.setenv("CAFE_TRACING_URI", uri)
+    monkeypatch.setattr(delete_round.getpass, "getpass", lambda prompt: OWNER[1])
+    with pytest.raises(SystemExit) as stopped:
+        delete_round.main()
+    assert "the café's database could not be reached" in str(stopped.value)
+    assert "Run it again once that is put right" in str(stopped.value)

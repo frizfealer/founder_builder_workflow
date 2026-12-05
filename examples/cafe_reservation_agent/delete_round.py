@@ -49,9 +49,15 @@ def main():
     password = getpass.getpass(f"The password of your MLflow login {mlflow_server.OWNER}: ")
     try:
         delete_round(conninfo, MLflow(uri, mlflow_server.OWNER, password))
+        return
     except urllib.error.HTTPError as e:
-        sys.exit(f"The deletion stopped: the MLflow server answered {e.code} {e.reason} to {e.url}. Run it again once "
-                 "that is put right: what it deleted stays deleted, and it goes on from there.")
+        stopped = f"the MLflow server answered {e.code} {e.reason} to {e.url}"
+    except urllib.error.URLError as e:
+        stopped = f"the MLflow server at {uri} could not be reached ({e.reason})"
+    except psycopg.OperationalError as e:
+        stopped = f"the café's database could not be reached ({e})"
+    sys.exit(f"The deletion stopped: {stopped}. Run it again once that is put right: what it deleted stays deleted, "
+             "and it goes on from there.")
 
 
 def delete_round(conninfo, mlflow, say=print):

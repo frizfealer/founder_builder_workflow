@@ -54,9 +54,9 @@ PORT = "PORT"  # set by Render
 HOST_NAME = "RENDER_EXTERNAL_HOSTNAME"  # set by Render: the service's onrender.com host name
 OWNER = "owner"  # the user name of the owner's login, MLflow's admin (AD-8)
 # The permission of every login but the owner's, which is the agent service's alone: EDIT, the least of MLflow's
-# permissions that can update (the table of permissions on MLflow's page above), as recording a trace needs: with READ
-# or with USE in its place, MLflow refused the service's traces (403) when task 196's builder tried each. It reads
-# every trace too: MLflow has no permission that writes without reading (AD-8).
+# permissions that can update, as recording a trace needs: in MLflow 3.18's table of permissions
+# (mlflow/server/auth/permissions.py, READ, USE and EDIT), READ and USE have can_update False and EDIT, the next, True.
+# It reads every trace too: MLflow has no permission that writes without reading (AD-8).
 SERVICE_PERMISSION = "EDIT"
 AUTH_CONFIG_PATH = "MLFLOW_AUTH_CONFIG_PATH"  # read by MLflow's login: the file of its configuration
 SECRET_KEY = "MLFLOW_FLASK_SERVER_SECRET_KEY"  # read by MLflow's login
