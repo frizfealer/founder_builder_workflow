@@ -21,8 +21,9 @@ def ended_unreaped(command):
 
 
 def state(pid):
-    """The process's state as ps gives it, Z for one that has ended and is not yet reaped; empty for none."""
-    return subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+    """The letter of the process's state as ps gives it, Z for one that has ended and is not yet reaped, whatever flags
+    ps adds after it (Linux adds s for a session leader, Zs); empty for none."""
+    return subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()[:1]
 
 
 def test_stop_ends_with_group_whose_leader_ended_unreaped():
