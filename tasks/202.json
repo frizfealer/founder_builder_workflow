@@ -3,7 +3,7 @@
   "title": "Develop-architecture-notes: step 3 asks for one External systems line per system the agent's tools reach, while its done-when line and check_systems.py ask for one per row of the Systems table",
   "item": "Make step 3 of the develop-architecture-notes skill say one rule for the External systems section: one line per row of the spec's Systems table, which its own done-when line and check_systems.py already require.",
   "motivation": "Found by the reviewer of task 199 on 2026-12-04 (tasks/reviews/199-1.md, pre-existing). The café's AI model is a row of the Systems table but is not reached by the agent's tools, so an agent reading step 3's first sentence would leave it out and check_systems.py would fail, as it did before task 199.",
-  "notes": "Drafted by the manager on 2026-12-04 from task 199's review. Proposed: every field is a draft until the owner sets Ready. The likely fix is one sentence of .claude/skills/develop-architecture-notes/SKILL.md, step 3 ('one line per system the agent's tools reach' becomes one line per row of the Systems table in claims.md), so that it agrees with the step's done-when line and with scripts/check_systems.py. No paid call.",
+  "notes": "Drafted by the manager on 2026-12-04 from task 199's review. Proposed: every field is a draft until the owner sets Ready. The likely fix is one sentence of .claude/skills/develop-architecture-notes/SKILL.md, step 3 ('one line per system the agent's tools reach' becomes one line per row of the Systems table in claims.md), so that it agrees with the step's done-when line and with scripts/check_systems.py. No paid call. OWNER'S DECISION 2026-12-04 (chat): Ready. Priority low, on Claude in chat's recommendation.",
   "depends_on": [],
   "source_chat": "",
   "done_means": "(1) Step 3 of .claude/skills/develop-architecture-notes/SKILL.md asks for one External systems line per row of the Systems table in claims.md, and no sentence of the skill asks for one line per system the agent's tools reach. (2) The skill's verify.txt commands and tasks.py lint pass.",
@@ -20,7 +20,7 @@
     "architecture-notes"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-04",
   "finished": "",
   "outside_problems": [
