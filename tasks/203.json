@@ -18,10 +18,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 171148,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-04",
-  "finished": "",
+  "finished": "2026-12-05",
   "outside_needs": [
     "claude-api"
   ],
@@ -37,5 +40,13 @@
     "risk": "Low. The worst case is no visible change on Render, which your check after the deploy shows.",
     "cost": "One builder run and one review. Claude API calls only if the agent's own code changes, under a cap of 2 US dollars. A guess of 400,000 to 800,000 agent tokens; estimates by Claude in chat have run low."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-04 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Written by Claude in chat on 2026-12-04 on the owner's word. Proposed: every field is a draft until the owner sets Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "merged the header change Cache-Control: no-cache, no-transform, made on Render's documentation that its load balancers compress responses with Brotli and gzip",
+      "rejected": "no change, since the service already passed each piece on (the line (1) test passed before the change)",
+      "why": "Line (2) asks for the change Render's documentation points to when the service is right, and compression is the one hold the documentation names.",
+      "would_change": "if your check on Render still shows the text events in one millisecond with no content-encoding header, which points to the Claude API sending the short reply in one burst."
+    }
+  ]
 }

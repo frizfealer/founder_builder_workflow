@@ -361,7 +361,10 @@ class _Handler(BaseHTTPRequestHandler):
         """An event stream answering the request, its headers sent."""
         self.send_response(status)
         self.send_header("Content-Type", "text/event-stream")
-        self.send_header("Cache-Control", "no-cache")
+        # no-transform forbids a proxy to compress the stream (RFC 9110, 7.7; RFC 9111, 5.2.2.6): Render's load
+        # balancers compress responses with Brotli and gzip (https://render.com/docs/web-services, read 2026-12-05),
+        # and a compressor may hold events back until it has enough to compress (task 203)
+        self.send_header("Cache-Control", "no-cache, no-transform")
         self.send_header("X-Accel-Buffering", "no")  # asks a proxy in between to pass each event on as it comes
         self.end_headers()
         return _EventStream(self.wfile)
