@@ -1,0 +1,41 @@
+{
+  "id": 203,
+  "title": "Café: the reply reaches the page piece by piece on Render, not all at once",
+  "item": "Find where the pieces of a streamed reply are held between the model and the visitor's page on Render, by comparing a local run of the service with the deployed one, and fix it so the page shows the reply as it is written (AD-6, D12)",
+  "motivation": "Seen by the owner on 2026-12-04 in his own test on Render: in Chrome's EventStream view of one turn, the 'working' event came at 21:51:58.968 and all eight 'text' events at 21:52:03.565, the same millisecond, with 'message' and 'end' at 21:52:03.579. He decided replies stream by default (AD-6, D12). The service sends Content-Type text/event-stream, Cache-Control no-cache and X-Accel-Buffering no, and flushes each event (serve.py); nobody tested that on Render.",
+  "notes": "Written by Claude in chat on 2026-12-04 on the owner's yes. Proposed: every field is a draft until the owner sets Ready. TWO CANDIDATES, not told apart yet: (a) Render's front proxy holds the events, for example to compress the response; (b) the service or the conversation hands the pieces over only when the model call ends. STEP 1 needs no model and no Render: a test of the service with a stand-in model whose stream gives its pieces a set time apart, reading the response as it arrives, shows whether each 'text' event leaves the service when its piece comes; if not, the fault is (b) and is fixed here. STEP 2, if step 1 shows the service is right: the fault is between the service and the browser. The builder reads Render's documentation on streamed responses and server-sent events, and changes what the service sends (for example a header that forbids transforming or compressing the response) on what the documentation says, citing it; it cannot test Render itself. THE OWNER'S PART, named as his: after the merge he deploys cafe-agent when no conversation is open and reads the EventStream view of one turn again; the task's report tells him what to look for. The reply's text and everything the agent does stay as they are. PAID CALLS only if a file under cafe_agent/ changes, which voids the gate's saved runs: then the gate of line (4), under the cap. RUNS ON THE OWNER'S MAC for that reason. The reply is short, so the visible gain is a fraction of a second of a turn of about 4.6 seconds; most of a turn is its model and tool calls before the reply.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) A test with no model, against the running service, gives a stand-in model whose stream yields its pieces at least 200 ms apart and shows each 'text' event reaches the reader before the next piece is produced; the builder's report says whether this test failed before the task's change. (2) If it failed, the service or the conversation is changed so it passes. If it passed, the report names what Render's documentation says holds a streamed response back and the change made for it, with the documentation cited, or says plainly that none was found and nothing was changed. (3) The report tells the owner how to check the result on Render: deploy cafe-agent, send one message, and read the times of the 'text' events. (4) Only if a file under examples/cafe_reservation_agent/cafe_agent/ changes: `cd .claude/skills/agent-spec-to-pytest-bdd/examples/cafe && uv run python gate.py --task <this task's id> --cap 2 SC-08 SC-34` exits 0, and the report gives the spend. (5) No spec file changes; tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-04",
+  "finished": "",
+  "outside_needs": [
+    "claude-api"
+  ],
+  "summary": {
+    "why": "You decided replies should stream, and in your own test on Render the whole reply arrived in one millisecond after 4.6 seconds of 'working'. This was seen, not feared. If the task is dropped, testers still get correct replies, a fraction of a second later than they could, and the decision stays unmet.",
+    "what": [
+      "A test shows whether the service itself sends each piece of a reply as it comes.",
+      "If it does not, the service is fixed. If it does, the builder changes what the service sends so Render's proxy passes pieces on, from Render's own documentation.",
+      "You then deploy and read the same timing column again to confirm."
+    ],
+    "outcome": "On Render the reply appears on the page as it is written.",
+    "scope": "The web service and, only if needed, how the conversation hands pieces on. What the agent says and does is unchanged.",
+    "risk": "Low. The worst case is no visible change on Render, which your check after the deploy shows.",
+    "cost": "One builder run and one review. Claude API calls only if the agent's own code changes, under a cap of 2 US dollars. A guess of 400,000 to 800,000 agent tokens; estimates by Claude in chat have run low."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-04 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+}
