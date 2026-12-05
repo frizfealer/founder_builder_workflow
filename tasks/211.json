@@ -23,10 +23,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 336845,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-05",
-  "finished": "",
+  "finished": "2026-12-05",
   "summary": {
     "why": "You said UI design is the part you are least sure of, and no step of the workflow produces a look. This is a gap seen in planning, not a failure. If dropped, the first builder picks the look by default and you judge it only after it is built.",
     "what": [
@@ -40,5 +43,25 @@
     "risk": "Low. The worst case is three versions you like none of, which costs one more run; the prototype is thrown away either way.",
     "cost": "One builder run and one review, no Claude API calls. Task 158, which copied to-tickets into the repo, used 389,429 agent tokens; the three versions come on top, so a guess of 500,000 to 900,000, and estimates by Claude in chat have run low."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-05 on the owner's word ('Yes, please'). Set Ready by the owner on 2026-12-05 ('ready for 208 and 211')."
+  "draft_note": "Written by Claude in chat on 2026-12-05 on the owner's word ('Yes, please'). Set Ready by the owner on 2026-12-05 ('ready for 208 and 211').",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/211-1.md) on the builder's decision that line (5)'s name check skips tasks/",
+      "rejected": "RULING: FAILS",
+      "why": "Line (5) was written to prove this task's work uses nothing of the reference app, and the one hit the skip hides is tasks/208.json, which the branch could not change.",
+      "would_change": "if you read line (5) as repo-wide, so the name in tasks/208.json counts against task 211."
+    },
+    {
+      "chosen": "no Proposed task for the reference app's name in tasks/208.json's motivation (a pre-existing finding of tasks/reviews/211-1.md)",
+      "rejected": "a Proposed task to remove the name from tasks/208.json",
+      "why": "Task 208 is parked for you and its own line (3), which you verify, already requires the repo to hold no name of the reference app.",
+      "would_change": "if task 208 merges with the name still in its motivation."
+    },
+    {
+      "chosen": "left open the fix-pass reviewer's minor finding that the prototype README does not say check.py needs the network (tasks/reviews/211-2.md)",
+      "rejected": "a second fix pass",
+      "why": "The manager runs one fix pass per task; a finding the pass leaves open stays in the review file and creates no task.",
+      "would_change": "if the check is ever run offline by a later task."
+    }
+  ]
 }

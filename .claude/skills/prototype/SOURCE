@@ -1,0 +1,9 @@
+Source: https://github.com/mattpocock/skills, folder skills/engineering/prototype/
+Version: commit f72828b1963140a33111a18bb3c4c64ebac305bc (2026-12-05); the folder last changed at
+328fd0e646d0e2dc2dc3ed9cbee6d88bf99be9c7 (2026-12-04)
+Copied: 2026-12-05, the whole folder, with no edit (task 211): SKILL.md, UI.md, LOGIC.md and
+agents/openai.yaml are the source's text unchanged.
+Licence: MIT, Copyright (c) 2026 Matt Pocock. LICENSE beside this file is the source repo's
+LICENSE, copied unchanged; the MIT licence allows the copy and asks that its notice stay with it.
+To update: copy the folder and LICENSE again from the source at a newer commit, then change the
+version line above.

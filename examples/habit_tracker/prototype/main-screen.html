@@ -1,0 +1,328 @@
+<!doctype html>
+<!--
+  PROTOTYPE, THROWAWAY (task 211). Three versions of the habit tracker's main screen, switchable
+  with ?variant=A|B|C and the bar at the bottom, on a page of their own: the product has no page
+  yet, so this is the prototype skill's last resort (UI.md, sub-shape B), not a version placed in
+  an existing page. Every version shows the same made-up data: six habits and 90 days of check-ins
+  with gaps, ending on a fixed today, 5 December 2026. State lives in memory only; a reload starts
+  over. Open by double click, or `open examples/habit_tracker/prototype/main-screen.html`.
+  The product never serves this file, so the switcher has no production gate. The slice that
+  builds the chosen look removes this folder.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype: main screen, three versions</title>
+<style>
+  :root {
+    --ink: #1F2B38;
+    --muted: #66727F;
+    --line: #D6DCD9;
+    --paper: #F1F4F2;
+    --sheet: #FBFCFB;
+    --today: #E2A72E;
+    font-family: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+    font-feature-settings: "tnum" 1, "lnum" 1;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; }
+  h1, h2, p { margin: 0; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--today); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* ---------- A: Today list ---------- */
+  .va { max-width: 680px; margin: 0 auto; padding: 64px 24px 120px; }
+  .va h1 { font-size: 2.6rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+  .va-sub { margin-top: 8px; font-size: 1.15rem; color: var(--muted); }
+  .va-list { list-style: none; margin: 40px 0 0; padding: 0; }
+  .va-row { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 20px;
+            padding: 18px 0; border-top: 1px solid var(--line); }
+  .va-row:last-child { border-bottom: 1px solid var(--line); }
+  .va-check { width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--c);
+              background: transparent; cursor: pointer; position: relative; transition: background .15s; }
+  .va-check[aria-pressed="true"] { background: var(--c); }
+  .va-check[aria-pressed="true"]::after { content: ""; position: absolute; left: 17px; top: 12px;
+              width: 13px; height: 22px; border: solid #fff; border-width: 0 4px 4px 0; transform: rotate(45deg); }
+  .va-name { font-size: 1.3rem; font-weight: 600; }
+  .va-meta { margin-top: 4px; color: var(--muted); font-size: .95rem; }
+  .va-weeks { display: flex; align-items: flex-end; gap: 3px; height: 40px; }
+  .va-week { width: 7px; background: var(--c); border-radius: 2px 2px 0 0; }
+  .va-week.none { background: var(--line); height: 2px !important; }
+  .va-foot { margin-top: 20px; color: var(--muted); font-size: .9rem; }
+
+  /* ---------- B: Habit sheet ---------- */
+  .vb { padding: 48px 32px 120px; }
+  .vb-head { display: flex; align-items: baseline; gap: 24px; flex-wrap: wrap; max-width: 1240px; margin: 0 auto; }
+  .vb h1 { font-size: 1.8rem; font-weight: 600; }
+  .vb-sub { color: var(--muted); }
+  .vb-wrap { overflow-x: auto; max-width: 1240px; margin: 24px auto 0; background: var(--sheet);
+             border: 1px solid var(--line); border-radius: 6px; }
+  .vb-sheet { display: grid; grid-template-columns: 200px repeat(90, 9px) 64px; column-gap: 1px;
+              padding: 16px 16px 20px 0; min-width: max-content; }
+  .vb-name { position: sticky; left: 0; background: var(--sheet); padding: 0 16px; display: flex;
+             align-items: center; gap: 10px; font-weight: 600; font-size: .95rem; min-height: 44px; }
+  .vb-swatch { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex: none; }
+  .vb-month { font-size: .8rem; color: var(--muted); padding-bottom: 6px; white-space: nowrap; }
+  .vb-total { display: flex; align-items: flex-end; height: 44px; }
+  .vb-total span { display: block; width: 100%; background: var(--ink); opacity: .78; border-radius: 1px; }
+  .vb-cell { display: flex; align-items: center; justify-content: center; min-height: 44px; }
+  .vb-cell.monday { box-shadow: inset 1px 0 0 var(--line); }
+  .vb-cell.done::before { content: ""; width: 3px; height: 26px; border-radius: 2px; background: var(--c); }
+  .vb-cell.missed::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: #B9C1C4; }
+  .vb-cell.today { background: #FBEFD3; }
+  button.vb-cell { border: 0; padding: 0; cursor: pointer; }
+  button.vb-cell.missed::before { width: 8px; height: 8px; background: transparent; border: 2px solid var(--c); }
+  .vb-rate { display: flex; align-items: center; justify-content: flex-end; font-size: .95rem; min-height: 44px; }
+  .vb-label { color: var(--muted); font-weight: 400; }
+  .vb-key { max-width: 1240px; margin: 14px auto 0; color: var(--muted); font-size: .9rem; }
+
+  /* ---------- C: Day calendar ---------- */
+  .vc { display: grid; grid-template-columns: minmax(0, 480px) 360px; gap: 48px; justify-content: center;
+        padding: 48px 24px 120px; align-items: start; }
+  .vc h1 { font-size: 1.8rem; font-weight: 600; }
+  .vc-sub { margin-top: 6px; color: var(--muted); }
+  .vc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 24px; }
+  .vc-dow { text-align: center; font-size: .85rem; color: var(--muted); padding-bottom: 4px; }
+  .vc-day { aspect-ratio: 1; border: 0; background: transparent; border-radius: 50%; cursor: pointer;
+            position: relative; padding: 0; display: grid; place-items: center; }
+  .vc-day svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .vc-num { font-size: .85rem; color: var(--muted); position: relative; }
+  .vc-day.full .vc-num { color: var(--ink); font-weight: 600; }
+  .vc-day[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 2px var(--ink); }
+  .vc-day.is-today .vc-num { color: var(--ink); font-weight: 700; }
+  .vc-newmonth { font-weight: 600; color: var(--ink); }
+  .vc-panel { background: var(--sheet); border: 1px solid var(--line); border-radius: 18px; padding: 28px;
+              position: sticky; top: 24px; }
+  .vc-panel h2 { font-size: 1.5rem; font-weight: 600; }
+  .vc-count { margin-top: 4px; color: var(--muted); }
+  .vc-list { list-style: none; padding: 0; margin: 20px 0 0; }
+  .vc-item { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .vc-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--c); flex: none; }
+  .vc-dot.done { background: var(--c); }
+  .vc-item-name { flex: 1; }
+  .vc-state { color: var(--muted); font-size: .9rem; }
+  .vc-toggle { border: 1px solid var(--ink); background: transparent; border-radius: 999px; padding: 6px 14px;
+               cursor: pointer; font-size: .9rem; }
+  .vc-toggle[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  @media (max-width: 960px) { .vc { grid-template-columns: minmax(0, 480px); } .vc-panel { position: static; } }
+
+  /* ---------- the switcher: prototype chrome, not part of any version ---------- */
+  .switcher { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex;
+              align-items: center; gap: 4px; background: rgba(15, 15, 15, .9); color: #fff; border-radius: 999px;
+              padding: 6px; box-shadow: 0 6px 24px rgba(0, 0, 0, .3); font-family: system-ui, sans-serif;
+              font-size: 14px; z-index: 10; }
+  .switcher button { background: transparent; border: 0; color: #fff; width: 34px; height: 34px;
+                     border-radius: 50%; cursor: pointer; font-size: 18px; }
+  .switcher button:hover { background: rgba(255, 255, 255, .15); }
+  .switcher span { padding: 0 10px; min-width: 150px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<nav class="switcher" aria-label="Prototype versions">
+  <button id="prev" aria-label="Previous version">&lsaquo;</button>
+  <span id="label"></span>
+  <button id="next" aria-label="Next version">&rsaquo;</button>
+</nav>
+<script>
+// ---------- the made-up data, the same for every version ----------
+const DAYS = 90;
+const TODAY = new Date(2026, 11, 5); // fixed, so every version and every screenshot shows the same days
+const dates = Array.from({ length: DAYS }, (_, i) => {
+  const d = new Date(TODAY);
+  d.setDate(d.getDate() - (DAYS - 1 - i));
+  return d;
+});
+const T = DAYS - 1; // index of today
+
+const HABITS = [
+  { id: "walk",    name: "Walk 20 minutes",            colour: "#4C8A5A", start: 0,  keep: .86, pick: .55 },
+  { id: "water",   name: "Glass of water first thing", colour: "#4F5BA6", start: 0,  keep: .93, pick: .7 },
+  { id: "read",    name: "Read 10 pages",              colour: "#2C7896", start: 0,  keep: .78, pick: .4 },
+  { id: "stretch", name: "Stretch before bed",         colour: "#B06F24", start: 0,  keep: .66, pick: .3 },
+  { id: "phone",   name: "No phone after 10 pm",       colour: "#A9473A", start: 21, keep: .72, pick: .35 },
+  { id: "spanish", name: "Spanish practice",           colour: "#86497F", start: 48, keep: .82, pick: .5 },
+];
+const TRIP = [52, 57];     // six days away: only the glass of water kept
+const LAPSE = [20, 33];    // stretching stopped for two weeks
+const DONE_TODAY = ["walk", "water"];
+
+function seeded(seed) { // mulberry32: the same check-ins on every load
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rand = seeded(211);
+const checks = {};
+for (const h of HABITS) {
+  checks[h.id] = new Set();
+  let prev = true;
+  for (let i = h.start; i < T; i++) {
+    const away = i >= TRIP[0] && i <= TRIP[1] && h.id !== "water";
+    const lapsed = h.id === "stretch" && i >= LAPSE[0] && i <= LAPSE[1];
+    const done = !away && !lapsed && rand() < (prev ? h.keep : h.pick);
+    if (done) checks[h.id].add(i);
+    prev = done;
+  }
+  if (DONE_TODAY.includes(h.id)) checks[h.id].add(T);
+}
+
+const done = (h, i) => checks[h.id].has(i);
+const started = (h, i) => i >= h.start;
+function toggleToday(id) {
+  const s = checks[id];
+  s.has(T) ? s.delete(T) : s.add(T);
+  render();
+}
+function streak(h) { // days in a row, counted from today, or from yesterday while today is still open
+  let i = done(h, T) ? T : T - 1, n = 0;
+  while (i >= h.start && done(h, i)) { n++; i--; }
+  return n;
+}
+function best(h) {
+  let run = 0, top = 0;
+  for (let i = h.start; i <= T; i++) { run = done(h, i) ? run + 1 : 0; top = Math.max(top, run); }
+  return top;
+}
+const rate = h => Math.round(100 * checks[h.id].size / (DAYS - h.start));
+const doneOn = i => HABITS.filter(h => done(h, i)).length;
+const fmt = (d, opts) => d.toLocaleDateString("en-GB", opts);
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+// ---------- A: Today list. The eye meets today's six check-ins. ----------
+function VariantA() {
+  const weeks = []; // 7-day blocks ending today, oldest first; the oldest holds the remainder
+  for (let end = T; end >= 0; end -= 7) weeks.unshift([Math.max(0, end - 6), end]);
+  const rows = HABITS.map(h => {
+    const bars = weeks.map(([a, b]) => {
+      const open = [];
+      for (let i = a; i <= b; i++) if (started(h, i)) open.push(i);
+      if (!open.length) return `<span class="va-week none" style="height:2px"></span>`;
+      const n = open.filter(i => done(h, i)).length;
+      return `<span class="va-week" style="height:${Math.max(2, 40 * n / 7)}px" title="${n} of ${open.length} days"></span>`;
+    }).join("");
+    const s = streak(h);
+    return `<li class="va-row" style="--c:${h.colour}">
+      <button class="va-check" data-toggle="${h.id}" aria-pressed="${done(h, T)}" aria-label="${h.name}, done today"></button>
+      <div><div class="va-name">${h.name}</div>
+        <div class="va-meta">${s ? plural(s, "day") + " in a row" : "Not kept yesterday"}, best run ${best(h)}</div></div>
+      <div class="va-weeks" aria-label="Days done in each of the last 13 weeks">${bars}</div>
+    </li>`;
+  }).join("");
+  return `<main class="va">
+    <h1>${fmt(TODAY, { weekday: "long", day: "numeric", month: "long" })}</h1>
+    <p class="va-sub">${doneOn(T)} of ${HABITS.length} done today</p>
+    <ol class="va-list">${rows}</ol>
+    <p class="va-foot">Each bar is one week of the last 13: the taller, the more days kept.</p>
+  </main>`;
+}
+
+// ---------- B: Habit sheet. The eye meets the pattern of all six habits over 90 days. ----------
+function VariantB() {
+  const cells = [];
+  cells.push(`<div></div>`);
+  dates.forEach((d, i) => {
+    const first = i === 0 || d.getDate() === 1;
+    cells.push(`<div class="vb-month">${first ? fmt(d, { month: "short" }) : ""}</div>`);
+  });
+  cells.push(`<div class="vb-month" style="text-align:right">Kept</div>`);
+  cells.push(`<div class="vb-name vb-label">Habits done</div>`);
+  dates.forEach((d, i) => cells.push(
+    `<div class="vb-total" title="${fmt(d, { day: "numeric", month: "short" })}: ${doneOn(i)} of 6"><span style="height:${6 * doneOn(i) + 1}px"></span></div>`));
+  cells.push(`<div></div>`);
+  for (const h of HABITS) {
+    cells.push(`<div class="vb-name" style="--c:${h.colour}"><span class="vb-swatch"></span>${h.name}</div>`);
+    dates.forEach((d, i) => {
+      const state = !started(h, i) ? "" : done(h, i) ? "done" : "missed";
+      const cls = `vb-cell ${state} ${d.getDay() === 1 ? "monday" : ""} ${i === T ? "today" : ""}`;
+      cells.push(i === T
+        ? `<button class="${cls}" style="--c:${h.colour}" data-toggle="${h.id}" aria-pressed="${done(h, T)}" aria-label="${h.name}, done today"></button>`
+        : `<div class="${cls}" style="--c:${h.colour}" title="${h.name}, ${fmt(d, { day: "numeric", month: "short" })}"></div>`);
+    });
+    cells.push(`<div class="vb-rate">${rate(h)}%</div>`);
+  }
+  return `<main class="vb">
+    <div class="vb-head"><h1>Your last 90 days</h1>
+      <p class="vb-sub">${fmt(dates[0], { day: "numeric", month: "long" })} to ${fmt(TODAY, { day: "numeric", month: "long" })}, ${doneOn(T)} of 6 done today</p></div>
+    <div class="vb-wrap"><div class="vb-sheet">${cells.join("")}</div></div>
+    <p class="vb-key">A stroke is a day kept, a dot a day missed. The shaded column is today: tap a circle in it to check in.</p>
+  </main>`;
+}
+
+// ---------- C: Day calendar. The eye meets each day as a whole, and one chosen day. ----------
+let selected = T;
+function ring(i) {
+  const r = 44, c = 2 * Math.PI * r, part = c / HABITS.length, gap = 5;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${HABITS.map((h, k) => !started(h, i) ? "" :
+    `<circle cx="50" cy="50" r="${r}" fill="none" stroke-width="7" stroke="${done(h, i) ? h.colour : "#DCE1DF"}"
+      stroke-dasharray="${part - gap} ${c}" stroke-dashoffset="${-k * part}" stroke-linecap="round"/>`).join("")}</svg>`;
+}
+function VariantC() {
+  const lead = (dates[0].getDay() + 6) % 7; // Monday first
+  const cells = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(d => `<div class="vc-dow">${d}</div>`);
+  for (let k = 0; k < lead; k++) cells.push(`<div></div>`);
+  dates.forEach((d, i) => {
+    const open = HABITS.filter(h => started(h, i)).length;
+    const cls = `vc-day ${doneOn(i) === open ? "full" : ""} ${i === T ? "is-today" : ""}`;
+    const num = d.getDate() === 1 ? `<span class="vc-newmonth">${fmt(d, { month: "short" })}</span>` : d.getDate();
+    cells.push(`<button class="${cls}" data-select="${i}" aria-pressed="${i === selected}"
+      aria-label="${fmt(d, { day: "numeric", month: "long" })}, ${doneOn(i)} of ${open} done">${ring(i)}<span class="vc-num">${num}</span></button>`);
+  });
+  const d = dates[selected];
+  const open = HABITS.filter(h => started(h, selected));
+  const items = HABITS.map(h => {
+    const state = !started(h, selected) ? "Not started yet" : done(h, selected) ? "Done" : "Missed";
+    const right = selected === T
+      ? `<button class="vc-toggle" data-toggle="${h.id}" aria-pressed="${done(h, T)}">${done(h, T) ? "Done" : "Mark done"}</button>`
+      : `<span class="vc-state">${state}</span>`;
+    return `<li class="vc-item" style="--c:${h.colour}"><span class="vc-dot ${done(h, selected) ? "done" : ""}"></span>
+      <span class="vc-item-name">${h.name}</span>${right}</li>`;
+  }).join("");
+  return `<main class="vc">
+    <section><h1>Every day since ${fmt(dates[0], { day: "numeric", month: "long" })}</h1>
+      <p class="vc-sub">Each ring is one day: a coloured part for every habit kept.</p>
+      <div class="vc-grid">${cells.join("")}</div></section>
+    <aside class="vc-panel"><h2>${selected === T ? "Today" : fmt(d, { weekday: "long" })}, ${fmt(d, { day: "numeric", month: "long" })}</h2>
+      <p class="vc-count">${doneOn(selected)} of ${open.length} done</p>
+      <ul class="vc-list">${items}</ul></aside>
+  </main>`;
+}
+
+// ---------- the switcher ----------
+const VARIANTS = [["A", "Today list", VariantA], ["B", "Habit sheet", VariantB], ["C", "Day calendar", VariantC]];
+let current = Math.max(0, VARIANTS.findIndex(([k]) => k === new URLSearchParams(location.search).get("variant")));
+function render() {
+  const [key, name, view] = VARIANTS[current];
+  document.getElementById("root").innerHTML = view();
+  document.getElementById("label").textContent = `${key} (${name})`;
+  document.body.dataset.variant = key;
+}
+function go(step) {
+  current = (current + step + VARIANTS.length) % VARIANTS.length;
+  history.replaceState(null, "", `?variant=${VARIANTS[current][0]}`);
+  render();
+}
+document.getElementById("prev").onclick = () => go(-1);
+document.getElementById("next").onclick = () => go(1);
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input, textarea, [contenteditable]")) return;
+  if (e.key === "ArrowLeft") go(-1);
+  if (e.key === "ArrowRight") go(1);
+});
+document.getElementById("root").addEventListener("click", e => {
+  const t = e.target.closest("[data-toggle], [data-select]");
+  if (!t) return;
+  if (t.dataset.toggle) toggleToday(t.dataset.toggle);
+  else { selected = Number(t.dataset.select); render(); }
+});
+render();
+</script>
+</body>
+</html>

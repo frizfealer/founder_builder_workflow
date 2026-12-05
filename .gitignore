@@ -13,3 +13,5 @@ build/
 examples/**/*.html
 # but the café agent service's chat page is source, which serve.py serves
 !examples/cafe_reservation_agent/chat.html
+# and the habit tracker's throwaway prototype is source, opened by double click (task 211)
+!examples/habit_tracker/prototype/main-screen.html
