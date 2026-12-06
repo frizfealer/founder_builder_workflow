@@ -23,7 +23,7 @@
     "architecture-notes"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-05",
   "finished": "",
   "outside_problems": [
@@ -51,7 +51,7 @@
     "risk": "Medium. It changes what the spec skill asks a spec to list; the worst case is a spec that lists a system the design does not need, which a review would show.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 60,000 to 150,000 agent tokens: task 202, a one-sentence skill change, used about 92,000."
   },
-  "draft_note": "Drafted by the manager on 2026-12-05 from the pre-existing problems in task 202's review. Proposed: every field is a draft until the owner sets Ready.",
+  "draft_note": "Drafted by the manager on 2026-12-05 from the pre-existing problems in task 202's review. Proposed: every field is a draft until the owner sets Ready. Set Ready by the owner on 2026-12-06.",
   "decided_for_you": [
     {
       "chosen": "widen agent-spec's Systems table to every system the agent's program reaches, matching the café spec",
