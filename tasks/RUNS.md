@@ -1,5 +1,43 @@
 # Manager runs
 
+## Run 2026-12-06 16:03
+
+Stopped because: no task to take.
+
+### Done
+- task 212: Agent-spec and the architecture-notes template: say that the Systems table holds every system the agent's program reaches, the AI model included, not only the systems its tools reach; merge f23d05b; tokens 188737 (task total 188737; main session: not recorded)
+- branch task/212 deleted, last commit 10f0bb3b0408fe7a4c1cdfe0338dbfdcbe7ec64a
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 212: agent-spec's ledger row 2, its first interview question and the claims template now say the Systems table holds every system the agent's program reaches, through its tools or with no tool, such as the AI model. The template's tools cell gains the form "none: the agent's program calls it <when>", which the café spec's AI model row already uses. The notes template's External systems line ends "or none when no tool does". The café spec is unchanged. The review found two explainer pages, learning/agent-spec-skill.html and learning/agent-spec-skill-guide.html, made stale by the change; the fix pass updated them (tasks/reviews/212-2.md). Two earlier problems are now task 213.
+
+### Tokens
+- task 212: 188737
+- total: 188737
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 212: chose to also reword agent-spec's first interview question and the template's tools cell over changing only the lines the notes named, because the first question also limited the table to systems the tools reach, which line (1) forbids; would change if you want the diff held to the noted lines.
+- task 212: chose "or none when no tool does" for the notes template over the notes' bare "or none", because the bare form could be read as no responsibility; would change if you prefer the notes' exact text.
+- task 212: chose a fix pass on the two learning/ pages without adding them to may_edit, over leaving them stale, because the review found them stale only because of this change (rule 2) and neither is a protected path, while may_edit is your field on a Ready task; would change if you want may_edit to list every file a task touches.
+
+### Parked
+- none.
+
+### Needs you
+- task 213 (Proposed): The agent-spec eval's FORMAT.md and the architecture-notes explainer page: stop limiting the Systems table to the systems the agent's tools reach. Ready, change or drop.
+  - Why: Two documents still say the Systems table lists only systems the agent's tools reach, while agent-spec, since task 212, says it lists every system the agent's program reaches, the AI model included. The reviewer of task 212 found them on 2026-12-06; it is a risk, not a failure seen in a run. If not done, the agent-spec eval's format description contradicts the skill it measures, and a reader of the explainer page is told of a contradiction that no longer exists.
+  - What:
+    - The agent-spec eval's format description says the Systems table holds every system the agent's program reaches, including one no tool calls.
+    - The architecture-notes explainer page no longer reports the Systems contradiction as open.
+  - Outcome: No document in the repo limits the Systems table to the systems the agent's tools reach.
+  - Scope: Changes one sentence of eval/agent-spec/new-format/FORMAT.md and one point of learning/architecture-notes-skill.html. Leaves the eval's grader, seeded specs and results alone.
+  - Risk: Low. One sentence of a format description and one point of an explainer page; neither is read by a check.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 50,000 to 120,000 agent tokens: task 212 used about 160,000 with a fix pass.
+
 ## Run 2026-12-05 17:33
 
 Stopped because: no task to take.
