@@ -1,7 +1,7 @@
 # Habit tracker: what the reference app does
 
-The reference app is HabitKit. This page describes its screens and flows in our own words. No
-screenshot, icon or text of the app is kept in this repo; the owner's screenshots stay on his Mac
+This page describes the reference app's screens and flows in our own words. No screenshot,
+icon, name or text of the app is kept in this repo; the owner's screenshots stay on his Mac
 (owner, 2026-12-05). Sources so far: the app's public App Store page, read on 2026-12-06, and three
 screenshots of the habit form the owner showed in chat on 2026-12-06.
 

@@ -1,8 +1,8 @@
 # Habit tracker: decisions
 
 Builders read this page in place of a spec (task 208). Each line names who decided it. "Owner
-accepted" means the owner said yes in chat to a recommendation by Claude. The reference app is
-HabitKit; what it does is described in `reference-flows.md`.
+accepted" means the owner said yes in chat to a recommendation by Claude. What the reference
+app does is described in `reference-flows.md`.
 
 ## (a) Version 1
 
