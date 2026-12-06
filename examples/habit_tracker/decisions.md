@@ -10,15 +10,17 @@ Use cases that are in (owner, 2026-12-06):
 
 1. A user creates a habit with a name, a colour and an icon.
 2. A user checks a habit in for today, and undoes it.
-3. A user sees each habit as a grid, one tile per day.
+3. A user sees today's habits in a list, and each habit's history day by day.
 4. A user marks or clears a past day.
 5. A user sees a habit's current and best streak.
-6. A user edits, archives and restores a habit. Archiving hides it and keeps its history.
+6. A user edits, archives and restores a habit, and drags habits into the order they want.
+   Archiving hides a habit and keeps its history (reordering: owner, 2026-12-06).
 7. A visitor signs in, and a user pays for the full version on the website. The free version
    allows three active habits (owner accepted, 2026-12-06; the number is a guess to revise once
    real users arrive).
-8. A user sets a goal per habit: every day, a number per week, or a number per month. The streak
-   counts the periods in which the goal was met (owner, 2026-12-06).
+8. A user sets how often a habit is due: every day, chosen days of the week (any of the seven),
+   a number per week, or a number per month. The streak counts the periods in which the goal was
+   met (owner, 2026-12-06).
 9. A user downloads their history as a file and loads such a file back. Import reads our own
    export file only. Both are free (owner, 2026-12-06).
 10. A user turns on an email reminder for a habit. Reminders are off until turned on
@@ -28,20 +30,22 @@ Use cases that are in (owner, 2026-12-06):
 12. A user tracks a habit by measure: an amount with a unit the user names, against a daily goal
     (owner, 2026-12-06).
 
+13. A user puts a habit in one or several categories, from a ready-made list or ones they create,
+    as the reference app does (owner, 2026-12-06). The ready-made list uses plain words of the
+    same kind with our own icons.
+
 Left out of version 1 (owner accepted, 2026-12-06): notes on a check-in, widgets, themes, browser
 notices, an iOS app, backup to the user's Google Drive, and reading other apps' export files.
-
-Not yet put to the owner, left out by Claude's draft: categories for habits, reordering habits,
-and habits on set weekdays only.
 
 Build order (owner accepted, 2026-12-06). The owner uses the product daily from step 3 and decides
 at step 4 whether a stranger is invited to pay then or after step 6.
 
 1. Tracer: one check-in, on the live address.
 2. Sign-in.
-3. Habits, the grid, past days, the daily streak and archiving, tracked as yes or no.
+3. Habits, the main screen and the history view, past days, the daily streak, archiving,
+   reordering and categories, tracked as yes or no.
 4. Payment and the free limit.
-5. Goals per week and per month.
+5. Chosen days of the week, and goals per week and per month.
 6. Tracking by count and by measure.
 7. Export and import.
 8. Email reminders.
@@ -52,11 +56,11 @@ All rows: owner accepted, 2026-12-06.
 
 | Point | The reference app | Ours |
 |---|---|---|
-| Name and look | Its own | Our own name, not chosen yet, and the look the owner picks from the prototype of task 211 |
+| Name and look | Its own, a grid of tiles | Our own name, not chosen yet. The first screen is version A of task 211's prototype, the list of today's habits; a second view shows history over a longer time, as version B or C, not chosen yet (owner, 2026-12-06) |
 | Platform | A phone app | A website first, an iOS app after |
 | Account | No account; data stays on the phone, backed up to the user's iCloud | Sign-in required, with Google or a link sent by email; data in our own database |
 | Payment | Through the app store | On the website, through a payment provider |
-| Price | Monthly, yearly and lifetime | Monthly and yearly only; the amounts are set at the payment step |
+| Price | Monthly, yearly and lifetime | Monthly and yearly only, starting at 3 US dollars a month and 20 a year (owner accepted, 2026-12-06) |
 
 No lifetime price, because a website has a hosting cost for each user for as long as they stay.
 
@@ -70,6 +74,8 @@ All rules: owner accepted, 2026-12-06, but rule 5b's "on tap" setting, which the
 3. **When a streak breaks.** A streak counts periods in a row that ended today or in the period
    before, so an unfinished day, week or month does not break it.
 4. **Which days can be changed.** Any day from the habit's creation to today. No future day.
+   - **4a. A day that is not due.** For a habit due on chosen days of the week, a check-in on
+     another day is allowed and shown, and neither extends nor breaks the streak.
 5. **What is stored.** One record per habit per day, holding an amount. A yes-or-no habit stores 1.
    Two open tabs cannot create two records for one day.
    - **5a. A done day.** A day counts as done when its amount reaches the habit's daily goal.

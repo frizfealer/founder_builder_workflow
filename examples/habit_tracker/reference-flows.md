@@ -19,7 +19,10 @@ is a day the habit was done. The store page also names a compact layout and a mo
   when the goal is reached a tap opens an editor. Measure: an amount with a unit the user types,
   against a daily goal.
 - Reminder: a time of day. The store page says the paid version allows up to three per habit.
-- Categories: none by default.
+- Categories: none by default. Seen in a fourth screenshot (owner, 2026-12-06): a habit takes
+  one or several; twelve are ready-made, nine by topic (fitness, art, study, health, social,
+  finances, work, nutrition, other) and three by time of day (morning, day, evening); the user
+  can create their own.
 
 **Streaks.** The app shows a current streak and a best streak, counted against the habit's
 repeat goal.
@@ -42,6 +45,7 @@ The owner captures these, for use cases 1 to 6 of `decisions.md` first:
 - Marking or clearing a past day.
 - Where the streaks are shown, and what a missed day looks like.
 - Editing a habit, and the archive list.
+- What categories do on the dashboard, once a habit has one.
 - What the free version limits, and where the offer to pay appears.
 - The first screen a new user sees, with no habit yet.
 - Notes on a day, statistics, themes and widgets, which version 1 leaves out.
