@@ -56,7 +56,7 @@ All rows: owner accepted, 2026-12-06.
 
 | Point | The reference app | Ours |
 |---|---|---|
-| Name and look | Its own, a grid of tiles | Our own name, not chosen yet. The first screen is version A of task 211's prototype, the list of today's habits; a second view shows history over a longer time, as version B or C, not chosen yet (owner, 2026-12-06) |
+| Name and look | Its own, a grid of tiles | Our own name, decided later; builders use the working name "habit tracker" until the sign-in step (owner accepted, 2026-12-06). The first screen is version A of task 211's prototype, the list of today's habits (owner, 2026-12-06). The history view is version B, the 90-day sheet with one row per habit, built at step 3; version C is left out for now (owner accepted, 2026-12-06) |
 | Platform | A phone app | A website first, an iOS app after |
 | Account | No account; data stays on the phone, backed up to the user's iCloud | Sign-in required, with Google or a link sent by email; data in our own database |
 | Payment | Through the app store | On the website, through a payment provider |
