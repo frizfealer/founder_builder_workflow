@@ -6,11 +6,11 @@ Every claim the spec relies on about an outside system or about <the business>, 
 
 ## Systems
 
-<!-- One row per system the agent's tools reach, directly or behind another system. docs: where its docs are, or none. -->
+<!-- One row per system the agent's program reaches: through its tools, directly or behind another system, or with no tool, such as the AI model that writes its replies. docs: where its docs are, or none. -->
 
 | system | owner | docs | tools |
 |---|---|---|---|
-| <system> | <who owns it> | <where its docs are, or none> | <its tools, or "none directly; <tool> calls it"> |
+| <system> | <who owns it> | <where its docs are, or none> | <its tools, "none directly; <tool> calls it", or "none: the agent's program calls it <when>"> |
 
 ## Claims
 

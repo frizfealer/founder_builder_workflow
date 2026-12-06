@@ -1,0 +1,45 @@
+{
+  "id": 213,
+  "title": "The agent-spec eval's FORMAT.md and the architecture-notes explainer page: stop limiting the Systems table to the systems the agent's tools reach",
+  "item": "Make eval/agent-spec/new-format/FORMAT.md's Systems sentence and the 'Which systems go in External systems' point of learning/architecture-notes-skill.html agree with agent-spec as task 212 left it: the Systems table holds every system the agent's program reaches, through its tools or with no tool, such as the AI model.",
+  "motivation": "Found by the reviewer of task 212 on 2026-12-06 (tasks/reviews/212-1.md, two pre-existing problems). FORMAT.md line 43 still says one row per outside system the agent's tools reach, and learning/architecture-notes-skill.html line 667 still describes step 3 as asking for systems the tools reach and calls task 202 Ready, though task 202 merged.",
+  "notes": "Drafted by the manager on 2026-12-06 from the pre-existing problems in task 212's review. Proposed: every field is a draft until the owner sets Ready. FORMAT.md is a protected path (measurement for the agent-spec eval), so may_edit must name it. The likely fix: FORMAT.md line 43 uses the wording of .claude/skills/agent-spec/assets/claims.template.md line 9; the explainer page's point is removed or rewritten to say the contradiction was settled by tasks 202 and 212. No paid call.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "agent-spec",
+    "architecture-notes",
+    "agent-eval"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-06",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": "eval/agent-spec/new-format/FORMAT.md",
+      "problem": "Line 43 says the Systems table has one row per outside system the agent's tools reach, which already disagreed with the café spec's AI model row before task 212 and now disagrees with agent-spec too."
+    },
+    {
+      "file": "learning/architecture-notes-skill.html",
+      "problem": "Line 667 says step 3 asks for one line per system the agent's tools reach and that task 202 is Ready; task 202 merged on 2026-12-05 and changed step 3, so the point is stale."
+    }
+  ],
+  "summary": {
+    "why": "Two documents still say the Systems table lists only systems the agent's tools reach, while agent-spec, since task 212, says it lists every system the agent's program reaches, the AI model included. The reviewer of task 212 found them on 2026-12-06; it is a risk, not a failure seen in a run. If not done, the agent-spec eval's format description contradicts the skill it measures, and a reader of the explainer page is told of a contradiction that no longer exists.",
+    "what": [
+      "The agent-spec eval's format description says the Systems table holds every system the agent's program reaches, including one no tool calls.",
+      "The architecture-notes explainer page no longer reports the Systems contradiction as open."
+    ],
+    "outcome": "No document in the repo limits the Systems table to the systems the agent's tools reach.",
+    "scope": "Changes one sentence of eval/agent-spec/new-format/FORMAT.md and one point of learning/architecture-notes-skill.html. Leaves the eval's grader, seeded specs and results alone.",
+    "risk": "Low. One sentence of a format description and one point of an explainer page; neither is read by a check.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 50,000 to 120,000 agent tokens: task 212 used about 160,000 with a fix pass."
+  },
+  "draft_note": "Drafted by the manager on 2026-12-06 from the pre-existing problems in task 212's review. Proposed: every field is a draft until the owner sets Ready."
+}

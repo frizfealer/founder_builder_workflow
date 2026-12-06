@@ -26,7 +26,7 @@ Read every document and code path the user passed before asking anything. Then f
 | # | Input | Required | Status | Source or gap |
 |---|---|---|---|---|
 | 1 | The capability: the customer's goal and what starts it | yes | found / partial / missing | |
-| 2 | Systems and tools: each system the tools reach, its owner and its docs; each tool's parameters, returns and failures | yes | | |
+| 2 | Systems and tools: each system the agent's program reaches, through its tools or with no tool (such as the AI model), its owner and its docs; each tool's parameters, returns and failures | yes | | |
 | 3 | Data: the records and fields the rules depend on | yes | | |
 | 4 | Authorization: what counts as permission to act, what voids it | no | | |
 | 5 | Domain rules | no | | |
@@ -46,9 +46,10 @@ These rules hold for every question you put to the owner, in this step and in st
 > question carries your recommended answer, written so that "yes" accepts it. Do not send a
 > question without one.
 >
-> **First question: the systems.** Before any other question, ask which systems the agent's tools
-> reach, directly or behind another system, who owns each, and where its docs are. Recommend the
-> systems the inputs name. Write one row per system in the Systems table.
+> **First question: the systems.** Before any other question, ask which systems the agent's program
+> reaches, through its tools (directly or behind another system) or with no tool (such as the AI
+> model that writes its replies), who owns each, and where its docs are. Recommend the systems the
+> inputs name. Write one row per system in the Systems table.
 >
 > **Claims about a system.** For each claim about how a system behaves (what a call returns, what
 > a lookup shows and when, what a repeated call does): if the system has docs, read them and settle

@@ -22,10 +22,13 @@
     "agent-spec",
     "architecture-notes"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 188737,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-05",
-  "finished": "",
+  "finished": "2026-12-06",
   "outside_problems": [
     {
       "file": ".claude/skills/agent-spec/assets/claims.template.md",
@@ -58,6 +61,24 @@
       "rejected": "take the AI model out of the café spec's Systems table and narrow develop-architecture-notes back to systems the tools reach",
       "why": "The café spec, its notes, check_systems.py and task 202's step 3 already follow the wider rule, so widening changes the fewest files and is the cheapest to undo.",
       "would_change": "if you want the Systems table to hold only systems the agent's tools call."
+    },
+    {
+      "chosen": "also change the tools-cell placeholder (claims.template.md line 13) and agent-spec's first interview question (SKILL.md lines 49 to 52), beyond the lines the notes named",
+      "rejected": "change only SKILL.md line 29 and claims.template.md line 9",
+      "why": "The builder found that the first question also limited the table to systems the tools reach, which done_means (1) forbids, and the template offered no tools value for a system no tool calls.",
+      "would_change": "if you want the diff held to the lines the notes named; drop those hunks."
+    },
+    {
+      "chosen": "write the notes template's placeholder as 'or none when no tool does'",
+      "rejected": "the notes' bare 'or none'",
+      "why": "The builder judged the bare 'or none' could be read as no responsibility.",
+      "would_change": "if you prefer the notes' exact text."
+    },
+    {
+      "chosen": "fix pass on learning/agent-spec-skill.html and learning/agent-spec-skill-guide.html, left may_edit as the owner set it",
+      "rejected": "add the two pages to may_edit, or leave them stale",
+      "why": "The review (tasks/reviews/212-1.md) found the pages stale only because of this branch's change, so rule 2 puts them in the fix pass; neither is a protected path, so may_edit need not name them, and may_edit is an owner's field on a Ready task.",
+      "would_change": "if you want may_edit to list every file a task touches, protected or not."
     }
   ]
 }

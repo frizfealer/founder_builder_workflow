@@ -23,7 +23,7 @@
 
 ## External systems
 
-- **<system name, exactly as its row of the Systems table in the spec's claims.md has it>** — <the responsibility that reaches it, and the tools it uses>
+- **<system name, exactly as its row of the Systems table in the spec's claims.md has it>** — <the responsibility that reaches it, and the tools it uses, or none when no tool does>
 
 ## Significant Decisions
 
