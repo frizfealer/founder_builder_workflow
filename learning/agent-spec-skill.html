@@ -425,7 +425,7 @@ ul.tight li, ol.tight li { margin: 0.35rem 0; }
 <h2>The main steps</h2>
 <ol class="path">
 <li><strong>Collect the inputs.</strong> It reads everything you passed, then shows which of the six things it needs (such as the customer's goal and the systems the agent calls) are found or missing.</li>
-<li><strong>Interview you.</strong> At most four questions at a time, each with its recommended answer, so a plain "yes" accepts it. The first question is always which systems the agent's tools reach. Facts it can settle from a system's docs, it settles itself. It asks you about decisions, and about any place where the docs and your words disagree.</li>
+<li><strong>Interview you.</strong> At most four questions at a time, each with its recommended answer, so a plain "yes" accepts it. The first question is always which systems the agent's program reaches, through its tools or with no tool (such as the AI model that writes its replies). Facts it can settle from a system's docs, it settles itself. It asks you about decisions, and about any place where the docs and your words disagree.</li>
 <li><strong>Write and check.</strong> It writes the pages and the model, then runs the checker. A <em>break</em> is a situation the model can reach where a rule fails. Its own mistakes it fixes; a conflict between your rules comes to you as a short story of steps with a recommended change. Last, it writes scenarios until every step of the model is used by one.</li>
 <li><strong>Review with fresh eyes.</strong> A new agent that never saw the reasoning compares the spec with your answers. A second new agent tries to knock down each finding. What survives is fixed, once.</li>
 <li><strong>Report.</strong> The counts, any decision still open, claims nobody answered, and what no check can catch.</li>
@@ -587,7 +587,7 @@ ul.tight li, ol.tight li { margin: 0.35rem 0; }
 <thead><tr><th>#</th><th>Input</th><th>Required</th></tr></thead>
 <tbody>
 <tr><td>1</td><td>The capability: the customer's goal and what starts it</td><td>yes</td></tr>
-<tr><td>2</td><td>Systems and tools: each system the tools reach, its owner and docs; each tool's parameters, returns and failures</td><td>yes</td></tr>
+<tr><td>2</td><td>Systems and tools: each system the agent's program reaches, through its tools or with no tool (such as the AI model), its owner and its docs; each tool's parameters, returns and failures</td><td>yes</td></tr>
 <tr><td>3</td><td>Data: the records and fields the rules depend on</td><td>yes</td></tr>
 <tr><td>4</td><td>Authorization: what counts as permission to act, what voids it</td><td>no</td></tr>
 <tr><td>5</td><td>Domain rules</td><td>no</td></tr>
@@ -649,7 +649,7 @@ ul.tight li, ol.tight li { margin: 0.35rem 0; }
 <thead><tr><th>Rule</th><th>What it says</th><th>Why it matters</th></tr></thead>
 <tbody>
 <tr><td>Turn size</td><td>At most 4 questions per turn, each with a recommended answer that "yes" accepts.</td><td>You can answer quickly; no question arrives bare.</td></tr>
-<tr><td>Systems first</td><td>The first question is which systems the tools reach, who owns each, where the docs are.</td><td>Each becomes a row of the Systems table, which system claims must name.</td></tr>
+<tr><td>Systems first</td><td>The first question is which systems the agent's program reaches, through its tools or with no tool (such as the AI model), who owns each, where the docs are.</td><td>Each becomes a row of the Systems table, which system claims must name.</td></tr>
 <tr><td>Claims about a system</td><td>With docs: settle it from the docs, record page and sentence; ask only when docs contradict you, quoting both. Without docs: compare with common systems of that kind; where it differs, ask as a decision, saying what the agent does under each answer.</td><td>You are not asked facts a document already answers.</td></tr>
 <tr><td>Policy choices</td><td>Never call a choice unusual, common or risky. Show the shortest path where the choice changes what the agent does.</td><td>You decide from consequences, not labels.</td></tr>
 <tr><td>Limits set to none</td><td>For anything repeated with no bound (retries, lookups, follow-ups), ask what ends it; if nothing, recommend a bound and what happens at it.</td><td>The model must be finite, and so must the agent.</td></tr>
@@ -667,7 +667,7 @@ ul.tight li, ol.tight li { margin: 0.35rem 0; }
 <p>The folder holds the five template files from <code>assets/</code> (<code>index.md</code>, <code>claims.md</code>, <code>rules.md</code>, <code>model.py</code>, <code>scenarios.md</code>) plus <code>policy.md</code> and <code>chart.mmd</code>, which the checker writes. The lint requires all seven. <span class="src">SKILL.md</span> <span class="src">lint.py FILES</span></p>
 
 <h3 id="f-claims">claims.md</h3>
-<p>Two tables. <strong>Systems</strong>: <code>system | owner | docs | tools</code>, one row per system the tools reach, directly or behind another. <strong>Claims</strong>, with exactly these columns:</p>
+<p>Two tables. <strong>Systems</strong>: <code>system | owner | docs | tools</code>, one row per system the agent's program reaches: through its tools, directly or behind another, or with no tool, such as the AI model. <strong>Claims</strong>, with exactly these columns:</p>
 <pre><code>| id | claim | kind | system | source | quote | what ends it | if it differs from what the customer confirmed |</code></pre>
 <div class="table-wrap">
 <table>
