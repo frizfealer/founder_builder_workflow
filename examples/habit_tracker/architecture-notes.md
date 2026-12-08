@@ -253,13 +253,13 @@ needed somewhere other than the HTTP API and the Habit rules.
   - **Learn by:** tracer evidence.
   - **Next evidence:** whether the test command passes in a cloud builder session.
 
-- **R7 — How often the reminder job runs, and its cost on Render, are open.** The answer depends on
-  the precision of the chosen reminder time, which the decisions page does not give (finding F1).
+- **R7 — The cost of the reminder job on Render is not checked.** Rule 10 now gives whole hours
+  and one reminder per habit (owner, 2026-12-07, finding F1), so the job runs once an hour.
   - **Why safe to defer:** only the reminder slice builds the job, and the vision already places it
     on the host's schedule behind the Habit rules.
   - **Resolve before:** the reminder slice (build step 8).
-  - **Learn by:** ask the user, then research.
-  - **Next evidence:** the owner's answer to F1; Render's shortest schedule interval and its price.
+  - **Learn by:** research.
+  - **Next evidence:** Render's price for a cron job that runs 24 times a day.
 
 - **R8 — The live tracer is open to anyone with its address, and its test writes to the production
   database.** The tracer has a fixed user and no sign-in, so anyone with the address can write

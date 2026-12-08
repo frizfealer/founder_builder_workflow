@@ -110,7 +110,8 @@ All rules: owner accepted, 2026-12-06, but rule 5b's "on tap" setting, which the
    Database backups hold the data until they expire; the architecture pass sets that time.
 10. **A reminder email** is sent at the user's chosen time in the account's time zone, and only
     if that habit is not yet done that day. Every email has a link that turns the reminder off in
-    one click.
+    one click. A habit has one reminder, so at most one email a day; its time is chosen in whole
+    hours; reminders are free (owner, 2026-12-07, answering finding F1 of the architecture pass).
 11. **An import** adds habits and check-ins and removes none. Where a day is in both the file and
     the account, the larger amount is kept. Importing the same file twice creates no duplicate.
 12. **A save that fails.** The tile returns to its earlier state with a short message. The page

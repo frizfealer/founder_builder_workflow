@@ -9,7 +9,8 @@
    "quote": "A reminder email is sent at the user's chosen time in the account's time zone, and only if that habit is not yet done that day.",
    "evidence": "How often the reminder job runs, and so its cost, depends on how precise the chosen time can be (any minute, quarter hours, whole hours); risk R7 of the notes. reference-flows.md says only 'a time of day', and that the reference app's paid version allows up to three reminders per habit, while use case 10 speaks of one reminder per habit and does not say whether reminders are free.",
    "pattern": "A rule that names a user's choice without saying what values the choice takes, where the range sets a cost.",
-   "needs_owner": "owner-fact"
+   "needs_owner": "owner-fact",
+   "answered": "The owner, 2026-12-07: one reminder per habit, so at most one email a day; the time is chosen in whole hours; reminders are free. Recorded in decisions.md (c) rule 10."
   },
   {
    "id": "F2",
