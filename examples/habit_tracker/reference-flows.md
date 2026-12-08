@@ -23,7 +23,7 @@ button and an add button. Under it a row with a list button and one chip per cat
   the top of the list.
 - Recent-days view. One table for all habits, headed by the number of habits. One row per habit
   and one column for each of the last five days, with the weekday and the day of the month above
-  it and today in bold. A control at the top left reads "last 5 days" and the dates covered are
+  it and today in bold. A control at the top left names the span, five days, and the dates covered are
   shown at the top right. A done day is a filled cell.
 - Month view. A month chooser at the top, then one small card per habit: its icon, its name
   (cut short when long) and that month's days as a grid with weeks starting on Monday.
@@ -43,7 +43,7 @@ number of shades follows from the goal is not seen.
 
 **The amount editor.** Seen in three more screenshots (owner, 2026-12-07), for the measure
 habit after its goal was reached. It is a sheet over the dashboard with, from the top: the
-habit's icon and name, the day being edited ("today" and its date) and a close button; the
+habit's icon and name, the day being edited, marked as today, with its date and a close button; the
 day's amount with its unit, between a minus and a plus button; a bar showing progress towards
 the goal, with the goal and a percentage under it; four shortcuts, add 1, add 5, set to the
 goal and reset to 0; and at the bottom a small button with an edit icon, whose use is not seen,
@@ -79,9 +79,9 @@ opens is not seen.
 **The habit's own screen.** Seen in three more screenshots (owner, 2026-12-07). It opens from
 the habit on the dashboard; the tap that opens it is not seen. From the top: a back button,
 and on the right an edit button and a settings button; the habit's icon, name and description
-("no description" when empty); the same grid of tiles as on the dashboard, wider, with month
+(a placeholder when empty); the same grid of tiles as on the dashboard, wider, with month
 names above the columns and weekday names beside the rows; a row of chips, the current streak
-with a flame icon ("3 days"), the repeat goal ("every day") and the icon of each of the habit's
+with a flame icon and a number of days, the repeat goal and the icon of each of the habit's
 categories; and a calendar of the current month, Monday first. In the calendar a done day has
 a filled background and a dot under its number, today has an outline, and days after today
 are dimmed.
