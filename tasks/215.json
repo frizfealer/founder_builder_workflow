@@ -1,0 +1,49 @@
+{
+  "id": 215,
+  "title": "Habit tracker: BDD scenarios as sentences for every use case and rule of the decisions page, written before any slice",
+  "item": "Feature files under examples/habit_tracker/features/ state, as Given/When/Then sentences, what version 1 must do: one or more scenarios for each use case of section (a) and each rule of section (c) of examples/habit_tracker/decisions.md, each scenario tagged with the numbers it states; a coverage table; and a list of the lines of the page the builder found unclear, as questions for the owner. Sentences only: no test code and no product code.",
+  "motivation": "The owner, 2026-12-07 in chat: the habit tracker has no spec, 'But we should have BDD covers all the intent tests', and 'We should have BDD implement first and then slice'; asked 'why not a separte tasks for writing BDD tests', and said 'Yes' to this task. The reasoning is in task 214's notes: for a product whose code alone enforces its rules, the BDD scenarios are the place that states what the product must do, and the decisions page keeps who decided and why. Task 210 drafted one browser test for the first slice and no task said that the tests together cover the page.",
+  "notes": "Written by Claude in chat on 2026-12-07 on the owner's word ('Yes'). Proposed: every field is a draft until the owner sets Ready. WHY A TASK OF ITS OWN: the owner reads and corrects the scenarios before any code exists, when a correction costs a sentence; the builder of a slice does not write the test its own code must pass; and coverage of the page is checked in one place. WHY SENTENCES ONLY: sentences do not depend on the stack, so this task does not wait for the architecture pass (task 209), and a changed decision costs a few edited lines. Each slice writes the code that runs its scenarios, in the tool the architecture pass names. WHY NOT THE agent-spec-to-pytest-bdd SKILL AS IT IS: its input is an agent-spec folder (rules.md, scenarios.md, model.py) and this product has a decisions page; it builds a scripted reference agent and a message judge, which a web app has not; and it writes pytest-bdd, which is Python, while the stack is not chosen. TWO OF ITS IDEAS CARRY OVER: a value or term of the decisions page is copied into a sentence unchanged, not reworded; and a later task shows that a scenario fails when its rule is broken (not this task, which has no code to break). This run is by hand; a skill is made from it only after it has worked once. HOW TO WRITE: from the user's point of view, in the words of the decisions page; a scenario that needs a certain day says so in a Given sentence ('Given today is Monday 2 March'), and one that needs an outside system (sign-in, email, payment) names what that system does, not its provider, so the slice can use a clock a test moves and a stand-in for the system. Where the page is silent the builder follows the page's gap rule, tags the scenario @gap and lists it. Section (b) and section (d) of the page are mostly not behaviour; a line of them that is behaviour (sign-in required, prices shown) gets a scenario, the others go on the not-stated list with the reason. PAGE RULE: no name and no quoted screen text of the reference app in any file. The builder answers no open question itself.",
+  "priority": "high",
+  "tags": [
+    "bdd",
+    "examples"
+  ],
+  "summary": {
+    "why": "The habit tracker has no spec, so nothing yet states what each slice must do in a form a test can run. You said on 2026-12-07 that BDD tests should cover all of its intent and come before the slices. It is a risk, not a failure seen in a run: on the café, a failing test caught 1 of the 59 fixed errors (learning/merge-trend.html). If dropped, each slice's builder writes its own tests after its own code, and no one can say which use cases no test states.",
+    "what": [
+      "Feature files that state all 13 use cases and every rule of the decisions page as Given/When/Then sentences.",
+      "A table from each use case and rule to its scenarios, and a short list of lines that cannot be a scenario, with the reason.",
+      "A list of questions for you where the decisions page is unclear or contradicts itself."
+    ],
+    "outcome": "You can read, before any code exists, what the habit tracker will be tested to do, and each slice starts from scenarios you have seen.",
+    "scope": "Adds text files under examples/habit_tracker/features/. No test code, no product code, no change to a skill or to the decisions page.",
+    "risk": "Low. It writes text you review; a wrong sentence is corrected by editing it.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 150,000 to 300,000 agent tokens; no task of this kind has been measured, and estimates by Claude in chat have run low."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-07 on the owner's word ('Yes'). Proposed: every field is a draft until the owner sets Ready.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) examples/habit_tracker/features/ holds feature files of Given/When/Then scenarios, grouped by use case. (2) Every use case 1 to 13 of section (a) and every rule and lettered sub-rule of section (c) of decisions.md has one or more scenarios tagged with its number, or is on a not-stated list with the reason; a coverage table in the same folder shows which. (3) A value or term the decisions page gives (such as three active habits, one year back, Monday) appears in the sentences unchanged, and no scenario states behaviour that neither decisions.md nor reference-flows.md states, except one tagged @gap and listed with the gap it fills. (4) Each scenario is written from the user's point of view and names no technology, no page element and no provider; one that needs a certain day or an outside system says so in a Given sentence. (5) No file names the reference app or quotes its screen text. (6) A questions list names each line of decisions.md the builder found unclear or contradictory, and the builder has answered none. (7) The change adds no test code and no product code, and changes no skill and not decisions.md. (8) The owner has read the feature files and the questions list. (9) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "reviewer",
+    "you"
+  ],
+  "verifier_of_line": {
+    "1": "reviewer",
+    "2": "reviewer",
+    "3": "reviewer",
+    "4": "reviewer",
+    "5": "reviewer",
+    "6": "reviewer",
+    "7": "reviewer",
+    "8": "you",
+    "9": "reviewer"
+  },
+  "may_edit": [],
+  "runs_as": "build",
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-07",
+  "finished": ""
+}
