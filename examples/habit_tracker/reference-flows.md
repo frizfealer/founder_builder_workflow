@@ -71,6 +71,16 @@ days show in the pale shade of a part-reached goal. Not seen: clearing a past da
 for a past day of a count or measure habit, and whether the recent-days view also accepts taps
 on past days.
 
+**The statistics sheet.** Seen in three more screenshots (owner, 2026-12-07). It opens from
+the statistics button in the dashboard's top row. From the top: one icon button per habit and
+a done button; a year chooser with arrows; a tile grid for that year in a colour of its own,
+not a habit's; two number cards, completions (8) and completion rate (47); a line chart of
+completions per month; and two more cards, current streak (8) and best streak (8). This is the
+only place the best streak is seen. Not seen: whether the numbers are for all habits together
+or for the habit chosen with the icon buttons, and what the completion rate is a share of.
+In the dashboard screenshot of this set the row with the list button and the category chips is
+absent; why is not seen.
+
 **A missed day.** Seen in the same screenshots. It has no mark of its own: a day not done looks
 like any empty tile, on the dashboard and in the calendar, whether it lies inside the habit's
 history or before its first done day.
@@ -96,7 +106,7 @@ seen in the owner's screenshots of 2026-12-06:
 **Streaks.** The store page says the app shows a current streak and a best streak, counted
 against the habit's repeat goal. Seen (owner, 2026-12-07): the current streak, as a chip on the
 habit's own screen, counting done days in a row up to today. No streak is shown on the dashboard
-cards. Where the best streak is shown is not seen.
+cards. The best streak is shown on the statistics sheet, beside the current streak.
 
 **Archive.** A habit can be archived to take it off the dashboard, and restored later.
 
@@ -117,8 +127,8 @@ The owner captures these, for use cases 1 to 6 of `decisions.md` first:
 
 - The bar that opens from the list button on the dashboard, with two icons and a "show in
   place" control, glimpsed behind the amount editor.
-- Clearing a past day, and where the best streak is shown.
+- Clearing a past day.
 - Editing a habit, and the archive list.
 - What categories do on the dashboard, once a habit has one.
 - The first screen a new user sees, with no habit yet.
-- Notes on a day, statistics, themes and widgets, which version 1 leaves out.
+- Notes on a day, themes and widgets, which version 1 leaves out.

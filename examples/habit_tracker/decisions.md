@@ -73,7 +73,8 @@ All rules: owner accepted, 2026-12-06, but rule 5b's "on tap" setting, which the
 2. **When a week starts.** Monday. There is no setting per user.
 3. **When a streak breaks.** A streak counts periods in a row that ended today or in the period
    before, so an unfinished day, week or month does not break it.
-4. **Which days can be changed.** Any day from the habit's creation to today. No future day.
+4. **Which days can be changed.** Any day from one year before today to today, also days before
+   the habit was created, as the reference app allows (owner, 2026-12-07). No future day.
    - **4a. A day that is not due.** For a habit due on chosen days of the week, a check-in on
      another day is allowed and shown, and neither extends nor breaks the streak.
 5. **What is stored.** One record per habit per day, holding an amount. A yes-or-no habit stores 1.
