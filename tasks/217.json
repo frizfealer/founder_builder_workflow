@@ -23,7 +23,7 @@
     "risk": "Medium. If the product does not do what a scenario says, this task stops with a report and a fix goes back to a product builder, so the slice can take one more round.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 400,000 to 800,000 agent tokens: task 215, which wrote text only, used 674,767 with one retry and one fix pass, against a guess by Claude of 150,000 to 300,000."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-07 on the owner's word ('Yes'). Proposed: every field is a draft until the owner sets Ready.",
+  "draft_note": "Written by Claude in chat on 2026-12-07 on the owner's word ('Yes'). Set Ready on the owner's word on 2026-12-07 ('Ready for both task 210 and task 217').",
   "depends_on": [
     {
       "id": 210,
@@ -49,7 +49,7 @@
   ],
   "runs_as": "build",
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-07",
   "finished": ""
 }

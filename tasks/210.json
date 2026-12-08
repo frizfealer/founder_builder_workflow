@@ -32,7 +32,7 @@
     "deployment"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-05",
   "finished": "",
   "summary": {
@@ -48,5 +48,5 @@
     "risk": "Medium. Later slices build on this one, so a poor choice here is not undone by reverting one merge; the guards are your architecture pass before it and task 217's scenarios after it. Until task 217 passes, nothing independent of the builder has checked the page.",
     "cost": "One builder run and one review, no Claude API calls. The café's tracer (task 119) used 599,145 agent tokens and its first web slice (task 191) 574,808; estimates by Claude in chat have run low. Hosting cost is named in the architecture pass."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-05 on the owner's word ('Yes, please'). Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Written by Claude in chat on 2026-12-05 on the owner's word ('Yes, please'). Set Ready on the owner's word on 2026-12-07 ('Ready for both task 210 and task 217')."
 }
