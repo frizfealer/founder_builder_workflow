@@ -1,5 +1,30 @@
 # Manager runs
 
+## Run 2026-12-07 21:17
+
+Stopped because: no task to take.
+
+### Done
+- none.
+
+### Tokens
+- task 215: 674767
+- total: 674767
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 215: chose RULING: HOLDS (tasks/advice/215-1.md, job c, line 4) over FAILS on the builder keeping "Google" and rewording the page's screen parts, because Google is the sign-in choice decisions.md section (b) fixes and only the widget words line 4 forbids were dropped; would change if you read line 4 as no brand name at all.
+- task 215: chose RULING: HOLDS (tasks/advice/215-2.md, job c, line 2) over FAILS on the fix pass making the tags the one record of which scenario covers which item, because the table still shows every use case and rule and its tag, and hand-copied titles could go stale with no check failing; would change if you want each item's scenario titles in coverage.md itself.
+- task 215: chose to leave review finding M6 (the @gap scenario that takes one reading of question 8) open after the fix pass, over changing it, because changing it would answer question 8, which line 6 forbids; would change when you answer question 8.
+
+### Parked
+- task 215 (your-action): checks.py owner: task 215 waits for the owner's check of line(s) (8) of done_means; owner_verified is empty. Have you read the 13 feature files and questions.md on branch task/215 (examples/habit_tracker/features/), and do they say what version 1 must do? Recommended: yes, after reading them, set owner_verified on tasks/215.json; read questions.md first (16 questions, none answered), then the seven @gap scenarios listed in coverage.md. Leaves open: the 16 questions stay open and the @gap scenarios stand as written until you answer; should your answers go into decisions.md before the first slice starts? Recommended: yes, since Q1 and Q2 decide numbers in the streak and measure scenarios. If you veto: note the fault in for_retry or edit done_means and set the task Ready again; a fresh builder takes the kept branch.
+
+### Needs you
+- none.
+
 ## Run 2026-12-07 19:30
 
 Stopped because: no task to take.
