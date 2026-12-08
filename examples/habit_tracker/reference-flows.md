@@ -2,15 +2,48 @@
 
 This page describes the reference app's screens and flows in our own words. No screenshot,
 icon, name or text of the app is kept in this repo; the owner's screenshots stay on his Mac
-(owner, 2026-12-05). Sources so far: the app's public App Store page, read on 2026-12-06, and three
-screenshots of the habit form the owner showed in chat on 2026-12-06.
+(owner, 2026-12-05). Sources so far: the app's public App Store page, read on 2026-12-06, three
+screenshots of the habit form the owner showed in chat on 2026-12-06, and thirteen screenshots of
+the app's Mac version he sent on 2026-12-07 (checking in, in each tracking mode).
 
 ## Described
 
 **The dashboard.** Every habit is shown as a grid of small tiles, one tile per day. A filled tile
 is a day the habit was done. The store page also names a compact layout and a month layout.
 
-**The habit form.** Seen in the owner's screenshots. It has these parts:
+**The dashboard's parts.** Seen in the owner's screenshots of 2026-12-07. From the top: a row
+with a settings button on the left and, on the right, a sort or filter button, a statistics
+button and an add button. Under it a row with a list button and one chip per category in use
+(two in the screenshots). Then the habits. At the bottom, a switch between three views.
+
+- Grid view, the default. One card per habit: its icon, its name, a check-in button on the
+  right, and under them a grid of day tiles, seven rows high, with today's tile last, at the
+  top right. Each habit has its own colour, used for its icon, button and tiles. A habit just
+  created appears at the top of the list.
+- Recent-days view. One table for all habits, headed by the number of habits. One row per habit
+  and one column for each of the last five days, with the weekday and the day of the month above
+  it and today in bold. A control at the top left reads "last 5 days" and the dates covered are
+  shown at the top right. A done day is a filled cell.
+- Month view. A month chooser at the top, then one small card per habit: its icon, its name
+  (cut short when long) and that month's days as a grid with weeks starting on Monday.
+
+**Checking in, yes or no.** Seen in the owner's screenshots of 2026-12-07. The habit's button
+shows a check mark in outline. One tap fills the button with the habit's colour and fills
+today's tile. A second tap undoes both. The same day shows as filled in the other two views.
+
+**Checking in, count and measure.** Seen in the owner's screenshots of 2026-12-07, for a measure
+habit with a goal of 2 litres a day and a count habit with a goal of 100 a day. The button shows
+a plus sign inside a ring, and the ring fills in proportion to the day's progress towards the
+goal. Today's tile takes a pale shade of the habit's colour once there is some progress, and
+darker shades as progress grows. When the goal is reached the button becomes the same filled
+check mark as a yes or no habit, and the tile takes the full colour. The habit form shows the
+shades beside the daily goal, three for the goal of 2 and six for the goal of 100; how the
+number of shades follows from the goal is not seen.
+
+**The habit form.** The same form creates and edits a habit. Its first choice, seen on
+2026-12-07, is the kind of habit: one to build, where each done day is marked, or one to quit;
+what the quit kind changes is not seen. The daily goal has a number field with a minus and a
+plus button, and a line saying that reaching the amount completes the day. Seen in the owner's screenshots. It has these parts:
 
 - Repeat: how often the habit is due. The default is every day; the store page names goals such
   as three a week or twenty a month.
@@ -41,7 +74,8 @@ store.
 
 The owner captures these, for use cases 1 to 6 of `decisions.md` first:
 
-- Checking in from the dashboard, and undoing it, for each tracking mode.
+- For count and measure: the editor where an amount or a total is typed, and how an entry is
+  lowered or undone, also after the goal is reached.
 - Marking or clearing a past day.
 - Where the streaks are shown, and what a missed day looks like.
 - Editing a habit, and the archive list.
