@@ -1,0 +1,33 @@
+{
+  "id": 216,
+  "title": "develop-architecture-notes: a first pass for a product that has no Agent Spec",
+  "item": "Make develop-architecture-notes say what a first pass reads, cites, checks and reports when the product has a decisions page in place of an Agent Spec, and check its outside facts before it stops",
+  "motivation": "The owner, 2026-12-07, after task 209's run: 'We can write tasks in backlog to improve the develop-architecture-notes.' Task 209 was the skill's first run without a spec, for the habit tracker. The run's own report lists ten places where the skill asked for a part of an Agent Spec and something else stood in; that list is kept in task 209's notes and is this task's input. Reading the notes it wrote (examples/habit_tracker/architecture-notes.md) on the same day, Claude in chat found five more things the skill did not ask for.",
+  "notes": "Written by Claude in chat on 2026-12-07 on the owner's word, as Backlog: nothing is asked of him until it leaves Backlog. WHAT TO LOOK AT, when the task is taken up. FROM THE RUN'S LIST (task 209 notes): (a) steps 1, 2 and 5 name index.md, claims.md, rules.md, policy.md and scenarios.md, and say nothing of a product whose WHAT is a decisions page and, after task 215, BDD feature files; (b) driver sources are written as rules.md R-xx and claims.md C-xx; (c) step 8's spec_findings.json feeds agent-spec's update mode, which needs a spec folder, so the findings had no reader but the owner in chat; (d) step 9's check_systems.py reads claims.md, and a comparison by hand stood in; (e) the output path defaults to docs/architecture/, where a product under examples/ wants its own folder. FOUND BY READING THE NOTES: (f) the pass stopped with every fact about the host taken from memory, and a look at Render's own pages the same evening settled most of risk R1 in minutes (what its MCP server can do, prices, backup window); the skill could ask for facts about an outside system to be checked on that system's pages before a decision that rests on them is Accepted. (g) Seven decisions against the skill's aim of three at most, five of them asked for by the task: say whether the aim holds for a first pass of a whole product. (h) Nothing in the skill asks the pass to consider what runs live between slices; the notes did not see that a tracer with a fixed user and no sign-in is a live address anyone can write to. (i) Nothing asks who changes the database's tables from slice to slice, nor how a live problem is seen (logs, errors); the notes are silent on both, and each slice could answer differently. (j) The Scope section restated the thirteen use cases though the notes say they do not restate the decisions page; the template asks for the list. Task 214 weighs what such notes hold once code exists, and its answer bounds this task. Task 212 touches the same template.",
+  "priority": "medium",
+  "tags": [
+    "architecture-notes"
+  ],
+  "summary": {
+    "why": "The architecture skill was written for an Agent Spec. Its first run without one, on the habit tracker on 2026-12-07, needed ten stand-ins and left the host's facts unchecked. If dropped, the next product without a spec repeats the same stand-ins by hand.",
+    "what": [
+      "A study of what the skill should read, cite and check when a decisions page stands in for a spec.",
+      "It starts from the ten stand-ins of task 209's run and five gaps found by reading the notes."
+    ],
+    "outcome": "You know which changes to the skill are worth making, each tied to something seen in the habit tracker's run.",
+    "scope": "A study first. No skill is changed until it leaves Backlog and is drafted for Ready.",
+    "risk": "Low. It reads and lists.",
+    "cost": "Not estimated until it leaves Backlog."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-07 on the owner's word, as Backlog.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "tokens": null,
+  "status": "Backlog",
+  "added": "2026-12-07",
+  "finished": ""
+}
