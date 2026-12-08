@@ -40,6 +40,17 @@ check mark as a yes or no habit, and the tile takes the full colour. The habit f
 shades beside the daily goal, three for the goal of 2 and six for the goal of 100; how the
 number of shades follows from the goal is not seen.
 
+**The amount editor.** Seen in three more screenshots (owner, 2026-12-07), for the measure
+habit after its goal was reached. It is a sheet over the dashboard with, from the top: the
+habit's icon and name, the day being edited ("today" and its date) and a close button; the
+day's amount with its unit, between a minus and a plus button; a bar showing progress towards
+the goal, with the goal and a percentage under it; four shortcuts, add 1, add 5, set to the
+goal and reset to 0; and at the bottom a small button with an edit icon, whose use is not seen,
+beside a save button that repeats the amount to be saved. Nothing changes until save. This is
+also how an entry is lowered or undone: the screenshots show the amount taken from 3 to 2 (67%)
+and to 0 (0%). Not seen: the same editor for a count habit, and whether an amount above the
+goal is kept.
+
 **The habit form.** The same form creates and edits a habit. Its first choice, seen on
 2026-12-07, is the kind of habit: one to build, where each done day is marked, or one to quit;
 what the quit kind changes is not seen. The daily goal has a number field with a minus and a
@@ -68,15 +79,18 @@ repeat goal.
 **Account and data.** No account and no sign-up. Data stays on the phone and the app works
 offline. Since late 2026 it also backs up to the user's iCloud once a day.
 
-**Payment.** Free with a paid version sold monthly, yearly or once for life, through the app
-store.
+**Payment.** The store page reads: free with a paid version sold monthly, yearly or once for
+life, through the app store. The owner found otherwise on the Mac version (2026-12-07): there
+is no free version, and he had to pay, at least 2 US dollars, before he could use it. So the
+reference shows no free limit and no offer to pay inside the app; ours is designed in
+`decisions.md`.
 
 ## Not looked at yet
 
 The owner captures these, for use cases 1 to 6 of `decisions.md` first:
 
-- For count and measure: the editor where an amount or a total is typed, and how an entry is
-  lowered or undone, also after the goal is reached.
+- The bar that opens from the list button on the dashboard, with two icons and a "show in
+  place" control, glimpsed behind the amount editor.
 - Marking or clearing a past day.
 - Where the streaks are shown, and what a missed day looks like.
 - Editing a habit, and the archive list.
