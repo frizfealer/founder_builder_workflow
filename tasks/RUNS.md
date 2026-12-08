@@ -1,5 +1,33 @@
 # Manager runs
 
+## Run 2026-12-07 19:30
+
+Stopped because: no task to take.
+
+### Done
+- task 208: Habit tracker: one decisions page in place of a spec: what version 1 holds, where it differs from the reference app, and the rules no screen shows; merge 1dfbb6c; tokens 0 (task total 0; main session: not recorded)
+- branch task/208 deleted, last commit 4b6df8c516258be5d342c5a5bd1913456bd9d255
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 208: the run merged the branch you checked, task/208 at 4b6df8c, which adds examples/habit_tracker/decisions.md and examples/habit_tracker/reference-flows.md. No agent ran: the task runs as you, its only verifier is you, and owner_verified is 2026-12-07.
+
+### Tokens
+- task 208: 0
+- total: 0
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 208: chose to merge the existing branch task/208 at 4b6df8c, in a worktree added for it, over cutting task/208-2 and preparing the pages again, because you verified that commit on 2026-12-07; would change if you wanted the pages rebuilt rather than your checked branch merged.
+
+### Parked
+- none.
+
+### Needs you
+- none.
+
 ## Run 2026-12-06 16:03
 
 Stopped because: no task to take.
