@@ -42,8 +42,31 @@
   },
   "may_edit": [],
   "runs_as": "build",
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 674767,
+    "main_session": "not recorded"
+  },
+  "status": "Needs you",
   "added": "2026-12-07",
-  "finished": ""
+  "finished": "",
+  "needs_you": {
+    "question": "checks.py owner: task 215 waits for the owner's check of line(s) (8) of done_means; owner_verified is empty. Every other line passed: the review passed after one retry and one fix pass (tasks/reviews/215-1.md to 215-3.md), and both advisor rulings on the builder's decisions held (tasks/advice/215-1.md, 215-2.md). Have you read the 13 feature files and questions.md on branch task/215 (examples/habit_tracker/features/), and do they say what version 1 must do?",
+    "recommendation": "Yes, after reading them: set owner_verified on tasks/215.json; the next run merges the branch with no further park. Read questions.md first (16 questions, none answered), then the seven @gap scenarios listed in coverage.md, since those are where the builder chose the cautious reading where decisions.md is silent.",
+    "leaves_open": "A yes merges the scenarios with your 16 questions still open, and the @gap scenarios then stand as written until you answer. Follow-up: should your answers to the questions go into decisions.md before the first slice starts? Recommended: yes, since Q1 (what a period is for a habit due on chosen days) and Q2 (how a measure day goes back to 0) decide numbers in the streak and measure scenarios.",
+    "if_vetoed": "If a scenario is wrong, note the fault in for_retry (or edit the task's done_means) and set the task Ready again; the next run sends it to a fresh builder on its kept branch."
+  },
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/215-1.md (job c, line 4)",
+      "rejected": "RULING: FAILS",
+      "why": "Google is the sign-in choice decisions.md section (b) fixes, not a provider a slice picks, and the reworded screen parts keep every value of the page while dropping only the widget words line 4 forbids.",
+      "would_change": "You reading line 4 as no brand name at all, the architecture pass making the identity provider a slice's choice, or you saying rule 8a's sheet or rule 12's tile is behaviour to be tested."
+    },
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/215-2.md (job c, line 2)",
+      "rejected": "RULING: FAILS",
+      "why": "Making the tags the one record of which scenario covers which item still lets anyone say which use case or rule no scenario states, and removes the hand-copied titles that could go stale with no check failing.",
+      "would_change": "You wanting each item's scenario titles visible in coverage.md itself, with a check that may_edit allows to keep it true."
+    }
+  ]
 }
