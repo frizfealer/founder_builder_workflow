@@ -38,6 +38,9 @@ Use cases that are in (owner, 2026-12-06):
 Left out of version 1 (owner accepted, 2026-12-06): notes on a check-in, widgets, themes, browser
 notices, an iOS app, backup to the user's Google Drive, and reading other apps' export files.
 
+Also left out of version 1 (owner, 2026-12-07): the reference app's choice of what to do with
+habits already done today (sort them to the bottom, or hide them). A done habit stays in place.
+
 Build order (owner accepted, 2026-12-06). The owner uses the product daily from step 3 and decides
 at step 4 whether a stranger is invited to pay then or after step 6.
 
