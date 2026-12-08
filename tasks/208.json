@@ -10,6 +10,7 @@
   "verified_by": [
     "you"
   ],
+  "owner_verified": "2026-12-07",
   "may_edit": [],
   "runs_as": "you",
   "priority": "high",
@@ -17,7 +18,7 @@
     "examples"
   ],
   "tokens": null,
-  "status": "Needs you",
+  "status": "Ready",
   "added": "2026-12-05",
   "finished": "",
   "summary": {
@@ -32,7 +33,7 @@
     "risk": "Low. The worst case is a wrong or missing rule, which a later slice shows and one edit corrects; nothing you decided or measured before changes.",
     "cost": "Your time in chat, about one sitting, and no agent run. No Claude API calls."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-05 on the owner's word ('Yes, please'). Set Ready by the owner on 2026-12-05 ('ready for 208 and 211').",
+  "draft_note": "Written by Claude in chat on 2026-12-05 on the owner's word ('Yes, please'). Set Ready by the owner on 2026-12-05 ('ready for 208 and 211'). Verified by the owner on 2026-12-07 ('verified 208'), after his seven captures, and set Ready on that word; branch task/208 at 4b6df8c.",
   "needs_you": {
     "question": "checks.py consult: always park as your-action, the task runs as you, and lines (1) to (4) of done_means wait for your check (owner_verified is empty). Branch task/208 (commit 81bdf1f) holds a draft of examples/habit_tracker/decisions.md, every line marked as a recommendation not yet decided, and a skeleton of examples/habit_tracker/reference-flows.md. Will you finish both pages with Claude in chat, starting from that branch?",
     "recommendation": "Yes. In chat, go section by section through decisions.md, correct or accept each recommended line so it names who decided it, describe each flow in reference-flows.md from your screenshots in your own words, then set owner_verified and Ready so the next run merges task/208.",
