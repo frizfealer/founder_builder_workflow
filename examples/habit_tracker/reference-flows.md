@@ -16,10 +16,11 @@ with a settings button on the left and, on the right, a sort or filter button, a
 button and an add button. Under it a row with a list button and one chip per category in use
 (two in the screenshots). Then the habits. At the bottom, a switch between three views.
 
-- Grid view, the default. One card per habit: its icon, its name, a check-in button on the
-  right, and under them a grid of day tiles. Each column is a week and each row a weekday, Monday at the
-  top; the last column is the current week, so today's tile is the last filled place in it. Each habit has its own colour, used for its icon, button and tiles. A habit just
-  created appears at the top of the list.
+- Grid view, the default. One card per habit: its icon, its name, a check-in button on the right,
+  and under them a grid of day tiles. Each column is a week and each row a weekday, Monday at the
+  top; the last column is the current week, so today's tile is the last filled place in it. Each
+  habit has its own colour, used for its icon, button and tiles. A habit just created appears at
+  the top of the list.
 - Recent-days view. One table for all habits, headed by the number of habits. One row per habit
   and one column for each of the last five days, with the weekday and the day of the month above
   it and today in bold. A control at the top left reads "last 5 days" and the dates covered are
@@ -119,6 +120,5 @@ The owner captures these, for use cases 1 to 6 of `decisions.md` first:
 - Clearing a past day, and where the best streak is shown.
 - Editing a habit, and the archive list.
 - What categories do on the dashboard, once a habit has one.
-- What the free version limits, and where the offer to pay appears.
 - The first screen a new user sees, with no habit yet.
 - Notes on a day, statistics, themes and widgets, which version 1 leaves out.
