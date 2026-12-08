@@ -108,7 +108,21 @@ against the habit's repeat goal. Seen (owner, 2026-12-07): the current streak, a
 habit's own screen, counting done days in a row up to today. No streak is shown on the dashboard
 cards. The best streak is shown on the statistics sheet, beside the current streak.
 
-**Archive.** A habit can be archived to take it off the dashboard, and restored later.
+**Settings.** Seen in six more screenshots (owner, 2026-12-07). The settings button on the
+dashboard opens a sheet. Its main group lists: general, overview, daily check-in reminders,
+theme, language, archived habits, backup and restore (with a mark showing it is on) and
+reorder habits. A help group under it can show the first-run introduction and the news of the
+latest version again. Above the main group is a row advertising another product of the same
+maker.
+
+**Archive.** A habit can be archived to take it off the dashboard, and restored later. Seen in
+the same screenshots: the list of archived habits is a page of the settings sheet. Each row
+has the habit's icon, its name and a restore button. A note under the list says a restored
+habit comes back with all its history, and that swiping a row to the left deletes the habit.
+Restore asks for confirmation first, with a restore and a cancel button; after it the habit
+leaves the list and a short message at the bottom confirms it. With nothing archived the page
+shows an archive icon and a line saying a habit must be archived first. Not seen: the control
+that archives a habit, and what deleting asks before it deletes.
 
 **Export and import.** A user can export a backup and import it. Both are free.
 
@@ -128,7 +142,7 @@ The owner captures these, for use cases 1 to 6 of `decisions.md` first:
 - The bar that opens from the list button on the dashboard, with two icons and a "show in
   place" control, glimpsed behind the amount editor.
 - Clearing a past day.
-- Editing a habit, and the archive list.
+- The control that archives a habit, and deleting one from the archive list.
 - What categories do on the dashboard, once a habit has one.
 - The first screen a new user sees, with no habit yet.
 - Notes on a day, themes and widgets, which version 1 leaves out.
