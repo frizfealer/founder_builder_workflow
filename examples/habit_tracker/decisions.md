@@ -94,6 +94,10 @@ All rules: owner accepted, 2026-12-06, but rule 5b's "on tap" setting, which the
    The three oldest active habits keep working. The others become read-only until the user pays or
    archives some.
 8. **The free limit** counts active habits only. Archived habits do not count.
+   - **8a. The offer to pay** (owner accepted, 2026-12-07). The reference app shows none, so
+     this is ours. It appears when a free user tries to add a fourth active habit, as a sheet
+     with the monthly and the yearly price and a button to the payment page. The prices are
+     shown in one other place only, a "full version" row in settings.
 9. **Deleting an account** removes its habits, check-ins, reminders and email address at once,
    with no undo, and cancels any subscription. The payment provider keeps its own records.
    Database backups hold the data until they expire; the architecture pass sets that time.
