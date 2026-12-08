@@ -17,10 +17,13 @@
   "tags": [
     "examples"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 0,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-05",
-  "finished": "",
+  "finished": "2026-12-07",
   "summary": {
     "why": "The habit tracker has no spec, by your choice, and builders still need to know what version 1 holds and the rules no screen shows, such as when a day ends or what a lapsed payment locks. This is a risk, not something seen in this product; in the café most product bugs sat in such hidden paths. If dropped, each gap in an unattended run stops for you or is guessed, and your architecture pass has nothing to read.",
     "what": [
@@ -46,6 +49,12 @@
       "rejected": "parking with no prepared files",
       "why": "runs_as you asks the manager to prepare the files, options and a recommendation before parking.",
       "would_change": "if you want the page written from an empty start in chat."
+    },
+    {
+      "chosen": "merged the existing branch task/208 at 4b6df8c, in a worktree added for it, with no new branch and no agent",
+      "rejected": "cutting task/208-2 from the working branch and preparing the pages again",
+      "why": "the owner verified task/208 at 4b6df8c on 2026-12-07, so that commit is the work he checked and a new branch would only copy it.",
+      "would_change": "if the owner wanted the pages rebuilt rather than his checked branch merged."
     }
   ]
 }
