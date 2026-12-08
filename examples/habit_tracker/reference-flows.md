@@ -52,6 +52,14 @@ also how an entry is lowered or undone: the screenshots show the amount taken fr
 and to 0 (0%). Not seen: the same editor for a count habit, and whether an amount above the
 goal is kept.
 
+**The dashboard with no habit.** Seen in two more screenshots (owner, 2026-12-07), taken with
+every habit archived. The top row keeps the settings, statistics and add buttons; the sort or
+filter button, the row of category chips and the switch between views are gone. In the middle
+of the screen: a plus icon, a heading saying no habit was found, a line inviting the user to
+create one, a wide button to get started, and under it a link to restore a backup. After a
+habit is restored the full dashboard is back, with a short message at the bottom confirming
+the restore. Not seen: the introduction shown when the app is first opened.
+
 **Categories on the dashboard.** Seen in two more screenshots (owner, 2026-12-07). The row
 under the top buttons has one chip per category in use, each with the category's icon and
 name. With no chip chosen the dashboard shows every habit, three in the screenshot. Clicking a
@@ -153,10 +161,12 @@ reference shows no free limit and no offer to pay inside the app; ours is design
 
 ## Not looked at yet
 
-The owner captures these, for use cases 1 to 6 of `decisions.md` first:
+The owner's seven captures are all in (2026-12-07). What they left unseen:
 
-- What the top row's sort or filter button opens.
-- Clearing a past day.
+- The amount editor for a count habit, and whether an amount above the goal is kept.
+- Clearing a past day, and the editor for a past day of a count or measure habit.
 - The control that archives a habit, and deleting one from the archive list.
-- The first screen a new user sees, with no habit yet.
+- What the quit kind of habit changes.
+- What the top row's sort or filter button opens.
+- The introduction shown when the app is first opened.
 - Notes on a day, themes and widgets, which version 1 leaves out.
