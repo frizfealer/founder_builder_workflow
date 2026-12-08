@@ -14,7 +14,8 @@ Use cases that are in (owner, 2026-12-06):
 4. A user marks or clears a past day.
 5. A user sees a habit's current and best streak.
 6. A user edits, archives and restores a habit, and drags habits into the order they want.
-   Archiving hides a habit and keeps its history (reordering: owner, 2026-12-06).
+   Archiving hides a habit and keeps its history (reordering: owner, 2026-12-06). An archived
+   habit can be deleted (rule 14).
 7. A visitor signs in, and a user pays for the full version on the website. The free version
    allows three active habits (owner accepted, 2026-12-06; the number is a guess to revise once
    real users arrive).
@@ -109,6 +110,12 @@ All rules: owner accepted, 2026-12-06, but rule 5b's "on tap" setting, which the
     the account, the larger amount is kept. Importing the same file twice creates no duplicate.
 12. **A save that fails.** The tile returns to its earlier state with a short message. The page
     never shows a check-in the server did not store.
+13. **The best streak** is shown beside the current streak, wherever the current streak is shown.
+    Version 1 has no statistics screen, so no count of completions and no chart by month (owner
+    accepted, 2026-12-07).
+14. **Deleting a habit** is done from the list of archived habits only, after a confirmation, and
+    has no undo. It removes the habit's check-ins and reminders too, so a deleted habit is in no
+    later export (owner accepted, 2026-12-07).
 
 ## (d) Outside systems
 
