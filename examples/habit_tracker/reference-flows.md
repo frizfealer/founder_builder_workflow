@@ -43,7 +43,8 @@ number of shades follows from the goal is not seen.
 **The habit form.** The same form creates and edits a habit. Its first choice, seen on
 2026-12-07, is the kind of habit: one to build, where each done day is marked, or one to quit;
 what the quit kind changes is not seen. The daily goal has a number field with a minus and a
-plus button, and a line saying that reaching the amount completes the day. Seen in the owner's screenshots. It has these parts:
+plus button, and a line saying that reaching the amount completes the day. Its other parts,
+seen in the owner's screenshots of 2026-12-06:
 
 - Repeat: how often the habit is due. The default is every day; the store page names goals such
   as three a week or twenty a month.
