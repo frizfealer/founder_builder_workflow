@@ -52,6 +52,16 @@ also how an entry is lowered or undone: the screenshots show the amount taken fr
 and to 0 (0%). Not seen: the same editor for a count habit, and whether an amount above the
 goal is kept.
 
+**Categories on the dashboard.** Seen in two more screenshots (owner, 2026-12-07). The row
+under the top buttons has one chip per category in use, each with the category's icon and
+name. With no chip chosen the dashboard shows every habit, three in the screenshot. Clicking a
+chip highlights it and the dashboard shows only the habits in that category, one in the
+screenshot. A habit's card does not show its categories; they show as icons on the habit's own
+screen. Not seen: choosing two chips at once, and how the filter is cleared. In these two
+screenshots the top row's sort or filter button is highlighted, and the button left of the
+chips shows a downward arrow in place of the list icon and is highlighted too; with it the one
+habit not yet done today is listed first. What either control does is not confirmed.
+
 **The habit's own screen.** Seen in three more screenshots (owner, 2026-12-07). It opens from
 the habit on the dashboard; the tap that opens it is not seen. From the top: a back button,
 and on the right an edit button and a settings button; the habit's icon, name and description
@@ -140,9 +150,8 @@ reference shows no free limit and no offer to pay inside the app; ours is design
 The owner captures these, for use cases 1 to 6 of `decisions.md` first:
 
 - The bar that opens from the list button on the dashboard, with two icons and a "show in
-  place" control, glimpsed behind the amount editor.
+  place" control, glimpsed behind the amount editor, and the top row's sort or filter button.
 - Clearing a past day.
 - The control that archives a habit, and deleting one from the archive list.
-- What categories do on the dashboard, once a habit has one.
 - The first screen a new user sees, with no habit yet.
 - Notes on a day, themes and widgets, which version 1 leaves out.
