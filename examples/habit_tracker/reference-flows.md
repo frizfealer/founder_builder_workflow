@@ -17,8 +17,8 @@ button and an add button. Under it a row with a list button and one chip per cat
 (two in the screenshots). Then the habits. At the bottom, a switch between three views.
 
 - Grid view, the default. One card per habit: its icon, its name, a check-in button on the
-  right, and under them a grid of day tiles, seven rows high, with today's tile last, at the
-  top right. Each habit has its own colour, used for its icon, button and tiles. A habit just
+  right, and under them a grid of day tiles. Each column is a week and each row a weekday, Monday at the
+  top; the last column is the current week, so today's tile is the last filled place in it. Each habit has its own colour, used for its icon, button and tiles. A habit just
   created appears at the top of the list.
 - Recent-days view. One table for all habits, headed by the number of habits. One row per habit
   and one column for each of the last five days, with the weekday and the day of the month above
@@ -51,6 +51,29 @@ also how an entry is lowered or undone: the screenshots show the amount taken fr
 and to 0 (0%). Not seen: the same editor for a count habit, and whether an amount above the
 goal is kept.
 
+**The habit's own screen.** Seen in three more screenshots (owner, 2026-12-07). It opens from
+the habit on the dashboard; the tap that opens it is not seen. From the top: a back button,
+and on the right an edit button and a settings button; the habit's icon, name and description
+("no description" when empty); the same grid of tiles as on the dashboard, wider, with month
+names above the columns and weekday names beside the rows; a row of chips, the current streak
+with a flame icon ("3 days"), the repeat goal ("every day") and the icon of each of the habit's
+categories; and a calendar of the current month, Monday first. In the calendar a done day has
+a filled background and a dot under its number, today has an outline, and days after today
+are dimmed.
+
+**A past day.** Seen in the same screenshots. Between two of them the fourth of the month, three
+days before today, went from not done to done in the calendar; the tile grid gained that day
+and the streak chip went from 3 days to 4. So a past day is marked in the calendar on the
+habit's own screen. Days before the habit was created can be marked: the owner created his
+habits on the day of the screenshots and filled the whole week before. A measure habit's past
+days show in the pale shade of a part-reached goal. Not seen: clearing a past day, the editor
+for a past day of a count or measure habit, and whether the recent-days view also accepts taps
+on past days.
+
+**A missed day.** Seen in the same screenshots. It has no mark of its own: a day not done looks
+like any empty tile, on the dashboard and in the calendar, whether it lies inside the habit's
+history or before its first done day.
+
 **The habit form.** The same form creates and edits a habit. Its first choice, seen on
 2026-12-07, is the kind of habit: one to build, where each done day is marked, or one to quit;
 what the quit kind changes is not seen. The daily goal has a number field with a minus and a
@@ -69,8 +92,10 @@ seen in the owner's screenshots of 2026-12-06:
   finances, work, nutrition, other) and three by time of day (morning, day, evening); the user
   can create their own.
 
-**Streaks.** The app shows a current streak and a best streak, counted against the habit's
-repeat goal.
+**Streaks.** The store page says the app shows a current streak and a best streak, counted
+against the habit's repeat goal. Seen (owner, 2026-12-07): the current streak, as a chip on the
+habit's own screen, counting done days in a row up to today. No streak is shown on the dashboard
+cards. Where the best streak is shown is not seen.
 
 **Archive.** A habit can be archived to take it off the dashboard, and restored later.
 
@@ -91,8 +116,7 @@ The owner captures these, for use cases 1 to 6 of `decisions.md` first:
 
 - The bar that opens from the list button on the dashboard, with two icons and a "show in
   place" control, glimpsed behind the amount editor.
-- Marking or clearing a past day.
-- Where the streaks are shown, and what a missed day looks like.
+- Clearing a past day, and where the best streak is shown.
 - Editing a habit, and the archive list.
 - What categories do on the dashboard, once a habit has one.
 - What the free version limits, and where the offer to pay appears.
