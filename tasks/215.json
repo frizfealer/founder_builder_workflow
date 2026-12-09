@@ -21,7 +21,7 @@
     "risk": "Low. It writes text you review; a wrong sentence is corrected by editing it.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 150,000 to 300,000 agent tokens; no task of this kind has been measured, and estimates by Claude in chat have run low."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-07 on the owner's word ('Yes'). Set Ready on the owner's word on 2026-12-07 ('ready').",
+  "draft_note": "Written by Claude in chat on 2026-12-07 on the owner's word ('Yes'). Set Ready on the owner's word on 2026-12-07 ('ready'). Verified by the owner on 2026-12-08 ('Verified 215') and set Ready on that word; branch task/215 at 2e3d781. Before that word he answered the 16 questions and 7 more holes in chat, and Claude in chat wrote the answers into decisions.md and the scenarios on the branch (8 commits after the reviewed tip 52df1da, 119 scenarios, no @gap left); the reviewer has not read those commits.",
   "depends_on": [],
   "source_chat": "",
   "done_means": "(1) examples/habit_tracker/features/ holds feature files of Given/When/Then scenarios, grouped by use case. Every scenario carries the tag @planned. (2) Every use case 1 to 13 of section (a) and every rule and lettered sub-rule of section (c) of decisions.md has one or more scenarios tagged with its number, or is on a not-stated list with the reason; a coverage table in the same folder shows which. (3) A value or term the decisions page gives (such as three active habits, one year back, Monday) appears in the sentences unchanged, and no scenario states behaviour that neither decisions.md nor reference-flows.md states, except one tagged @gap and listed with the gap it fills. An example value the page does not give, such as a habit's name, a date or an amount, is on a list of free choices in the same folder. (4) Each scenario is written from the user's point of view and names no technology, no page element and no provider; one that needs a certain day or an outside system says so in a Given sentence. (5) No file names the reference app or quotes its screen text. (6) A questions list names each line of decisions.md the builder found unclear or contradictory, and the builder has answered none. (7) The change adds no test code and no product code, and changes no skill and not decisions.md. (8) The owner has read the feature files and the questions list. (9) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
@@ -46,7 +46,7 @@
     "agents": 674767,
     "main_session": "not recorded"
   },
-  "status": "Needs you",
+  "status": "Ready",
   "added": "2026-12-07",
   "finished": "",
   "needs_you": {
@@ -68,5 +68,6 @@
       "why": "Making the tags the one record of which scenario covers which item still lets anyone say which use case or rule no scenario states, and removes the hand-copied titles that could go stale with no check failing.",
       "would_change": "You wanting each item's scenario titles visible in coverage.md itself, with a check that may_edit allows to keep it true."
     }
-  ]
+  ],
+  "owner_verified": "2026-12-08"
 }
