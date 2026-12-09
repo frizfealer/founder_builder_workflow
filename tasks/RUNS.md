@@ -1,5 +1,29 @@
 # Manager runs
 
+## Run 2026-12-08 20:45
+
+Stopped because: no task to take.
+
+### Done
+- none.
+
+### Tokens
+- task 215: 148342
+- total: 148342
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 215: chose to bring branch task/215 (2e3d781) over to task/215-2 by cherry-picking its 10 commits, over a merge, because the run's hook refuses a merge of a task branch with no verify record in the run; the files under examples/ are identical to task/215's; would change if a merge commit of the earlier branch were wanted in the history.
+- task 215: chose to park at once as permission after review 215-4, over a fresh retry builder first, because B1 can be passed only by changing line (7) or the scope of a Ready task, which no builder may do; would change if you amend line (7) before the run.
+
+### Parked
+- task 215 (permission): Review tasks/reviews/215-4.md failed on blocking problem B1: branch task/215-2 changes examples/habit_tracker/decisions.md, and done_means line (7) says the change does not (summary.scope says so too); checks.py consult: always park, as permission. The changes are your answers of 2026-12-08, written there in chat, and the reviewer found them right in themselves. Will you amend line (7) and summary.scope of tasks/215.json so the task may write your answers into decisions.md? Recommended: yes; line (7) to say the change adds no test code and no product code, changes no skill, and changes decisions.md only with your answers to the questions list, each marked with its date; scope to match; set Ready, and the next run's builder fixes B2 (10-email-reminders.feature:97-107 marks a future day; one Given sentence) and the five minor findings in for_retry, then a fresh review, and it merges with your owner_verified. Leaves open: line (7) no longer keeps the page read-only to this task's builders, beyond your marked answers; and M5, use case 13 (decisions.md:43-45) says both "plain words of the same kind with our own icons" and "twelve categories, the reference app's": are they the reference app's own words? Recommended: no, keep "plain words of the same kind" and drop "the reference app's", since the page rule forbids quoting the reference app. If you veto: you write a task of its own that puts your answers into decisions.md and merges first, then set 215 Ready; its builder drops decisions.md from the branch (the manager cannot draft that task under rule 2).
+
+### Needs you
+- none.
+
 ## Run 2026-12-07 21:17
 
 Stopped because: no task to take.
