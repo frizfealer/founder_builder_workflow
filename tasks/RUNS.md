@@ -1,5 +1,57 @@
 # Manager runs
 
+## Run 2026-12-08 22:47
+
+Stopped because: no task to take.
+
+### Done
+- task 215: Habit tracker: BDD scenarios as sentences for every use case and rule of the decisions page, written before any slice; merge ac0398c; tokens 239932 (task total 1063041; main session: not recorded)
+- task 210: Habit tracker tracer, product code: one check-in saved and shown again, a clock a test can move, and a handover page for the test builder; merge 8fede11; tokens 610740 (task total 610740; main session: not recorded)
+- branch task/215 deleted, last commit 2e3d7817247c3d9ad75efdb368316199f3c4c070, kept as tag kept/task-215
+- branch task/215-2 deleted, last commit 7e9e75cc8c657476d0d9c576ed7ab574186aecc3, kept as tag kept/task-215-2
+- branch task/215-3 deleted, last commit b11ce5c9954818331835ddfe6dd92bb8ebe15f4f
+- branch task/210 deleted, last commit 96ea9f355d18e4a8e29efc335d30ce6474e3c1d9
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 215: 239932
+- task 210: 610740
+- task 217: 691462
+- total: 1542134
+- run report advisor (job e): 64336, not in the total
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 215: chose to fix review finding m1 (tasks/reviews/215-5.md) by rewording the scenario title "The editor has a "minus one" and a "return to 0" control", over adding "control" to coverage.md's kept words, because coverage.md says the scenarios name no screen part; would change if you want the page's word "control" kept.
+- task 210: chose RULING: HOLDS (tasks/advice/210-1.md, job c, line 3) over FAILS on the tests starting a throwaway Postgres from the binaries on PATH instead of Docker, because line (3) still proves the check-in tests run through the HTTP API on a real Postgres that starts empty; would change if you say line (3)'s "(AD-4)" means Docker itself.
+- task 210: chose RECHECK: COMMAND (tasks/reviews/210-recheck-1.md) over WORK for the reviewer's line (2) command, which exited 1 after the fix pass moved the setting's guard to lib/test-switches.ts; the corrected command exited 0; would change if line (2) meant the clock's own file must hold the setting check.
+- task 210: chose to leave review finding 2 of tasks/reviews/210-1.md (code departs from AD-4's Docker) out of the fix pass, over giving it to the fix builder, because AD-4 is your Accepted decision; it is under Needs you below; would change if you let the manager align architecture notes with what a builder had to do.
+- task 210: the fix pass added a test switch that makes a check-in fail (HABIT_TRACKER_TEST_SWITCHES, renamed from HABIT_TRACKER_MOVABLE_CLOCK), so rule 12's scenarios can run; two new minor findings stay open in tasks/reviews/210-2.md (a stale comment in local-product.mjs, and every 422 shown as "A new day has begun").
+- task 217: chose to log no ruling from tasks/advice/217-1.md, over HOLDS or FAILS, because the advisor may not rule on line (4), which you verify; its facts are in task 217's park question; would change if line (4) gets another verifier.
+- task 217: chose to leave the review's process finding (the first builder read web/package.json and web/README.md) in the review file, over a fix or a task, because neither file holds logic a check could copy; would change if you read "product source" in line (7) as all of web/.
+
+### Parked
+- task 217 (your-action): checks.py owner 217: task 217 waits for the owner's check of lines (1) to (10); owner_verified is empty. Every other verifier passed on task/217 at 8959a4b (reviews 217-2 and 217-3 passed, all 15 Then steps yes, 20 commands exit 0); 7 scenarios pass locally; screenshot examples/habit_tracker/scenarios/records/217-after-check-in.png on the branch. Line (4) needs the deployed product, and live only 3 of 7 scenarios run (stored-as-date and the two rule 12 scenarios are skipped as well as midnight, beyond line (4)'s one exception), with exit 0 despite skips (tasks/advice/217-1.md). Will you check the lines, deploy and run `LIVE_URL=<address> npm test` in examples/habit_tracker/scenarios, then set owner_verified? Recommended: yes; accept 3 passed and 4 skipped as line (4) holding, since the skipped steps need a movable clock or test switch the live product must never have; then set owner_verified and Ready, and the next run merges task/217 with no new build. Leaves open: line (4)'s exception widens to every step needing the clock or a failure switch, so rule 12's message is never checked live, and each live run writes to your real account (put back unless killed or crossing midnight); should line (4) be reworded to name those skips? Recommended: yes, when you set Ready. If you veto: the four skipped scenarios could run live only with a live test switch, which AD-5 forbids; the task stays Needs you until you reword the line or drop the live part.
+
+### Needs you
+- task 219 (Proposed): Manager: step 4 sends a builder's decision on a line verified by you to the advisor's job (c), which advisor.md forbids it to rule on. Ready, change or drop.
+  - Why: The manager's own instructions disagree: step 4 tells it to ask the advisor about a builder's decision on any line, but the advisor may not rule on a line you verify. It was observed in this run on task 217, where the advisor gave no ruling and about 75,000 tokens were spent for nothing (tasks/advice/217-1.md). If not done, the same brief is sent each time a builder decides something about one of your lines.
+  - What:
+    - Step 4 of the manager's command says a builder's decision on a line you verify goes to no advisor and goes into the question to you instead.
+  - Outcome: The manager stops sending the advisor questions it is not allowed to answer, and the facts about your lines reach you in the park question.
+  - Scope: Changes one paragraph of the manager's command file. No change to the advisor's file, the scripts or any task.
+  - Risk: Low. It removes one advisor call in a case where the advisor already refuses to rule.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 50,000 to 150,000 agent tokens, from task 202, a one-sentence skill change that used about 92,000.
+- AD-4 of examples/habit_tracker/architecture-notes.md says each test run gets a fresh Postgres in Docker (your choice of 2026-12-07), but Docker's daemon was not running, so tasks 210 and 217 run the tests on a throwaway Postgres from the binaries on PATH (14.18 here; live is 18); AD-4, R6 and task 217's notes still say Docker, and test-handover.md says Docker is not needed.
+  - Question: Will you change AD-4 to the throwaway Postgres from the binaries on PATH, as the tests now run, instead of Docker?
+  - Recommended: yes; AD-4 then says each test run starts its own Postgres server from the installed binaries, at least version 13, in a temporary folder, as the café's tests do, and its revisit line names the version gap (tests 14.18, live 18).
+  - Leaves open: a yes changes no file by itself, and the tests no longer pin the major version live runs, need Postgres on PATH, and refuse to run as root (fresh-database.mjs:11), so a cloud builder running as root cannot run them. Follow-up: should your yes count as your word to draft one text task that rewrites AD-4, R6 (naming the binaries and the root limit) and task 217's notes? Recommended: yes, so the three places agree before the next slice.
+  - If you say no: AD-4 keeps Docker, and a task makes the habit tracker's tests start Postgres in Docker again; until you start Docker's daemon where the builders run, their verify.txt cannot pass.
+  - Reason: owner-fact, what he wants: AD-4 records your choice of 2026-12-07, and the repo cannot say which way you want it now (for the café you chose the throwaway server). Why: the code now departs from a decision you made, and only you can say whether the decision or the code changes.
+
 ## Run 2026-12-08 20:45
 
 Stopped because: no task to take.
