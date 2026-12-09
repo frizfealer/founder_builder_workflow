@@ -8,22 +8,30 @@ app does is described in `reference-flows.md`.
 
 Use cases that are in (owner, 2026-12-06):
 
-1. A user creates a habit with a name, a colour and an icon.
+1. A user creates a habit with a name, a colour and an icon. A habit just created comes first
+   in the list of today's habits. A name is required and has up to 50 characters; two habits
+   may have the same name (owner, 2026-12-08).
 2. A user checks a habit in for today, and undoes it.
-3. A user sees today's habits in a list, and each habit's history day by day.
+3. A user sees today's habits in a list, and each habit's history day by day. A user with no
+   active habit is invited to create one (owner, 2026-12-08).
 4. A user marks or clears a past day.
 5. A user sees a habit's current and best streak.
 6. A user edits, archives and restores a habit, and drags habits into the order they want.
    Archiving hides a habit and keeps its history (reordering: owner, 2026-12-06). An archived
-   habit can be deleted (rule 14).
+   habit is shown in the list of archived habits only: it is not in the list of today's habits
+   and not in the history view (owner, 2026-12-08). An archived habit can be deleted (rule 14).
 7. A visitor signs in, and a user pays for the full version on the website. The free version
    allows three active habits (owner accepted, 2026-12-06; the number is a guess to revise once
    real users arrive).
 8. A user sets how often a habit is due: every day, chosen days of the week (any of the seven),
    a number per week, or a number per month. The streak counts the periods in which the goal was
-   met (owner, 2026-12-06).
+   met (owner, 2026-12-06). For chosen days of the week each chosen day is a period: the streak
+   counts chosen days done in a row, and a chosen day not done breaks it. A new habit is due
+   every day unless the user chooses otherwise (owner, 2026-12-08).
 9. A user downloads their history as a file and loads such a file back. Import reads our own
-   export file only. Both are free (owner, 2026-12-06).
+   export file only; for any other file the user sees a short message that it is not a habit
+   tracker export (owner, 2026-12-08). Both are free (owner, 2026-12-06). The downloaded file holds archived
+   habits too (owner, 2026-12-08).
 10. A user turns on an email reminder for a habit. Reminders are off until turned on
     (owner, 2026-12-06).
 11. A user tracks a habit by count: a daily goal such as 8, reached by adding one at a time or by
@@ -33,7 +41,10 @@ Use cases that are in (owner, 2026-12-06):
 
 13. A user puts a habit in one or several categories, from a ready-made list or ones they create,
     as the reference app does (owner, 2026-12-06). The ready-made list uses plain words of the
-    same kind with our own icons.
+    same kind with our own icons. It has twelve categories: fitness, art, study, health, social,
+    finances, work, nutrition, other, morning, day and evening. Choosing a category in the list
+    of today's habits shows only the habits in it. Renaming and deleting a category the user
+    created are left out of version 1 (owner, 2026-12-08).
 
 Left out of version 1 (owner accepted, 2026-12-06): notes on a check-in, widgets, themes, browser
 notices, an iOS app, backup to the user's Google Drive, and reading other apps' export files.
@@ -64,9 +75,9 @@ All rows: owner accepted, 2026-12-06.
 |---|---|---|
 | Name and look | Its own, a grid of tiles | Our own name, decided later; builders use the working name "habit tracker" until the sign-in step (owner accepted, 2026-12-06). The first screen is version A of task 211's prototype, the list of today's habits (owner, 2026-12-06). The history view is version B, the 90-day sheet with one row per habit, built at step 3; version C is left out for now (owner accepted, 2026-12-06) |
 | Platform | A phone app | A website first, an iOS app after |
-| Account | No account; data stays on the phone, backed up to the user's iCloud | Sign-in required, with Google or a link sent by email; data in our own database |
+| Account | No account; data stays on the phone, backed up to the user's iCloud | Sign-in required, with Google or a link sent by email; data in our own database. A link sent by email signs in once, and stops working 15 minutes after it was sent (owner, 2026-12-08) |
 | Payment | Through the app store | On the website, through a payment provider |
-| Price | Monthly, yearly and lifetime | Monthly and yearly only, starting at 3 US dollars a month and 20 a year (owner accepted, 2026-12-06) |
+| Price | Monthly, yearly and lifetime | Monthly and yearly only: 3 US dollars a month and 20 a year (owner accepted, 2026-12-06). These are the only two prices at launch; there is no dearer one (owner, 2026-12-08) |
 
 No lifetime price, because a website has a hosting cost for each user for as long as they stay.
 
@@ -81,41 +92,82 @@ All rules: owner accepted, 2026-12-06, but rule 5b's "on tap" setting, which the
    before, so an unfinished day, week or month does not break it.
 4. **Which days can be changed.** Any day from one year before today to today, also days before
    the habit was created, as the reference app allows (owner, 2026-12-07). No future day.
+   When today is 29 February, the oldest day is 28 February of the year before. The history view
+   opens on the 90 days ending today and steps back 90 days at a time, to one year before today,
+   so every day that can be changed can be reached there; older days are not shown
+   (owner, 2026-12-08).
    - **4a. A day that is not due.** For a habit due on chosen days of the week, a check-in on
-     another day is allowed and shown, and neither extends nor breaks the streak.
+     another day is allowed and shown, and neither extends nor breaks the streak. On such a day
+     the habit stays in its place in the list of today's habits, dimmed and marked as not due
+     today (owner, 2026-12-08).
 5. **What is stored.** One record per habit per day, holding an amount. A yes-or-no habit stores 1.
-   Two open tabs cannot create two records for one day.
+   Two open tabs cannot create two records for one day. When one tab has marked a yes-or-no
+   habit done and a second tab still shows it not done, a tap in the second tab keeps it done
+   and the second tab then shows it done: a tab that is behind never undoes a check-in
+   (owner, 2026-12-08).
    - **5a. A done day.** A day counts as done when its amount reaches the habit's daily goal.
      Streaks and goals use that. A day below its goal shows as partly filled.
    - **5b. A tap.** Yes or no: a tap marks the day done and a second tap undoes it. Count: the
      habit has an "on tap" setting, chosen when the habit is created and changeable later; "add
      one" adds one to today's total, "enter total" opens the editor to type the total. Measure: a
      tap opens the editor for the amount. The editor is always reachable, so an amount can be
-     lowered.
+     lowered. With "add one", a tap after the daily goal is reached still adds one (9 of a goal
+     of 8); the amount above the goal is kept and the day stays done. The editor accepts 0, and
+     has a "minus one" and a "return to 0" control. A day at 0 is cleared: it shows as not done.
+     A count's total is a whole number, 0 or more (owner, 2026-12-08).
    - **5c. The tracking mode** is fixed when the habit is created.
    - **5d. A measure** accepts a positive number with up to two decimals. The unit is free text
-     and nothing is converted.
+     and nothing is converted. It also accepts 0, which clears the day (rule 5b). An amount that
+     is not accepted brings a short message, beside where it was typed, saying what is accepted
+     (owner, 2026-12-08).
 6. **A changed goal.** The whole history is counted again under the new goal, so the streak
-   number can jump.
+   number can jump. This holds for every such change: a new daily goal of a count or a measure,
+   a new number per week or per month, other chosen days of the week, and a change from one
+   kind of how often a habit is due to another (owner, 2026-12-08).
 7. **A lapsed payment.** Nothing is deleted, and everything stays readable and can be exported.
    The three oldest active habits keep working. The others become read-only until the user pays or
-   archives some.
-8. **The free limit** counts active habits only. Archived habits do not count.
+   archives some. Decided by the owner on 2026-12-08:
+   - The user is back on the free version. A cancelled subscription is treated the same way,
+     from the end of the period already paid, not at once.
+   - A user with more than three active habits sees a warning the next time they open the habit
+     tracker. It offers to pay, or to choose which three habits keep working. The others are
+     read-only.
+   - Until the user has chosen, the three oldest active habits keep working. A habit's age is
+     the day it was created; archiving and restoring a habit does not change it.
+   - When the user archives one of the three working habits, the oldest read-only habit starts
+     to work, with no further step from the user.
+8. **The free limit** counts active habits only. Archived habits do not count. Restoring an
+   archived habit and importing a file count as adding: when either would give a free user more
+   than three active habits, the offer to pay appears. If the user does not pay, a list lets
+   them choose which three habits stay active; the others stay archived, or arrive archived
+   from the file, so nothing is lost (owner, 2026-12-08).
    - **8a. The offer to pay** (owner accepted, 2026-12-07). The reference app shows none, so
      this is ours. It appears when a free user tries to add a fourth active habit, as a sheet
      with the monthly and the yearly price and a button to the payment page. The prices are
      shown in one other place only, a "full version" row in settings.
 9. **Deleting an account** removes its habits, check-ins, reminders and email address at once,
-   with no undo, and cancels any subscription. The payment provider keeps its own records.
+   with no undo, and cancels any subscription. It asks for a confirmation first
+   (owner, 2026-12-08). The payment provider keeps its own records.
    Database backups hold the data until they expire; the architecture pass sets that time.
 10. **A reminder email** is sent at the user's chosen time in the account's time zone, and only
     if that habit is not yet done that day. Every email has a link that turns the reminder off in
     one click. A habit has one reminder, so at most one email a day; its time is chosen in whole
     hours; reminders are free (owner, 2026-12-07, answering finding F1 of the architecture pass).
+    Only an active habit gets a reminder, and only on a day it is due: none is sent for an
+    archived habit, for a habit that is read-only (rule 7), or on a day that is not due. A habit
+    due a number per week or per month gets one on each day it is not done, until that period's
+    goal is met (owner, 2026-12-08).
 11. **An import** adds habits and check-ins and removes none. Where a day is in both the file and
     the account, the larger amount is kept. Importing the same file twice creates no duplicate.
+    Every habit gets a hidden id when it is created, unique across all accounts, and the export
+    file carries it. A habit in the file and a habit in the account are the same habit when
+    their ids match, also when the user has renamed it since. A file from another account is
+    accepted: its habits are added once, and loading it again adds nothing. The reference app
+    takes any of its own files too, but replaces what is on the device; ours merges
+    (owner, 2026-12-08).
 12. **A save that fails.** The tile returns to its earlier state with a short message. The page
-    never shows a check-in the server did not store.
+    never shows a check-in the server did not store. The message says that the check-in was
+    not saved and asks the user to try again; it goes away by itself (owner, 2026-12-08).
 13. **The best streak** is shown beside the current streak, wherever the current streak is shown.
     Version 1 has no statistics screen, so no count of completions and no chart by month (owner
     accepted, 2026-12-07).
