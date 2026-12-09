@@ -92,7 +92,7 @@ Feature: 11. A user tracks a habit by count
     And "Water" is not done today
 
   @planned @uc11 @rule5b
-  Scenario: The editor has a "minus one" and a "return to 0" control
+  Scenario: In the editor the user can choose "minus one" or "return to 0"
     Given the user has a count habit "Water" with a daily goal of 8
     And "Water" has 5 today
     When the user opens the editor for today's total of "Water"
