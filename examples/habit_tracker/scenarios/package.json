@@ -10,6 +10,7 @@
     "before-slice": "node before-slice.mjs"
   },
   "devDependencies": {
+    "@cucumber/gherkin": "39.1.0",
     "@playwright/test": "1.65.2",
     "playwright-bdd": "9.2.1"
   }

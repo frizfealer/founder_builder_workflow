@@ -49,6 +49,11 @@ export class Product {
     await this.call('PUT', '/api/account', { timeZone });
   }
 
+  /** The instant the clock reads. Local runs only. */
+  async clock(): Promise<Date> {
+    return new Date((await this.call<{ now: string }>('GET', '/api/test/clock')).now);
+  }
+
   /** Puts the clock at an instant, where it stays until moved again. Local runs only. */
   async moveClock(to: Date): Promise<void> {
     await this.call('PUT', '/api/test/clock', { now: to.toISOString() });
@@ -119,6 +124,10 @@ export async function startLocalProduct(webDir: string): Promise<{ product: Prod
   });
   let output = '';
   const exited = new Promise<void>((resolve) => command.once('exit', () => resolve()));
+  // This product's database folder, once its start has ended. Its server runs apart from the command, so the folder is
+  // known only as the one that appeared while the product started; when several did, another habit tracker started at
+  // the same time, and none is taken as this product's, so that run keeps its live database.
+  let database: string | undefined;
 
   const stop = async () => {
     if (command.exitCode === null && command.signalCode === null) {
@@ -128,15 +137,14 @@ export async function startLocalProduct(webDir: string): Promise<{ product: Prod
       clearTimeout(killed);
     }
     // Rule 3 of a test run (test-handover.md): no database of this run may remain once the product has stopped.
-    for (const folder of throwawayDatabases().filter((f) => !databasesBefore.has(f))) {
-      console.warn(`The product left its database ${folder} behind after it stopped; stopping it and deleting it.`);
-      try {
-        execFileSync('pg_ctl', ['--pgdata', join(folder, 'data'), '--mode', 'immediate', 'stop'], { stdio: 'ignore' });
-      } catch {
-        // Its server had already stopped; the folder alone remains.
-      }
-      rmSync(folder, { recursive: true, force: true });
+    if (!database || !existsSync(database)) return;
+    console.warn(`The product left its database ${database} behind after it stopped; stopping it and deleting it.`);
+    try {
+      execFileSync('pg_ctl', ['--pgdata', join(database, 'data'), '--mode', 'immediate', 'stop'], { stdio: 'ignore' });
+    } catch {
+      // Its server had already stopped; the folder alone remains.
     }
+    rmSync(database, { recursive: true, force: true });
   };
 
   const up = await new Promise<boolean>((resolve) => {
@@ -155,6 +163,11 @@ export async function startLocalProduct(webDir: string): Promise<{ product: Prod
       resolve(output.includes(UP_LINE));
     });
   });
+  const appeared = throwawayDatabases().filter((f) => !databasesBefore.has(f));
+  if (appeared.length === 1) database = appeared[0];
+  else if (appeared.length > 1) {
+    console.warn(`Databases ${appeared.join(', ')} appeared while the product started; none is deleted if left behind.`);
+  }
   const product = new Product(`http://localhost:${port}`, false);
   const status = up ? await product.health() : 0;
   if (status !== 200) {

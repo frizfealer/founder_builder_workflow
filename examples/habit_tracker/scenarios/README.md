@@ -15,11 +15,13 @@ Run from this folder, once `npm ci` has run here and in `../web/`, and `npx play
 - `npm run before-slice -- <commit>`: the slice's scenarios against the product as it was at `<commit>`, the commit
   before a slice. The slice's scenarios are the ones `@active` here and not `@active` at `<commit>`, since a slice
   turns `@planned` into `@active` for each scenario it builds; earlier slices' scenarios are left out. It names each
-  that passes there and exits 1 if any does: a scenario a slice built must fail before it.
+  that passes there and exits 1 if any does: a scenario a slice built must fail before it. It exits 0 when none
+  passes, and 2 when it cannot tell: a bad commit, a slice with no scenario, a failed install, or a scenario of the
+  slice that did not run.
 
 A scenario's screenshot after each tap, `after-tap-<n>.png`, and a failed scenario's screenshots and trace stay in
-`test-results/` until the next run (`npx playwright show-trace <trace.zip>`). `records/` keeps screenshots committed
-as a task's records.
+`test-results/` until the next run of `npm test` or `npm run before-slice` (`npx playwright show-trace <trace.zip>`).
+`records/` keeps screenshots committed as a task's records.
 
 Where things are:
 

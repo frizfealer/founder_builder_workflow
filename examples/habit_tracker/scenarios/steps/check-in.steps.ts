@@ -58,12 +58,15 @@ Given('{string} is {doneness} today', async ({ product }, habit: string, done: b
 });
 
 Given('{string} is done on {day}', async ({ product }, habit: string, day: Day) => {
-  const { today } = await product.today();
-  if (today !== day.iso) {
-    needsTestSwitches(product, `"${habit}" done on ${day.text} needs the clock at that day`);
-    throw new Error(`Only today can be checked in so far, and today is ${today}, not ${day.iso}`);
-  }
+  needsTestSwitches(product, `"${habit}" done on ${day.text} needs the clock at that day`);
+  // Checked in at 00:30 on that day in the account's time zone, when it is still the day before in a time zone to its
+  // west, such as New York's from Tokyo's: a product that stored the moment of the check-in, not its date, would show
+  // it on the day before once the account moves to that time zone. The clock then goes back to where it was.
+  const { timeZone } = await product.today();
+  const was = await product.clock();
+  await product.moveClock(instantAt(timeZone, day, '00:30'));
   await product.setDoneToday(habit, true);
+  await product.moveClock(was);
 });
 
 Given("the account's time zone is the time zone of {city}", async ({ product }, zone: string) => {
