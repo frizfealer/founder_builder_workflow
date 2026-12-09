@@ -8,13 +8,13 @@ Feature: 2. A user checks a habit in for today, and undoes it
     And the user has a yes-or-no habit "Read"
     And today is Monday 2 March 2026 in the account's time zone
 
-  @planned @uc2 @rule5b
+  @active @uc2 @rule5b
   Scenario: A tap marks the day done
     Given "Read" is not done today
     When the user taps "Read" for today
     Then "Read" is done today
 
-  @planned @uc2 @rule5b
+  @active @uc2 @rule5b
   Scenario: A second tap undoes it
     Given "Read" is done today
     When the user taps "Read" for today
@@ -30,7 +30,7 @@ Feature: 2. A user checks a habit in for today, and undoes it
     When the user opens the habit tracker again
     Then "Water" has 5 today
 
-  @planned @uc2 @rule5
+  @active @uc2 @rule5
   Scenario: A tap in a second open tab on a day another tab already marked done keeps it done
     Given the user has the habit tracker open in two tabs, both showing "Read" not done today
     When the user taps "Read" for today in the first tab
@@ -40,7 +40,7 @@ Feature: 2. A user checks a habit in for today, and undoes it
     When the user opens the habit tracker again
     Then "Read" is done today
 
-  @planned @uc2 @rule1
+  @active @uc2 @rule1
   Scenario: A day ends at midnight in the account's time zone
     Given the account's time zone is the time zone of Tokyo
     And it is 23:30 on Monday 2 March 2026 in Tokyo
@@ -49,7 +49,7 @@ Feature: 2. A user checks a habit in for today, and undoes it
     Then "Read" is not done today
     And "Read" is done on Monday 2 March 2026
 
-  @planned @uc2 @rule1
+  @active @uc2 @rule1
   Scenario: A check-in is stored as a date, not a moment
     Given the account's time zone is the time zone of Tokyo
     And "Read" is done on Monday 2 March 2026
@@ -57,7 +57,7 @@ Feature: 2. A user checks a habit in for today, and undoes it
     Then "Read" is done on Monday 2 March 2026
     And "Read" is not done on Sunday 1 March 2026
 
-  @planned @uc2 @rule12
+  @active @uc2 @rule12
   Scenario: A check-in that fails to save returns to its earlier state
     Given "Read" is not done today
     And a check-in cannot be saved just now
@@ -68,7 +68,7 @@ Feature: 2. A user checks a habit in for today, and undoes it
     When the user opens the habit tracker again
     Then "Read" is not done today
 
-  @planned @uc2 @rule12
+  @active @uc2 @rule12
   Scenario: An undo that fails to save returns to its earlier state
     Given "Read" is done today
     And a check-in cannot be saved just now
