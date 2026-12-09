@@ -126,19 +126,26 @@ no preference between Render and Railway.
 **Revisit when:** the tracer's first deploy needs the owner for a step R1 said an agent could do,
 or task 204's study names a host with fewer manual steps.
 
-### AD-4 — Postgres everywhere, and each test run gets a fresh database in Docker
+### AD-4 — Postgres everywhere, and each test run starts a throwaway Postgres of its own
 
-**Decision:** We will use Postgres as the Store in production. Each test run creates a fresh
-database on a local Postgres started in Docker by one command, and drops it after.
+**Decision:** We will use Postgres as the Store in production. Each test run starts its own
+Postgres server from the Postgres binaries installed where the tests run, version 13 or later, in
+a temporary folder, and deletes it after, as the café's tests do. The tests do not use Docker.
 
 **Why / Trade-off:** D6 needs a real database that starts empty, and D2 needs the same engine
 locally as live, so a unique key that holds in a test also holds in production. We accept that
-tests need Docker wherever they run (R6). We give up PGlite, which needs no Docker but runs one
-connection only, and SQLite, a different engine from production.
+tests need Postgres on PATH wherever they run and do not run as root (R6), and that the tests do
+not pin the major version the live database runs: they last passed on 14.18, and live is 18. We
+give up Docker, which pins the version but must be running wherever a builder works; PGlite, which
+runs one connection only; and SQLite, a different engine from production.
 
-**Status:** Accepted. The owner chose Docker on 2026-12-07.
+**Status:** Accepted. The owner chose Docker on 2026-12-07. On 2026-12-09 he changed it to the
+throwaway Postgres, after tasks 210 and 217 ran their tests that way because Docker's daemon was
+not running (owner, 2026-12-09).
 
-**Revisit when:** a builder must run the tests where Docker is not available.
+**Revisit when:** a test passes locally and the same statement fails on the live database's
+version; or the tests need a second service beside Postgres; or a host is chosen that takes only
+containers; or builders run in a cloud session as root.
 
 ### AD-5 — The server decides "today" from one clock that never moves live
 
@@ -246,12 +253,14 @@ needed somewhere other than the HTTP API and the Habit rules.
   - **Learn by:** research, then a later human decision.
   - **Next evidence:** the App Store's current rules for subscriptions sold outside the app; whether a wrapped website is accepted.
 
-- **R6 — Docker may be missing where a builder runs.** AD-4's tests need it.
-  - **Why safe to defer:** builders so far run on the owner's Mac, where Docker is installed, and
-    the tracer needs nothing else.
+- **R6 — Postgres may be missing, or the user may be root, where a builder runs.** AD-4's tests
+  need `initdb` and `pg_ctl` of Postgres 13 or later on PATH, and both refuse to run as root.
+  - **Why safe to defer:** builders so far run on the owner's Mac, where Postgres is installed and
+    the user is not root, and the tracer needs nothing else.
   - **Resolve before:** the first builder run in a cloud session.
   - **Learn by:** tracer evidence.
-  - **Next evidence:** whether the test command passes in a cloud builder session.
+  - **Next evidence:** whether the test command passes in a cloud builder session; the café needed
+    a `postgres` user there.
 
 - **R7 — The cost of the reminder job on Render is not checked.** Rule 10 now gives whole hours
   and one reminder per habit (owner, 2026-12-07, finding F1), so the job runs once an hour.
