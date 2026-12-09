@@ -1,0 +1,30 @@
+{
+  "name": "habit-tracker-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start:local": "node scripts/start-local.mjs",
+    "build": "next build",
+    "start": "next start",
+    "migrate": "node-pg-migrate up --migrations-dir migrations",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "node-pg-migrate": "9.0.1",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

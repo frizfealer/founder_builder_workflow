@@ -31,10 +31,13 @@
     "implementation",
     "deployment"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 610740,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-05",
-  "finished": "",
+  "finished": "2026-12-08",
   "summary": {
     "why": "Nothing in the workflow can open a page today: the reviewer can only read files, and the café's checks run no browser. That was seen by reading the agents' files and the check lists on 2026-12-05. If dropped, the product's first errors are found by you clicking, as the seven Render problems were.",
     "what": [
@@ -48,5 +51,25 @@
     "risk": "Medium. Later slices build on this one, so a poor choice here is not undone by reverting one merge; the guards are your architecture pass before it and task 217's scenarios after it. Until task 217 passes, nothing independent of the builder has checked the page.",
     "cost": "One builder run and one review, no Claude API calls. The café's tracer (task 119) used 599,145 agent tokens and its first web slice (task 191) 574,808; estimates by Claude in chat have run low. Hosting cost is named in the architecture pass."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-05 on the owner's word ('Yes, please'). Set Ready on the owner's word on 2026-12-07 ('Ready for both task 210 and task 217')."
+  "draft_note": "Written by Claude in chat on 2026-12-05 on the owner's word ('Yes, please'). Set Ready on the owner's word on 2026-12-07 ('Ready for both task 210 and task 217').",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/210-1.md (job c, line 3)",
+      "rejected": "RULING: FAILS",
+      "why": "Line (3) still proves the check-in tests go through the HTTP API on a real Postgres that starts empty and is thrown away, which are AD-4's reasons; only the means changed from Docker to the Postgres binaries on PATH, and the tests ran on 14.18 while live is pinned to 18.",
+      "would_change": "You saying line (3)'s '(AD-4)' means Docker itself; a statement of the slice that behaves differently on Postgres 14 and 18; npm test failing."
+    },
+    {
+      "chosen": "RECHECK: COMMAND, tasks/reviews/210-recheck-1.md: the reviewer's line (2) command exited 1 on 96ea9f3; the corrected command (the setting's guard read from lib/test-switches.ts under its new name HABIT_TRACKER_TEST_SWITCHES) exited 0",
+      "rejected": "RECHECK: WORK",
+      "why": "The fix pass moved the setting's guard out of lib/clock.ts and renamed it, so the command looked for a string that no longer exists while line (2) still holds.",
+      "would_change": "If line (2) meant the clock's own file must hold the setting check."
+    },
+    {
+      "chosen": "left finding 2 of tasks/reviews/210-1.md (the code departs from AD-4's Docker, which architecture-notes.md and task 217's notes still state) out of the fix pass, and put the choice to you in the run report",
+      "rejected": "giving it to the fix-pass builder, which could only change the handover or rewrite AD-4",
+      "why": "AD-4 is your Accepted decision of 2026-12-07 and the review says recording the change is your call; a builder rewriting it would decide for you which way the habit tracker's tests run.",
+      "would_change": "You saying the manager may align architecture notes with what a builder had to do."
+    }
+  ]
 }

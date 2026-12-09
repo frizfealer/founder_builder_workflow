@@ -1,0 +1,44 @@
+# The habit tracker's deployment on Render (architecture notes, AD-3), as a Render Blueprint
+# (https://render.com/docs/infrastructure-as-code; every field: https://render.com/docs/blueprint-spec): the web
+# service and the Postgres database it keeps its data in. The owner creates it in the Render Dashboard, New > Blueprint,
+# with this file's path as its Blueprint Path, as ../DEPLOY.md says. It holds no secret, and asks for none.
+#
+# Both are in one region: a service reaches the database by its internal URL only from that region
+# (https://render.com/docs/postgresql-creating-connecting#internal-connections). A region cannot be changed later.
+# What each plan costs a month is in ../DEPLOY.md alone.
+
+services:
+  - type: web
+    name: habit-tracker
+    runtime: node  # Node 22, from "engines" in package.json
+    plan: 0.5c-512mb
+    region: virginia
+    numInstances: 1  # the tracer's one fixed user needs no more
+    # Deployed by hand, as ../DEPLOY.md says, not at each commit to the branch
+    autoDeployTrigger: "off"
+    rootDir: examples/habit_tracker/web
+    buildCommand: npm ci --include=dev && npm run build
+    # Makes or changes the tables before the new version starts (node-pg-migrate, migrations/); a deploy whose
+    # migration fails stops there, and the version before goes on serving (https://render.com/docs/deploys#deploy-steps)
+    preDeployCommand: npm run migrate
+    startCommand: npm start  # next start, on the port Render sets in PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL  # the database, by its internal URL
+        fromDatabase:
+          name: habit-tracker-db
+          property: connectionString
+      - key: NEXT_TELEMETRY_DISABLED  # Next.js sends no usage telemetry
+        value: "1"
+      # Never add HABIT_TRACKER_TEST_SWITCHES here: the live clock never moves (AD-5). Were it added, the server would
+      # still refuse every test switch, as Render sets RENDER in every service (lib/test-switches.ts).
+
+databases:
+  # PostgreSQL 18, Render's default major version, which a database cannot change once made
+  # (https://render.com/docs/blueprint-spec, postgresMajorVersion), as the café's render.yaml has it
+  - name: habit-tracker-db
+    postgresMajorVersion: "18"
+    plan: 0.1c-256mb
+    diskSizeGB: 5
+    region: virginia
+    databaseName: habit_tracker

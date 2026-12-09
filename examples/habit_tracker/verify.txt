@@ -1,0 +1,7 @@
+# The commands that must pass for any change to the habit tracker, one per line, run from the root of the task's
+# worktree. checks.py verify reads this file from the working branch, so a change to it takes effect for the tasks
+# after the one that makes it. No command calls a model. They need Node 22 and the binaries initdb and pg_ctl of
+# Postgres 13 or later on PATH (last passed on 14.18; the live database is 18): the tests build the product and run it
+# on a fresh database of its own, thrown away after (AD-4).
+cd examples/habit_tracker/web && npm ci --no-audit --no-fund
+cd examples/habit_tracker/web && npm test
