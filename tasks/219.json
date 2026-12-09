@@ -20,7 +20,7 @@
     "manager"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-08",
   "finished": "",
   "outside_problems": [
@@ -39,5 +39,5 @@
     "risk": "Low. It removes one advisor call in a case where the advisor already refuses to rule.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 50,000 to 150,000 agent tokens, from task 202, a one-sentence skill change that used about 92,000."
   },
-  "draft_note": "Drafted by the manager on 2026-12-08 from tasks/advice/217-1.md, the advisor's reply to job (c) on task 217's line (4). Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by the manager on 2026-12-08 from tasks/advice/217-1.md, the advisor's reply to job (c) on task 217's line (4). Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-09 ('Agree')."
 }
