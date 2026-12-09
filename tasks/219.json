@@ -1,0 +1,43 @@
+{
+  "id": 219,
+  "title": "Manager: step 4 sends a builder's decision on a line verified by you to the advisor's job (c), which advisor.md forbids it to rule on",
+  "item": "Make step 4 of .claude/skills/manage/commands/manage.md (The builder's decisions, job c) leave out a done_means line whose verifier is you, as the job (a) bullet of step 5 already does, so the manager carries such a decision into the owner's park question instead.",
+  "motivation": "Found in the run of 2026-12-08 on task 217: the manager followed step 4 and asked the advisor for job (c) on line (4), which only the owner verifies; the advisor replied with no ruling, citing advisor.md ('Never: Rule on a line whose verifier is you'), and named the gap (tasks/advice/217-1.md). The brief cost about 75,000 agent tokens for no ruling.",
+  "notes": "Drafted by the manager on 2026-12-08 from the advisor's reply tasks/advice/217-1.md. Proposed: every field is a draft until the owner sets Ready. The likely fix is one clause in the job (c) paragraph of commands/manage.md, which is a protected path, so may_edit names it. No paid call.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) The job (c) paragraph of step 4 of .claude/skills/manage/commands/manage.md says a decision that changes a line whose verifier is you goes to no advisor and is carried into the park's question for the owner's check. (2) No sentence of commands/manage.md or agents/advisor.md still sends a line whose verifier is you to the advisor for any job. (3) The manager's tests and tasks.py lint pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/commands/manage.md"
+  ],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "manager"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-08",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/manage/commands/manage.md",
+      "problem": "Step 4's job (c) paragraph sends every builder decision that changes what a done_means line proves to the advisor, with no exception for a line whose verifier is you, while agents/advisor.md forbids the advisor to rule on such a line; only step 5's job (a) bullet has the exception."
+    }
+  ],
+  "summary": {
+    "why": "The manager's own instructions disagree: step 4 tells it to ask the advisor about a builder's decision on any line, but the advisor may not rule on a line you verify. It was observed in this run on task 217, where the advisor gave no ruling and about 75,000 tokens were spent for nothing (tasks/advice/217-1.md). If not done, the same brief is sent each time a builder decides something about one of your lines.",
+    "what": [
+      "Step 4 of the manager's command says a builder's decision on a line you verify goes to no advisor and goes into the question to you instead."
+    ],
+    "outcome": "The manager stops sending the advisor questions it is not allowed to answer, and the facts about your lines reach you in the park question.",
+    "scope": "Changes one paragraph of the manager's command file. No change to the advisor's file, the scripts or any task.",
+    "risk": "Low. It removes one advisor call in a case where the advisor already refuses to rule.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 50,000 to 150,000 agent tokens, from task 202, a one-sentence skill change that used about 92,000."
+  },
+  "draft_note": "Drafted by the manager on 2026-12-08 from tasks/advice/217-1.md, the advisor's reply to job (c) on task 217's line (4). Proposed: every field is a draft until the owner sets Ready."
+}
