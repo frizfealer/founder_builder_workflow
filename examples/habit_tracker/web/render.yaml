@@ -30,8 +30,8 @@ services:
           property: connectionString
       - key: NEXT_TELEMETRY_DISABLED  # Next.js sends no usage telemetry
         value: "1"
-      # Never add HABIT_TRACKER_MOVABLE_CLOCK here: the live clock never moves (AD-5). Were it added, the server would
-      # still refuse to move the clock, as Render sets RENDER in every service (lib/clock.ts).
+      # Never add HABIT_TRACKER_TEST_SWITCHES here: the live clock never moves (AD-5). Were it added, the server would
+      # still refuse every test switch, as Render sets RENDER in every service (lib/test-switches.ts).
 
 databases:
   # PostgreSQL 18, Render's default major version, which a database cannot change once made

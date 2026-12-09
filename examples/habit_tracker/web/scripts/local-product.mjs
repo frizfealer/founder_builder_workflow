@@ -39,7 +39,7 @@ async function waitForHealth(baseUrl, server, output) {
 
 export async function startProduct({ port }) {
   const database = await startFreshDatabase();
-  const env = { ...process.env, DATABASE_URL: database.url, HABIT_TRACKER_MOVABLE_CLOCK: "on" };
+  const env = { ...process.env, DATABASE_URL: database.url, HABIT_TRACKER_TEST_SWITCHES: "on" };
   let server;
   const stop = async () => {
     if (server && server.exitCode === null) {

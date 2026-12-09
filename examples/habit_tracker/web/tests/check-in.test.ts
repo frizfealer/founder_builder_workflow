@@ -169,6 +169,25 @@ describe("the check-in of one habit for today", () => {
     expect(await storedAmounts(habitId, "2026-04-09")).toEqual([]);
   });
 
+  test("test_check_in_fails_while_a_test_forces_it", async () => {
+    /** Should answer 503 and store nothing while a test forces check-ins to fail, and save again once it stops. */
+    await setTimeZone("America/New_York");
+    await setClock("2026-04-15T12:00:00-04:00");
+    const habitId = await theHabit();
+    expect((await call("PUT", "/api/test/failing-check-ins", { on: true })).status).toBe(200);
+    let answer;
+    try {
+      answer = await tap(habitId, "2026-04-15", true);
+    } finally {
+      expect((await call("PUT", "/api/test/failing-check-ins", { on: false })).status).toBe(200);
+    }
+
+    expect(answer.status).toBe(503);
+    expect(isDone(await load(), "2026-04-15")).toBe(false);
+    expect(await storedAmounts(habitId, "2026-04-15")).toEqual([]);
+    expect((await tap(habitId, "2026-04-15", true)).status).toBe(200);
+  });
+
   test("test_tap_on_an_unknown_habit_is_refused", async () => {
     /** Should answer 404 for a habit the account does not have. */
     await setClock("2026-04-20T12:00:00-04:00");

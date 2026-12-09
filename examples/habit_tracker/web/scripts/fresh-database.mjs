@@ -11,7 +11,9 @@
 // initdb or pg_ctl is not on PATH; it does not run as root, which both refuse.
 //
 // AD-4 names Postgres in Docker. This uses the installed binaries instead, the café's way, since task 210's builder
-// found no Docker daemon running and may not start one; the database is the same engine either way.
+// found no Docker daemon running and may not start one; the database is the same engine either way, but its major
+// version is whichever is on PATH. It must be 13 or later, for gen_random_uuid() in the migration. The live database
+// is 18 (render.yaml); the tests last passed on 14.18.
 import { spawnSync } from "node:child_process";
 import { appendFileSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";

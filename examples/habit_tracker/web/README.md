@@ -8,6 +8,7 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
 - `lib/account.ts`: resolves the account of a request, the one place sign-in will change (AD-7).
 - `lib/habits.ts`: the habit rules; every write of a day goes through it (AD-6).
 - `lib/clock.ts`: the one clock (AD-5); `lib/days.ts`: a day as `YYYY-MM-DD`.
+- `lib/test-switches.ts`: what only a local or test run has, the clock's guard and a check-in forced to fail.
 - `migrations/`: the tables, as SQL files run by node-pg-migrate in name order (`npm run migrate`), locally at each
   start and on Render as the pre-deploy command (risk R9). A change to a table is a new file, never an edit to one
   already deployed.

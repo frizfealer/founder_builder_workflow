@@ -19,13 +19,27 @@ function longDay(day: string): string {
   return `${part("weekday")} ${part("day")} ${part("month")} ${part("year")}`;
 }
 
+/** A request the server answered with a status other than 2xx. */
+class Refused extends Error {
+  constructor(readonly status: number, method: string, path: string) {
+    super(`${method} ${path} answered ${status}`);
+  }
+}
+
+/** Thrown by a check-in for a day that is no longer today, with today's view to show instead. */
+class DayEnded extends Error {
+  constructor(readonly today: TodayView) {
+    super("the day the page showed has ended");
+  }
+}
+
 async function send(method: string, path: string, body?: unknown): Promise<TodayView> {
   const response = await fetch(path, {
     method,
     headers: body === undefined ? undefined : { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (!response.ok) throw new Error(`${method} ${path} answered ${response.status}`);
+  if (!response.ok) throw new Refused(response.status, method, path);
   return response.json();
 }
 
@@ -33,7 +47,8 @@ export default function TodayPage() {
   const [view, setView] = useState<TodayView | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
+  // An object, not the bare text, so that the same message set twice is a new state and restarts its timer.
+  const [message, setMessage] = useState<{ text: string } | null>(null);
 
   useEffect(() => {
     send("GET", "/api/today").then(setView, () => setLoadFailed(true));
@@ -41,17 +56,22 @@ export default function TodayPage() {
 
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => setMessage(""), MESSAGE_SECONDS * 1000);
+    const timer = setTimeout(() => setMessage(null), MESSAGE_SECONDS * 1000);
     return () => clearTimeout(timer);
   }, [message]);
 
-  async function save(change: Promise<TodayView>, failure: string) {
+  async function save(change: () => Promise<TodayView>, failure: string) {
     setSaving(true);
     try {
-      setView(await change);
-      setMessage("");
-    } catch {
-      setMessage(failure);
+      setView(await change());
+      setMessage(null);
+    } catch (error) {
+      if (error instanceof DayEnded) {
+        setView(error.today);
+        setMessage({ text: "A new day has begun, so the check-in was not saved. The page now shows today." });
+      } else {
+        setMessage({ text: failure });
+      }
     } finally {
       setSaving(false);
     }
@@ -61,14 +81,22 @@ export default function TodayPage() {
   if (!view) return <main><p>Loading…</p></main>;
 
   function tap(habitId: string, done: boolean) {
-    save(send("PUT", `/api/habits/${habitId}/days/${view!.today}`, { done }),
-      "The check-in was not saved. Please try again.");
+    save(async () => {
+      try {
+        return await send("PUT", `/api/habits/${habitId}/days/${view!.today}`, { done });
+      } catch (error) {
+        // 422: the day this page shows as today has ended, as on a page left open past midnight. Nothing was stored,
+        // and trying again cannot work, so the page shows the new today rather than carry the tap over to it.
+        if (error instanceof Refused && error.status === 422) throw new DayEnded(await send("GET", "/api/today"));
+        throw error;
+      }
+    }, "The check-in was not saved. Please try again.");
   }
 
   function saveTimeZone(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const timeZone = new FormData(event.currentTarget).get("timeZone");
-    save(send("PUT", "/api/account", { timeZone }), "The time zone was not saved. Please try again.");
+    save(() => send("PUT", "/api/account", { timeZone }), "The time zone was not saved. Please try again.");
   }
 
   const timeZones = Intl.supportedValuesOf("timeZone");
@@ -96,7 +124,7 @@ export default function TodayPage() {
           );
         })}
       </ul>
-      <p role="status">{message}</p>
+      <p role="status">{message?.text}</p>
       <form onSubmit={saveTimeZone}>
         <label htmlFor="time-zone">Time zone</label>{" "}
         <select id="time-zone" name="timeZone" defaultValue={view.timeZone} key={view.timeZone}>
