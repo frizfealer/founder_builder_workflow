@@ -102,6 +102,7 @@ Feature: 10. A user turns on an email reminder for a habit
     And "Swim" is not done on Tuesday 3 March 2026
     When it becomes 20:00 on Tuesday 3 March 2026 in Tokyo
     Then one reminder email for "Swim" is sent to "ana@example.com"
-    When the user marks Wednesday 4 March 2026 done for "Swim"
+    When it becomes 10:00 on Wednesday 4 March 2026 in Tokyo
+    And the user marks Wednesday 4 March 2026 done for "Swim"
     And it becomes 20:00 on Thursday 5 March 2026 in Tokyo
     Then no reminder email for "Swim" is sent to "ana@example.com" on Thursday 5 March 2026

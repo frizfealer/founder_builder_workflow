@@ -82,7 +82,7 @@ Feature: 11. A user tracks a habit by count
     When the user opens the habit tracker again
     Then "Water" has 9 today
 
-  @planned @uc11 @uc4 @rule5b
+  @planned @uc11 @rule5b
   Scenario: Typing the total 0 clears the day
     Given the user has a count habit "Water" with a daily goal of 8
     And "Water" has 5 today

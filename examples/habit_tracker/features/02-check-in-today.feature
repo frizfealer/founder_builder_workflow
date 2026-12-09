@@ -64,6 +64,7 @@ Feature: 2. A user checks a habit in for today, and undoes it
     When the user taps "Read" for today
     Then "Read" returns to not done today
     And the user sees a short message that the check-in was not saved and to try again
+    And the message goes away by itself
     When the user opens the habit tracker again
     Then "Read" is not done today
 

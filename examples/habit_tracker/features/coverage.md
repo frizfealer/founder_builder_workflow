@@ -76,12 +76,12 @@ scenario, with the reason.
 
 | Line of decisions.md | Reason |
 |---|---|
-| (c) Rule 14: deleting a habit removes its reminders too | Nothing the user sees can show it: only an archived habit can be deleted, an archived habit gets no reminder email (rule 10), and a deleted habit cannot be restored. A check that no email follows would pass whether or not the reminder was removed (owner, 2026-12-08: the line was removed) |
+| (c) Rule 14: deleting a habit removes its reminders too | Nothing the user sees can show it: only an archived habit can be deleted, an archived habit gets no reminder email (rule 10), and a deleted habit cannot be restored. A check that no email follows would pass whether or not the reminder was removed (owner, 2026-12-08: the step of file 06 that checked it was removed from the scenario, since it could not fail) |
 | (a) Use case 13: renaming and deleting a category the user created are left out of version 1 | A feature version 1 does not have |
 | (a) Left out of version 1: notes on a check-in, widgets, themes, browser notices, an iOS app, backup to the user's Google Drive | Each is a feature version 1 does not have; a scenario cannot usefully show that something is missing. The last item of the list, reading other apps' export files, is stated in file 09 |
 | (a) Also left out: the reference app's choice of what to do with habits already done today; its quit kind of habit, and a habit to quit tracked as a yes-or-no habit | The same: features left out. "A done habit stays in place" is stated in file 03; tracking a habit to quit as yes or no is advice to the user, not behaviour |
 | (a) Use case 7: "the number is a guess to revise once real users arrive" | A note on the value three, not behaviour |
-| (a) Use case 13: "The ready-made list uses plain words of the same kind with our own icons" | Which words and icons make the list is content, not behaviour; the scenarios name no ready-made category (see questions.md) |
+| (a) Use case 13: "The ready-made list uses plain words of the same kind with our own icons" | Which icons the list has is look, not behaviour. The twelve categories the page names are stated in file 13 |
 | (a) Build order, steps 1 to 8 | The order of work, not behaviour. Each slice takes the scenarios of the use cases its step names |
 | (b) Row "Name and look": the reference app's look, our own name decided later, the working name, version A and version B as looks, version C left out | Name and look are seen by the owner's eye, not stated in sentences. What the two screens hold is stated in file 03 |
 | (b) Row "Platform": a website first, an iOS app after | Every scenario runs on the website; the iOS app is not in version 1 |
@@ -91,8 +91,8 @@ scenario, with the reason.
 | (c) Rule 5: "One record per habit per day, holding an amount. A yes-or-no habit stores 1" | How a check-in is stored is not seen by the user. What the user sees of it is stated: one amount for each habit and day after taps in two open tabs (file 02), and no duplicate after the same file is imported twice (file 09) |
 | (c) Rule 9: "The payment provider keeps its own records. Database backups hold the data until they expire; the architecture pass sets that time" | Neither is seen by the user; the backup time is risk R2 of the architecture notes |
 | (c) Rule 13: "Version 1 has no statistics screen, so no count of completions and no chart by month" | The absence of a screen |
-| (d) Outside systems, the whole table | It names systems, not behaviour. Google sign-in, the email service and the payment provider appear in Given sentences of files 06, 07 and 10; the hosting service, the database and its backups are not seen by the user |
-| (e) The gap rule | A rule for builders, not behaviour; it is how the @gap scenarios below were filled |
+| (d) Outside systems, the whole table | It names systems, not behaviour. Google sign-in, the email service and the payment provider appear in Given sentences of files 07 and 10; the hosting service, the database and its backups are not seen by the user |
+| (e) The gap rule | A rule for builders, not behaviour; a scenario it fills is tagged @gap and listed in the gap list below, which has none |
 
 ## Gap list
 
@@ -116,7 +116,7 @@ it keeps every value the page gives.
 | Time zones | Tokyo, New York |
 | Email address | "ana@example.com" |
 | Count amounts | 3, 4, 5, 6 and 7, below the daily goal of 8; the goal 6 a changed goal is set to. 9 of a goal of 8 is the page's (rule 5b) |
-| Measure units, goals and amounts | "km" with a daily goal of 10; "minutes" with a daily goal of 20; the amounts 0.5, 3, 4, 5.25, 7, 10 and 90; the refused amounts 5.125 and -2; the refused count totals 2.5 and -1 |
+| Measure units, goals and amounts | "km" with a daily goal of 10; "minutes" with a daily goal of 20; the amounts 0.5, 3, 4, 5.25, 6, 7, 10 and 90; the goal 6 a changed goal is set to; the refused amounts 5.125 and -2; the refused count totals 2.5 and -1 |
 | How often a habit is due | Monday, Wednesday and Friday; Saturday and Sunday; Tuesday; Thursday; 2 and 3 per week; 10 per month |
 | Numbers of habits | Two active and five archived; one active and one archived; five active habits after a lapsed payment |
 | Files | A file the user downloaded at a given time; a file the habit tracker did not export |

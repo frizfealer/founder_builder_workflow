@@ -69,7 +69,7 @@ Feature: 12. A user tracks a habit by measure
     When the user enters the amount 90 for "Meditate" today
     Then "Meditate" has 90 minutes today
 
-  @planned @uc12 @uc4 @rule5d @rule5b
+  @planned @uc12 @rule5d @rule5b
   Scenario: Entering 0 clears the day
     Given the user has a measure habit "Cycle" with the unit "km" and a daily goal of 10
     And "Cycle" has 3 km today
