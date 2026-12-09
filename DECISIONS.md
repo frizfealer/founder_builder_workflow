@@ -22,6 +22,13 @@ slice, written as a Proposed task; or several, as one Proposed task that cuts th
 to-tickets, run by the manager. The owner sets each follow-up Ready. (Owner, 2026-11-30, after
 task 144 changed the café spec and no task existed to build it.)
 
+**The owner's answer goes on the working branch.** When the owner answers a question about a
+page that states his decisions (a product's decisions page, a spec, this file), the answer is
+written into that page on the working branch, in a commit of its own, marked with his name and
+the date. It is not written on a task's branch. A task that waits on the answer takes it from
+the working branch. (Owner, 2026-12-08, after task 215 failed review 215-4: his answers had been
+written on its branch into a page its `done_means` said the task does not change.)
+
 ## Ownership and boundaries
 
 - **agent-spec** owns what the agent must do: the claims table, the rules, the policy model,
