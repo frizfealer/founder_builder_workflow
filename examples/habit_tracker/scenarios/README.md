@@ -12,9 +12,10 @@ Run from this folder, once `npm ci` has run here and in `../web/`, and `npx play
 - `LIVE_URL=<the live address> npm test`: the same scenarios against the deployed product. Its clock cannot move and it
   has no test switches (AD-5), so "today is ..." is left out and a scenario stops, as skipped, at the first step that
   needs to set the clock or make a check-in fail. Each scenario puts back the time zone and today's check-ins it found.
-- `npm run before-slice -- <commit>`: the `@active` scenarios against the product as it was at `<commit>`, the commit
-  before a slice. It names each scenario that passes there and exits 1 if any does: a scenario a slice built must fail
-  before it.
+- `npm run before-slice -- <commit>`: the slice's scenarios against the product as it was at `<commit>`, the commit
+  before a slice. The slice's scenarios are the ones `@active` here and not `@active` at `<commit>`, since a slice
+  turns `@planned` into `@active` for each scenario it builds; earlier slices' scenarios are left out. It names each
+  that passes there and exits 1 if any does: a scenario a slice built must fail before it.
 
 A scenario's screenshot after each tap, `after-tap-<n>.png`, and a failed scenario's screenshots and trace stay in
 `test-results/` until the next run (`npx playwright show-trace <trace.zip>`). `records/` keeps screenshots committed
