@@ -176,7 +176,7 @@ command it ran for step 7's `try-merge`.
 **The builder's decisions (advisor, job c).** After each builder returns, here and in step 5,
 once `checks.py verify` has exited 0 on the branch's last commit, read its decisions. For each
 one that changes what a `done_means` line proves (what the line measures, its inputs, its
-threshold, or what counts as a pass), dispatch a fresh
+threshold, or what counts as a pass) on a line none of whose verifiers is `you`, dispatch a fresh
 `manager-advisor` for job (c) with the task file's path, the line's number and text quoted, the
 decision quoted (chosen, rejected, would change), `git diff <working branch>...<branch>`, and
 `<worktree>` as the place to read the branch's files. Tell it to start its reply with `RULING:
@@ -184,7 +184,10 @@ HOLDS` or `RULING: FAILS`, then `JOB: c (<n>)`. On `FAILS`, the task goes back t
 once: a fresh `manager-builder` with the reply quoted, told to make the line prove what it was
 written to prove and change nothing else; then `checks.py verify` again and this check again on
 its decisions. A second
-`FAILS` on the task parks it (reason `failed`).
+`FAILS` on the task parks it (reason `failed`). A decision that changes a line whose verifier is
+`you` goes to no advisor: carry it, quoted, into the park's question for the owner's check
+(step 5, the `you` bullet), which parks on it even when `checks.py owner` passes, unless he
+accepted it at an earlier park.
 
 ## 5. Verify, by `verified_by` and `verifier_of_line`
 
@@ -248,7 +251,14 @@ same way, or check the builder's against that standard.
 - **you:** last, once every other verifier has passed, the advisor's lines included, and after
   step 5a's fix pass: `checks.py owner <id>`. If it fails, park (reason `your-action`) with its
   output, which names only the owner's lines, as the question. Once the owner has set `owner_verified` it passes, and the
-  task goes on to step 6 and merges with no further park for the owner. Never set
+  task goes on to step 6 and merges with no further park for the owner, unless job (c) of this
+  run carried a decision on one of his lines (step 4). Then park (reason `your-action`) all the
+  same, with each such decision quoted as the question, because his check was of the line before
+  the decision changed what it proves. The question tells him that setting the task Ready accepts
+  each decision it quotes. So a decision that makes the same choice on the same line, its text
+  unchanged, as one an earlier park of this task quoted is already his: it parks nothing. Each
+  earlier park's question is in the task file at its `task <id>: parked` commit on the working
+  branch. Never set
   `owner_verified`, and never read it from other text.
 
 Keep every advisor reply verbatim, in order, with the reviewer replies; step 7 or 8 saves them

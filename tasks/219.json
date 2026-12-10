@@ -19,10 +19,13 @@
   "tags": [
     "manager"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 349517,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-08",
-  "finished": "",
+  "finished": "2026-12-10",
   "outside_problems": [
     {
       "file": ".claude/skills/manage/commands/manage.md",
@@ -39,5 +42,25 @@
     "risk": "Low. It removes one advisor call in a case where the advisor already refuses to rule.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 50,000 to 150,000 agent tokens, from task 202, a one-sentence skill change that used about 92,000."
   },
-  "draft_note": "Drafted by the manager on 2026-12-08 from tasks/advice/217-1.md, the advisor's reply to job (c) on task 217's line (4). Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-09 ('Agree')."
+  "draft_note": "Drafted by the manager on 2026-12-08 from tasks/advice/217-1.md, the advisor's reply to job (c) on task 217's line (4). Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-09 ('Agree').",
+  "decided_for_you": [
+    {
+      "chosen": "RECHECK: COMMAND (tasks/reviews/219-recheck-1.md): the reviewer's line (2) command exited 1; the corrected command exited 0",
+      "rejected": "RECHECK: WORK",
+      "why": "the command looked for the phrase 'a line whose verifier is not `you`', which the fix pass reworded on purpose to 'a line none of whose verifiers is `you`' at the review's own minor finding 3.",
+      "would_change": "line (2) requiring the earlier wording itself."
+    },
+    {
+      "chosen": "left minor finding 2 of tasks/reviews/219-1.md and 219-2.md (SKILL.md rule 7's summary of job (c) has no exception for a line you verify) off the fix list; it stays in the review file",
+      "rejected": "giving it to the fix pass, or a Proposed task",
+      "why": "the fix needs SKILL.md, which may_edit does not name, and rule 2 makes a line wrong only because of this task's change the task's own, not a Proposed task.",
+      "would_change": "you adding SKILL.md to a task's may_edit to align rule 7."
+    },
+    {
+      "chosen": "left the re-check's minor finding (tasks/reviews/219-3.md: 'its text unchanged' at manage.md:258-259 can mean the line's text or the decision's) open in the review file",
+      "rejected": "a second fix pass",
+      "why": "rule 3 allows one fix pass, and what is open after it stays in the review file and creates no task.",
+      "would_change": "a later task on manage.md that rewords it to 'the line's text unchanged'."
+    }
+  ]
 }
