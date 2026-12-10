@@ -1,0 +1,33 @@
+{
+  "id": 222,
+  "title": "Habit tracker: a script check that every stored column has a test that reads it back",
+  "item": "Add a command to examples/habit_tracker/verify.txt that reads every column from the migration files in examples/habit_tracker/web/migrations/ and fails unless a list file names, for that column, an existing test or scenario that reads the value back through the API, the screen or the export file.",
+  "motivation": "The owner, 2026-12-10 in chat, on the rule that a change which stores something new needs a test that reads it back: 'We should put it as a lint if possible. code reviewer might not 100% follow coding-principle', then, after Claude said no case of it has happened: 'Agree. so we can put this not as a lint for now', and 'We can create the task in backlog as well'. The scenarios check only what the user sees (decided in task 215), so a value stored wrongly and shown nowhere passes them.",
+  "notes": "Written by Claude in chat on 2026-12-10 on the owner's word, as Backlog: nothing is asked of him until it leaves Backlog. THE NUMBER 222 IS A DRAFT: take the next free number when the file is put into tasks/. WHY IT WAITS (agreed in chat, 2026-12-10): there is no known case of stored data going wrong unseen in the habit tracker, and the skill coding-principles, which the reviewer uses, already says 'Test observable behavior and contracts, not implementation details' and 'A test must fail when the behavior it covers breaks'. WHEN TO TAKE IT UP: the first time a review or a bug shows a stored value that no test reads back; one case is enough. WHAT THE CHECK PROVES: that no column is added without naming a test that reads it back. It does not prove the named test is a good one; that stays with the reviewer. NOT A DATABASE READ IN A SCENARIO: the named test reads the value through the product's API, screen or export file, never with a query of its own. NOT DECIDED: the list file's name and form; whether a column the user never sees (a creation time, an internal id) needs a row or an 'internal, because' entry; R9 of architecture-notes.md (no tool is chosen for changing the tables) may change where columns are read from. SOURCE OF THE IDEA: Claude's proposal; pstack (github.com/cursor/plugins, pstack) has no such check, only the principle 'Encode Lessons in Structure', whose trigger is a correction that recurs. Discussion: project thread 'Cover backend state in scenario tests', 2026-12-10.",
+  "priority": "low",
+  "tags": [
+    "examples"
+  ],
+  "summary": {
+    "why": "The reviewer is asked to catch a stored value that no test reads back, and a reviewer can miss it. If dropped, that stays a matter of the reviewer's judgment.",
+    "what": [
+      "A script that compares the stored columns with a list of the tests that read each one back.",
+      "One more command in the habit tracker's verify.txt."
+    ],
+    "outcome": "A slice that stores something new cannot merge until a named test reads it back.",
+    "scope": "One script, one list file and one line of verify.txt in examples/habit_tracker. No change to scenarios or product code.",
+    "risk": "Low. It adds a check and changes no behaviour.",
+    "cost": "Not estimated until it leaves Backlog."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('We can create the task in backlog as well'), as Backlog.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) A command in examples/habit_tracker/verify.txt exits non-zero when a column of the migration files has no row in the list file, and when a row names a test or scenario that does not exist. (2) It exits 0 on the working branch as it stands when the task is built. This is a draft and not the whole of it.",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "tokens": null,
+  "status": "Backlog",
+  "added": "2026-12-10",
+  "finished": ""
+}
