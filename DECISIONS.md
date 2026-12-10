@@ -73,6 +73,13 @@ that is the first of its kind, or has a line the owner verifies, takes the top o
 (Owner, 2026-12-10: of 29 finished tasks with a guess, 16 ended above its top, 8 inside and 5
 below, and only 1 of 139 finished tasks cost under 150,000.)
 
+**The owner verifies a line only when it needs him.** A line of a task's `done_means` is verified
+by `you` only when it needs his taste (does this look and read right), his accounts or his money,
+or a choice about the product. A line a command or a reviewer can check goes to them, with
+`verifier_of_line` naming `you` on his lines alone, so a task waits on him for those lines and
+no others. (Owner, 2026-12-10: all ten lines of task 217 waited on him, and only line (4), the
+live address, needed him.)
+
 ## The interview
 
 Facts are the agent's job; decisions are the owner's. Every question carries a recommended
