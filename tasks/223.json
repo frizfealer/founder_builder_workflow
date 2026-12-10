@@ -21,7 +21,7 @@
     "manager"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-10",
   "finished": "",
   "outside_problems": [
@@ -41,5 +41,5 @@
     "risk": "Low. It changes wording a drafter follows; a guess or a verifier you dislike is still yours to change before Ready.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 200,000 to 400,000 agent tokens, the range for a small change to text by the rule of 2026-12-10, from 8 finished tasks of that kind (median about 307,000)."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('Yes' to the estimate rule, 'Ok, we can add it' to the rule on his lines). Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('Yes' to the estimate rule, 'Ok, we can add it' to the rule on his lines). Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-10 ('223 ready')."
 }
