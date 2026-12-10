@@ -176,7 +176,7 @@ command it ran for step 7's `try-merge`.
 **The builder's decisions (advisor, job c).** After each builder returns, here and in step 5,
 once `checks.py verify` has exited 0 on the branch's last commit, read its decisions. For each
 one that changes what a `done_means` line proves (what the line measures, its inputs, its
-threshold, or what counts as a pass), dispatch a fresh
+threshold, or what counts as a pass) on a line whose verifier is not `you`, dispatch a fresh
 `manager-advisor` for job (c) with the task file's path, the line's number and text quoted, the
 decision quoted (chosen, rejected, would change), `git diff <working branch>...<branch>`, and
 `<worktree>` as the place to read the branch's files. Tell it to start its reply with `RULING:
@@ -184,7 +184,9 @@ HOLDS` or `RULING: FAILS`, then `JOB: c (<n>)`. On `FAILS`, the task goes back t
 once: a fresh `manager-builder` with the reply quoted, told to make the line prove what it was
 written to prove and change nothing else; then `checks.py verify` again and this check again on
 its decisions. A second
-`FAILS` on the task parks it (reason `failed`).
+`FAILS` on the task parks it (reason `failed`). A decision that changes a line whose verifier is
+`you` goes to no advisor: carry it, quoted, into the park's question for the owner's check
+(step 5, the `you` bullet).
 
 ## 5. Verify, by `verified_by` and `verifier_of_line`
 
