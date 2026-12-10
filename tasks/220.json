@@ -1,0 +1,43 @@
+{
+  "id": 220,
+  "title": "Habit tracker tracer: an agent deploys it on Render through Render's MCP server and the tracer's scenarios pass against the live address",
+  "item": "A builder creates the habit tracker's web service and Postgres database on Render from examples/habit_tracker/web/render.yaml through Render's MCP server, checks the four points of DEPLOY.md step 4, runs the tracer's scenarios against the live address with `LIVE_URL=<address> npm test` in examples/habit_tracker/scenarios, and records the address, what the MCP server could and could not do, and the run's result.",
+  "motivation": "The owner, 2026-12-10 in chat, on task 217 waiting for him to deploy by hand: 'I think the agent should use MCP to deploy it. It can be another task.' It is also his Accepted decision AD-3 of 2026-12-07 ('We can try Render again, but using its MCP'), and AD-3's test D5 asks whether an agent can deploy and check without the owner; DEPLOY.md, written by task 210's builder, left every step to him.",
+  "notes": "Written by Claude in chat on 2026-12-10 on the owner's word. Proposed: every field is a draft until the owner sets Ready. WHAT ONLY THE OWNER CAN DO FIRST, before Ready: (a) push the branch re-create-from-scratch, since Render reads it from GitHub; (b) in the Render Dashboard create an API key and add Render's MCP server to Claude Code himself, entering the key himself (DEPLOY.md step 7; R1: a key an agent handles can enter its context); (c) say that this task may spend the hosting cost, 14.50 US dollars a month by DEPLOY.md, since builder.md lets a builder run no command that spends money unless the task's outside_needs names the need, and outside_needs has no value for hosting today, so the manager may park on it. NOT CHECKED: whether a builder started by the manager can use an MCP server the owner added; if it cannot, the builder stops and says so. THE LIVE RUN: on the live address 3 of the tracer's 7 scenarios run and 4 are left out, the ones that need the movable clock or a test switch (AD-5; tasks/advice/217-1.md); each live run writes check-ins to the fixed user's account and puts them back (R8, accepted by the owner on 2026-12-07). A step the MCP server cannot do is done with Render's API or command line if the same key allows it, and otherwise is listed for the owner, not worked around. AD-3's revisit line fires if the deploy needs the owner for a step R1 said an agent could do; the builder says so in its report.",
+  "depends_on": [
+    {
+      "id": 217,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) The web service and the database of examples/habit_tracker/web/render.yaml exist on Render, made through Render's MCP server, or through Render's API or command line for a step the MCP server cannot do; the builder entered, read and printed no key. (2) On the live address, /api/health shows {\"ok\":true} and /api/test/clock shows not found. (3) `LIVE_URL=<address> npm test` in examples/habit_tracker/scenarios exits 0 with the 3 scenarios that can run live passed and the 4 that need the movable clock or a test switch left out, and its output is saved with the task's records. (4) DEPLOY.md gives the live address, says which steps an agent did and by which tool, and lists each step that still needed the owner. (5) The change touches no product code and no scenario sentence. (6) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "examples",
+    "deployment"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-10",
+  "finished": "",
+  "summary": {
+    "why": "You said on 2026-12-10 that an agent should deploy the tracer through Render's MCP server, as a task of its own, and your decision AD-3 already says agents deploy. It is a goal, not a failure seen in a run. If dropped, the tracer stays on your Mac only, or you deploy it by hand with DEPLOY.md.",
+    "what": [
+      "The habit tracker's web service and database created on Render by an agent.",
+      "The tracer's scenarios run against the live address, with the result saved.",
+      "DEPLOY.md updated with the address and with which steps an agent did and which still need you."
+    ],
+    "outcome": "The tracer is online at an address you can open each day, and you know which deploy steps an agent can do without you.",
+    "scope": "Creates two paid resources on your Render account and changes DEPLOY.md and the task's records. No product code and no scenario changes.",
+    "risk": "Medium. It spends money on your account, 14.50 US dollars a month, and a builder may not be able to use the MCP server or may be stopped by the rule against commands that spend money, in which case it parks with that question.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 150,000 to 400,000 agent tokens: no like task exists, and the café's deploy was done by hand. Hosting is 14.50 US dollars a month by DEPLOY.md."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('It can be another task'). Proposed: every field is a draft until the owner sets Ready."
+}

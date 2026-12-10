@@ -23,7 +23,7 @@
     "risk": "Medium. If the product does not do what a scenario says, this task stops with a report and a fix goes back to a product builder, so the slice can take one more round.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 400,000 to 800,000 agent tokens: task 215, which wrote text only, used 674,767 with one retry and one fix pass, against a guess by Claude of 150,000 to 300,000."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-07 on the owner's word ('Yes'). Set Ready on the owner's word on 2026-12-07 ('Ready for both task 210 and task 217').",
+  "draft_note": "Written by Claude in chat on 2026-12-07 on the owner's word ('Yes'). Set Ready on the owner's word on 2026-12-07 ('Ready for both task 210 and task 217'). On 2026-12-10 the owner said the local run can be the done-when of this task and the deploy another task: line (4) no longer needs the deployed product, which moved to task 220, and no line has the owner as its one verifier.",
   "depends_on": [
     {
       "id": 210,
@@ -35,15 +35,12 @@
     }
   ],
   "source_chat": "",
-  "done_means": "(1) playwright-bdd step code carries out every sentence of the scenarios of task 215 for the check-in and its undo (use case 2) and the change of day (rule 1); no sentence is changed, and those scenarios carry @active in place of @planned. (2) One command starts a fresh database (AD-4) and the product, runs the @active scenarios in a browser, leaves out the @planned ones, and drops the database; it is a command of the product's verify.txt. (3) The @active scenarios pass locally, the change of day included; a scenario that fails because the product does not do what its sentence says is left failing and reported with its screenshot, and the builder has changed neither the product nor the sentence. (4) Given the live address, the same scenarios pass against the deployed product, without the step that moves the day (AD-5). (5) A screenshot taken after the check-in is saved with the task's records, and a failed run keeps its screenshots and traces. (6) Step code finds each control by its visible name, label or role, never by an id or a path in the page's code, and each screen's names are in one place in the test code. (7) The change touches no product code, and the builder's report says which files it read; none is product source. (8) The review has one line for each Then step saying whether its check would fail if its sentence were false, and none says no. (9) A command runs a slice's scenarios against the commit before that slice and names each that passes there; for the tracer none does. (10) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "done_means": "(1) playwright-bdd step code carries out every sentence of the scenarios of task 215 for the check-in and its undo (use case 2) and the change of day (rule 1); no sentence is changed, and those scenarios carry @active in place of @planned. (2) One command starts a fresh database (AD-4) and the product, runs the @active scenarios in a browser, leaves out the @planned ones, and drops the database; it is a command of the product's verify.txt. (3) The @active scenarios pass locally, the change of day included; a scenario that fails because the product does not do what its sentence says is left failing and reported with its screenshot, and the builder has changed neither the product nor the sentence. (4) Given a live address, the same command runs the scenarios against it and leaves out each scenario that needs the movable clock or a test switch, which the live product never has (AD-5); that they pass on the deployed product is task 220's to show, not this task's. (5) A screenshot taken after the check-in is saved with the task's records, and a failed run keeps its screenshots and traces. (6) Step code finds each control by its visible name, label or role, never by an id or a path in the page's code, and each screen's names are in one place in the test code. (7) The change touches no product code, and the builder's report says which files it read; none is product source. (8) The review has one line for each Then step saying whether its check would fail if its sentence were false, and none says no. (9) A command runs a slice's scenarios against the commit before that slice and names each that passes there; for the tracer none does. (10) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
   "verified_by": [
     "script",
     "reviewer",
     "you"
   ],
-  "verifier_of_line": {
-    "4": "you"
-  },
   "may_edit": [
     "examples/habit_tracker/verify.txt"
   ],
