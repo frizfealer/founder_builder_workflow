@@ -23,7 +23,7 @@
     "risk": "Medium. If the product does not do what a scenario says, this task stops with a report and a fix goes back to a product builder, so the slice can take one more round.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 400,000 to 800,000 agent tokens: task 215, which wrote text only, used 674,767 with one retry and one fix pass, against a guess by Claude of 150,000 to 300,000."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-07 on the owner's word ('Yes'). Set Ready on the owner's word on 2026-12-07 ('Ready for both task 210 and task 217'). On 2026-12-10 the owner said the local run can be the done-when of this task and the deploy another task: line (4) no longer needs the deployed product, which moved to task 220, and no line has the owner as its one verifier.",
+  "draft_note": "Written by Claude in chat on 2026-12-07 on the owner's word ('Yes'). Set Ready on the owner's word on 2026-12-07 ('Ready for both task 210 and task 217'). On 2026-12-10 the owner said the local run can be the done-when of this task and the deploy another task: line (4) no longer needs the deployed product, which moved to task 220, and no line has the owner as its one verifier. The owner wrote 'verified 217' in chat on 2026-12-10, after line (4) was changed and with the 7 scenarios passing locally on task/217 at 8959a4b; the deployed product is task 220's.",
   "depends_on": [
     {
       "id": 210,
@@ -49,15 +49,9 @@
     "agents": 691462,
     "main_session": "not recorded"
   },
-  "status": "Needs you",
+  "status": "Ready",
   "added": "2026-12-07",
   "finished": "",
-  "needs_you": {
-    "question": "checks.py owner 217: task 217 waits for the owner's check of line(s) (1) to (10) of done_means; owner_verified is empty (checks.py consult: always park, as your-action). Every other verifier passed on branch task/217 at 8959a4b: review tasks/reviews/217-2.md passed with all 15 Then steps answered yes, its 20 commands exit 0, and the fix pass re-check tasks/reviews/217-3.md passed. 7 scenarios of features/02-check-in-today.feature pass locally; screenshot examples/habit_tracker/scenarios/records/217-after-check-in.png on the branch. Line (4) cannot be checked until you deploy (DEPLOY.md), and on the live address only 3 of the 7 scenarios run: the stored-as-date and two rule 12 scenarios are skipped as well as the midnight one, which goes past line (4)'s one exception, 'the step that moves the day', and the live run exits 0 with skips (tasks/advice/217-1.md). Will you check the lines, deploy and run `LIVE_URL=<address> npm test` in examples/habit_tracker/scenarios, then set owner_verified?",
-    "recommendation": "Yes: read the screenshot and the 7 scenarios, deploy by DEPLOY.md, run the live command, and accept 3 passed and 4 skipped as line (4) holding, since the skipped steps need a movable clock or a test switch that the live product must never have; then set owner_verified and Ready, and the next run merges task/217 with no new build.",
-    "leaves_open": "A yes widens line (4)'s exception from 'the step that moves the day' to every step that needs the clock or a failure switch, so rule 12's failed-save message is never checked live; and each live run writes check-ins and the time zone of your real account, put back afterwards unless the run is killed or crosses midnight. Follow-up: should line (4) be reworded to name those skips? Recommended: yes, when you set Ready, so the line says what the live run proves.",
-    "if_vetoed": "If you hold line (4) to its words, the four skipped scenarios need a way to run live, which only a product change could give (a test switch on the live product, which AD-5 forbids); the task stays Needs you until you reword the line or drop the live part."
-  },
   "decided_for_you": [
     {
       "chosen": "no ruling logged from tasks/advice/217-1.md (job c, line 4): the advisor declined, since line (4) is verified by you",
@@ -71,5 +65,6 @@
       "why": "it is about the builder's process, not a line of the branch, and neither file holds logic a check could copy.",
       "would_change": "You reading 'product source' in line (7) as all of web/."
     }
-  ]
+  ],
+  "owner_verified": "2026-12-10"
 }
