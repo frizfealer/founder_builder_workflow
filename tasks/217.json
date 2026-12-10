@@ -46,12 +46,12 @@
   ],
   "runs_as": "build",
   "tokens": {
-    "agents": 691462,
+    "agents": 861499,
     "main_session": "not recorded"
   },
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-07",
-  "finished": "",
+  "finished": "2026-12-10",
   "decided_for_you": [
     {
       "chosen": "no ruling logged from tasks/advice/217-1.md (job c, line 4): the advisor declined, since line (4) is verified by you",
@@ -64,6 +64,18 @@
       "rejected": "a fix pass or a Proposed task for it",
       "why": "it is about the builder's process, not a line of the branch, and neither file holds logic a check could copy.",
       "would_change": "You reading 'product source' in line (7) as all of web/."
+    },
+    {
+      "chosen": "brought the reviewed branch task/217 (8959a4b) over to task/217-2 by cherry-picking its three commits, with no new edit",
+      "rejected": "a fresh build, or merging task/217 itself",
+      "why": "the owner verified that code on 2026-12-10, and the run's hook merges only a branch with a verify record in this run.",
+      "would_change": "the working branch having moved under examples/habit_tracker/ in a way the cherry-pick could not carry cleanly."
+    },
+    {
+      "chosen": "sent no advisor job (c) on the builder's two decisions on line (4): the live run leaves out the Background's 'today is' step instead of skipping all 7 scenarios, and a locally started product with LIVE_URL set stands in for the live address",
+      "rejected": "dispatching the advisor for job (c), as step 4 then read",
+      "why": "line (4) is verified by you, the advisor refused to rule on it last run (tasks/advice/217-1.md), and the code is the same you checked at 8959a4b with this live behaviour named in your park question.",
+      "would_change": "you reading 'needs the movable clock' in line (4) as covering a Background that names a date."
     }
   ],
   "owner_verified": "2026-12-10"
