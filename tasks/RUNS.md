@@ -1,5 +1,33 @@
 # Manager runs
 
+## Run 2026-12-10 09:02
+
+Stopped because: no task to take.
+
+### Done
+- task 223: Manager: the task fields page says how a token guess is made and when a line is verified by you, as DECISIONS.md now does; merge d9725c0; tokens 181867 (task total 181867; main session: not recorded)
+- branch task/223 deleted, last commit ac0cd9b233dd791135989cf224bad38e58ff66b9
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 220: 27816
+- task 223: 181867
+- total: 209683
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 223: chose no Proposed task for the review's pre-existing finding on task-fields.md:39-40 ("a line `you` verifies too is the owner's and needs no reply") over a task to remove it, because the sentence covers a case lint already rejects and contradicts neither new rule; would change if a drafter or a run is seen to act on that sentence.
+- task 223: the fix pass took both minor findings of tasks/reviews/223-1.md: the page now says the DECISIONS.md paragraph also holds the floor no guess goes below, and it no longer says `verified_by` holds `you` only when every line is his, a rule DECISIONS.md does not set; the re-check passed (tasks/reviews/223-2.md).
+
+### Parked
+- task 220 (permission): checks.py consult: always park as permission, the task wants something it is not allowed. The builder stopped before any work: a builder the manager starts has no Render MCP tool (its agent file lists Read, Edit, Write, Grep, Glob, Bash, Skill, Agent), which settles the notes' NOT CHECKED point, and the task has no outside_needs, so by builder.md it may not create the two paid resources either. Will you have a Claude session of your own, which has Render's plugin, create the habit tracker's web service and database from examples/habit_tracker/web/render.yaml, and then set 220 Ready again for a builder to do lines (2) to (6)? Recommended: Yes. In a chat session, ask Claude to create the two resources of web/render.yaml through Render's MCP server, 14.50 US dollars a month and no more, and to give you the live address; add that address to the task's notes, then set 220 Ready. The builder then runs the live checks and the scenarios with curl and npm, which need no Render access, and records in DEPLOY.md that your session did the Render step. Leaves open: A builder still cannot deploy, so every later deploy needs a session of yours, and AD-3's test D5 (can an agent deploy without you) is answered only in part. Follow-up: should a later task give the builder Render's MCP tools and an outside need for hosting? Recommended: no, not until a second deploy task needs it, since that edits the manager's protected builder file and its money rule. If you veto: If you would rather a builder deploy, a task must first add Render's MCP tools to .claude/skills/manage/agents/builder.md and a hosting value to outside_needs, with the money rule and tasks.py lint changed to match; 220 then waits for that task.
+
+### Needs you
+- none.
+
 ## Run 2026-12-10 08:25
 
 Stopped because: no task to take.
