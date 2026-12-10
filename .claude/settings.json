@@ -1,7 +1,11 @@
 {
-  "autoMemoryEnabled": false,
   "env": {
     "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "2"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(uv run python gate.py --task *)"
+    ]
   },
   "hooks": {
     "PreToolUse": [
@@ -17,9 +21,8 @@
       }
     ]
   },
-  "permissions": {
-    "allow": [
-      "Bash(uv run python gate.py --task *)"
-    ]
+  "autoMemoryEnabled": false,
+  "enabledPlugins": {
+    "render@claude-plugins-official": true
   }
 }
