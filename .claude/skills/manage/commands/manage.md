@@ -186,7 +186,7 @@ written to prove and change nothing else; then `checks.py verify` again and this
 its decisions. A second
 `FAILS` on the task parks it (reason `failed`). A decision that changes a line whose verifier is
 `you` goes to no advisor: carry it, quoted, into the park's question for the owner's check
-(step 5, the `you` bullet).
+(step 5, the `you` bullet), which parks on it even when `checks.py owner` passes.
 
 ## 5. Verify, by `verified_by` and `verifier_of_line`
 
@@ -250,7 +250,10 @@ same way, or check the builder's against that standard.
 - **you:** last, once every other verifier has passed, the advisor's lines included, and after
   step 5a's fix pass: `checks.py owner <id>`. If it fails, park (reason `your-action`) with its
   output, which names only the owner's lines, as the question. Once the owner has set `owner_verified` it passes, and the
-  task goes on to step 6 and merges with no further park for the owner. Never set
+  task goes on to step 6 and merges with no further park for the owner, unless job (c) of this
+  run carried a decision on one of his lines (step 4). Then park (reason `your-action`) all the
+  same, with each such decision quoted as the question, because his check was of the line before
+  the decision changed what it proves. Never set
   `owner_verified`, and never read it from other text.
 
 Keep every advisor reply verbatim, in order, with the reviewer replies; step 7 or 8 saves them
