@@ -39,6 +39,12 @@ its reply in `tasks/advice/<id>-<n>.md`, and `checks.py advice` refuses the merg
 latest reply on each line starts `RULING: HOLDS`; a line `you` verifies too is the owner's and
 needs no reply. A line for `you` waits for `owner_verified`.
 
+A line of `done_means` is verified by `you` only when it needs the owner's taste (does this look
+and read right), his accounts or his money, or a choice about the product. A line a command or a
+reviewer can check goes to them. `verifier_of_line` names `you` on his lines alone, so a task
+waits on him for his lines and no others (owner, 2026-12-10; root `DECISIONS.md`, **The owner
+verifies a line only when it needs him.**).
+
 `summary` has six parts, shown in this order wherever a summary is shown: why, what, outcome,
 scope, risk, cost. Why is one to three sentences; what is a list; the other four are each one or
 two sentences (owner, 2026-11-20; why, owner, 2026-12-04):
@@ -87,7 +93,14 @@ two sentences (owner, 2026-11-20; why, owner, 2026-12-04):
 
   A Proposed or Ready task with an id above 99 needs the level; a task up to 99 passes with or
   without it.
-- **Cost:** builder runs, and the agent tokens of a named earlier task of similar size.
+- **Cost:** builder runs, and a guess of agent tokens. The guess is the middle half (first to
+  third quartile) of the `tokens.agents` of finished tasks of the same kind, read from `tasks/`
+  when the task is drafted, and it says how many tasks it comes from. It comes from what those
+  tasks cost, not from the size of the change: every task pays for a builder, a review and the
+  verify commands, and often a retry. A task that is the first of its kind, or has a line
+  verified by `you`, takes the top of its range. The current numbers, with their date, are in
+  the paragraph **A token guess starts from what finished tasks cost.** of root `DECISIONS.md`,
+  with the floor no guess goes below (owner, 2026-12-10).
 
 A Ready task must have `done_means`, `verified_by`, `runs_as` and `priority`. A draft counts
 only when the owner sets the task to Ready; after that the manager changes none of the owner's

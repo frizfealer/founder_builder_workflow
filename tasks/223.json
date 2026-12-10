@@ -20,10 +20,13 @@
   "tags": [
     "manager"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 181867,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-10",
-  "finished": "",
+  "finished": "2026-12-10",
   "outside_problems": [
     {
       "file": ".claude/skills/manage/references/task-fields.md",
@@ -41,5 +44,13 @@
     "risk": "Low. It changes wording a drafter follows; a guess or a verifier you dislike is still yours to change before Ready.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 200,000 to 400,000 agent tokens, the range for a small change to text by the rule of 2026-12-10, from 8 finished tasks of that kind (median about 307,000)."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('Yes' to the estimate rule, 'Ok, we can add it' to the rule on his lines). Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-10 ('223 ready')."
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('Yes' to the estimate rule, 'Ok, we can add it' to the rule on his lines). Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-10 ('223 ready').",
+  "decided_for_you": [
+    {
+      "chosen": "no Proposed task for the review's pre-existing finding on task-fields.md:39-40 ('a line `you` verifies too is the owner's and needs no reply')",
+      "rejected": "a Proposed task to remove that sentence",
+      "why": "the sentence covers a case lint already rejects, so it misleads no drafter and contradicts neither new rule (tasks/reviews/223-1.md).",
+      "would_change": "if a drafter or a run is seen to act on that sentence."
+    }
+  ]
 }
