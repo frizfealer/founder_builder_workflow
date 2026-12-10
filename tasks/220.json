@@ -37,7 +37,7 @@
     "outcome": "The tracer is online at an address you can open each day, and you know which deploy steps an agent can do without you.",
     "scope": "Creates two paid resources on your Render account and changes DEPLOY.md and the task's records. No product code and no scenario changes.",
     "risk": "Medium. It spends money on your account, 14.50 US dollars a month, and a builder may not be able to use the MCP server or may be stopped by the rule against commands that spend money, in which case it parks with that question.",
-    "cost": "One builder run and one review, no Claude API calls. A guess of 150,000 to 400,000 agent tokens: no like task exists, and the café's deploy was done by hand. Hosting is 14.50 US dollars a month by DEPLOY.md."
+    "cost": "One builder run and one review, no Claude API calls. A guess of 320,000 to 850,000 agent tokens, the middle half of the 50 finished tasks from 150 on, and likely near the top: no task like it exists, and the café's deploy was done by hand. Hosting is 14.50 US dollars a month by DEPLOY.md."
   },
   "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('It can be another task'). Proposed: every field is a draft until the owner sets Ready."
 }

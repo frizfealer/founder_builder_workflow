@@ -63,6 +63,16 @@ cannot express. They are pinned per spec version and the owner does not read the
 fixes everything the outside world does; the agent may still have more than one acceptable
 route through it.
 
+**A token guess starts from what finished tasks cost.** The guess in a task's cost is the middle
+half of the agent tokens of finished tasks of the same kind, read from `tasks/` when the task is
+drafted, and it says how many tasks it comes from. It is not guessed from the size of the change:
+every task pays for a builder, a review and the verify commands, and often a retry. On 2026-12-10
+that gave 320,000 to 850,000 for a task of the usual kind (the 50 finished tasks from 150 on,
+median 530,000) and 200,000 to 400,000 for a small change to text; no guess goes lower. A task
+that is the first of its kind, or has a line the owner verifies, takes the top of its range.
+(Owner, 2026-12-10: of 29 finished tasks with a guess, 16 ended above its top, 8 inside and 5
+below, and only 1 of 139 finished tasks cost under 150,000.)
+
 ## The interview
 
 Facts are the agent's job; decisions are the owner's. Every question carries a recommended
