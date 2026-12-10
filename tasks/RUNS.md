@@ -1,5 +1,45 @@
 # Manager runs
 
+## Run 2026-12-10 08:25
+
+Stopped because: no task to take.
+
+### Done
+- task 217: Habit tracker tracer, step code: a fresh builder makes the tracer's scenarios run in a browser, locally and against the live address; merge 665a68b; tokens 170037 (task total 861499; main session: not recorded)
+- task 219: Manager: step 4 sends a builder's decision on a line verified by you to the advisor's job (c), which advisor.md forbids it to rule on; merge 190b709; tokens 349517 (task total 349517; main session: not recorded)
+- branch task/217-2 deleted, last commit fc45845dce252f4cc8e2c57a52e6bf19d4c9f007
+- branch task/219 deleted, last commit d5bda557f49414ed357937fcefc0b7d30af98b4d
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 217: 170037
+- task 219: 349517
+- total: 519554
+- run report advisor (job e): 63778, not in the total
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 217: chose to bring the branch you verified, task/217 (8959a4b), over to task/217-2 by cherry-picking its three commits with no new edit, over a fresh build, because you checked that code on 2026-12-10 and the run's hook merges only a branch verified in this run; would change if the working branch had moved under examples/habit_tracker/ in a way the cherry-pick could not carry.
+- task 217: chose to send no advisor job (c) on the builder's two decisions on line (4) (the live run leaves out the Background's "today is" step rather than skipping all 7 scenarios; a local product with LIVE_URL set stood in for the live address), over asking the advisor, because line (4) is yours, the advisor refused it last run (tasks/advice/217-1.md), and the code is what you checked at 8959a4b; would change if you read "needs the movable clock" in line (4) as covering a Background that names a date.
+- task 219: chose RECHECK: COMMAND (tasks/reviews/219-recheck-1.md) over WORK for the reviewer's line (2) command, which exited 1 after the fix pass reworded "a line whose verifier is not `you`" to "a line none of whose verifiers is `you`" at the review's own request; the corrected command exited 0; would change if line (2) required the earlier wording.
+- task 219: chose to leave the review's minor finding on SKILL.md rule 7 (its summary of job (c) has no exception for your lines) in the review file, over the fix pass or a task, because SKILL.md is not in the task's may_edit and rule 2 keeps a line made stale by the task's own change out of a Proposed task; would change if you give a task SKILL.md in may_edit.
+- task 219: chose to leave the re-check's minor finding (tasks/reviews/219-3.md: "its text unchanged" at manage.md:258-259 can mean the line's or the decision's text) open, over a second fix pass, because rule 3 allows one fix pass; would change if a later task on manage.md rewords it.
+- task 219: the retry made a decision from job (c) on one of your lines park the task (your-action) even when owner_verified is set, and the fix pass made setting the task Ready accept each decision that park quoted, so the same decision on the same unchanged line does not park again.
+
+### Parked
+- none.
+
+### Needs you
+- branch task/217 (not deleted): branch task/217 (last commit 8959a4b) is not confirmed superseded, so it is not deleted. Failed: (3) it is checked out in /Users/yeu-chernharn/repos/agentic_course/task-217. 13 file(s) differ from re-create-from-scratch, 0 exist only on the branch. Recommended: delete, once git worktree remove /Users/yeu-chernharn/repos/agentic_course/task-217 has removed its worktree (git refuses while it holds uncommitted changes; look at those first): task 217 is Done and merged in 665a68b on re-create-from-scratch, and no file exists only on the branch
+  - Question: Delete branch task/217, after removing your worktree /Users/yeu-chernharn/repos/agentic_course/task-217 that has it checked out?
+  - Recommended: yes; the worktree holds no uncommitted change, and the branch's three commits were cherry-picked onto task/217-2 and merged in 665a68b with the same files.
+  - Leaves open: you run the commands yourself, since no run touches a worktree outside build/worktrees/ or a branch of a task already Done: `git tag kept/task-217 8959a4b`, `git worktree remove /Users/yeu-chernharn/repos/agentic_course/task-217`, `git branch -D task/217`. Removing the worktree also deletes its git-ignored files, which git cannot restore: an interrupted scenario run of 12:29 UTC today (test-results/ with one trace.zip), .features-gen/, web/.next/ and both node_modules/; the main folder then needs `npm ci` in examples/habit_tracker/web and examples/habit_tracker/scenarios before the scenarios run there. Are you done in that worktree, the interrupted run's trace included? Recommended: yes, since the screenshot is merged and the run can be repeated from the main folder. Should you tag 8959a4b first, the commit you verified, which the merged copies do not keep under its own id? Recommended: yes, the tag costs nothing.
+  - If you say no: the branch and your worktree stay as they are, and no later run reports them again.
+  - Reason: permission, hard to undo, a deletion. Why: the worktree is outside build/worktrees/ and is yours, so the manager may not remove it.
+
 ## Run 2026-12-08 22:47
 
 Stopped because: no task to take.
