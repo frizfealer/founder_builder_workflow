@@ -514,7 +514,7 @@ def test_task_fields_documents_the_summary_with_the_standard_of_each_part():
 # --- task 223: the token guess and the owner's lines, as root DECISIONS.md has them since 2026-12-10 --
 
 def test_task_fields_makes_a_token_guess_from_finished_tasks_of_the_same_kind():
-    """Should say in references/task-fields.md that a token guess is the middle half of the agent tokens of finished tasks of the same kind, read from tasks/, with its count, not from the size of the change, at the top of its range for a first of its kind or a task with an owner's line, and name the paragraph of root DECISIONS.md that holds the numbers."""
+    """Should say in references/task-fields.md that a token guess is the middle half of the agent tokens of finished tasks of the same kind, read from tasks/, with its count, not from the size of the change, at the top of its range for a first of its kind or a task with an owner's line, and name the paragraph of root DECISIONS.md that holds the numbers and the floor."""
     t = text("references/task-fields.md")
     cost = t[t.index("- **Cost:**"):t.index("A Ready task must have")]
     for part in ["The guess is the middle half (first to third quartile) of the `tokens.agents` of finished tasks "
@@ -522,7 +522,7 @@ def test_task_fields_makes_a_token_guess_from_finished_tasks_of_the_same_kind():
                  "not from the size of the change",
                  "A task that is the first of its kind, or has a line verified by `you`, takes the top of its range.",
                  "The current numbers, with their date, are in the paragraph **A token guess starts from what finished "
-                 "tasks cost.** of root `DECISIONS.md`"]:
+                 "tasks cost.** of root `DECISIONS.md`, with the floor no guess goes below"]:
         assert part in cost, part
     for stale in ["named earlier task", "similar size"]:
         assert stale not in t, stale
@@ -536,10 +536,10 @@ def test_task_fields_gives_a_line_to_you_only_when_it_needs_the_owner():
     for part in ["A line of `done_means` is verified by `you` only when it needs the owner's taste (does this look "
                  "and read right), his accounts or his money, or a choice about the product.",
                  "A line a command or a reviewer can check goes to them.",
-                 "`verifier_of_line` names `you` on his lines alone, and `verified_by` holds `you` only when every "
-                 "line is his",
+                 "`verifier_of_line` names `you` on his lines alone, so a task waits on him for his lines and no others",
                  "root `DECISIONS.md`, **The owner verifies a line only when it needs him.**"]:
         assert part in t, part
+    assert "only when every line is his" not in t
     decisions = " ".join((SKILL.parents[2] / "DECISIONS.md").read_text().split())
     assert "**The owner verifies a line only when it needs him.**" in decisions
 
