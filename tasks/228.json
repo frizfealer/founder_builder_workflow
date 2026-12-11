@@ -1,0 +1,43 @@
+{
+ "id": 228,
+ "title": "A spec skill for a product with no agent: it writes the product's spec and, first, updates one that exists",
+ "item": "Make a skill that owns the spec of a product with no LLM agent in it (the habit tracker's page is the first): an update mode that takes a change the owner names and changes only the lines it touches, and a new-product mode that writes the page from an interview",
+ "motivation": "The owner, 2026-12-10 in chat, after the review of the first slice: 'we should have a skill for writing spec and we should borrow from them or agent-spec. Now we have v1 spec. How to update the spec? We need a skill.' The habit tracker's spec (examples/habit_tracker/decisions.md, to be renamed spec.md) was written in chat for task 208, because the agent-spec skill fits only an LLM agent. It has been updated by hand three times since: his 23 answers of 2026-12-08, rule 10 on 2026-12-07, and the sign-in answers of 2026-12-10. Each time Claude in chat decided alone which scenarios and notes the change touched.",
+ "notes": "Written by Claude in chat on 2026-12-10 on the owner's word, as Backlog: nothing is asked of him until it leaves Backlog. A NEW SKILL, NOT A MODE OF agent-spec (Claude's advice, not yet his answer): agent-spec's core is the claims table, the policy model and its checker, and a web product has none of them; a product with both an agent and ordinary software uses both skills, each on its part, as task 218 reads it for the scenarios. UPDATE MODE FIRST, since a spec exists and a second product does not. It is what was done by hand, made a procedure: (1) the owner names a change, or a findings file from a later stage does; (2) only the lines it touches change, and every use case and rule keeps its number, since 119 scenarios and the code cite them; (3) each changed line is marked with who decided it and the date; (4) the skill lists the scenarios, the architecture decisions and the built code the change touches; (5) it ends with the two statements DECISIONS.md asks of a spec change: architecture pass needed, yes or no, and the build that follows (nothing, one slice, or several by to-tickets). BORROWED FROM agent-spec: stable ids and its update rule ('change only what the change touches'); the interview rules of DECISIONS.md (every question carries a recommended answer; facts are the agent's job, decisions the owner's; a limit set to none says what ends it); the findings file as the way back from later stages; a lint. BORROWED FROM Matt Pocock's to-spec (read 2026-12-10; a spec of one feature, written from the conversation with no interview, with no update mode): a problem statement and a solution from the user's side, which is the vision the habit tracker's page lacks; an out-of-scope section; a use case that says what the user gains ('so that'); no file path in a spec. His grilling skills ask one question at a time, as our interview does. FROM swarm-forge: behaviour is accepted as Gherkin scenarios written before code, which task 215 already does. gstack's /office-hours writes a design doc from a challenge of the idea; nothing taken yet. THE PAGE'S PARTS, from the habit tracker: vision in three lines; use cases; rules no screen shows; differences on purpose from a reference, when there is one; outside systems; the roadmap as a short build order; the gap rule. WHAT IT DOES NOT OWN: scenarios (task 218's mode), architecture (task 216), tasks (to-tickets). A SKILL IS MADE AFTER THE WORK HAS BEEN DONE BY HAND (task 215's notes): the three hand-made updates above are the update mode's cases, and the habit tracker's page is the new-product mode's one example until a second product starts. Tasks 216 and 218 are the same kind of change for the two stages after this one.",
+ "priority": "medium",
+ "tags": [
+  "bdd"
+ ],
+ "summary": {
+  "why": "You said on 2026-12-10 that a spec needs a skill, and asked how the version 1 spec is updated. Observed: it has been updated by hand three times, each time with Claude in chat deciding alone what else the change touched. If dropped, every later change is made the same way.",
+  "what": [
+   "A skill that updates a product's spec: it changes only the lines a change touches and lists the scenarios, decisions and code that follow.",
+   "A second mode that writes a new product's spec from an interview.",
+   "It borrows from agent-spec and from Matt Pocock's to-spec."
+  ],
+  "outcome": "A change to the product starts in one place and names what else must change, by a written procedure and not by memory.",
+  "scope": "A study and a design first. No skill is written until it leaves Backlog and is drafted for Ready.",
+  "risk": "Low. It reads and lists.",
+  "cost": "Not estimated until it leaves Backlog."
+ },
+ "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word, as Backlog.",
+ "depends_on": [
+  {
+   "id": 216,
+   "soft": true
+  },
+  {
+   "id": 218,
+   "soft": true
+  }
+ ],
+ "source_chat": "",
+ "done_means": "",
+ "verified_by": [],
+ "may_edit": [],
+ "runs_as": "build",
+ "tokens": null,
+ "status": "Backlog",
+ "added": "2026-12-10",
+ "finished": ""
+}
