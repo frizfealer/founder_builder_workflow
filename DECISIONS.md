@@ -107,6 +107,21 @@ name, and its report says which tests were run. (Owner, 2026-12-10, after commit
 chat removed comments in 13 code files; the tests passed on a cloud copy, but no task recorded the
 change and no reviewer read it.)
 
+## What enforces each rule
+
+A rule that only its text enforces depends on an agent remembering it. When such a rule has been
+broken twice, it gets a check that fails on the past case, and its row here changes. (Owner,
+2026-12-10, after the review of the habit tracker's first slice.)
+
+| Rule | Broken | Enforced by |
+|---|---|---|
+| The owner's answer goes on the working branch | once (task 215) | text only |
+| A token guess starts from what finished tasks cost | 16 of 29 tasks | text only (task 229) |
+| The owner verifies a line only when it needs him | once (task 217) | lint checks the field's form, not the choice |
+| A task is checked against what a builder can do before Ready | 3 times (tasks 189, 217, 220) | `checks.py needs`, when the builder starts, after Ready (task 229) |
+| No agent writes to anyone outside | once (task 220's run) | text only |
+| Code changes only inside a task | once (commit 10b8b71) | text only; task 227's CI shows a breach |
+
 ## The interview
 
 Facts are the agent's job; decisions are the owner's. Every question carries a recommended
