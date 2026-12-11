@@ -1,4 +1,4 @@
 Source: https://github.com/frizfealer/coding-agent-skills, folder skills/coding-principles/
-Commit: 92507729ecfcfad6b656795f832d09f0768c2660 (the coding-agent-skills plugin as installed)
-Copied: 2026-11-30, the whole folder, unchanged.
+Commit: 78349dd49446bacc9b8d1d0c66b401258f7900d2
+Copied: 2026-12-10, the whole folder, unchanged.
 To update: copy the folder again from the source at a newer commit, then change the two lines above.

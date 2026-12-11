@@ -29,8 +29,9 @@ wrote the code; a separate reviewing agent must load the principles itself.
 - Tool checks (mutator, dryer, crapper; test strength, duplication,
   complexity): only when the user asks for one, follow
   [`tool-checks.md`](tool-checks.md).
-- Block only on problems the change introduces or makes worse. Report
-  pre-existing problems as non-blocking, and don't require redesign the change
+- Report a problem as the change's only when the change introduces it or
+  makes it worse. Report a problem that was there before, and that the change
+  leaves as it was, as pre-existing, and don't require redesign the change
   doesn't need.
 - Each finding cites its file and line (for a missing requirement, the spec
   line), the rule or principle, and a concrete scenario: what breaks, or which

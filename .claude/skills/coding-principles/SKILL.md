@@ -99,6 +99,11 @@ documentation next to what it describes.
 
 - An interface comment says what a caller must know to use the code
   correctly, not the steps it takes inside.
+- Write no comment the code already says, such as a docstring that restates
+  a name and signature (`/** Throws unless isReady(). */` on `assertReady`)
+  or a test docstring that repeats the test's name: it costs reading and can
+  drift. Test: delete the comment; if a reader of the name, types, and body
+  loses nothing, leave it deleted.
 
 ## How to Make a Change
 
