@@ -45,5 +45,9 @@
   "status": "Proposed",
   "added": "2026-12-10",
   "finished": "",
-  "tokens": null
+  "tokens": null,
+  "token_guess": {
+    "low": 200000,
+    "high": 400000
+  }
 }
