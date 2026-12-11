@@ -1,5 +1,47 @@
 # Manager runs
 
+## Run 2026-12-10 23:33
+
+Stopped because: merge limit.
+
+### Done
+- task 224: Habit tracker sign-in, product code: a visitor signs in with Google or a link sent by email, and every request acts for the signed-in account; merge f3417d6; tokens 571630 (task total 571630; main session: not recorded)
+- branch task/224 deleted, last commit 291c63d1ed60621eb1ca3d5141262024409019d5
+- task 229: Manager: lint refuses a Ready task a builder cannot do, and a token guess is a field computed by a command; merge ed20a6d; tokens 617555 (task total 617555; main session: not recorded)
+- branch task/229 deleted, last commit b8d013a710f970e92d270f26bfbb1dd522f1af15
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 229: 617555
+- task 224: 571630
+- total: 1189185
+- run report advisor (job e): 95918, not in the total
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 224: chose no advisor check (job c) on the builder's decisions over one per decision, because none changes what a done_means line measures or what counts as a pass; would change if a decision changed how a line is checked.
+- task 224: the fix pass fixed all three minor findings of tasks/reviews/224-1.md (the refusal log line now logs the route's pattern, not the raw path; the log test makes its own events; DEPLOY.md step 8.4 adds the five secrets by hand, since Render asks for `sync: false` values only when a Blueprint is first created); the re-check passed (tasks/reviews/224-2.md) and left one minor finding open there (the log test may read the log before the piped line is written).
+- task 224: chose no Proposed task for the builder's notes (the tracer migration's comment and architecture notes AD-7 and R8 still describe the fixed user; Better Auth's rate limit keys on the client address behind Render's proxy) over a task, because the notes are yours to revise, a deployed migration is never edited, and the rate limit is in code this branch added; would change if you want the architecture notes brought up to date by a task.
+- every new account gets one yes-or-no habit, "Read" (task 224, tasks/reviews/224-1.md problem 1): settled on the advisor's ruling (tasks/advice/run-2026-12-10-2333.md): keep it as merged until build step 3, with no task and no question now, because your Ready task 225 and the tracer's @active scenarios need a signed-in user to have "Read" until habits can be created, it reaches only your own account, and step 3 can end it with one statement; what a new account starts with once habits can be created is a question for the step 3 slices.
+- task 229: the retry fixed the one blocking problem of tasks/reviews/229-1.md (the MCP rule failed task 226, whose done_means forbids an MCP server); review tasks/reviews/229-2.md passed.
+- task 229: chose to put review 229-2's minor finding on `guess` refusing to run while lint fails on the fix list, though `checks.py unmerged` placed those lines on unchanged lines, over a Proposed task, because the guess command is new on the branch (SKILL.md rule 2); the fix pass fixed it and four more; the re-check passed (tasks/reviews/229-3.md).
+- task 229: chose to leave open review 229-2's minor finding that agents/builder.md and commands/manage.md do not list token_guess among a new task's fields over a fix, because both are protected paths task 229's may_edit does not name; would change if you add them to a task. Until then a builder or the manager drafting a Proposed task that runs as build gets a lint failure naming `tasks.py guess <tag>`; task 226's slices will hit this.
+- task 229: TOKEN_GUESS_AFTER is 2026-12-10 and a new test ties it to task 229's finished date, set to 2026-12-10 in this merge; the re-check's three minor findings stay open in tasks/reviews/229-3.md.
+
+### Parked
+- none.
+
+### Needs you
+- merge limit reached: 10 task merge(s) on re-create-from-scratch since review/2026-12-06; the limit is 10. Merge nothing more.
+  - Question: Tag your review, so the tasks that wait can run?
+  - Recommended: yes, `git tag review/2026-12-10 re-create-from-scratch` once you have read the merged work
+  - Leaves open: the next /manage can start task 225, whose step code will sign the tracer's 7 scenarios in on the "Read" habit each new account now gets, so reversing that decision (under Decided for you) is cheapest before that run. Task 227 runs as you, so the tag does not start it; it stays work for a session of your own.
+  - If you say no: the next run merges nothing
+  - Reason: your-action, only you can do the next step. Why: the review tag records that you have read the merged work.
+
 ## Run 2026-12-10 20:01
 
 Stopped because: no task to take.
