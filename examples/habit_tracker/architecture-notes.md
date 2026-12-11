@@ -212,9 +212,18 @@ needed somewhere other than the HTTP API and the Habit rules.
   - A free Render Postgres expires 30 days after creation and has no backups, so the tracer's
     database needs a paid plan; the cheapest is 6 US dollars a month.
 
-  Still unchecked: whether the creation options the MCP server offers cover the tracer's web
-  service and database (the page says it "does not support all configuration options"), and how a
-  key reaches Render's secret settings without passing through the agent.
+  Learned from the tracer's deploy on 2026-12-10 (task 220; owner, 2026-12-10):
+  - The MCP server's direct create tools do not cover the tracer: they cannot set `rootDir`,
+    `preDeployCommand`, `healthCheckPath`, `DATABASE_URL` taken from the database, or
+    `databaseName`. Its Blueprint tools apply `web/render.yaml` whole, with every field, and no
+    connection string passes through the agent. So a deploy goes through the Blueprint tools.
+  - Render's plugin signs in through the owner's browser, so no key is made or handled.
+  - A builder started by the manager has no MCP tool and may spend no money, so the first deploy
+    is done by a session of the owner's own, and he approves the plan and its cost. `DEPLOY.md`
+    lists the steps that needed him.
+
+  Still unchecked: how a secret a later slice needs reaches Render's secret settings without
+  passing through the agent.
   - **Why safe to defer:** AD-3 fixes the host, so no two tickets can pick different hosts. Only
     the tracer's deploy guide depends on the answer.
   - **Resolve before:** the tracer's first deploy (task 210, done line 6, the deploy guide).
