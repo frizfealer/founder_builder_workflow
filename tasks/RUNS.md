@@ -1,5 +1,42 @@
 # Manager runs
 
+## Run 2026-12-11 18:28
+
+Stopped because: main folder check failed: 7daf232 "tasks: 230 drafted for Ready as Proposed, the audit of the manager's agent-facing text, on the owner's word (owner, 2026-12-11)": not a commit the manager makes on re-create-from-scratch.
+
+### Done
+- none.
+
+### Tokens
+- task 225: 202941
+- total: 202941
+- run report advisor (job e): 55781, not in the total
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 227: prepared a draft of .github/workflows/habit-tracker.yml on branch task/227 (commit 343c5a3) over parking with no draft, because a draft is cheapest for your session to start from and stays off the working branch until you bring it over; would change if you want your session to write it from nothing.
+- task 225: left In progress with branch task/225 and worktree build/worktrees/task-225 over verifying it after the run ended, because the main-folder check ends the run and nothing more is dispatched; would change if you set it Ready again (Needs you).
+- task 225: the builder noticed that checks.py lets an append-only file change when the change only adds to its end; not taken up, because adding a Then step at the end of an earlier slice's file changes none of its steps, which is what DECISIONS.md asks; would change if a later task appends code that alters an earlier step's behaviour.
+
+### Parked
+- task 227 (your-action): checks.py consult: task 227 runs as you, and lines (1) to (4) wait for your check. Branch task/227 holds a draft of .github/workflows/habit-tracker.yml (commit 343c5a3). Will you run it in a session of your own: bring task/227 onto re-create-from-scratch, push, read the run with gh, and fix until it is green? Recommended: yes; confirm Actions is free for this repo, bring task/227 over with --no-ff, push, watch with `gh run watch`, fix until green, and stop if a test fails on Postgres 18 that passes on 14 (AD-4's revisit line); then set owner_verified and Done. Leaves open: a workflow runs on every push touching the habit tracker, and a red run blocks nothing; whether to add the dev and CI setup as one architecture decision stays open, recommended no until the run is green once. If you veto: nothing runs the tests on Postgres 18, and the draft stays on task/227.
+
+### Needs you
+- main folder check failed: 7daf232 "tasks: 230 drafted for Ready as Proposed, the audit of the manager's agent-facing text, on the owner's word (owner, 2026-12-11)": not a commit the manager makes on re-create-from-scratch
+  - Question: Keep commit 7daf232, the redraft of task 230, on the working branch?
+  - Recommended: yes; it changes only tasks/230.json, says it was on your word, and a task file is a page of text a chat session may change.
+  - Leaves open: nothing; the next run starts from the working branch with it included.
+  - If you say no: you revert 7daf232 yourself, and task 230 goes back to its earlier draft.
+  - Reason: owner-fact, only you know whether the commit was made on your word. Why: only you know whose change it is and what to keep.
+- task 225 left In progress: its builder finished on branch task/225 (commits aecd19e, cccba1f) after the run ended, reporting all 17 @active scenarios passing; no verify and no review has read it.
+  - Question: Set task 225 to Ready again, so the next run rebuilds it from the work on task/225 and verifies, reviews and merges that?
+  - Recommended: yes; the next run's builder starts from task/225's work on a new branch task/225-2, so little is redone.
+  - Leaves open: a yes pays for a second builder run on task/225-2 on top of the 202,941 tokens spent; task/225 itself is never reviewed or merged, and the manager deletes it as a leftover after the merge.
+  - If you say no: set it to Backlog; its branches stay, and the sign-in scenarios stay @planned.
+  - Reason: permission, it sets a task to Ready. Why: only you set a task Ready.
+
 ## Run 2026-12-10 23:33
 
 Stopped because: merge limit.
