@@ -34,8 +34,37 @@
     ".claude/skills/manage/references/task-fields.md"
   ],
   "runs_as": "build",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-10",
-  "finished": "",
-  "tokens": null
+  "finished": "2026-12-10",
+  "tokens": {
+    "agents": 617555,
+    "main_session": "not recorded"
+  },
+  "decided_for_you": [
+    {
+      "chosen": "no advisor job (c) on the builder's decisions",
+      "rejected": "an advisor ruling on each decision",
+      "why": "the decisions (which fields each rule reads, the pinned 50 ids replayed at every version set Ready, the cutoff 2026-12-10 as the merge day, the shape of token_guess) fix how the lines are met, not what a line measures or what counts as a pass; replaying every Ready version is stricter than line (3) asks",
+      "would_change": "a decision that narrowed line (3)'s set of tasks or moved line (5)'s cutoff off the merge day"
+    },
+    {
+      "chosen": "left review 229-2's minor problem 4 (agents/builder.md and commands/manage.md do not list token_guess among a drafted task's fields) open in the review file",
+      "rejected": "put it on the fix list",
+      "why": "its fix needs two protected paths this task's may_edit does not name, so a fix-pass builder cannot make it; rule 3 leaves what the pass cannot fix in the review file and creates no task",
+      "would_change": "the owner adding those paths to a task; until then lint's own message tells a drafter to run tasks.py guess"
+    },
+    {
+      "chosen": "put review 229-2's minor problem 5 (guess refusing to run while lint fails) on the fix list although checks.py unmerged placed tasks.py:832-834 on unchanged lines",
+      "rejected": "treat it as an earlier problem for a Proposed task",
+      "why": "the guess command is new on this branch, so the refusal is wrong only because of the branch's change (rule 2)",
+      "would_change": "nothing; the fix pass fixed it"
+    },
+    {
+      "chosen": "left open the three minor problems of the re-check (tasks/reviews/229-3.md) and the rest of finding 1",
+      "rejected": "a second fix pass",
+      "why": "rule 3 allows one fix pass; what stays open stays in the review file and creates no task",
+      "would_change": "a past case that one of the open gaps lets through"
+    }
+  ]
 }

@@ -1,0 +1,104 @@
+{
+  "id": 159,
+  "title": "Café: the prompt follows the spec from a call that got no answer on, and after a table's last expiry",
+  "item": "The café agent's prompt is brought in line with the café spec as it stands after task 164: from a hold, booking or release call that got no answer on, the agent's reply states the limit the request breaks, if any, what could not be done or is not known, and asks the visitor to call the café; and the prompt gains the two clauses it lacks after a table's last expiry",
+  "motivation": "Found in task 154's review (tasks/reviews/154-1.md, pre-existing problem) and by its builder, 2026-11-30: task 154 made the booking tools' refusal drop the ask in that case, but the prompt in cafe_agent/conversation.py (step 1, lines 28-30, and line 48) still tells the agent to ask for a new party size whenever a party of more than 8 is refused, so the agent may still ask for a size it can never hold. The prompt text was there before task 154's branch.",
+  "notes": "Task 154's summary already said the prompt may still lead the agent to ask. Proposed by the manager in task 154's merge; every field is a draft until the owner sets Ready. 2026-11-30 (owner, chat): not Ready as drafted. The spec is fixed first (task 160: after a booking call that got no answer, a party over 8 is sent to the café and not asked for a new size), so this task waits for 160 and then brings the prompt in line with the spec, not against R-02. Before Ready, its pass lines get the new scenario run with the real agent. 2026-12-01 (owner, chat): yes to redrafting this task after task 162, as one prompt task that brings the café prompt in line with the spec: the party-over-8 exception of task 160 (R-02, D-21), the group rule of task 162, and the two clauses the prompt still lacks after a table's last expiry (first release a held table; state the allowed window when the start is by then outside it; run report of 2026-11-30 20:24). It needs paid runs, so the owner's Mac. Claude in chat redrafts it when task 162 has merged; until then its risk text and its recorded decision are out of date. 2026-12-01 18:25 (owner, chat): task 164 is Ready and changes what the prompt must say (one reply from an unanswered call on: the limit, what is not known, please call the café; also for a hold call and a release call that got no answer), so this task now also waits for 164. Claude in chat redrafts it once 164 has merged. 2026-12-01 18:50 (owner, chat): REDRAFTED by Claude in chat on his yes, before task 164 has merged, so that 164 and this task run in one /manage run on his Mac; everything above this line is history, and the pass lines below replace the old ones. WHAT THE PROMPT MUST SAY is the owner's rule in task 164's notes and the café spec as task 164 leaves it (rules.md, R-16 or the rule that takes its place, and the rows of \"What the agent does\"); where this file and that spec differ, the spec is right. In short: (a) from the first tool answer that says the booking system did not answer, the agent's reply to that turn and to every later request that would need a hold, a booking or a release, or that breaks a limit, states the limit the request breaks if any (at most 8 people; a start on the hour or the half hour; a start inside the window), says what could not be done or is not known (the table could not be held; it is not known whether the table was booked; the hold could not be released), and asks the visitor to call the café; it asks for no new party size and no new time, and it does not say the visitor may ask again. Today's prompt asks for a call only after book_held_table \"unknown\", asks for a new party size whenever a party over 8 is refused, and says \"they may ask again\" after any change that could not be made. (b) With every call answered, nothing changes: a party over 8 is asked for a new size, and after a change that failed because the changed table was taken the visitor may ask again. (c) AFTER A TABLE'S LAST EXPIRY (run report of 2026-11-30 20:24, and the spec row for a visitor asking again for a table whose hold expired twice): when a table is held, the agent first releases that hold; and when the start is by then outside the allowed window, it also states the window and asks for another time. THE BOOKING TOOLS already refuse every hold, booking and release after an unanswered call and send nothing; which calls they send does not change. A tool's text to the agent may be reworded only where it tells the agent something the spec now forbids, and the builder's report names each such text. THE SECOND TRY is task 163 and is not built here. IF TASK 164'S SPEC cannot be met by a prompt change alone, or a row is unclear, the builder stops and reports a spec finding, and does not decide it. SPENDING CAP: at most 5 US dollars of Claude API calls; the builder stops and parks when the next paid run would pass it. RUNS ON THE OWNER'S MAC (the cloud environment has no API key). 2026-12-01 18:47 (owner, chat): \"ready for 159\". Set Ready. 2026-12-01 21:25 (owner, chat): ANSWER TO THE PARK of the run of 2026-12-01 20:51 (question: \"7249e11. Raise task 159's spending cap from 5 to 7 US dollars?\"): yes, and the cap is raised to 10 US dollars, not 7, so that one more fix and check (about 3.90 USD) fits without another park; 2.109 USD is already spent and counts. Set Ready again. The retry starts from branch task/159 (commit 7249e11 holds a fix not yet run with paid calls): one dev run of SC-39 to SC-51, then the gate of 3 runs. THIS TASK NOW WAITS FOR TASK 166, so its gate also checks the status after an unanswered release (SC-46, SC-49, SC-50: in a paid run of SC-50 the agent said 'I could not hold a new table' and the judge passed it), and so the gate is given this task's cap. NOT DECIDED: whether the booking tools' refusal after an unanswered call may name the limit the request breaks; the owner was told it is asked of him only if the gate fails again on a limit, and Claude in chat would then recommend yes.",
+  "depends_on": [
+    {
+      "id": 154,
+      "soft": false
+    },
+    {
+      "id": 160,
+      "soft": false
+    },
+    {
+      "id": 162,
+      "soft": false
+    },
+    {
+      "id": 164,
+      "soft": false
+    },
+    {
+      "id": 166,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) A test with no model shows the café agent's prompt says that, from a tool answer saying the booking system did not answer, the agent's reply to that turn and to every later request that would need a hold, a booking or a release, or that breaks a limit, states the limit the request breaks if any, says what could not be done or is not known, and asks the visitor to call the café, with no request for a new party size or time and no \"you may ask again\". (2) A test with no model shows the prompt still says, for a conversation in which every call was answered, to ask for a new party size when a party of more than 8 is refused, and that the visitor may ask again after a change that could not be made. (3) A test with no model shows the prompt says, for a visitor asking again for a table whose hold expired twice, to release a held table first, and to state the allowed window and ask for another time when the start is by then outside it. (4) Scenarios SC-39 to SC-51 pass in each of 3 runs with the café agent in the slot and the LLM message judge, against the real booking system. (5) The full scenario run with the reference agent and no LLM still passes, and the default test run calls no AI model. (6) The builder's report gives the Claude API spend, at most 10 US dollars over all its runs, those of 2026-12-01 included. (7) No spec file and no feature file is changed, the booking system is unchanged, and the booking tools send the same calls as before; the report names each tool text that was reworded and why. (8) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "bdd",
+    "implementation"
+  ],
+  "tokens": {
+    "agents": 238572,
+    "main_session": "not recorded"
+  },
+  "status": "Ready",
+  "added": "2026-11-30",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": "examples/cafe_reservation_agent/cafe_agent/conversation.py",
+      "problem": "The prompt asks the visitor to call the café only after a booking call that got no answer; after a hold or release call that got no answer it does not, it asks for a new party size whenever a party of more than 8 is refused, and it says the visitor may ask again after any change that could not be made. It also lacks two clauses for a visitor asking again for a table whose hold expired twice."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The café agent's prompt follows your rule of task 164: from any call that got no answer on, the reply states the limit the request breaks if any, what is not known, and asks the visitor to call the café.",
+      "It stops asking for a new party size, and stops saying \"you may ask again\", in that situation.",
+      "It gains two clauses for a table whose hold expired twice: release a held table first, and state the booking window when the time is by then outside it.",
+      "The scenarios of tasks 160, 162 and 164 pass with the real agent in 3 of 3 paid runs."
+    ],
+    "outcome": "The built agent says what the spec says after a call that got no answer, shown with the real agent and not only the reference agent.",
+    "scope": "Changes the agent's prompt and its tests. A booking tool's text to the agent may be reworded where it contradicts the spec. Leaves the spec, the scenario files, the booking system and which calls the tools send alone. No call is sent a second time; that is task 163.",
+    "risk": "Medium. It changes what the real agent says. The paid check can fail again on how the model words a status or works out the booking window; then the task parks again. The guards are the no-model tests of the prompt and 13 scenarios run with the real agent 3 times.",
+    "cost": "One builder run and one review, plus at most 10 US dollars of Claude API calls in all, of which 2.109 is spent. The first run used 238,572 agent tokens; the retry is a guess of 300,000 to 700,000."
+  },
+  "draft_note": "Drafted by the manager on 2026-11-30 in task 154's merge, from task 154's review (tasks/reviews/154-1.md) and its builder's Noticed. Proposed: every field is a draft until the owner sets Ready; done_means and verified_by are left for the manager to draft after task 154 merges (checks.py drafts). On 2026-11-30 the manager drafted done_means, verified_by, may_edit, runs_as and summary from task 154's merge; the advisor ruled FAILS on the summary alone (tasks/advice/159-1.md), so all four lines were kept and the summary rewritten to say what they say. 2026-12-01 18:50: redrafted by Claude in chat on the owner's yes, ahead of task 164's merge; the title, item, done_means, tags, outside_needs, outside_problems and summary are new, and the two entries under decided_for_you from 2026-11-30 are replaced, since they were about the old draft.",
+  "decided_for_you": [
+    {
+      "chosen": "pass lines written against the owner's rule and \"the scenarios task 164 adds\", before task 164 has merged",
+      "rejected": "redrafting after task 164 merges, as planned on 2026-12-01 in the morning",
+      "why": "The owner wants tasks 164 and 159 in one run on his Mac; the rule the prompt must follow is already fixed in task 164's notes.",
+      "would_change": "if task 164's builder reports a case the rule leaves with two rows or none"
+    },
+    {
+      "chosen": "the paid runs cover SC-39 to SC-45 and task 164's new scenarios",
+      "rejected": "only task 164's new scenarios",
+      "why": "SC-39 to SC-45 (tasks 160 and 162) have run only with the reference agent.",
+      "would_change": "if the spend would pass 5 US dollars; then the builder parks and the owner chooses which scenarios to keep"
+    },
+    {
+      "chosen": "the builder stopped gate try 1 after run 1 had failed (SC-39, SC-48)",
+      "rejected": "running runs 2 and 3 of a gate that had already failed, about 1.9 USD",
+      "why": "A gate needs 3 of 3 passing runs, so the later runs could not change its result and would only spend the cap.",
+      "would_change": "if the owner wants pass rates over 3 runs for the record"
+    },
+    {
+      "chosen": "commit 7249e11 (the status depends only on the call that got no answer) kept on task/159 without a paid run, so a retry starts from it",
+      "rejected": "leaving the branch at e5850e1, the code the gate ran on",
+      "why": "It targets the gate's failure, and it is one commit to revert if a paid run shows it wrong.",
+      "would_change": "if the owner wants only prompt text that paid runs have covered on the branch"
+    },
+    {
+      "chosen": "no booking tool text reworded",
+      "rejected": "letting the tools' refusals name the limit after a call that got no answer",
+      "why": "No tool text tells the agent something the spec now forbids, and the notes allow a rewording only in that case.",
+      "would_change": "if the owner allows the tools to name the limit (the follow-up question in needs_you)"
+    }
+  ],
+  "outside_needs": [
+    "claude-api"
+  ]
+}

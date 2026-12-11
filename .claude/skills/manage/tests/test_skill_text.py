@@ -521,7 +521,7 @@ def test_task_fields_makes_a_token_guess_from_finished_tasks_of_the_same_kind():
                  "of the same kind, read from `tasks/` when the task is drafted, and it says how many tasks it comes from.",
                  "not from the size of the change",
                  "A task that is the first of its kind, or has a line verified by `you`, takes the top of its range.",
-                 "The current numbers, with their date, are in the paragraph **A token guess starts from what finished "
+                 "The numbers of 2026-12-10 are in the paragraph **A token guess starts from what finished "
                  "tasks cost.** of root `DECISIONS.md`, with the floor no guess goes below"]:
         assert part in cost, part
     for stale in ["named earlier task", "similar size"]:

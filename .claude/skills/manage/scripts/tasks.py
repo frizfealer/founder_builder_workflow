@@ -2,8 +2,13 @@
 """The task list: one JSON file per task in tasks/, named <id>.json with the id zero-padded to 3.
 
 Usage, from the repo root:
-  tasks.py lint    every field valid, every dependency exists, Ready tasks complete; exit 1 on a problem
+  tasks.py lint    every field valid, every dependency exists, Ready tasks complete and passing the Ready
+                   check (ready_problems); exit 1 on a problem
   tasks.py list    all tasks as one table
+  tasks.py guess <tag>   the count, middle half and median of the agent tokens of the finished tasks
+                   from id 150 on that carry the tag, and the token_guess they give; it reads the
+                   tasks that lint clean and says how many it left out; exit 1 when no such task
+                   has tokens recorded, 2 when the tag is not in tasks/tags.txt
   tasks.py next    the task the manager should take, or why there is none; exit 1 when there is none
   tasks.py batch [<n>]   up to n takeable tasks that can run at the same time, one per line, in
                    the order next would take them; n defaults to tasks_at_once in limits.json;
@@ -25,6 +30,7 @@ subcommand refuses --base with exit 2.
 """
 import json
 import re
+import statistics
 import sys
 from fnmatch import fnmatchcase
 import webbrowser
@@ -73,7 +79,7 @@ REQUIRED = ["id", "title", "item", "motivation", "status", "added", "finished", 
 # task 99; why, task 201).
 # adds_tasks: true lets the task's branch add several Proposed tasks, a slicing task's slices (task 158).
 OPTIONAL = ["draft_note", "needs_you", "decided_for_you", "outside_needs", "for_retry", "owner_verified",
-            "verifier_of_line", "may_delete", "adds_tasks", "outside_problems", "summary"]
+            "verifier_of_line", "may_delete", "adds_tasks", "outside_problems", "summary", "token_guess"]
 # leaves_open: what the recommended answer removes, changes or commits the owner to, with the follow-up
 # question that creates and its own recommended answer, or "nothing" (task 111).
 NEEDS_YOU_KEYS = ["question", "recommendation", "leaves_open", "if_vetoed"]
@@ -107,6 +113,46 @@ RISK_FROM_ID = 100
 # task its id, one above the highest, and 202 was the highest when task 201 merged (task 201).
 WHY = "why"
 WHY_FROM_ID = 203
+# token_guess: {"low": <int>, "high": <int>}, the agent tokens a task is guessed to cost, the field lint
+# reads where summary's cost holds the sentence for the owner (task 229). A Proposed or Ready task that
+# runs as one of TOKEN_GUESS_RUNS_AS and was added after TOKEN_GUESS_AFTER, the day task 229 merged,
+# needs it; a task added up to that day passes with or without it. The added date, not the id, marks a
+# task as later here: tasks were drafted on the working branch on that day while task 229 was built, so
+# no id marked where the rule starts. tests/test_token_guess.py fails when tasks/229.json is Done with
+# another finished date, so a later merge moves this date with it.
+TOKEN_GUESS = "token_guess"
+TOKEN_GUESS_RUNS_AS = {"build", "iterate", "measurement"}
+TOKEN_GUESS_AFTER = "2026-12-10"
+# No guess goes lower: root DECISIONS.md, "A token guess starts from what finished tasks cost." (owner,
+# 2026-12-10). The one place the number is written in the scripts.
+TOKEN_GUESS_FLOOR = 200_000
+# tasks.py guess reads the finished tasks from this id on, the ones DECISIONS.md counted (owner, 2026-12-10).
+GUESS_FROM_ID = 150
+
+# The Ready check (task 229): what stops a builder started by the manager from doing a Ready task,
+# found from the text of the task. Each rule is fixed by a past case, a task set Ready that parked
+# with no builder able to do it, and must pass every task built without trouble: tests/test_ready_check.py
+# replays both on each task file as it stood in the commit that set it Ready. A task that runs as you
+# is done in the owner's own session, so no rule applies to it.
+# A builder started by the manager has no MCP server (agents/builder.md); task 220's done_means needed one.
+# A mention forbids an MCP server and passes when a negation opens its clause, as task 226's line (4),
+# "No slice has a builder use an MCP server, spend money, ...", the line DECISIONS.md asks a drafter to
+# write, or stands at most three words before it, as "does not use an MCP server". A clause ends at a
+# comma, colon, semicolon, a full stop before a space, a numbered line (n), or a word that opens another
+# clause, so "No service exists until the builder makes it through Render's MCP server" fails.
+MCP = re.compile(r"\bMCP\b")
+CLAUSE_END = re.compile(r"[,:;]|\.\s|\(\d+\)|\b(?:until|unless|before|after|once|when|whenever|while|then|so|"
+                        r"because|but|if)\b", re.I)
+NEGATION_OPENS = re.compile(r"\s*(?:no|not|never|nor|none|nothing|without|cannot)\b", re.I)
+NEGATION_NEAR = re.compile(r"(?:\b(?:no|not|never|nor|without|cannot)\b|n't)(?:\s+\S+){0,3}\s*$", re.I)
+# A builder that runs to-tickets adds several Proposed tasks, which checks.py protected allows only
+# with adds_tasks; task 189's item and notes had a builder run it, with no adds_tasks. The text that has
+# the task run it: a form of run, start, invoke or use before to-tickets, or cut ... into slices, the words
+# agents/builder.md starts to-tickets on. "can" before either, or "to" before the verb, names the means
+# and passes, as task 158's "a builder can cut a build into slices" and "says when to start to-tickets".
+RUNS_TO_TICKETS = re.compile(r"(?<!\bcan )(?<!\bto )\b(?:runs?|running|starts?|starting|invokes?|invoking|uses?|"
+                             r"using)\s+(?:the\s+)?(?:skill\s+)?`?to-tickets\b"
+                             r"|(?<!\bcan )\bcut(?:s|ting)?\s+(?:\S+\s+){0,8}?into\s+slices\b", re.I)
 
 
 def task_path(root, task_id):
@@ -158,6 +204,35 @@ def line_verifiers(t):
 
 def _is_str_list(v):
     return isinstance(v, list) and all(isinstance(x, str) for x in v)
+
+
+def needs_mcp(done_means):
+    """True when done_means names an MCP server in a clause that a negation neither opens nor puts close
+    before the mention."""
+    for clause in CLAUSE_END.split(done_means):
+        m = MCP.search(clause)
+        if m and not (NEGATION_OPENS.match(clause) or NEGATION_NEAR.search(clause[:m.start()])):
+            return True
+    return False
+
+
+def ready_problems(t):
+    """The Ready check: what in task t's text stops a builder started by the manager from doing it, each
+    saying what to change in the task; [] when nothing does. t holds its fields as lint wants them.
+    lint runs it on every Ready task."""
+    if t["runs_as"] == "you":
+        return []
+    errs = []
+    if needs_mcp(t["done_means"]):
+        errs.append("its done_means needs an MCP server, and a builder started by the manager has none "
+                    "(agents/builder.md; task 220): do that step in a session of the owner's first, and keep in "
+                    "done_means only what a builder can then check")
+    if not t.get("adds_tasks") and any(RUNS_TO_TICKETS.search(t[k]) for k in ["title", "item", "notes"]):
+        errs.append("its title, item or notes have a builder run to-tickets or cut a build into slices, which adds "
+                    "several Proposed tasks, "
+                    "and adds_tasks is not true, so checks.py protected would refuse the branch (task 189): set "
+                    "adds_tasks to true, or have the builder add one task")
+    return errs
 
 
 def lint_task(name, t, allowed_tags):
@@ -246,6 +321,9 @@ def lint_task(name, t, allowed_tags):
         for k in ["done_means", "verified_by", "runs_as", "priority"]:
             if not t[k]:
                 e(f"{name}: a Ready task needs {k}")
+        if all(isinstance(t[k], str) for k in ["title", "item", "notes", "done_means"]):
+            for problem in ready_problems(t):
+                e(f"{name}: a Ready task a builder cannot do: {problem}")
     ny = t.get("needs_you")
     keys = set(NEEDS_YOU_KEYS)
     if (isinstance(ny, dict) and "leaves_open" not in ny
@@ -321,6 +399,22 @@ def lint_task(name, t, allowed_tags):
     ov = t.get("owner_verified", "")
     if not (isinstance(ov, str) and (ov == "" or DATE.match(ov))):
         e(f"{name}: owner_verified must be YYYY-MM-DD, or empty")
+    how = (f"the middle half `tasks.py guess <tag>` prints for one of its tags, its low not under "
+           f"{TOKEN_GUESS_FLOOR:,}")
+    if TOKEN_GUESS in t:
+        g = t[TOKEN_GUESS]
+        if not (isinstance(g, dict) and set(g) == {"low", "high"}
+                and all(isinstance(g[k], int) and not isinstance(g[k], bool) for k in g)):
+            e(f"{name}: {TOKEN_GUESS} must be {{\"low\": <int>, \"high\": <int>}}, {how}")
+        elif g["low"] > g["high"]:
+            e(f"{name}: {TOKEN_GUESS} low {g['low']:,} is above its high {g['high']:,}; write {how}")
+        elif new_draft and g["low"] < TOKEN_GUESS_FLOOR:
+            e(f"{name}: {TOKEN_GUESS} low {g['low']:,} is under the floor of {TOKEN_GUESS_FLOOR:,} no guess goes "
+              f"below (root DECISIONS.md); raise it to at least that")
+    elif (new_draft and isinstance(t["runs_as"], str) and t["runs_as"] in TOKEN_GUESS_RUNS_AS
+          and isinstance(t["added"], str) and t["added"] > TOKEN_GUESS_AFTER):
+        e(f"{name}: a {status} task that runs as {t['runs_as']} and was added after {TOKEN_GUESS_AFTER} needs "
+          f"{TOKEN_GUESS}, {{\"low\": <int>, \"high\": <int>}}: {how}")
     return errs
 
 
@@ -340,6 +434,37 @@ def lint(tasks, allowed_tags, other_ids=()):
             if d["id"] == t["id"]:
                 errs.append(f"{name}: depends on itself")
     return errs
+
+
+def finished_tokens(tasks, tag):
+    """The tokens.agents, in order, of the finished tasks from GUESS_FROM_ID on that carry tag: Done, run
+    by agents (runs_as in TOKEN_GUESS_RUNS_AS), with tokens recorded. Assumes the tasks lint clean."""
+    return sorted(t["tokens"]["agents"] for t in tasks.values()
+                  if t["id"] >= GUESS_FROM_ID and t["status"] == "Done" and tag in t["tags"]
+                  and t["runs_as"] in TOKEN_GUESS_RUNS_AS and t["tokens"] is not None)
+
+
+def spread(values):
+    """(first quartile, median, third quartile) of a non-empty list of numbers, by the default method of
+    statistics.quantiles; one value is all three."""
+    if len(values) == 1:
+        return values[0], values[0], values[0]
+    q1, median, q3 = statistics.quantiles(values, n=4)
+    return round(q1), round(median), round(q3)
+
+
+def guess_lines(tasks, tag):
+    """What tasks.py guess <tag> prints, or [] when no finished task carries the tag."""
+    values = finished_tokens(tasks, tag)
+    if not values:
+        return []
+    q1, median, q3 = spread(values)
+    low = max(q1, TOKEN_GUESS_FLOOR)
+    floor_note = f" (its low raised to the floor of {TOKEN_GUESS_FLOOR:,})" if low > q1 else ""
+    return [f"tag {tag}: {len(values)} finished task(s) from id {GUESS_FROM_ID} on",
+            f"middle half: {q1:,} to {q3:,}",
+            f"median: {median:,}",
+            f"token_guess: {json.dumps({'low': low, 'high': max(q3, low)})}{floor_note}"]
 
 
 def ranked(tasks):
@@ -682,8 +807,11 @@ def main(argv):
     n = None
     if argv[:1] == ["batch"] and len(argv) == 2 and argv[1].isdigit() and int(argv[1]) > 0:
         n, argv = int(argv[1]), argv[:1]
-    if (len(argv) != 1 or argv[0] not in {"lint", "list", "next", "batch", "board"}
-            or (base is not None and argv[0] != "batch")):
+    tag = None
+    if argv[:1] == ["guess"] and len(argv) == 2:
+        tag, argv = argv[1], argv[:1]
+    if (len(argv) != 1 or argv[0] not in {"lint", "list", "next", "batch", "board", "guess"}
+            or (argv[0] == "guess" and tag is None) or (base is not None and argv[0] != "batch")):
         print(__doc__)
         return 2
     if "--serve" in flags:
@@ -708,6 +836,18 @@ def main(argv):
     except ValueError as e:
         print(f"FAIL {e}")
         return 1
+    if argv[0] == "guess":
+        if tag not in allowed_tags:
+            print(f"FAIL {tag!r} is not a tag of {TASKS_DIR}/{TAGS_FILE}: {', '.join(allowed_tags)}")
+            return 2
+        # A drafter runs guess for a task lint fails until it has its token_guess, so guess reads the tasks
+        # that lint clean on their own and does not wait for the rest.
+        clean = {name: t for name, t in tasks.items() if not lint_task(name, t, allowed_tags)}
+        lines = guess_lines(clean, tag)
+        print("\n".join(lines) if lines else f"no finished task from id {GUESS_FROM_ID} on carries the tag {tag}")
+        if len(clean) < len(tasks):
+            print(f"left out {len(tasks) - len(clean)} task(s) that fail tasks.py lint")
+        return 0 if lines else 1
     errs = lint(tasks, allowed_tags)
     if argv[0] == "lint":
         for err in errs:

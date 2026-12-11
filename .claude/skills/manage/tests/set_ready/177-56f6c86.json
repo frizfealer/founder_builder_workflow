@@ -1,0 +1,43 @@
+{
+  "id": 177,
+  "title": "Café: every model call and tool call of a conversation is recorded as a trace in MLflow",
+  "item": "The café agent records each model call and each booking tool call to MLflow Tracing, tagged with the conversation, switched on by a setting, proven on a streamed call, and first used with the terminal demo on the owner's Mac",
+  "motivation": "On 2026-12-02 the owner agreed to deploy the booking-only agent to 3 to 5 testers before building more capabilities, and asked whether the infrastructure to record users' transcripts and the agent's trace exists. It does not: the test harness saves scripted conversations (runs/task-<id>/run-<k>/transcripts/) and a usage ledger, and the product keeps a conversation only in memory. He asked for this as its own task, done before deployment: 'Build infra for Agent trace. We need to decide what tech and lib should we use.' His constraints: start simple, few testers, save the conversations, the tool calls and possibly the thinking trace, no query function or dashboard needed for now, and a well-known open-source tool, because the project is partly built for teaching students.",
+  "notes": "Written by Claude in chat on 2026-12-02 on the owner's decision. THE OWNER'S CHOICE: MLflow Tracing ('For my purpose MLflow is better'), over Arize Phoenix (Elastic License 2.0, not an open-source licence in the strict sense), Langfuse (MIT, best known for LLM apps, but Postgres, ClickHouse, Redis and an S3 store to self-host), Laminar (Apache 2.0, less known, also on ClickHouse), OpenLLMetry (instrumentation only, needs a backend), promptfoo (an eval tool, traces of eval runs, not of live users) and Braintrust (hosted, not open source). An earlier plan of our own Postgres tables was dropped for MLflow. STREAMING: he wants the agent to stream soon ('most AI app nowadays are streaming'). MLflow's own pages disagree: the Anthropic integration page lists streaming as supported, the API reference of mlflow.anthropic.autolog says 'Streaming is not recorded' (both read 2026-12-02). So this task proves it and has a fallback: when a stream ends the Anthropic SDK gives the final message, which the builder records in a trace by hand. Switching the agent itself to streaming is not this task; it belongs to the deployment story with the web chat. PORTABILITY, for a later move to another backend: the builder reports whether MLflow can receive standard OpenTelemetry traces; if it can, the capture uses OpenTelemetry-based instrumentation. HOW THE AGENT CALLS THE MODEL TODAY: cafe_agent.conversation.Conversation takes `create`, the Messages API call, so one place wraps it; the tests stand in for the model client, so automatic tracing of the real SDK is not exercised by them and the no-model tests need a trace written through MLflow's own API to a local store. PRIVACY: a trace holds the visitor's name; in this task traces stay on the owner's Mac. Telling testers, and how long traces are kept, are settled in the deployment story's architecture pass, which also records this choice as an architecture decision. The spec is not changed: this adds recording and changes nothing the agent does. SPENDING CAP: at most 1 US dollar of Claude API calls, for one short real conversation. RUNS ON THE OWNER'S MAC. 2026-12-02 15:22 (owner, chat): \"Task 177 ready\". Set Ready.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) With the tracing setting given, each model call of a café conversation is recorded in MLflow with its request, its response including tool-use blocks, its token counts and its duration; each trace carries the conversation's id, and one conversation's traces can be listed in order; a test with no model shows it for a scripted conversation, against a local MLflow store the test creates and removes. (2) Each booking tool call (hold, book, release, change) is a step in its trace with its arguments and its outcome, an unanswered call included; the same test shows it. (3) A streamed model call is recorded as one trace with the complete final response; a test shows it, and the builder's report says whether MLflow's automatic tracing recorded it or the final message was recorded by hand. (4) With the setting absent nothing is recorded and no MLflow server is contacted: the default test run passes with no server, and calls no AI model. (5) A tracing failure does not break a conversation: a test with the store unreachable shows the visitor still gets the reply. (6) talk.py's usage text says how to start a local MLflow server, which setting switches tracing on, and where the traces are seen; one real conversation through talk.py is recorded, and the report names the trace ids and the Claude API spend, at most 1 US dollar. (7) The report says whether thinking blocks appear in a trace when thinking is on, whether MLflow can receive standard OpenTelemetry traces, and which package was added (the light tracing package is preferred over the full one). (8) The spec, the scenario files, the booking system and what the agent says are unchanged. (9) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation",
+    "agent-eval"
+  ],
+  "tokens": null,
+  "status": "Ready",
+  "added": "2026-12-02",
+  "finished": "",
+  "outside_needs": [
+    "claude-api"
+  ],
+  "summary": {
+    "what": [
+      "The café agent records every model call and every booking tool call to MLflow, an open-source tool with a built-in viewer.",
+      "Each record carries the conversation it belongs to, so a conversation can be read from start to end.",
+      "It is switched on by a setting; with the setting off, tests and cloud runs need no server.",
+      "It is proven on a streamed call, with a fallback if MLflow does not record streams.",
+      "You can use it at once with the terminal demo on your Mac."
+    ],
+    "outcome": "Every conversation with the agent leaves a record you can read, which a deployment to testers needs before its first visitor.",
+    "scope": "Adds recording around the agent's model calls and booking tools, one dependency, and tests. Changes nothing the agent says or does, and leaves the spec, the scenarios and the booking system alone. Hosting an MLflow server is part of the deployment story, not this task.",
+    "risk": "Low. It adds recording only; the worst case is a recording failure that breaks a conversation, which a pass line tests. Reverting one merge undoes it.",
+    "cost": "One builder run and one review, plus at most 1 US dollar of Claude API calls. A guess of 400,000 to 800,000 agent tokens; estimates by Claude in chat have run low."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-02 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+}

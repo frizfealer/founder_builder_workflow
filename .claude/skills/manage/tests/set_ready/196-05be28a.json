@@ -1,0 +1,42 @@
+{
+  "id": 196,
+  "title": "Café: only the owner reads the MLflow traces on Render, and a deletion step removes a round's traces and bookings 90 days after it",
+  "item": "The MLflow server on Render runs MLflow's built-in login, with the owner's login, who alone reads the traces, and one with which the agent service writes; a deletion step, which the owner runs 90 days after the tester round ends, removes the round's traces and its holds and reservations",
+  "motivation": "A trace and a booking hold a tester's name and words; the owner decided on 2026-12-03 that only he reads them and that both are deleted 90 days after the tester round ends (architecture notes D10, AD-8). This is slice 6 of 6 of the deployment for testers (task 178), cut by task 189 with to-tickets.",
+  "notes": "Slice 6 of 6 of the deployment for testers (task 178), cut by task 189 with to-tickets from examples/cafe_reservation_agent/architecture-notes.md, AD-8 ('Who reads', 'Keeping') and D10, with R9 as slice 5 resolved it. The builder follows the architecture notes and the coding-principles skill. DECISIONS IT BUILDS: AD-8: the MLflow server runs MLflow's built-in login, and only the owner has a login that reads; the agent service writes with a login of its own, whose password is a setting of the service (MLflow's permissions give no login that writes without reading); Claude reads traces only through what the owner gives it; 90 days after the round ends the owner deletes the round's traces and its holds and reservations. MLflow's login is a username and password over HTTPS, no evidence of protection fit for a real café's customers (AD-8). SPEC RULES: none. LEFT TO THE BUILDER, recorded in the report: where MLflow keeps its logins, so a restart of the MLflow service does not lose them (MLflow's login keeps its users in a database of its own); and how the deletion finds the round's data, on services used only for the round. THE DELETION covers every place a trace's data is kept, the artifact store too when slice 5's R9 finding puts the spans there. NO CHANGE TO cafe_agent/: the agent service already sends its traces to CAFE_TRACING_URI (slice 1); MLflow's client takes the service's login from settings, and the deletion step sits beside the package. No Claude API call is made, so the slice has no paid gate and no spending cap. THE OWNER'S STEPS, written into the deployment guide of slice 5 in their place in its order, each named as his: 4. create his MLflow login and the agent service's, and enter the service's password as the agent service's setting on Render; 8. 90 days after the round ends, run the deletion step, and the date the round ends is his to record. The builder creates no account, enters no key and deploys nothing. Depends on slice 5:it changes the same deployment file and guide, and builds on its R9 finding. OWNER'S DECISION 2026-12-04 (chat): Ready.",
+  "depends_on": [
+    {
+      "id": 195,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) The MLflow service of the deployment file runs MLflow 3.18's built-in login, its logins kept where a restart of the service does not lose them; the agent service sends its traces with a login of its own, whose password is a setting, and no other login than the owner's and the service's is made (AD-8). (2) A check on this machine or a cloud session, with a local MLflow 3.18 server set up as the deployment file sets it up and saved in examples/cafe_reservation_agent/runs/, shows a request with no login refused, a conversation recorded through the service with its login and a stand-in model, and the owner's login reading its traces. (3) A deletion step, which the owner runs, deletes every trace of the round from the MLflow server, in each place R9 found a trace's data, and every hold and reservation from the café's database, and reports what it deleted; a test runs it against a local MLflow server and a throwaway store that hold a recorded conversation and a booking, finds none left, and a second run deletes nothing and says so. (4) The deployment guide of slice 5 names step 4 (the two MLflow logins) and step 8 (the deletion 90 days after the round ends, on a date the owner records) as his, in their place in its order; the builder created no account, entered no key and deployed nothing. (5) No file under examples/cafe_reservation_agent/cafe_agent/ changes, no spec file and no feature file changes, and no Claude API call is made; tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Ready",
+  "added": "2026-12-03",
+  "finished": "",
+  "summary": {
+    "what": [
+      "The MLflow server on Render asks for a login: you have one to read the recorded conversations, and the agent service has one of its own to write them.",
+      "A deletion step removes the round's recorded conversations and its bookings, which you run 90 days after the round ends.",
+      "The deployment guide gets your two steps: making the logins, and the deletion."
+    ],
+    "outcome": "Testers' names and words are read only by you and are gone 90 days after the round, as testers are told on the page.",
+    "scope": "Changes the Render file and the guide, and adds the deletion step. Leaves the agent's code alone. The builder creates no account and deploys nothing.",
+    "risk": "Medium. A mistake could leave the recorded conversations readable without your login, or the deletion could miss some data; the guards are a local check that a request with no login is refused, and a test that the deletion leaves nothing behind.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 300,000 to 600,000 agent tokens: task 186, a smaller MLflow change, used 495,193."
+  },
+  "draft_note": "Drafted by the builder of task 189 on 2026-12-03 with to-tickets, from the owner's architecture pass of 2026-12-03 (AD-6 to AD-9) and task 189's notes. Proposed: every field is a draft until the owner sets Ready, done_means, verified_by, may_edit and priority included."
+}

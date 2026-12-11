@@ -1,0 +1,40 @@
+{
+  "id": 152,
+  "title": "Manager: a builder never starts Docker Desktop or touches a container it did not create",
+  "item": "The builder's rules say a builder and its helpers never start, quit or restart Docker Desktop or any other app on the owner's machine, and never run a command against a container, image or volume they did not create; they use Docker only when it already answers, and remove what they created",
+  "motivation": "In the run of 2026-11-29 08:47, task 149's builder started Docker Desktop on the owner's Mac to run a test as root in a container. That restarted the owner's open-webui container. The builder also ran one read-only `docker exec` into open-webui by mistake, then removed its own image and quit Docker Desktop (run report, Needs you; tasks/advice/run-2026-11-29-0847.md). Task 149's notes allowed a container run only \"if the builder has Docker at hand\". The ban on Docker was only in that run's later briefs, so nothing stops a later builder.",
+  "notes": "OWNER'S ANSWER, 2026-11-29 (chat), on the run report's recommendation: yes, a builder may not start Docker Desktop or touch a container it did not create. He checked the same evening that Docker answers and open-webui runs. WHAT CHANGES: .claude/skills/manage/agents/builder.md gains the rule, beside \"You never push, merge, ...\": (1) never start, quit or restart Docker Desktop or any other app or system service on the machine; (2) Docker is used only when the task's notes allow a container run and `docker info` answers within 10 seconds, and when it does not answer the builder does without it and says so under Decided; (3) never run a command against a container, image, volume or network the builder did not create in this task, by name or id, and never a command that acts on all of them (such as a prune); (4) remove every container, image and volume the builder created before it returns. The rule holds for a builder's helpers, in the form builder.md uses for its other helper rules, and the reviewer's file gains the first and third sentence if it has no such rule. A test of the manager pins the new sentences as the tests pin other rule sentences (test_helpers.py, test_skill_text.py). NOT IN THIS TASK: a hook that refuses docker commands by script; this task is the written rule only, and a hook can follow if a builder breaks it. A Claude Code cloud session has its own Docker, and the same rule holds there. STALE CHECK: eval/manage-reviewer/reads.txt names agents/reviewer.md, so a change to that file makes the reviewer eval's saved result stale; if the reviewer's file would change, the builder stops and reports, and the rule goes into builder.md only. READY AGAIN, 2026-11-30 (owner's yes in chat): the cloud run of 2026-11-30 15:40 built this task on branch task/152 and stopped before any review, because the cloud machine lacked the skills coding-agent-skills:coding-principles, coding-agent-skills:reviewing-code and mattpocock-skills:writing-for-agents (tasks/advice/run-2026-11-30-1540.md). This run is on the owner's Mac, where they are installed. The builder brings that branch's work onto its new branch as builder.md step 1 says, reads it again under coding-principles, and changes what does not hold up. The first builder edited agents/builder.md without the writing-for-agents skill, which builder.md requires before a skill file is edited: this builder invokes it and rewrites the new rule by it.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) .claude/skills/manage/agents/builder.md says a builder never starts, quits or restarts Docker Desktop or another app or system service on the machine. (2) It says Docker is used only when the task's notes allow a container run and `docker info` answers within 10 seconds, and that otherwise the builder does without it and records that under Decided. (3) It says a builder never runs a command against a container, image, volume or network it did not create in this task, nor one that acts on all of them, and removes what it created before it returns. (4) It says the same rules hold for a helper. (5) A test of the manager fails when any of these sentences is removed from builder.md. (6) agents/reviewer.md is unchanged. (7) tasks.py lint passes and the commands of each skill's and eval folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/agents/builder.md",
+    ".claude/skills/manage/tests/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "manager"
+  ],
+  "tokens": null,
+  "status": "Ready",
+  "added": "2026-11-29",
+  "finished": "",
+  "summary": {
+    "what": [
+      "The builder's rules say it never starts, quits or restarts Docker Desktop or any other app on your machine.",
+      "A builder uses Docker only when the task allows it and Docker already answers, and otherwise does without it and tells you.",
+      "A builder never touches a container, image or volume it did not create, and removes what it created.",
+      "A test of the manager fails if these rules are removed."
+    ],
+    "outcome": "A later builder cannot restart your containers the way task 149's builder restarted open-webui, unless it breaks a written rule.",
+    "scope": "Changes the builder's rule file and one manager test. Leaves the reviewer's file, the manager's scripts and hooks alone. It is a written rule, not a block by script.",
+    "risk": "Low. Only rule text and a test change. The cost is that a task needing a container on a machine where Docker is off is built without that check; reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. About 150,000 to 300,000 agent tokens, near task 146 (287,831); estimates by Claude in chat have run low."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-29 from the run report's Docker item and the owner's yes to the ban (chat). Set Ready on that yes. Priority medium under the owner's rule that a manager task which guards and speeds nothing up is medium."
+}

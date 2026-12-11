@@ -1,0 +1,41 @@
+{
+  "id": 185,
+  "title": "Café: a test reads the booking tools' descriptions for wording that has the model work out the booking window itself",
+  "item": "A test of the café agent reads every tool description in cafe_agent/conversation.py's TOOLS, which the model is sent beside the instructions, and fails on a description that has the model work out whether a start is inside the booking window, as the instructions' guard of task 181 does for the instructions",
+  "motivation": "Found by task 181's review (tasks/reviews/181-3.md, problem 2, pre-existing): the tool descriptions are sent to the model (tools=TOOLS) but no test reads them, so a sentence such as 'check that the start is inside the window before calling' added to hold_table's description would pass every test, although R-14 and AD-1 leave that check to the tools.",
+  "notes": "Drafted by the manager in the run of 2026-12-02 for an earlier problem (SKILL.md rule 2). Every field is a draft until the owner sets Ready. Task 181 guarded the instructions with a reject-by-default test (tests/test_conversation.py, SENTENCES_READ_FOR_THE_WINDOW); the same form fits the descriptions. A test-only change does not touch cafe_agent/, so it voids no gate's saved runs. Task 182 (slice 2) changes cafe_agent/conversation.py, so whichever merges second updates its pinned text. OWNER'S DECISION 2026-12-03 (chat): Ready, with done_means drafted by Claude in chat.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) A test in examples/cafe_reservation_agent/tests/test_conversation.py holds, word for word, the description of every tool in cafe_agent/conversation.py's TOOLS as the model is sent it, each read against R-14 and AD-1: none has the model work out itself whether a start is inside the booking window; the test fails when a tool is added or removed or a description differs from the text held, and its failure message says to read the new text against R-14 and AD-1 before the held text is changed, as the instructions' test of task 181 does. (2) The builder's report shows the test failing on a description given the sentence 'check that the start is inside the window before calling', and passing without it. (3) No file under cafe_agent/ changes, nor the spec, the scenario files or the booking system; no Claude API call is made. (4) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Ready",
+  "added": "2026-12-02",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": "examples/cafe_reservation_agent/cafe_agent/conversation.py",
+      "problem": "The tool descriptions in TOOLS (lines 182-209) are sent to the model, but no test reads them, so a description that has the model check the booking window itself would pass every test."
+    }
+  ],
+  "summary": {
+    "what": [
+      "A test reads each booking tool's description that the café agent sends the AI model, and fails when one tells the model to check the booking window itself."
+    ],
+    "outcome": "The rule that the tools, not the model, check the booking window is guarded in the tool descriptions too, not only in the instructions.",
+    "scope": "Adds or extends one test of the café agent. Changes no product code, no spec and no tool description.",
+    "risk": "Low. A test-only change; the worst case is a test that must be updated whenever a tool description changes, as the instructions' test already must.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 80,000 to 150,000 agent tokens."
+  },
+  "draft_note": "Drafted by the manager on 2026-12-02 from task 181's review (tasks/reviews/181-3.md). done_means is left for the owner. done_means completed by Claude in chat and set Ready by the owner on 2026-12-03."
+}

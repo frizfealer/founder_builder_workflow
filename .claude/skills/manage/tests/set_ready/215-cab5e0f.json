@@ -1,0 +1,88 @@
+{
+  "id": 215,
+  "title": "Habit tracker: BDD scenarios as sentences for every use case and rule of the decisions page, written before any slice",
+  "item": "Feature files under examples/habit_tracker/features/ state, as Given/When/Then sentences, what version 1 must do: one or more scenarios for each use case of section (a) and each rule of section (c) of examples/habit_tracker/decisions.md, each scenario tagged with the numbers it states; a coverage table; and a list of the lines of the page the builder found unclear, as questions for the owner. Sentences only: no test code and no product code.",
+  "motivation": "The owner, 2026-12-07 in chat: the habit tracker has no spec, 'But we should have BDD covers all the intent tests', and 'We should have BDD implement first and then slice'; asked 'why not a separte tasks for writing BDD tests', and said 'Yes' to this task. The reasoning is in task 214's notes: for a product whose code alone enforces its rules, the BDD scenarios are the place that states what the product must do, and the decisions page keeps who decided and why. Task 210 drafted one browser test for the first slice and no task said that the tests together cover the page.",
+  "notes": "Written by Claude in chat on 2026-12-07 on the owner's word ('Yes'). Set Ready on the owner's word on 2026-12-07 ('ready'). WHY A TASK OF ITS OWN: the owner reads and corrects the scenarios before any code exists, when a correction costs a sentence; the builder of a slice does not write the test its own code must pass; and coverage of the page is checked in one place. WHY SENTENCES ONLY: sentences do not depend on the stack, so this task does not wait for the architecture pass (task 209), and a changed decision costs a few edited lines. Each slice writes the code that runs its scenarios, in the tool the architecture pass names. WHY NOT THE agent-spec-to-pytest-bdd SKILL AS IT IS: its input is an agent-spec folder (rules.md, scenarios.md, model.py) and this product has a decisions page; it builds a scripted reference agent and a message judge, which a web app has not; and it writes pytest-bdd, which is Python, while the stack is not chosen. TWO OF ITS IDEAS CARRY OVER: a value or term of the decisions page is copied into a sentence unchanged, not reworded; and each slice shows its scenarios failing before its code exists. This run is by hand; a skill is made from it only after it has worked once. HOW TO WRITE: from the user's point of view, in the words of the decisions page; a scenario that needs a certain day says so in a Given sentence ('Given today is Monday 2 March'), and one that needs an outside system (sign-in, email, payment) names what that system does, not its provider, so the slice can use a clock a test moves and a stand-in for the system. Where the page is silent the builder follows the page's gap rule, tags the scenario @gap and lists it. Section (b) and section (d) of the page are mostly not behaviour; a line of them that is behaviour (sign-in required, prices shown) gets a scenario, the others go on the not-stated list with the reason. PAGE RULE: no name and no quoted screen text of the reference app in any file. The builder answers no open question itself. CHECKED AGAINST THE CAFÉ'S BDD PRACTICE (Claude in chat, 2026-12-07, on the owner's word 'just double check'): this task already keeps four of its principles: wording is copied and not reworded; the source page is read-only and a defect in it is a question for the owner, not a fix by the test writer; what no scenario states is listed with its reason; and a system the product owns is tested for real (DECISIONS.md, 'What a product's tests run against'), which the slices carry out. Two were missing and are now done lines: an example value the page does not give (a habit's name, a date, an amount) is labelled a free choice, as the café's data file labels its entries; and every scenario starts with the tag @planned, which the slice that builds it changes to @active (DECISIONS.md, 'Testing the built agent', the scenario lifecycle). Not carried over, with the reason: the drift check, since here the feature files are the source and there is no second copy to compare; the reference agent, the message judge and lane 2's trials, since no model is in the product. The mutation test (a broken rule must fail a scenario) is not carried over for now: the owner was unsure BDD tests need one, and task 210's notes say when to revisit it.",
+  "priority": "high",
+  "tags": [
+    "bdd",
+    "examples"
+  ],
+  "summary": {
+    "why": "The habit tracker has no spec, so nothing yet states what each slice must do in a form a test can run. You said on 2026-12-07 that BDD tests should cover all of its intent and come before the slices. It is a risk, not a failure seen in a run: on the café, a failing test caught 1 of the 59 fixed errors (learning/merge-trend.html). If dropped, each slice's builder writes its own tests after its own code, and no one can say which use cases no test states.",
+    "what": [
+      "Feature files that state all 13 use cases and every rule of the decisions page as Given/When/Then sentences.",
+      "A table from each use case and rule to its scenarios, and a short list of lines that cannot be a scenario, with the reason.",
+      "A list of questions for you where the decisions page is unclear or contradicts itself."
+    ],
+    "outcome": "You can read, before any code exists, what the habit tracker will be tested to do, and each slice starts from scenarios you have seen.",
+    "scope": "Adds text files under examples/habit_tracker/features/. No test code, no product code, no change to a skill. The decisions page changes only with answers you gave in chat, each marked with its date.",
+    "risk": "Low. It writes text you review; a wrong sentence is corrected by editing it.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 150,000 to 300,000 agent tokens; no task of this kind has been measured, and estimates by Claude in chat have run low."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-07 on the owner's word ('Yes'). Set Ready on the owner's word on 2026-12-07 ('ready'). Verified by the owner on 2026-12-08 ('Verified 215') and set Ready on that word; branch task/215 at 2e3d781. Before that word he answered the 16 questions and 7 more holes in chat, and Claude in chat wrote the answers into decisions.md and the scenarios on the branch (8 commits after the reviewed tip 52df1da, 119 scenarios, no @gap left); the reviewer has not read those commits. After review 215-4 failed on B1, the owner chose on 2026-12-08 (a decision card in chat, 'Amend line 7 and scope') to amend line (7) of done_means and summary.scope so that decisions.md may hold his dated answers, and Claude in chat set the task Ready on that word. The wording says 'answers the owner gave in chat', not 'answers to the questions list', because 7 of his answers were to holes found in chat that questions.md does not list. The same choice settles M5: use case 13 keeps the twelve category words and drops 'the reference app's'.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) examples/habit_tracker/features/ holds feature files of Given/When/Then scenarios, grouped by use case. Every scenario carries the tag @planned. (2) Every use case 1 to 13 of section (a) and every rule and lettered sub-rule of section (c) of decisions.md has one or more scenarios tagged with its number, or is on a not-stated list with the reason; a coverage table in the same folder shows which. (3) A value or term the decisions page gives (such as three active habits, one year back, Monday) appears in the sentences unchanged, and no scenario states behaviour that neither decisions.md nor reference-flows.md states, except one tagged @gap and listed with the gap it fills. An example value the page does not give, such as a habit's name, a date or an amount, is on a list of free choices in the same folder. (4) Each scenario is written from the user's point of view and names no technology, no page element and no provider; one that needs a certain day or an outside system says so in a Given sentence. (5) No file names the reference app or quotes its screen text. (6) A questions list names each line of decisions.md the builder found unclear or contradictory, and the builder has answered none. (7) The change adds no test code and no product code, changes no skill, and changes decisions.md only with answers the owner gave in chat, each marked '(owner, <date>)' with the date he gave it. (8) The owner has read the feature files and the questions list. (9) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "reviewer",
+    "you"
+  ],
+  "verifier_of_line": {
+    "1": "reviewer",
+    "2": "reviewer",
+    "3": "reviewer",
+    "4": "reviewer",
+    "5": "reviewer",
+    "6": "reviewer",
+    "7": "reviewer",
+    "8": "you",
+    "9": "reviewer"
+  },
+  "may_edit": [],
+  "runs_as": "build",
+  "tokens": {
+    "agents": 823109,
+    "main_session": "not recorded"
+  },
+  "status": "Ready",
+  "added": "2026-12-07",
+  "finished": "",
+  "needs_you": {
+    "question": "Review tasks/reviews/215-4.md failed on blocking problem B1: branch task/215-2 changes examples/habit_tracker/decisions.md, and done_means line (7) says the change does not (summary.scope says so too). checks.py consult: always park, as permission, since passing it needs a change to the outcome or scope of a task you set Ready. The changes are your answers of 2026-12-08, written there in chat; the reviewer found them right in themselves. Will you amend line (7) and summary.scope of tasks/215.json so the task may write your answers into decisions.md?",
+    "recommendation": "Yes: change line (7) to say the change adds no test code and no product code, changes no skill, and changes decisions.md only with the owner's answers to the questions list, each marked with the date you gave it; change summary.scope to match; set the task Ready. The next run's builder brings task/215-2 over and fixes B2 (a reminder scenario marks a future day, 10-email-reminders.feature:97-107, one Given sentence) and the five minor findings in for_retry; then a fresh review, and it merges with your owner_verified as it stands.",
+    "leaves_open": "A yes lets this task's builders edit decisions.md as long as each edit is one of your marked answers, so line (7) no longer keeps the page read-only to them. It also leaves one finding only you can settle, M5: use case 13 (decisions.md:43-45) now says both 'plain words of the same kind with our own icons' and 'twelve categories, the reference app's'. Follow-up: are the twelve categories the reference app's own words? Recommended: no, keep 'plain words of the same kind' and drop 'the reference app's', since the page rule forbids quoting the reference app and the category words in 13-categories.feature are plain words already.",
+    "if_vetoed": "Your answers must leave this branch: you write a task of its own that puts them into decisions.md and merges first, and you set task 215 Ready only after it, with for_retry kept; its next builder then drops decisions.md from the branch. The manager cannot draft that task, since it is no earlier problem (rule 2)."
+  },
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/215-1.md (job c, line 4)",
+      "rejected": "RULING: FAILS",
+      "why": "Google is the sign-in choice decisions.md section (b) fixes, not a provider a slice picks, and the reworded screen parts keep every value of the page while dropping only the widget words line 4 forbids.",
+      "would_change": "You reading line 4 as no brand name at all, the architecture pass making the identity provider a slice's choice, or you saying rule 8a's sheet or rule 12's tile is behaviour to be tested."
+    },
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/215-2.md (job c, line 2)",
+      "rejected": "RULING: FAILS",
+      "why": "Making the tags the one record of which scenario covers which item still lets anyone say which use case or rule no scenario states, and removes the hand-copied titles that could go stale with no check failing.",
+      "would_change": "You wanting each item's scenario titles visible in coverage.md itself, with a check that may_edit allows to keep it true."
+    },
+    {
+      "chosen": "park at once as permission after review 215-4, with no fresh retry",
+      "rejected": "a fresh retry builder for B1 and B2 first",
+      "why": "B1 can be passed only by changing the outcome or scope of a Ready task (amend line (7) or move your answers out of the branch), which no builder may do, so a retry would fail on B1 whatever it fixed; B2 and the minor findings wait in for_retry for the next builder.",
+      "would_change": "You amending line (7) before the run, or a review ruling that line (7) allows your marked answers in decisions.md."
+    }
+  ],
+  "owner_verified": "2026-12-08",
+  "for_retry": [
+    "B1 (tasks/reviews/215-4.md), settled by the owner on 2026-12-08: he amended done_means line (7) and summary.scope, so the branch's changes to examples/habit_tracker/decisions.md stand as long as each is an answer he gave in chat marked '(owner, <date>)'. A builder does not revert them and adds no change to decisions.md that is not such an answer.",
+    "B2, blocking (tasks/reviews/215-4.md): examples/habit_tracker/features/10-email-reminders.feature:97-107 marks a future day. The Background gives no today; line 103 moves the clock to 20:00 on Tuesday 3 March 2026; line 105 has 'the user marks Wednesday 4 March 2026 done for 'Swim'' and no sentence moves the day to 4 March or later. Rule 4 forbids a future day, so the Then at line 107 contradicts the page. Fix: one sentence before line 105, such as 'And it becomes Wednesday 4 March 2026 in Tokyo'.",
+    "M1, minor: coverage.md rows made stale by the answers. coverage.md:84 says the scenarios name no ready-made category, but 13:12,18,29 name them (line 113 contradicts it too); coverage.md:94 says outside systems appear in Givens of files 06, 07 and 10, but file 06 has none; coverage.md:95 says the gap rule is how the @gap scenarios below were filled, but there are none (coverage.md:99); coverage.md:79 ends '(owner, 2026-12-08: the line was removed)', which reads as if rule 14's reminder line left decisions.md, yet decisions.md:175 still has it; what was removed is a scenario step.",
+    "M2, minor: rule 12's 'it goes away by itself' (decisions.md:170) is in no scenario (02:66-82 checks only the message's words) and missing from the not-stated list, although coverage.md:74-75 says that list names such lines.",
+    "M3, minor (tagging): 11-track-by-count.feature:86 ('Typing the total 0 clears the day') and 12-track-by-measure.feature:73 ('Entering 0 clears the day') carry @uc4 but act on today, while use case 4 is 'marks or clears a past day'. No scenario clears a past count or measure day.",
+    "M4, minor: the amount 6 km in 12-track-by-measure.feature:81-87 is not in the measure row of the free-choices list (coverage.md:119); 6 appears only in the count row (coverage.md:118).",
+    "M5 (decisions.md, use case 13 at lines 43-45), answered by the owner on 2026-12-08: the twelve category words stay and the words 'the reference app's' are dropped, so the line reads as plain words of the same kind with our own icons, followed by the twelve categories. The builder makes that one edit and marks it '(owner, 2026-12-08)'; the category words in 13-categories.feature do not change."
+  ]
+}

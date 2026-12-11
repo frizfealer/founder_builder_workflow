@@ -1,0 +1,44 @@
+{
+  "id": 211,
+  "title": "Habit tracker: three versions of the main screen with made-up data, to pick the look, built with a prototype skill copied into the repo",
+  "item": "The repo gains Matt Pocock's prototype skill and Anthropic's frontend-design skill, and a builder uses them to make three throwaway versions of the habit tracker's main screen for the owner to pick from",
+  "motivation": "The owner is least sure about UI design (chat, 2026-12-04) and agreed that a prototype picks the look and nothing more (chat, 2026-12-05). mattpocock/skills holds a prototype skill (skills/engineering/prototype at f72828b, MIT, the same source as this repo's to-tickets): its UI branch makes several structurally different versions of one screen behind a switcher. anthropics/skills holds frontend-design (skills/frontend-design at c82f95b, Apache 2.0): guidance on typeface, palette and avoiding a generated look. A cloud session loads the repo's skills and no plugins (task 153), so both are copied in.",
+  "notes": "THE COPIES, made as to-tickets was (task 158): each folder whole, with its LICENSE and a SOURCE file that names the repository, the folder, the commit, the date and every edit. No edit is planned. THE PROTOTYPE: the skill prefers versions placed inside an existing page and calls a page of its own the last resort. The product has no page yet, so this run uses that last resort and says so at the top of the prototype. Three versions of the main screen that differ in layout and in what the eye meets first, not in colour only. Each is filled with the same made-up data: six habits and 90 days of check-ins with gaps. One bar switches between them. It opens by one command or a double click, and keeps state in memory only. THE LOOK IS OURS: what is on the screen follows the reference description of task 208 if it exists, and the reference app's public store page otherwise. No name, icon, picture or text of the reference app is used, and no version imitates its look. A SCREENSHOT of each version is saved for the owner. AFTER THE MERGE the owner picks one version, or parts of several; chat records the pick in the decisions page, and a later slice puts it on the tracer. The first real build he approves, not the prototype, is what later changes are compared with. WHERE IT LIVES: the skill says to keep a prototype off the main branch. Here the manager merges task branches, so it lands on the working branch in a folder named prototype, and the slice that builds the chosen look removes it. RUNS BESIDE the tracer; neither waits for the other.",
+  "depends_on": [
+    {
+      "id": 208,
+      "soft": true
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) .claude/skills/prototype/ and .claude/skills/frontend-design/ each hold the source's folder with its LICENSE and a SOURCE file, and their text is the source's at the commit SOURCE names. (2) checks.py skills-in-repo still exits 0. (3) The prototype opens by one command or a double click and shows three versions of the main screen behind one switcher, each with the same made-up data of six habits and 90 days. (4) The three differ in layout and in the main thing shown first, and the builder's report says how. (5) No name, icon, picture or text of the reference app is in the repo. (6) A screenshot of each version is saved for the owner. (7) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Ready",
+  "added": "2026-12-05",
+  "finished": "",
+  "summary": {
+    "why": "You said UI design is the part you are least sure of, and no step of the workflow produces a look. This is a gap seen in planning, not a failure. If dropped, the first builder picks the look by default and you judge it only after it is built.",
+    "what": [
+      "Two public skills are copied into the repo: one that builds throwaway versions of a screen, and one with guidance on good-looking pages.",
+      "A builder makes three clearly different versions of the main screen, filled with made-up habits and 90 days of history.",
+      "You flip between them and pick one; a screenshot of each is saved.",
+      "Nothing of the reference app's name, icon or look is used."
+    ],
+    "outcome": "You have three real pages to pick the habit tracker's look from, and the pick is ready to be put on the tracer.",
+    "scope": "Adds two skills and one throwaway prototype folder. Touches no product code and no other skill.",
+    "risk": "Low. The worst case is three versions you like none of, which costs one more run; the prototype is thrown away either way.",
+    "cost": "One builder run and one review, no Claude API calls. Task 158, which copied to-tickets into the repo, used 389,429 agent tokens; the three versions come on top, so a guess of 500,000 to 900,000, and estimates by Claude in chat have run low."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-05 on the owner's word ('Yes, please'). Set Ready by the owner on 2026-12-05 ('ready for 208 and 211')."
+}

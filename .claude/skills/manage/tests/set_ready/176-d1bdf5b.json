@@ -1,0 +1,43 @@
+{
+  "id": 176,
+  "title": "Merge limit: a clone without the owner's review tags is not counted as having none",
+  "item": "checks.py merge-limit, tasks.py batch and run-start do not count task merges from a clone's cut when the clone holds no review tag: they say the review tags are missing, with the fetch that brings them, instead of counting the whole branch",
+  "motivation": "Found in the run of 2026-12-02 by the advisor's job (e) reply (tasks/advice/run-2026-12-02-1629.md): this cloud clone was shallow (cut at task 157's merge) and fetched branches only, so it held no review tag; task_merges_since_review then counted every task merge it could see, 10, and called the limit reached, where the owner's latest tag review/2026-11-30 on origin gives 8. tasks.py batch left task 171 out on that count for a while, and the report nearly asked the owner to tag a review he may not need.",
+  "notes": "Drafted by the manager in the run of 2026-12-02 for an earlier problem in the manager's own checks (SKILL.md rule 2: a rule of this skill broken with no script to check it). Every field is a draft until the owner sets Ready. The task changes the manager skill, a protected path, so its may_edit must name .claude/skills/manage/. In this run the manager fetched the tags by hand: git fetch origin 'refs/tags/review/*:refs/tags/review/*'. 2026-12-02 15:20 (owner, chat): Ready. Claude in chat wrote done_means, verified_by and may_edit from the manager's draft, and set priority high: a task that improves the manager is high by the owner's rule of 2026-11-25.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) In a clone that holds no review tag while origin has one, checks.py merge-limit, tasks.py batch and the run's start check do not count task merges from the clone's cut: each says the review tags are missing and names the command that fetches them (git fetch origin 'refs/tags/review/*:refs/tags/review/*'), and exits with a code its callers treat as 'cannot count', not as 'limit reached'. (2) In a repo that truly has no review tag anywhere, the count is as today. (3) With the tags present the count is unchanged: tests in temporary repos show all three cases, a shallow clone without tags included. (4) SKILL.md and commands/manage.md say what a run does on that message: fetch the tags, then count again. (5) The manager's own tests pass, tasks.py lint passes, and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "manager"
+  ],
+  "tokens": null,
+  "status": "Ready",
+  "added": "2026-12-02",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/manage/scripts/checks.py",
+      "problem": "task_merges_since_review (around line 797) counts every task merge on the branch when git describe finds no review tag, so a shallow clone that fetched no tags reads as 'no review tag yet' and can reach the limit falsely."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The manager's merge count notices when the clone holds none of your review tags and says so, naming the command that fetches them.",
+      "It no longer counts every merge it can see as unreviewed in that case."
+    ],
+    "outcome": "A run in a fresh cloud clone counts merges from your latest review tag, as a run on your Mac does, and never asks you to tag a review you already tagged.",
+    "scope": "Changes the manager's merge-count check and the two commands that use it, and their tests.",
+    "risk": "Low. The worst case is a run that stops at start with a message about missing tags; tests in temporary repos catch a wrong count, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls; about 150,000 to 300,000 agent tokens."
+  },
+  "draft_note": "Drafted by the manager on 2026-12-02 from the advisor's job (e) reply (tasks/advice/run-2026-12-02-1629.md). done_means, verified_by and may_edit are left for the owner; may_edit must name .claude/skills/manage/."
+}
