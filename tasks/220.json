@@ -24,12 +24,12 @@
     "deployment"
   ],
   "tokens": {
-    "agents": 27816,
+    "agents": 224694,
     "main_session": "not recorded"
   },
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-10",
-  "finished": "",
+  "finished": "2026-12-10",
   "summary": {
     "why": "You said on 2026-12-10 that an agent should deploy the tracer through Render's MCP server, as a task of its own, and your decision AD-3 already says agents deploy. It is a goal, not a failure seen in a run. If dropped, the tracer stays on your Mac only, or you deploy it by hand with DEPLOY.md.",
     "what": [
@@ -42,5 +42,13 @@
     "risk": "Medium. It spends money on your account, 14.50 US dollars a month, and a builder may not be able to use the MCP server or may be stopped by the rule against commands that spend money, in which case it parks with that question.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 320,000 to 850,000 agent tokens, the middle half of the 50 finished tasks from 150 on, and likely near the top: no task like it exists, and the café's deploy was done by hand. Hosting is 14.50 US dollars a month by DEPLOY.md."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('It can be another task'). Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-10 ('spend allowed, 220 Ready'). Parked on 2026-12-10 (a builder has no Render tool and may spend no money); the owner's own session then made the two resources, he wrote that /api/health and the page's check-in both pass on the live address, and set it Ready again in chat on 2026-12-10 ('both checks pass 220 ready')."
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('It can be another task'). Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-10 ('spend allowed, 220 Ready'). Parked on 2026-12-10 (a builder has no Render tool and may spend no money); the owner's own session then made the two resources, he wrote that /api/health and the page's check-in both pass on the live address, and set it Ready again in chat on 2026-12-10 ('both checks pass 220 ready').",
+  "decided_for_you": [
+    {
+      "chosen": "the review's minor finding on DEPLOY.md:109-113 (section 7 left stale) went on the fix list, though checks.py unmerged exits 1 for it, since the review says those lines are wrong only because of the branch's new sentence at 114-115 (SKILL.md rule 2)",
+      "rejected": "a Proposed task for it as an earlier problem",
+      "why": "the section was true before the branch and became stale only when the branch added that an agent already deployed with the plugin and no key.",
+      "would_change": "if section 7 had been wrong before the branch, it would be an earlier problem for a Proposed task."
+    }
+  ]
 }
