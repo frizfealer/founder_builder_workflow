@@ -1,8 +1,38 @@
 # Deploying the habit tracker on Render
 
 The steps that put the habit tracker's tracer online: one web service and its Postgres database on Render
-(architecture notes, AD-3). `web/render.yaml` is the Render Blueprint that describes both. Every step below is yours,
-the owner's: the builder of this guide (task 210) created no account, entered no key and deployed nothing.
+(architecture notes, AD-3). `web/render.yaml` is the Render Blueprint that describes both. The builder of this guide
+(task 210) created no account, entered no key and deployed nothing. The tracer went live on 2026-12-10, as the next
+section says; "Your steps" below are the way to do the same by hand in the Render Dashboard.
+
+## The live tracer
+
+Its address is https://habit-tracker-lxog.onrender.com. Share it with no one (see "Before you start").
+
+It was made on 2026-12-10 from `web/render.yaml`, as the Blueprint `exs-dcdk71t6e07s739d3fu0` on the branch
+`re-create-from-scratch`, with manual sync: Render deploys a newer commit only when asked (step 6).
+
+What an agent did, and with which tool:
+
+| Step | Who | Tool |
+| --- | --- | --- |
+| Make the database `habit-tracker-db` (`0.1c-256mb`) and the web service `habit-tracker` (`0.5c-512mb`) from `web/render.yaml`, the first deploy (step 3) | Your own Claude Code session | Render's plugin for Claude Code (its MCP server), with Render's Blueprint tools: `create_blueprint` showed the plan, and the session went on once you approved it |
+| Check that `/api/health` shows `{"ok":true}` and `/api/test/clock` shows `{"error":"not found"}` (step 4, points 1 and 4) | Task 220's builder, started by the manager, with no Render tool and no key | `curl` |
+| Run the tracer's scenarios against the live address (step 5): 3 passed, and the 4 that need the movable clock or a test switch were left out | Task 220's builder | `LIVE_URL=https://habit-tracker-lxog.onrender.com npm test` in `scenarios/`; its output is `scenarios/records/220-live-run.txt` |
+
+Render's direct create tools, `create_postgres` and `create_web_service`, were not used: they cannot set the service's
+`rootDir`, `preDeployCommand` or `healthCheckPath`, its `DATABASE_URL` from the database (`fromDatabase`), or the
+database's `databaseName`, all of which `web/render.yaml` sets. The Blueprint tools set them all.
+
+The steps that still needed you:
+
+1. Pushing the branch `re-create-from-scratch` to GitHub (step 2), since Render reads it from there.
+2. Installing Render's plugin in your Claude Code (`/plugin install render@claude-plugins-official`) and signing in to
+   Render through your browser. No key was created or entered.
+3. Choosing the Render workspace.
+4. Approving the plan and its cost, 14.50 US dollars a month.
+
+You also checked `/api/health` and a check-in on the page in your browser (step 4).
 
 ## What it costs each month
 
@@ -55,7 +85,7 @@ If the deploy fails, its log on the service's page names the step. Bring that lo
 ### 4. Check that it is up
 
 On the service's page, at the top, is its address, `https://habit-tracker` followed by `.onrender.com` or a variant
-Render chose. In your browser:
+Render chose; the live one is https://habit-tracker-lxog.onrender.com. In your browser:
 
 1. Open the address followed by `/api/health`. It shows `{"ok":true}`. Anything else means the service cannot reach
    its database: bring the service's log to Claude.
@@ -66,8 +96,9 @@ Render chose. In your browser:
 
 ### 5. Give the address to the test run
 
-Task 217 runs the tracer's scenarios against the live address. Give that address to the manager, or put it in that
-task's notes, when you set it going.
+The tracer's scenarios, written by task 217, run against the live address with `LIVE_URL=<the address> npm test` in
+`scenarios/`. Give that address to the manager, or put it in the task's notes, when you set such a task going. Task
+220 ran them against https://habit-tracker-lxog.onrender.com on 2026-12-10 (see "The live tracer").
 
 ### 6. Later deploys
 
@@ -80,4 +111,5 @@ tables first; if it fails, the version before goes on serving.
 The architecture notes plan for agents to deploy and read logs through Render's MCP server, with one key that you
 create (AD-3). When a later slice asks for it: in the Render Dashboard, open Account Settings > API Keys, create a
 key, and add Render's MCP server to Claude Code yourself, as https://render.com/docs/mcp-server says. Enter the key
-yourself; Render warns that a key an agent handles can enter its context (risk R1).
+yourself; Render warns that a key an agent handles can enter its context (risk R1). Render's plugin for Claude Code
+needs no key: it signs in through your browser, and it is how the tracer was deployed (see "The live tracer").

@@ -21,7 +21,7 @@ Run from this folder, once `npm ci` has run here and in `../web/`, and `npx play
 
 A scenario's screenshot after each tap, `after-tap-<n>.png`, and a failed scenario's screenshots and trace stay in
 `test-results/` until the next run of `npm test` or `npm run before-slice` (`npx playwright show-trace <trace.zip>`).
-`records/` keeps screenshots committed as a task's records.
+`records/` keeps screenshots and run outputs committed as a task's records.
 
 Where things are:
 
