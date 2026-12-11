@@ -1,0 +1,44 @@
+{
+  "id": 226,
+  "title": "Habit tracker: cut build step 3 (habits, main screen, history, past days, streak, archiving, reordering, categories) into slices with to-tickets",
+  "item": "A builder runs to-tickets on step 3 of the build order in examples/habit_tracker/decisions.md, the architecture notes and the @planned scenarios of features/, and adds the slices of step 3 as Proposed tasks",
+  "motivation": "The tracer (tasks 215, 210, 217, 220) and the sign-in slice (224, 225) were each written by Claude in chat, one task at a time, and to-tickets never ran for the habit tracker, though DECISIONS.md names it for implementation and the café used it twice (tasks 179 and 189). The tracer's cut was found by correction: task 210 was redrafted twice, step code split off as 217, and the deploy split off as 220 three days later, after 217 had parked on it. Step 3 is the first step that is plainly several slices.",
+  "notes": "Written by Claude in chat on 2026-12-10 after the review of the first slice (thread 'Review how the first slice was built'). Proposed: every field is a draft until the owner sets Ready. A slicing task: a builder starts to-tickets and may add several Proposed task files (adds_tasks is true). WHAT EACH SLICE MUST CARRY, each a lesson of the tracer. (a) THE SCENARIOS IT TURNS ON: the @planned scenarios of examples/habit_tracker/features/ it makes @active, by file and title; no slice rewords a scenario sentence. (b) TWO BUILDERS: product code and step code are separate tasks, as 210 and 217 and as 224 and 225, so the builder of the checks has not read the product's source; the product task writes what the handover page needs. (c) CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): no slice has a builder use an MCP server, spend money, create an account or deploy; a step that needs the owner's accounts or money is named as his, done in a session of his own, with its place in the order. (d) THE OWNER VERIFIES ONLY WHAT NEEDS HIM (DECISIONS.md, 2026-12-10): a line is verified by you only for his taste, his accounts or money, or a product choice, with verifier_of_line on those lines alone. (e) QUESTIONS FIRST: a question to the owner that a slice depends on is listed in that slice's notes with a recommended answer, to be answered on the working branch before Ready, not found inside the build (task 215 took six reviews and 1,063,041 agent tokens, much of it for 16 questions answered during the build). (f) THE LOOK the owner picked from the prototype (task 211) is put on by the slice that builds the main screen, and that line is his to verify. (g) THE LIVE ADDRESS: which slices end with a deploy by the owner's session and what a builder then checks on the live address with curl and npm. (h) COST of each slice by the rule of 2026-12-10, from finished tasks of the same kind. The builder also corrects nothing in the architecture notes: where they are stale or silent for step 3 (its line 'Next thin tracer: not selected yet by to-tickets' is one), the report says so and the owner decides. No paid calls in this task.",
+  "depends_on": [
+    {
+      "id": 225,
+      "soft": false
+    }
+  ],
+  "done_means": "(1) The branch adds the slices of build step 3 as Proposed task files that together pass tasks.py lint; the builder's report gives the reason for their number and order from decisions.md and the architecture notes. (2) Between them the slices turn on every @planned scenario of features/ that belongs to step 3, each scenario named by exactly one slice, and the report lists any step 3 scenario left out with the reason. (3) Product code and step code are separate tasks in every slice. (4) No slice has a builder use an MCP server, spend money, create an account or deploy; every step only the owner can do is named in its slice as his. (5) A line is verified by you only where it needs the owner's taste, his accounts or money, or a product choice, and verifier_of_line names you on those lines alone. (6) Each slice has the five-part summary with a risk level and a token guess made by the rule in DECISIONS.md, and none is set Ready. (7) No file but task files is changed, and the task makes no paid call. (8) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "summary": {
+    "why": "You asked on 2026-12-10 whether the first slice had a to-tickets step. It had none: every habit tracker task was written in chat, and the tracer's cut changed three times while it was being built. If dropped, step 3 is cut in chat the same way.",
+    "what": [
+      "A builder cuts build step 3 into slices, as Proposed tasks for you to set Ready one by one.",
+      "Each slice names the scenarios it turns on, keeps product code and test code with separate builders, and names your own steps.",
+      "Questions for you are listed in each slice before it is built."
+    ],
+    "outcome": "Step 3 becomes a short ordered list of tasks the manager can run, and you see the whole cut before any of it is built.",
+    "scope": "Adds task files only. Builds nothing and deploys nothing.",
+    "risk": "Low. The worst case is a badly cut slice, which you see in its summary before you set it Ready.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 400,000 to 435,000 agent tokens, from the 2 finished tasks of this kind (179 used 398,626 and 189 used 435,303); with only two to go by, expect the top or above."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-10 after the review of the first slice. Proposed: every field is a draft until the owner sets Ready.",
+  "source_chat": "",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "status": "Proposed",
+  "added": "2026-12-10",
+  "adds_tasks": true,
+  "finished": "",
+  "tokens": null
+}
