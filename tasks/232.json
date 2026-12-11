@@ -1,0 +1,27 @@
+{
+  "id": 232,
+  "title": "Habit tracker: proper logging before strangers are invited, so a live problem can be found from the logs",
+  "item": "Decide and build how the live habit tracker records what happens, beyond the first log lines of the sign-in slice (task 224): which events are logged, in what form, with which request id, what is never logged (email addresses, links, keys), how long Render keeps the lines, and how the owner or an agent finds the lines of one failed request.",
+  "motivation": "The owner, 2026-12-10 in chat, on R10 of the architecture notes: 'OK, we can have a tracer bullet to create log', and then 'We might want have a tracer task to add log properly later?'. Until build step 4 the only user is the owner and Render's logs are enough; from step 4 a stranger's problem must be found without him.",
+  "notes": "Written by Claude in chat on 2026-12-10 on the owner's word. Backlog: not estimated and not drafted in full until it leaves Backlog. Done before strangers are invited at build step 4. Starts from what the sign-in slice's live run showed could and could not be found from Render's logs (R10, next evidence).",
+  "depends_on": [
+    {
+      "id": 224,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Backlog",
+  "added": "2026-12-10",
+  "finished": ""
+}
