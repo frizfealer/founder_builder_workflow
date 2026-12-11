@@ -1,0 +1,44 @@
+{
+  "id": 225,
+  "title": "Habit tracker sign-in, step code: a fresh builder makes the sign-in scenarios run in a browser",
+  "item": "A builder that did not write the product writes the playwright-bdd step code for the sign-in scenarios of features/07-sign-in-payment-free-limit.feature (sign-in is required, with Google, with a link sent by email, a link works once, a link stops after 15 minutes, the time zone at sign-up, changing the time zone, and the scenarios the owner's answers of this slice added), from the feature files, the decisions page, test-handover.md and the running product, without reading the product's source; and makes the tracer's 7 scenarios sign their user in instead of relying on the fixed user.",
+  "motivation": "The owner's rule of 2026-12-07: the builder of the product never writes its test code. Task 217 did this for the tracer; this is the same step for the sign-in slice the owner asked for on 2026-12-10.",
+  "notes": "Written by Claude in chat on 2026-12-10 on the owner's word. Proposed: every field is a draft until the owner sets Ready. Same guards as task 217: the brief forbids the product's source; the review answers for each Then step whether its check would fail if its sentence were false; `npm run before-slice` shows the slice's scenarios failing on the commit before task 224. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): everything runs locally on stand-ins, with no key, account or money; Playwright sets a browser's time zone itself; the 15 minutes use the movable clock the tracer has. Found nothing that will stop it, provided task 224's handover page gives the four things its line (8) names; if one is missing the builder stops and says so, and it goes back to a product builder. THE LIVE RUN: after sign-in a live scenario cannot sign in, since Google and the real inbox are not the test's, so on a live address only 'Sign-in is required' runs and the rest are left out (pending the owner's answer 6 in task 224's notes). The owner's own check of the live sign-in is by hand and is no line of this task. Scenarios of payment, the free limit and deleting an account in the same feature file stay @planned.",
+  "depends_on": [
+    {
+      "id": 224,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) playwright-bdd step code carries out every sentence of the sign-in scenarios named in the item; no sentence is changed, and those scenarios carry @active in place of @planned. (2) The tracer's 7 scenarios pass with their user signed in through the stand-in, and no step relies on the product acting for the fixed user. (3) `npm test` in examples/habit_tracker/scenarios passes every @active scenario locally; a scenario that fails because the product does not do what its sentence says is left failing and reported with its screenshot, and the builder has changed neither the product nor the sentence. (4) Given a live address, the same command runs 'Sign-in is required' against it and leaves out each scenario that needs a stand-in, the movable clock or a test switch. (5) Step code finds each control by its visible name, label or role, and each screen's names are in one place in the test code. (6) The change touches no product code, and the builder's report says which files it read; none is product source. (7) The review has one line for each Then step saying whether its check would fail if its sentence were false, and none says no. (8) `npm run before-slice` against the commit before task 224's merge names no sign-in scenario as passing there. (9) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "bdd",
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-10",
+  "finished": "",
+  "summary": {
+    "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code. It is a risk, not a failure seen in a run. If dropped, sign-in is proven only by its own builder's tests, and nothing shows the page does what the scenarios you read say.",
+    "what": [
+      "Step code that carries out each sign-in scenario in a real browser, with the sentences unchanged.",
+      "The tracer's 7 scenarios changed to sign their user in.",
+      "A live mode that checks the live address asks for sign-in."
+    ],
+    "outcome": "Sign-in is proven by scenarios whose checks were written by someone other than its builder.",
+    "scope": "Adds and changes test code under examples/habit_tracker/scenarios/ and changes scenario tags to @active. No product code and no change to a sentence.",
+    "risk": "Medium. If the product does not do what a scenario says, the task stops with a report and a fix goes back to a product builder, so the slice can take one more round.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 320,000 to 850,000 agent tokens, the middle half of the 50 finished tasks from 150 on; task 217, the same step for the tracer, used 861,499 with one fresh branch and a second review."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('yes' to drafting the sign-in slice). Proposed: every field is a draft until the owner sets Ready."
+}
