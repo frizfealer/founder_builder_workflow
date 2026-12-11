@@ -1,0 +1,21 @@
+{
+  "id": 233,
+  "title": "Manager: a way for the owner to review the manager's tests at a high level, without reading them one by one",
+  "item": "Find and decide how the owner reviews the tests of the manager's checks (checks.py and tasks.py) as a whole. Today nobody can: 541 test functions (1,085 cases) and 124 helper functions in 22 files, 7,526 lines, check 3,126 lines of checker. The answer is a view small enough to read, made by a program, that shows per rule what is tested and what is not, and says which tests or checker code could go.",
+  "motivation": "The owner, 2026-12-11 in chat (thread 'Decide who checks the checkers'): 'It is still unclear how to review this tests. We cannot do it one by one. We don't have an answer yet.' He suspects that some code is not needed or that too much is tested, since the tests are larger than the rules they check. The principle discussed there: each level of checking must be simpler than the one below, until a person can check the top by reading. The manager's tests do not meet it as a whole.",
+  "notes": "Written by Claude in chat on 2026-12-11 on the owner's word ('Can we have a backlog task for this'). Backlog: not estimated and not drafted in full until it leaves Backlog. WHAT IS KNOWN (measured 2026-12-11 on re-create-from-scratch). Test functions: median 7 lines, 169 of 541 are 5 lines or shorter, 26 are longer than 15, the longest 40; 125 use a table (pytest parametrize). The 124 helpers total 739 lines and nothing tests them. The checker has 28 entry points: 27 commands of checks.py and tasks.py lint. test_skill_text.py holds 66 tests on the wording of skill files, not on checker code. The owner's coverage run: 1,085 cases passed in 71 s; 966 of 1,315 statements of checks.py ran in the test process (73%); the 349 others sit in 44 functions, mostly whole commands (superseded, read, record-read, report-form, fallback, push-hook, the routing in main) that tests run as a separate process, which the run did not count; each is named in SKILL.md or commands/manage.md. tasks.py was not measured (--cov=tasks likely matched the tasks/ folder). So no unneeded code was found, and the question of too many tests is open. Claude's advice in chat, which the owner did not find enough: his review unit is the table 'What enforces each rule' in DECISIONS.md and the diffs of the protected data files, and the reviewer reads each new test when a task adds it. OPTIONS TO WEIGH when drafted: (a) a command that prints one row per entry point: cases that must pass, cases that must be refused, statements of checker code, statements no test runs (with coverage counted in separate processes too); (b) mutation testing of the checker, to list rules no test defends and tests that defend nothing another test does not; (c) moving rules from code to data files read by an existing engine, as protected-paths.txt does, so fewer tests are needed; (d) a limit the reviewer or lint holds on a new test's length and on logic in a test helper. Sources read in that thread: Just et al. FSE 2014; Petrovic et al. 2021, Practical Mutation Testing at Scale (Google shows only surviving mutants on changed lines, no score); ImpossibleBench (arXiv 2510.20270).",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "measurement",
+  "priority": "medium",
+  "tags": [
+    "manager"
+  ],
+  "tokens": null,
+  "status": "Backlog",
+  "added": "2026-12-11",
+  "finished": ""
+}
