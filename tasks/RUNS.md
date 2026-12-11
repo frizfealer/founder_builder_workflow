@@ -1,5 +1,35 @@
 # Manager runs
 
+## Run 2026-12-10 20:01
+
+Stopped because: no task to take.
+
+### Done
+- task 220: Habit tracker tracer: an agent deploys it on Render through Render's MCP server and the tracer's scenarios pass against the live address; merge 7f4f221; tokens 196878 (task total 224694; main session: not recorded)
+- branch task/220 deleted, last commit a386d366653a03015a5c3d81d63b8af7c261ba99
+- branch task/220-2 deleted, last commit f421bd46d8cfa3d96cbb54244500cc496dab9f74
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 220: 196878
+- total: 196878
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 220: chose to put the review's minor finding on DEPLOY.md:109-113 (section 7 left stale) on the fix list over a Proposed task, because the section became stale only through the branch's new sentence at 114-115 (SKILL.md rule 2); would change if section 7 had been wrong before the branch.
+- task 220: the fix pass took all three minor findings of tasks/reviews/220-1.md: manual sync and `autoDeployTrigger: "off"` are now told apart, section 7 names both routes (Render's plugin, or a key), and the steps that needed you list running the deploy from your own session; the re-check passed (tasks/reviews/220-2.md).
+- task 220: chose no Proposed task for the builder's note that architecture-notes.md R1 still says Render's MCP server "can create a web service, a Postgres database", though its direct create tools could not set five fields render.yaml needs, over a task to update R1, because the architecture notes are yours to revise and DEPLOY.md now records the gap; would change if you want R1 brought up to date by a task.
+- task 220: chose not to raise AD-3's revisit line again over a question to you, because the builder reads it as not firing (your steps were the push, sign-in, workspace and cost approval, which R1 never gave an agent) and the park of the run before this one already asked the D5 follow-up; would change if you read the revisit line as firing.
+
+### Parked
+- none.
+
+### Needs you
+- none.
+
 ## Run 2026-12-10 09:02
 
 Stopped because: no task to take.
