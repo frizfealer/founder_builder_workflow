@@ -1,7 +1,8 @@
 # The habit tracker's deployment on Render (architecture notes, AD-3), as a Render Blueprint
 # (https://render.com/docs/infrastructure-as-code; every field: https://render.com/docs/blueprint-spec): the web
 # service and the Postgres database it keeps its data in. The owner creates it in the Render Dashboard, New > Blueprint,
-# with this file's path as its Blueprint Path, as ../DEPLOY.md says. It holds no secret, and asks for none.
+# with this file's path as its Blueprint Path, as ../DEPLOY.md says. It holds no secret: each secret the service needs
+# is named below with `sync: false`, so Render asks the owner for its value in the Dashboard and keeps it there (AD-1).
 #
 # Both are in one region: a service reaches the database by its internal URL only from that region
 # (https://render.com/docs/postgresql-creating-connecting#internal-connections). A region cannot be changed later.
@@ -13,7 +14,7 @@ services:
     runtime: node  # Node 22, from "engines" in package.json
     plan: 0.5c-512mb
     region: virginia
-    numInstances: 1  # the tracer's one fixed user needs no more
+    numInstances: 1  # the owner, the only user until strangers are invited (build order step 4), needs no more
     # Deployed by hand, as ../DEPLOY.md says, not at each commit to the branch
     autoDeployTrigger: "off"
     rootDir: examples/habit_tracker/web
@@ -30,7 +31,21 @@ services:
           property: connectionString
       - key: NEXT_TELEMETRY_DISABLED  # Next.js sends no usage telemetry
         value: "1"
-      # Never add HABIT_TRACKER_TEST_SWITCHES here: the live clock never moves (AD-5). Were it added, the server would
+      # Sign-in (lib/auth.ts). Each value is the owner's to enter in the Render Dashboard (../DEPLOY.md, "Sign-in's
+      # secrets"); none is in this repo. Better Auth takes the service's own address from RENDER_EXTERNAL_URL, which
+      # Render sets.
+      - key: BETTER_AUTH_SECRET  # signs the sign-in cookies: a random value of 32 bytes or more
+        sync: false
+      - key: GOOGLE_CLIENT_ID  # the Google sign-in client's id, from Google Cloud Console
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET  # the same client's secret
+        sync: false
+      - key: RESEND_API_KEY  # the key Resend gives, to send sign-in links
+        sync: false
+      - key: EMAIL_FROM  # the sender of sign-in emails, an address Resend accepts, as "Habit tracker <address>"
+        sync: false
+      # Never add HABIT_TRACKER_TEST_SWITCHES here: the live clock never moves (AD-5), the live product acts for no fixed
+      # user, and it signs in through Google and Resend, not their stand-ins. Were it added, the server would
       # still refuse every test switch, as Render sets RENDER in every service (lib/test-switches.ts).
 
 databases:

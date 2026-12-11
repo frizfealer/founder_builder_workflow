@@ -55,8 +55,13 @@ plan. The tracer makes no Claude API calls.
 
 ## Before you start
 
-Until the sign-in slice, anyone with the address can check the habit in, and every live test run adds check-ins to
-this database (architecture notes, R8; you accepted this on 2026-12-07). Share the address with no one.
+Until the deploy of step 8, which turns sign-in on, anyone with the address can check the habit in, and every live test
+run adds check-ins to this database (architecture notes, R8; you accepted this on 2026-12-07). Share the address with
+no one until then.
+
+A product with sign-in (task 224) needs five secrets, which `web/render.yaml` names with `sync: false` and which only
+you enter, in the Render Dashboard (step 8). A new service made from the Blueprint in step 3 asks for them there; until
+they are in, the page loads but every sign-in fails.
 
 ## Your steps
 
@@ -75,8 +80,8 @@ files).
 1. In the Render Dashboard, click New > Blueprint, connect this repository, and choose the branch
    `re-create-from-scratch`.
 2. In Blueprint Path, enter `examples/habit_tracker/web/render.yaml`.
-3. Render shows the database `habit-tracker-db` and the service `habit-tracker`. It asks for no secret: the service
-   takes the database's address from the Blueprint.
+3. Render shows the database `habit-tracker-db` and the service `habit-tracker`. The service takes the database's
+   address from the Blueprint. Render asks for the five secrets of sign-in: make and enter them as step 8 says.
 4. Click Deploy Blueprint.
 
 Render creates the database, then builds the service, makes the tables with the migration (its pre-deploy command,
@@ -92,7 +97,8 @@ Render chose; the live one is https://habit-tracker-lxog.onrender.com. In your b
 
 1. Open the address followed by `/api/health`. It shows `{"ok":true}`. Anything else means the service cannot reach
    its database: bring the service's log to Claude.
-2. Open the address. It shows today's date in New York and one habit, "Read", not done.
+2. Open the address. With sign-in deployed it shows "Sign in" and no habit: sign in as step 8 says. Then, or before
+   sign-in was deployed, it shows today's date and one habit, "Read", not done.
 3. Click "Read". "Done today" appears beside it. Reload the page: it still says "Done today".
 4. Open the address followed by `/api/test/clock`. It shows `{"error":"not found"}`: the live clock cannot be moved
    (AD-5).
@@ -121,3 +127,52 @@ to give an agent that server:
   Dashboard, open Account Settings > API Keys, create a key, and add Render's MCP server to Claude Code yourself, as
   https://render.com/docs/mcp-server says. Enter the key yourself; Render warns that a key an agent handles can enter
   its context (risk R1). Whether a builder started by the manager can then use it has not been checked.
+
+### 8. Sign-in's secrets, and the deploy that turns sign-in on
+
+Sign-in (task 224) uses Better Auth, Google sign-in and Resend for the emailed links (architecture notes, R3). The
+service needs five secrets. Each is yours to make and to enter; none goes into the repo, into a chat or to an agent.
+All of this is free: a Google sign-in client costs nothing, and Resend's free plan sends 3,000 emails a month and 100 a
+day. Do it in this order, in your own browser.
+
+1. **Google's sign-in client** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`). In Google Cloud Console
+   (https://console.cloud.google.com), make or pick a project, then:
+   - Under APIs & Services > OAuth consent screen, choose External, name the app "habit tracker" (the working name,
+     which stays while the client is in testing; decisions.md, section (b)), give your own address as the support and
+     the contact address, and leave the publishing status at Testing. Under Test users, add your own Google address:
+     while in testing, only test users can sign in with Google.
+   - Under APIs & Services > Credentials, click Create credentials > OAuth client ID, choose Web application, and under
+     Authorized redirect URIs add `https://habit-tracker-lxog.onrender.com/api/auth/callback/google`, the service's
+     address followed by `/api/auth/callback/google`. Click Create. Google shows the client ID and the client secret.
+2. **Resend's key and the sender** (`RESEND_API_KEY`, `EMAIL_FROM`). Sign up at https://resend.com on the free plan.
+   Under API Keys, create a key with sending access; Resend shows it once. For `EMAIL_FROM`, write
+   `Habit tracker <the sender address>`. Without a sending domain of your own, the sender address is Resend's own
+   test sender, which its pages name, and Resend then delivers only to the address you signed up with: enough while
+   you are the only user. Before a stranger signs in by email, add and verify a domain of yours under Domains, and
+   change `EMAIL_FROM` to an address on it.
+3. **The secret that signs sign-in cookies** (`BETTER_AUTH_SECRET`). In Terminal, run `openssl rand -base64 32` and
+   take the line it prints. A new value later signs everyone out.
+4. **Enter them in Render.** Push the branch with this change (step 2). In the Render Dashboard, open the Blueprint
+   `habit-tracker` and click Manual Sync, so Render reads the changed `web/render.yaml`: it asks for the five values;
+   paste each. (Or, on the service's page, Environment > Add Environment Variable, once for each of the five names.)
+5. **Deploy.** On the service's page click Manual Deploy > Deploy latest commit (step 6). The pre-deploy command makes
+   the sign-in tables before the new version starts.
+6. **Check it, in your browser.**
+   - Open the address. It shows "Sign in", a button "Sign in with Google", a field "Email address" and a button "Email
+     me a sign-in link", and no habit. The address followed by `/api/today` shows `{"error":"sign in first"}`.
+   - Click "Sign in with Google" and choose your Google account. The page shows "Signed in as" your address, today's
+     date in your browser's time zone, and one habit, "Read": every new account starts with it until habits can be
+     added (build order step 3). Click "Sign out".
+   - Enter the address you signed up to Resend with and click "Email me a sign-in link". Open the link in the email
+     that arrives within 15 minutes. You are signed in again. When that address is the one of your Google account,
+     this is the same account, with the same "Read".
+   - On the service's Logs page, lines such as `signed in, with Google` and `request refused, no signed-in account`
+     appear, each with its time and with no address or link (architecture notes, R10).
+   If a step fails, bring the service's log to Claude.
+
+The tracer's fixed user, its habit and its check-ins stay in the database, and no request reaches them any longer. Only
+`npm run start:local` and the tests act for the fixed user.
+
+Should the service ever answer at another address of yours, add `BETTER_AUTH_URL` with that address in the Dashboard,
+and the same address followed by `/api/auth/callback/google` in Google's client: by default Better Auth takes the address
+Render gives the service.

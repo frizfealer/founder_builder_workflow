@@ -1,7 +1,7 @@
-import { resolveAccount } from "../../../lib/account";
+import { withAccount } from "../../../lib/account";
 import { todayView } from "../../../lib/habits";
 
-// GET /api/today: the account's today and its habits with their last days (TodayView).
+// GET /api/today: the account's today and its habits with their last days (TodayView). 401 with no one signed in.
 export async function GET(request: Request) {
-  return Response.json(await todayView(await resolveAccount(request)));
+  return withAccount(request, async (account) => Response.json(await todayView(account)));
 }

@@ -1,19 +1,69 @@
+import { sessionOf } from "./auth";
 import { db } from "./db";
+import { BROWSER_TIME_ZONE, refuse } from "./http";
+import { log } from "./log";
+import { actsForFixedUser } from "./test-switches";
 
-export type Account = { id: string; timeZone: string };
+// The account a request acts for (architecture notes, AD-7), resolved in this one place: every endpoint that reads or
+// changes a habit, a check-in or the account reaches the account only through withAccount, so every read and write is
+// scoped to the signed-in person's own account (D8).
 
-// The tracer's one fixed user (architecture notes, AD-7), made by migrations/1796688000000_tracer.sql. The sign-in
-// slice replaces it, and changes resolveAccount alone.
+/** `email` is the signed-in person's address; the tracer's fixed user has none. */
+export type Account = { id: string; timeZone: string; email: string | null };
+
+// The tracer's one fixed user, made by migrations/1796688000000_tracer.sql. No sign-in reaches it: only a local or
+// test run acts for it, while no one is signed in (lib/test-switches.ts).
 const FIXED_ACCOUNT_ID = "00000000-0000-4000-8000-000000000001";
 
+/** Until a person picks another, the time zone of an account whose browser gave none or no valid one. */
+const TIME_ZONE_WITHOUT_BROWSER = "UTC";
+
 /**
- * The account a request acts for: the one place the HTTP API resolves it (AD-7), so every read and write is scoped to
- * that account. In the tracer it is always the fixed user, whoever asks.
+ * Runs `act` for the request's account and answers what it answers. With no one signed in it answers 401, reading and
+ * writing nothing, and logs the refusal. Cookies Better Auth sets on the way, such as a sign-in's new end, go with
+ * the answer.
  */
-export async function resolveAccount(_request: Request): Promise<Account> {
+export async function withAccount(request: Request, act: (account: Account) => Promise<Response>): Promise<Response> {
+  const { user, setCookies } = await sessionOf(request);
+  let answer: Response;
+  if (user) answer = await act(await accountOfPerson(user.id, user.email, request));
+  else if (actsForFixedUser()) answer = await act(await fixedAccount());
+  else {
+    log(`request refused, no signed-in account: ${request.method} ${new URL(request.url).pathname}`);
+    answer = refuse(401, "sign in first");
+  }
+  if (setCookies.length === 0) return answer;
+  const headers = new Headers(answer.headers);
+  for (const cookie of setCookies) headers.append("set-cookie", cookie);
+  return new Response(answer.body, { status: answer.status, headers });
+}
+
+/**
+ * The account of a person who has signed in, made at their first request after sign-up with the time zone their
+ * browser gives (decisions.md, rule 1), and with one habit, "Read", tracked as yes or no: until the habits slice
+ * (build order step 3) a person cannot add a habit, and this is the one the tracer's fixed user has.
+ */
+async function accountOfPerson(userId: string, email: string, request: Request): Promise<Account> {
+  const found = await db().query("SELECT id, time_zone FROM accounts WHERE user_id = $1", [userId]);
+  if (found.rows.length === 0) {
+    const browserZone = request.headers.get(BROWSER_TIME_ZONE);
+    const timeZone = browserZone && isTimeZone(browserZone) ? browserZone : TIME_ZONE_WITHOUT_BROWSER;
+    // One statement, so that two first requests at once make one account with one habit.
+    await db().query(
+      `WITH made AS (
+         INSERT INTO accounts (id, user_id, time_zone) VALUES (gen_random_uuid(), $1, $2)
+         ON CONFLICT (user_id) DO NOTHING RETURNING id)
+       INSERT INTO habits (account_id, name) SELECT id, 'Read' FROM made`,
+      [userId, timeZone]);
+    return accountOfPerson(userId, email, request);
+  }
+  return { id: found.rows[0].id, timeZone: found.rows[0].time_zone, email };
+}
+
+async function fixedAccount(): Promise<Account> {
   const { rows } = await db().query("SELECT id, time_zone FROM accounts WHERE id = $1", [FIXED_ACCOUNT_ID]);
   if (rows.length !== 1) throw new Error(`the fixed account ${FIXED_ACCOUNT_ID} is not in the database`);
-  return { id: rows[0].id, timeZone: rows[0].time_zone };
+  return { id: rows[0].id, timeZone: rows[0].time_zone, email: null };
 }
 
 export function isTimeZone(text: string): boolean {

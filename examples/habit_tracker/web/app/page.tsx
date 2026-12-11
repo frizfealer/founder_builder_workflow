@@ -2,11 +2,13 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { TodayView } from "../lib/habits";
+import { BROWSER_TIME_ZONE } from "../lib/http";
+import { SignInScreen } from "./sign-in";
 
-// The list of today's habits. It shows only what the server answered and holds no rule: "today" and every day's state
-// come from GET /api/today, and a tap shows its result only once the server has stored it (decisions.md, rule 12).
-// The look is plain until a later slice puts on the one chosen from the prototype. Every control is named by its
-// visible text or its label, which is how a test finds it.
+// The list of today's habits, or the choice to sign in when no one is signed in. It shows only what the server
+// answered and holds no rule: "today" and every day's state come from GET /api/today, and a tap shows its result only
+// once the server has stored it (decisions.md, rule 12). The look is plain until a later slice puts on the one chosen
+// from the prototype. Every control is named by its visible text or its label, which is how a test finds it.
 
 const MESSAGE_SECONDS = 5;
 
@@ -32,10 +34,13 @@ class DayEnded extends Error {
   }
 }
 
+/** Sends a request to the HTTP API with the browser's time zone, which a new account takes as its own (rule 1). */
 async function send(method: string, path: string, body?: unknown): Promise<TodayView> {
+  const headers: Record<string, string> = { [BROWSER_TIME_ZONE]: Intl.DateTimeFormat().resolvedOptions().timeZone };
+  if (body !== undefined) headers["content-type"] = "application/json";
   const response = await fetch(path, {
     method,
-    headers: body === undefined ? undefined : { "content-type": "application/json" },
+    headers,
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   if (!response.ok) throw new Refused(response.status, method, path);
@@ -44,13 +49,17 @@ async function send(method: string, path: string, body?: unknown): Promise<Today
 
 export default function TodayPage() {
   const [view, setView] = useState<TodayView | null>(null);
+  const [signedOut, setSignedOut] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   // An object, not the bare text, so that the same message set twice is a new state and restarts its timer.
   const [message, setMessage] = useState<{ text: string } | null>(null);
 
   useEffect(() => {
-    send("GET", "/api/today").then(setView, () => setLoadFailed(true));
+    send("GET", "/api/today").then(setView, (error) => {
+      if (error instanceof Refused && error.status === 401) setSignedOut(true);
+      else setLoadFailed(true);
+    });
   }, []);
 
   useEffect(() => {
@@ -68,6 +77,10 @@ export default function TodayPage() {
       if (error instanceof DayEnded) {
         setView(error.today);
         setMessage({ text: "A new day has begun, so the check-in was not saved. The page now shows today." });
+      } else if (error instanceof Refused && error.status === 401) {
+        // The sign-in has ended, as after a sign-out in another tab: nothing was saved.
+        setView(null);
+        setSignedOut(true);
       } else {
         setMessage({ text: failure });
       }
@@ -76,6 +89,23 @@ export default function TodayPage() {
     }
   }
 
+  async function signOut() {
+    setSaving(true);
+    try {
+      const response = await fetch("/api/auth/sign-out", {
+        method: "POST", headers: { "content-type": "application/json" }, body: "{}",
+      });
+      if (!response.ok) throw new Error(`sign-out answered ${response.status}`);
+      setView(null);
+      setSignedOut(true);
+    } catch {
+      setMessage({ text: "You were not signed out. Please try again." });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (signedOut) return <SignInScreen />;
   if (loadFailed) return <main><p>Today&apos;s habits could not be loaded. Reload the page to try again.</p></main>;
   if (!view) return <main><p>Loading…</p></main>;
 
@@ -103,6 +133,12 @@ export default function TodayPage() {
 
   return (
     <main>
+      {view.email !== null && (
+        <p>
+          Signed in as {view.email}{" "}
+          <button type="button" disabled={saving} onClick={signOut}>Sign out</button>
+        </p>
+      )}
       <h1>{longDay(view.today)}</h1>
       <ul aria-label="Today's habits" style={{ listStyle: "none", padding: 0 }}>
         {view.habits.map((habit) => {

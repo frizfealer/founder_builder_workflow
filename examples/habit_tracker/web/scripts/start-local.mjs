@@ -1,4 +1,4 @@
-// `npm run start:local`: the product on this machine, on a fresh database, with the movable clock on, until Ctrl-C,
+// `npm run start:local`: the product on this machine, on a fresh database, with every test switch on, until Ctrl-C,
 // which stops it and throws the database away. The port is PORT, or 3000.
 import { startProduct } from "./local-product.mjs";
 
@@ -32,5 +32,5 @@ if (stopRequested) {
   await product.stop();
   process.exit(0);
 }
-console.log(`The habit tracker is up at ${product.baseUrl} on a fresh database, with the movable clock on.`);
+console.log(`The habit tracker is up at ${product.baseUrl} on a fresh database, with every test switch on.`);
 console.log("Ctrl-C stops it and throws the database away.");

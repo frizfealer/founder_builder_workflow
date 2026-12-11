@@ -30,4 +30,17 @@ describe("the clock", () => {
     expect(today("America/New_York")).toBe("2026-03-02");
     expect(today("Pacific/Kiritimati")).toBe("2026-03-03");
   });
+
+  test("test_date_reads_the_moved_clock", () => {
+    // So that Better Auth, which reads time from Date, sees a sign-in link or a sign-in expire on the moved clock.
+    vi.stubEnv("HABIT_TRACKER_TEST_SWITCHES", "on");
+    vi.stubEnv("RENDER", "");
+
+    moveClockTo(new Date("2026-03-02T23:30:00+09:00"));
+
+    expect(new Date().toISOString()).toBe("2026-03-02T14:30:00.000Z");
+    expect(Date.now()).toBe(Date.parse("2026-03-02T14:30:00Z"));
+    expect(new Date(0).toISOString()).toBe("1970-01-01T00:00:00.000Z");
+    expect(new Date() instanceof Date).toBe(true);
+  });
 });
