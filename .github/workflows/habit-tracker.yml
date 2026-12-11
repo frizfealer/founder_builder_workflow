@@ -1,0 +1,59 @@
+# Runs the commands of examples/habit_tracker/verify.txt on every push or pull request that touches the habit
+# tracker, on Node 22 and Postgres 18, the version of the live database (examples/habit_tracker/web/render.yaml).
+# Task 227. The commands are read from verify.txt, so the list stays in one place. No secret, no key, no deploy.
+# DRAFT prepared by the manager on 2026-12-11; the owner's own session pushes it and repeats until a run is green.
+name: habit-tracker
+
+on:
+  push:
+    branches: [re-create-from-scratch]
+    paths:
+      - "examples/habit_tracker/**"
+      - ".github/workflows/habit-tracker.yml"
+  pull_request:
+    paths:
+      - "examples/habit_tracker/**"
+      - ".github/workflows/habit-tracker.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    # GitHub's runner user is "runner", not root; the tests refuse to start Postgres as root.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Postgres 18 from the PostgreSQL apt repository
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-18
+          # The tests start their own server from initdb and pg_ctl, so only the binaries must be on PATH.
+          echo "/usr/lib/postgresql/18/bin" >> "$GITHUB_PATH"
+
+      - name: Show versions
+        run: |
+          node --version
+          initdb --version
+          pg_ctl --version
+
+      - name: Install Playwright's system packages for Chromium
+        # verify.txt installs the browser itself; on Linux it also needs these packages, and verify.txt is a
+        # protected path, so they are installed here.
+        run: cd examples/habit_tracker/scenarios && npx --yes playwright@1.65.2 install-deps chromium
+
+      - name: Run each command of examples/habit_tracker/verify.txt
+        run: |
+          set -e
+          grep -v '^[[:space:]]*#' examples/habit_tracker/verify.txt | grep -v '^[[:space:]]*$' | while IFS= read -r cmd; do
+            echo "::group::$cmd"
+            ( cd "$GITHUB_WORKSPACE" && bash -e -c "$cmd" )
+            echo "::endgroup::"
+          done
