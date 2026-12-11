@@ -20,7 +20,6 @@ export function testSwitchesAreOn(): boolean {
   return on;
 }
 
-/** Throws unless testSwitchesAreOn(). */
 export function assertTestSwitchesAreOn(): void {
   if (!testSwitchesAreOn()) throw new Error(`the test switches do not work: ${SETTING} is not on`);
 }

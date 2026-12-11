@@ -6,7 +6,6 @@ import { db } from "./db";
 // The Habit rules (architecture notes): what the page and a later iOS app see of an account's habits, and every write
 // of a day. They take "today" from the Clock (AD-5). In the tracer every habit is tracked as yes or no.
 
-/** How many days, ending today, each habit shows. */
 const SHOWN_DAYS = 7;
 
 export type HabitDays = { id: string; name: string; days: { date: Day; done: boolean }[] };

@@ -19,7 +19,6 @@ function longDay(day: string): string {
   return `${part("weekday")} ${part("day")} ${part("month")} ${part("year")}`;
 }
 
-/** A request the server answered with a status other than 2xx. */
 class Refused extends Error {
   constructor(readonly status: number, method: string, path: string) {
     super(`${method} ${path} answered ${status}`);

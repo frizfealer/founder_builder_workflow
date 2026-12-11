@@ -49,7 +49,6 @@ export class Product {
     await this.call('PUT', '/api/account', { timeZone });
   }
 
-  /** The instant the clock reads. Local runs only. */
   async clock(): Promise<Date> {
     return new Date((await this.call<{ now: string }>('GET', '/api/test/clock')).now);
   }

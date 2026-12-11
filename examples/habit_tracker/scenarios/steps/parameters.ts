@@ -35,7 +35,6 @@ defineParameterType({
   transformer: (time: string): string => time,
 });
 
-/** "done" or "not done", as true or false. */
 defineParameterType({
   name: 'doneness',
   regexp: /not done|done/,

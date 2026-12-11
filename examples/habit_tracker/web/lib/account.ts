@@ -16,7 +16,6 @@ export async function resolveAccount(_request: Request): Promise<Account> {
   return { id: rows[0].id, timeZone: rows[0].time_zone };
 }
 
-/** Whether text is a time zone name the server knows, such as "America/New_York". */
 export function isTimeZone(text: string): boolean {
   try {
     new Intl.DateTimeFormat("en", { timeZone: text });
@@ -26,7 +25,7 @@ export function isTimeZone(text: string): boolean {
   }
 }
 
-/** Sets the account's time zone, which decides when its day ends (decisions.md, rule 1). */
+/** The time zone decides when the account's day ends (decisions.md, rule 1). */
 export async function setTimeZone(account: Account, timeZone: string): Promise<Account> {
   if (!isTimeZone(timeZone)) throw new Error(`not a time zone: ${timeZone}`);
   await db().query("UPDATE accounts SET time_zone = $2 WHERE id = $1", [account.id, timeZone]);

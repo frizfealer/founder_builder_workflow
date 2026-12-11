@@ -65,7 +65,6 @@ export class TodayScreen {
     await expect(this.status).toHaveText(todayNames.checkInNotSaved);
   }
 
-  /** Waits, with no action on the page, for the status message to be gone. */
   async expectMessageGoesAway(within: number): Promise<void> {
     await expect(this.status).toHaveText(/^\s*$/, { timeout: within });
   }

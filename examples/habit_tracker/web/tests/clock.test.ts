@@ -7,7 +7,6 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("the clock", () => {
   test("test_move_refused_without_the_setting", () => {
-    /** Should refuse to move when the test-switches setting is not on, as on the live product. */
     vi.stubEnv("HABIT_TRACKER_TEST_SWITCHES", "");
 
     expect(testSwitchesAreOn()).toBe(false);
@@ -15,7 +14,6 @@ describe("the clock", () => {
   });
 
   test("test_setting_refused_on_render", () => {
-    /** Should fail rather than move when the setting is on in a Render service. */
     vi.stubEnv("HABIT_TRACKER_TEST_SWITCHES", "on");
     vi.stubEnv("RENDER", "true");
 
@@ -23,7 +21,6 @@ describe("the clock", () => {
   });
 
   test("test_today_follows_the_moved_clock_in_the_given_time_zone", () => {
-    /** Should give today's date in the given time zone at the moved time. */
     vi.stubEnv("HABIT_TRACKER_TEST_SWITCHES", "on");
     vi.stubEnv("RENDER", "");
 

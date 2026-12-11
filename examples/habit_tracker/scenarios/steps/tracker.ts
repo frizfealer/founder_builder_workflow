@@ -18,12 +18,10 @@ export class HabitTracker {
     this.current = firstTab;
   }
 
-  /** The screen the user is looking at. */
   async screen(): Promise<TodayScreen> {
     return this.opened(this.current);
   }
 
-  /** Has the user open the habit tracker in `count` tabs. */
   async openTabs(count: number): Promise<TodayScreen[]> {
     while (this.tabs.length < count) this.tabs.push(await this.context.newPage());
     return Promise.all(this.tabs.slice(0, count).map((tab) => this.opened(tab)));
@@ -53,7 +51,6 @@ export class HabitTracker {
     await tab.close();
   }
 
-  /** The screen the user is looking at, if it is open already; else undefined. */
   openScreen(): TodayScreen | undefined {
     return this.current.url() === 'about:blank' ? undefined : new TodayScreen(this.current);
   }

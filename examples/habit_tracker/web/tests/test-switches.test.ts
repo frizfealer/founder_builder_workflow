@@ -6,7 +6,6 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("the test switches", () => {
   test("test_forcing_check_ins_to_fail_refused_without_the_setting", () => {
-    /** Should refuse to force check-ins to fail when the test-switches setting is not on, as on the live product. */
     vi.stubEnv("HABIT_TRACKER_TEST_SWITCHES", "");
 
     expect(() => failCheckIns(true)).toThrow();
