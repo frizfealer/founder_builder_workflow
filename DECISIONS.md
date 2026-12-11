@@ -127,9 +127,9 @@ broken twice, it gets a check that fails on the past case, and its row here chan
 | Rule | Broken | Enforced by |
 |---|---|---|
 | The owner's answer goes on the working branch | once (task 215) | text only |
-| A token guess starts from what finished tasks cost | 16 of 29 tasks | text only (task 229) |
+| A token guess starts from what finished tasks cost | 16 of 29 tasks | `tasks.py lint`: a new task needs `token_guess`, low at least 200,000; `tasks.py guess <tag>` computes it (task 229) |
 | The owner verifies a line only when it needs him | once (task 217) | lint checks the field's form, not the choice |
-| A task is checked against what a builder can do before Ready | 3 times (tasks 189, 217, 220) | `checks.py needs`, when the builder starts, after Ready (task 229) |
+| A task is checked against what a builder can do before Ready | 3 times (tasks 189, 217, 220) | `tasks.py lint` on a Ready task, proved on tasks 220 and 189; no rule catches 217's case without a false alarm, which stays with the text (task 229) |
 | No agent writes to anyone outside | once (task 220's run) | text only |
 | A later slice does not change what an earlier scenario promises | never | the manager's protected list (`append-only` on the folder of Then steps), from task 225 on; task 221 (mutation) before build step 3 |
 | Code changes only inside a task | once (commit 10b8b71) | text only; task 227's CI shows a breach |
