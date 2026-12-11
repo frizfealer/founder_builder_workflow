@@ -82,9 +82,9 @@ All rows: owner accepted, 2026-12-06.
 
 | Point | The reference app | Ours |
 |---|---|---|
-| Name and look | Its own, a grid of tiles | Our own name, decided later; builders use the working name "habit tracker" until the sign-in step (owner accepted, 2026-12-06). The first screen is version A of task 211's prototype, the list of today's habits (owner, 2026-12-06). The history view is version B, the 90-day sheet with one row per habit, built at step 3; version C is left out for now (owner accepted, 2026-12-06) |
+| Name and look | Its own, a grid of tiles | Our own name, decided later; builders use the working name "habit tracker" until the sign-in step (owner accepted, 2026-12-06). At the sign-in step the working name stays, also on Google's sign-in screen, while Google's sign-in client is in testing (owner, 2026-12-10). The first screen is version A of task 211's prototype, the list of today's habits (owner, 2026-12-06). The history view is version B, the 90-day sheet with one row per habit, built at step 3; version C is left out for now (owner accepted, 2026-12-06) |
 | Platform | A phone app | A website first, an iOS app after |
-| Account | No account; data stays on the phone, backed up to the user's iCloud | Sign-in required, with Google or a link sent by email; data in our own database. A link sent by email signs in once, and stops working 15 minutes after it was sent (owner, 2026-12-08) |
+| Account | No account; data stays on the phone, backed up to the user's iCloud | Sign-in required, with Google or a link sent by email; data in our own database. A link sent by email signs in once, and stops working 15 minutes after it was sent (owner, 2026-12-08). A sign-in lasts 30 days from the user's last visit, and the user can sign out. The same email address through Google and through a link is one account (owner, 2026-12-10) |
 | Payment | Through the app store | On the website, through a payment provider |
 | Price | Monthly, yearly and lifetime | Monthly and yearly only: 3 US dollars a month and 20 a year (owner accepted, 2026-12-06). These are the only two prices at launch; there is no dearer one (owner, 2026-12-08) |
 
@@ -158,6 +158,7 @@ All rules: owner accepted, 2026-12-06, but rule 5b's "on tap" setting, which the
    with no undo, and cancels any subscription. It asks for a confirmation first
    (owner, 2026-12-08). The payment provider keeps its own records.
    Database backups hold the data until they expire; the architecture pass sets that time.
+   Deleting an account is built in a later slice than sign-in (owner, 2026-12-10).
 10. **A reminder email** is sent at the user's chosen time in the account's time zone, and only
     if that habit is not yet done that day. Every email has a link that turns the reminder off in
     one click. A habit has one reminder, so at most one email a day; its time is chosen in whole

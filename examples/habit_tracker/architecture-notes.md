@@ -230,7 +230,10 @@ needed somewhere other than the HTTP API and the Habit rules.
   - **Learn by:** tracer evidence.
   - **Next evidence:** the tracer's deploy guide: which steps the MCP server did, and which reached the owner; task 204's study if it has run.
 
-- **R2 — How long database backups keep a deleted account's data is not set.** Rule 9 hands this
+- **R2 — How long database backups keep a deleted account's data is not recorded.** The owner
+  accepts the time Render's backups give on the database's plan, whatever it is, and wants the
+  number written here (owner, 2026-12-10); a session of his own reads it from Render. Deleting an
+  account is a later slice, so nothing is built for this now. Rule 9 hands this
   time to the architecture pass, and it depends on Render Postgres's backup plans. Render's
   pricing page (read 2026-12-07) gives a point-in-time recovery window of 3 days on a Hobby
   workspace and 7 days on Pro. Whether that recovery applies to the 6 dollar Postgres plan is not
@@ -241,7 +244,11 @@ needed somewhere other than the HTTP API and the Habit rules.
   - **Learn by:** research, then a later human decision.
   - **Next evidence:** the backup retention Render offers on each Postgres plan; the owner picks the shortest acceptable one.
 
-- **R3 — The sign-in library and the email service are not chosen.**
+- **R3 — The sign-in library and the email service are chosen: Better Auth and Resend (owner,
+  2026-12-10).** Better Auth keeps accounts in our own Postgres; its team has kept Auth.js since
+  2025-09-22 for fixes and recommends Better Auth for new work. Resend's free plan gives 3,000
+  emails a month and 100 a day (its pricing page, read 2026-12-10). Open: a sending domain of our
+  own, needed before a stranger signs in by email. What stood before the choice:
   - **Why safe to defer:** AD-7 puts the account in one place, so only the sign-in slice chooses
     them, and the tracer does not sign anyone in.
   - **Resolve before:** the sign-in slice (build step 2).
@@ -297,8 +304,10 @@ needed somewhere other than the HTTP API and the Habit rules.
   - **Learn by:** tracer evidence.
   - **Next evidence:** the tracer's builder report naming the tool and the step of the deploy that runs it, and the first deploy creating the tables.
 
-- **R10 — Nothing is decided on how a problem on the live website is seen.** Render's logs are
-  enough until the sign-in slice.
+- **R10 — A problem on the live website is seen in Render's logs, and nowhere else, until
+  strangers are invited at build step 4 (owner, 2026-12-10).** The sign-in slice writes the first
+  log lines (task 224); task 232 makes logging proper before step 4. What stood before:
+  Render's logs are enough until the sign-in slice.
   - **Why safe to defer:** until sign-in, the only user is the owner, who sees a problem on the
     page and can read Render's logs, which the MCP server also reads.
   - **Resolve before:** the sign-in slice (build step 2).
