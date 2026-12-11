@@ -80,6 +80,17 @@ or a choice about the product. A line a command or a reviewer can check goes to 
 no others. (Owner, 2026-12-10: all ten lines of task 217 waited on him, and only line (4), the
 live address, needed him.)
 
+**A task is checked against what a builder can do before it is set Ready.** Whoever drafts a
+task or advises the owner to set it Ready first reads what a builder started by the manager may
+do: its tools (`.claude/skills/manage/agents/builder.md`: files and commands, and no MCP server,
+whatever the owner has added to his own session), the rule that it spends no money unless
+`outside_needs` names the need, and the protected paths the task's `done_means` would touch. A
+thing found that will stop the builder is told to the owner as "this will stop", with the way
+round it, before Ready, and is not written into the task as a risk. Work that needs the owner's
+accounts or his money is done in a session of his own, and the task holds only what a builder
+can then check. (Owner, 2026-12-10, after task 220: Claude in chat had read both limits, wrote
+them into the task as risks, and advised Ready; the run parked before any work.)
+
 ## The interview
 
 Facts are the agent's job; decisions are the owner's. Every question carries a recommended
