@@ -23,10 +23,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 571630,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-10",
-  "finished": "",
+  "finished": "2026-12-10",
   "summary": {
     "why": "You said on 2026-12-10 to keep adding functions, and sign-in is step 2 of the build order you accepted. Observed today: the live address is open, so anyone who has it can check your habit in. If dropped, the address stays open and no later slice can store data per person.",
     "what": [
@@ -40,5 +43,31 @@
     "risk": "Medium. It changes who may read and write every row; a mistake could let one account reach another's data, which line (4) tests, and reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 320,000 to 850,000 agent tokens, the middle half of the 50 finished tasks from 150 on, and likely near the top: it is the first sign-in built here, and task 210, the tracer's product code, used 610,740. Hosting stays 14.50 US dollars a month; Google sign-in and the email service's free plan cost nothing."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('yes' to drafting the sign-in slice). Proposed: every field is a draft until the owner sets Ready; the nine questions to him were answered on 2026-12-10 and are in the notes."
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('yes' to drafting the sign-in slice). Proposed: every field is a draft until the owner sets Ready; the nine questions to him were answered on 2026-12-10 and are in the notes.",
+  "decided_for_you": [
+    {
+      "chosen": "no advisor job (c) on the builder's decisions",
+      "rejected": "an advisor ruling on each decision",
+      "why": "none of the builder's decisions (moved clock, generic OAuth plugin, a 'Read' habit for new accounts, Time-Zone header, fixed-user rule, sync: false secrets, updateAge 0, serial test files) changes what a done_means line measures, its inputs, threshold or what counts as a pass",
+      "would_change": "a decision that changed how a line is checked, such as dropping the second-account test of line (4)"
+    },
+    {
+      "chosen": "left the review's minor problem 1 (every new account gets a habit 'Read', lib/account.ts:42-57) out of the fix pass and put it to the owner in the run report",
+      "rejected": "have the fix-pass builder remove or keep it",
+      "why": "whether a new account starts with a habit is a product choice decisions.md does not make (use case 3 invites a user with no habit to create one), so it is the owner's",
+      "would_change": "decisions.md saying what a new account starts with"
+    },
+    {
+      "chosen": "left open the re-check's minor finding (tests/sign-in.test.ts:400-402 reads the log before the piped line may be written)",
+      "rejected": "a second fix pass",
+      "why": "rule 3 allows one fix pass; what stays open stays in tasks/reviews/224-2.md and creates no task",
+      "would_change": "the test failing in a run"
+    },
+    {
+      "chosen": "no Proposed task for the builder's notes (tracer migration comment and AD-7/R8 text still describe the fixed user; Better Auth's rate limit keyed on client address behind Render's proxy)",
+      "rejected": "a Proposed task bundling them",
+      "why": "the architecture notes are the owner's pass, a deployed migration is never edited, and the rate-limit setting is in code this branch added, so none is an earlier problem rule 2 lets an agent propose",
+      "would_change": "the owner asking for the architecture notes to be brought up to date"
+    }
+  ]
 }

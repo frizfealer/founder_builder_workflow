@@ -10,8 +10,11 @@ const SHOWN_DAYS = 7;
 
 export type HabitDays = { id: string; name: string; days: { date: Day; done: boolean }[] };
 
-/** What the page shows: today in the account's time zone, and each habit with its last SHOWN_DAYS days, oldest first. */
-export type TodayView = { today: Day; timeZone: string; habits: HabitDays[] };
+/**
+ * What the page shows: who is signed in (null for the tracer's fixed user), today in the account's time zone, and each
+ * habit with its last SHOWN_DAYS days, oldest first.
+ */
+export type TodayView = { email: string | null; today: Day; timeZone: string; habits: HabitDays[] };
 
 export async function todayView(account: Account): Promise<TodayView> {
   const last = today(account.timeZone);
@@ -25,6 +28,7 @@ export async function todayView(account: Account): Promise<TodayView> {
   const done = new Set(records.rows.map((row) => `${row.habit_id} ${row.day}`));
   const days = Array.from({ length: SHOWN_DAYS }, (_, i) => addDays(first, i));
   return {
+    email: account.email,
     today: last,
     timeZone: account.timeZone,
     habits: habits.rows.map((habit) => ({
