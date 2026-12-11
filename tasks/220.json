@@ -27,7 +27,7 @@
     "agents": 27816,
     "main_session": "not recorded"
   },
-  "status": "Needs you",
+  "status": "Ready",
   "added": "2026-12-10",
   "finished": "",
   "summary": {
@@ -42,11 +42,5 @@
     "risk": "Medium. It spends money on your account, 14.50 US dollars a month, and a builder may not be able to use the MCP server or may be stopped by the rule against commands that spend money, in which case it parks with that question.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 320,000 to 850,000 agent tokens, the middle half of the 50 finished tasks from 150 on, and likely near the top: no task like it exists, and the café's deploy was done by hand. Hosting is 14.50 US dollars a month by DEPLOY.md."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('It can be another task'). Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-10 ('spend allowed, 220 Ready').",
-  "needs_you": {
-    "question": "checks.py consult: always park as permission, the task wants something it is not allowed. The builder stopped before any work: a builder the manager starts has no Render MCP tool (its agent file lists Read, Edit, Write, Grep, Glob, Bash, Skill, Agent), which settles the notes' NOT CHECKED point, and the task has no outside_needs, so by builder.md it may not create the two paid resources either. Will you have a Claude session of your own, which has Render's plugin, create the habit tracker's web service and database from examples/habit_tracker/web/render.yaml, and then set 220 Ready again for a builder to do lines (2) to (6)?",
-    "recommendation": "Yes. In a chat session, ask Claude to create the two resources of web/render.yaml through Render's MCP server, 14.50 US dollars a month and no more, and to give you the live address; add that address to the task's notes, then set 220 Ready. The builder then runs the live checks and the scenarios with curl and npm, which need no Render access, and records in DEPLOY.md that your session did the Render step.",
-    "leaves_open": "A builder still cannot deploy, so every later deploy needs a session of yours, and AD-3's test D5 (can an agent deploy without you) is answered only in part. Follow-up: should a later task give the builder Render's MCP tools and an outside need for hosting? Recommended: no, not until a second deploy task needs it, since that edits the manager's protected builder file and its money rule.",
-    "if_vetoed": "If you would rather a builder deploy, a task must first add Render's MCP tools to .claude/skills/manage/agents/builder.md and a hosting value to outside_needs, with the money rule and tasks.py lint changed to match; 220 then waits for that task."
-  }
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('It can be another task'). Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-10 ('spend allowed, 220 Ready'). Parked on 2026-12-10 (a builder has no Render tool and may spend no money); the owner's own session then made the two resources, he wrote that /api/health and the page's check-in both pass on the live address, and set it Ready again in chat on 2026-12-10 ('both checks pass 220 ready')."
 }
