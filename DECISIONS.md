@@ -99,6 +99,14 @@ report to the owner, who sends it or not. A call a task needs for its own work, 
 a package install or reading a page, is not a message. (Owner, 2026-12-10, after the run that
 merged task 220 tried to send Render a report about its create tools; Render's limit refused it.)
 
+**Code changes only inside a task.** Claude in a chat, or in a session outside the manager,
+proposes, and may change pages of text: a task file, a page of decisions, notes. It does not change
+the code or the tests of a product or a skill. A code change is a task: a builder's, or one that
+runs as `you` in a session of the owner's. The rare exception is a change the owner asks for by
+name, and its report says which tests were run. (Owner, 2026-12-10, after commit 10b8b71: Claude in
+chat removed comments in 13 code files; the tests passed on a cloud copy, but no task recorded the
+change and no reviewer read it.)
+
 ## The interview
 
 Facts are the agent's job; decisions are the owner's. Every question carries a recommended
