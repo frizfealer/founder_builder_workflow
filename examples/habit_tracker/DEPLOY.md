@@ -10,7 +10,8 @@ section says; "Your steps" below are the way to do the same by hand in the Rende
 Its address is https://habit-tracker-lxog.onrender.com. Share it with no one (see "Before you start").
 
 It was made on 2026-12-10 from `web/render.yaml`, as the Blueprint `exs-dcdk71t6e07s739d3fu0` on the branch
-`re-create-from-scratch`, with manual sync: Render deploys a newer commit only when asked (step 6).
+`re-create-from-scratch`, with manual sync: Render applies a change to `web/render.yaml` only when asked. Render also
+deploys a newer commit only when asked, because of `autoDeployTrigger: "off"` in `web/render.yaml` (step 6).
 
 What an agent did, and with which tool:
 
@@ -31,6 +32,8 @@ The steps that still needed you:
    Render through your browser. No key was created or entered.
 3. Choosing the Render workspace.
 4. Approving the plan and its cost, 14.50 US dollars a month.
+5. Running the deploy from your own Claude Code session: a builder started by the manager had no Render tool, so task
+   220 parked until you did.
 
 You also checked `/api/health` and a check-in on the page in your browser (step 4).
 
@@ -106,10 +109,15 @@ Render does not deploy at each commit (`autoDeployTrigger: "off"` in `web/render
 push it, then on the service's page click Manual Deploy > Deploy latest commit. The pre-deploy command makes any new
 tables first; if it fails, the version before goes on serving.
 
-### 7. When agents are to deploy: their key (not needed for the tracer)
+### 7. How agents deploy: Render's plugin, or a key
 
-The architecture notes plan for agents to deploy and read logs through Render's MCP server, with one key that you
-create (AD-3). When a later slice asks for it: in the Render Dashboard, open Account Settings > API Keys, create a
-key, and add Render's MCP server to Claude Code yourself, as https://render.com/docs/mcp-server says. Enter the key
-yourself; Render warns that a key an agent handles can enter its context (risk R1). Render's plugin for Claude Code
-needs no key: it signs in through your browser, and it is how the tracer was deployed (see "The live tracer").
+The architecture notes plan for agents to deploy and read logs through Render's MCP server (AD-3). There are two ways
+to give an agent that server:
+
+- Render's plugin for Claude Code, which needs no key: it signs in through your browser. This is the way the tracer
+  was deployed, by your own Claude Code session (see "The live tracer"). A builder started by the manager did not
+  get its tools.
+- A key that you create, only if a later slice needs an agent to use Render without your session: in the Render
+  Dashboard, open Account Settings > API Keys, create a key, and add Render's MCP server to Claude Code yourself, as
+  https://render.com/docs/mcp-server says. Enter the key yourself; Render warns that a key an agent handles can enter
+  its context (risk R1). Whether a builder started by the manager can then use it has not been checked.
