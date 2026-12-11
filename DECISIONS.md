@@ -14,6 +14,11 @@ to an earlier one; fix the earliest artifact that is wrong, then update only wha
 affects. Deployment and online monitoring are not placed yet; monitoring is expected to feed
 real transcripts back as agent-spec inputs.
 
+For a product with no agent the stages are: a spec page (vision, use cases, rules, outside systems,
+roadmap) → scenarios as sentences → architecture notes → a tracer cut by hand → to-tickets for each
+later step of the roadmap that is more than one slice → code → deploy. (Owner, 2026-12-10: the
+habit tracker's first slice planned to-tickets and skipped it.)
+
 **A change to a spec names what follows it.** A task that changes a product's spec updates the
 scenario tests in the same task. Before it merges, it states two things. (a) Architecture pass
 needed: yes or no. Yes only when a driver or a decision changes, and that pass is the owner's.
