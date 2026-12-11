@@ -119,7 +119,9 @@ so a Ready task a builder cannot do fails the lint the manager runs at its start
 whose `done_means` names an MCP server, since a builder has none (task 220), and one whose title,
 item or notes have a builder run or start to-tickets while `adds_tasks` is not true, since
 `checks.py protected` would refuse its slices (task 189); each message says what to change in the
-task. A task that runs as `you` is done in the owner's own session, and the check leaves it. Each
+task. A mention of an MCP server after a negation in its own clause, as "No slice has a builder use
+an MCP server" (task 226), forbids one and passes. A task that runs as `you` is done in the owner's
+own session, and the check leaves it. Each
 rule is fixed by a past case and passes the tasks built without trouble: `tests/test_ready_check.py`
 replays both on the task files as they stood when set Ready. The check catches only those shapes
 of text; whoever drafts a task or advises Ready still reads it against what a builder can do

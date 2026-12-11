@@ -133,7 +133,12 @@ GUESS_FROM_ID = 150
 # replays both on each task file as it stood in the commit that set it Ready. A task that runs as you
 # is done in the owner's own session, so no rule applies to it.
 # A builder started by the manager has no MCP server (agents/builder.md); task 220's done_means needed one.
+# A mention after a negation in its own clause forbids an MCP server and passes, as task 226's line (4),
+# "No slice has a builder use an MCP server, spend money, ...", the line DECISIONS.md asks a drafter to
+# write. A clause ends at a comma, colon, semicolon, a full stop before a space, or a numbered line (n).
 MCP = re.compile(r"\bMCP\b")
+CLAUSE_END = re.compile(r"[,:;]|\.\s|\(\d+\)")
+NEGATION = re.compile(r"\b(?:no|not|never|nor|without|cannot)\b|n't\b", re.I)
 # A builder that runs to-tickets adds several Proposed tasks, which checks.py protected allows only
 # with adds_tasks; task 189's item and notes had a builder run it, with no adds_tasks.
 RUNS_TO_TICKETS = re.compile(r"\bbuilders?\s+(?:runs?|starts?)\s+to-tickets\b", re.I)
@@ -190,6 +195,15 @@ def _is_str_list(v):
     return isinstance(v, list) and all(isinstance(x, str) for x in v)
 
 
+def needs_mcp(done_means):
+    """True when done_means names an MCP server in a clause with no negation before the mention."""
+    for clause in CLAUSE_END.split(done_means):
+        m = MCP.search(clause)
+        if m and not NEGATION.search(clause[:m.start()]):
+            return True
+    return False
+
+
 def ready_problems(t):
     """The Ready check: what in task t's text stops a builder started by the manager from doing it, each
     saying what to change in the task; [] when nothing does. t holds its fields as lint wants them.
@@ -197,7 +211,7 @@ def ready_problems(t):
     if t["runs_as"] == "you":
         return []
     errs = []
-    if MCP.search(t["done_means"]):
+    if needs_mcp(t["done_means"]):
         errs.append("its done_means needs an MCP server, and a builder started by the manager has none "
                     "(agents/builder.md; task 220): do that step in a session of the owner's first, and keep in "
                     "done_means only what a builder can then check")

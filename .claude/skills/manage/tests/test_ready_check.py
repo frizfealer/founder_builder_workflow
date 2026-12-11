@@ -108,6 +108,23 @@ def test_mcp_in_the_notes_alone_passes():
     assert tasks.ready_problems(task(1) | {"notes": "Everything is files and git; no MCP server, no money."}) == []
 
 
+def test_done_means_that_forbids_an_mcp_server_passes():
+    """Should pass task 226's line (4), the line DECISIONS.md asks a drafter to write, which forbids an MCP server."""
+    line = ("(4) No slice has a builder use an MCP server, spend money, create an account or deploy; every step "
+            "only the owner can do is named in its slice as his.")
+    assert tasks.ready_problems(task(1) | {"done_means": line}) == []
+
+
+@pytest.mark.parametrize("done_means", [
+    "The builder printed no key, and the service exists, made through Render's MCP server.",
+    "(1) No key is printed. (2) The service is made through Render's MCP server.",
+    "The builder uses no key; it deploys with the MCP server.",
+])
+def test_a_negation_in_another_clause_does_not_pass_an_mcp_server(done_means):
+    """Should fail a done_means whose MCP server is needed, though a negation stands elsewhere in it."""
+    assert any("needs an MCP server" in p for p in tasks.ready_problems(task(1) | {"done_means": done_means}))
+
+
 @pytest.mark.parametrize("field", ["title", "item", "notes"])
 def test_a_builder_running_to_tickets_needs_adds_tasks(field):
     """Should fail a task whose title, item or notes have a builder run to-tickets, until adds_tasks is true."""
