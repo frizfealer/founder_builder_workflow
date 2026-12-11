@@ -20,16 +20,21 @@ const TIME_ZONE_WITHOUT_BROWSER = "UTC";
 
 /**
  * Runs `act` for the request's account and answers what it answers. With no one signed in it answers 401, reading and
- * writing nothing, and logs the refusal. Cookies Better Auth sets on the way, such as a sign-in's new end, go with
- * the answer.
+ * writing nothing, and logs the refusal with the request's method and `route`. `route` is the endpoint's path pattern,
+ * such as "/api/habits/{habitId}/days/{date}": the log names the pattern, never the path itself, so nothing a visitor
+ * typed reaches the log (R10). Cookies Better Auth sets on the way, such as a sign-in's new end, go with the answer.
  */
-export async function withAccount(request: Request, act: (account: Account) => Promise<Response>): Promise<Response> {
+export async function withAccount(
+  request: Request,
+  route: string,
+  act: (account: Account) => Promise<Response>,
+): Promise<Response> {
   const { user, setCookies } = await sessionOf(request);
   let answer: Response;
   if (user) answer = await act(await accountOfPerson(user.id, user.email, request));
   else if (actsForFixedUser()) answer = await act(await fixedAccount());
   else {
-    log(`request refused, no signed-in account: ${request.method} ${new URL(request.url).pathname}`);
+    log(`request refused, no signed-in account: ${request.method} ${route}`);
     answer = refuse(401, "sign in first");
   }
   if (setCookies.length === 0) return answer;

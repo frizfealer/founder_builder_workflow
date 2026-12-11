@@ -387,10 +387,23 @@ describe("sign-in, with the stand-ins for Google and the email service", () => {
   });
 
   test("test_sign_ins_failed_sign_ins_and_refusals_are_logged_without_an_address_a_name_or_a_link", async () => {
-    // The tests above signed in both ways, failed both ways and were refused; this reads what the server logged.
-    const lines = readFileSync(inject("serverLog"), "utf8").split("\n");
+    const serverLog = inject("serverLog");
+    const logBefore = readFileSync(serverLog).length;
+    const byLink = new Visitor();
+    const link = await byLink.askForLink("log.link@example.com");
+    await byLink.open(link);
+    await new Visitor().open(link);
+    await new Visitor().signInWithGoogle({ email: "log.google@example.com", name: "Log Person" });
+    await new Visitor().signInWithGoogle(null);
+    const stranger = new Visitor();
+    await stranger.call("GET", "/api/today");
+    await stranger.call("PUT", "/api/habits/ana@example.com/days/x", { done: true });
+
+    const log = readFileSync(serverLog);
+    const lines = log.toString("utf8").split("\n");
     const time = String.raw`^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z `;
-    const events = lines.filter((line) => new RegExp(time).test(line));
+    // Only the lines this test caused count as its events; every line of the log is checked for what it must not hold.
+    const events = log.subarray(logBefore).toString("utf8").split("\n").filter((line) => new RegExp(time).test(line));
 
     expect(events).toContainEqual(expect.stringMatching(new RegExp(`${time}signed in, by a link sent by email$`)));
     expect(events).toContainEqual(expect.stringMatching(new RegExp(`${time}signed in, with Google$`)));
@@ -399,8 +412,10 @@ describe("sign-in, with the stand-ins for Google and the email service", () => {
     expect(events).toContainEqual(expect.stringMatching(new RegExp(`${time}sign-in failed, with Google: \\w+$`)));
     expect(events).toContainEqual(
       expect.stringMatching(new RegExp(`${time}request refused, no signed-in account: GET /api/today$`)));
+    expect(events).toContainEqual(expect.stringMatching(
+      new RegExp(`${time}request refused, no signed-in account: PUT /api/habits/\\{habitId\\}/days/\\{date\\}$`)));
     for (const line of lines) {
-      expect(line).not.toMatch(/@|example\.com|magic-link|token=|Google One|Same One/);
+      expect(line).not.toMatch(/@|example\.com|magic-link|token=|Google One|Same One|Log Person/);
     }
   });
 });

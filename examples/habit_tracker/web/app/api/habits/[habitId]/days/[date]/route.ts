@@ -11,7 +11,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // boolean "done", 401 with no one signed in, 404 for a habit the account does not have, 422 for a day other than
 // today, and 503, storing nothing, while a test has made check-ins fail (app/api/test/failing-check-ins).
 export async function PUT(request: Request, { params }: { params: Promise<{ habitId: string; date: string }> }) {
-  return withAccount(request, async (account) => {
+  return withAccount(request, "/api/habits/{habitId}/days/{date}", async (account) => {
     const { habitId, date } = await params;
     const body = await jsonObject(request);
     if (typeof body?.done !== "boolean") return refuse(400, 'the body must be { "done": true } or { "done": false }');

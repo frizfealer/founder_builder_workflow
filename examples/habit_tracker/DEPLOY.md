@@ -152,9 +152,10 @@ day. Do it in this order, in your own browser.
    change `EMAIL_FROM` to an address on it.
 3. **The secret that signs sign-in cookies** (`BETTER_AUTH_SECRET`). In Terminal, run `openssl rand -base64 32` and
    take the line it prints. A new value later signs everyone out.
-4. **Enter them in Render.** Push the branch with this change (step 2). In the Render Dashboard, open the Blueprint
-   `habit-tracker` and click Manual Sync, so Render reads the changed `web/render.yaml`: it asks for the five values;
-   paste each. (Or, on the service's page, Environment > Add Environment Variable, once for each of the five names.)
+4. **Enter them in Render.** Push the branch with this change (step 2). In the Render Dashboard, on the service's
+   page, open Environment and click Add Environment Variable, once for each of the five names, pasting its value; then
+   save. Render asks for the values that `web/render.yaml` marks `sync: false` only when a Blueprint is first created,
+   not at a later Manual Sync, so they are entered here by hand.
 5. **Deploy.** On the service's page click Manual Deploy > Deploy latest commit (step 6). The pre-deploy command makes
    the sign-in tables before the new version starts.
 6. **Check it, in your browser.**
