@@ -1,0 +1,37 @@
+{
+  "id": 227,
+  "title": "Habit tracker: GitHub runs the commands of verify.txt on every push, with the Postgres version the live database has",
+  "item": "The owner's own Claude Code session adds a GitHub Actions workflow that runs the commands of examples/habit_tracker/verify.txt on each push that touches the habit tracker, on Node 22 and Postgres 18, and pushes until the run is green",
+  "motivation": "Found in the review of the first slice, 2026-12-10. The only gate today is the manager running verify.txt on the owner's Mac inside a task. Two gaps follow. (a) The tests have passed on Postgres 14.18 (his Mac) and 16 (a cloud copy) and never on 18, which the live database runs (render.yaml); AD-4's revisit line names that gap. (b) A commit made outside a task, such as 10b8b71 from chat, is tested by nothing the repo records. The first Docker decision (AD-4, 2026-12-07) also showed that a setup written in the notes and checked by no machine drifts.",
+  "notes": "Written by Claude in chat on 2026-12-10 on the owner's word ('Agree on adds a github actions'). Proposed: every field is a draft until the owner sets Ready. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): a builder cannot push and cannot read a run on GitHub, so it could write the file and never prove it. This will stop a builder at the one line that matters, so the task runs as you: a session of the owner's own writes the workflow, pushes, reads the run with gh and repeats until it is green. No manager run. THE WORKFLOW, .github/workflows/habit-tracker.yml (not a protected path): runs on a push to re-create-from-scratch and on a pull request, only when a file under examples/habit_tracker/ or the workflow itself changes; one job on GitHub's Ubuntu machine; Node 22; Postgres 18 with initdb and pg_ctl on PATH (the tests start their own server from those binaries and refuse to run as root, so the job's user must not be root); then every command line of examples/habit_tracker/verify.txt, read from that file and run from the repo's root in order, so the list of commands stays in one place. No secret, no key and no deploy: the job reaches nothing of Render. Playwright on Linux may need its system packages; if it does, the workflow installs them and verify.txt is not changed for it (it is a protected path). IF A TEST FAILS ON 18 THAT PASSES ON 14: the session stops and reports it to the owner; that is AD-4's revisit line firing and his decision, not a thing to patch round. AFTER GREEN: the owner may ask Claude in chat to add one decision to the architecture notes that states the dev and CI setup in one place (asked 2026-12-10, his answer open). COST: GitHub Actions is free for a public repo on GitHub's own machines; the session reads GitHub's pricing page to confirm before the first push.",
+  "depends_on": [],
+  "done_means": "(1) .github/workflows/habit-tracker.yml exists on re-create-from-scratch and its job runs the command lines of examples/habit_tracker/verify.txt, read from that file. (2) A run of that workflow on GitHub for the tip of re-create-from-scratch is green, and its log shows Postgres 18 and Node 22. (3) The workflow holds no secret and no deploy step, and examples/habit_tracker/verify.txt is unchanged. (4) tasks.py lint passes.",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "summary": {
+    "why": "You agreed on 2026-12-10 to add GitHub Actions. Observed: the tests have never run on Postgres 18, which the live database uses, and a commit made outside a task is checked by nothing the repo records. If dropped, both stay as they are.",
+    "what": [
+      "GitHub runs the habit tracker's tests on every push that touches it.",
+      "The run uses Postgres 18, the version of the live database.",
+      "Your own Claude Code session writes it and pushes until the run is green."
+    ],
+    "outcome": "Every push shows a green or red mark on GitHub, and a difference between Postgres 14 and 18 is found before a deploy and not after.",
+    "scope": "Adds one workflow file. No product code, no test, no scenario and no verify.txt change.",
+    "risk": "Low. A red run blocks nothing by itself; the worst case is a test that fails on Postgres 18, which is what the run is for.",
+    "cost": "No builder run and no review: a session of your own, about 30 minutes with a few pushes. No token guess by the rule of 2026-12-10, since no finished task of this kind exists and no manager agent runs. GitHub Actions is free for a public repo."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('Agree on adds a github actions'). Proposed: every field is a draft until the owner sets Ready.",
+  "source_chat": "",
+  "verified_by": [
+    "you"
+  ],
+  "may_edit": [],
+  "runs_as": "you",
+  "status": "Proposed",
+  "added": "2026-12-10",
+  "finished": "",
+  "tokens": null
+}
