@@ -114,8 +114,8 @@ change and no reviewer read it.)
 
 **A later slice does not change what an earlier scenario promises.** A slice may change how a
 scenario reaches its starting state, as sign-in changes "a signed-in user". It changes no sentence
-of a scenario an earlier slice made `@active` and no check behind its Then steps. A command of the product's
-`verify.txt` compares those Then steps with the commit the task's branch left, on every task. (Owner, 2026-12-10, at the sign-in slice, the first to touch earlier
+of a scenario an earlier slice made `@active` and no check behind its Then steps. Then steps and the checks
+they call are kept in a folder the manager's protected list marks `append-only`, so a task adds its own and changes none; only the owner changes an earlier one. (Owner, 2026-12-10, at the sign-in slice, the first to touch earlier
 scenarios.)
 
 ## What enforces each rule
@@ -131,7 +131,7 @@ broken twice, it gets a check that fails on the past case, and its row here chan
 | The owner verifies a line only when it needs him | once (task 217) | lint checks the field's form, not the choice |
 | A task is checked against what a builder can do before Ready | 3 times (tasks 189, 217, 220) | `checks.py needs`, when the builder starts, after Ready (task 229) |
 | No agent writes to anyone outside | once (task 220's run) | text only |
-| A later slice does not change what an earlier scenario promises | never | a command of the product's `verify.txt`, on every task from task 225 on; task 221 (mutation) before build step 3 |
+| A later slice does not change what an earlier scenario promises | never | the manager's protected list (`append-only` on the folder of Then steps), from task 225 on; task 221 (mutation) before build step 3 |
 | Code changes only inside a task | once (commit 10b8b71) | text only; task 227's CI shows a breach |
 
 ## The interview
