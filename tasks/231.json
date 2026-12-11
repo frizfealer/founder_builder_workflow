@@ -1,0 +1,49 @@
+{
+  "id": 231,
+  "title": "Habit tracker: the decisions page is renamed spec.md, every live file that names it follows, and a task may change it only when it says so",
+  "item": "Rename examples/habit_tracker/decisions.md to spec.md, change every live file that names the old path, and add the spec page to the manager's protected paths",
+  "motivation": "The owner, 2026-12-10 in chat: use cases, product rules, roadmap and vision belong in a spec, and 'Rename to spec.md after 225 merges ... Yes'. The page says of itself 'Builders read this page in place of a spec'; it was named decisions because the agent-spec skill fits only an LLM agent. The repo has two pages named decisions with different jobs (this one and root DECISIONS.md), and both the owner and Claude mixed them up that evening. The rule that his answers go on the working branch and not on a task's branch (DECISIONS.md, 2026-12-08) is text only; a protected path makes the existing check enforce it.",
+  "notes": "Written by Claude in chat on 2026-12-10 on the owner's word. Proposed: every field is a draft until the owner sets Ready. It waits for task 225, since tasks 224 and 225 name the old path. A TASK AND NOT A CHANGE FROM CHAT, by DECISIONS.md, 'Code changes only inside a task': the old name stands in comments of product code and tests. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): files, git and the verify commands only. A rename needs the old path in may_delete, or checks.py protected fails the branch; it is there. The manager's protected-paths.txt is itself protected and is in may_edit, as is the new spec page, which the task's own new line protects. Found nothing that will stop it. WHAT NAMES THE OLD PATH on 2026-12-10, outside tasks/: under examples/habit_tracker/, reference-flows.md, architecture-notes.md, spec_findings.json, features/coverage.md, features/questions.md, the 13 feature files, web/migrations/1796688000000_tracer.sql, web/app/api/account/route.ts, web/app/page.tsx, web/tests/check-in.test.ts and web/lib/account.ts, clock.ts and days.ts; the builder greps again, since task 224 and 225 add more. THE MIGRATION FILE has run on the live database: only its comment changes, and the builder first reads how node-pg-migrate tells that a migration has run (by its name, as far as Claude knows, not checked) and leaves the file alone if a changed file would be run again or refused. NOTHING ELSE CHANGES IN THE PAGE: its title and first paragraph say spec; every use case and rule keeps its number and its words, since 119 scenarios cite them; the Vision section the owner accepted on 2026-12-10 is already there. NOT THE BUILDER'S: root DECISIONS.md ('a product's decisions page') and the open task files that name the old path, which Claude in chat changes on the working branch after the merge; finished task files, the run reports and the reviews keep the old name as history. THE PROTECTED PATH: one line, named, examples/*/spec.md, so a task changes a product's spec only when its may_edit names it.",
+  "depends_on": [
+    {
+      "id": 225,
+      "soft": false
+    }
+  ],
+  "done_means": "(1) examples/habit_tracker/spec.md exists, moved with git mv so its history follows, and examples/habit_tracker/decisions.md is gone; its title and first paragraph call it the spec. (2) Apart from the title and first paragraph, the page's text is unchanged: every use case and rule has the number and words it had. (3) A grep for 'decisions.md' under examples/habit_tracker/, leaving out node_modules and build output, finds nothing, or only the migration file with the reason in the builder's report. (4) .claude/skills/manage/protected-paths.txt has the line 'named examples/*/spec.md' with a comment that says why, and the manager's tests pass. (5) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "manager"
+  ],
+  "summary": {
+    "why": "You said yes on 2026-12-10 to renaming the page to spec.md after task 225. Observed: two pages named decisions were mixed up that evening by both of us. If dropped, the product's spec keeps a name that says something else.",
+    "what": [
+      "The habit tracker's decisions page becomes spec.md, with its history.",
+      "Every live file that names the old path is changed; numbers of use cases and rules stay.",
+      "A task may change a product's spec only when the task says so, checked by the manager."
+    ],
+    "outcome": "The product has a page called its spec, and your answers in it cannot be changed by a task that was not allowed to.",
+    "scope": "Renames one page, changes the old name in about 25 files (comments in code, feature files, notes), and adds one line to the manager's protected paths. No behaviour changes.",
+    "risk": "Low. Text and comments only; the one file to take care with is a migration that has already run live, and the task leaves it alone if in doubt.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 200,000 to 400,000 agent tokens, the range for a small change to text by the rule of 2026-12-10."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('Yes' to the rename after 225). Proposed: every field is a draft until the owner sets Ready.",
+  "source_chat": "",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/protected-paths.txt",
+    "examples/habit_tracker/spec.md"
+  ],
+  "may_delete": [
+    "examples/habit_tracker/decisions.md"
+  ],
+  "runs_as": "build",
+  "status": "Proposed",
+  "added": "2026-12-10",
+  "finished": "",
+  "tokens": null
+}

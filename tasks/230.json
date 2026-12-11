@@ -1,0 +1,39 @@
+{
+  "id": 230,
+  "title": "Manager: an audit of its agent-facing text, each claim sorted into already enforced, enforceable, or a judgment call",
+  "item": "Read the manager's agent-facing text and root DECISIONS.md claim by claim and sort each claim into three groups: a script already enforces it, a check could enforce it, or it is a judgment call. Report the bytes in each group and a ranked list of checks to build. Delete nothing",
+  "motivation": "The owner, 2026-12-10 in chat, after the review of the habit tracker's first slice: 'Should we run the idea of no-prose and correct to remove text and try to switch to architecture, then types or lint, then tests, and docs last. (we cannot directly use the skill but can copy the idea)', then 'yes and put it as a high priority'. Measured that day: the agent-facing text is 145,649 bytes in 8 files, about 36,000 tokens: DECISIONS.md 11,731, CLAUDE.md 398, the manager's SKILL.md 43,708, commands/manage.md 51,611, agents/advisor.md 9,776, agents/builder.md 8,307, agents/reviewer.md 7,985 and references/task-fields.md 12,133. The manager's own text is 92% of it. 66 tests in tests/test_skill_text.py pin sentences of that text in place. Every mistake of the week of 2026-12-08 was answered with more text (six paragraphs in DECISIONS.md).",
+  "notes": "Written by Claude in chat on 2026-12-10 on the owner's word, as Backlog with high priority: nothing is asked of him until it leaves Backlog. THE IDEA, copied from two skills of pstack (cursor/plugins, by Lauren Tan, read 2026-12-10) and not the skills themselves, which make their changes directly: /no-prose sorts each claim of agent-facing text into restates code, mechanically enforceable, or a judgment call, turns the second group into checks and deletes the text a check replaces; /correct fixes a repeated mistake at the highest level that works, a structure with one supported way first, then a check whose message names the fix, then a test, and text last, and proves each check on a real past mistake. THIS TASK IS THE READING ONLY: the sorted list with bytes per group; for each enforceable claim, the check that would replace it and the past case it would have caught, from tasks/RUNS.md, tasks/reviews/ and tasks/misses/; for each test of test_skill_text.py, whether it guards behaviour or only wording. It deletes nothing and changes no skill: DECISIONS.md, 'What the repo keeps', has an agent propose a deletion and the owner approve it. WHAT FOLLOWS IT: one task per group of checks, largest saving first, each proved on a past case as task 229 is. LEFT OUT, with the reason: /no-prose's blinded test of the text that survives, 3 runs in each of 3 conditions on 1 or 2 tasks, so 9 to 18 full builds, about 4.8 to 9.5 million agent tokens at the median of 530,000 a task; and types, since the manager's rules are about task files and git. WHAT MAKES IT HARD: the manager is measured (eval/manage), so removing text can change how it behaves with no test noticing; the audit says for each deletion it proposes what would show a regression. TIMING, Claude's advice of 2026-12-10: draft it for Ready once task 229 has merged, the first use of this method here. Table 'What enforces each rule' in DECISIONS.md is its seed.",
+  "priority": "high",
+  "tags": [
+    "manager"
+  ],
+  "summary": {
+    "why": "You asked on 2026-12-10 to copy the idea of pstack's no-prose and correct skills and made it high priority. Measured: 145,649 bytes of agent-facing text, 92% of it the manager's, and this week's mistakes each added more. If dropped, the text keeps growing and nothing fails when an agent skips a line of it.",
+    "what": [
+      "A reading of the manager's text and DECISIONS.md, claim by claim, sorted into already enforced, enforceable, or judgment.",
+      "Bytes per group and a ranked list of checks to build, each tied to a past mistake.",
+      "It deletes nothing."
+    ],
+    "outcome": "You see how much of the text a check could replace and in what order, before any of it is touched.",
+    "scope": "A study first. No text is deleted and no check is written until it leaves Backlog and is drafted for Ready.",
+    "risk": "Low. It reads and lists.",
+    "cost": "Not estimated until it leaves Backlog."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word, as Backlog with high priority.",
+  "depends_on": [
+    {
+      "id": 229,
+      "soft": true
+    }
+  ],
+  "source_chat": "",
+  "done_means": "",
+  "verified_by": [],
+  "may_edit": [],
+  "runs_as": "build",
+  "tokens": null,
+  "status": "Backlog",
+  "added": "2026-12-10",
+  "finished": ""
+}
