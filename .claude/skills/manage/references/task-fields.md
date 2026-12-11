@@ -23,7 +23,7 @@ One JSON object per file, `tasks/<id>.json`, id zero-padded to 3 (`tasks/020.jso
 | `tokens` | `null`, or `{"agents": <int>, "main_session": "not recorded"}` | Manager |
 | `draft_note` | text, optional | Whoever drafted the fields |
 | `summary` | optional; `{"why", "what", "outcome", "scope", "risk", "cost"}`: `what` a list of 1 to 6 non-empty texts, the other four each non-empty text, `why` non-empty text, what the owner reads to say Ready, change or drop. The standard of each part is below the table. `tasks.py lint` rejects a summary that lacks one of the other four parts or holds an empty one, and a Proposed or Ready task with an id above 71 that has none; a task up to 71 passes with or without one. It rejects a `what` that is not a list, is empty, holds more than 6 entries or holds an entry that is not non-empty text, and a Proposed or Ready task with an id above 73 whose summary has no `what`; a task up to 73 passes with or without one. It rejects a Proposed or Ready task with an id above 99 whose summary `risk` starts with none of `Low.`, `Medium.` and `High.`; a task up to 99 passes with or without one. It rejects a `why` that is not non-empty text, and a Proposed or Ready task with an id above 202 whose summary has no `why`; a task up to 202 passes with or without one | Whoever drafts the task: the owner, the manager or the builder for a Proposed task |
-| `token_guess` | optional; `{"low": <int>, "high": <int>}`, the agent tokens the task is guessed to cost: the range the summary's cost states, made as **Cost** below says, in the field lint reads. `tasks.py lint` rejects any other shape and a low above its high; for a Proposed or Ready task, a low under the floor, `TOKEN_GUESS_FLOOR` in `scripts/tasks.py`; and a Proposed or Ready task that runs as build, iterate or measurement, was added after 2026-12-10, and has none. A task added up to 2026-12-10, the day task 229 was built, passes with or without it | Whoever drafts the task: the owner, the manager or the builder for a Proposed task |
+| `token_guess` | optional; `{"low": <int>, "high": <int>}`, the agent tokens the task is guessed to cost: the range the summary's cost states, made as **Cost** below says, in the field lint reads. `tasks.py lint` rejects any other shape and a low above its high; for a Proposed or Ready task, a low under the floor, `TOKEN_GUESS_FLOOR` in `scripts/tasks.py`; and a Proposed or Ready task that runs as build, iterate or measurement, was added after 2026-12-10, and has none. A task added up to 2026-12-10, the day task 229 merged, passes with or without it | Whoever drafts the task: the owner, the manager or the builder for a Proposed task |
 | `needs_you` | optional; `{"question", "recommendation", "leaves_open", "if_vetoed"}`, each non-empty text, required when status is Needs you. `leaves_open` is what the recommended answer leaves open, or `nothing`, to the standard of `Leaves open:` in step 9 of `commands/manage.md`. `tasks.py lint` rejects a `needs_you` without it, but for tasks 106 and 110, which a run that started before task 111 merged could park in the form before it | Manager |
 | `decided_for_you` | optional; list of `{"chosen", "rejected", "why", "would_change"}`, each text; `why` is one sentence, the reason for the choice. The manager writes `why` in every new entry; an entry written before task 68 has none, so `tasks.py lint` accepts an entry without it and rejects a `why` that is not non-empty text | Manager |
 | `outside_needs` | optional; list of distinct values from a fixed set, today only `claude-api`. `checks.py needs` runs one check per value before a builder starts; a failure parks the task | Owner; manager may draft |
@@ -117,11 +117,13 @@ fields.
 against what a builder started by the manager can do (`agents/builder.md`), from the task's text,
 so a Ready task a builder cannot do fails the lint the manager runs at its start. It fails a task
 whose `done_means` names an MCP server, since a builder has none (task 220), and one whose title,
-item or notes have a builder run or start to-tickets while `adds_tasks` is not true, since
-`checks.py protected` would refuse its slices (task 189); each message says what to change in the
-task. A mention of an MCP server after a negation in its own clause, as "No slice has a builder use
-an MCP server" (task 226), forbids one and passes. A task that runs as `you` is done in the owner's
-own session, and the check leaves it. Each
+item or notes have the task run, start, invoke or use to-tickets, or cut a build into slices, while
+`adds_tasks` is not true, since `checks.py protected` would refuse its slices (task 189); each
+message says what to change in the task. A mention of an MCP server forbids one and passes when a
+negation opens its clause, as "No slice has a builder use an MCP server" (task 226), or stands at
+most three words before it, as "does not use an MCP server"; a clause ends at a comma, colon,
+semicolon, full stop, numbered line, or a word such as until or when that opens another clause. A
+task that runs as `you` is done in the owner's own session, and the check leaves it. Each
 rule is fixed by a past case and passes the tasks built without trouble: `tests/test_ready_check.py`
 replays both on the task files as they stood when set Ready. The check catches only those shapes
 of text; whoever drafts a task or advises Ready still reads it against what a builder can do

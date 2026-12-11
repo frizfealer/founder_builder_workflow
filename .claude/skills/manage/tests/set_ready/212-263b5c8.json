@@ -1,0 +1,63 @@
+{
+  "id": 212,
+  "title": "Agent-spec and the architecture-notes template: say that the Systems table holds every system the agent's program reaches, the AI model included, not only the systems its tools reach",
+  "item": "Make agent-spec's definition of the Systems table and the architecture-notes template's External systems line agree with the café spec and with develop-architecture-notes step 3: a row, and a line, for every system the agent's program reaches, including one no tool calls, such as the AI model.",
+  "motivation": "Found by the reviewer of task 202 on 2026-12-05 (tasks/reviews/202-1.md, two pre-existing problems). Task 202 made develop-architecture-notes step 3 ask for one External systems line per row of the Systems table. But agent-spec defines that table as one row per system the agent's tools reach, while the café spec's table holds the AI model, which no tool reaches; and the notes template's placeholder asks for the tools that reach each system.",
+  "notes": "Drafted by the manager on 2026-12-05 from task 202's review. Proposed: every field is a draft until the owner sets Ready. The likely fix: .claude/skills/agent-spec/SKILL.md line 29 and .claude/skills/agent-spec/assets/claims.template.md line 9 say one row per system the agent's program reaches, through its tools or directly (the AI model); .claude/skills/develop-architecture-notes/assets/architecture-notes.template.md line 26 asks for the responsibility that reaches the system and the tools it uses, or none. The café spec and notes already follow this and stay as they are. No paid call.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) .claude/skills/agent-spec/SKILL.md and .claude/skills/agent-spec/assets/claims.template.md define the Systems table as one row per system the agent's program reaches, a system no tool calls included, and no sentence of agent-spec limits the table to systems the agent's tools reach. (2) The External systems placeholder of .claude/skills/develop-architecture-notes/assets/architecture-notes.template.md fits a system no tool reaches. (3) The café spec's claims.md is unchanged. (4) The verify.txt commands of each skill and eval folder the diff touches, and tasks.py lint, pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/agent-spec/SKILL.md",
+    ".claude/skills/agent-spec/assets/claims.template.md",
+    ".claude/skills/develop-architecture-notes/assets/architecture-notes.template.md"
+  ],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "agent-spec",
+    "architecture-notes"
+  ],
+  "tokens": null,
+  "status": "Ready",
+  "added": "2026-12-05",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/agent-spec/assets/claims.template.md",
+      "problem": "Line 9 defines the Systems table as one row per system the agent's tools reach, while the café spec's table holds the AI model, which no tool reaches, and develop-architecture-notes step 3 asks for a line per row."
+    },
+    {
+      "file": ".claude/skills/agent-spec/SKILL.md",
+      "problem": "Line 29 describes the Systems and tools part as each system the tools reach, the same narrower definition."
+    },
+    {
+      "file": ".claude/skills/develop-architecture-notes/assets/architecture-notes.template.md",
+      "problem": "Line 26's External systems placeholder asks for the responsibility that reaches the system and the tools it uses, which does not fit a system no tool reaches, such as the AI model."
+    }
+  ],
+  "summary": {
+    "why": "The spec skill says its Systems table lists only systems the agent's tools reach, but the café spec lists the AI model there too, and since task 202 the architecture-notes skill asks for one line per row. The reviewer of task 202 found this on 2026-12-05; it is a risk, not a failure seen in a run. If not done, the next spec written for a new product may leave the AI model out of the table, and the architecture pass then leaves it out of the notes too.",
+    "what": [
+      "The spec skill says the Systems table holds every system the agent's program reaches, including one no tool calls, such as the AI model.",
+      "The architecture-notes template's line for an outside system fits a system no tool reaches."
+    ],
+    "outcome": "The spec skill, the architecture-notes skill and the café spec give one rule for which systems are listed.",
+    "scope": "Changes two sentences of the agent-spec skill and one placeholder of the architecture-notes template. Leaves the café spec, its notes and every check alone.",
+    "risk": "Medium. It changes what the spec skill asks a spec to list; the worst case is a spec that lists a system the design does not need, which a review would show.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 60,000 to 150,000 agent tokens: task 202, a one-sentence skill change, used about 92,000."
+  },
+  "draft_note": "Drafted by the manager on 2026-12-05 from the pre-existing problems in task 202's review. Proposed: every field is a draft until the owner sets Ready. Set Ready by the owner on 2026-12-06.",
+  "decided_for_you": [
+    {
+      "chosen": "widen agent-spec's Systems table to every system the agent's program reaches, matching the café spec",
+      "rejected": "take the AI model out of the café spec's Systems table and narrow develop-architecture-notes back to systems the tools reach",
+      "why": "The café spec, its notes, check_systems.py and task 202's step 3 already follow the wider rule, so widening changes the fewest files and is the cheapest to undo.",
+      "would_change": "if you want the Systems table to hold only systems the agent's tools call."
+    }
+  ]
+}

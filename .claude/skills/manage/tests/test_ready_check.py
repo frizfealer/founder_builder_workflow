@@ -1,6 +1,8 @@
 """Task 229, part A: the Ready check in tasks.py lint refuses a Ready task a builder started by the
 manager cannot do. Its rules are fixed by the past cases, each task file as it stood in the commit
-that set it Ready, read from this repo's git history, and must pass the tasks built without trouble."""
+that set it Ready, and must pass the tasks built without trouble. Those files are copied, byte for
+byte, into set_ready/<id>-<commit>.json, so the replay runs in a shallow clone too; where the clone
+holds the commit, a test checks each copy against it."""
 import json
 import subprocess
 
@@ -10,9 +12,12 @@ import tasks
 from conftest import SKILL, TAGS, task
 
 REPO = SKILL.parents[2]
+SET_READY_DIR = SKILL / "tests/set_ready"
 
 # The commit that first set each past case Ready, from `git log -- tasks/<id>.json`.
 SET_READY = {220: "59286f6", 189: "bb0be70"}
+# The commit that set each past case Ready again, once the owner had fixed it.
+SET_READY_AGAIN = {189: "0636338", 220: "7df23f0"}
 # The 50 Done tasks with the highest ids, bar 189, 217 and 220, on 2026-12-10, when task 229 was built.
 # Pinned, so a task finished later that was set Ready with a lint failure does not break this test.
 BUILT_WITHOUT_TROUBLE = [223, 219, 215, 212, 211, 210, 209, 208, 203, 202, 201, 200, 199, 198, 197, 196, 195,
@@ -22,25 +27,30 @@ BUILT_WITHOUT_TROUBLE = [223, 219, 215, 212, 211, 210, 209, 208, 203, 202, 201, 
 NEVER_READY = {163}
 
 
-def git(*args, stdin=None):
-    return subprocess.run(["git", "-C", str(REPO), *args], input=stdin, capture_output=True, text=True,
-                          check=True).stdout
-
-
 def task_file_at(commit, task_id):
-    return git("show", f"{commit}:tasks/{task_id:03d}.json")
+    return (SET_READY_DIR / f"{task_id:03d}-{commit}.json").read_text()
 
 
 def versions_set_ready(task_id):
-    """[(commit, task)] for each commit of this repo in which tasks/<id>.json turned Ready, oldest first."""
+    """[(commit, task)] for each copied version of tasks/<id>.json that turned it Ready."""
+    return [(p.stem.split("-")[1], json.loads(p.read_text()))
+            for p in sorted(SET_READY_DIR.glob(f"{task_id:03d}-*.json"))]
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, check=True).stdout
+
+
+def versions_set_ready_in_history(task_id):
+    """{commit: bytes} for each commit of this clone in which tasks/<id>.json turned Ready."""
     path = f"tasks/{task_id:03d}.json"
-    commits = git("log", "--format=%H", "--reverse", "--", path).split()
-    found, before = [], None
-    for c in commits:
-        t = json.loads(task_file_at(c, task_id))
-        if t["status"] == "Ready" and before != "Ready":
-            found.append((c[:7], t))
-        before = t["status"]
+    found, before = {}, None
+    for c in git("log", "--format=%H", "--reverse", "--", path).decode().split():
+        data = git("show", f"{c}:{path}")
+        status = json.loads(data)["status"]
+        if status == "Ready" and before != "Ready":
+            found[c[:7]] = data
+        before = status
     return found
 
 
@@ -52,6 +62,15 @@ def lint_as_it_stood(tmp_path, capsys, task_id):
     (tmp_path / f"tasks/{task_id:03d}.json").write_text(task_file_at(SET_READY[task_id], task_id))
     code = tasks.main(["--root", str(tmp_path), "lint"])
     return code, capsys.readouterr().out
+
+
+@pytest.mark.parametrize("task_id", BUILT_WITHOUT_TROUBLE + sorted(SET_READY))
+def test_the_copies_match_the_history(task_id):
+    """Should hold, for each task the replay reads, exactly the versions that set it Ready, as the commits hold them; skipped in a shallow clone, which lacks them."""
+    if git("rev-parse", "--is-shallow-repository").strip() == b"true":
+        pytest.skip("a shallow clone lacks the commits that set the task Ready")
+    copies = {p.stem.split("-")[1]: p.read_bytes() for p in SET_READY_DIR.glob(f"{task_id:03d}-*.json")}
+    assert copies == versions_set_ready_in_history(task_id)
 
 
 def test_lint_fails_task_220_as_set_ready_for_its_mcp_server(tmp_path, capsys):
@@ -68,7 +87,8 @@ def test_lint_fails_task_189_as_first_set_ready_for_its_missing_adds_tasks(tmp_p
     code, out = lint_as_it_stood(tmp_path, capsys, 189)
     assert code == 1
     assert ("FAIL 189.json: a Ready task a builder cannot do: its title, item or notes have a builder run "
-            "to-tickets, which adds several Proposed tasks, and adds_tasks is not true, so checks.py protected "
+            "to-tickets or cut a build into slices, which adds several Proposed tasks, and adds_tasks is not "
+            "true, so checks.py protected "
             "would refuse the branch (task 189): set adds_tasks to true, or have the builder add one task") in out
 
 
@@ -116,19 +136,40 @@ def test_done_means_that_forbids_an_mcp_server_passes():
 
 
 @pytest.mark.parametrize("done_means", [
+    "(2) The builder does not use an MCP server.",
+    "(2) The service is made by hand, without Render's MCP server.",
+    "(2) The builder doesn't deploy through an MCP server.",
+])
+def test_a_negation_close_before_an_mcp_server_passes(done_means):
+    """Should pass a done_means whose negation stands at most three words before the MCP server it forbids."""
+    assert tasks.ready_problems(task(1) | {"done_means": done_means}) == []
+
+
+@pytest.mark.parametrize("done_means", [
     "The builder printed no key, and the service exists, made through Render's MCP server.",
     "(1) No key is printed. (2) The service is made through Render's MCP server.",
     "The builder uses no key; it deploys with the MCP server.",
+    "(2) No service exists until the builder makes it through Render's MCP server.",
+    "(2) The service is made without a key through Render's MCP server.",
+    "(2) Nothing is printed when the builder deploys with the MCP server.",
 ])
 def test_a_negation_in_another_clause_does_not_pass_an_mcp_server(done_means):
     """Should fail a done_means whose MCP server is needed, though a negation stands elsewhere in it."""
     assert any("needs an MCP server" in p for p in tasks.ready_problems(task(1) | {"done_means": done_means}))
 
 
+@pytest.mark.parametrize("text", [
+    "A builder runs to-tickets on the architecture notes.",
+    "Run to-tickets on the architecture notes.",
+    "The builder invokes the skill to-tickets with the spec.",
+    "Uses to-tickets to write the slices.",
+    "Cut the build of sign-in into slices with to-tickets.",
+    "This task cuts the roadmap's step 3 into slices.",
+])
 @pytest.mark.parametrize("field", ["title", "item", "notes"])
-def test_a_builder_running_to_tickets_needs_adds_tasks(field):
-    """Should fail a task whose title, item or notes have a builder run to-tickets, until adds_tasks is true."""
-    t = task(1) | {field: "A builder runs to-tickets on the architecture notes."}
+def test_a_task_that_runs_to_tickets_needs_adds_tasks(field, text):
+    """Should fail a task whose title, item or notes have it run to-tickets or cut a build into slices, until adds_tasks is true."""
+    t = task(1) | {field: text}
     assert any("set adds_tasks to true" in p for p in tasks.ready_problems(t))
     assert tasks.ready_problems(t | {"adds_tasks": True}) == []
 
@@ -139,8 +180,8 @@ def test_task_fields_describes_the_ready_check():
     for part in ["**The Ready check.** `tasks.py lint` also checks every Ready task that does not run as `you` "
                  "against what a builder started by the manager can do (`agents/builder.md`)",
                  "It fails a task whose `done_means` names an MCP server, since a builder has none (task 220), and "
-                 "one whose title, item or notes have a builder run or start to-tickets while `adds_tasks` is not "
-                 "true", "each message says what to change in the task",
+                 "one whose title, item or notes have the task run, start, invoke or use to-tickets, or cut a "
+                 "build into slices, while `adds_tasks` is not true", "each message says what to change in the task",
                  "`tests/test_ready_check.py` replays both on the task files as they stood when set Ready"]:
         assert part in t, part
 
@@ -148,5 +189,6 @@ def test_task_fields_describes_the_ready_check():
 def test_naming_to_tickets_without_a_builder_running_it_passes():
     """Should pass task 158's kind of text, which builds the means for a builder to start to-tickets without running it."""
     t = task(1) | {"title": "Manager: a builder can cut a build into slices with to-tickets",
-                   "notes": "(d) builder.md says when to start to-tickets; slices were cut by task 189 with to-tickets."}
+                   "notes": "(d) builder.md says when to start to-tickets; slices were cut by task 189 with to-tickets. "
+                            "Yes to to-tickets run by the manager."}
     assert tasks.ready_problems(t) == []

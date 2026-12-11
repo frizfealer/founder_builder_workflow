@@ -1,0 +1,45 @@
+{
+  "id": 223,
+  "title": "Manager: the task fields page says how a token guess is made and when a line is verified by you, as DECISIONS.md now does",
+  "item": "Bring .claude/skills/manage/references/task-fields.md in line with two rules the owner set in root DECISIONS.md on 2026-12-10: the standard of a summary's cost says a token guess is the middle half of the agent tokens of finished tasks of the same kind, never guessed from the size of the change, and says how many tasks it comes from; and the `verified_by` and `verifier_of_line` rows say a line is verified by `you` only when it needs his taste, his accounts or money, or a product choice.",
+  "motivation": "The owner, 2026-12-10 in chat: 'The cost mostly above your guess. Could you change the way you estimate', then 'Yes' to the new rule; and 'Ok, we can add it' to the rule on his lines. Measured that day: of 29 finished tasks with a guess, 16 ended above its top, 8 inside and 5 below, and task 219 used 349,517 against a guess of 50,000 to 150,000; all ten lines of task 217 waited on him and only line (4) needed him. Both rules are in DECISIONS.md, but the manager drafts tasks from task-fields.md, whose cost standard still reads 'the agent tokens of a named earlier task of similar size' and which says nothing on when a line is his.",
+  "notes": "Written by Claude in chat on 2026-12-10 on the owner's word. Proposed: every field is a draft until the owner sets Ready. task-fields.md is a protected path and tests/test_skill_text.py holds its cost standard word for word (line 509 on 2026-12-10), so may_edit names both. The numbers of 2026-12-10 (320,000 to 850,000 for the usual kind, 200,000 to 400,000 for a small change to text) are in DECISIONS.md with their date; the page should state the method and point there, not copy numbers that go stale. Not in this task: a script that prints the middle half for a kind of task from tasks/; draft it only if guesses made by hand keep missing. No paid call.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) The standard of cost in .claude/skills/manage/references/task-fields.md says a token guess is the middle half of the agent tokens of finished tasks of the same kind, read from tasks/ when the task is drafted, says how many tasks it comes from, is not made from the size of the change, takes the top of its range for a task that is the first of its kind or has a line the owner verifies, and names the paragraph of root DECISIONS.md that holds the current numbers. (2) The page says a line of done_means is verified by `you` only when it needs the owner's taste, his accounts or money, or a product choice, and that verifier_of_line names `you` on those lines alone. (3) No sentence of the page or of commands/manage.md says otherwise on either point. (4) The manager's tests and tasks.py lint pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/references/task-fields.md",
+    ".claude/skills/manage/tests/test_skill_text.py"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "manager"
+  ],
+  "tokens": null,
+  "status": "Ready",
+  "added": "2026-12-10",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/manage/references/task-fields.md",
+      "problem": "Its standard of cost lets a guess rest on one named earlier task, and it gives no rule for when a line of done_means is verified by `you`; root DECISIONS.md has stated both rules since 2026-12-10."
+    }
+  ],
+  "summary": {
+    "why": "You set two rules on 2026-12-10, and both were observed: 16 of 29 token guesses ended above their top, and all ten lines of task 217 waited on you when one needed you. They are in DECISIONS.md, but the manager drafts tasks from another page that still has the old wording. If not done, tasks the manager drafts keep the low guesses and keep putting whole tasks on you.",
+    "what": [
+      "The page the manager drafts from says a token guess comes from what finished tasks of the same kind cost.",
+      "The same page says a line is yours to verify only when it needs your taste, your accounts or money, or a product choice."
+    ],
+    "outcome": "Tasks drafted by the manager carry guesses you can plan with and wait on you only for the lines that need you.",
+    "scope": "Changes two places of one reference page of the manager and the test that holds its wording. No script, no command file and no task changes.",
+    "risk": "Low. It changes wording a drafter follows; a guess or a verifier you dislike is still yours to change before Ready.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 200,000 to 400,000 agent tokens, the range for a small change to text by the rule of 2026-12-10, from 8 finished tasks of that kind (median about 307,000)."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('Yes' to the estimate rule, 'Ok, we can add it' to the rule on his lines). Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-10 ('223 ready')."
+}

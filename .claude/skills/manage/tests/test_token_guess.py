@@ -73,6 +73,26 @@ def test_guess_refuses_a_tag_not_in_tags_txt(tmp_path, capsys):
     assert code == 2 and "'nope' is not a tag of tasks/tags.txt" in out
 
 
+def test_guess_runs_while_a_new_draft_fails_lint(tmp_path, capsys):
+    """Should give the guess while the draft it is for fails lint for want of token_guess, leaving that task out and saying so."""
+    draft = task(230, status="Proposed") | {"added": LATER, "tags": ["manager"]}
+    assert tasks.lint_task("230.json", draft, TAGS)
+    code, out = guess(tmp_path, capsys, [finished(150, 345_000), draft], "manager")
+    assert code == 0
+    assert out.splitlines() == ["tag manager: 1 finished task(s) from id 150 on",
+                                "middle half: 345,000 to 345,000",
+                                "median: 345,000",
+                                'token_guess: {"low": 345000, "high": 345000}',
+                                "left out 1 task(s) that fail tasks.py lint"]
+
+
+def test_the_cutoff_is_the_day_task_229_merged():
+    """Should hold TOKEN_GUESS_AFTER at the finished date of task 229 once it is Done, the merge date done_means (5) names."""
+    t = json.loads((SKILL.parents[2] / "tasks/229.json").read_text())
+    if t["status"] == "Done":
+        assert t["finished"] == tasks.TOKEN_GUESS_AFTER
+
+
 def test_guess_without_a_tag_prints_usage(capsys):
     """Should print the usage and exit 2 when no tag is given."""
     assert tasks.main(["guess"]) == 2
@@ -98,7 +118,7 @@ def test_lint_fails_a_later_draft_without_token_guess(status, runs_as):
 @pytest.mark.parametrize("t", [
     later(runs_as="you"),                                    # the owner's own task
     later(status="Backlog"), later(status="Done", finished="2026-12-12"),
-    task(1) | {"added": "2026-12-10"},                       # added on the day task 229 was built
+    task(1) | {"added": "2026-12-10"},                       # added on the day task 229 merged
 ], ids=["runs-as-you", "backlog", "done", "added-on-the-cutoff"])
 def test_lint_passes_a_task_the_rule_leaves_out(t):
     """Should pass, without token_guess, a task the owner runs, one not Proposed or Ready, and one added up to the cutoff."""

@@ -6,8 +6,9 @@ Usage, from the repo root:
                    check (ready_problems); exit 1 on a problem
   tasks.py list    all tasks as one table
   tasks.py guess <tag>   the count, middle half and median of the agent tokens of the finished tasks
-                   from id 150 on that carry the tag, and the token_guess they give; exit 1 when no
-                   such task has tokens recorded, 2 when the tag is not in tasks/tags.txt
+                   from id 150 on that carry the tag, and the token_guess they give; it reads the
+                   tasks that lint clean and says how many it left out; exit 1 when no such task
+                   has tokens recorded, 2 when the tag is not in tasks/tags.txt
   tasks.py next    the task the manager should take, or why there is none; exit 1 when there is none
   tasks.py batch [<n>]   up to n takeable tasks that can run at the same time, one per line, in
                    the order next would take them; n defaults to tasks_at_once in limits.json;
@@ -114,10 +115,11 @@ WHY = "why"
 WHY_FROM_ID = 203
 # token_guess: {"low": <int>, "high": <int>}, the agent tokens a task is guessed to cost, the field lint
 # reads where summary's cost holds the sentence for the owner (task 229). A Proposed or Ready task that
-# runs as one of TOKEN_GUESS_RUNS_AS and was added after TOKEN_GUESS_AFTER, the day task 229 was built,
+# runs as one of TOKEN_GUESS_RUNS_AS and was added after TOKEN_GUESS_AFTER, the day task 229 merged,
 # needs it; a task added up to that day passes with or without it. The added date, not the id, marks a
 # task as later here: tasks were drafted on the working branch on that day while task 229 was built, so
-# no id marked where the rule starts.
+# no id marked where the rule starts. tests/test_token_guess.py fails when tasks/229.json is Done with
+# another finished date, so a later merge moves this date with it.
 TOKEN_GUESS = "token_guess"
 TOKEN_GUESS_RUNS_AS = {"build", "iterate", "measurement"}
 TOKEN_GUESS_AFTER = "2026-12-10"
@@ -133,15 +135,24 @@ GUESS_FROM_ID = 150
 # replays both on each task file as it stood in the commit that set it Ready. A task that runs as you
 # is done in the owner's own session, so no rule applies to it.
 # A builder started by the manager has no MCP server (agents/builder.md); task 220's done_means needed one.
-# A mention after a negation in its own clause forbids an MCP server and passes, as task 226's line (4),
+# A mention forbids an MCP server and passes when a negation opens its clause, as task 226's line (4),
 # "No slice has a builder use an MCP server, spend money, ...", the line DECISIONS.md asks a drafter to
-# write. A clause ends at a comma, colon, semicolon, a full stop before a space, or a numbered line (n).
+# write, or stands at most three words before it, as "does not use an MCP server". A clause ends at a
+# comma, colon, semicolon, a full stop before a space, a numbered line (n), or a word that opens another
+# clause, so "No service exists until the builder makes it through Render's MCP server" fails.
 MCP = re.compile(r"\bMCP\b")
-CLAUSE_END = re.compile(r"[,:;]|\.\s|\(\d+\)")
-NEGATION = re.compile(r"\b(?:no|not|never|nor|without|cannot)\b|n't\b", re.I)
+CLAUSE_END = re.compile(r"[,:;]|\.\s|\(\d+\)|\b(?:until|unless|before|after|once|when|whenever|while|then|so|"
+                        r"because|but|if)\b", re.I)
+NEGATION_OPENS = re.compile(r"\s*(?:no|not|never|nor|none|nothing|without|cannot)\b", re.I)
+NEGATION_NEAR = re.compile(r"(?:\b(?:no|not|never|nor|without|cannot)\b|n't)(?:\s+\S+){0,3}\s*$", re.I)
 # A builder that runs to-tickets adds several Proposed tasks, which checks.py protected allows only
-# with adds_tasks; task 189's item and notes had a builder run it, with no adds_tasks.
-RUNS_TO_TICKETS = re.compile(r"\bbuilders?\s+(?:runs?|starts?)\s+to-tickets\b", re.I)
+# with adds_tasks; task 189's item and notes had a builder run it, with no adds_tasks. The text that has
+# the task run it: a form of run, start, invoke or use before to-tickets, or cut ... into slices, the words
+# agents/builder.md starts to-tickets on. "can" before either, or "to" before the verb, names the means
+# and passes, as task 158's "a builder can cut a build into slices" and "says when to start to-tickets".
+RUNS_TO_TICKETS = re.compile(r"(?<!\bcan )(?<!\bto )\b(?:runs?|running|starts?|starting|invokes?|invoking|uses?|"
+                             r"using)\s+(?:the\s+)?(?:skill\s+)?`?to-tickets\b"
+                             r"|(?<!\bcan )\bcut(?:s|ting)?\s+(?:\S+\s+){0,8}?into\s+slices\b", re.I)
 
 
 def task_path(root, task_id):
@@ -196,10 +207,11 @@ def _is_str_list(v):
 
 
 def needs_mcp(done_means):
-    """True when done_means names an MCP server in a clause with no negation before the mention."""
+    """True when done_means names an MCP server in a clause that a negation neither opens nor puts close
+    before the mention."""
     for clause in CLAUSE_END.split(done_means):
         m = MCP.search(clause)
-        if m and not NEGATION.search(clause[:m.start()]):
+        if m and not (NEGATION_OPENS.match(clause) or NEGATION_NEAR.search(clause[:m.start()])):
             return True
     return False
 
@@ -216,7 +228,8 @@ def ready_problems(t):
                     "(agents/builder.md; task 220): do that step in a session of the owner's first, and keep in "
                     "done_means only what a builder can then check")
     if not t.get("adds_tasks") and any(RUNS_TO_TICKETS.search(t[k]) for k in ["title", "item", "notes"]):
-        errs.append("its title, item or notes have a builder run to-tickets, which adds several Proposed tasks, "
+        errs.append("its title, item or notes have a builder run to-tickets or cut a build into slices, which adds "
+                    "several Proposed tasks, "
                     "and adds_tasks is not true, so checks.py protected would refuse the branch (task 189): set "
                     "adds_tasks to true, or have the builder add one task")
     return errs
@@ -823,6 +836,18 @@ def main(argv):
     except ValueError as e:
         print(f"FAIL {e}")
         return 1
+    if argv[0] == "guess":
+        if tag not in allowed_tags:
+            print(f"FAIL {tag!r} is not a tag of {TASKS_DIR}/{TAGS_FILE}: {', '.join(allowed_tags)}")
+            return 2
+        # A drafter runs guess for a task lint fails until it has its token_guess, so guess reads the tasks
+        # that lint clean on their own and does not wait for the rest.
+        clean = {name: t for name, t in tasks.items() if not lint_task(name, t, allowed_tags)}
+        lines = guess_lines(clean, tag)
+        print("\n".join(lines) if lines else f"no finished task from id {GUESS_FROM_ID} on carries the tag {tag}")
+        if len(clean) < len(tasks):
+            print(f"left out {len(tasks) - len(clean)} task(s) that fail tasks.py lint")
+        return 0 if lines else 1
     errs = lint(tasks, allowed_tags)
     if argv[0] == "lint":
         for err in errs:
@@ -835,13 +860,6 @@ def main(argv):
     if argv[0] == "list":
         print(table(tasks))
         return 0
-    if argv[0] == "guess":
-        if tag not in allowed_tags:
-            print(f"FAIL {tag!r} is not a tag of {TASKS_DIR}/{TAGS_FILE}: {', '.join(allowed_tags)}")
-            return 2
-        lines = guess_lines(tasks, tag)
-        print("\n".join(lines) if lines else f"no finished task from id {GUESS_FROM_ID} on carries the tag {tag}")
-        return 0 if lines else 1
     if argv[0] == "board":
         out, counts = board(root, tasks, allowed_tags)
         for s, n in counts.items():

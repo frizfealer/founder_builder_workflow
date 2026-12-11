@@ -1,0 +1,43 @@
+{
+  "source_chat": "",
+  "tokens": null,
+  "added": "2026-11-30",
+  "finished": "",
+  "runs_as": "build",
+  "id": 157,
+  "title": "Manager: a folder's checks also run when a path its reads.txt lists changes",
+  "item": "A skill folder and a product folder can list, in a reads.txt, the paths outside themselves that their checks read, and checks.py verify runs a folder's verify.txt when the branch changes that folder or a listed path; the BDD skill lists the café spec, and the café product gets its own verify.txt and reads.txt",
+  "motivation": "checks.py verify runs a skill's verify.txt only when the task's branch changes a file in that skill's folder. The café spec lives in the agent-spec skill's folder, and the checks that the scenario tests still match it (generate_features.py --check, the data file's check, the scenario run) are in the BDD skill's verify.txt. So a branch that changes only the spec runs agent-spec's two commands and never those checks; so far each spec task carried a done_means line for them, and a task drafted without it would merge with stale tests and no script would object (found by Claude in chat reading check_verify, 2026-11-30). The same holds for the café product (examples/cafe_reservation_agent): no verify.txt names its tests, which run only because a builder reports its test command. Evals already declare what they read in eval/<name>/reads.txt (task 143); the owner asked for one form across the steps.",
+  "notes": "OWNER'S ANSWERS, 2026-11-30 (chat): yes to the trigger living in the manager and not in agent-spec's verify.txt, the skill giving the manager the paths to watch; he asked for a uniform representation across steps, and Claude in chat recommended reads.txt at the file level, leaving the rule-level links (Backlog task 7) for later. WHAT CHANGES. (a) THE FORMAT: a reads.txt beside a verify.txt lists paths relative to the repo's root, one per line, a path ending in / covering the folder, comments with #; this is for skill and product folders. An eval's reads.txt keeps its present meaning and format (paths inside its skill, read by checks.py stale and tasks.py batch); the builder says in SKILL.md how the two differ, or brings them to one format if that changes no eval's result, and records which under Decided. (b) THE MANAGER: check_verify runs the verify.txt of each skill folder, eval folder and product folder whose own files, or a path its reads.txt lists, the branch's diff touches; each command still once however many lists hold it; verify.txt and reads.txt are read from the working branch, as verify.txt is today. A product folder is a folder under examples/ that holds a verify.txt. (c) THE FILES: .claude/skills/agent-spec-to-pytest-bdd/reads.txt lists .claude/skills/agent-spec/examples/cafe/spec/; examples/cafe_reservation_agent/verify.txt names the product's own test run with no model, and its reads.txt lists the café spec folder and the BDD skill's café example if the product's tests read it (the builder checks what they read). (d) PROTECTION: protected-paths.txt names the new reads.txt and verify.txt files as it names eval/*/reads.txt. KNOWN COST: a change to the café spec then also runs the BDD skill's three commands and the product's tests, about 65 seconds on the Mac and about 200 seconds in a cloud session. NOT IN THIS TASK: links from a rule to its tests and code; any change to an eval's stale check.",
+  "depends_on": [],
+  "done_means": "(1) A test of the manager in a temporary repo shows checks.py verify running a skill's verify.txt when the branch changes only a path that skill's reads.txt lists, and not running it when the branch changes neither the skill's folder nor a listed path. (2) The same for a product folder under examples/ that holds a verify.txt. (3) On the real repo, a branch that changes only a file under .claude/skills/agent-spec/examples/cafe/spec/ has the BDD skill's three commands and the café product's test command among those checks.py verify runs; a test or a recorded run shows it. (4) A command listed by several folders runs once. (5) protected-paths.txt names the new reads.txt and verify.txt files, and a test shows a branch that changes one without naming it in may_edit refused. (6) SKILL.md says what a reads.txt is for a skill, a product and an eval. (7) The stale check and tasks.py batch give the same answers as before for both evals; their tests pass unchanged or changed only for a format brought to one, which the builder records. (8) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/",
+    ".claude/skills/agent-spec-to-pytest-bdd/reads.txt",
+    "examples/cafe_reservation_agent/verify.txt",
+    "examples/cafe_reservation_agent/reads.txt"
+  ],
+  "priority": "high",
+  "tags": [
+    "manager",
+    "bdd"
+  ],
+  "status": "Ready",
+  "summary": {
+    "what": [
+      "A skill or a product can list the outside files its checks depend on.",
+      "The manager runs a folder's checks when a task changes that folder or anything on its list.",
+      "The BDD skill lists the café spec, so a spec change always runs the checks that the scenario tests still match it.",
+      "The café product gets its own list of checks, so its tests no longer depend on a builder naming them."
+    ],
+    "outcome": "A change to the café spec can no longer merge with scenario tests or product tests that were not run against it, whatever the task's own pass lines say.",
+    "scope": "Changes the manager's check script, its tests and its protected-files list, and adds three small list files. Leaves the evals' stale check, the skills' own checks and the product's code alone.",
+    "risk": "Low. The checks themselves do not change, only when they run. The cost is time: a spec change runs about 65 more seconds of tests on the Mac and about 200 in the cloud. Reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. About 300,000 to 500,000 agent tokens, near task 143 (431,411); estimates by Claude in chat have run low."
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-11-30 on the owner's yes (chat) to the manager running a skill's checks from a list the skill gives. Set Ready on that yes; priority high as a manager task that guards every later spec change."
+}

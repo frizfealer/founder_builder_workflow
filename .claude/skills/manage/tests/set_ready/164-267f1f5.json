@@ -1,0 +1,80 @@
+{
+  "id": 164,
+  "title": "Café spec: one reply from a call that got no answer on: the limit the request breaks, what is not known, and please call the café",
+  "item": "The café spec gives one reply for the whole situation from a hold, booking or release call that got no answer on: the agent sends no further call, and to the turn of that call and to every later request that would need a call or breaks a limit it says the limit the request breaks, if any, what could not be done or is not known, and asks the visitor to call the café",
+  "motivation": "Task 162's builder and review (tasks/reviews/162-1.md, minor problems 1 and 2) found two cases the café spec already left open before task 162's branch. (1) After a hold or release call that got no answer, the row for a party over 8 still asks for a new party size, which the new rule R-16 then refuses whatever size is given, while the booking tools ask for no new size after any call that got no answer; task 160's answer for a party over 8 covers only a booking call. (2) After a withdrawal whose release call got no answer, the withdrawal row says only 'nothing was booked', and the model ends the conversation there; no row says what the agent tells the visitor is not known. Task 159's prompt meets case (1). DECISIONS.md: fix the earliest artifact that is wrong.",
+  "notes": "Drafted by the manager in the run of 2026-12-01 from task 162's findings. The answers are the owner's: the builder of this task asks nothing and decides nothing about them. Before it is set Ready, the owner answers the two questions in the run report of 2026-12-01 (or in this file's notes); the build then applies them with agent-spec's update, adds a scenario for each case that changes the agent's behaviour, and brings the café feature files, data file and reference agent in line. The café agent's prompt, booking tools and booking system stay unchanged; a change there is a build slice of its own (task 159). The new words after a withdrawal's unanswered release call may need a judge question with recorded cases; if none exists, that sentence stays listed as unchecked, as R-16's words after a release call are. 2026-12-01 18:25 (owner, chat): ANSWERED, and set Ready. The owner answered the run's two questions and a third case with one principle, in his words: \"The principle should be both the same answer as users ask for 10 people, plus please call the cafe. Can we apply that to other cases, where the booking system does not answer?\" and \"All of these are the similar case. Can we always provide the users the similar fallback reply after a second try, e.g. Report the limitation if possible (max = 10) and status (we cannot cancel), and please call the café\". His \"10\" stands for the spec's limit, which is and stays 8 (R-02). On the withdrawal he chose the run's answer: \"tell the users the case and make it to call the cafe is correct\". THE RULE, as Claude in chat put it to him and he said yes to: from the turn a hold, booking or release call gets no answer, the agent sends no further hold, booking or release call in the conversation. Its reply to that turn, and to every later request that would need such a call or breaks a limit, has three parts: (a) the limit the request breaks, if any: at most 8 people, a start on the hour or the half hour, a start at least 30 minutes and at most 60 days from now; it asks for no new party size and no new time; (b) the status, which is what the row for the unanswered call says today: the table could not be held, it is not known whether the table was booked, or the hold could not be released; (c) please call the café. A request that needs no call and breaks no limit keeps its own row (for example a request to change a reservation that exists). WHAT THAT CHANGES, case by case, as shown to him: a hold call that got no answer, and a release call that got no answer during a change, now also ask the visitor to call the café; a withdrawal whose release call got no answer says the hold could not be released, that nothing was booked, and asks the visitor to call the café, and the conversation goes on; a booking call that got no answer is unchanged; a party over 8 after any of the three calls gets the maximum, the status and the request to call, and no request for a new size; a yes to the proposal shown before a change that an unanswered call stopped gets \"the change could not be made\", the status and the request to call, not \"the visitor may ask again\" (the advisor's point in tasks/advice/162-2.md, rules.md rows at lines 127 and 128), while a change that failed with every call answered keeps \"may ask again\"; a time in between or a start outside the window after such a call states its limit first. THE SECOND TRY IS NOT IN THIS TASK: the owner's \"after a second try\" is recorded in task 163, which starts with his architecture pass; this task writes the reply with no call repeated, and task 163 later adds the repeat in front of the same reply. The builder asks nothing and decides nothing about these answers; where the rule as written here leaves a case with two rows or none, the builder reports it and does not decide it. Rows the rule covers may be merged or removed, since the rule is written once on the group of states.",
+  "depends_on": [
+    {
+      "id": 162,
+      "soft": true
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) agent-spec's update applies the owner's answers of 2026-12-01 in this file's notes to the café spec, with the interview log recording them; agent-spec's check passes on the spec. (2) The spec says once, in a claim in the owner's words and one rule on the group of states from a hold, booking or release call that got no answer on, that the agent sends no further hold, booking or release call, and that its reply to the turn of that call and to every later request that would need such a call or breaks a limit says the limit the request breaks, if any (at most 8 people; a start on the hour or the half hour; a start inside the allowed window), asks for no new party size or time, says what could not be done or is not known for the call that got no answer, and asks the visitor to call the café. (3) The rows of \"What the agent does\" agree with that rule in each case of the notes: a hold call and a release call during a change that got no answer ask the visitor to call the café; a withdrawal whose release call got no answer says the hold could not be released and nothing was booked, and asks the visitor to call the café; a party over 8 after any of the three calls is not asked for a new size; a yes to the proposal shown before a change that an unanswered call stopped is not told the visitor may ask again, while a change that failed with every call answered still is; the answer to a booking call that got no answer is unchanged. (4) A request that needs no call and breaks no limit keeps its row. (5) No situation from such a call on is answered by two rows or by none; rows the rule covers are merged or removed, and the builder's report gives the number of rules, rows and scenarios before and after. (6) spec/model.py lets the conversation go on after a withdrawal whose release call got no answer, and lets a party over 8 follow each kind of unanswered call; scenarios show each case whose behaviour changes, at least: a hold call with no answer, a release call with no answer during a change, a withdrawal whose release call got no answer followed by a later request, a party over 8 after a hold call with no answer, a yes to the earlier proposal after such a call, and a time in between after such a call; the full scenario run with the reference agent and no LLM passes, and the drift check and the data file's check pass. (7) The café agent's prompt, its booking tools and the booking system are unchanged, no call is sent a second time, and the task makes no paid call; a new sentence that would need a judge question with no recorded cases is listed in unchecked_sentences.json and named in the builder's report. (8) The task's report states what follows: architecture pass needed, no; the build, one slice, task 159; the second try, task 163. (9) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "agent-spec",
+    "bdd",
+    "examples"
+  ],
+  "tokens": null,
+  "status": "Ready",
+  "added": "2026-12-01",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": ".claude/skills/agent-spec/examples/cafe/spec/rules.md",
+      "problem": "Lines 13 and 108: after a hold or release call that got no answer, the row for a party over 8 asks for a new party size, which no later row lets the agent use; and the withdrawal row (line 115 area) does not say what the agent tells the visitor is not known after a withdrawal whose release call got no answer."
+    },
+    {
+      "file": ".claude/skills/agent-spec/examples/cafe/spec/model.py",
+      "problem": "Lines 285-288: after a withdrawal whose release call got no answer, the model ends the conversation, so no later request is checked there."
+    }
+  ],
+  "summary": {
+    "what": [
+      "The café spec gets one reply for everything from a call to the booking system that got no answer on: the limit the request breaks if any, what could not be done or is not known, and please call the café.",
+      "That covers the three open cases: a party over 8, a withdrawal whose release call got no answer, and a yes to the earlier proposal.",
+      "A hold call and a release call during a change that got no answer now also ask the visitor to call the café.",
+      "Scenarios show each case whose behaviour changes, and the scenario tests follow."
+    ],
+    "outcome": "From any call that got no answer on, every request a visitor can make has one answer of one shape in the spec, so task 159's prompt change has nothing left to guess.",
+    "scope": "Changes the café spec and its scenario tests. Leaves the agent's prompt, the booking tools and the booking system alone. No call is sent a second time; that is task 163.",
+    "risk": "Medium. It changes what the agent says in two cases that exist today (a hold call and a release call during a change with no answer) and merges rows; a wrong merged row could pass review if it reads plausibly. The guard is that the rule is your own, the spec check fails on two rows or none, and the report counts rows before and after.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 900,000 to 1,400,000 agent tokens: task 162 used 970,179 for 1 rule, 1 row and 6 scenarios, and estimates by Claude in chat have run low."
+  },
+  "draft_note": "Drafted by the manager on 2026-12-01 from task 162's findings (its review's minor problems 1 and 2). done_means is left empty until the owner answers the two questions, since the pass lines depend on his answers (owner-fact: what the café's agent should say is his product decision). The R-14 rewording task 162's builder proposed was settled on the run advisor's ruling (tasks/advice/run-2026-12-01-1520.md): R-14 keeps its wording. 2026-12-01 18:25: the owner answered in chat; Claude in chat wrote the title, item, done_means, verified_by and summary from his answers and set the task Ready on his yes.",
+  "decided_for_you": [
+    {
+      "chosen": "a soft dependency on task 162",
+      "rejected": "a hard dependency, which would have the manager draft pass lines now (job d)",
+      "why": "Task 162 is Done in the same merge, and the pass lines cannot be drafted before the owner answers the cases.",
+      "would_change": "if the owner wants the manager to draft the lines from his answers once he gives them"
+    },
+    {
+      "chosen": "one Proposed task bundling the two open cases",
+      "rejected": "leaving the cases in the review file only",
+      "why": "Task 159's prompt meets the party-over-8 case, so the spec should answer it before that build slice.",
+      "would_change": "if the owner drops the cases as too rare to specify"
+    },
+    {
+      "chosen": "keep R-14's wording 'from now, on the café's clock' (tasks/advice/run-2026-12-01-1520.md, SETTLE)",
+      "rejected": "rewording R-14 to 'on the café's wall clock'",
+      "why": "The owner's wall-clock answer is already in C-34 and D-23, on which R-14 rests, no behaviour changes, and keeping the text leaves nothing to undo.",
+      "would_change": "if the owner asks for 'wall clock' in R-14's own sentence"
+    },
+    {
+      "chosen": "the reply is written with no call repeated; the owner's second try is recorded in task 163",
+      "rejected": "adding one repeat of the unanswered call to this task",
+      "why": "A repeat is safe only when the booking system gives the same result for the same call twice, which it does not today for a hold, a booking or a release; that changes the booking system, the booking tools and an architecture decision (AD-1, D2), so it starts with the owner's architecture pass.",
+      "would_change": "if the owner wants the reply held back until the repeat is built"
+    }
+  ]
+}
