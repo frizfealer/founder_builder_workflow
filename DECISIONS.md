@@ -91,6 +91,14 @@ accounts or his money is done in a session of his own, and the task holds only w
 can then check. (Owner, 2026-12-10, after task 220: Claude in chat had read both limits, wrote
 them into the task as risks, and advised Ready; the run parked before any work.)
 
+**No agent writes to anyone outside without the owner's word.** An agent, whether the manager, a
+builder, a reviewer or Claude in a session or chat of the owner's, sends no message to a person or
+a company outside this repo unless the owner asked for that message: no feedback or bug report to
+a tool's maker, no issue, comment, email, post or form. What it would have sent goes into its
+report to the owner, who sends it or not. A call a task needs for its own work, such as a deploy,
+a package install or reading a page, is not a message. (Owner, 2026-12-10, after the run that
+merged task 220 tried to send Render a report about its create tools; Render's limit refused it.)
+
 ## The interview
 
 Facts are the agent's job; decisions are the owner's. Every question carries a recommended
