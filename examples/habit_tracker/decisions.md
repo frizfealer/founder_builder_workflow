@@ -4,6 +4,15 @@ Builders read this page in place of a spec (task 208). Each line names who decid
 accepted" means the owner said yes in chat to a recommendation by Claude. What the reference
 app does is described in `reference-flows.md`.
 
+## Vision
+
+Owner accepted, 2026-12-10.
+
+1. For a person building daily habits: mark each habit done in one tap and see the streak.
+2. A website with sign-in, so the history is on every device. An iOS app follows.
+3. Free for three active habits. More costs 3 US dollars a month or 20 a year. Export is always
+   free.
+
 ## (a) Version 1
 
 Use cases that are in (owner, 2026-12-06):
