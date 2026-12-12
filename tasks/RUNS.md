@@ -1,5 +1,171 @@
 # Manager runs
 
+## Run 2026-12-12 09:07
+
+Stopped because: no task to take.
+
+### Done
+- task 231: Habit tracker: the decisions page is renamed spec.md, every live file that names it follows, and a task may change it only when it says so; merge 724015f; tokens 179735 (task total 179735; main session: not recorded)
+- task 226: Habit tracker: cut build step 3 (habits, main screen, history, past days, streak, archiving, reordering, categories) into slices with to-tickets; merge 995afa1; tokens 589821 (task total 589821; main session: not recorded)
+- branch task/231 deleted, last commit 9e0ab8f6c2c1c46f6715e8a0d23fd31de8a7fe4d
+- branch task/226 deleted, last commit c1c0f6c65e46f524b99edb23a36ccd5c6097926f
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 231: 179735
+- task 226: 589821
+- total: 769556
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 231: chose no fix pass for the one minor finding of tasks/reviews/231-1.md (scenarios/records/225-files-read.txt now names spec.md) over reverting it, because the review says done_means line (3) requires the change and asks that it not be reverted; would change if you say builders' records of what they read keep the old name.
+- task 226: chose to leave minor finding 6 of tasks/reviews/226-1.md (ids written in the slices' text) off the fix pass over rewriting them, because checks.py new-tasks kept ids 234 to 246 at the merge; would change if another branch had added task files first.
+- task 226: chose to run the builder's check after the fix pass as `tasks.py lint && ! grep -l ...` over its `grep -c ...`, because grep -c exits 1 exactly when every count is 0, the case the check wants; would change if the counts were meant to be read by eye.
+- task 226: the fix pass made slices 234 and 235 depend hard on task 221 (mutation, in Backlog) over a soft dependency, because DECISIONS.md puts 221 before build step 3 and only a hard dependency holds a task back; would change if you want step 3 to start before 221.
+- task 226: the fix pass changed every mention of decisions.md in slices 234 to 246 to spec.md, because task 231 merged first; would change if none.
+
+### Parked
+- none.
+
+### Needs you
+- task 234 (Proposed): Habit tracker step 3, slice 1 of 5, product code: a user creates habits, and the main screen takes the look of version A. Ready, change or drop.
+  - Why: You use the habit tracker daily from build step 3, but today it can hold only the one habit every account starts with, and the look you picked from the prototype is not built. Seen, not only feared: the live page shows one habit, 'Read', and no way to add another. If dropped, no later slice of step 3 has a screen to build on.
+  - What:
+    - A user creates a habit with a name, a colour and an icon, and it comes first in the list.
+    - The main screen takes the look of version A of the prototype: today's date, how many are done, and a row per habit with its round button, icon, name and 13 week bars.
+    - A user with no habit is invited to create one, and a new account on the live site starts with none.
+    - The habit you already have live keeps its check-ins and gets a colour, an icon and a place.
+    - A handover page tells the test builder how to create habits and read the main screen.
+  - Outcome: On a local run a user can build a list of habits on the main screen in your chosen look, ready for the test builder and then your deploy.
+  - Scope: Changes the product's code and its handover page. No scenario, no step code and no spec page change; the six questions in the notes are answered on the spec page before Ready, and task 221 is finished first.
+  - Risk: Medium. It changes the main screen every earlier scenario reads and adds a change to the live database's tables; a mistake could fail the earlier scenarios, which the verify commands run, or lose your live check-ins at the deploy, which line (6) and the product's tests guard. Reverting one merge undoes it before the deploy.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 394,028 to 762,292 agent tokens, the middle half of the 25 finished tasks tagged implementation from 150 on (median 571,630); likely near the top, since it is the first look built from the prototype and the first change to live data.
+  - Slicing: to-tickets' questions for you: is the granularity right (5 slices, 13 tasks), is each blocking edge real, should any slice be merged or split? No slice needs new judge cases. Spec findings: the tracer's 'done on <day>' check reads only the last 7 days (task 238); the deletion scenario of feature 06 needs export (build step 7); spec.md does not say what a new account starts with (234 Q1); version A shows no icon though use case 1 asks for one (234 Q2); version B's 'share kept' may conflict with rule 13 (237 Q3). Product tasks list questions for you before Ready: 234 Q1-Q6, 237 Q1-Q5, 240 Q1-Q3, 242 Q1-Q5, 244 Q1-Q4. Slices 234 and 235 wait on task 221, now a hard dependency.
+- task 235 (Proposed): Habit tracker step 3, slice 1 of 5, step code: a fresh builder makes the scenarios of creating habits and of the main screen run in a browser. Ready, change or drop.
+  - Why: You ruled on 2026-12-07 that the builder of the product never writes its test code, and slice 1's product task (234) has no scenario of its own. It is a risk, not a failure seen: without this task, creating habits and the main screen are proven only by their own builder's tests.
+  - What:
+    - Step code that runs the eight scenarios of creating habits and of the main screen in a real browser, with their sentences unchanged.
+    - The earlier scenarios create their habit 'Read' themselves, since a new account no longer has it.
+    - A record that these scenarios failed on the product before slice 1, and a list of the files the builder read.
+  - Outcome: Slice 1 is proven by scenarios whose checks were written by someone who did not write the product, and it is ready for your deploy.
+  - Scope: Adds and changes test code beside the product and turns eight scenarios on. No product code, no sentence, and no check an earlier slice wrote change.
+  - Risk: Medium. If the product does not do what a scenario says, the task stops with a report and the fix goes back to a product builder, so the slice can take one more round; a weak check is what line (7)'s review guards against.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 369,193 to 1,026,978 agent tokens, the middle half of the 21 finished tasks tagged bdd from 150 on (median 812,416); tasks 217 and 225, the same step for the tracer and for sign-in, used 861,499 and 650,832.
+- task 236 (Proposed): Habit tracker step 3, slice 1 of 5, live: after your deploy, a builder checks the live address, and you check the main screen has the look of version A. Ready, change or drop.
+  - Why: You picked version A of the prototype for the main screen, and only your eye can say whether the built screen matches it. It is a check, not a fix of anything seen: without it slice 1's look is never compared with what you picked before four more slices build on that screen.
+  - What:
+    - You deploy slice 1 from a session of your own, with one click on Render.
+    - A builder checks the live site is up, refuses anyone not signed in, and passes the live scenario.
+    - The deploy guide records which commit is live and what you did.
+    - You sign in on the live site and compare the main screen with version A.
+  - Outcome: Slice 1 is live, and you have said whether the main screen has the look you picked.
+  - Scope: Adds records of the live run and a few lines to the deploy guide. No product code, no step code and no scenario change; nothing on Render is changed by an agent started by the manager.
+  - Risk: Low. The builder only reads the live site; the worst case is a broken deploy, which the health check shows and the version before keeps serving, as the deploy guide says.
+  - Cost: One builder run and one review, no Claude API calls, and no money beyond the 14.50 US dollars a month the hosting already costs. A guess of 200,000 to 707,252 agent tokens, from only 2 finished tasks tagged deployment from 150 on (median 417,717), its low raised to the floor; expect the top, since you verify a line (task 220, the tracer's live check, used 224,694).
+- task 237 (Proposed): Habit tracker step 3, slice 2 of 5, product code: the history view in the look of version B, and marking or clearing a past day there. Ready, change or drop.
+  - Why: Build step 3 promises each habit's history day by day and a way to mark a day you forgot, and neither exists: today only the last 7 days show and only today can change. Seen in the product as it stands; if dropped, a missed tap can never be put right and the streak slice has no past days to count.
+  - What:
+    - A history view in the look of version B: one row per habit across the last 90 days, stepping back 90 days at a time to one year ago.
+    - A click on a past day in that view marks it done or clears it.
+    - The server refuses a future day and a day older than one year, whatever the page sends.
+    - A handover page tells the test builder how to read and change a past day.
+  - Outcome: On a local run a user sees a year of each habit's history and can correct any day of it, ready for the test builder.
+  - Scope: Changes the product's code and its handover page. No scenario, no step code and no spec page change; the five questions in the notes are answered before Ready.
+  - Risk: Medium. It changes which days the server lets a user write; a mistake could let a future day or an older one be written, which the product's tests and the scenarios of task 239 check, and reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 394,028 to 762,292 agent tokens, the middle half of the 25 finished tasks tagged implementation from 150 on (median 571,630).
+- task 238 (Proposed): Habit tracker step 3, slice 2 of 5, your session: let the tracer's check of a habit 'done on a day' read the history view for a day outside the last 7. Ready, change or drop.
+  - Why: Found while cutting step 3: the test behind 'Read is done on <day>' looks only at the last 7 days on the main screen, and four past-day scenarios use the same words for days a year back or in the future. It is a sure stop, not only a risk: that test is in a folder no task may change, so slice 2's test builder would fail on those four and park.
+  - What:
+    - Your own session widens that one test so that a day outside the last 7 is read from the history view.
+    - A day the history view does not show counts as not done.
+  - Outcome: The four past-day scenarios can pass with their sentences unchanged, and every earlier scenario still passes.
+  - Scope: Changes one check written by the tracer, in a session of yours on the working branch. No product code and no sentence change.
+  - Risk: Medium. It changes what an earlier scenario's check reads; a mistake could make it pass when a day is wrong, which the earlier scenarios' run guards. Line (3) puts to you how a day the history view does not show is read. Reverting one commit undoes it.
+  - Cost: No builder run and no review: a short session of your own. No Claude API calls beyond your own session, whose use is not recorded.
+- task 239 (Proposed): Habit tracker step 3, slice 2 of 5, step code: a fresh builder makes the scenarios of the history view and of past days run in a browser. Ready, change or drop.
+  - Why: You ruled on 2026-12-07 that the builder of the product never writes its test code, and slice 2's product task (237) has no scenario of its own. It is a risk, not a failure seen: without this task the history view and past days are proven only by their own builder's tests.
+  - What:
+    - Step code that runs the nine scenarios of the history view and of past days in a real browser, with their sentences unchanged.
+    - A record that these scenarios failed on the product before slice 2, and a list of the files the builder read.
+  - Outcome: Slice 2 is proven by scenarios whose checks were written by someone who did not write the product.
+  - Scope: Adds test code beside the product and turns nine scenarios on. No product code, no sentence, and no check an earlier slice wrote change.
+  - Risk: Medium. If the product does not do what a scenario says, the task stops with a report and the fix goes back to a product builder; a weak check is what line (7)'s review guards against.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 369,193 to 1,026,978 agent tokens, the middle half of the 21 finished tasks tagged bdd from 150 on (median 812,416).
+- task 240 (Proposed): Habit tracker step 3, slice 3 of 5, product code: each habit's current and best streak, counted by day, on the main screen. Ready, change or drop.
+  - Why: Seeing the streak is half of the product's first line of vision, and the habit tracker shows none yet. It is missing, not broken; if dropped, the main screen never tells a user how long a habit has been kept.
+  - What:
+    - The server counts each habit's current run of days and its best run, so today not yet done never breaks it.
+    - Each habit's row on the main screen shows both, as version A does.
+    - A handover page tells the test builder where to read them.
+  - Outcome: On a local run each habit shows its current and best streak, and a corrected past day changes them at once.
+  - Scope: Changes the product's code and its handover page. No scenario, no step code and no spec page change; the three questions in the notes are answered before Ready.
+  - Risk: Medium. It adds a product rule, when a streak breaks; a wrong count could pass unnoticed by eye, which the product's tests and task 241's scenarios check, and reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 394,028 to 762,292 agent tokens, the middle half of the 25 finished tasks tagged implementation from 150 on (median 571,630); likely in the lower half, as it is the smallest slice of step 3.
+- task 241 (Proposed): Habit tracker step 3, slice 3 of 5, step code: a fresh builder makes the streak scenarios run in a browser. Ready, change or drop.
+  - Why: You ruled on 2026-12-07 that the builder of the product never writes its test code, and slice 3's product task (240) has no scenario of its own. It is a risk, not a failure seen: without this task the streak count is proven only by its own builder's tests.
+  - What:
+    - Step code that runs the five streak scenarios in a real browser, with their sentences unchanged.
+    - A record that these scenarios failed on the product before slice 3, and a list of the files the builder read.
+  - Outcome: Slice 3 is proven by scenarios whose checks were written by someone who did not write the product.
+  - Scope: Adds test code beside the product and turns five scenarios on. No product code, no sentence, and no check an earlier slice wrote change.
+  - Risk: Medium. If the product does not do what a scenario says, the task stops with a report and the fix goes back to a product builder; a weak check is what line (7)'s review guards against.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 369,193 to 1,026,978 agent tokens, the middle half of the 21 finished tasks tagged bdd from 150 on (median 812,416); likely in the lower half, with five scenarios.
+- task 242 (Proposed): Habit tracker step 3, slice 4 of 5, product code: a user edits, archives, restores and deletes a habit, and drags habits into order. Ready, change or drop.
+  - Why: Once you use the tracker daily, a habit's name or colour will need changing, an old habit will need putting away without losing its history, and the list will need ordering; none of that exists yet. Missing, not broken; if dropped, a habit can never be changed or removed after it is created.
+  - What:
+    - A user edits a habit's name, colour and icon, but not how it is tracked.
+    - A user archives a habit to hide it with its history kept, and restores it from a list of archived habits.
+    - A user deletes an archived habit after confirming, with all its days and no undo.
+    - A user drags habits into the order they want, and the order is kept.
+    - A handover page tells the test builder how to do each of these.
+  - Outcome: On a local run a user can change, put away, bring back, remove and order their habits.
+  - Scope: Changes the product's code and its handover page. No scenario, no step code and no spec page change; the five questions in the notes are answered before Ready.
+  - Risk: Medium. Deleting removes data with no undo; a mistake could delete a habit that is not archived, which the server's refusal and the product's tests guard, and nothing reaches your live data before your deploy; reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 394,028 to 762,292 agent tokens, the middle half of the 25 finished tasks tagged implementation from 150 on (median 571,630); likely near the top, with four kinds of change and a drag.
+- task 243 (Proposed): Habit tracker step 3, slice 4 of 5, step code: a fresh builder makes the scenarios of editing, archiving, deleting and ordering run in a browser. Ready, change or drop.
+  - Why: You ruled on 2026-12-07 that the builder of the product never writes its test code, and slice 4's product task (242) has no scenario of its own. It is a risk, not a failure seen: without this task editing, archiving, deleting and ordering are proven only by their own builder's tests.
+  - What:
+    - Step code that runs six scenarios of editing, archiving, deleting and ordering in a real browser, with their sentences unchanged.
+    - A record that these scenarios failed on the product before slice 4, and a list of the files the builder read.
+  - Outcome: Slice 4 is proven by scenarios whose checks were written by someone who did not write the product; the one deletion scenario that needs a downloaded file waits for build step 7.
+  - Scope: Adds test code beside the product and turns six scenarios on. No product code, no sentence, and no check an earlier slice wrote change.
+  - Risk: Medium. If the product does not do what a scenario says, the task stops with a report and the fix goes back to a product builder; a check that passes because a control is simply missing is what line (7)'s review guards against.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 369,193 to 1,026,978 agent tokens, the middle half of the 21 finished tasks tagged bdd from 150 on (median 812,416).
+- task 244 (Proposed): Habit tracker step 3, slice 5 of 5, product code: a user puts habits in categories and chooses one to see only its habits. Ready, change or drop.
+  - Why: You chose categories for version 1 on 2026-12-06, with a ready-made list of twelve, and the habit tracker has none yet. Missing, not broken; if dropped, a long list of habits cannot be narrowed to, say, the morning ones, and build step 3 is not finished.
+  - What:
+    - A ready-made list of twelve categories with icons of our own.
+    - A user creates categories of their own and puts a habit in one or several.
+    - Choosing a category above the list of today's habits shows only its habits.
+    - A handover page tells the test builder how to do each of these.
+  - Outcome: On a local run a user can group habits and narrow the main screen to one group, which completes build step 3 locally.
+  - Scope: Changes the product's code and its handover page. No scenario, no step code and no spec page change; the four questions in the notes are answered before Ready.
+  - Risk: Medium. It adds a product rule and a table of the user's own categories; a mistake could show one account's categories to another, which line (5)'s test guards, and reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 394,028 to 762,292 agent tokens, the middle half of the 25 finished tasks tagged implementation from 150 on (median 571,630).
+- task 245 (Proposed): Habit tracker step 3, slice 5 of 5, step code: a fresh builder makes the category scenarios run in a browser. Ready, change or drop.
+  - Why: You ruled on 2026-12-07 that the builder of the product never writes its test code, and slice 5's product task (244) has no scenario of its own. It is a risk, not a failure seen: without this task categories are proven only by their own builder's tests.
+  - What:
+    - Step code that runs the five category scenarios in a real browser, with their sentences unchanged.
+    - A record that these scenarios failed on the product before slice 5, and a list of the files the builder read.
+  - Outcome: Slice 5 is proven by scenarios whose checks were written by someone who did not write the product, and every scenario of build step 3 that can run now is on.
+  - Scope: Adds test code beside the product and turns five scenarios on. No product code, no sentence, and no check an earlier slice wrote change.
+  - Risk: Medium. If the product does not do what a scenario says, the task stops with a report and the fix goes back to a product builder; a weak check is what line (7)'s review guards against.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 369,193 to 1,026,978 agent tokens, the middle half of the 21 finished tasks tagged bdd from 150 on (median 812,416); likely in the lower half, with five scenarios.
+- task 246 (Proposed): Habit tracker step 3, live: after your deploy of all of step 3, a builder checks the live address, and you check the history view has the look of version B and the new screens read right. Ready, change or drop.
+  - Why: You use the tracker daily from build step 3, and only your eye can say whether the history view matches version B and whether the new screens read right. It is a check, not a fix of anything seen: without it step 3 may sit unchecked on the live site, or not be live at all.
+  - What:
+    - You deploy all of step 3 from a session of your own, with one click on Render.
+    - A builder checks the live site is up, refuses anyone not signed in, and passes the live scenario.
+    - The deploy guide records which commit is live and what you did.
+    - You sign in and look over the history view and the screens step 3 added.
+  - Outcome: Build step 3 is live, and you have said whether its screens look and read as you want.
+  - Scope: Adds records of the live run and a few lines to the deploy guide. No product code, no step code and no scenario change; nothing on Render is changed by an agent started by the manager.
+  - Risk: Low. The builder only reads the live site; the worst case is a broken deploy, which the health check shows and the version before keeps serving, as the deploy guide says.
+  - Cost: One builder run and one review, no Claude API calls, and no money beyond the 14.50 US dollars a month the hosting already costs. A guess of 200,000 to 707,252 agent tokens, from only 2 finished tasks tagged deployment from 150 on (median 417,717), its low raised to the floor; expect the top, since you verify a line.
+
 ## Run 2026-12-11 22:13
 
 Stopped because: no task to take.
