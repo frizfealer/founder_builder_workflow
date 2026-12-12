@@ -23,8 +23,11 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 66495,
+    "main_session": "not recorded"
+  },
+  "status": "Needs you",
   "added": "2026-12-12",
   "finished": "",
   "summary": {
@@ -44,5 +47,19 @@
     "low": 394028,
     "high": 762292
   },
-  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. The owner answered the five questions on 2026-12-12; Claude in chat wrote them into spec.md and set the task Ready on the owner's word ('yes 237'). Line (1) gained the dates across the top on the owner's word of 2026-12-12 ('could we add date on the x-axis?')."
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. The owner answered the five questions on 2026-12-12; Claude in chat wrote them into spec.md and set the task Ready on the owner's word ('yes 237'). Line (1) gained the dates across the top on the owner's word of 2026-12-12 ('could we add date on the x-axis?').",
+  "needs_you": {
+    "question": "checks.py consult: 'task 237: always park, without the advisor, as permission: the task wants something it is not allowed; the owner allows or refuses'. Line (7) removes the test switch that gives a new account the habit 'Read', and that switch's route is its own file, examples/habit_tracker/web/app/api/test/read-for-new-accounts/route.ts, which the working branch holds; the task has no may_delete, so the builder stopped before building anything. May task 237 delete that file?",
+    "recommendation": "Yes: add \"may_delete\": [\"examples/habit_tracker/web/app/api/test/read-for-new-accounts/route.ts\"] to tasks/237.json and set it Ready again. The rest of the switch (its code in web/lib/test-switches.ts, its caller, its tests and its sentences in test-handover.md) is edits to files that stay, and the step code already accepts a 404 from that route, so no scenario file changes.",
+    "leaves_open": "After the route is gone, the step code prints a harmless 404 warning in each scenario that calls startNewAccountsWithNoHabit; removing that call is step code, for task 239 or you, not this task.",
+    "if_vetoed": "Line (7) cannot be met as written: either drop line (7) from the task, or accept a route that always answers 404, which leaves the switch's file in place."
+  },
+  "decided_for_you": [
+    {
+      "chosen": "the builder stopped before building any line",
+      "rejected": "building lines (1) to (6) and (8) first and leaving line (7) for later",
+      "why": "work that cannot merge until the owner answers would be reviewed for nothing, and the brief said to stop on a deletion the task does not allow.",
+      "would_change": "the owner asking for the rest to be built while the deletion waits."
+    }
+  ]
 }
