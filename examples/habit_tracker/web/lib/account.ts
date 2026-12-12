@@ -45,7 +45,7 @@ export async function withAccount(
 
 /**
  * The account of a person who has signed in, made at their first request after sign-up with the time zone their
- * browser gives (decisions.md, rule 1), and with one habit, "Read", tracked as yes or no: until the habits slice
+ * browser gives (spec.md, rule 1), and with one habit, "Read", tracked as yes or no: until the habits slice
  * (build order step 3) a person cannot add a habit, and this is the one the tracer's fixed user has.
  */
 async function accountOfPerson(userId: string, email: string, request: Request): Promise<Account> {
@@ -80,7 +80,7 @@ export function isTimeZone(text: string): boolean {
   }
 }
 
-/** The time zone decides when the account's day ends (decisions.md, rule 1). */
+/** The time zone decides when the account's day ends (spec.md, rule 1). */
 export async function setTimeZone(account: Account, timeZone: string): Promise<Account> {
   if (!isTimeZone(timeZone)) throw new Error(`not a time zone: ${timeZone}`);
   await db().query("UPDATE accounts SET time_zone = $2 WHERE id = $1", [account.id, timeZone]);

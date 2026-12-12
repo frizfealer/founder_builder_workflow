@@ -42,12 +42,23 @@
     "examples/habit_tracker/decisions.md"
   ],
   "runs_as": "build",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-10",
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-12-12",
+  "tokens": {
+    "agents": 179735,
+    "main_session": "not recorded"
+  },
   "token_guess": {
     "low": 200000,
     "high": 400000
-  }
+  },
+  "decided_for_you": [
+    {
+      "chosen": "no fix pass: the one minor finding of tasks/reviews/231-1.md (scenarios/records/225-files-read.txt now names spec.md) is left as the branch has it",
+      "rejected": "a fix pass that reverts the record to the old name",
+      "why": "the review itself says done_means line (3) requires the change and asks that it not be reverted, so a fix pass would have nothing it may fix",
+      "would_change": "if the owner says records of what a builder read are history and keep the old name, which needs line (3) to name them as an exception"
+    }
+  ]
 }

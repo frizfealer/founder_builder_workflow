@@ -30,7 +30,7 @@ export function moveClockTo(instant: Date): void {
   if (globalThis.Date === state.RealDate) globalThis.Date = dateReadingTheClock(state.RealDate);
 }
 
-/** Today in a time zone: the day it is there now, a day ending at midnight there (decisions.md, rule 1). */
+/** Today in a time zone: the day it is there now, a day ending at midnight there (spec.md, rule 1). */
 export function today(timeZone: string): Day {
   return dayAt(now(), timeZone);
 }

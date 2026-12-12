@@ -1,5 +1,5 @@
 Feature: 2. A user checks a habit in for today, and undoes it
-  Use case 2 of decisions.md section (a): a user checks a habit in for today, and undoes it.
+  Use case 2 of spec.md section (a): a user checks a habit in for today, and undoes it.
   Also rules 1 (when a day ends), 5 (what is stored), 5b (a tap, yes or no) and 12 (a save
   that fails) of section (c). A tap on a count or a measure habit is in features 11 and 12.
 

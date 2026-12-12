@@ -1,5 +1,5 @@
 Feature: 6. A user edits, archives and restores a habit, and drags habits into the order they want
-  Use case 6 of decisions.md section (a): a user edits, archives and restores a habit, and drags
+  Use case 6 of spec.md section (a): a user edits, archives and restores a habit, and drags
   habits into the order they want. Archiving hides a habit and keeps its history. An archived
   habit can be deleted (rule 14). Also rules 5c (the tracking mode) and 14 (deleting a habit)
   of section (c). A changed goal (rule 6) is in features 8 and 11.

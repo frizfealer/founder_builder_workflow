@@ -1,5 +1,5 @@
 Feature: 12. A user tracks a habit by measure
-  Use case 12 of decisions.md section (a): a user tracks a habit by measure: an amount with a
+  Use case 12 of spec.md section (a): a user tracks a habit by measure: an amount with a
   unit the user names, against a daily goal. Also rules 5a (a done day), 5b (a tap, measure)
   5d (a measure) and 6 (a changed goal) of section (c).
 

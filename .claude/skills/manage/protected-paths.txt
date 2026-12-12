@@ -7,6 +7,10 @@
 
 # Direction
 named        DECISIONS.md
+# A product's spec page, which states the owner's decisions: a task changes it only when its
+# may_edit names it, so his answers are written into it on the working branch and not on a task's
+# branch (DECISIONS.md, "The owner's answer goes on the working branch"; task 215; task 231)
+named        examples/*/spec.md
 
 # Measurement, all skills
 named        .claude/skills/skill-iterate/scripts/grade.py

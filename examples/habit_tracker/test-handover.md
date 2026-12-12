@@ -110,7 +110,7 @@ link message above.
 email sent since the start, oldest first. A sign-in email's text holds its link on a line of its own; it is the only
 text in it starting with `http`, and it starts with the product's address followed by `/api/auth/magic-link/verify?`.
 
-**What sign-in does,** as decisions.md section (b) says:
+**What sign-in does,** as spec.md section (b) says:
 
 - A link signs in once: opened a second time, even by the same browser after signing out, it does not sign in.
 - A link stops working 15 minutes after it was sent, by the product's clock: move the clock (above) between asking for

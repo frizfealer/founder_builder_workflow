@@ -1,5 +1,5 @@
 Feature: 4. A user marks or clears a past day
-  Use case 4 of decisions.md section (a): a user marks or clears a past day. Also rules 4
+  Use case 4 of spec.md section (a): a user marks or clears a past day. Also rules 4
   (which days can be changed) and 4a (a day that is not due) of section (c).
 
   Background:

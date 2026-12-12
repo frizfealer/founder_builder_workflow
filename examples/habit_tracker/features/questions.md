@@ -1,10 +1,10 @@
 # Habit tracker scenarios: questions for the owner
 
-Lines of `../decisions.md` the builder of the scenarios (task 215) found unclear or in
+Lines of `../spec.md` the builder of the scenarios (task 215) found unclear or in
 conflict with another line. The builder answered none. Each names the line, what was unclear, and
 what the scenarios did until it was answered.
 
-The owner answered all sixteen in chat on 2026-12-08. The answers are in `../decisions.md` only,
+The owner answered all sixteen in chat on 2026-12-08. The answers are in `../spec.md` only,
 in the line each question names, marked "owner, 2026-12-08"; this file does not repeat them. The
 "Meanwhile" sentences describe the scenarios before the answer.
 

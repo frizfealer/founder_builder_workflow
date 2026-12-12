@@ -138,7 +138,7 @@ day. Do it in this order, in your own browser.
 1. **Google's sign-in client** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`). In Google Cloud Console
    (https://console.cloud.google.com), make or pick a project, then:
    - Under APIs & Services > OAuth consent screen, choose External, name the app "habit tracker" (the working name,
-     which stays while the client is in testing; decisions.md, section (b)), give your own address as the support and
+     which stays while the client is in testing; spec.md, section (b)), give your own address as the support and
      the contact address, and leave the publishing status at Testing. Under Test users, add your own Google address:
      while in testing, only test users can sign in with Google.
    - Under APIs & Services > Credentials, click Create credentials > OAuth client ID, choose Web application, and under

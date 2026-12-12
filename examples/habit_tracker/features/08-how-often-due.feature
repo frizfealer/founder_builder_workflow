@@ -1,5 +1,5 @@
 Feature: 8. A user sets how often a habit is due
-  Use case 8 of decisions.md section (a): a user sets how often a habit is due: every day,
+  Use case 8 of spec.md section (a): a user sets how often a habit is due: every day,
   chosen days of the week (any of the seven), a number per week, or a number per month. The
   streak counts the periods in which the goal was met. Also rules 2 (when a week starts),
   3 (when a streak breaks) and 6 (a changed goal) of section (c). A check-in on a day that is

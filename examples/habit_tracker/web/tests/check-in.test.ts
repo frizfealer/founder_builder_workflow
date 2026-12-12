@@ -93,7 +93,7 @@ describe("the check-in of one habit for today", () => {
   });
 
   test("test_tap_from_a_tab_that_is_behind_keeps_the_day_done", async () => {
-    // decisions.md, rule 5.
+    // spec.md, rule 5.
     await setTimeZone("America/New_York");
     await setClock("2026-01-25T12:00:00-05:00");
     const habitId = await theHabit();
@@ -120,7 +120,7 @@ describe("the check-in of one habit for today", () => {
   });
 
   test("test_day_ends_at_midnight_in_the_accounts_time_zone", async () => {
-    // decisions.md, rule 1.
+    // spec.md, rule 1.
     await setTimeZone("Asia/Tokyo");
     await setClock("2026-03-02T23:30:00+09:00");
     const habitId = await theHabit();
@@ -136,7 +136,7 @@ describe("the check-in of one habit for today", () => {
   });
 
   test("test_check_in_keeps_its_date_when_the_time_zone_changes", async () => {
-    // decisions.md, rule 1: a check-in is a date, not a moment.
+    // spec.md, rule 1: a check-in is a date, not a moment.
     await setTimeZone("Asia/Tokyo");
     // 08:00 on 20 March in Tokyo is 19:00 on 19 March in New York: a check-in kept as a moment would move a day back
     await setClock("2026-03-20T08:00:00+09:00");

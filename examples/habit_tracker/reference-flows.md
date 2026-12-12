@@ -157,7 +157,7 @@ offline. Since late 2026 it also backs up to the user's iCloud once a day.
 life, through the app store. The owner found otherwise on the Mac version (2026-12-07): there
 is no free version, and he had to pay, at least 2 US dollars, before he could use it. So the
 reference shows no free limit and no offer to pay inside the app; ours is designed in
-`decisions.md`.
+`spec.md`.
 
 ## Not looked at yet
 

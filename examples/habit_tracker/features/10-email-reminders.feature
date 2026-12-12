@@ -1,5 +1,5 @@
 Feature: 10. A user turns on an email reminder for a habit
-  Use case 10 of decisions.md section (a): a user turns on an email reminder for a habit.
+  Use case 10 of spec.md section (a): a user turns on an email reminder for a habit.
   Reminders are off until turned on. Also rule 10 (a reminder email) of section (c).
 
   Background:

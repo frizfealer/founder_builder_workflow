@@ -1,5 +1,5 @@
 Feature: 3. A user sees today's habits in a list, and each habit's history day by day
-  Use case 3 of decisions.md section (a): a user sees today's habits in a list, and each
+  Use case 3 of spec.md section (a): a user sees today's habits in a list, and each
   habit's history day by day. Also section (b), "Name and look": the first screen is the list
   of today's habits, and the history view shows 90 days of each habit; and section (a): a done
   habit stays in place. Also rules 4 (the history view's days) and 4a (a day that is not due)

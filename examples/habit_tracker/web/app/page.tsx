@@ -7,7 +7,7 @@ import { SignInScreen } from "./sign-in";
 
 // The list of today's habits, or the choice to sign in when no one is signed in. It shows only what the server
 // answered and holds no rule: "today" and every day's state come from GET /api/today, and a tap shows its result only
-// once the server has stored it (decisions.md, rule 12). The look is plain until a later slice puts on the one chosen
+// once the server has stored it (spec.md, rule 12). The look is plain until a later slice puts on the one chosen
 // from the prototype. Every control is named by its visible text or its label, which is how a test finds it.
 
 const MESSAGE_SECONDS = 5;

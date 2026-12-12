@@ -9,7 +9,7 @@ import { log } from "./log";
 
 // Sign-in (build order step 2; architecture notes, R3): Better Auth, keeping who has signed in in our own Postgres, with
 // Google and a link sent by email, both through the adapters of lib/google.ts and lib/email.ts. The rules of
-// decisions.md section (b), row "Account", are set here: a link signs in once and stops working 15 minutes after it
+// spec.md section (b), row "Account", are set here: a link signs in once and stops working 15 minutes after it
 // was sent; a sign-in lasts 30 days from the last visit; the same email address through either way is one person,
 // since Better Auth finds a person by their email address and links a Google account whose address Google has
 // verified. Better Auth reads time from Date, which a local or test run's moved clock sets (lib/clock.ts).

@@ -1,4 +1,4 @@
-// A day is a date with no time, written YYYY-MM-DD, as a check-in is stored (decisions.md, rule 1): it means the
+// A day is a date with no time, written YYYY-MM-DD, as a check-in is stored (spec.md, rule 1): it means the
 // same day in every time zone.
 export type Day = string;
 

@@ -1,6 +1,7 @@
-# Habit tracker: decisions
+# Habit tracker: spec
 
-Builders read this page in place of a spec (task 208). Each line names who decided it. "Owner
+This page is the habit tracker's spec: builders read it for what the product must do (task 208;
+named the decisions page until task 231). Each line names who decided it. "Owner
 accepted" means the owner said yes in chat to a recommendation by Claude. What the reference
 app does is described in `reference-flows.md`.
 

@@ -1,5 +1,5 @@
 Feature: 9. A user downloads their history as a file and loads such a file back
-  Use case 9 of decisions.md section (a): a user downloads their history as a file and loads
+  Use case 9 of spec.md section (a): a user downloads their history as a file and loads
   such a file back. Import reads our own export file only. Both are free. Also rule 11 (an
   import) of section (c). Export after a lapsed payment is in feature 7, and after deleting a
   habit in feature 6.

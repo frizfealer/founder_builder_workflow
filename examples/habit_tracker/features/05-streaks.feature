@@ -1,5 +1,5 @@
 Feature: 5. A user sees a habit's current and best streak
-  Use case 5 of decisions.md section (a): a user sees a habit's current and best streak. Also
+  Use case 5 of spec.md section (a): a user sees a habit's current and best streak. Also
   rules 3 (when a streak breaks) and 13 (the best streak) of section (c). Streaks of habits due
   per week or per month are in feature 8, and a changed goal in features 8 and 11.
 
