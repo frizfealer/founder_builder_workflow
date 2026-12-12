@@ -28,7 +28,7 @@
     "risk": "Low. Text and comments only; the one file to take care with is a migration that has already run live, and the task leaves it alone if in doubt.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 200,000 to 400,000 agent tokens, the range for a small change to text by the rule of 2026-12-10."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('Yes' to the rename after 225). Proposed: every field is a draft until the owner sets Ready.",
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('Yes' to the rename after 225). Set Ready on the owner's word in chat on 2026-12-12 ('226 and 231 ready'), after task 225 merged.",
   "source_chat": "",
   "verified_by": [
     "script",
@@ -42,7 +42,7 @@
     "examples/habit_tracker/decisions.md"
   ],
   "runs_as": "build",
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-10",
   "finished": "",
   "tokens": null,

@@ -28,7 +28,7 @@
     "risk": "Low. The worst case is a badly cut slice, which you see in its summary before you set it Ready.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 400,000 to 435,000 agent tokens, from the 2 finished tasks of this kind (179 used 398,626 and 189 used 435,303); with only two to go by, expect the top or above."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-10 after the review of the first slice. Proposed: every field is a draft until the owner sets Ready.",
+  "draft_note": "Written by Claude in chat on 2026-12-10 after the review of the first slice. Set Ready on the owner's word in chat on 2026-12-12 ('226 and 231 ready'), after task 225 merged.",
   "source_chat": "",
   "verified_by": [
     "script",
@@ -36,7 +36,7 @@
   ],
   "may_edit": [],
   "runs_as": "build",
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-10",
   "adds_tasks": true,
   "finished": "",
