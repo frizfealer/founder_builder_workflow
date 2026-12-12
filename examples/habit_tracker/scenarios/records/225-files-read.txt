@@ -1,0 +1,33 @@
+Task 225: the files its builder read, written by that builder on 2026-12-11. No file under examples/habit_tracker/web/
+was read, and neither task 224's branch diff nor its merge diff. The product was only installed (`npm ci`), started
+(`npm run start:local`, whose console lines were seen) and driven through the page and the HTTP API that
+test-handover.md gives.
+
+Task and direction
+- tasks/225.json
+- tasks/224.json, its done_means only, for the four things its line (8) asks test-handover.md to give
+- DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+
+The product's pages, not its source
+- examples/habit_tracker/test-handover.md
+- examples/habit_tracker/decisions.md: only the lines a search for sign-in, account and "30 days" found (rows "Account"
+  and "Name and look" of section (b), rule 1, rule 9)
+- examples/habit_tracker/features/07-sign-in-payment-free-limit.feature
+- examples/habit_tracker/features/02-check-in-today.feature
+- examples/habit_tracker/features/coverage.md: its head (tags) and the table of lines with no tag of their own
+- examples/habit_tracker/verify.txt
+- examples/habit_tracker/DEPLOY.md: only the lines a search for the live address found
+
+The test code and its records
+- examples/habit_tracker/scenarios/README.md, package.json, playwright.config.ts, before-slice.mjs, .gitignore
+- examples/habit_tracker/scenarios/steps/check-in.steps.ts, fixtures.ts, parameters.ts, product.ts, screens.ts,
+  tracker.ts
+- examples/habit_tracker/scenarios/records/220-live-run.txt (its head)
+- examples/habit_tracker/scenarios/test-results/*/error-context.md: Playwright's page snapshots of failed runs
+- the file list of commit 3411aec (task 217), to find how it kept its records
+
+The manager's protected paths
+- .claude/skills/manage/protected-paths.txt
+- .claude/skills/manage/scripts/checks.py: how `append-only` is read (matches, parse_list, check_protected)
+- .claude/skills/manage/tests/: the names of its files only

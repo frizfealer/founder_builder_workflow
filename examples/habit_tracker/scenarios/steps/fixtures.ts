@@ -1,27 +1,27 @@
 import { fileURLToPath } from 'node:url';
 import { createBdd, test as base } from 'playwright-bdd';
-import { keepLiveState, liveProduct, startLocalProduct, type Product } from './product';
+import { liveProduct, startLocalProduct, type Product } from './product';
 import { HabitTracker } from './tracker';
 
 /** The product's own folder, beside this one; PRODUCT_DIR puts another copy in its place (before-slice.mjs). */
 const PRODUCT_DIR = process.env.PRODUCT_DIR ?? fileURLToPath(new URL('../../web', import.meta.url));
 
-export const test = base.extend<{ product: Product; tracker: HabitTracker }>({
+/** What a scenario's visitor remembers from one step to the next. */
+export type Visitor = {
+  /** The sign-in link the visitor last opened or was sent, as "the same link" and "that email" name it. */
+  link?: string;
+};
+
+export const test = base.extend<{ product: Product; tracker: HabitTracker; visitor: Visitor }>({
   /**
-   * Each scenario gets a product of its own: with LIVE_URL, the deployed product, left with the time zone and the
-   * check-ins of today it had; otherwise a local one on a fresh database, thrown away after the scenario, because a
-   * scenario's Givens assume a fresh habit and only today's check-in can be written through the product.
+   * Each scenario gets a product of its own: with LIVE_URL, the deployed product, which a scenario can only open as
+   * a visitor who is not signed in, so it changes nothing there; otherwise a local one on a fresh database, thrown
+   * away after the scenario, because a scenario's Givens assume a fresh account.
    */
   product: [
     async ({}, use) => {
       if (process.env.LIVE_URL) {
-        const product = await liveProduct(process.env.LIVE_URL);
-        const restore = await keepLiveState(product);
-        try {
-          await use(product);
-        } finally {
-          await restore();
-        }
+        await use(await liveProduct(process.env.LIVE_URL));
         return;
       }
       const { product, stop } = await startLocalProduct(PRODUCT_DIR);
@@ -35,7 +35,20 @@ export const test = base.extend<{ product: Product; tracker: HabitTracker }>({
     { timeout: 6 * 60_000 },
   ],
   baseURL: async ({ product }, use) => use(product.url),
-  tracker: async ({ context, page }, use) => use(new HabitTracker(context, page)),
+  tracker: async ({ context, page, product }, use) => {
+    const tracker = new HabitTracker(context, page, product.url);
+    await use(tracker);
+    await tracker.close();
+  },
+  visitor: async ({}, use) => use({}),
 });
 
 export const { Given, When, Then } = createBdd(test);
+
+/**
+ * Ends the scenario as skipped on the live product, whose clock never moves and which has no test switch and no
+ * stand-in (AD-5): a step that needs one of them, or a sign-in, which needs the stand-ins, calls this first.
+ */
+export function needsTestSwitches(product: Product, what: string): void {
+  test.skip(product.live, `Left out on the live product: ${what} (AD-5, test-handover.md).`);
+}

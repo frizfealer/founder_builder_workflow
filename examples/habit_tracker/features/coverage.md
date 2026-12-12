@@ -65,7 +65,7 @@ stated by scenarios of a use case, named here by title:
 | Line of decisions.md | File | Scenarios |
 |---|---|---|
 | Section (b), row "Name and look": first screen and history view | 03 | The first screen is the list of today's habits; The history view shows each habit's history day by day |
-| Section (b), row "Account": sign-in required, with Google or a link sent by email | 07 | Sign-in is required; A visitor signs in with Google; A visitor signs in with a link sent by email; A link sent by email signs in once; A link sent by email stops working 15 minutes after it was sent |
+| Section (b), row "Account": sign-in required, with Google or a link sent by email; a sign-in lasts 30 days from the last visit, the user can sign out, and one email address is one account | 07 | Sign-in is required; A visitor signs in with Google; A visitor signs in with a link sent by email; A link sent by email signs in once; A link sent by email stops working 15 minutes after it was sent; A sign-in lasts 30 days from the user's last visit; The same email address through Google and through a link is one account; A signed-in user can sign out |
 | Section (b), rows "Payment" and "Price", and "No lifetime price" | 07 | The free version allows three active habits, and a fourth brings the offer to pay; The prices are shown in settings, where the full version is offered; A user pays for the full version on the website |
 | Section (a), "A done habit stays in place" | 03 | A done habit stays in place |
 

@@ -2,18 +2,30 @@ import { spawn, execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
+import type { APIRequestContext } from '@playwright/test';
 
-/** What `GET /api/today` answers (test-handover.md): today in the account's time zone and each habit's last 7 days. */
+/**
+ * What `GET /api/today` answers (test-handover.md): the signed-in user's address, today in the account's time zone and
+ * each habit's last 7 days.
+ */
 export type Today = {
+  email: string | null;
   today: string;
   timeZone: string;
   habits: { id: string; name: string; days: { date: string; done: boolean }[] }[];
 };
 
+/** A Google account the stand-in for Google confirms (test-handover.md, "Signing in with Google"). */
+export type GoogleAccount = { email: string; name: string };
+
+/** An email the stand-in for the email service delivered (test-handover.md, "Reading the emails sent"). */
+export type Email = { to: string; subject: string; text: string };
+
 /**
- * The product under test, reached over the HTTP API that test-handover.md gives for a Given that need not go through
- * the page. `live` is true for the deployed product, whose clock cannot move and which has no test switches (AD-5):
- * those requests answer 404 there, so step code leaves them out on the live product.
+ * The product under test, with its test switches and its stand-ins for Google and the email service, reached over
+ * the HTTP API test-handover.md gives. They act for no one, so they need no sign-in. `live` is true for the deployed
+ * product, whose clock cannot move and which has no test switch and no stand-in (AD-5): those requests answer 404
+ * there, so step code leaves them out on the live product. What a user reads and changes goes through `UserApi`.
  */
 export class Product {
   constructor(
@@ -27,26 +39,6 @@ export class Product {
     } catch {
       return 0;
     }
-  }
-
-  today(): Promise<Today> {
-    return this.call('GET', '/api/today');
-  }
-
-  async habitId(name: string): Promise<string> {
-    const habit = (await this.today()).habits.find((h) => h.name === name);
-    if (!habit) throw new Error(`The fixed user has no habit named "${name}"`);
-    return habit.id;
-  }
-
-  /** Marks a habit done or not done today, today being the server's. */
-  async setDoneToday(name: string, done: boolean): Promise<void> {
-    const { today } = await this.today();
-    await this.call('PUT', `/api/habits/${await this.habitId(name)}/days/${today}`, { done });
-  }
-
-  async setTimeZone(timeZone: string): Promise<void> {
-    await this.call('PUT', '/api/account', { timeZone });
   }
 
   async clock(): Promise<Date> {
@@ -63,6 +55,21 @@ export class Product {
     await this.call('PUT', '/api/test/failing-check-ins', { on });
   }
 
+  /** While off, a request from someone who is not signed in acts for no one, as on the live product. Local runs only. */
+  async actForFixedUser(on: boolean): Promise<void> {
+    await this.call('PUT', '/api/test/fixed-user', { on });
+  }
+
+  /** Makes every sign-in with Google from now on confirm `account`, or, with null, confirm none. Local runs only. */
+  async confirmGoogleAccount(account: GoogleAccount | null): Promise<void> {
+    await this.call('PUT', '/api/test/google', { account });
+  }
+
+  /** Every email sent since the product started, oldest first. Local runs only. */
+  async emails(): Promise<Email[]> {
+    return (await this.call<{ emails: Email[] }>('GET', '/api/test/emails')).emails;
+  }
+
   private async call<T>(method: string, path: string, body?: unknown): Promise<T> {
     const response = await fetch(new URL(path, this.url), {
       method,
@@ -76,6 +83,49 @@ export class Product {
 }
 
 /**
+ * The HTTP API a user's Given goes through, for what need not go through the page. It acts for whoever the browser
+ * `request` belongs to is signed in as: the browser's cookies are the sign-in (test-handover.md, "Through the HTTP API").
+ */
+export class UserApi {
+  constructor(
+    private readonly request: APIRequestContext,
+    private readonly url: string,
+  ) {}
+
+  today(): Promise<Today> {
+    return this.call('GET', '/api/today');
+  }
+
+  /** What `GET /api/today` answers this browser: 200 when it is signed in, 401 when it is not. */
+  async todayStatus(): Promise<number> {
+    return (await this.request.get(new URL('/api/today', this.url).href)).status();
+  }
+
+  async habitId(name: string): Promise<string> {
+    const habit = (await this.today()).habits.find((h) => h.name === name);
+    if (!habit) throw new Error(`The user has no habit named "${name}"`);
+    return habit.id;
+  }
+
+  /** Marks a habit done or not done today, today being the server's. */
+  async setDoneToday(name: string, done: boolean): Promise<void> {
+    const { today } = await this.today();
+    await this.call('PUT', `/api/habits/${await this.habitId(name)}/days/${today}`, { done });
+  }
+
+  async setTimeZone(timeZone: string): Promise<void> {
+    await this.call('PUT', '/api/account', { timeZone });
+  }
+
+  private async call<T>(method: string, path: string, body?: unknown): Promise<T> {
+    const response = await this.request.fetch(new URL(path, this.url).href, { method, data: body });
+    const text = await response.text();
+    if (!response.ok()) throw new Error(`${method} ${path} answered ${response.status()}: ${text}`);
+    return JSON.parse(text) as T;
+  }
+}
+
+/**
  * The deployed product at `url`. Fails as "down", not as failing scenarios, when its health check does not answer
  * 200 (test-handover.md, rules for a test run, rule 1).
  */
@@ -84,23 +134,6 @@ export async function liveProduct(url: string): Promise<Product> {
   const status = await product.health();
   if (status !== 200) throw new Error(`The live product at ${url} is down: GET /api/health answered ${status || 'nothing'}`);
   return product;
-}
-
-/**
- * Remembers the live account's time zone and each habit's state today, and gives back a function that puts them back,
- * so a live run leaves the owner's own check-in of today and his time zone as it found them. Check-ins of the day are
- * put back only while that day is still today: no other day can be written.
- */
-export async function keepLiveState(product: Product): Promise<() => Promise<void>> {
-  const before = await product.today();
-  return async () => {
-    await product.setTimeZone(before.timeZone);
-    if ((await product.today()).today !== before.today) return;
-    for (const habit of before.habits) {
-      const doneBefore = habit.days.find((d) => d.date === before.today)?.done ?? false;
-      await product.setDoneToday(habit.name, doneBefore);
-    }
-  };
 }
 
 const UP_LINE = 'The habit tracker is up at';

@@ -1,62 +1,120 @@
 import type { BrowserContext, Page } from '@playwright/test';
-import { TodayScreen } from './screens';
+import { UserApi } from './product';
+import { SignInScreen, openHabitTracker } from './screens';
+import { TodayChecks } from './thens/tracer-checks';
 
 /**
- * The browser tabs a scenario's user has the habit tracker open in, and which one they are looking at. A tab is
- * opened at the habit tracker only when a step first needs it, so a Given that moves the clock or sets a check-in
- * through the HTTP API comes before the page is loaded, as test-handover.md asks.
+ * The browser a scenario's visitor or user has the habit tracker open in: its tabs, the one they are looking at, and
+ * its cookies, which are the sign-in. A tab is opened at the habit tracker only when a step first needs it, so a Given
+ * that moves the clock or sets a check-in through the HTTP API comes before the page is loaded, as test-handover.md
+ * asks.
  */
 export class HabitTracker {
-  private readonly tabs: Page[];
+  private tabs: Page[];
   private current: Page;
+  /** The browsers this object started, which `close` closes; Playwright closes the scenario's own. */
+  private readonly started: BrowserContext[] = [];
 
   constructor(
-    private readonly context: BrowserContext,
+    private context: BrowserContext,
     firstTab: Page,
+    private readonly url: string,
   ) {
     this.tabs = [firstTab];
     this.current = firstTab;
   }
 
-  async screen(): Promise<TodayScreen> {
+  /** The HTTP API, acting for whoever this browser is signed in as. */
+  get api(): UserApi {
+    return new UserApi(this.context.request, this.url);
+  }
+
+  async screen(): Promise<TodayChecks> {
     return this.opened(this.current);
   }
 
-  async openTabs(count: number): Promise<TodayScreen[]> {
+  /** The tab the visitor is looking at, as the sign-in screen; opened at `/` when no page is open in it yet. */
+  async signInScreen(): Promise<SignInScreen> {
+    const screen = new SignInScreen(this.current);
+    return this.current.url() === 'about:blank' ? screen.open() : screen;
+  }
+
+  /** The tab the visitor or user is looking at, with the habit tracker opened in it if no page is open there yet. */
+  async lookingAt(): Promise<Page> {
+    if (this.current.url() === 'about:blank') await openHabitTracker(this.current);
+    return this.current;
+  }
+
+  /** The user opens the habit tracker in the tab they are looking at, and sees whichever screen it shows them. */
+  async open(url?: string): Promise<void> {
+    await openHabitTracker(this.current, url);
+  }
+
+  async openTabs(count: number): Promise<TodayChecks[]> {
     while (this.tabs.length < count) this.tabs.push(await this.context.newPage());
     return Promise.all(this.tabs.slice(0, count).map((tab) => this.opened(tab)));
   }
 
   /** The user turns to tab `n`, counted from 1, as it is now, without reloading it. */
-  async useTab(n: number): Promise<TodayScreen> {
+  async useTab(n: number): Promise<TodayChecks> {
     this.current = this.tabs[n - 1];
     return this.opened(this.current);
   }
 
   /** The user opens the habit tracker again, in a new tab, and looks at it from now on. */
-  async openAgain(): Promise<TodayScreen> {
+  async openAgain(): Promise<TodayChecks> {
     this.current = await this.context.newPage();
     this.tabs.push(this.current);
-    return new TodayScreen(this.current).open();
+    return new TodayChecks(this.current).open();
   }
 
   /**
-   * Opens the habit tracker in a tab of its own, hands it to `look`, and closes it: what anyone opening the habit
-   * tracker now would see, whatever the tabs already open show. When `look` fails, the tab stays open, so the
-   * failed scenario's screenshot shows it.
+   * Opens a tab of its own, hands it to `use`, and closes it, whatever the tabs already open show. When `use` fails,
+   * the tab stays open, so the failed scenario's screenshot shows it.
    */
-  async lookAfresh(look: (screen: TodayScreen) => Promise<void>): Promise<void> {
+  async inNewTab(use: (tab: Page) => Promise<void>): Promise<void> {
     const tab = await this.context.newPage();
-    await look(await new TodayScreen(tab).open());
+    await use(tab);
     await tab.close();
   }
 
-  openScreen(): TodayScreen | undefined {
-    return this.current.url() === 'about:blank' ? undefined : new TodayScreen(this.current);
+  /** Hands `look` the habit tracker as anyone opening it now, signed in as this browser is, would see it. */
+  async lookAfresh(look: (screen: TodayChecks) => Promise<void>): Promise<void> {
+    await this.inNewTab(async (tab) => look(await new TodayChecks(tab).open()));
   }
 
-  private async opened(tab: Page): Promise<TodayScreen> {
-    const screen = new TodayScreen(tab);
+  /** Signs this browser in with Google in a tab of its own, so the user's tabs stay unopened. */
+  async signInWithGoogleAside(): Promise<void> {
+    await this.inNewTab(async (tab) => {
+      await (await new SignInScreen(tab).open()).signInWithGoogle();
+      // Signed in only if the habit tracker, opened again, shows the user's habits.
+      await new TodayChecks(tab).open();
+    });
+  }
+
+  /**
+   * From now on the visitor uses a browser of their own whose time zone is `zone`, with no tab open and no cookies,
+   * since a browser's time zone is set when it starts (test-handover.md, "The browser's time zone").
+   */
+  async useBrowserInTimeZone(zone: string): Promise<void> {
+    const browser = this.context.browser();
+    if (!browser) throw new Error('The scenario has no browser to start another of its kind from');
+    this.context = await browser.newContext({ baseURL: this.url, timezoneId: zone });
+    this.started.push(this.context);
+    this.current = await this.context.newPage();
+    this.tabs = [this.current];
+  }
+
+  openScreen(): TodayChecks | undefined {
+    return this.current.url() === 'about:blank' ? undefined : new TodayChecks(this.current);
+  }
+
+  async close(): Promise<void> {
+    for (const context of this.started) await context.close();
+  }
+
+  private async opened(tab: Page): Promise<TodayChecks> {
+    const screen = new TodayChecks(tab);
     return tab.url() === 'about:blank' ? screen.open() : screen;
   }
 }

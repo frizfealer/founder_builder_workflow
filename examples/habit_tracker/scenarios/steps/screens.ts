@@ -1,10 +1,11 @@
 import { expect, type Page } from '@playwright/test';
 
 /**
- * Every name the today screen shows, as test-handover.md ("Check-in for today") gives them and the page's
- * accessibility tree shows them: the one place step code takes them from, so a renamed control is one edit here.
+ * Every name the today screen shows, as test-handover.md ("Check-in for today", and "Sign-in" for the signed-in
+ * line) gives them and the page's accessibility tree shows them: the one place step code takes them from, so a
+ * renamed control is one edit here.
  */
-const todayNames = {
+export const todayNames = {
   habitsList: "Today's habits",
   doneToday: 'Done today',
   notDoneToday: 'Not done today',
@@ -13,9 +14,31 @@ const todayNames = {
   timeZoneField: 'Time zone',
   saveTimeZone: 'Save time zone',
   checkInNotSaved: 'The check-in was not saved. Please try again.',
+  signedInAs: (email: string) => `Signed in as ${email}`,
+  signOut: 'Sign out',
 };
 
-/** The page at `/`: the list of today's habits, each habit's last 7 days, and the account's time zone. */
+/** Every name the sign-in screen shows, as test-handover.md ("Sign-in") gives them. */
+export const signInNames = {
+  heading: 'Sign in',
+  withGoogle: 'Sign in with Google',
+  emailAddressField: 'Email address',
+  emailMeALink: 'Email me a sign-in link',
+};
+
+/**
+ * Opens `url` (the habit tracker's `/` unless a sign-in link is given), which ends at `/`, and waits until it shows
+ * one of its two screens: the today screen to someone signed in, the sign-in screen to anyone else.
+ */
+export async function openHabitTracker(page: Page, url = TodayScreen.path): Promise<void> {
+  await page.goto(url);
+  await expect(new TodayScreen(page).habitsList.or(new SignInScreen(page).heading)).toBeVisible();
+}
+
+/**
+ * The page at `/` for someone signed in: the list of today's habits, each habit's last 7 days, the account's time
+ * zone, and the signed-in line with "Sign out". Checks of what it shows are in `thens/`.
+ */
 export class TodayScreen {
   static readonly path = '/';
 
@@ -30,17 +53,6 @@ export class TodayScreen {
   /** The day the screen shows as today, as its heading reads, e.g. "Monday 2 March 2026". */
   async shownDay(): Promise<string> {
     return (await this.page.getByRole('heading', { level: 1 }).innerText()).trim();
-  }
-
-  async expectDoneToday(habit: string, done: boolean): Promise<void> {
-    const item = this.habitItem(habit);
-    await expect(item.getByRole('button', { name: habit, exact: true, pressed: done })).toBeVisible();
-    await expect(item.getByText(done ? todayNames.doneToday : todayNames.notDoneToday, { exact: true })).toBeVisible();
-  }
-
-  async expectDoneOn(habit: string, dayText: string, done: boolean): Promise<void> {
-    const lastSevenDays = this.page.getByRole('list', { name: todayNames.lastSevenDays(habit), exact: true });
-    await expect(lastSevenDays.getByText(todayNames.dayInLastSevenDays(dayText, done), { exact: true })).toBeVisible();
   }
 
   /**
@@ -61,14 +73,6 @@ export class TodayScreen {
     await expect(button).toBeEnabled();
   }
 
-  async expectCheckInNotSavedMessage(): Promise<void> {
-    await expect(this.status).toHaveText(todayNames.checkInNotSaved);
-  }
-
-  async expectMessageGoesAway(within: number): Promise<void> {
-    await expect(this.status).toHaveText(/^\s*$/, { timeout: within });
-  }
-
   async changeTimeZone(zone: string): Promise<void> {
     await this.timeZoneField.selectOption(zone);
     await this.page.getByRole('button', { name: todayNames.saveTimeZone, exact: true }).click();
@@ -78,21 +82,85 @@ export class TodayScreen {
     return this.timeZoneField.inputValue();
   }
 
-  private get habitsList() {
+  /** Clicks "Sign out" and waits for the sign-in screen, which the product shows once the sign-in has ended. */
+  async signOut(): Promise<void> {
+    await this.signOutButton.click();
+    await expect(new SignInScreen(this.page).heading).toBeVisible();
+  }
+
+  get habitsList() {
     return this.page.getByRole('list', { name: todayNames.habitsList, exact: true });
   }
 
-  private habitItem(habit: string) {
+  habitItem(habit: string) {
     return this.habitsList
       .getByRole('listitem')
       .filter({ has: this.page.getByRole('button', { name: habit, exact: true }) });
   }
 
-  private get status() {
+  get status() {
     return this.page.getByRole('status');
   }
 
-  private get timeZoneField() {
+  get timeZoneField() {
     return this.page.getByRole('combobox', { name: todayNames.timeZoneField, exact: true });
+  }
+
+  /** The signed-in line; its element also holds the "Sign out" button, so its text is matched as a part. */
+  signedInAs(email: string) {
+    return this.page.getByText(todayNames.signedInAs(email));
+  }
+
+  get signOutButton() {
+    return this.page.getByRole('button', { name: todayNames.signOut, exact: true });
+  }
+}
+
+/** The page at `/` for a visitor who is not signed in: the two ways to sign in and a status line. */
+export class SignInScreen {
+  constructor(readonly page: Page) {}
+
+  /** Opens `/` and waits for the sign-in screen, which a visitor who is not signed in sees there. */
+  async open(): Promise<this> {
+    await this.page.goto(TodayScreen.path);
+    await expect(this.heading).toBeVisible();
+    return this;
+  }
+
+  /**
+   * Clicks "Sign in with Google" and waits for the stand-in's answer: the browser comes back to `/`, signed in, or to
+   * this screen with a message saying why not (test-handover.md, "Signing in with Google").
+   */
+  async signInWithGoogle(): Promise<void> {
+    await this.withGoogleButton.click();
+    await expect(new TodayScreen(this.page).habitsList.or(this.message)).toBeVisible();
+  }
+
+  /** Asks for a sign-in link to `email` and waits for the status line to say it was sent, or why it was not. */
+  async askForLink(email: string): Promise<void> {
+    await this.emailAddressField.fill(email);
+    await this.emailMeALinkButton.click();
+    await expect(this.message).toBeVisible();
+  }
+
+  get heading() {
+    return this.page.getByRole('heading', { name: signInNames.heading, exact: true });
+  }
+
+  get withGoogleButton() {
+    return this.page.getByRole('button', { name: signInNames.withGoogle, exact: true });
+  }
+
+  get emailAddressField() {
+    return this.page.getByRole('textbox', { name: signInNames.emailAddressField, exact: true });
+  }
+
+  get emailMeALinkButton() {
+    return this.page.getByRole('button', { name: signInNames.emailMeALink, exact: true });
+  }
+
+  /** The status line once it holds a message; empty, it matches nothing. */
+  private get message() {
+    return this.page.getByRole('status').filter({ hasText: /\S/ });
   }
 }
