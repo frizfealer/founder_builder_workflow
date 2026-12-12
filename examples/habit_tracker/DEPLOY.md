@@ -38,12 +38,27 @@ The steps that still needed you:
 You also checked `/api/health` and a check-in on the page in your browser (step 4).
 
 Sign-in went live on 2026-12-12 (task 247): you made the five secrets of step 8, entered them in the Dashboard, and
-deployed commit `a1869c6`, which is the commit live since then. In your browser the address showed "Sign in" and no
+deployed commit `a1869c6`, which was live until slice 1 of build step 3 below. In your browser the address showed "Sign in" and no
 habit, `/api/today` showed `{"error":"sign in first"}`, and you signed in with Google and with an emailed link and
 signed out. The service's log showed `signed in, with Google`, `signed in, by a link sent by email` and
 `request refused, no signed-in account`, with no address and no link. A link opened a second time is refused
 (`INVALID_TOKEN`), and Resend refuses a link to any address but your Resend sign-up address (`validation_error`)
 while the sender is Resend's test sender.
+
+Slice 1 of build step 3 (tasks 234 and 235: creating habits, and the main screen in the look of version A) went live on
+2026-12-12 (task 236). Commit `98ac208` is live since then: the latest commit of the branch when you deployed it.
+
+| Step | Who | Tool |
+| --- | --- | --- |
+| Push the branch `re-create-from-scratch` at `98ac208` (step 2) | You | git |
+| Deploy it, which ran task 234's migration first (step 6) | You, in your own session | Manual Deploy > Deploy latest commit in the Render Dashboard |
+| Check that `/api/health` shows `{"ok":true}`, `/api/test/clock` and the new test switch `/api/test/read-for-new-accounts` show `{"error":"not found"}`, and the new `POST /api/habits` answers 401 with no sign-in and makes nothing | Task 236's builder, with no Render tool and no key | `curl`; its output is `scenarios/records/236-live-curl.txt` |
+| Run the scenarios against the live address (step 5): "Sign-in is required" passed, and the 24 that need a sign-in, a stand-in, the movable clock or a test switch were left out | Task 236's builder | `LIVE_URL=https://habit-tracker-lxog.onrender.com npm test` in `scenarios/`; its output is `scenarios/records/236-live-run.txt` |
+| Sign in and compare the main screen with `prototype/version-a.png`; your habit "Read" and its check-in from before the deploy were there | You, in your browser | — |
+
+The builder had no Render tool and could not read which commit Render shows as live; that it is `98ac208` rests on your
+report. The live product answering `POST /api/habits` at all, which no commit before task 234 did, shows it holds slice 1.
+The streak line under each habit's name, which version A shows, comes with slice 3 (task 240); you accepted that.
 
 ## What it costs each month
 
