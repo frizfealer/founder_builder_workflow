@@ -97,6 +97,9 @@ Owner, 2026-12-12, in answer to task 234's six questions.
 6. On a local test run only, a new account still gets "Read" until the step code of this slice
    (task 235) creates it itself. The task that builds the history view (task 237) then removes
    that setting.
+7. The week bars say which weeks they are (owner, 2026-12-12, after he saw slice 1 live: "the
+   date is not obvious"): under each row's 13 bars, the date of the first week's Monday at the
+   left and "this week" at the right. Built with the streaks (task 240).
 
 ### Build step 3, slice 2: the history view and past days
 
@@ -116,6 +119,10 @@ he said yes to points 2 and 5.
    the reference app.
 5. Buttons "Earlier 90 days" and "Later 90 days" step the view. The earliest page reaches one
    year before today and shows no older day.
+6. The history view shows its dates across the top (owner, 2026-12-12: "could we add date on
+   the x-axis?"): each month's name where the month starts, the day of the month above each
+   Monday, and today's column marked "Today". Each day's mark also gives its full date, such as
+   "Saturday 5 December 2026", when the pointer rests on it and to a screen reader.
 
 ## (b) Differences on purpose from the reference app
 
