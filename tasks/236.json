@@ -30,10 +30,13 @@
     "examples",
     "deployment"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 295697,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-12",
   "summary": {
     "why": "You picked version A of the prototype for the main screen, and only your eye can say whether the built screen matches it. It is a check, not a fix of anything seen: without it slice 1's look is never compared with what you picked before four more slices build on that screen.",
     "what": [
@@ -52,5 +55,31 @@
     "high": 707252
   },
   "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready, after his deploy. Set Ready by Claude in chat on 2026-12-12 on the owner's word ('236 Ready'), after he reported the push and the deploy done. owner_verified set by Claude in chat on 2026-12-12 on the owner's word: he signed in on the live address, saw the main screen and his habit 'Read' with its check-in, compared it with version-a.png, and accepted that the streak line under each name comes with slice 3 (task 240): 'I think that is fine as long as we built that later.'",
-  "owner_verified": "2026-12-12"
+  "owner_verified": "2026-12-12",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/236-1.md): line (2) still proves what it was written to prove with the test switch PUT /api/test/read-for-new-accounts answering 404 not found and 'changes nothing' shown by the code path",
+      "rejected": "RULING: FAILS",
+      "why": "the task's notes ask for test switches to answer not found live, the product answers 404 there by design, and a 401 sign-in refusal comes only from the branch of withAccount that runs no work.",
+      "would_change": "task 234 having added a third endpoint the record does not cover, or the owner saying line (2) means 401 from the test switch too."
+    },
+    {
+      "chosen": "the builder checked and recorded the test switch's live 404 as part of line (2)",
+      "rejected": "counting that 404 as a failure of line (2)'s '401'",
+      "why": "the switch is not an endpoint a user reaches and has no switches on the live product (AD-5); the advisor held it.",
+      "would_change": "a reading of line (2) as 401 for every endpoint, the test switch included."
+    },
+    {
+      "chosen": "DEPLOY.md names 98ac208 as live from the owner's report, and says so",
+      "rejected": "confirming the live commit on Render",
+      "why": "the builder has no Render tool and no key; the 401 from /api/habits shows only that slice 1 is served.",
+      "would_change": "the owner reading another live commit on Render."
+    },
+    {
+      "chosen": "a Proposed task (248) for DEPLOY.md's sentences on sharing the address and anyone checking the habit in",
+      "rejected": "leaving the review's pre-existing finding (tasks/reviews/236-1.md) in the review file",
+      "why": "the sentences are untrue since task 247 put sign-in live and would mislead the next reader of the guide.",
+      "would_change": "if the owner drops task 248."
+    }
+  ]
 }

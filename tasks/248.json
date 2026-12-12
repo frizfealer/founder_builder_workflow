@@ -1,0 +1,55 @@
+{
+  "id": 248,
+  "title": "Habit tracker: DEPLOY.md no longer says the live address is open to anyone, now that sign-in is live",
+  "item": "Rewrite the two places of examples/habit_tracker/DEPLOY.md that still describe the site before sign-in: the line under 'The live tracer' that says to share the address with no one, and the 'Before you start' paragraph that says anyone with the address can check the habit in until the deploy of step 8, so that both say sign-in has been live since 2026-12-12 (task 247) and what that changed.",
+  "motivation": "Found by the review of task 236 (tasks/reviews/236-1.md, pre-existing): 'Until the deploy of step 8, which turns sign-in on … Share the address with no one until then' has been out of date since task 247 put sign-in live.",
+  "notes": "Proposed by the manager on 2026-12-12 from the review of task 236. Text only: no product code, no step code, no scenario. The owner's earlier acceptance (2026-12-07, architecture notes R8) was bounded by 'until then', so the rewrite says that bound has passed; it does not decide anything new about who may have the address. No paid call.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) examples/habit_tracker/DEPLOY.md no longer says that anyone with the address can check the habit in, that live test runs add check-ins to the database, or that the address is to be shared with no one, as of today. (2) Its 'Before you start' section and its line under 'The live tracer' say that sign-in has been live since 2026-12-12 (task 247), so the address shows only a sign-in page to a visitor who is not signed in. (3) The change touches no file but examples/habit_tracker/DEPLOY.md. (4) tasks.py lint passes and the commands of examples/habit_tracker/verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "low",
+  "tags": [
+    "examples",
+    "deployment"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-12",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": "examples/habit_tracker/DEPLOY.md",
+      "problem": "Its line under 'The live tracer' says to share the address with no one, and its 'Before you start' paragraph says anyone with the address can check the habit in until the deploy of step 8; sign-in has been live since 2026-12-12 (task 247), so both describe a state that has ended."
+    }
+  ],
+  "summary": {
+    "why": "The deploy guide still says anyone with the live address can check your habit in, and tells you to share the address with no one. The review of task 236 found it; it has been untrue since sign-in went live in task 247. If not done, the guide misleads whoever reads it next about what the live site allows. Observed in the file, not a risk.",
+    "what": [
+      "The deploy guide says sign-in has been live since 2026-12-12, so a visitor who is not signed in sees only the sign-in page.",
+      "The guide drops the warnings that applied only before sign-in."
+    ],
+    "outcome": "The deploy guide describes the live site as it is.",
+    "scope": "Changes two paragraphs of one guide, examples/habit_tracker/DEPLOY.md. No code, no test, no scenario.",
+    "risk": "Low. A change to guide text only; nothing runs differently.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 200,000 to 400,000 agent tokens, the range DECISIONS.md gives for a small change to text (2026-12-10)."
+  },
+  "token_guess": {
+    "low": 200000,
+    "high": 400000
+  },
+  "draft_note": "Drafted by the manager on 2026-12-12 from the review of task 236 (pre-existing finding on DEPLOY.md). Proposed: every field is a draft until the owner sets Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "the rewrite says the 'share with no one' warning ended when sign-in went live",
+      "rejected": "keeping the address private as a standing rule, or asking the owner",
+      "why": "the guide itself bounded the warning with 'until then', the deploy of step 8, which task 247 made.",
+      "would_change": "if the owner wants the address kept private for another reason, which he says when he reads this task."
+    }
+  ]
+}
