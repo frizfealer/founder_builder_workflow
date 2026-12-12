@@ -131,7 +131,7 @@ broken twice, it gets a check that fails on the past case, and its row here chan
 | The owner verifies a line only when it needs him | once (task 217) | lint checks the field's form, not the choice |
 | A task is checked against what a builder can do before Ready | 3 times (tasks 189, 217, 220) | `tasks.py lint` on a Ready task, proved on tasks 220 and 189; no rule catches 217's case without a false alarm, which stays with the text (task 229) |
 | No agent writes to anyone outside | once (task 220's run) | text only |
-| A later slice does not change what an earlier scenario promises | never | the manager's protected list (`append-only` on the folder of Then steps), from task 225 on; task 221 (mutation) before build step 3 |
+| A later slice does not change what an earlier scenario promises | never | the manager's protected list (`append-only` on the folder of Then steps), from task 225 on; task 221 (mutation) after slice 1 of build step 3 (owner, 2026-12-12) |
 | Code changes only inside a task | once (commit 10b8b71) | text only; the habit tracker's GitHub Actions run tests every push and shows a breach, and does not block it (task 227) |
 
 ## The interview
