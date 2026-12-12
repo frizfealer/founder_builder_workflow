@@ -97,9 +97,10 @@ Render chose; the live one is https://habit-tracker-lxog.onrender.com. In your b
 
 1. Open the address followed by `/api/health`. It shows `{"ok":true}`. Anything else means the service cannot reach
    its database: bring the service's log to Claude.
-2. Open the address. With sign-in deployed it shows "Sign in" and no habit: sign in as step 8 says. Then, or before
-   sign-in was deployed, it shows today's date and one habit, "Read", not done.
-3. Click "Read". "Done today" appears beside it. Reload the page: it still says "Done today".
+2. Open the address. With sign-in deployed it shows "Sign in" and no habit: sign in as step 8 says. Then it shows
+   today's date and your habits, each with its round button. An account with no habit is invited to create one:
+   click "New habit", give it a name, and click "Create".
+3. Click a habit's round button. It fills with the habit's colour. Reload the page: it is still filled.
 4. Open the address followed by `/api/test/clock`. It shows `{"error":"not found"}`: the live clock cannot be moved
    (AD-5).
 
@@ -162,11 +163,11 @@ day. Do it in this order, in your own browser.
    - Open the address. It shows "Sign in", a button "Sign in with Google", a field "Email address" and a button "Email
      me a sign-in link", and no habit. The address followed by `/api/today` shows `{"error":"sign in first"}`.
    - Click "Sign in with Google" and choose your Google account. The page shows "Signed in as" your address, today's
-     date in your browser's time zone, and one habit, "Read": every new account starts with it until habits can be
-     added (build order step 3). Click "Sign out".
+     date in your browser's time zone, and your habits: an account made before build step 3 has the one habit
+     "Read", and one made since starts with none and is invited to create one. Click "Sign out".
    - Enter the address you signed up to Resend with and click "Email me a sign-in link". Open the link in the email
      that arrives within 15 minutes. You are signed in again. When that address is the one of your Google account,
-     this is the same account, with the same "Read".
+     this is the same account, with the same habits.
    - On the service's Logs page, lines such as `signed in, with Google` and `request refused, no signed-in account`
      appear, each with its time and with no address or link (architecture notes, R10).
    If a step fails, bring the service's log to Claude.

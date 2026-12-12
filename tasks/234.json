@@ -27,10 +27,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 662159,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-12",
   "summary": {
     "why": "You use the habit tracker daily from build step 3, but today it can hold only the one habit every account starts with, and the look you picked from the prototype is not built. Seen, not only feared: the live page shows one habit, 'Read', and no way to add another. If dropped, no later slice of step 3 has a screen to build on.",
     "what": [
@@ -49,5 +52,25 @@
     "low": 394028,
     "high": 762292
   },
-  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready; the six questions in the notes come first. The owner answered the six questions on 2026-12-12; Claude in chat wrote them into spec.md and into lines (1) and (2), and set the task Ready on the owner's word ('Yes 234 ready')."
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready; the six questions in the notes come first. The owner answered the six questions on 2026-12-12; Claude in chat wrote them into spec.md and into lines (1) and (2), and set the task Ready on the owner's word ('Yes 234 ready').",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/234-1.md (job c, line 5)",
+      "rejected": "RULING: FAILS",
+      "why": "The builder's tests prove the live half of line (5) as a chain of tested links joined by one call, newAccountsGetRead(), and the direct test was costly because the live-like product could not sign anyone in.",
+      "would_change": "lib/account.ts deciding by anything other than newAccountsGetRead(), a second place that gives a new account a habit, or the switch tests weakened."
+    },
+    {
+      "chosen": "left review 234-1's minor finding 3 (stale comments at examples/habit_tracker/scenarios/steps/screens.ts:53 and check-in.steps.ts:22) out of the fix pass; it stays in tasks/reviews/234-1.md for task 235",
+      "rejected": "fixing those comments in this task's fix pass",
+      "why": "Line (9) of done_means forbids this task to change any file under examples/habit_tracker/scenarios/, and task 235 writes the step code there.",
+      "would_change": "if the owner wants the comments fixed by a task of their own before 235."
+    },
+    {
+      "chosen": "no Proposed task for earlier problems",
+      "rejected": "a task for the prototype README's sentence that the look slice removes the folder",
+      "why": "The task's notes already settle it: the folder stays, and its removal after task 246 is a deletion for the owner.",
+      "would_change": "if the owner wants the README sentence corrected now."
+    }
+  ]
 }
