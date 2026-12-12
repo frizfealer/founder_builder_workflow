@@ -23,6 +23,68 @@ Result, scenario | where it failed | why:
 The tracer's six Then steps and their four checks are moved, not changed (task 225's line (2)); this run does not
 repeat task 217's review of them.
 
+The tracer's Then steps, run where each sentence is false, by the second builder (task/225-2) on 2026-12-11. Their
+text is unchanged, but they now run for a user signed in through the stand-in, and the helpers in steps/tracker.ts
+they reach their screens through were changed by this task, so each was run again. Same way as above: the feature
+below was put in features/ as 99-tracer-mutants.feature for one run of
+`npx bddgen && npx playwright test --grep "Tracer mutants"`, and then removed.
+
+Result, scenario | where it failed | why:
+- T1 | Then "Read" is done today                     | the "Read" button is not pressed
+- T2 | Then "Read" is not done today                 | the "Read" button is pressed
+- T3 | Then "Read" returns to done today             | the "Read" button is not pressed after the failed tap
+- T4 | Then the second tab shows "Read" done today   | the "Read" button of the second tab is not pressed
+- T5 | Then "Read" is done on Monday 2 March 2026    | "Monday 2 March 2026: done" is not in "Read, the last 7 days"
+- T6 | Then the user sees a short message that the check-in was not saved and to try again | the status line is empty
+6 failed, 0 passed, each at the Then named.
+
+Not run: "the message goes away by itself". Its sentence is false only when the product keeps the message, and no
+test switch or step makes it do that. Its check, read: the status line must be empty within 15 seconds
+(thens/tracer.ts, thens/tracer-checks.ts), so a message that stays fails it.
+
+The feature run:
+
+Feature: Tracer mutants, each Then false; every scenario must fail
+
+  Background:
+    Given a signed-in user
+    And the user has a yes-or-no habit "Read"
+    And today is Monday 2 March 2026 in the account's time zone
+
+  @active
+  Scenario: T1 done today, while not done
+    Given "Read" is not done today
+    Then "Read" is done today
+
+  @active
+  Scenario: T2 not done today, while done
+    Given "Read" is done today
+    Then "Read" is not done today
+
+  @active
+  Scenario: T3 returns to done, after a failed tap on a day not done
+    Given "Read" is not done today
+    And a check-in cannot be saved just now
+    When the user taps "Read" for today
+    Then "Read" returns to done today
+
+  @active
+  Scenario: T4 the second tab shows done, though it was not tapped and not reloaded
+    Given the user has the habit tracker open in two tabs, both showing "Read" not done today
+    When the user taps "Read" for today in the first tab
+    Then the second tab shows "Read" done today
+
+  @active
+  Scenario: T5 done on a day it was not done
+    Given "Read" is not done today
+    Then "Read" is done on Monday 2 March 2026
+
+  @active
+  Scenario: T6 the message that the check-in was not saved, after a tap that saved
+    Given "Read" is not done today
+    When the user taps "Read" for today
+    Then the user sees a short message that the check-in was not saved and to try again
+
 The feature run:
 
 Feature: Mutants, each Then false; every scenario must fail

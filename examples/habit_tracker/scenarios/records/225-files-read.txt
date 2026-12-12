@@ -1,7 +1,11 @@
-Task 225: the files its builder read, written by that builder on 2026-12-11. No file under examples/habit_tracker/web/
-was read, and neither task 224's branch diff nor its merge diff. The product was only installed (`npm ci`), started
+Task 225: the files its builders read, on 2026-12-11. Two builders worked on it: the first on branch task/225, the
+second on task/225-2, which took over the first one's work. Neither read a file under examples/habit_tracker/web/, nor
+task 224's branch diff or merge diff. The product was only installed (`npm ci`), tested with its own `npm test` as
+examples/habit_tracker/verify.txt runs it (only the summary of passed tests was seen), started
 (`npm run start:local`, whose console lines were seen) and driven through the page and the HTTP API that
 test-handover.md gives.
+
+The first builder (task/225)
 
 Task and direction
 - tasks/225.json
@@ -31,3 +35,35 @@ The manager's protected paths
 - .claude/skills/manage/protected-paths.txt
 - .claude/skills/manage/scripts/checks.py: how `append-only` is read (matches, parse_list, check_protected)
 - .claude/skills/manage/tests/: the names of its files only
+
+The second builder (task/225-2)
+
+Task and direction
+- tasks/225.json
+- DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- the commit subjects of `git log` on the working branch that name task 224, to find the commit before its merge
+
+The product's pages, not its source
+- examples/habit_tracker/test-handover.md, in full
+- examples/habit_tracker/decisions.md, in full
+- examples/habit_tracker/features/07-sign-in-payment-free-limit.feature
+- examples/habit_tracker/features/02-check-in-today.feature
+- examples/habit_tracker/features/coverage.md: the first builder's change to it
+- examples/habit_tracker/verify.txt
+
+The test code and its records
+- the diff of the first builder's commits (aecd19e, cccba1f), outside tasks/, and the names of the files the working
+  branch changed since that branch left it (none under examples/habit_tracker/)
+- examples/habit_tracker/scenarios/README.md, package.json, playwright.config.ts, .gitignore
+- examples/habit_tracker/scenarios/steps/check-in.steps.ts, fixtures.ts, parameters.ts, product.ts, screens.ts,
+  tracker.ts, sign-in.steps.ts, thens/tracer.ts, thens/tracer-checks.ts, thens/sign-in.ts
+- the working branch's steps/check-in.steps.ts (its head) and the Then steps and checks of it and of steps/screens.ts
+  that line (2)'s command compares
+- examples/habit_tracker/scenarios/records/225-before-slice.txt, 225-false-thens.txt, 225-live-mode-run.txt, and this
+  file
+
+The manager's protected paths
+- .claude/skills/manage/protected-paths.txt
+- .claude/skills/manage/verify.txt
+- .claude/skills/manage/scripts/checks.py: matches, parse_list and check_protected, and the names of its functions
