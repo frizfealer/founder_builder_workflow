@@ -320,11 +320,11 @@ def test_builder_says_when_it_starts_to_tickets_and_with_which_paths():
 
 # --- (3) the tracker note's slicing rules ----------------------------------------------------------
 
-def test_tracker_note_holds_the_five_slicing_rules():
-    """Should hold the five slicing rules of task 158's notes, each with the fact it rests on."""
+def test_tracker_note_holds_the_seven_slicing_rules():
+    """Should hold the seven slicing rules (five from task 158's notes, two from the owner, 2026-12-12), each with the fact it rests on."""
     note = text(REPO / "docs/agents/issue-tracker.md")
     rules = note[note.index("## Slicing rules"):note.index("## Triage labels")]
-    assert re.findall(r"(\d)\. \*\*", rules) == ["1", "2", "3", "4", "5"]
+    assert re.findall(r"(\d)\. \*\*", rules) == ["1", "2", "3", "4", "5", "6", "7"]
     for fact in [
         "No slice of test plumbing alone.", "fold that work into the first slice that needs it",
         "a cap of 5 US dollars of Claude API calls", '`outside_needs` is `["claude-api"]`',
@@ -333,6 +333,7 @@ def test_tracker_note_holds_the_five_slicing_rules():
         "task 132 waits on 140 and task 148 on 149",
         "lists every slice whose scenarios need judge cases the owner has not approved yet, so he approves them in one batch",
         "A spec change is a spec finding, not a slice.", "write no slice that changes the spec",
+        "A question to the owner says where it looked.", "A set of slices ends live.",
     ]:
         assert fact in rules, fact
 

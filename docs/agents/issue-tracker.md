@@ -23,7 +23,7 @@ write a ticket.
   ticket solves, how it was found (the spec, the architecture notes or the run that showed it),
   what happens if the task is not done, and whether the problem was observed or is only a risk;
   `what` a list of 1 to 6 plain sentences; and `risk` starting `Low.`, `Medium.` or `High.`.
-- **Runs as:** `runs_as` is `build`.
+- **Runs as:** `runs_as` is `build`, or `you` for a step only the owner can do (rule 7).
 - **Notes:** `notes` name the architecture notes the tickets were cut from, and say the builder
   follows them and the coding-principles skill.
 - **Every other field** that task-fields.md lists as required is present, with a value that
@@ -60,6 +60,13 @@ set of slices, beside to-tickets' own rules.
 5. **A spec change is a spec finding, not a slice.** When a slice would need the spec to change,
    report the change as a spec finding in the builder's report, and write no slice that changes
    the spec.
+6. **A question to the owner says where it looked.** Answer a product question from the
+   product's spec first, then from its gap rule (for the habit tracker: copy the reference app,
+   reference-flows.md). Put a question to the owner only when both are silent, and name the
+   places you looked. Of task 234's six questions, one needed him.
+7. **A set of slices ends live.** Every step only the owner can do (an account, a secret, a
+   deploy) is its own ticket with `runs_as` `you`, and the set ends with his deploy and a live
+   check. Sign-in (tasks 224, 225) merged with no ticket for its deploy and was not live.
 
 ## Triage labels
 
