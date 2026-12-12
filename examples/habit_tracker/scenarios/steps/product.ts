@@ -59,11 +59,19 @@ export class Product {
    * Makes every account made from now on start with no habit, as on the live product, instead of with "Read"
    * (test-handover.md, "What a new account starts with"). Local runs only. A product that answers 404 has no such
    * switch: once the switch is gone (task 237) its new accounts start with no habit already; before slice 1 it had
-   * none either, and a scenario that needs an empty account fails at its own step there.
+   * none either, and a scenario that needs an empty account fails at its own step there. A 404 is warned of, because
+   * on a product whose switch went missing new accounts keep "Read", and a later step fails on a duplicate or a count.
    */
   async startNewAccountsWithNoHabit(): Promise<void> {
     const response = await this.send('PUT', '/api/test/read-for-new-accounts', { on: false });
-    if (response.status === 404) return;
+    if (response.status === 404) {
+      console.warn(
+        'PUT /api/test/read-for-new-accounts answered 404: this product has no switch for what a new account starts ' +
+          'with. If its new accounts start with "Read", a step that expects an empty account, one "Read" or a count of ' +
+          'habits fails because of this missing switch.',
+      );
+      return;
+    }
     if (!response.ok) throw new Error(`PUT /api/test/read-for-new-accounts answered ${response.status}: ${await response.text()}`);
   }
 

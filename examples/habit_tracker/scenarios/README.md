@@ -44,4 +44,5 @@ Where things are:
 - `steps/product.ts`: starting the product or reaching the live one, its test switches and stand-ins, and the HTTP API
   a Given uses, which acts for whoever the browser is signed in as.
 - `steps/tracker.ts`: the browser a scenario's visitor or user has open, its tabs and its sign-in;
-  `steps/fixtures.ts`: the fixtures every step gets; `steps/parameters.ts`: days, times and cities in sentences.
+  `steps/fixtures.ts`: the fixtures every step gets; `steps/parameters.ts`: days, times, cities, colours, icons and lists of habit names in
+  sentences.
