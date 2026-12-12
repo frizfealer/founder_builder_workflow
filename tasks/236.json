@@ -1,0 +1,51 @@
+{
+  "id": 236,
+  "title": "Habit tracker step 3, slice 1 of 5, live: after your deploy, a builder checks the live address, and you check the main screen has the look of version A",
+  "item": "After the owner's own session deploys the working branch with slice 1 (tasks 234 and 235) on Render, a builder checks the live address with curl and the scenarios' live mode, and records the deploy in DEPLOY.md; the owner checks on the live address that the main screen has the look of version A of task 211's prototype.",
+  "motivation": "Task 226's notes (f): the look the owner picked arrives in the first slice of step 3, which ends with a deploy by his session so that he sees it on the live address, and that the live main screen matches version A is his line to verify. Task 220 did the same live check for the tracer.",
+  "notes": "Cut by task 226 from build step 3 of examples/habit_tracker/spec.md, examples/habit_tracker/architecture-notes.md and the @planned scenarios of examples/habit_tracker/features/. ORDER: last task of slice 1; task 237 (slice 2) waits on it, so the look is settled before later slices build on the screen. YOUR STEPS, in a session and accounts of your own, before you set this task Ready: (a) push the working branch with tasks 234 and 235 merged; (b) on the service's page in the Render Dashboard click Manual Deploy > Deploy latest commit (DEPLOY.md, step 6), or have your own Claude Code session with Render's plugin do it; the deploy costs nothing beyond the 14.50 US dollars a month already paid, and its pre-deploy command runs task 234's migration; (c) write the live address in this task's notes, https://habit-tracker-lxog.onrender.com unless it changed, and the commit Render shows as live. Line (4) is yours: sign in on the live address and compare the main screen with examples/habit_tracker/prototype/version-a.png. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): the builder has no Render tool and no MCP server, spends no money, creates no account and deploys nothing; it only reads the live address with curl and runs `LIVE_URL=<address> npm test`, which signs no one in and changes nothing there (scenarios/README.md). If the deploy has not happened when the task starts, the builder stops and says so, as task 220 parked on 2026-12-10. WHAT THE LIVE RUN CAN CHECK: no scenario can sign in on the live address, so the live run checks that the site is up, that its clock and test switches answer not found, that 'Sign-in is required' passes, and that each endpoint slice 1 added refuses a request with no sign-in; what a signed-in user sees there is the owner's line (4).",
+  "depends_on": [
+    {
+      "id": 235,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) Before this task started, a session of the owner's own deployed the commit of the working branch that holds tasks 234 and 235 on Render, and the task's notes give the live address; the builder creates, changes and deploys nothing on Render, and enters, reads and prints no key. (2) On the live address, /api/health shows {\"ok\":true}, /api/test/clock shows not found, and each HTTP endpoint task 234 added answers 401 to a request with no sign-in and changes nothing, shown by curl output saved under examples/habit_tracker/scenarios/records/. (3) `LIVE_URL=<address> npm test` in examples/habit_tracker/scenarios exits 0, with 'Sign-in is required' passed and every scenario that needs a sign-in, a stand-in, the movable clock or a test switch left out, and its output is saved under examples/habit_tracker/scenarios/records/. (4) Signed in on the live address, the owner sees the main screen in the look of version A of task 211's prototype (examples/habit_tracker/prototype/version-a.png), with the parts slice 1 builds, and his habits and check-ins from before the deploy are there. (5) DEPLOY.md says which commit is live with slice 1 and which steps of this deploy needed the owner. (6) The change touches no product code, no step code and no scenario sentence. (7) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "verifier_of_line": {
+    "4": "you"
+  },
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "deployment"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-12",
+  "finished": "",
+  "summary": {
+    "why": "You picked version A of the prototype for the main screen, and only your eye can say whether the built screen matches it. It is a check, not a fix of anything seen: without it slice 1's look is never compared with what you picked before four more slices build on that screen.",
+    "what": [
+      "You deploy slice 1 from a session of your own, with one click on Render.",
+      "A builder checks the live site is up, refuses anyone not signed in, and passes the live scenario.",
+      "The deploy guide records which commit is live and what you did.",
+      "You sign in on the live site and compare the main screen with version A."
+    ],
+    "outcome": "Slice 1 is live, and you have said whether the main screen has the look you picked.",
+    "scope": "Adds records of the live run and a few lines to the deploy guide. No product code, no step code and no scenario change; nothing on Render is changed by an agent started by the manager.",
+    "risk": "Low. The builder only reads the live site; the worst case is a broken deploy, which the health check shows and the version before keeps serving, as the deploy guide says.",
+    "cost": "One builder run and one review, no Claude API calls, and no money beyond the 14.50 US dollars a month the hosting already costs. A guess of 200,000 to 707,252 agent tokens, from only 2 finished tasks tagged deployment from 150 on (median 417,717), its low raised to the floor; expect the top, since you verify a line (task 220, the tracer's live check, used 224,694)."
+  },
+  "token_guess": {
+    "low": 200000,
+    "high": 707252
+  },
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready, after his deploy."
+}

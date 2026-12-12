@@ -1,0 +1,48 @@
+{
+  "id": 237,
+  "title": "Habit tracker step 3, slice 2 of 5, product code: the history view in the look of version B, and marking or clearing a past day there",
+  "item": "A product builder adds the history view in the look of version B of task 211's prototype, the 90-day sheet with one row per habit (spec.md section (b), 'Name and look'; use case 3), which opens on the 90 days ending today and steps back 90 days at a time to one year before today (rule 4), and lets a user mark or clear a past day there (use case 4; rule 4). It writes the handover section the test builder of task 239 needs. The scenarios this slice turns on, made @active by task 239: features/03-today-list-and-history.feature, 'The history view shows each habit's history day by day', 'The history view steps back 90 days at a time, to one year before today'; features/04-past-days.feature, 'A user marks a past day', 'A user clears a past day', 'A day one year before today can be changed', 'A day more than one year before today cannot be changed', 'When today is 29 February, the oldest day that can be changed is 28 February of the year before', 'A day before the habit was created can be changed', 'No future day can be changed'.",
+  "motivation": "Build step 3 of examples/habit_tracker/spec.md names the history view and past days. Rule 4 puts every day that can be changed in reach of the history view, so the two are one slice: the view is where a past day is marked. The streak (slice 3) and archiving (slice 4) read the days this slice writes and the view it builds.",
+  "notes": "Cut by task 226 from build step 3 of examples/habit_tracker/spec.md, examples/habit_tracker/architecture-notes.md and the @planned scenarios of examples/habit_tracker/features/. The builder follows the architecture notes (AD-5: 'today' and the one-year limit from the server's clock, never the browser's; AD-6: a past day is written through the same one operation that creates or updates the day's record; AD-7) and the coding-principles skill. ORDER: slice 2 of 5: after task 236 (slice 1 live and its look checked by the owner); then task 238 (the owner's change to one earlier check), then task 239 (step code). TWO BUILDERS: this task writes product code and the handover section only; task 239's builder writes the step code without reading the product's source. WHAT THE EARLIER SCENARIOS READ: every part of the main screen that the checks under examples/habit_tracker/scenarios/steps/thens/ read stays, as task 234's notes list them. THIS WILL STOP TASK 239 UNLESS TASK 238 IS DONE FIRST: the tracer's Then step '\"<habit>\" is done/not done on <day>' reads only the main screen's list of the last 7 days, and four scenarios of this slice use the same sentence for a day outside it (5 March 2025, 4 March 2025, 28 February 2027, and the future 6 March 2026); that check is in the append-only folder, so only the owner's own session can change it, which is task 238. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): no key, account or money; nothing deployed. QUESTIONS FOR THE OWNER, each to be answered before Ready and written on the working branch into spec.md; 'yes' accepts the recommendation, which the lines below assume. Q1. How a past day is marked. Recommended: in the history view, a click on a day in a habit's row marks it done and a second click clears it, as a tap does for today (rule 5b). Q2. How the history view is reached. Recommended: a link 'History' on the main screen opens it as a page of its own, and a link 'Today' leads back. Q3. Which parts of version B are built. Recommended: as in version B, habits down the side and the 90 days across, a stroke for a done day and a dot for a day not done, today shaded, a bar above each day for how many habits were done that day, and each habit's share of days done on the right; rule 13 rules out a statistics screen, not these marks on the history view. Q4. How a day before a habit was created shows. Recommended: as a day not done, which can be marked (rule 4). Q5. How the view steps. Recommended: buttons 'Earlier 90 days' and 'Later 90 days'; the earliest page reaches one year before today and shows no older day. YOUR STEPS: after task 239 merges you may deploy (DEPLOY.md, step 6) to use past days live; no task checks that deploy, and task 246 checks all of step 3 live.",
+  "depends_on": [
+    {
+      "id": 236,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) The history view, reached from the main screen and back, shows every active habit as a row in the look of version B of task 211's prototype (examples/habit_tracker/prototype/version-b.png), with the parts of Q3 in the notes; it opens on the 90 days ending today and steps back and forward 90 days at a time, to one year before today, and shows no older day and no future day (rule 4). (2) A signed-in user marks or clears a past day of a habit in the history view: any day from one year before today to today, days before the habit was created included, and when today is 29 February the oldest such day is 28 February of the year before (rule 4). The server takes 'today' from the one clock (AD-5), refuses a future day and a day older than that through the HTTP API whatever the page sends, and writes every day through the one operation that creates or updates its record (AD-6). (3) Every part of the main screen that the Then steps and checks under examples/habit_tracker/scenarios/steps/thens/ read is kept, so every @active scenario passes with no change to a file under examples/habit_tracker/scenarios/ or to a sentence. (4) The product's own tests show (1)'s days and steps and (2)'s limits through the HTTP API on a real Postgres (AD-4), the 29 February case included, and are run by the product's npm test. (5) examples/habit_tracker/test-handover.md gains a section for the history view and past days: what must be true first, how a scenario opens the view and steps it, how a day is read there as done or not done, how a past day is marked or cleared through the page and through the HTTP API, and the visible name, label or role of every control; and its sentence that a day other than today answers 422 is brought up to date. (6) The change touches no file under examples/habit_tracker/scenarios/ or examples/habit_tracker/features/, and not spec.md. (7) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-12",
+  "finished": "",
+  "summary": {
+    "why": "Build step 3 promises each habit's history day by day and a way to mark a day you forgot, and neither exists: today only the last 7 days show and only today can change. Seen in the product as it stands; if dropped, a missed tap can never be put right and the streak slice has no past days to count.",
+    "what": [
+      "A history view in the look of version B: one row per habit across the last 90 days, stepping back 90 days at a time to one year ago.",
+      "A click on a past day in that view marks it done or clears it.",
+      "The server refuses a future day and a day older than one year, whatever the page sends.",
+      "A handover page tells the test builder how to read and change a past day."
+    ],
+    "outcome": "On a local run a user sees a year of each habit's history and can correct any day of it, ready for the test builder.",
+    "scope": "Changes the product's code and its handover page. No scenario, no step code and no spec page change; the five questions in the notes are answered before Ready.",
+    "risk": "Medium. It changes which days the server lets a user write; a mistake could let a future day or an older one be written, which the product's tests and the scenarios of task 239 check, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 394,028 to 762,292 agent tokens, the middle half of the 25 finished tasks tagged implementation from 150 on (median 571,630)."
+  },
+  "token_guess": {
+    "low": 394028,
+    "high": 762292
+  },
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready; the five questions in the notes come first."
+}

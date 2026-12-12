@@ -1,0 +1,51 @@
+{
+  "id": 239,
+  "title": "Habit tracker step 3, slice 2 of 5, step code: a fresh builder makes the scenarios of the history view and of past days run in a browser",
+  "item": "A builder that did not write the product writes the playwright-bdd step code for the 9 scenarios of slice 2, from the feature files, the spec page, test-handover.md and the running product, without reading the product's source, and turns them from @planned to @active: features/03-today-list-and-history.feature, 'The history view shows each habit's history day by day', 'The history view steps back 90 days at a time, to one year before today'; features/04-past-days.feature, 'A user marks a past day', 'A user clears a past day', 'A day one year before today can be changed', 'A day more than one year before today cannot be changed', 'When today is 29 February, the oldest day that can be changed is 28 February of the year before', 'A day before the habit was created can be changed', 'No future day can be changed'.",
+  "motivation": "The owner's rule of 2026-12-07: the builder of the product never writes its test code. This is that step for slice 2 of build step 3 (task 237).",
+  "notes": "Cut by task 226 from build step 3 of examples/habit_tracker/spec.md, examples/habit_tracker/architecture-notes.md and the @planned scenarios of examples/habit_tracker/features/. The builder follows the architecture notes, the coding-principles skill and examples/habit_tracker/scenarios/README.md. ORDER: after tasks 237 and 238. SAME GUARDS AS TASKS 217, 225 AND 235: the brief forbids the product's source; the review answers for each new Then step whether its check would fail if its sentence were false; `npm run before-slice` shows the slice's scenarios failing on the commit before task 237's merge. REUSED THEN STEP: these scenarios' '\"Read\" is done/not done on <day>' is the tracer's Then step, which task 238 widened to the history view; this task does not define it again and changes nothing under steps/thens/ that the working branch holds. A Given such as '\"Read\" is done on <day>' may now write a past day through the HTTP API (test-handover.md) instead of moving the clock; Givens are outside the append-only folder. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): everything runs locally with the stand-ins and the movable clock, with no key, account or money. If task 237's handover section lacks a part its line (5) names, the builder stops and says so. THE LIVE RUN: every scenario of this slice needs a sign-in and is left out live. YOUR STEPS: none in this task; after it merges you may deploy (DEPLOY.md, step 6).",
+  "depends_on": [
+    {
+      "id": 237,
+      "soft": false
+    },
+    {
+      "id": 238,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) playwright-bdd step code carries out every sentence of the 9 scenarios named in the item; no sentence is changed, and those scenarios carry @active in place of @planned. (2) No file under examples/habit_tracker/scenarios/steps/thens/ that the working branch holds is changed or removed, and every new Then step, and every check a new Then step calls, is in a new file there. (3) `npm test` in examples/habit_tracker/scenarios passes every @active scenario locally; a scenario that fails because the product does not do what its sentence says is left failing and reported with its screenshot, and the builder has changed neither the product nor the sentence. (4) Step code finds each control by its visible name, label or role, and each screen's names are in one place in the test code. (5) `npm run before-slice` against the commit before task 237's merge names no scenario of this slice as passing there, and its output is saved under examples/habit_tracker/scenarios/records/. (6) The change touches no product code, and a file under examples/habit_tracker/scenarios/records/ lists the files the builder read; none is product source. (7) The review has one line for each new Then step saying whether its check would fail if its sentence were false, and none says no. (8) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "bdd",
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-12",
+  "finished": "",
+  "summary": {
+    "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code, and slice 2's product task (237) has no scenario of its own. It is a risk, not a failure seen: without this task the history view and past days are proven only by their own builder's tests.",
+    "what": [
+      "Step code that runs the nine scenarios of the history view and of past days in a real browser, with their sentences unchanged.",
+      "A record that these scenarios failed on the product before slice 2, and a list of the files the builder read."
+    ],
+    "outcome": "Slice 2 is proven by scenarios whose checks were written by someone who did not write the product.",
+    "scope": "Adds test code beside the product and turns nine scenarios on. No product code, no sentence, and no check an earlier slice wrote change.",
+    "risk": "Medium. If the product does not do what a scenario says, the task stops with a report and the fix goes back to a product builder; a weak check is what line (7)'s review guards against.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 369,193 to 1,026,978 agent tokens, the middle half of the 21 finished tasks tagged bdd from 150 on (median 812,416)."
+  },
+  "token_guess": {
+    "low": 369193,
+    "high": 1026978
+  },
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready."
+}

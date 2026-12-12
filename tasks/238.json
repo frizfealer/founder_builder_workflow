@@ -1,0 +1,44 @@
+{
+  "id": 238,
+  "title": "Habit tracker step 3, slice 2 of 5, your session: let the tracer's check of a habit 'done on a day' read the history view for a day outside the last 7",
+  "item": "In a session of the owner's own, on the working branch, the check behind the tracer's Then step '\"<habit>\" is done/not done on <day>' is widened: a day among the main screen's last 7 days is read there as before, and any other day is read from the history view that task 237 builds, so that four scenarios of slice 2 that use the same sentence for an older or a future day can pass. No sentence changes.",
+  "motivation": "Found by task 226 while cutting step 3: the check of that Then step (examples/habit_tracker/scenarios/steps/thens/tracer-checks.ts, expectDoneOn) reads only the main screen's list of the last 7 days. Four scenarios of features/04-past-days.feature use the same sentence for 5 March 2025, 4 March 2025, 28 February 2027 and the future 6 March 2026, and a second step with the same words would clash with it. The folder is append-only in the manager's protected list, which no task's may edit can open, and only the owner changes a check an earlier slice wrote (DECISIONS.md, 'A later slice does not change what an earlier scenario promises'). A code change outside a builder is a task that runs as you in a session of the owner's (DECISIONS.md, 'Code changes only inside a task').",
+  "notes": "Cut by task 226 from build step 3 of examples/habit_tracker/spec.md, examples/habit_tracker/architecture-notes.md and the @planned scenarios of examples/habit_tracker/features/. ORDER: after task 237 merges, whose handover section says how the history view shows a day; before task 239, which this would stop. HOW: your own Claude Code session, on the working branch, in a commit of its own, reads examples/habit_tracker/test-handover.md and the step code, not the product's source, and changes only the check the item names (and, if it must, the Then step that calls it, with its sentence unchanged). A day the history view does not show, a future day or one older than one year, counts as not done: so 'not done on' such a day passes and 'done on' it fails. That reading is a choice about what an earlier scenario promises, so line (3) is yours. CHECKED AGAINST WHAT A BUILDER CAN DO: this is not a builder's task; the manager's protected-path check fails any task branch that changes a file in that folder, so it runs as you. No money, key or account is needed. RECOMMENDED ANSWER to whether to do it this way: yes. The other way is a spec change, rewording the four sentences to name the history view, which the slicing rules leave to you as a spec finding.",
+  "depends_on": [
+    {
+      "id": 237,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) In examples/habit_tracker/scenarios/steps/thens/, the check behind the Then step '\"<habit>\" is done/not done on <day>' reads a day among the main screen's last 7 days as before, and any other day from the history view as examples/habit_tracker/test-handover.md describes it, with a day the history view does not show counting as not done; no sentence, and no other Then step or check, is changed. (2) `npm test` in examples/habit_tracker/scenarios passes every @active scenario, run on the working branch after the change. (3) The owner agrees that a day the history view does not show, a future day or one older than one year, counts as not done, so that '\"<habit>\" is not done on <day>' passes for such a day and '\"<habit>\" is done on <day>' fails. (4) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script"
+  ],
+  "verifier_of_line": {
+    "3": "you"
+  },
+  "may_edit": [],
+  "runs_as": "you",
+  "priority": "medium",
+  "tags": [
+    "bdd",
+    "examples"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-12",
+  "finished": "",
+  "summary": {
+    "why": "Found while cutting step 3: the test behind 'Read is done on <day>' looks only at the last 7 days on the main screen, and four past-day scenarios use the same words for days a year back or in the future. It is a sure stop, not only a risk: that test is in a folder no task may change, so slice 2's test builder would fail on those four and park.",
+    "what": [
+      "Your own session widens that one test so that a day outside the last 7 is read from the history view.",
+      "A day the history view does not show counts as not done."
+    ],
+    "outcome": "The four past-day scenarios can pass with their sentences unchanged, and every earlier scenario still passes.",
+    "scope": "Changes one check written by the tracer, in a session of yours on the working branch. No product code and no sentence change.",
+    "risk": "Medium. It changes what an earlier scenario's check reads; a mistake could make it pass when a day is wrong, which the earlier scenarios' run guards. Line (3) puts to you how a day the history view does not show is read. Reverting one commit undoes it.",
+    "cost": "No builder run and no review: a short session of your own. No Claude API calls beyond your own session, whose use is not recorded."
+  },
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready; it runs as you, so the manager does not start it."
+}

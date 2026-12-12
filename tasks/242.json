@@ -1,0 +1,49 @@
+{
+  "id": 242,
+  "title": "Habit tracker step 3, slice 4 of 5, product code: a user edits, archives, restores and deletes a habit, and drags habits into order",
+  "item": "A product builder lets a user edit a habit's name, colour and icon with its tracking mode fixed (use case 6; rule 5c), archive a habit so it leaves the list of today's habits and the history view and keeps its history, restore it from the list of archived habits, delete an archived habit after a confirmation with its check-ins and no undo (rule 14), and drag habits into the order they want, kept on the server. It writes the handover section the test builder of task 243 needs. The scenarios this slice turns on, made @active by task 243: features/06-edit-archive-reorder-delete.feature, 'A user edits a habit's name and colour', 'The tracking mode is fixed when the habit is created', 'Archiving hides a habit and keeps its history', 'A user drags habits into the order they want', 'Without a confirmation nothing is deleted', 'A habit that is not archived cannot be deleted'.",
+  "motivation": "Build step 3 of examples/habit_tracker/spec.md names archiving and reordering, and use case 6 adds editing and, through rule 14, deleting an archived habit. These act on the list of slice 1 and the history view of slice 2, so they come after both.",
+  "notes": "Cut by task 226 from build step 3 of examples/habit_tracker/spec.md, examples/habit_tracker/architecture-notes.md and the @planned scenarios of examples/habit_tracker/features/. The builder follows the architecture notes (AD-2: the server refuses deleting a habit that is not archived whatever the page sends; AD-7) and the coding-principles skill. ORDER: slice 4 of 5: after task 241; then task 243 (step code). TWO BUILDERS: this task writes product code and the handover section only. LEFT TO A LATER STEP: the scenario 'An archived habit is deleted after a confirmation, with its check-ins' ends 'a file of the user's history downloaded after that holds no \"Stretch\"', and downloading a file is build step 7, so it stays @planned until then; this task still deletes a habit's check-ins with it and shows that in its own tests. Rule 14's reminders arrive at step 8. The free limit on restoring (rule 8) is build step 4. WHAT THE EARLIER SCENARIOS READ: every part of the main screen and of the history view that the checks under examples/habit_tracker/scenarios/steps/thens/ read stays. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): no key, account or money; nothing deployed. QUESTIONS FOR THE OWNER, each to be answered before Ready and written on the working branch into spec.md; 'yes' accepts the recommendation, which the lines below assume. Q1. Where a habit is edited and archived. Recommended: an 'Edit' control on each row opens the form that creates a habit, with its name, colour and icon and no choice of tracking mode, and a button 'Archive'. Q2. The list of archived habits. Recommended: a link 'Archived habits' on the main screen opens a page that lists them, each with 'Restore' and 'Delete'; restoring needs no confirmation, since nothing is lost, and deleting asks 'Delete <name> and all its days? This cannot be undone.' with 'Delete' and 'Cancel'. Q3. Where a restored habit goes. Recommended: first in the list of today's habits, as a habit just created does. Q4. How habits are put in order. Recommended: by dragging a row by a handle on the main screen, saved at once; the handle also takes the arrow keys, for a user without a mouse. Q5. Whether an archived habit can be checked in or edited. Recommended: no; it is restored first. YOUR STEPS: after task 243 merges you may deploy (DEPLOY.md, step 6); task 246 checks all of step 3 live.",
+  "depends_on": [
+    {
+      "id": 241,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) A signed-in user edits a habit's name, colour and icon, with the same name rules as when it was created, and cannot change its tracking mode (rule 5c). (2) A user archives a habit: it leaves the list of today's habits and the history view and appears in the list of archived habits, and its days are kept; restoring it puts it back in both with every day it had, in the place Q3 in the notes says. (3) A user deletes an archived habit from the list of archived habits only after confirming; without a confirmation nothing is deleted; a deleted habit's check-ins go with it, it cannot be restored, and the server refuses deleting a habit that is not archived whatever the page sends (rule 14). (4) A user drags habits into the order they want on the main screen, and the order is kept on the server, so it is the same after the page is opened again. (5) Every part of the main screen and of the history view that the Then steps and checks under examples/habit_tracker/scenarios/steps/thens/ read is kept, so every @active scenario passes with no change to a file under examples/habit_tracker/scenarios/ or to a sentence. (6) The product's own tests show (1) to (4) through the HTTP API on a real Postgres (AD-4), deleted check-ins included, and are run by the product's npm test. (7) examples/habit_tracker/test-handover.md gains a section for editing, archiving, restoring, deleting and ordering: how a scenario does each through the page and through the HTTP API, how it reads the list of archived habits, how a drag is made, and the visible name, label or role of every control. (8) The change touches no file under examples/habit_tracker/scenarios/ or examples/habit_tracker/features/, and not spec.md. (9) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-12",
+  "finished": "",
+  "summary": {
+    "why": "Once you use the tracker daily, a habit's name or colour will need changing, an old habit will need putting away without losing its history, and the list will need ordering; none of that exists yet. Missing, not broken; if dropped, a habit can never be changed or removed after it is created.",
+    "what": [
+      "A user edits a habit's name, colour and icon, but not how it is tracked.",
+      "A user archives a habit to hide it with its history kept, and restores it from a list of archived habits.",
+      "A user deletes an archived habit after confirming, with all its days and no undo.",
+      "A user drags habits into the order they want, and the order is kept.",
+      "A handover page tells the test builder how to do each of these."
+    ],
+    "outcome": "On a local run a user can change, put away, bring back, remove and order their habits.",
+    "scope": "Changes the product's code and its handover page. No scenario, no step code and no spec page change; the five questions in the notes are answered before Ready.",
+    "risk": "Medium. Deleting removes data with no undo; a mistake could delete a habit that is not archived, which the server's refusal and the product's tests guard, and nothing reaches your live data before your deploy; reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 394,028 to 762,292 agent tokens, the middle half of the 25 finished tasks tagged implementation from 150 on (median 571,630); likely near the top, with four kinds of change and a drag."
+  },
+  "token_guess": {
+    "low": 394028,
+    "high": 762292
+  },
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready; the five questions in the notes come first."
+}

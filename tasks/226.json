@@ -36,13 +36,36 @@
   ],
   "may_edit": [],
   "runs_as": "build",
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-10",
   "adds_tasks": true,
-  "finished": "",
-  "tokens": null,
+  "finished": "2026-12-12",
+  "tokens": {
+    "agents": 589821,
+    "main_session": "not recorded"
+  },
   "token_guess": {
     "low": 398626,
     "high": 435303
-  }
+  },
+  "decided_for_you": [
+    {
+      "chosen": "minor finding 6 of tasks/reviews/226-1.md (ids written in the slices' text) left off the fix pass; the manager checked at the merge that checks.py new-tasks kept ids 234 to 246",
+      "rejected": "a fix pass that rewrites the ids in the text",
+      "why": "the review's own fix was for the manager to confirm new-tasks keeps the ids, and it printed that they keep them",
+      "would_change": "if another branch had added task files first, so the ids moved"
+    },
+    {
+      "chosen": "the builder's check after the fix pass was run as `tasks.py lint && ! grep -l ...` in place of its `tasks.py lint && grep -c ...`",
+      "rejected": "its command as written",
+      "why": "grep -c exits 1 when every count is 0, so as written it fails exactly when the check holds",
+      "would_change": "if the builder meant the counts to be read by eye rather than as an exit code"
+    },
+    {
+      "chosen": "the fix pass made slices 234 and 235 depend hard on task 221 (mutation), on review finding 3",
+      "rejected": "a soft dependency with a sentence in the summaries",
+      "why": "DECISIONS.md's enforcement table puts task 221 before build step 3, and only a hard dependency holds a task back",
+      "would_change": "if the owner wants step 3 to start before 221; then 234 and 235 go back to soft"
+    }
+  ]
 }

@@ -1,0 +1,47 @@
+{
+  "id": 243,
+  "title": "Habit tracker step 3, slice 4 of 5, step code: a fresh builder makes the scenarios of editing, archiving, deleting and ordering run in a browser",
+  "item": "A builder that did not write the product writes the playwright-bdd step code for the 6 scenarios of slice 4, from the feature files, the spec page, test-handover.md and the running product, without reading the product's source, and turns them from @planned to @active: features/06-edit-archive-reorder-delete.feature, 'A user edits a habit's name and colour', 'The tracking mode is fixed when the habit is created', 'Archiving hides a habit and keeps its history', 'A user drags habits into the order they want', 'Without a confirmation nothing is deleted', 'A habit that is not archived cannot be deleted'.",
+  "motivation": "The owner's rule of 2026-12-07: the builder of the product never writes its test code. This is that step for slice 4 of build step 3 (task 242).",
+  "notes": "Cut by task 226 from build step 3 of examples/habit_tracker/spec.md, examples/habit_tracker/architecture-notes.md and the @planned scenarios of examples/habit_tracker/features/. The builder follows the architecture notes, the coding-principles skill and examples/habit_tracker/scenarios/README.md. ORDER: after task 242. SAME GUARDS AS TASKS 217, 225, 235, 239 AND 241: the brief forbids the product's source; the review answers for each new Then step whether its check would fail if its sentence were false; `npm run before-slice` shows the slice's scenarios failing on the commit before task 242's merge. LEFT @planned: 'An archived habit is deleted after a confirmation, with its check-ins', which needs a downloaded file of the user's history (build step 7). Two Then steps here can pass by absence ('the user cannot change the tracking mode of \"Read\"', 'the user cannot delete \"Read\"'); the review checks each would fail if the page offered the control. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): everything runs locally with the stand-ins and the movable clock, with no key, account or money; Playwright makes drags itself. If task 242's handover section lacks a part its line (7) names, the builder stops and says so. THE LIVE RUN: every scenario of this slice needs a sign-in and is left out live. YOUR STEPS: none in this task; after it merges you may deploy (DEPLOY.md, step 6).",
+  "depends_on": [
+    {
+      "id": 242,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) playwright-bdd step code carries out every sentence of the 6 scenarios named in the item; no sentence is changed, and those scenarios carry @active in place of @planned; 'An archived habit is deleted after a confirmation, with its check-ins' stays @planned. (2) No file under examples/habit_tracker/scenarios/steps/thens/ that the working branch holds is changed or removed, and every new Then step, and every check a new Then step calls, is in a new file there. (3) `npm test` in examples/habit_tracker/scenarios passes every @active scenario locally; a scenario that fails because the product does not do what its sentence says is left failing and reported with its screenshot, and the builder has changed neither the product nor the sentence. (4) Step code finds each control by its visible name, label or role, and each screen's names are in one place in the test code. (5) `npm run before-slice` against the commit before task 242's merge names no scenario of this slice as passing there, and its output is saved under examples/habit_tracker/scenarios/records/. (6) The change touches no product code, and a file under examples/habit_tracker/scenarios/records/ lists the files the builder read; none is product source. (7) The review has one line for each new Then step saying whether its check would fail if its sentence were false, and none says no. (8) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "bdd",
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-12",
+  "finished": "",
+  "summary": {
+    "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code, and slice 4's product task (242) has no scenario of its own. It is a risk, not a failure seen: without this task editing, archiving, deleting and ordering are proven only by their own builder's tests.",
+    "what": [
+      "Step code that runs six scenarios of editing, archiving, deleting and ordering in a real browser, with their sentences unchanged.",
+      "A record that these scenarios failed on the product before slice 4, and a list of the files the builder read."
+    ],
+    "outcome": "Slice 4 is proven by scenarios whose checks were written by someone who did not write the product; the one deletion scenario that needs a downloaded file waits for build step 7.",
+    "scope": "Adds test code beside the product and turns six scenarios on. No product code, no sentence, and no check an earlier slice wrote change.",
+    "risk": "Medium. If the product does not do what a scenario says, the task stops with a report and the fix goes back to a product builder; a check that passes because a control is simply missing is what line (7)'s review guards against.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 369,193 to 1,026,978 agent tokens, the middle half of the 21 finished tasks tagged bdd from 150 on (median 812,416)."
+  },
+  "token_guess": {
+    "low": 369193,
+    "high": 1026978
+  },
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready."
+}
