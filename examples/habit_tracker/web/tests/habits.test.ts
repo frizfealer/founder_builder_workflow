@@ -1,13 +1,16 @@
 // Creating habits (use case 1) and the list of today's habits with its week bars (use case 3; spec.md, "Build step 3,
 // slice 1"), through the HTTP API (AD-2) on this run's fresh database (AD-4). Each test signs up users of its own,
 // through the stand-in for the email service, so it reads no other test's habits; the account takes the time zone UTC
-// from its browser, so noon UTC on a day, by the movable clock (AD-5), is that day for it.
+// from its browser, so noon UTC on a day, by the movable clock (AD-5), is that day for it. What a new account starts
+// with live is shown on the second product, started with the test switches setting off.
+import { randomBytes, randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, describe, expect, inject, test } from "vitest";
 import { Visitor, type Answer, type TodayView } from "./visitor";
 
 const database = new pg.Pool({ connectionString: inject("databaseUrl") });
-afterAll(() => database.end());
+const liveLikeDatabase = new pg.Pool({ connectionString: inject("liveLikeDatabaseUrl") });
+afterAll(() => Promise.all([database.end(), liveLikeDatabase.end()]));
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Less than the 30 days a sign-in lasts from the last visit. */
@@ -62,6 +65,24 @@ async function storedNames(email: string): Promise<string[]> {
       WHERE u.email = $1 ORDER BY h.name`,
     [email]);
   return rows.map((row) => row.name);
+}
+
+/**
+ * A person who has just signed up on the live-like product, started as it runs live with the test switches setting
+ * off, and so with no stand-in for the email service. The link the email would carry is stored as Better Auth's
+ * magic-link plugin stores one (better-auth 1.7.30, tokens kept plain) and opened, so the product itself signs the
+ * person in and makes their account at the next request, as live.
+ */
+async function newLiveLikeUser(email: string): Promise<Visitor> {
+  const user = new Visitor("UTC", inject("liveLikeUrl"));
+  const token = randomBytes(24).toString("base64url");
+  await liveLikeDatabase.query(
+    `INSERT INTO auth_verifications (id, identifier, value, "expiresAt")
+       VALUES ($1, $2, $3, now() + interval '15 minutes')`,
+    [randomUUID(), `magic-link:${token}`, JSON.stringify({ type: "magic-link", email })]);
+  const opened = await user.open(`/api/auth/magic-link/verify?token=${token}&callbackURL=/`);
+  expect(opened.location, "sent back to the habit tracker, signed in").toBe(`${user.product}/`);
+  return user;
 }
 
 /** Moves the clock forward to noon on `day`, visiting on the way often enough that the user's sign-in lasts. */
@@ -203,6 +224,18 @@ describe("creating a habit", () => {
 describe("what a new account starts with", () => {
   test("test_new_account_starts_with_no_habit_once_its_switch_is_off", async () => {
     expect((await newUser({ withRead: false }).then((user) => user.today())).habits).toEqual([]);
+  });
+
+  test("test_new_account_starts_with_no_habit_on_the_live_like_product", async () => {
+    const email = "new.live.like@example.com";
+    const user = await newLiveLikeUser(email);
+
+    expect((await user.today()).habits).toEqual([]);
+    const { rows } = await liveLikeDatabase.query(
+      `SELECT count(h.id)::int AS habits FROM accounts a JOIN auth_users u ON u.id = a.user_id
+         LEFT JOIN habits h ON h.account_id = a.id WHERE u.email = $1 GROUP BY a.id`,
+      [email]);
+    expect(rows).toEqual([{ habits: 0 }]);
   });
 
   test("test_new_account_starts_with_read_while_its_switch_is_on", async () => {

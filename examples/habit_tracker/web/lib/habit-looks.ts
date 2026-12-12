@@ -36,11 +36,15 @@ export function isDrawnIcon(value: unknown): value is DrawnIcon {
 // The longest single emoji in use, such as a family joined by zero-width joiners, is well under this many UTF-16 units.
 const EMOJI_MAX_UNITS = 32;
 const PICTOGRAPHIC = /\p{Extended_Pictographic}|\p{Regional_Indicator}|⃣/u;
-const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
 
-/** Whether `text` is one emoji, as a person sees it: one character on screen, a picture and not a letter or digit. */
+/**
+ * Whether `text` is one emoji, as a person sees it: one character on screen, a picture and not a letter or digit.
+ * Needs Intl.Segmenter, which the server has; it is made here, not when the module loads, so that a browser without
+ * it (Firefox before 125) can still load the page, which imports this module and never calls this function.
+ */
 export function isEmoji(text: string): boolean {
   if (text.length === 0 || text.length > EMOJI_MAX_UNITS) return false;
+  const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
   return [...graphemes.segment(text)].length === 1 && PICTOGRAPHIC.test(text);
 }
 

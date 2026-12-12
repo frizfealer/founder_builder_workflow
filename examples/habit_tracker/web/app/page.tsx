@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
-import type { HabitDays, TodayView } from "../lib/habits";
+import { useEffect, useState, type FormEvent } from "react";
+import type { TodayView } from "../lib/habits";
 import { BROWSER_TIME_ZONE } from "../lib/http";
-import { COLOUR_HEX, HabitIcon } from "./looks";
 import { NewHabitDialog, type HabitAsked } from "./new-habit";
 import { SignInScreen } from "./sign-in";
+import { dayText, doneToday, TodaysHabits } from "./todays-habits";
 
 // The list of today's habits, or the choice to sign in when no one is signed in. It shows only what the server
 // answered and holds no rule: "today" and every day's state come from GET /api/today, and a tap shows its result only
@@ -15,16 +15,6 @@ import { SignInScreen } from "./sign-in";
 // its last 7 days, is on the page for screen readers only, where the earlier scenarios read it.
 
 const MESSAGE_SECONDS = 5;
-
-/** The headline, "Monday 2 March" for "2026-03-02", or with its year, "Monday 2 March 2026". */
-function dayText(day: string, { withYear }: { withYear: boolean }): string {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
-  }).formatToParts(new Date(`${day}T00:00:00Z`));
-  const part = (type: string) => parts.find((p) => p.type === type)!.value;
-  const text = `${part("weekday")} ${part("day")} ${part("month")}`;
-  return withYear ? `${text} ${part("year")}` : text;
-}
 
 class Refused extends Error {
   constructor(readonly status: number, readonly reason: string | null, method: string, path: string) {
@@ -159,7 +149,6 @@ export default function TodayPage() {
 
   const timeZones = Intl.supportedValuesOf("timeZone");
   if (!timeZones.includes(view.timeZone)) timeZones.unshift(view.timeZone);
-  const doneToday = (habit: HabitDays) => habit.days[habit.days.length - 1].done;
   const newHabitButton = (
     <button type="button" className="primary" onClick={() => setCreating(true)}>New habit</button>
   );
@@ -175,25 +164,7 @@ export default function TodayPage() {
           </div>
         )}
       </header>
-      {view.habits.length === 0 ? (
-        <section className="invitation" aria-labelledby="invitation-title">
-          <h2 id="invitation-title">Start your first habit</h2>
-          <p>Create a habit with a name, a colour and an icon, then tap its circle here on each day you do it.</p>
-          {newHabitButton}
-        </section>
-      ) : (
-        <>
-          <ul className="habits" aria-label="Today's habits">
-            {view.habits.map((habit) => (
-              <HabitRow key={habit.id} habit={habit} done={doneToday(habit)} saving={saving}
-                tap={() => tap(habit.id, !doneToday(habit))} />
-            ))}
-          </ul>
-          <p className="foot">
-            Each bar is one week of the last {view.habits[0].weeks.length}, from Monday: the taller, the more days done.
-          </p>
-        </>
-      )}
+      <TodaysHabits habits={view.habits} saving={saving} tap={tap} newHabitButton={newHabitButton} />
       <p className="status" role="status">{message?.text}</p>
       <footer className="account">
         {view.email !== null && (
@@ -212,36 +183,5 @@ export default function TodayPage() {
       </footer>
       <NewHabitDialog open={creating} create={create} onClose={() => setCreating(false)} />
     </main>
-  );
-}
-
-/**
- * One habit in the list of today's habits: its round button in its colour, filled when done today and named by the
- * habit's name; its icon and name; and its bars, one per week of the last 13, the taller the more days done.
- */
-function HabitRow({ habit, done, saving, tap }: { habit: HabitDays; done: boolean; saving: boolean; tap: () => void }) {
-  return (
-    <li className="habit" style={{ "--c": COLOUR_HEX[habit.colour] } as CSSProperties}>
-      <button type="button" className="check" aria-pressed={done} aria-label={habit.name} disabled={saving}
-        onClick={tap} />
-      <div className="habit-name">
-        <HabitIcon icon={habit.icon} named />
-        <span>{habit.name}</span>
-        <span className="sr-only">{done ? "Done today" : "Not done today"}</span>
-      </div>
-      <div className="weeks" role="img" aria-label={
-        `Days done in each of the last ${habit.weeks.length} weeks, oldest first: ` +
-        habit.weeks.map((week) => week.done).join(", ")}>
-        {habit.weeks.map((week) => (
-          <span key={week.start} className={week.done === 0 ? "week none" : "week"}
-            style={week.done === 0 ? undefined : { height: `${(100 * week.done) / 7}%` }} />
-        ))}
-      </div>
-      <ul className="sr-only" aria-label={`${habit.name}, the last ${habit.days.length} days`}>
-        {habit.days.map((day) => (
-          <li key={day.date}>{dayText(day.date, { withYear: true })}: {day.done ? "done" : "not done"}</li>
-        ))}
-      </ul>
-    </li>
   );
 }
