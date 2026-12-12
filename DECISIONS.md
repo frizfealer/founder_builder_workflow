@@ -28,7 +28,7 @@ to-tickets, run by the manager. The owner sets each follow-up Ready. (Owner, 202
 task 144 changed the café spec and no task existed to build it.)
 
 **The owner's answer goes on the working branch.** When the owner answers a question about a
-page that states his decisions (a product's decisions page, a spec, this file), the answer is
+page that states his decisions (a product's spec, this file), the answer is
 written into that page on the working branch, in a commit of its own, marked with his name and
 the date. It is not written on a task's branch. A task that waits on the answer takes it from
 the working branch. (Owner, 2026-12-08, after task 215 failed review 215-4: his answers had been
@@ -126,13 +126,13 @@ broken twice, it gets a check that fails on the past case, and its row here chan
 
 | Rule | Broken | Enforced by |
 |---|---|---|
-| The owner's answer goes on the working branch | once (task 215) | text only |
+| The owner's answer goes on the working branch | once (task 215) | `checks.py protected`, for a product's spec: `examples/*/spec.md` is a protected path (task 231); text only for this file's other pages |
 | A token guess starts from what finished tasks cost | 16 of 29 tasks | `tasks.py lint`: a new task needs `token_guess`, low at least 200,000; `tasks.py guess <tag>` computes it (task 229) |
 | The owner verifies a line only when it needs him | once (task 217) | lint checks the field's form, not the choice |
 | A task is checked against what a builder can do before Ready | 3 times (tasks 189, 217, 220) | `tasks.py lint` on a Ready task, proved on tasks 220 and 189; no rule catches 217's case without a false alarm, which stays with the text (task 229) |
 | No agent writes to anyone outside | once (task 220's run) | text only |
 | A later slice does not change what an earlier scenario promises | never | the manager's protected list (`append-only` on the folder of Then steps), from task 225 on; task 221 (mutation) before build step 3 |
-| Code changes only inside a task | once (commit 10b8b71) | text only; task 227's CI shows a breach |
+| Code changes only inside a task | once (commit 10b8b71) | text only; the habit tracker's GitHub Actions run tests every push and shows a breach, and does not block it (task 227) |
 
 ## The interview
 
