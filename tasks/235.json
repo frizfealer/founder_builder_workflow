@@ -29,7 +29,7 @@
     "implementation"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-12",
   "finished": "",
   "summary": {
@@ -48,5 +48,5 @@
     "low": 369193,
     "high": 1026978
   },
-  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-12 on the owner's 'ok' to running it in one batch with task 234."
 }
