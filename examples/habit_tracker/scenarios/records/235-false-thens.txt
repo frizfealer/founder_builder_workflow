@@ -1,0 +1,48 @@
+Task 235: each new Then step of slice 1 of build step 3 (creating habits and the main screen), run once where its
+sentence is false, by its builder on 2026-12-12. A check that passes where its sentence is false checks nothing; each
+of these must fail, and each did, at its Then.
+
+How: the feature below was put in features/ as 99-slice1-mutants.feature for one run of
+`npx bddgen && npx playwright test --grep "Slice 1 mutants" --timeout 30000` in scenarios/, on a fresh local product
+per scenario, with the step code of this task, and then removed. It changes no step code and no sentence of the feature
+files. Each scenario has the Background "Given a signed-in user".
+
+  H1  Given the user has a habit "Walk" / When the user opens the habit tracker
+      Then "Read" is in the list of today's habits
+  H2  When the user creates a habit with the name "Read", the colour red and the icon of a pen
+      Then "Read" has the colour green and the icon of a pen
+  H3  When the user creates a habit with the name "Read", the colour red and the icon of a pen
+      Then "Read" has the colour red and the icon of a book
+  H4  Given the user has the habits "Walk" and "Stretch", in that order / When the user opens the habit tracker
+      Then the list of today's habits shows "Stretch" and "Walk", in that order
+  H5  Given the user has the habits "Read", "Walk" and "Water", in that order / When the user opens the habit tracker
+      Then the list of today's habits shows "Read" and "Walk", in that order
+  H6  When the user tries to create a habit with a name of 50 characters
+      Then no habit is created
+  H7  When the user tries to create a habit with a name of 51 characters
+      Then that habit is in the list of today's habits
+  H8  When the user tries to create a habit with a name of 50 characters
+      Then no habit with that name is created
+  H9  Given the user has the habits "Read" and "Walk", in that order / When the user opens the habit tracker
+      Then the list of today's habits shows two habits named "Read"
+  H10 Given the user has no habits / When the user opens the habit tracker
+      Then the first thing the user sees is the list of today's habits
+  H11 Given the user has a habit "Read" / When the user opens the habit tracker
+      Then the user is invited to create a habit
+
+Result, scenario | where it failed | why:
+- H1  | Then "Read" is in the list of today's habits | no item of the list "Today's habits" has the button "Read" (0, not 1)
+- H2  | Then "Read" has the colour green and ...     | the button "Read" has border-color rgb(169, 71, 58), red, not rgb(76, 138, 90)
+- H3  | Then "Read" has the colour red and the icon of a book | the item "Read" has no image named "Book"
+- H4  | Then the list ... shows "Stretch" and "Walk", in that order | the list's first item has no button "Stretch"
+- H5  | Then the list ... shows "Read" and "Walk", in that order | the list has 3 habits, not 2
+- H6  | Then no habit is created                     | GET /api/today has 1 habit, not the 0 before the try
+- H7  | Then that habit is in the list of today's habits | no item has the button named by the 51-character name
+- H8  | Then no habit with that name is created      | GET /api/today has 1 habit, not the 0 before the try
+- H9  | Then the list ... shows two habits named "Read" | 1 item has the button "Read", not 2
+- H10 | Then the first thing the user sees is the list of today's habits | there is no list "Today's habits"
+- H11 | Then the user is invited to create a habit   | there is no region "Start your first habit"
+11 failed, 0 passed, each at the Then named.
+
+The Then steps of earlier slices (thens/tracer.ts, thens/tracer-checks.ts, thens/sign-in.ts) are unchanged; this run
+does not repeat tasks 217's and 225's reviews of them.

@@ -9,14 +9,14 @@ Feature: 3. A user sees today's habits in a list, and each habit's history day b
     Given a signed-in user
     And today is Thursday 5 March 2026 in the account's time zone
 
-  @planned @uc3
+  @active @uc3
   Scenario: The first screen is the list of today's habits
     Given the user has the habits "Read", "Walk" and "Water", in that order
     When the user opens the habit tracker
     Then the first thing the user sees is the list of today's habits
     And the list of today's habits shows "Read", "Walk" and "Water", in that order
 
-  @planned @uc3
+  @active @uc3
   Scenario: A done habit stays in place
     Given the user has the habits "Read", "Walk" and "Water", in that order
     And none of them is done today
@@ -34,7 +34,7 @@ Feature: 3. A user sees today's habits in a list, and each habit's history day b
     And it shows "Read" done on Monday 2 March 2026 and Tuesday 3 March 2026, and not on Wednesday 4 March 2026
     And it shows "Walk" done on Wednesday 4 March 2026, and not on Monday 2 March 2026
 
-  @planned @uc3
+  @active @uc3
   Scenario: A user with no active habit is invited to create one
     Given the user has no active habit
     When the user opens the habit tracker

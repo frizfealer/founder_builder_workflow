@@ -55,6 +55,26 @@ export class Product {
     await this.call('PUT', '/api/test/failing-check-ins', { on });
   }
 
+  /**
+   * Makes every account made from now on start with no habit, as on the live product, instead of with "Read"
+   * (test-handover.md, "What a new account starts with"). Local runs only. A product that answers 404 has no such
+   * switch: once the switch is gone (task 237) its new accounts start with no habit already; before slice 1 it had
+   * none either, and a scenario that needs an empty account fails at its own step there. A 404 is warned of, because
+   * on a product whose switch went missing new accounts keep "Read", and a later step fails on a duplicate or a count.
+   */
+  async startNewAccountsWithNoHabit(): Promise<void> {
+    const response = await this.send('PUT', '/api/test/read-for-new-accounts', { on: false });
+    if (response.status === 404) {
+      console.warn(
+        'PUT /api/test/read-for-new-accounts answered 404: this product has no switch for what a new account starts ' +
+          'with. If its new accounts start with "Read", a step that expects an empty account, one "Read" or a count of ' +
+          'habits fails because of this missing switch.',
+      );
+      return;
+    }
+    if (!response.ok) throw new Error(`PUT /api/test/read-for-new-accounts answered ${response.status}: ${await response.text()}`);
+  }
+
   /** While off, a request from someone who is not signed in acts for no one, as on the live product. Local runs only. */
   async actForFixedUser(on: boolean): Promise<void> {
     await this.call('PUT', '/api/test/fixed-user', { on });
@@ -71,14 +91,18 @@ export class Product {
   }
 
   private async call<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const response = await fetch(new URL(path, this.url), {
+    const response = await this.send(method, path, body);
+    const text = await response.text();
+    if (!response.ok) throw new Error(`${method} ${path} answered ${response.status}: ${text}`);
+    return JSON.parse(text) as T;
+  }
+
+  private send(method: string, path: string, body?: unknown): Promise<Response> {
+    return fetch(new URL(path, this.url), {
       method,
       headers: body === undefined ? undefined : { 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    const text = await response.text();
-    if (!response.ok) throw new Error(`${method} ${path} answered ${response.status}: ${text}`);
-    return JSON.parse(text) as T;
   }
 }
 
@@ -109,8 +133,20 @@ export class UserApi {
 
   /** Marks a habit done or not done today, today being the server's. */
   async setDoneToday(name: string, done: boolean): Promise<void> {
+    await this.setDoneTodayById(await this.habitId(name), done);
+  }
+
+  async setDoneTodayById(habitId: string, done: boolean): Promise<void> {
     const { today } = await this.today();
-    await this.call('PUT', `/api/habits/${await this.habitId(name)}/days/${today}`, { done });
+    await this.call('PUT', `/api/habits/${habitId}/days/${today}`, { done });
+  }
+
+  /**
+   * Creates a habit, which comes first in the list of today's habits. No Given names a look, so it is green with the
+   * book: what the dialog "New habit" holds before the user chooses, and what a new account's "Read" had.
+   */
+  async createHabit(name: string): Promise<void> {
+    await this.call('POST', '/api/habits', { name, colour: 'green', icon: 'book' });
   }
 
   async setTimeZone(timeZone: string): Promise<void> {

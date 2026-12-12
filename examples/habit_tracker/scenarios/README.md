@@ -10,7 +10,9 @@ Run from this folder, once `npm ci` has run here and in `../web/`, and `npx play
 - `npm test`: each `@active` scenario on a product of its own, started with `npm run start:local` on a fresh
   database and stopped after, which throws the database away. `@planned` scenarios are left out. A scenario's user
   signs in through the product's stand-in for Google, with the product's fixed user turned off (test-handover.md,
-  "Sign-in"); the browser's time zone is New York's unless a scenario names one.
+  "Sign-in"); the browser's time zone is New York's unless a scenario names one. Every account a scenario makes starts
+  with no habit, as on the live product: the product's switch that gives a new account "Read" is turned off at its
+  start, and a scenario's Givens create the habits it names (task 235).
 - `LIVE_URL=<the live address> npm test`: the same scenarios against the deployed product. Its clock cannot move, it
   has no test switch and no stand-in (AD-5), and Google and the inboxes are real, so no scenario can sign in there: a
   scenario stops, as skipped, at the first step that needs a sign-in, a stand-in, the clock or a test switch. Only
@@ -32,12 +34,15 @@ Where things are:
   found by role, visible name or label, never by an id or a path in the page's code.
 - `steps/thens/`: every Then step and every check a Then step calls, one file or more per slice: `tracer.ts` and
   `tracer-checks.ts` for `02-check-in-today.feature`, `sign-in.ts` for the sign-in scenarios of
-  `07-sign-in-payment-free-limit.feature`. The folder is append-only in the manager's list of protected paths
+  `07-sign-in-payment-free-limit.feature`, `habits.ts` for creating habits and the main screen (`01-create-habit.feature`
+  and the scenarios of `03-today-list-and-history.feature` that slice 1 of build step 3 built). The folder is append-only in the manager's list of protected paths
   (`.claude/skills/manage/protected-paths.txt`): a slice adds its own file and changes no Then step or check an
   earlier slice wrote, so it cannot change what an earlier scenario promises (`DECISIONS.md`). Only the owner changes
   one, on the working branch. A new slice's checks are functions in its own file, not methods added to a screen.
-- `steps/check-in.steps.ts` and `steps/sign-in.steps.ts`: the Givens and Whens of those two feature files.
+- `steps/check-in.steps.ts`, `steps/sign-in.steps.ts` and `steps/habits.steps.ts`: the Givens and Whens of those
+  scenarios.
 - `steps/product.ts`: starting the product or reaching the live one, its test switches and stand-ins, and the HTTP API
   a Given uses, which acts for whoever the browser is signed in as.
 - `steps/tracker.ts`: the browser a scenario's visitor or user has open, its tabs and its sign-in;
-  `steps/fixtures.ts`: the fixtures every step gets; `steps/parameters.ts`: days, times and cities in sentences.
+  `steps/fixtures.ts`: the fixtures every step gets; `steps/parameters.ts`: days, times, cities, colours, icons and lists of habit names in
+  sentences.

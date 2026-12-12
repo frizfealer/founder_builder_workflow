@@ -28,10 +28,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 405552,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-12",
   "summary": {
     "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code, and slice 1's product task (234) has no scenario of its own. It is a risk, not a failure seen: without this task, creating habits and the main screen are proven only by their own builder's tests.",
     "what": [
@@ -48,5 +51,19 @@
     "low": 369193,
     "high": 1026978
   },
-  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-12 on the owner's 'ok' to running it in one batch with task 234."
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-12 on the owner's 'ok' to running it in one batch with task 234.",
+  "decided_for_you": [
+    {
+      "chosen": "no advisor job (c) for the builder's decisions",
+      "rejected": "asking the advisor about each decision",
+      "why": "None of the builder's decisions (the 'Read' switch off in every scenario, a 404 from the switch read as off, Given habits green with the book, the reading of 'the first thing the user sees') changes what a done_means line measures, its inputs or its threshold; the reviewer judged each Then step under line (7).",
+      "would_change": "if a decision is shown to change what a line proves."
+    },
+    {
+      "chosen": "no Proposed task for review 235-1's pre-existing finding (features/01-create-habit.feature:12-14 picks the dialog's default colour and icon)",
+      "rejected": "a Proposed task to change that sentence",
+      "why": "The step code does tick both choices and its Then fails on a wrong look, and task 221 (scenario value mutation), already planned, is where a sentence too weak to catch a fault is found.",
+      "would_change": "if task 221 is dropped or does not cover feature 01."
+    }
+  ]
 }

@@ -19,8 +19,8 @@ async function tap(screen: TodayScreen, habit: string, testInfo: TestInfo): Prom
 // ---- Background
 
 Given('the user has a yes-or-no habit {string}', async ({ tracker }, habit: string) => {
-  // No habit can be added yet; a new account's one habit, "Read", is tracked as yes or no (test-handover.md).
-  expect((await tracker.api.today()).habits.map((h) => h.name)).toContain(habit);
+  // Every habit is tracked as yes or no until tracking by count and by measure is built (test-handover.md).
+  await tracker.api.createHabit(habit);
 });
 
 Given("today is {day} in the account's time zone", async ({ product, tracker }, day: Day) => {

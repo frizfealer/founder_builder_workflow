@@ -11,6 +11,10 @@ const PRODUCT_DIR = process.env.PRODUCT_DIR ?? fileURLToPath(new URL('../../web'
 export type Visitor = {
   /** The sign-in link the visitor last opened or was sent, as "the same link" and "that email" name it. */
   link?: string;
+  /** The name the user last typed to create a habit, as "that habit" and "that name" name it. */
+  habitName?: string;
+  /** How many habits the user had just before the last try to create one, which "no habit ... is created" reads. */
+  habitCountBefore?: number;
 };
 
 export const test = base.extend<{ product: Product; tracker: HabitTracker<TodayChecks>; visitor: Visitor }>({
@@ -27,6 +31,9 @@ export const test = base.extend<{ product: Product; tracker: HabitTracker<TodayC
       }
       const { product, stop } = await startLocalProduct(PRODUCT_DIR);
       try {
+        // Every account a scenario makes starts with no habit, as on the live product; a scenario's Givens create the
+        // habits it names.
+        await product.startNewAccountsWithNoHabit();
         await use(product);
       } finally {
         await stop();

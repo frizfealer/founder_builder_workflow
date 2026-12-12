@@ -1,0 +1,398 @@
+Task 235, line (5): the scenarios of slice 1 of build step 3 against 7e51722, the commit before task 234's merge (the
+first parent of merge 4c603e8), run by its builder on 2026-12-12. It ends with "Scenarios that pass there: none" and
+exit code 0.
+Command, in examples/habit_tracker/scenarios: npm run before-slice -- 7e51722b33eaa67edc9489ba2533926265062fe9
+Its output, unchanged, and the exit code after it:
+
+
+> before-slice
+> node before-slice.mjs 7e51722b33eaa67edc9489ba2533926265062fe9
+
+The slice's scenarios, @active here and not at 7e51722b33eaa67edc9489ba2533926265062fe9: 8.
+  - A user creates a habit with a name, a colour and an icon
+  - A habit just created comes first in the list of today's habits
+  - A name is required
+  - A name has up to 50 characters
+  - Two habits may have the same name
+  - The first screen is the list of today's habits
+  - A done habit stays in place
+  - A user with no active habit is invited to create one
+
+added 128 packages in 4s
+
+Running 8 tests using 1 worker
+
+  ✘  1 .features-gen/01-create-habit.feature.spec.js:10:3 › 1. A user creates a habit › A user creates a habit with a name, a colour and an icon @active @uc1 (551ms)
+  ✘  2 .features-gen/01-create-habit.feature.spec.js:17:3 › 1. A user creates a habit › A habit just created comes first in the list of today's habits @active @uc1 (474ms)
+  ✘  3 .features-gen/01-create-habit.feature.spec.js:23:3 › 1. A user creates a habit › A name is required @active @uc1 (1.0m)
+  ✘  4 .features-gen/01-create-habit.feature.spec.js:28:3 › 1. A user creates a habit › A name has up to 50 characters @active @uc1 (1.0m)
+  ✘  5 .features-gen/01-create-habit.feature.spec.js:35:3 › 1. A user creates a habit › Two habits may have the same name @active @uc1 (490ms)
+  ✘  6 .features-gen/03-today-list-and-history.feature.spec.js:11:3 › 3. A user sees today's habits in a list, and each habit's history day by day › The first screen is the list of today's habits @active @uc3 (427ms)
+  ✘  7 .features-gen/03-today-list-and-history.feature.spec.js:18:3 › 3. A user sees today's habits in a list, and each habit's history day by day › A done habit stays in place @active @uc3 (498ms)
+  ✘  8 .features-gen/03-today-list-and-history.feature.spec.js:26:3 › 3. A user sees today's habits in a list, and each habit's history day by day › A user with no active habit is invited to create one @active @uc3 (461ms)
+
+
+  1) .features-gen/01-create-habit.feature.spec.js:10:3 › 1. A user creates a habit › A user creates a habit with a name, a colour and an icon @active @uc1 › Given the user has no habits 
+
+    Error: the account's habits
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 36
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "days": Array [
+    +       Object {
+    +         "date": "2026-12-06",
+    +         "done": false,
+    +       },
+    +       Object {
+    +         "date": "2026-12-07",
+    +         "done": false,
+    +       },
+    +       Object {
+    +         "date": "2026-12-08",
+    +         "done": false,
+    +       },
+    +       Object {
+    +         "date": "2026-12-09",
+    +         "done": false,
+    +       },
+    +       Object {
+    +         "date": "2026-12-10",
+    +         "done": false,
+    +       },
+    +       Object {
+    +         "date": "2026-12-11",
+    +         "done": false,
+    +       },
+    +       Object {
+    +         "date": "2026-12-12",
+    +         "done": false,
+    +       },
+    +     ],
+    +     "id": "5706a9aa-643e-4909-9bcc-3836c3e1a4cf",
+    +     "name": "Read",
+    +   },
+    + ]
+
+       at ../steps/habits.steps.ts:37
+
+      35 |
+      36 | async function expectNoHabit(tracker: HabitTracker): Promise<void> {
+    > 37 |   expect((await tracker.api.today()).habits, "the account's habits").toEqual([]);
+         |                                                                      ^
+      38 | }
+      39 |
+      40 | // ---- Givens
+        at expectNoHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/habits.steps.ts:37:70)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/habits.steps.ts:45:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/.features-gen/01-create-habit.feature.spec.js:11:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/01-create-habit.feature-1--9e880-a-name-a-colour-and-an-icon/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/01-create-habit.feature-1--9e880-a-name-a-colour-and-an-icon/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/01-create-habit.feature-1--9e880-a-name-a-colour-and-an-icon/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/01-create-habit.feature-1--9e880-a-name-a-colour-and-an-icon/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) .features-gen/01-create-habit.feature.spec.js:17:3 › 1. A user creates a habit › A habit just created comes first in the list of today's habits @active @uc1 › Given the user has the habits "Walk" and "Stretch", in that order 
+
+    Error: POST /api/habits answered 404: <!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0uyl-6artxdov.js"/><script src="/_next/static/chunks/0rv3z29efv-iz.js" async=""></script><script src="/_next/static/chunks/0db72be1-avg8.js" async=""></script><script src="/_next/static/chunks/turbopack-27u243h3tbor7.js" async=""></script><script src="/_next/static/chunks/3gn8tobloa-jd.js" async=""></script><meta name="robots" content="noindex"/><title>404: This page could not be found.</title><title>Habit tracker</title><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body style="font-family:system-ui, sans-serif;max-width:36rem;margin:2rem auto;padding:0 1rem"><div hidden=""><!--$--><!--/$--></div><div style="font-family:system-ui,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;;height:100vh;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center"><div><style>body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}</style><h1 class="next-error-h1" style="display:inline-block;margin:0 20px 0 0;padding:0 23px 0 0;font-size:24px;font-weight:500;vertical-align:top;line-height:49px">404</h1><div style="display:inline-block"><h2 style="font-size:14px;font-weight:400;line-height:49px;margin:0">This page could not be found.</h2></div></div></div><!--$--><!--/$--><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0uyl-6artxdov.js","static/chunks/0rv3z29efv-iz.js","static/chunks/0db72be1-avg8.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0uyl-6artxdov.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/3gn8tobloa-jd.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n8:I[97367,[\"$2\"],\"OutletBoundary\"]\n9:\"$Sreact.suspense\"\nb:\"ViewportBoundary\"\nc:I[97367,[\"$2\"],\"$b\"]\ne:\"MetadataBoundary\"\nf:I[97367,[\"$2\"],\"$e\"]\n11:I[68027,[\"$2\"],\"default\",1]\n6:X\n7:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:1:props:style\",\"children\":404}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"}]}]]}]}]],null,[\"$\",\"$L8\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@a\"}]}]]}],\"p\":false,\"v\":null}}]]\n5:[[\"children\",{\"s\":\"/_not-found\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$6\"},\"c\":\"$Q7\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"_not-found\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3gn8tobloa-jd.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"children\":[\"$\",\"body\",null,{\"style\":{\"fontFamily\":\"system-ui, sans-serif\",\"maxWidth\":\"36rem\",\"margin\":\"2rem auto\",\"padding\":\"0 1rem\"},\"children\":[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[[\"$\",\"meta\",null,{\"name\":\"robots\",\"content\":\"noindex\"}],[\"$\",\"$Lc\",null,{\"children\":\"$Ld\"}],[\"$\",\"$Lf\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L10\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$11\",[]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"Kqf9ofwed_OI3FpVpTny3\"}\n"])</script><script>self.__next_f.push([1,"6:C\nd:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"a:null\n10:[[\"$\",\"title\",\"0\",{\"children\":\"Habit tracker\"}]]\n"])</script></body></html>
+
+       at ../steps/product.ts:151
+
+      149 |     const response = await this.request.fetch(new URL(path, this.url).href, { method, data: body });
+      150 |     const text = await response.text();
+    > 151 |     if (!response.ok()) throw new Error(`${method} ${path} answered ${response.status()}: ${text}`);
+          |                               ^
+      152 |     return JSON.parse(text) as T;
+      153 |   }
+      154 | }
+        at UserApi.call (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/product.ts:151:31)
+        at UserApi.createHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/product.ts:141:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/habits.steps.ts:58:46)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/.features-gen/01-create-habit.feature.spec.js:18:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/01-create-habit.feature-1--76c17--the-list-of-today-s-habits/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/01-create-habit.feature-1--76c17--the-list-of-today-s-habits/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/01-create-habit.feature-1--76c17--the-list-of-today-s-habits/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/01-create-habit.feature-1--76c17--the-list-of-today-s-habits/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) .features-gen/01-create-habit.feature.spec.js:23:3 › 1. A user creates a habit › A name is required @active @uc1 › When the user tries to create a habit with no name 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'New habit', exact: true })
+
+
+       at ../steps/screens.ts:110
+
+      108 |    */
+      109 |   async tryToCreateHabit(name: string, look: { colour?: HabitColour; icon?: HabitIcon } = {}): Promise<CreateOutcome> {
+    > 110 |     await this.newHabitButton.click();
+          |                               ^
+      111 |     const dialog = this.page.getByRole('dialog', { name: newHabitNames.dialog, exact: true });
+      112 |     await dialog.getByRole('textbox', { name: newHabitNames.nameField, exact: true }).fill(name);
+      113 |     if (look.colour) {
+        at TodayChecks.tryToCreateHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/screens.ts:110:31)
+        at tryToCreate (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/habits.steps.ts:21:34)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/habits.steps.ts:83:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/.features-gen/01-create-habit.feature.spec.js:24:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/01-create-habit.feature-1--b0fec--a-habit-A-name-is-required/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/01-create-habit.feature-1--b0fec--a-habit-A-name-is-required/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/01-create-habit.feature-1--b0fec--a-habit-A-name-is-required/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/01-create-habit.feature-1--b0fec--a-habit-A-name-is-required/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) .features-gen/01-create-habit.feature.spec.js:28:3 › 1. A user creates a habit › A name has up to 50 characters @active @uc1 › When the user creates a habit with a name of 50 characters 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'New habit', exact: true })
+
+
+       at ../steps/screens.ts:110
+
+      108 |    */
+      109 |   async tryToCreateHabit(name: string, look: { colour?: HabitColour; icon?: HabitIcon } = {}): Promise<CreateOutcome> {
+    > 110 |     await this.newHabitButton.click();
+          |                               ^
+      111 |     const dialog = this.page.getByRole('dialog', { name: newHabitNames.dialog, exact: true });
+      112 |     await dialog.getByRole('textbox', { name: newHabitNames.nameField, exact: true }).fill(name);
+      113 |     if (look.colour) {
+        at TodayChecks.tryToCreateHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/screens.ts:110:31)
+        at create (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/habits.steps.ts:32:50)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/habits.steps.ts:79:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/.features-gen/01-create-habit.feature.spec.js:29:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/01-create-habit.feature-1--9bb6b-ame-has-up-to-50-characters/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/01-create-habit.feature-1--9bb6b-ame-has-up-to-50-characters/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/01-create-habit.feature-1--9bb6b-ame-has-up-to-50-characters/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/01-create-habit.feature-1--9bb6b-ame-has-up-to-50-characters/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) .features-gen/01-create-habit.feature.spec.js:35:3 › 1. A user creates a habit › Two habits may have the same name @active @uc1 › Given the user has a habit "Read" 
+
+    Error: POST /api/habits answered 404: <!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0uyl-6artxdov.js"/><script src="/_next/static/chunks/0rv3z29efv-iz.js" async=""></script><script src="/_next/static/chunks/0db72be1-avg8.js" async=""></script><script src="/_next/static/chunks/turbopack-27u243h3tbor7.js" async=""></script><script src="/_next/static/chunks/3gn8tobloa-jd.js" async=""></script><meta name="robots" content="noindex"/><title>404: This page could not be found.</title><title>Habit tracker</title><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body style="font-family:system-ui, sans-serif;max-width:36rem;margin:2rem auto;padding:0 1rem"><div hidden=""><!--$--><!--/$--></div><div style="font-family:system-ui,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;;height:100vh;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center"><div><style>body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}</style><h1 class="next-error-h1" style="display:inline-block;margin:0 20px 0 0;padding:0 23px 0 0;font-size:24px;font-weight:500;vertical-align:top;line-height:49px">404</h1><div style="display:inline-block"><h2 style="font-size:14px;font-weight:400;line-height:49px;margin:0">This page could not be found.</h2></div></div></div><!--$--><!--/$--><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0uyl-6artxdov.js","static/chunks/0rv3z29efv-iz.js","static/chunks/0db72be1-avg8.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0uyl-6artxdov.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/3gn8tobloa-jd.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n8:I[97367,[\"$2\"],\"OutletBoundary\"]\n9:\"$Sreact.suspense\"\nb:\"ViewportBoundary\"\nc:I[97367,[\"$2\"],\"$b\"]\ne:\"MetadataBoundary\"\nf:I[97367,[\"$2\"],\"$e\"]\n11:I[68027,[\"$2\"],\"default\",1]\n6:X\n7:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:1:props:style\",\"children\":404}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"}]}]]}]}]],null,[\"$\",\"$L8\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@a\"}]}]]}],\"p\":false,\"v\":null}}]]\n5:[[\"children\",{\"s\":\"/_not-found\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$6\"},\"c\":\"$Q7\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"_not-found\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3gn8tobloa-jd.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"children\":[\"$\",\"body\",null,{\"style\":{\"fontFamily\":\"system-ui, sans-serif\",\"maxWidth\":\"36rem\",\"margin\":\"2rem auto\",\"padding\":\"0 1rem\"},\"children\":[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[[\"$\",\"meta\",null,{\"name\":\"robots\",\"content\":\"noindex\"}],[\"$\",\"$Lc\",null,{\"children\":\"$Ld\"}],[\"$\",\"$Lf\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L10\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$11\",[]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"kCmwYl5_EWQErsS50UjrS\"}\n"])</script><script>self.__next_f.push([1,"6:C\nd:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"a:null\n10:[[\"$\",\"title\",\"0\",{\"children\":\"Habit tracker\"}]]\n"])</script></body></html>
+
+       at ../steps/product.ts:151
+
+      149 |     const response = await this.request.fetch(new URL(path, this.url).href, { method, data: body });
+      150 |     const text = await response.text();
+    > 151 |     if (!response.ok()) throw new Error(`${method} ${path} answered ${response.status()}: ${text}`);
+          |                               ^
+      152 |     return JSON.parse(text) as T;
+      153 |   }
+      154 | }
+        at UserApi.call (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/product.ts:151:31)
+        at UserApi.createHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/product.ts:141:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/habits.steps.ts:53:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/.features-gen/01-create-habit.feature.spec.js:36:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/01-create-habit.feature-1--ec5b5-bits-may-have-the-same-name/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/01-create-habit.feature-1--ec5b5-bits-may-have-the-same-name/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/01-create-habit.feature-1--ec5b5-bits-may-have-the-same-name/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/01-create-habit.feature-1--ec5b5-bits-may-have-the-same-name/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) .features-gen/03-today-list-and-history.feature.spec.js:11:3 › 3. A user sees today's habits in a list, and each habit's history day by day › The first screen is the list of today's habits @active @uc3 › Given the user has the habits "Read", "Walk" and "Water", in that order 
+
+    Error: POST /api/habits answered 404: <!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0uyl-6artxdov.js"/><script src="/_next/static/chunks/0rv3z29efv-iz.js" async=""></script><script src="/_next/static/chunks/0db72be1-avg8.js" async=""></script><script src="/_next/static/chunks/turbopack-27u243h3tbor7.js" async=""></script><script src="/_next/static/chunks/3gn8tobloa-jd.js" async=""></script><meta name="robots" content="noindex"/><title>404: This page could not be found.</title><title>Habit tracker</title><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body style="font-family:system-ui, sans-serif;max-width:36rem;margin:2rem auto;padding:0 1rem"><div hidden=""><!--$--><!--/$--></div><div style="font-family:system-ui,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;;height:100vh;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center"><div><style>body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}</style><h1 class="next-error-h1" style="display:inline-block;margin:0 20px 0 0;padding:0 23px 0 0;font-size:24px;font-weight:500;vertical-align:top;line-height:49px">404</h1><div style="display:inline-block"><h2 style="font-size:14px;font-weight:400;line-height:49px;margin:0">This page could not be found.</h2></div></div></div><!--$--><!--/$--><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0uyl-6artxdov.js","static/chunks/0rv3z29efv-iz.js","static/chunks/0db72be1-avg8.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0uyl-6artxdov.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/3gn8tobloa-jd.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n8:I[97367,[\"$2\"],\"OutletBoundary\"]\n9:\"$Sreact.suspense\"\nb:\"ViewportBoundary\"\nc:I[97367,[\"$2\"],\"$b\"]\ne:\"MetadataBoundary\"\nf:I[97367,[\"$2\"],\"$e\"]\n11:I[68027,[\"$2\"],\"default\",1]\n6:X\n7:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:1:props:style\",\"children\":404}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"}]}]]}]}]],null,[\"$\",\"$L8\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@a\"}]}]]}],\"p\":false,\"v\":null}}]]\n5:[[\"children\",{\"s\":\"/_not-found\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$6\"},\"c\":\"$Q7\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"_not-found\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3gn8tobloa-jd.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"children\":[\"$\",\"body\",null,{\"style\":{\"fontFamily\":\"system-ui, sans-serif\",\"maxWidth\":\"36rem\",\"margin\":\"2rem auto\",\"padding\":\"0 1rem\"},\"children\":[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[[\"$\",\"meta\",null,{\"name\":\"robots\",\"content\":\"noindex\"}],[\"$\",\"$Lc\",null,{\"children\":\"$Ld\"}],[\"$\",\"$Lf\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L10\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$11\",[]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"mEE49oI2wG--uQgNm-UB8\"}\n"])</script><script>self.__next_f.push([1,"6:C\nd:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"a:null\n10:[[\"$\",\"title\",\"0\",{\"children\":\"Habit tracker\"}]]\n"])</script></body></html>
+
+       at ../steps/product.ts:151
+
+      149 |     const response = await this.request.fetch(new URL(path, this.url).href, { method, data: body });
+      150 |     const text = await response.text();
+    > 151 |     if (!response.ok()) throw new Error(`${method} ${path} answered ${response.status()}: ${text}`);
+          |                               ^
+      152 |     return JSON.parse(text) as T;
+      153 |   }
+      154 | }
+        at UserApi.call (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/product.ts:151:31)
+        at UserApi.createHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/product.ts:141:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/habits.steps.ts:58:46)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/.features-gen/03-today-list-and-history.feature.spec.js:12:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/03-today-list-and-history.-24686--the-list-of-today-s-habits/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/03-today-list-and-history.-24686--the-list-of-today-s-habits/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/03-today-list-and-history.-24686--the-list-of-today-s-habits/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/03-today-list-and-history.-24686--the-list-of-today-s-habits/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) .features-gen/03-today-list-and-history.feature.spec.js:18:3 › 3. A user sees today's habits in a list, and each habit's history day by day › A done habit stays in place @active @uc3 › Given the user has the habits "Read", "Walk" and "Water", in that order 
+
+    Error: POST /api/habits answered 404: <!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/0uyl-6artxdov.js"/><script src="/_next/static/chunks/0rv3z29efv-iz.js" async=""></script><script src="/_next/static/chunks/0db72be1-avg8.js" async=""></script><script src="/_next/static/chunks/turbopack-27u243h3tbor7.js" async=""></script><script src="/_next/static/chunks/3gn8tobloa-jd.js" async=""></script><meta name="robots" content="noindex"/><title>404: This page could not be found.</title><title>Habit tracker</title><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body style="font-family:system-ui, sans-serif;max-width:36rem;margin:2rem auto;padding:0 1rem"><div hidden=""><!--$--><!--/$--></div><div style="font-family:system-ui,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;;height:100vh;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center"><div><style>body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}</style><h1 class="next-error-h1" style="display:inline-block;margin:0 20px 0 0;padding:0 23px 0 0;font-size:24px;font-weight:500;vertical-align:top;line-height:49px">404</h1><div style="display:inline-block"><h2 style="font-size:14px;font-weight:400;line-height:49px;margin:0">This page could not be found.</h2></div></div></div><!--$--><!--/$--><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/0uyl-6artxdov.js","static/chunks/0rv3z29efv-iz.js","static/chunks/0db72be1-avg8.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/0uyl-6artxdov.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/3gn8tobloa-jd.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n8:I[97367,[\"$2\"],\"OutletBoundary\"]\n9:\"$Sreact.suspense\"\nb:\"ViewportBoundary\"\nc:I[97367,[\"$2\"],\"$b\"]\ne:\"MetadataBoundary\"\nf:I[97367,[\"$2\"],\"$e\"]\n11:I[68027,[\"$2\"],\"default\",1]\n6:X\n7:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:1:props:style\",\"children\":404}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"}]}]]}]}]],null,[\"$\",\"$L8\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@a\"}]}]]}],\"p\":false,\"v\":null}}]]\n5:[[\"children\",{\"s\":\"/_not-found\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$6\"},\"c\":\"$Q7\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"_not-found\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3gn8tobloa-jd.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"children\":[\"$\",\"body\",null,{\"style\":{\"fontFamily\":\"system-ui, sans-serif\",\"maxWidth\":\"36rem\",\"margin\":\"2rem auto\",\"padding\":\"0 1rem\"},\"children\":[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[[\"$\",\"meta\",null,{\"name\":\"robots\",\"content\":\"noindex\"}],[\"$\",\"$Lc\",null,{\"children\":\"$Ld\"}],[\"$\",\"$Lf\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L10\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$11\",[]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"dxsD-rY5EHD6al8YrhvbA\"}\n"])</script><script>self.__next_f.push([1,"6:C\nd:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"a:null\n10:[[\"$\",\"title\",\"0\",{\"children\":\"Habit tracker\"}]]\n"])</script></body></html>
+
+       at ../steps/product.ts:151
+
+      149 |     const response = await this.request.fetch(new URL(path, this.url).href, { method, data: body });
+      150 |     const text = await response.text();
+    > 151 |     if (!response.ok()) throw new Error(`${method} ${path} answered ${response.status()}: ${text}`);
+          |                               ^
+      152 |     return JSON.parse(text) as T;
+      153 |   }
+      154 | }
+        at UserApi.call (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/product.ts:151:31)
+        at UserApi.createHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/product.ts:141:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/habits.steps.ts:58:46)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/.features-gen/03-today-list-and-history.feature.spec.js:19:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/03-today-list-and-history.-dbe5d-A-done-habit-stays-in-place/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/03-today-list-and-history.-dbe5d-A-done-habit-stays-in-place/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/03-today-list-and-history.-dbe5d-A-done-habit-stays-in-place/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/03-today-list-and-history.-dbe5d-A-done-habit-stays-in-place/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) .features-gen/03-today-list-and-history.feature.spec.js:26:3 › 3. A user sees today's habits in a list, and each habit's history day by day › A user with no active habit is invited to create one @active @uc3 › Given the user has no active habit 
+
+    Error: the account's habits
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 36
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "days": Array [
+    +       Object {
+    +         "date": "2026-02-27",
+    +         "done": false,
+    +       },
+    +       Object {
+    +         "date": "2026-02-28",
+    +         "done": false,
+    +       },
+    +       Object {
+    +         "date": "2026-03-01",
+    +         "done": false,
+    +       },
+    +       Object {
+    +         "date": "2026-03-02",
+    +         "done": false,
+    +       },
+    +       Object {
+    +         "date": "2026-03-03",
+    +         "done": false,
+    +       },
+    +       Object {
+    +         "date": "2026-03-04",
+    +         "done": false,
+    +       },
+    +       Object {
+    +         "date": "2026-03-05",
+    +         "done": false,
+    +       },
+    +     ],
+    +     "id": "baec79a7-e5a0-400e-bbcf-f0abaa3b55a5",
+    +     "name": "Read",
+    +   },
+    + ]
+
+       at ../steps/habits.steps.ts:37
+
+      35 |
+      36 | async function expectNoHabit(tracker: HabitTracker): Promise<void> {
+    > 37 |   expect((await tracker.api.today()).habits, "the account's habits").toEqual([]);
+         |                                                                      ^
+      38 | }
+      39 |
+      40 | // ---- Givens
+        at expectNoHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/habits.steps.ts:37:70)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/steps/habits.steps.ts:49:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-235/examples/habit_tracker/scenarios/.features-gen/03-today-list-and-history.feature.spec.js:27:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/03-today-list-and-history.-625a4-it-is-invited-to-create-one/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/03-today-list-and-history.-625a4-it-is-invited-to-create-one/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/03-today-list-and-history.-625a4-it-is-invited-to-create-one/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/03-today-list-and-history.-625a4-it-is-invited-to-create-one/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8 failed
+    .features-gen/01-create-habit.feature.spec.js:10:3 › 1. A user creates a habit › A user creates a habit with a name, a colour and an icon @active @uc1 
+    .features-gen/01-create-habit.feature.spec.js:17:3 › 1. A user creates a habit › A habit just created comes first in the list of today's habits @active @uc1 
+    .features-gen/01-create-habit.feature.spec.js:23:3 › 1. A user creates a habit › A name is required @active @uc1 
+    .features-gen/01-create-habit.feature.spec.js:28:3 › 1. A user creates a habit › A name has up to 50 characters @active @uc1 
+    .features-gen/01-create-habit.feature.spec.js:35:3 › 1. A user creates a habit › Two habits may have the same name @active @uc1 
+    .features-gen/03-today-list-and-history.feature.spec.js:11:3 › 3. A user sees today's habits in a list, and each habit's history day by day › The first screen is the list of today's habits @active @uc3 
+    .features-gen/03-today-list-and-history.feature.spec.js:18:3 › 3. A user sees today's habits in a list, and each habit's history day by day › A done habit stays in place @active @uc3 
+    .features-gen/03-today-list-and-history.feature.spec.js:26:3 › 3. A user sees today's habits in a list, and each habit's history day by day › A user with no active habit is invited to create one @active @uc3 
+
+Scenarios run against 7e51722b33eaa67edc9489ba2533926265062fe9 (7e51722): 8.
+Scenarios that pass there: none
+Screenshots and traces of this run: test-results/.
+exit 0
