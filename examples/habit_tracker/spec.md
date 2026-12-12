@@ -77,6 +77,27 @@ at step 4 whether a stranger is invited to pay then or after step 6.
 7. Export and import.
 8. Email reminders.
 
+### Build step 3, slice 1: creating habits and the main screen
+
+Owner, 2026-12-12, in answer to task 234's six questions.
+
+1. A new account starts with no habit and is invited to create one (use case 3). The owner's
+   live habit "Read" and its check-ins stay.
+2. A habit's colour is one of six: green, blue, teal, yellow, red, purple. Its icon is one of
+   twelve plain line icons of our own, or an emoji the user chooses.
+3. The main screen is built as `prototype/version-a.png` shows it, the look the owner chose:
+   today's date, how many habits are done today, and one row per habit with the round check
+   button in its colour, its icon, its name and 13 bars, one per week of the last 13. The run
+   of days under the name comes with the streaks (use case 5).
+4. Whatever version A does not show is as in the reference app: a done habit is shown by its
+   filled button, with no "Done today" line and no list of the last 7 days to see. The texts
+   the earlier scenarios read stay on the page for screen readers only.
+5. A button "New habit" opens a form with the name, a choice of colour and of icon, and a
+   button "Create". The same form edits a habit later (use case 6).
+6. On a local test run only, a new account still gets "Read" until the step code of this slice
+   (task 235) creates it itself. The task that builds the history view (task 237) then removes
+   that setting.
+
 ## (b) Differences on purpose from the reference app
 
 All rows: owner accepted, 2026-12-06.
@@ -204,6 +225,9 @@ each provider.
 Drafted by Claude, 2026-12-06; the owner said yes to its form on 2026-12-05.
 
 Where this page is silent, a builder does what `reference-flows.md` says the reference app does.
+A task puts a product question to the owner only where `reference-flows.md` is silent too, or
+where section (b) differs on purpose; otherwise it copies the reference app and says so (owner,
+2026-12-12).
 Where that is silent too, it takes the most cautious behaviour, one that loses no user data and
 takes no payment, and names the gap in its report. This is the product's rule, not the manager's:
 task 198 measured a rule of this kind on the café and it missed its bar.
