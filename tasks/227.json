@@ -23,21 +23,16 @@
     "risk": "Low. A red run blocks nothing by itself; the worst case is a test that fails on Postgres 18, which is what the run is for.",
     "cost": "No builder run and no review: a session of your own, about 30 minutes with a few pushes. No token guess by the rule of 2026-12-10, since no finished task of this kind exists and no manager agent runs. GitHub Actions is free for a public repo."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('Agree on adds a github actions'). Set Ready on the owner's word in chat on 2026-12-10 ('227 ready').",
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('Agree on adds a github actions'). Set Ready on the owner's word in chat on 2026-12-10 ('227 ready'). Done on 2026-12-12: the owner's own session merged task/227 (912159f) and pushed; the run https://github.com/frizfealer/founder_builder_workflow/actions/runs/48984623322 was green on the first push, with Postgres 18.7 and Node v22.23.5, 40 of 40 unit tests and 17 of 17 scenarios; the owner passed that session's report to Claude in chat, who set owner_verified on it. Open, told to him: the loop that runs verify.txt's lines leaves each command the rest of the list as its input, so a command that reads input would skip the lines after it and the run would stay green.",
   "source_chat": "",
   "verified_by": [
     "you"
   ],
   "may_edit": [],
   "runs_as": "you",
-  "status": "Needs you",
+  "status": "Done",
   "added": "2026-12-10",
-  "finished": "",
+  "finished": "2026-12-12",
   "tokens": null,
-  "needs_you": {
-    "question": "checks.py consult: task 227 runs as you, and lines (1) to (4) wait for your check. Branch task/227 holds a draft of .github/workflows/habit-tracker.yml (commit 343c5a3): Node 22, Postgres 18 from the PostgreSQL apt repository with its bin folder on PATH, Playwright's Linux packages, then each command line of examples/habit_tracker/verify.txt run from the repo root. Will you run it in a session of your own: bring task/227 onto re-create-from-scratch, push, read the run with gh, and fix until it is green?",
-    "recommendation": "Yes. In your session: confirm on GitHub's pricing page that Actions is free for this repo, merge task/227 into re-create-from-scratch with --no-ff, push, watch with `gh run watch`, and fix the workflow until green. If a test fails on Postgres 18 that passes on 14, stop: that is AD-4's revisit line and your decision. Then set owner_verified and Done on task 227.",
-    "leaves_open": "A yes puts a workflow on the working branch that runs on every push touching the habit tracker; a red run blocks nothing by itself. It leaves open whether to add the dev and CI setup as one decision in the architecture notes, which you asked about on 2026-12-10; recommended: no, until the run is green once.",
-    "if_vetoed": "Nothing runs the tests on Postgres 18, and a commit made outside a task stays untested; the draft stays on branch task/227 for later."
-  }
+  "owner_verified": "2026-12-12"
 }
