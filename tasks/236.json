@@ -51,5 +51,6 @@
     "low": 200000,
     "high": 707252
   },
-  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready, after his deploy. Set Ready by Claude in chat on 2026-12-12 on the owner's word ('236 Ready'), after he reported the push and the deploy done."
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready, after his deploy. Set Ready by Claude in chat on 2026-12-12 on the owner's word ('236 Ready'), after he reported the push and the deploy done. owner_verified set by Claude in chat on 2026-12-12 on the owner's word: he signed in on the live address, saw the main screen and his habit 'Read' with its check-in, compared it with version-a.png, and accepted that the streak line under each name comes with slice 3 (task 240): 'I think that is fine as long as we built that later.'",
+  "owner_verified": "2026-12-12"
 }
