@@ -1,5 +1,44 @@
 # Manager runs
 
+## Run 2026-12-12 15:18
+
+Stopped because: no task to take.
+
+### Done
+- task 236: Habit tracker step 3, slice 1 of 5, live: after your deploy, a builder checks the live address, and you check the main screen has the look of version A; merge 5b0eb67; tokens 295697 (task total 295697; main session: not recorded)
+- branch task/236 deleted, last commit 006ecb1da2e72bc9f266b93013e7b7f15c2178d3
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 236: 295697
+- task 237: 66495
+- total: 362192
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 236: chose RULING: HOLDS of the advisor's job (c) on line (2) (tasks/advice/236-1.md) over FAILS, because the task's notes ask for test switches to answer not found live and a 401 sign-in refusal comes only from the branch of withAccount that runs no work; would change if task 234 added a third endpoint the record does not cover, or you say line (2) means 401 from the test switch too.
+- task 236: chose to write 98ac208 in DEPLOY.md as the live commit from your report over confirming it on Render, because the builder has no Render tool; would change if Render shows another live commit.
+- task 236: chose to fix both minor findings of tasks/reviews/236-1.md in the fix pass (the curl record now shows the 404 page it names, and rests "the POST made nothing" on the code, not on /api/today), over leaving them in the review file, because both are on lines the branch added; would change if none.
+- task 236: chose a Proposed task (248) for the review's pre-existing finding on DEPLOY.md over leaving it in the review file, because the guide still says anyone with the address can check the habit in, untrue since task 247; would change if you drop task 248.
+- task 237: chose to stop before building any line over building lines (1) to (6) and (8) while the deletion of line (7) waits, because work that cannot merge until you answer would be reviewed for nothing; would change if you ask for the rest to be built first.
+
+### Parked
+- task 237 (permission): checks.py consult: 'task 237: always park, without the advisor, as permission: the task wants something it is not allowed; the owner allows or refuses'. Line (7) removes the 'Read' test switch, whose route is its own file, examples/habit_tracker/web/app/api/test/read-for-new-accounts/route.ts; the task has no may_delete, so the builder stopped before building anything. May task 237 delete that file?. Recommended: yes, add "may_delete": ["examples/habit_tracker/web/app/api/test/read-for-new-accounts/route.ts"] to tasks/237.json and set it Ready again. Leaves open: after the route is gone, the step code prints a harmless 404 warning in each scenario that calls startNewAccountsWithNoHabit; removing that call is step code, for task 239 or you. If you veto: line (7) cannot be met as written; drop line (7), or accept a route that always answers 404, which leaves the switch's file in place.
+
+### Needs you
+- task 248 (Proposed): Habit tracker: DEPLOY.md no longer says the live address is open to anyone, now that sign-in is live. Ready, change or drop.
+  - Why: The deploy guide still says anyone with the live address can check your habit in, and tells you to share the address with no one. The review of task 236 found it; it has been untrue since sign-in went live in task 247. If not done, the guide misleads whoever reads it next about what the live site allows. Observed in the file, not a risk.
+  - What:
+    - The deploy guide says sign-in has been live since 2026-12-12, so a visitor who is not signed in sees only the sign-in page.
+    - The guide drops the warnings that applied only before sign-in.
+  - Outcome: The deploy guide describes the live site as it is.
+  - Scope: Changes two paragraphs of one guide, examples/habit_tracker/DEPLOY.md. No code, no test, no scenario.
+  - Risk: Low. A change to guide text only; nothing runs differently.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 200,000 to 400,000 agent tokens, the range DECISIONS.md gives for a small change to text (2026-12-10).
+
 ## Run 2026-12-12 11:58
 
 Stopped because: no task to take.
