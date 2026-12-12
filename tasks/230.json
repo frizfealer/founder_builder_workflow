@@ -35,12 +35,56 @@
   ],
   "may_edit": [],
   "runs_as": "build",
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 1668905,
+    "main_session": "not recorded"
+  },
+  "status": "Needs you",
   "added": "2026-12-10",
   "finished": "",
   "token_guess": {
     "low": 230125,
     "high": 618075
-  }
+  },
+  "needs_you": {
+    "question": "failed: review tasks/reviews/230-4.md, the re-check of the step 5a fix pass, failed on blocking problem B1, after the task's one fresh retry and the advisor's one NO PARK were spent (checks.py consult 230 failed: advisor ruled PARK, tasks/advice/230-3.md). B1: the fix pass moved rows D011 and D012 of research/manager-text-audit.md to group B under a new K6 rule keyed on may_edit naming a product's spec, and no task that changes a spec names it there, so the check would never run. Review 230-3 had passed the report one commit earlier (6fd0e75). Will you set task 230 Ready again, so one builder puts D011 and D012 back to C and brings the report to the current working branch?",
+    "recommendation": "Yes. D011 and D012 go back to C with a reason that names a checks.py check keyed on the branch's diff as the part a check could cover, as the report's rule (6) asks, so the next review does not reopen them. Everything else held in reviews 230-3 and 230-4.",
+    "leaves_open": "The retry is more than two rows: on a branch cut from today's working branch the report's own audit-check fails, since task 225 added 5 lines to protected-paths.txt and 11 rows cite lines 81-82, 9-82 or 82; so it must move the report to the new base (its base commit, those cites, D066 and D076 to A, D065 as the K4 note says) and then pass a full fresh review of all nine lines, not only B1. Should the retry rebase the report this way? Recommended: yes. A yes also means the audit proposes no check for the two statements of 'A change to a spec names what follows it'. It pays for one more builder and review on top of 1,668,905 agent tokens spent, against a guess of 230,000 to 618,000.",
+    "if_vetoed": "The audit stays unmerged on branch task/230 (last commit 923b869; 6fd0e75 is the version review 230-3 passed); set the task to Backlog or drop it, and read the report on the branch."
+  },
+  "for_retry": [
+    "- **B1, blocking: the new K6 check for D011 and D012 would never run. Its trigger is a field that is empty on every task that changes a spec.**\n  - Where: research/manager-text-audit.md:249 (K6: \"a task whose may_edit names a product's spec and whose done_means does not state what follows it\"), with D011 and D012 at :1504-1505 and in section 3 at :508 and :511.\n  - Spec pages are not on the protected list (protected-paths.txt:1-82). So a task that changes a spec does not list it in may_edit.\n  - `may_edit` is `[]` in tasks/144.json:23, 160.json:19, 162.json:19, 164.json:19, 173.json:23, 215.json:43 and 228.json:37. Task 144 is DECISIONS.md's own past case for this rule.\n  - tasks.py has no mention of a spec at all, and lint reads only task files. So the proposed rule would refuse no task, past or future, and the two rows still need their text.\n  - done_means (3) asks each B row to name \"the check that would replace it\". This one replaces nothing, so (3) does not hold for these two rows.\n  - Fix, either way:\n    - Key the check on what the branch changes: a checks.py check that reads the branch's diff for a product's spec page and then needs the two statements in done_means.\n    - Or put D011 and D012 back to C, with a reason that says a lint over task files cannot tell which task changes a spec.\n  - The sums of section 1, the K6 row and section 3 then need re-adding. No protected path is needed."
+  ],
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS, tasks/advice/230-1.md (job c, lines 1 and 4)",
+      "rejected": "RULING: FAILS",
+      "why": "counting dated notes as not a claim moved 1,594 bytes between C and not a claim, changed nothing in A or B, and the report gave the bytes to undo it",
+      "would_change": "the owner counting a dated note as an instruction; review 230-1 later ruled it blocking (B1) and the retry gave those rows a group"
+    },
+    {
+      "chosen": "RULING: NO PARK, tasks/advice/230-2.md (job b), followed: one more builder to fix P1 of review 230-2 and give every bare 'judgment' C row a reason",
+      "rejected": "RULING: PARK",
+      "why": "no reason of What needs the owner held and SKILL.md rule 3 allows one more builder after the retry fails",
+      "would_change": "a NO PARK already followed in the task run, or a fix outside research/manager-text-audit.md"
+    },
+    {
+      "chosen": "RULING: PARK, tasks/advice/230-3.md (job b)",
+      "rejected": "RULING: NO PARK",
+      "why": "the retry and the one NO PARK were spent and the fix pass's re-check failed on a blocking problem",
+      "would_change": "no NO PARK having been followed for task 230 in this run"
+    },
+    {
+      "chosen": "no advisor job (c) on the later builders' decisions",
+      "rejected": "a ruling on each",
+      "why": "they sorted rows within the task's own definitions and changed no line's measure, inputs or pass",
+      "would_change": "a decision that redefined a claim or a group"
+    },
+    {
+      "chosen": "a fix pass on all seven minor findings of review 230-3 (m1, m2, P3-P7)",
+      "rejected": "a Proposed task for any",
+      "why": "checks.py unmerged placed every one in research/manager-text-audit.md, a file only the branch has",
+      "would_change": "none"
+    }
+  ]
 }
