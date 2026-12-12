@@ -45,7 +45,7 @@ services:
       - key: EMAIL_FROM  # the sender of sign-in emails, an address Resend accepts, as "Habit tracker <address>"
         sync: false
       # Never add HABIT_TRACKER_TEST_SWITCHES here: the live clock never moves (AD-5), the live product acts for no fixed
-      # user, and it signs in through Google and Resend, not their stand-ins. Were it added, the server would
+      # user, a new account starts with no habit, and it signs in through Google and Resend, not their stand-ins. Were it added, the server would
       # still refuse every test switch, as Render sets RENDER in every service (lib/test-switches.ts).
 
 databases:

@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
+import "./look.css";
 
 export const metadata = { title: "Habit tracker" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body style={{ fontFamily: "system-ui, sans-serif", maxWidth: "36rem", margin: "2rem auto", padding: "0 1rem" }}>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

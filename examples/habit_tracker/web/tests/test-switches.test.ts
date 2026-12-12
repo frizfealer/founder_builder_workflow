@@ -1,6 +1,8 @@
 // The guard of the test switches: they work only with their setting on, and never on Render, where the live product runs.
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { actForFixedUser, actsForFixedUser, failCheckIns } from "../lib/test-switches";
+import {
+  actForFixedUser, actsForFixedUser, failCheckIns, giveNewAccountsRead, newAccountsGetRead,
+} from "../lib/test-switches";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -21,6 +23,18 @@ describe("the test switches", () => {
 
     expect(actsForFixedUser()).toBe(false);
     expect(() => actForFixedUser(true)).toThrow();
+  });
+
+  test("test_new_accounts_never_get_read_without_the_setting", () => {
+    vi.stubEnv("HABIT_TRACKER_TEST_SWITCHES", "on");
+    vi.stubEnv("RENDER", "");
+    giveNewAccountsRead(true);
+    expect(newAccountsGetRead()).toBe(true);
+
+    vi.stubEnv("HABIT_TRACKER_TEST_SWITCHES", "");
+
+    expect(newAccountsGetRead()).toBe(false);
+    expect(() => giveNewAccountsRead(true)).toThrow();
   });
 
   test("test_fixed_user_never_acted_for_on_render", () => {

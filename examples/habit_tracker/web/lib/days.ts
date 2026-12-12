@@ -15,6 +15,12 @@ export function dayAt(instant: Date, timeZone: string): Day {
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
+/** The Monday of the week `day` is in: a week starts on Monday, for every account (spec.md, rule 2). */
+export function mondayOf(day: Day): Day {
+  const daysSinceMonday = (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
+  return addDays(day, -daysSinceMonday);
+}
+
 export function addDays(day: Day, count: number): Day {
   const date = new Date(`${day}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + count);

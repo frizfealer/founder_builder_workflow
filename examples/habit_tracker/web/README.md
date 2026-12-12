@@ -3,8 +3,9 @@
 The product's code (architecture notes, AD-1, AD-2): one Next.js app holding the page and the HTTP API. For a product
 builder; a test builder reads `../test-handover.md` instead, and not this folder.
 
-- `app/page.tsx`: the page, and `app/sign-in.tsx` the sign-in screen. They hold no rule and show only what the API
-  answered.
+- `app/page.tsx`: the page, the list of today's habits in the look of version A of the prototype (`app/look.css`),
+  with `app/new-habit.tsx`, the form that creates a habit, and `app/looks.tsx`, how a habit's colour and icon are
+  drawn; `app/sign-in.tsx` the sign-in screen. They hold no rule and show only what the API answered.
 - `app/api/`: the HTTP API, the only way to the rules, for the page now and an iOS app later; `app/api/auth/` is
   Better Auth's, and `app/api/test/` holds the switches and stand-ins only a local or test run has.
 - `lib/account.ts`: resolves the account of a request, the one place that does (AD-7); an endpoint reaches its account
@@ -12,15 +13,18 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
 - `lib/auth.ts`: sign-in with Better Auth, and its rules (a link's 15 minutes, a sign-in's 30 days); its log lines.
 - `lib/google.ts`, `lib/email.ts`: the adapters for Google sign-in and the email service (Resend), each with its stand-in.
 - `lib/environment.ts`: the secrets, taken from the environment only; `lib/log.ts`: a log line.
-- `lib/habits.ts`: the habit rules; every write of a day goes through it (AD-6).
+- `lib/habits.ts`: the habit rules: creating a habit and its place in the list, the week bars, and every write of a
+  day (AD-6); `lib/habit-looks.ts`: the colours and icons a habit may take, which the page loads too.
 - `lib/clock.ts`: the one clock (AD-5); `lib/days.ts`: a day as `YYYY-MM-DD`.
-- `lib/test-switches.ts`: what only a local or test run has: the clock's guard, a check-in forced to fail, and acting
-  for the tracer's fixed user while no one is signed in.
+- `lib/test-switches.ts`: what only a local or test run has: the clock's guard, a check-in forced to fail, acting
+  for the tracer's fixed user while no one is signed in, and giving a new account the habit "Read".
 - `migrations/`: the tables, as SQL files run by node-pg-migrate in name order (`npm run migrate`), locally at each
   start and on Render as the pre-deploy command (risk R9). A change to a table is a new file, never an edit to one
   already deployed.
 - `scripts/`: `npm run start:local`, and the fresh database it and the tests run on (AD-4).
-- `tests/`: the builder's own tests, through the HTTP API on a fresh database (`npm test`), and the clock's guard.
+- `tests/`: the builder's own tests, through the HTTP API on a fresh database (`npm test`), with `tests/visitor.ts`
+  playing a browser; the guard of the test switches; and each migration that changes stored data, on a database of
+  its own.
 
 Conventions set by the tracer: endpoints refuse with a status and `{"error": "..."}` (`lib/http.ts`); a test starts the
 product as `npm run start:local` does and talks to it over HTTP; tests are named `test_<action>_<scenario>` with a
