@@ -1,5 +1,38 @@
 # Manager runs
 
+## Run 2026-12-12 11:58
+
+Stopped because: no task to take.
+
+### Done
+- task 234: Habit tracker step 3, slice 1 of 5, product code: a user creates habits, and the main screen takes the look of version A; merge 4c603e8; tokens 662159 (task total 662159; main session: not recorded)
+- task 235: Habit tracker step 3, slice 1 of 5, step code: a fresh builder makes the scenarios of creating habits and of the main screen run in a browser; merge 37ccc3a; tokens 405552 (task total 405552; main session: not recorded)
+- branch task/234 deleted, last commit 9286024c607432412db7d9d312786dc599eebd81
+- branch task/235 deleted, last commit 5033b1f1040dce90f82f251b055bd5b28253a9f8
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 234: 662159
+- task 235: 405552
+- total: 1067711
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 234: chose RULING: HOLDS of the advisor's job (c) on line (5) (tasks/advice/234-1.md) over FAILS, because the builder's tests prove a new live account starts with no habit as a chain of tested links; would change if lib/account.ts decides by anything other than newAccountsGetRead().
+- task 234: chose to leave minor finding 3 of tasks/reviews/234-1.md (two stale comments under scenarios/steps/) off the fix pass over fixing them, because line (9) forbids the task to change scenarios/; task 235 then brought both comments up to date; would change if none.
+- task 235: chose no advisor job (c) over asking it about the builder's decisions, because none changes what a done_means line measures, its inputs or its threshold; would change if a decision is shown to change what a line proves.
+- task 235: chose no Proposed task for the pre-existing finding of tasks/reviews/235-1.md (features/01-create-habit.feature:12-14 picks the dialog's default green and book, so it cannot tell a chosen look from the default) over a task to change that sentence, because task 221 (scenario value mutation) is where a sentence too weak to catch a fault is found; would change if task 221 is dropped or does not cover feature 01.
+- task 235: chose to run every scenario with the 'Read' switch off over keeping it on, the builder's choice the task left to it, because every account then starts empty as on the live product; would change if none.
+
+### Parked
+- none.
+
+### Needs you
+- none.
+
 ## Run 2026-12-12 09:07
 
 Stopped because: no task to take.
