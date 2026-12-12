@@ -27,6 +27,17 @@ slice, written as a Proposed task; or several, as one Proposed task that cuts th
 to-tickets, run by the manager. The owner sets each follow-up Ready. (Owner, 2026-11-30, after
 task 144 changed the café spec and no task existed to build it.)
 
+**A change is done when it is live.** Each feature change has tasks from the first code to the
+live check. Every step only the owner can do (an account, a secret, a deploy) is a task file with
+`runs_as: you`, never a note in a chat or in another task. The tasks cut for a roadmap step end
+with the owner's deploy and a live check. (Owner, 2026-12-12: sign-in merged in tasks 224 and 225
+and was not live, because no task named its deploy.)
+
+**A question to the owner says where it looked.** Whoever cuts tasks (a builder running
+to-tickets, or Claude in chat) answers a product question from the spec first, then from the
+product's gap rule. A question goes to the owner only when both are silent, and it names the
+places it looked. (Owner, 2026-12-12: of task 234's six questions, one needed him.)
+
 **The owner's answer goes on the working branch.** When the owner answers a question about a
 page that states his decisions (a product's spec, this file), the answer is
 written into that page on the working branch, in a commit of its own, marked with his name and
@@ -132,6 +143,8 @@ broken twice, it gets a check that fails on the past case, and its row here chan
 | A task is checked against what a builder can do before Ready | 3 times (tasks 189, 217, 220) | `tasks.py lint` on a Ready task, proved on tasks 220 and 189; no rule catches 217's case without a false alarm, which stays with the text (task 229) |
 | No agent writes to anyone outside | once (task 220's run) | text only |
 | A later slice does not change what an earlier scenario promises | never | the manager's protected list (`append-only` on the folder of Then steps), from task 225 on; task 221 (mutation) after slice 1 of build step 3 (owner, 2026-12-12) |
+| A change is done when it is live | once (sign-in, tasks 224 and 225) | text only |
+| A question to the owner says where it looked | once (task 234) | text only; the to-tickets skill does not say it yet |
 | Code changes only inside a task | once (commit 10b8b71) | text only; the habit tracker's GitHub Actions run tests every push and shows a breach, and does not block it (task 227) |
 
 ## The interview
