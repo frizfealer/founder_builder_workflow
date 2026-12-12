@@ -1,0 +1,42 @@
+{
+  "id": 247,
+  "title": "Habit tracker: sign-in goes live: you make the five secrets, enter them in Render and deploy",
+  "item": "The owner, in his own browser and accounts, does step 8 of examples/habit_tracker/DEPLOY.md: makes Google's sign-in client and Resend's key, enters the five secrets in Render, deploys the latest commit, and signs in on the live address with Google and with an emailed link",
+  "motivation": "Sign-in's code (tasks 224 and 225) merged on 2026-12-10 and 2026-12-12 and passes 17 scenarios locally and on GitHub, but it is not live: on 2026-12-12 the owner opened the live address and found no sign-in. The plan of 2026-12-10 left this deploy to the owner with no task file, so no run report and no list of tasks named it; the owner called that a gap on 2026-12-12. Until it is done, anyone with the address can check the live habit in (architecture notes, R8), and task 236's live check cannot run.",
+  "notes": "Written by Claude in chat on 2026-12-12 on the owner's word ('why we don't have the task to deploy? That is a gap'). WHY NO BUILDER: the five secrets are the owner's to make and to enter and go to no agent (DEPLOY.md, step 8); a builder has no Render tool, creates no account and spends no money. COST: nothing new. A Google sign-in client is free, Resend's free plan sends 3,000 emails a month and 100 a day, and hosting stays at 14.50 US dollars a month. YOUR STEPS are the six of DEPLOY.md step 8, about 30 to 45 minutes: (1) Google's sign-in client, in testing, with your own address as a test user; (2) Resend's key and the sender; (3) `openssl rand -base64 32` for the cookie secret; (4) the five values in Render under Environment; (5) Manual Deploy > Deploy latest commit; (6) the checks in your browser. If a step fails, bring the service's log to Claude. ORDER: before task 236. It can be done before or after task 234 merges; if after, the same deploy also puts task 234 live.",
+  "depends_on": [
+    {
+      "id": 225,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) The live address shows 'Sign in' and no habit to a visitor who is not signed in, and the address followed by /api/today shows {\"error\":\"sign in first\"}. (2) The owner signs in with Google and sees 'Signed in as' his address, and signs out. (3) The owner signs in with a link sent by email. (4) The service's log shows a line for a sign-in and for a refused request, with no address and no link in it. (5) DEPLOY.md, section 'The live tracer', names the commit that is live and the date sign-in went live; no secret is in the repo or in a chat.",
+  "verified_by": [
+    "you"
+  ],
+  "may_edit": [],
+  "runs_as": "you",
+  "priority": "high",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-12",
+  "finished": "",
+  "summary": {
+    "why": "Sign-in is built and tested but not live: on 2026-12-12 you opened the live address and saw no sign-in. No task named the deploy, so nothing reminded you. If dropped, the live page stays open to anyone with the address and slice 1 of step 3 cannot be checked live.",
+    "what": [
+      "You make Google's sign-in client and Resend's key in your own browser.",
+      "You enter five secrets in Render and deploy the latest commit.",
+      "You sign in on the live address with Google and with an emailed link."
+    ],
+    "outcome": "The live habit tracker asks for sign-in, and only your account reaches your habits.",
+    "scope": "No code change. One line in the deploy guide naming the live commit and the date.",
+    "risk": "Low. A wrong secret makes every sign-in fail while the page still loads; the fix is to correct the value in Render and deploy again. No data is lost.",
+    "cost": "No builder run and no review: 30 to 45 minutes of your own time, by the six steps of the deploy guide. No money beyond the 14.50 US dollars a month already paid."
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-12 on the owner's word. Proposed until the owner says Ready or reports the steps done."
+}
