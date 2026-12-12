@@ -6,9 +6,11 @@ and why (task 215). One file per use case of section (a), numbered as the use ca
 section (c) sits in the file of the use case it acts on.
 
 - **Tags.** Every scenario starts with `@planned`; the slice that builds it changes the tag to
-  `@active` (`DECISIONS.md`, "Testing the built agent"). `@uc<n>` is use case n of section (a),
-  `@rule<n>` rule n of section (c), lettered sub-rules included (`@rule5b`). `@gap` marks a
-  scenario that states what the decisions page does not; the gap list below names each one.
+  `@active` (`DECISIONS.md`, "Testing the built agent"). A scenario added by the slice that builds
+  it starts with `@active`, as the three of file 07 that task 225 added for the owner's answers
+  of 2026-12-10 do. `@uc<n>` is use case n of section (a), `@rule<n>` rule n of section (c),
+  lettered sub-rules included (`@rule5b`). `@gap` marks a scenario that states what the decisions
+  page does not; the gap list below names each one.
 - **Outside systems and days.** A scenario that needs a certain day says so in a Given sentence
   ("Given today is Thursday 5 March 2026 in the account's time zone"). One that needs sign-in,
   email or payment says in a Given sentence what that system does, never which provider it is.
@@ -111,7 +113,7 @@ it keeps every value the page gives.
 | Habit names | Names of 50 and 51 characters; "Read", "Read a book", "Walk", "Water", "Stretch", "Swim", "Run", "Piano", "Cycle", "Meditate" |
 | Colours and icons | green, blue; the icon of a book |
 | A category the user creates | "Languages". The ready-made categories "study" and "evening" used in file 13 are two of the page's twelve |
-| Dates, and which day is today | Every date in the files: days of January, February and March 2026, Tuesday 4 and Wednesday 5 March 2025, Saturday 27 and Sunday 28 February 2027, Tuesday 29 February 2028, Monday 30 and Tuesday 31 March and Wednesday 1 April 2026. The weekday beside each date is the true one |
+| Dates, and which day is today | Every date in the files: days of January, February and March 2026, Tuesday 4 and Wednesday 5 March 2025, Saturday 27 and Sunday 28 February 2027, Tuesday 29 February 2028, Monday 30 and Tuesday 31 March and Wednesday 1 April 2026, Friday 17 April and Monday 18 May 2026. The weekday beside each date is the true one |
 | Times of day | 23:30, 00:10, 20:00, 20:30, 10:00, 10:16 |
 | Time zones | Tokyo, New York |
 | Email address | "ana@example.com" |
@@ -129,8 +131,8 @@ only (rule 8a); Monday (rule 2); midnight in the account's time zone (rule 1); 3
 month and 20 a year, no lifetime price (section (b)); the full version (use case 7, rule 8a); the
 "on tap" setting, "add one", "enter total" and the editor (rule 5b); a daily goal of 8 (use case
 11); partly filled (rule 5a); a positive number with up to two decimals (rule 5d); one reminder,
-whole hours, one click (rule 10); read-only (rule 7); 90 days (section (b)); a short message
-(rule 12).
+whole hours, one click (rule 10); read-only (rule 7); 90 days, and a sign-in that lasts 30 days
+from the last visit (section (b)); a short message (rule 12).
 
 ## Words of the page that name a screen part
 

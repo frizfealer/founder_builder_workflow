@@ -67,3 +67,12 @@ The manager's protected paths
 - .claude/skills/manage/protected-paths.txt
 - .claude/skills/manage/verify.txt
 - .claude/skills/manage/scripts/checks.py: matches, parse_list and check_protected, and the names of its functions
+
+The fix pass (task/225-2, 2026-12-11), for four findings of the review
+- tasks/225.json, DECISIONS.md and CLAUDE.md; .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- examples/habit_tracker/features/coverage.md, in full; 07-sign-in-payment-free-limit.feature, this branch's diff
+- examples/habit_tracker/decisions.md: only the lines a search for "15 minutes" and "30 days" found (row "Account")
+- examples/habit_tracker/scenarios/README.md (its list of where things are), package.json
+- examples/habit_tracker/scenarios/steps/tracker.ts, fixtures.ts, screens.ts, check-in.steps.ts (its head),
+  thens/sign-in.ts, thens/tracer.ts, thens/tracer-checks.ts
+- examples/habit_tracker/scenarios/records/225-false-thens.txt and this file

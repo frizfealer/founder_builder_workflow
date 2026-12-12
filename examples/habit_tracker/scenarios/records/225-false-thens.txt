@@ -42,6 +42,13 @@ Not run: "the message goes away by itself". Its sentence is false only when the 
 test switch or step makes it do that. Its check, read: the status line must be empty within 15 seconds
 (thens/tracer.ts, thens/tracer-checks.ts), so a message that stays fails it.
 
+Run again by the fix pass of 2026-12-11, after it moved the choice of the tracker's screen class from steps/tracker.ts
+to steps/fixtures.ts and wrote the sign-in screen's check of "not signed in" into thens/sign-in.ts: both features
+below, as one run of `npx bddgen && npx playwright test --grep "Mutants|Tracer mutants"`, then removed. 18 failed,
+0 passed, each at the Then named above. And once more, M4 alone with the HTTP check of "not signed in" (its first
+line, the 401) commented out: it failed at thens/sign-in.ts, where the "Sign in" heading was not found in the new
+tab, so the second half of that check fails by itself. The line was put back.
+
 The feature run:
 
 Feature: Tracer mutants, each Then false; every scenario must fail

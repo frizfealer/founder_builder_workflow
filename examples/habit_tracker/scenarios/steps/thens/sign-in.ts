@@ -3,7 +3,7 @@
 // own file and changes none here: this folder is append-only (.claude/skills/manage/protected-paths.txt).
 import { expect } from '@playwright/test';
 import { Then } from '../fixtures';
-import { SignInScreen, TodayScreen, todayNames } from '../screens';
+import { SignInScreen, TodayScreen, openHabitTracker, todayNames } from '../screens';
 import type { HabitTracker } from '../tracker';
 
 /** The screen the visitor looks at is the sign-in screen, with both ways to sign in. */
@@ -41,7 +41,9 @@ async function expectSignedIn(tracker: HabitTracker): Promise<void> {
 async function expectNotSignedIn(tracker: HabitTracker): Promise<void> {
   expect(await tracker.api.todayStatus(), "GET /api/today with the browser's cookies").toBe(401);
   await tracker.inNewTab(async (tab) => {
-    await new SignInScreen(tab).open();
+    await openHabitTracker(tab);
+    await expect(new SignInScreen(tab).heading).toBeVisible();
+    await expect(new TodayScreen(tab).habitsList).toHaveCount(0);
   });
 }
 

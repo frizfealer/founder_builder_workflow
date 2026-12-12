@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { createBdd, test as base } from 'playwright-bdd';
 import { liveProduct, startLocalProduct, type Product } from './product';
+import { TodayChecks } from './thens/tracer-checks';
 import { HabitTracker } from './tracker';
 
 /** The product's own folder, beside this one; PRODUCT_DIR puts another copy in its place (before-slice.mjs). */
@@ -12,7 +13,7 @@ export type Visitor = {
   link?: string;
 };
 
-export const test = base.extend<{ product: Product; tracker: HabitTracker; visitor: Visitor }>({
+export const test = base.extend<{ product: Product; tracker: HabitTracker<TodayChecks>; visitor: Visitor }>({
   /**
    * Each scenario gets a product of its own: with LIVE_URL, the deployed product, which a scenario can only open as
    * a visitor who is not signed in, so it changes nothing there; otherwise a local one on a fresh database, thrown
@@ -35,8 +36,9 @@ export const test = base.extend<{ product: Product; tracker: HabitTracker; visit
     { timeout: 6 * 60_000 },
   ],
   baseURL: async ({ product }, use) => use(product.url),
+  /** The tracer's Then steps call their checks on the tracker's tabs, so its tabs are shown with those checks. */
   tracker: async ({ context, page, product }, use) => {
-    const tracker = new HabitTracker(context, page, product.url);
+    const tracker = new HabitTracker(context, page, product.url, TodayChecks);
     await use(tracker);
     await tracker.close();
   },
