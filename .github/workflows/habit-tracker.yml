@@ -52,8 +52,19 @@ jobs:
       - name: Run each command of examples/habit_tracker/verify.txt
         run: |
           set -e
-          grep -v '^[[:space:]]*#' examples/habit_tracker/verify.txt | grep -v '^[[:space:]]*$' | while IFS= read -r cmd; do
+          cmds=()
+          while IFS= read -r line; do cmds+=("$line"); done \
+            < <(grep -v '^[[:space:]]*#' examples/habit_tracker/verify.txt | grep -v '^[[:space:]]*$' || true)
+          ran=0
+          for cmd in "${cmds[@]}"; do
             echo "::group::$cmd"
-            ( cd "$GITHUB_WORKSPACE" && bash -e -c "$cmd" )
+            # No input, so a command that reads its input cannot take anything meant for the loop.
+            ( cd "$GITHUB_WORKSPACE" && bash -e -c "$cmd" ) < /dev/null
             echo "::endgroup::"
+            ran=$((ran + 1))
           done
+          echo "Ran $ran of ${#cmds[@]} commands of verify.txt."
+          if [ "${#cmds[@]}" -eq 0 ] || [ "$ran" -ne "${#cmds[@]}" ]; then
+            echo "::error::Ran $ran of ${#cmds[@]} commands of verify.txt."
+            exit 1
+          fi
