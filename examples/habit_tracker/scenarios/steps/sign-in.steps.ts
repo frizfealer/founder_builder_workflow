@@ -1,5 +1,6 @@
 // Givens and Whens of the sign-in scenarios of features/07-sign-in-payment-free-limit.feature (use case 7; section (b),
-// row "Account"; rule 1), and "a signed-in user", which every scenario of a user starts from; the Thens are in
+// row "Account"; rule 1), and "a signed-in user", which every scenario of a user starts from, with the opening of the
+// habit tracker, by a visitor or a user; the Thens are in
 // thens/sign-in.ts. Google and the email service are the product's stand-ins (test-handover.md, "Sign-in"), so on the
 // live product only a visitor who is not signed in can be played: every other step here ends the scenario there.
 import { expect } from '@playwright/test';
@@ -97,6 +98,10 @@ Given(
   'the visitor has signed in with Google, marked {string} done today, and signed out',
   async ({ tracker }, habit: string) => {
     await (await tracker.signInScreen()).signInWithGoogle();
+    // A new account starts with no habit, so the visitor creates the habit before marking it; the page, opened
+    // again, shows it.
+    await tracker.api.createHabit(habit);
+    await tracker.open();
     const screen = await tracker.screen();
     await screen.tap(habit);
     await screen.expectDoneToday(habit, true);
@@ -128,7 +133,7 @@ Given(
 
 // ---- Whens
 
-When('the visitor opens the habit tracker', async ({ tracker }) => {
+When('the visitor/user opens the habit tracker', async ({ tracker }) => {
   await tracker.open();
 });
 

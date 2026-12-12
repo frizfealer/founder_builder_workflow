@@ -1,0 +1,35 @@
+Task 235: the files its builder read, on 2026-12-12, on branch task/235. It read no file under
+examples/habit_tracker/web/, and no diff of task 234's branch or merge. The product was only installed (`npm ci`),
+tested with its own `npm test` as examples/habit_tracker/verify.txt runs it (only the summary of passed tests was
+seen), started by the scenarios' own runs (`npm run start:local`, through steps/product.ts), and driven through the
+page and the HTTP API that test-handover.md gives. The commit before task 234's merge was given by the brief; the
+before-slice run copied the product at that commit into a folder of its own with `git archive`, which nothing read.
+
+Task and direction
+- tasks/235.json
+- DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- .claude/skills/manage/protected-paths.txt
+
+The product's pages, not its source
+- examples/habit_tracker/test-handover.md, in full
+- examples/habit_tracker/spec.md: its headings, and section (a) with "Build step 3, slice 1" (lines 17 to 114)
+- examples/habit_tracker/architecture-notes.md: its headings, and AD-2
+- examples/habit_tracker/features/01-create-habit.feature, in full
+- examples/habit_tracker/features/03-today-list-and-history.feature: its head and its first six scenarios
+- examples/habit_tracker/features/02-check-in-today.feature: its Background and its @active scenarios
+- examples/habit_tracker/features/07-sign-in-payment-free-limit.feature: its head and its @active scenarios
+- examples/habit_tracker/features/coverage.md: its head (tags) and its coverage tables
+- examples/habit_tracker/verify.txt
+
+The test code and its records
+- examples/habit_tracker/scenarios/README.md, package.json, playwright.config.ts, before-slice.mjs, .gitignore
+- examples/habit_tracker/scenarios/steps/check-in.steps.ts, fixtures.ts, parameters.ts, product.ts, screens.ts,
+  sign-in.steps.ts, tracker.ts, thens/tracer.ts, thens/tracer-checks.ts, thens/sign-in.ts
+- examples/habit_tracker/scenarios/records/225-files-read.txt, 225-false-thens.txt, 225-before-slice.txt (its head)
+- the output of this task's runs of `npm test`, of the mutant run (235-false-thens.txt) and of `npm run before-slice`
+- examples/habit_tracker/scenarios/test-results/*/error-context.md and test-failed-1.png of one failed run: Playwright's
+  snapshot and screenshot of the page, which showed the dialog "New habit"
+
+The manager's checks, run and not read
+- .claude/skills/manage/scripts/tasks.py lint, and the commands of examples/habit_tracker/verify.txt

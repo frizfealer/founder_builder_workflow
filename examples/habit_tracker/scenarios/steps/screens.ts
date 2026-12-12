@@ -1,12 +1,14 @@
 import { expect, type Page } from '@playwright/test';
 
 /**
- * Every name the today screen shows, as test-handover.md ("Check-in for today", and "Sign-in" for the signed-in
- * line) gives them and the page's accessibility tree shows them: the one place step code takes them from, so a
- * renamed control is one edit here.
+ * Every name the today screen shows, as test-handover.md ("Check-in for today", "Creating habits and the main screen",
+ * and "Sign-in" for the signed-in line) gives them and the page's accessibility tree shows them: the one place step
+ * code takes them from, so a renamed control is one edit here.
  */
 export const todayNames = {
   habitsList: "Today's habits",
+  newHabit: 'New habit',
+  invitation: 'Start your first habit',
   doneToday: 'Done today',
   notDoneToday: 'Not done today',
   lastSevenDays: (habit: string) => `${habit}, the last 7 days`,
@@ -17,6 +19,51 @@ export const todayNames = {
   signedInAs: (email: string) => `Signed in as ${email}`,
   signOut: 'Sign out',
 };
+
+/** Every name the dialog "New habit" shows, as test-handover.md ("Creating a habit through the page") gives them. */
+export const newHabitNames = {
+  dialog: 'New habit',
+  nameField: 'Name',
+  colourGroup: 'Colour',
+  iconGroup: 'Icon',
+  create: 'Create',
+};
+
+/**
+ * The six colours of a habit, as a sentence names them: the name of the colour's radio button in the dialog "New
+ * habit", and the computed `border-color` of the habit's round button, where the page shows the colour
+ * (test-handover.md, "A habit's colour").
+ */
+export const habitColours = {
+  green: { radio: 'Green', border: 'rgb(76, 138, 90)' },
+  blue: { radio: 'Blue', border: 'rgb(79, 91, 166)' },
+  teal: { radio: 'Teal', border: 'rgb(44, 120, 150)' },
+  yellow: { radio: 'Yellow', border: 'rgb(176, 111, 36)' },
+  red: { radio: 'Red', border: 'rgb(169, 71, 58)' },
+  purple: { radio: 'Purple', border: 'rgb(134, 73, 127)' },
+};
+export type HabitColour = keyof typeof habitColours;
+
+/**
+ * The twelve icons of our own, by the thing a sentence names ("the icon of a book"), with their label: the name of the
+ * icon's image in a habit's list item and of its radio button in the dialog "New habit" (test-handover.md, "A habit's
+ * icon").
+ */
+export const habitIcons = {
+  book: 'Book',
+  shoe: 'Shoe',
+  'glass of water': 'Glass of water',
+  bed: 'Bed',
+  dumbbell: 'Dumbbell',
+  apple: 'Apple',
+  pen: 'Pen',
+  'music note': 'Music note',
+  leaf: 'Leaf',
+  sun: 'Sun',
+  heart: 'Heart',
+  pill: 'Pill',
+};
+export type HabitIcon = keyof typeof habitIcons;
 
 /** Every name the sign-in screen shows, as test-handover.md ("Sign-in") gives them. */
 export const signInNames = {
@@ -32,12 +79,16 @@ export const signInNames = {
  */
 export async function openHabitTracker(page: Page, url = TodayScreen.path): Promise<void> {
   await page.goto(url);
-  await expect(new TodayScreen(page).habitsList.or(new SignInScreen(page).heading)).toBeVisible();
+  await expect(new TodayScreen(page).shown.or(new SignInScreen(page).heading)).toBeVisible();
 }
 
+/** What a try to create a habit through the dialog "New habit" came to: created, or refused with the alert's text. */
+export type CreateOutcome = { created: true } | { created: false; alert: string };
+
 /**
- * The page at `/` for someone signed in: the list of today's habits, each habit's last 7 days, the account's time
- * zone, and the signed-in line with "Sign out". Checks of what it shows are in `thens/`.
+ * The page at `/` for someone signed in: the list of today's habits, each habit's last 7 days, or, with no habit, the
+ * invitation to create one; the button "New habit"; the account's time zone, and the signed-in line with "Sign out".
+ * Checks of what it shows are in `thens/`.
  */
 export class TodayScreen {
   static readonly path = '/';
@@ -46,11 +97,41 @@ export class TodayScreen {
 
   async open(): Promise<this> {
     await this.page.goto(TodayScreen.path);
-    await expect(this.habitsList).toBeVisible();
+    await expect(this.shown).toBeVisible();
     return this;
   }
 
-  /** The day the screen shows as today, as its heading reads, e.g. "Monday 2 March 2026". */
+  /**
+   * Creates a habit through the dialog "New habit", choosing a colour and an icon only when given, and waits for the
+   * server's answer: the dialog closes once the habit is created, and stays open with an alert saying why when it is
+   * refused (test-handover.md, "Creating a habit through the page").
+   */
+  async tryToCreateHabit(name: string, look: { colour?: HabitColour; icon?: HabitIcon } = {}): Promise<CreateOutcome> {
+    await this.newHabitButton.click();
+    const dialog = this.page.getByRole('dialog', { name: newHabitNames.dialog, exact: true });
+    await dialog.getByRole('textbox', { name: newHabitNames.nameField, exact: true }).fill(name);
+    if (look.colour) {
+      await dialog
+        .getByRole('group', { name: newHabitNames.colourGroup, exact: true })
+        .getByRole('radio', { name: habitColours[look.colour].radio, exact: true })
+        .check();
+    }
+    if (look.icon) {
+      await dialog
+        .getByRole('group', { name: newHabitNames.iconGroup, exact: true })
+        .getByRole('radio', { name: habitIcons[look.icon], exact: true })
+        .check();
+    }
+    await dialog.getByRole('button', { name: newHabitNames.create, exact: true }).click();
+    const alert = dialog.getByRole('alert').filter({ hasText: /\S/ });
+    await expect(async () => {
+      const closed = !(await dialog.isVisible());
+      expect(closed || (await alert.isVisible()), 'the dialog closed or shows why the habit was not created').toBe(true);
+    }).toPass();
+    return (await dialog.isVisible()) ? { created: false, alert: (await alert.innerText()).trim() } : { created: true };
+  }
+
+  /** The day the screen shows as today, as its heading reads, e.g. "Monday 2 March". */
   async shownDay(): Promise<string> {
     return (await this.page.getByRole('heading', { level: 1 }).innerText()).trim();
   }
@@ -88,8 +169,30 @@ export class TodayScreen {
     await expect(new SignInScreen(this.page).heading).toBeVisible();
   }
 
+  /** The today screen is shown: the list of today's habits, or, when the account has no habit, the invitation. */
+  get shown() {
+    return this.habitsList.or(this.invitation);
+  }
+
   get habitsList() {
     return this.page.getByRole('list', { name: todayNames.habitsList, exact: true });
+  }
+
+  /**
+   * The items of the list of today's habits, one per habit, in the list's order. An item is told from the items of the
+   * lists inside it ("<name>, the last 7 days") by its round button, which those have none of.
+   */
+  get habitItems() {
+    return this.habitsList.getByRole('listitem').filter({ has: this.page.getByRole('button') });
+  }
+
+  /** The invitation to create a first habit, a region named by its heading, shown when the account has no habit. */
+  get invitation() {
+    return this.page.getByRole('region', { name: todayNames.invitation, exact: true });
+  }
+
+  get newHabitButton() {
+    return this.page.getByRole('button', { name: todayNames.newHabit, exact: true });
   }
 
   habitItem(habit: string) {
@@ -133,7 +236,7 @@ export class SignInScreen {
    */
   async signInWithGoogle(): Promise<void> {
     await this.withGoogleButton.click();
-    await expect(new TodayScreen(this.page).habitsList.or(this.message)).toBeVisible();
+    await expect(new TodayScreen(this.page).shown.or(this.message)).toBeVisible();
   }
 
   /** Asks for a sign-in link to `email` and waits for the status line to say it was sent, or why it was not. */

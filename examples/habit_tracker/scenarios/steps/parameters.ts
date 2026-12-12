@@ -1,4 +1,5 @@
 import { defineParameterType } from 'playwright-bdd';
+import { habitColours, habitIcons, type HabitColour, type HabitIcon } from './screens';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = [
@@ -33,6 +34,26 @@ defineParameterType({
   name: 'time',
   regexp: /\d{2}:\d{2}/,
   transformer: (time: string): string => time,
+});
+
+defineParameterType({
+  name: 'colour',
+  regexp: new RegExp(Object.keys(habitColours).join('|')),
+  transformer: (colour: string): HabitColour => colour as HabitColour,
+});
+
+/** An icon of our own as a sentence names it, "the icon of a book", given as its key in `habitIcons`. */
+defineParameterType({
+  name: 'icon',
+  regexp: new RegExp(`the icon of an? (?:${Object.keys(habitIcons).join('|')})`),
+  transformer: (words: string): HabitIcon => words.replace(/^the icon of an? /, '') as HabitIcon,
+});
+
+/** Two or more habits' names, as `"Read", "Walk" and "Water"`, in the sentence's order. */
+defineParameterType({
+  name: 'habits',
+  regexp: /"[^"]+"(?:, "[^"]+")* and "[^"]+"/,
+  transformer: (words: string): string[] => [...words.matchAll(/"([^"]+)"/g)].map((m) => m[1]),
 });
 
 defineParameterType({

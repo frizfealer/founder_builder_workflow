@@ -90,7 +90,7 @@ export class HabitTracker<Screen extends TodayScreen = TodayScreen> {
   async signInWithGoogleAside(): Promise<void> {
     await this.inNewTab(async (tab) => {
       await (await new SignInScreen(tab).open()).signInWithGoogle();
-      // Signed in only if the habit tracker, opened again, shows the user's habits.
+      // Signed in only if the habit tracker, opened again, shows the today screen: the user's habits, or the invitation.
       await new TodayScreen(tab).open();
     });
   }
