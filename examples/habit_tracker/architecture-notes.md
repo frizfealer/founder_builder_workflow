@@ -197,6 +197,28 @@ until its event arrives. The tracer proves nothing about sign-in or payment.
 **Revisit when:** the sign-in or the payment slice finds that the account or the payment state is
 needed somewhere other than the HTTP API and the Habit rules.
 
+### AD-8 — One dev and CI setup, stated here and run by GitHub on every push
+
+**Decision:** The product is built and tested on Node 22 and on Postgres from installed binaries
+(`initdb` and `pg_ctl` on PATH, version 13 or later, not as root; AD-4). The commands that must
+pass are the lines of `verify.txt`, and nothing else lists them. GitHub Actions
+(`.github/workflows/habit-tracker.yml`) runs those lines on every push and pull request that
+touches the product, on Node 22 and Postgres 18, the version the live database runs. It holds no
+secret and deploys nothing.
+
+**Why / Trade-off:** A setup written in notes and checked by no machine drifts: AD-4 first named
+Docker, which was not running where the builders work. The run on GitHub is the one place the
+tests meet the live database's version; a builder's machine may run an older Postgres. We accept
+that a red run blocks nothing by itself, and that a builder cannot see the run, since it may not
+push: the owner's session or the owner reads it.
+
+**Status:** Accepted (owner, 2026-12-10: "Dev setup section, and CI cool"). First run green on
+2026-12-12, Postgres 18.7 and Node v22.23.5, 40 unit tests and 17 scenarios (task 227). That run
+closes the version gap AD-4 names: the tests have now passed on 14.18, 16 and 18.7.
+
+**Revisit when:** a test passes on a builder's machine and fails on GitHub, or the other way
+round; or a second product or a paid plan makes the run cost money.
+
 ## Risks / Unknowns
 
 - **R1 — Render's MCP server may not cover every step of the tracer's deploy, and keys can enter
