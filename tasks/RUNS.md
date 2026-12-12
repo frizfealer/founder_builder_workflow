@@ -1,5 +1,37 @@
 # Manager runs
 
+## Run 2026-12-11 22:13
+
+Stopped because: no task to take.
+
+### Done
+- task 225: Habit tracker sign-in, step code: a fresh builder makes the sign-in scenarios run in a browser; merge a0e2720; tokens 447891 (task total 650832; main session: not recorded)
+- branch task/225 deleted, last commit cccba1fa7b83cd01470d74421e771c0859325a64, kept as tag kept/task-225
+- branch task/225-2 deleted, last commit 34c23487bda005c6bc88c72c5ef2a7cdc284a963
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 225: 447891
+- task 230: 1668905
+- total: 2116796
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 225: chose task/225-2 cut from the working branch, its builder bringing over task/225's work without task files, over reviewing task/225 as it stood, because task/225 forked before later commits; would change if none.
+- task 225: chose no advisor job (c) on the builder's decisions over one per decision, because they added evidence or followed done_means (1) and changed no line's measure; would change if a decision changed how a line is checked.
+- task 225: chose the fix pass for all four minor findings of tasks/reviews/225-1.md, including the two in coverage.md on lines the branch did not change, over a Proposed task, because the review says coverage.md was wrong only because of this branch's change; the re-check passed (tasks/reviews/225-2.md).
+- task 225: counted its tokens as 202,941 from the run of 2026-12-11 18:28 plus 447,891 now, over this run's alone, because the earlier builder wrote the work task/225-2 brought over.
+- task 230: chose to follow the advisor's RULING: NO PARK (tasks/advice/230-2.md) over parking after the retry failed, because no reason of What needs the owner held; one more builder fixed the review's blocking problem and review 230-3 passed.
+
+### Parked
+- task 230 (failed): failed: review tasks/reviews/230-4.md, the re-check of the step 5a fix pass, failed on blocking problem B1, after the task's one fresh retry and the advisor's one NO PARK were spent (checks.py consult 230 failed: advisor ruled PARK, tasks/advice/230-3.md). B1: the fix pass moved rows D011 and D012 of research/manager-text-audit.md to group B under a new K6 rule keyed on may_edit naming a product's spec, and no task that changes a spec names it there, so the check would never run. Review 230-3 had passed the report one commit earlier (6fd0e75). Will you set task 230 Ready again, so one builder puts D011 and D012 back to C and brings the report to the current working branch? Recommended: Yes. D011 and D012 go back to C with a reason that names a checks.py check keyed on the branch's diff as the part a check could cover, as the report's rule (6) asks, so the next review does not reopen them. Everything else held in reviews 230-3 and 230-4. Leaves open: The retry is more than two rows: on a branch cut from today's working branch the report's own audit-check fails, since task 225 added 5 lines to protected-paths.txt and 11 rows cite lines 81-82, 9-82 or 82; so it must move the report to the new base (its base commit, those cites, D066 and D076 to A, D065 as the K4 note says) and then pass a full fresh review of all nine lines, not only B1. Should the retry rebase the report this way? Recommended: yes. A yes also means the audit proposes no check for the two statements of 'A change to a spec names what follows it'. It pays for one more builder and review on top of 1,668,905 agent tokens spent, against a guess of 230,000 to 618,000. If you veto: The audit stays unmerged on branch task/230 (last commit 923b869; 6fd0e75 is the version review 230-3 passed); set the task to Backlog or drop it, and read the report on the branch.
+
+### Needs you
+- none.
+
 ## Run 2026-12-11 18:28
 
 Stopped because: main folder check failed: 7daf232 "tasks: 230 drafted for Ready as Proposed, the audit of the manager's agent-facing text, on the owner's word (owner, 2026-12-11)": not a commit the manager makes on re-create-from-scratch.
