@@ -98,6 +98,25 @@ Owner, 2026-12-12, in answer to task 234's six questions.
    (task 235) creates it itself. The task that builds the history view (task 237) then removes
    that setting.
 
+### Build step 3, slice 2: the history view and past days
+
+Owner, 2026-12-12, in answer to task 237's five questions. Points 1, 3 and 4 follow this page,
+the prototype and the reference app, so they were not put to him (the gap rule, section (e));
+he said yes to points 2 and 5.
+
+1. In the history view, a tap on a day in a habit's row marks it done, and a second tap clears
+   it, as a tap does for today (rule 5b).
+2. A link "History" on the main screen opens the history view as a page of its own, and a link
+   "Today" leads back.
+3. The history view is built as `prototype/version-b.png` shows it: habits down the side and
+   the 90 days across, a stroke for a done day and a dot for a day not done, today shaded, a
+   bar above each day for how many habits were done that day, and each habit's share of days
+   done on the right. Rule 13 rules out a statistics screen, not these marks.
+4. A day before a habit was created shows as a day not done and can be marked (rule 4), as in
+   the reference app.
+5. Buttons "Earlier 90 days" and "Later 90 days" step the view. The earliest page reaches one
+   year before today and shows no older day.
+
 ## (b) Differences on purpose from the reference app
 
 All rows: owner accepted, 2026-12-06.
