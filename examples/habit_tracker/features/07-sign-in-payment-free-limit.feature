@@ -1,5 +1,5 @@
 Feature: 7. A visitor signs in, and a user pays for the full version on the website
-  Use case 7 of decisions.md section (a): a visitor signs in, and a user pays for the full
+  Use case 7 of spec.md section (a): a visitor signs in, and a user pays for the full
   version on the website. The free version allows three active habits. Also section (b), rows
   "Account", "Payment" and "Price"; and rules 1 (the account's time zone), 7 (a lapsed
   payment), 8 (the free limit), 8a (the offer to pay) and 9 (deleting an account) of

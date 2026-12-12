@@ -1,7 +1,7 @@
 -- Up Migration
 
 -- Every stored row belongs to an account (architecture notes, AD-7). Its time zone sets when its day ends
--- (decisions.md, rule 1).
+-- (spec.md, rule 1).
 CREATE TABLE accounts (
   id uuid PRIMARY KEY,
   time_zone text NOT NULL

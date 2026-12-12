@@ -1,5 +1,5 @@
 Feature: 1. A user creates a habit
-  Use case 1 of decisions.md section (a): a user creates a habit with a name, a colour and an
+  Use case 1 of spec.md section (a): a user creates a habit with a name, a colour and an
   icon. How often it is due, its tracking mode and its categories are in features 8, 11, 12
   and 13.
 

@@ -1,5 +1,5 @@
 Feature: 11. A user tracks a habit by count
-  Use case 11 of decisions.md section (a): a user tracks a habit by count: a daily goal such as
+  Use case 11 of spec.md section (a): a user tracks a habit by count: a daily goal such as
   8, reached by adding one at a time or by entering the total. Also rules 5a (a done day),
   5b (a tap, count) and 6 (a changed goal) of section (c).
 

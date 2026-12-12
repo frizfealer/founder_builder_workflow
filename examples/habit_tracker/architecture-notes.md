@@ -1,12 +1,12 @@
 # Architecture Notes — Habit tracker
 
 First pass, 2026-12-07 (task 209). The habit tracker has no Agent Spec. This pass reads
-`decisions.md` in its place, with `reference-flows.md` for what the reference app does. The
-product's rules stay in `decisions.md`; these notes cite them and do not restate them.
+`spec.md` in its place, with `reference-flows.md` for what the reference app does. The
+product's rules stay in `spec.md`; these notes cite them and do not restate them.
 
 ## Scope
 
-**Capabilities covered by the vision:** the thirteen use cases of `decisions.md` section (a).
+**Capabilities covered by the vision:** the thirteen use cases of `spec.md` section (a).
 
 All thirteen have rules in section (c) or are plain enough without one. Build order steps 2 to 8
 of section (a) schedule use cases 7 to 12 after the tracer; the vision covers them now.
@@ -22,16 +22,16 @@ The fixed user has the time zone America/New_York (owner, 2026-12-07; finding F2
 
 ## Drivers
 
-- **D1 — A day is a date in the account's time zone, and a test must be able to move time a day forward.** Every rule that names "today" (streaks, which days can change, reminders) depends on the same answer. Source: `decisions.md (c) rules 1, 3, 4, 10`; task 209 notes (e); task 210.
-- **D2 — Exactly one record per habit per day, holding an amount, even when two tabs write at once.** Taps, past days, the editor and import all write that same record. Source: `decisions.md (c) rules 5, 5a, 11`.
-- **D3 — The page never shows a check-in the server did not store.** Source: `decisions.md (c) rule 12`.
-- **D4 — A website first and an iOS app after, on the same accounts, data and rules.** Source: `decisions.md (b)`, rows "Platform" and "Account".
+- **D1 — A day is a date in the account's time zone, and a test must be able to move time a day forward.** Every rule that names "today" (streaks, which days can change, reminders) depends on the same answer. Source: `spec.md (c) rules 1, 3, 4, 10`; task 209 notes (e); task 210.
+- **D2 — Exactly one record per habit per day, holding an amount, even when two tabs write at once.** Taps, past days, the editor and import all write that same record. Source: `spec.md (c) rules 5, 5a, 11`.
+- **D3 — The page never shows a check-in the server did not store.** Source: `spec.md (c) rule 12`.
+- **D4 — A website first and an iOS app after, on the same accounts, data and rules.** Source: `spec.md (b)`, rows "Platform" and "Account".
 - **D5 — An agent can deploy and check the deployed result without the owner.** Source: task 209 notes (c); task 204 (seven deploy problems that each reached the owner).
 - **D6 — Tests run against a real database that starts empty and is thrown away after.** Source: `DECISIONS.md`, "What a product's tests run against"; task 209 notes (d).
-- **D7 — Whether an account has paid decides what it may write, and never what it may read or export.** Source: `decisions.md (a) use case 7`; `(c) rules 7, 8, 8a`.
-- **D8 — Each user reaches only their own data, and deleting an account removes it at once, backups aside, which expire after a set time.** Source: `decisions.md (b)` row "Account"; `(c) rules 9, 14`.
+- **D7 — Whether an account has paid decides what it may write, and never what it may read or export.** Source: `spec.md (a) use case 7`; `(c) rules 7, 8, 8a`.
+- **D8 — Each user reaches only their own data, and deleting an account removes it at once, backups aside, which expire after a set time.** Source: `spec.md (b)` row "Account"; `(c) rules 9, 14`.
 - **D9 — The code is public, so no key is ever in the repo.** Source: task 209 notes (a); the repo's visibility is PUBLIC (`gh repo view`, 2026-12-07).
-- **D10 — A reminder goes out at the chosen time in the account's time zone, only if the habit is not done that day.** Source: `decisions.md (c) rule 10`.
+- **D10 — A reminder goes out at the chosen time in the account's time zone, only if the habit is not done that day.** Source: `spec.md (c) rule 10`.
 
 Judged to need no special structure: the import merge of rule 11 (ordinary code once D2 holds),
 streaks and a changed goal (rules 3, 6, 13; ordinary code inside the habit rules), measures with

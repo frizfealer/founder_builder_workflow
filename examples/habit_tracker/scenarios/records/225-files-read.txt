@@ -15,7 +15,7 @@ Task and direction
 
 The product's pages, not its source
 - examples/habit_tracker/test-handover.md
-- examples/habit_tracker/decisions.md: only the lines a search for sign-in, account and "30 days" found (rows "Account"
+- examples/habit_tracker/spec.md: only the lines a search for sign-in, account and "30 days" found (rows "Account"
   and "Name and look" of section (b), rule 1, rule 9)
 - examples/habit_tracker/features/07-sign-in-payment-free-limit.feature
 - examples/habit_tracker/features/02-check-in-today.feature
@@ -46,7 +46,7 @@ Task and direction
 
 The product's pages, not its source
 - examples/habit_tracker/test-handover.md, in full
-- examples/habit_tracker/decisions.md, in full
+- examples/habit_tracker/spec.md, in full
 - examples/habit_tracker/features/07-sign-in-payment-free-limit.feature
 - examples/habit_tracker/features/02-check-in-today.feature
 - examples/habit_tracker/features/coverage.md: the first builder's change to it
@@ -71,7 +71,7 @@ The manager's protected paths
 The fix pass (task/225-2, 2026-12-11), for four findings of the review
 - tasks/225.json, DECISIONS.md and CLAUDE.md; .claude/skills/coding-principles/SKILL.md (loaded as a skill)
 - examples/habit_tracker/features/coverage.md, in full; 07-sign-in-payment-free-limit.feature, this branch's diff
-- examples/habit_tracker/decisions.md: only the lines a search for "15 minutes" and "30 days" found (row "Account")
+- examples/habit_tracker/spec.md: only the lines a search for "15 minutes" and "30 days" found (row "Account")
 - examples/habit_tracker/scenarios/README.md (its list of where things are), package.json
 - examples/habit_tracker/scenarios/steps/tracker.ts, fixtures.ts, screens.ts, check-in.steps.ts (its head),
   thens/sign-in.ts, thens/tracer.ts, thens/tracer-checks.ts

@@ -1,5 +1,5 @@
 Feature: 13. A user puts a habit in one or several categories
-  Use case 13 of decisions.md section (a): a user puts a habit in one or several categories,
+  Use case 13 of spec.md section (a): a user puts a habit in one or several categories,
   from a ready-made list or ones they create, as the reference app does. The ready-made list
   has twelve categories, and choosing a category shows only the habits in it.
 

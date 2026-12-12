@@ -1,22 +1,22 @@
 {
- "_about": "Findings from these Architecture Notes against decisions.md, which stands in for an Agent Spec (task 209). The fields follow agent-spec's finding format (id, class, severity, where, quote, evidence, pattern) plus needs_owner. agent-spec's findings-file update mode reads a spec folder, which this product has not, so the owner answers these in chat and decisions.md is edited there.",
+ "_about": "Findings from these Architecture Notes against spec.md, which stands in for an Agent Spec (task 209). The fields follow agent-spec's finding format (id, class, severity, where, quote, evidence, pattern) plus needs_owner. agent-spec's findings-file update mode reads a spec folder, which this product has not, so the owner answers these in chat and spec.md is edited there.",
  "findings": [
   {
    "id": "F1",
    "class": "Gap",
    "severity": "Nit",
-   "where": "decisions.md (c) rule 10; (a) use case 10",
+   "where": "spec.md (c) rule 10; (a) use case 10",
    "quote": "A reminder email is sent at the user's chosen time in the account's time zone, and only if that habit is not yet done that day.",
    "evidence": "How often the reminder job runs, and so its cost, depends on how precise the chosen time can be (any minute, quarter hours, whole hours); risk R7 of the notes. reference-flows.md says only 'a time of day', and that the reference app's paid version allows up to three reminders per habit, while use case 10 speaks of one reminder per habit and does not say whether reminders are free.",
    "pattern": "A rule that names a user's choice without saying what values the choice takes, where the range sets a cost.",
    "needs_owner": "owner-fact",
-   "answered": "The owner, 2026-12-07: one reminder per habit, so at most one email a day; the time is chosen in whole hours; reminders are free. Recorded in decisions.md (c) rule 10."
+   "answered": "The owner, 2026-12-07: one reminder per habit, so at most one email a day; the time is chosen in whole hours; reminders are free. Recorded in spec.md (c) rule 10."
   },
   {
    "id": "F2",
    "class": "Gap",
    "severity": "Nit",
-   "where": "decisions.md (c) rule 1; (a) build order step 1",
+   "where": "spec.md (c) rule 1; (a) build order step 1",
    "quote": "It is set from the browser at sign-up and the user can change it.",
    "evidence": "The tracer (build step 1, task 210) has one fixed user and no sign-up, so nothing says which time zone that user has, while AD-5 makes 'today' depend on it.",
    "pattern": "A rule whose input is set by a step that a slice built before that step does not have.",

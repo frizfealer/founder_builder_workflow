@@ -1,4 +1,4 @@
-// Sign-in (build order step 2; decisions.md section (b), row "Account"; rule 1; AD-7) through the HTTP API, on fresh
+// Sign-in (build order step 2; spec.md section (b), row "Account"; rule 1; AD-7) through the HTTP API, on fresh
 // databases (AD-4). Most tests use the product as `npm run start:local` starts it, with the stand-ins for Google and
 // the email service, its fixed user turned off so that a request with no sign-in is refused as live, and the clock
 // moved through its movable clock (AD-5). Those of the live product's refusals use the second product, started with

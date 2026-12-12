@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 
 // The choice to sign in, shown to a visitor who is not signed in: with Google, or with a link sent by email
-// (decisions.md, section (b), row "Account"). Better Auth answers both (lib/auth.ts). After either, the visitor comes
+// (spec.md, section (b), row "Account"). Better Auth answers both (lib/auth.ts). After either, the visitor comes
 // back to "/", with `failed` naming the way when it did not sign them in.
 
 const FAILED = "failed";

@@ -2,7 +2,7 @@
 
 /**
  * The request header in which the page sends the browser's IANA time zone. A new account takes its time zone from the
- * first request after sign-up (decisions.md, rule 1; lib/account.ts).
+ * first request after sign-up (spec.md, rule 1; lib/account.ts).
  */
 export const BROWSER_TIME_ZONE = "Time-Zone";
 

@@ -1,21 +1,21 @@
 # Habit tracker scenarios: coverage, gaps and free choices
 
 The `.feature` files in this folder state, as Given/When/Then sentences, what version 1 of the
-habit tracker must do. They are the product's spec; `../decisions.md` keeps who decided each line
-and why (task 215). One file per use case of section (a), numbered as the use case is. A rule of
+habit tracker must do. They state the product's spec, `../spec.md`, which keeps who decided each
+line and why (task 215). One file per use case of section (a), numbered as the use case is. A rule of
 section (c) sits in the file of the use case it acts on.
 
 - **Tags.** Every scenario starts with `@planned`; the slice that builds it changes the tag to
   `@active` (`DECISIONS.md`, "Testing the built agent"). A scenario added by the slice that builds
   it starts with `@active`, as the three of file 07 that task 225 added for the owner's answers
   of 2026-12-10 do. `@uc<n>` is use case n of section (a), `@rule<n>` rule n of section (c),
-  lettered sub-rules included (`@rule5b`). `@gap` marks a scenario that states what the decisions
+  lettered sub-rules included (`@rule5b`). `@gap` marks a scenario that states what the spec
   page does not; the gap list below names each one.
 - **Outside systems and days.** A scenario that needs a certain day says so in a Given sentence
   ("Given today is Thursday 5 March 2026 in the account's time zone"). One that needs sign-in,
   email or payment says in a Given sentence what that system does, never which provider it is.
-- **Questions.** Lines of the decisions page found unclear are in `questions.md`. The owner
-  answered them on 2026-12-08; the answers are in `../decisions.md` only.
+- **Questions.** Lines of the spec page found unclear are in `questions.md`. The owner
+  answered them on 2026-12-08; the answers are in `../spec.md` only.
 
 ## Coverage table
 
@@ -25,7 +25,7 @@ states which item, so this table names the tag and copies no scenario title. To 
 scenarios with their titles and files, run from this folder `grep -A1 -w '@rule5a' *.feature`
 with the tag in place of `@rule5a`.
 
-| Item of decisions.md | Tag |
+| Item of spec.md | Tag |
 |---|---|
 | Use case 1, create a habit | `@uc1` |
 | Use case 2, check in for today and undo | `@uc2` |
@@ -64,7 +64,7 @@ with the tag in place of `@rule5a`.
 Four lines of the page that are neither a use case nor a rule have no tag of their own. Each is
 stated by scenarios of a use case, named here by title:
 
-| Line of decisions.md | File | Scenarios |
+| Line of spec.md | File | Scenarios |
 |---|---|---|
 | Section (b), row "Name and look": first screen and history view | 03 | The first screen is the list of today's habits; The history view shows each habit's history day by day |
 | Section (b), row "Account": sign-in required, with Google or a link sent by email; a sign-in lasts 30 days from the last visit, the user can sign out, and one email address is one account | 07 | Sign-in is required; A visitor signs in with Google; A visitor signs in with a link sent by email; A link sent by email signs in once; A link sent by email stops working 15 minutes after it was sent; A sign-in lasts 30 days from the user's last visit; The same email address through Google and through a link is one account; A signed-in user can sign out |
@@ -76,7 +76,7 @@ stated by scenarios of a use case, named here by title:
 No use case and no rule is left without a scenario. These lines of the page are stated by no
 scenario, with the reason.
 
-| Line of decisions.md | Reason |
+| Line of spec.md | Reason |
 |---|---|
 | (c) Rule 14: deleting a habit removes its reminders too | Nothing the user sees can show it: only an archived habit can be deleted, an archived habit gets no reminder email (rule 10), and a deleted habit cannot be restored. A check that no email follows would pass whether or not the reminder was removed (owner, 2026-12-08: the step of file 06 that checked it was removed from the scenario, since it could not fail) |
 | (a) Use case 13: renaming and deleting a category the user created are left out of version 1 | A feature version 1 does not have |
@@ -99,13 +99,13 @@ scenario, with the reason.
 ## Gap list
 
 No scenario carries the `@gap` tag. The first version had eight scenarios that stated behaviour
-`decisions.md` did not; the owner accepted each on 2026-12-08 and each is now a line of that
+`spec.md` did not; the owner accepted each on 2026-12-08 and each is now a line of that
 page. A scenario a later change adds for behaviour the page does not state is tagged `@gap` and
 listed here with the gap it fills, following the page's gap rule.
 
 ## Free choices
 
-Example values the decisions page does not give. A slice may change any of them without asking;
+Example values the spec page does not give. A slice may change any of them without asking;
 it keeps every value the page gives.
 
 | Kind | Values used |
