@@ -1,0 +1,48 @@
+{
+  "id": 244,
+  "title": "Habit tracker step 3, slice 5 of 5, product code: a user puts habits in categories and chooses one to see only its habits",
+  "item": "A product builder lets a user put a habit in one or several categories, from a ready-made list of twelve with our own icons or from categories the user creates, and choose a category in the list of today's habits to see only the habits in it (use case 13). It writes the handover section the test builder of task 245 needs. The scenarios this slice turns on, made @active by task 245: features/13-categories.feature, 'A user puts a habit in a category from the ready-made list', 'The ready-made list has twelve categories', 'A user creates a category and puts a habit in it', 'A habit can be in several categories', 'Choosing a category shows only the habits in it'.",
+  "motivation": "Build step 3 of examples/habit_tracker/decisions.md ends with categories. They come last because they change the habit form of slices 1 and 4 and the list of slice 1, and nothing else in step 3 needs them.",
+  "notes": "Cut by task 226 from build step 3 of examples/habit_tracker/decisions.md, examples/habit_tracker/architecture-notes.md and the @planned scenarios of examples/habit_tracker/features/. The builder follows the architecture notes (the Store holds categories, AD-7: a category a user creates belongs to that account) and the coding-principles skill. Renaming and deleting a category the user created are left out of version 1 (use case 13). ORDER: slice 5 of 5: after task 243; then task 245 (step code), then the owner's deploy and task 246. TWO BUILDERS: this task writes product code and the handover section only. WHAT THE EARLIER SCENARIOS READ: every part of the main screen and of the history view that the checks under examples/habit_tracker/scenarios/steps/thens/ read stays. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): no key, account or money; the twelve icons are drawn by the builder or taken from a free icon set whose licence allows it, with no sign-up; nothing deployed. QUESTIONS FOR THE OWNER, each to be answered before Ready and written on the working branch into decisions.md; 'yes' accepts the recommendation, which the lines below assume. Q1. Where a habit's categories are chosen. Recommended: in the form that creates and edits a habit, a choice 'Categories' that lists the twelve ready-made ones and the user's own, any number at once, and a field 'New category' with a button 'Add'. Q2. How a category is chosen in the list of today's habits. Recommended: as the reference app does, a row above the list with 'All' and one choice per category in use, each with its icon; choosing one shows only its habits, and the list opens on 'All' each time. Q3. The rules for a category's name. Recommended: required, up to 30 characters; a name the user already has, or one of the twelve, in any case, picks that category instead of making a second. Q4. Whether choosing a category also narrows the history view. Recommended: no; decisions.md names the list of today's habits only. YOUR STEPS: after task 245 merges, deploy, as task 246 says.",
+  "depends_on": [
+    {
+      "id": 243,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) The ready-made list holds exactly the twelve categories fitness, art, study, health, social, finances, work, nutrition, other, morning, day and evening, each with an icon of our own. (2) A signed-in user creates a category of their own, with the name rules of Q3 in the notes, and puts a habit in one or several categories, ready-made or their own, from the form that creates and edits a habit; a category a user creates belongs to that account only (AD-7). (3) Choosing a category in the list of today's habits shows only the habits in it, and choosing 'All' shows every active habit again. (4) Every part of the main screen and of the history view that the Then steps and checks under examples/habit_tracker/scenarios/steps/thens/ read is kept, so every @active scenario passes with no change to a file under examples/habit_tracker/scenarios/ or to a sentence. (5) The product's own tests show (1) to (3) through the HTTP API on a real Postgres (AD-4), a second account seeing none of the first one's categories included, and are run by the product's npm test. (6) examples/habit_tracker/test-handover.md gains a section for categories: how a scenario creates a category and puts a habit in it through the page and through the HTTP API, how it chooses a category in the list, how it reads a habit's categories, and the visible name, label or role of every control. (7) The change touches no file under examples/habit_tracker/scenarios/ or examples/habit_tracker/features/, and not decisions.md. (8) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-12",
+  "finished": "",
+  "summary": {
+    "why": "You chose categories for version 1 on 2026-12-06, with a ready-made list of twelve, and the habit tracker has none yet. Missing, not broken; if dropped, a long list of habits cannot be narrowed to, say, the morning ones, and build step 3 is not finished.",
+    "what": [
+      "A ready-made list of twelve categories with icons of our own.",
+      "A user creates categories of their own and puts a habit in one or several.",
+      "Choosing a category above the list of today's habits shows only its habits.",
+      "A handover page tells the test builder how to do each of these."
+    ],
+    "outcome": "On a local run a user can group habits and narrow the main screen to one group, which completes build step 3 locally.",
+    "scope": "Changes the product's code and its handover page. No scenario, no step code and no decisions page change; the four questions in the notes are answered before Ready.",
+    "risk": "Medium. It adds a product rule and a table of the user's own categories; a mistake could show one account's categories to another, which line (5)'s test guards, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 394,028 to 762,292 agent tokens, the middle half of the 25 finished tasks tagged implementation from 150 on (median 571,630)."
+  },
+  "token_guess": {
+    "low": 394028,
+    "high": 762292
+  },
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready; the four questions in the notes come first."
+}

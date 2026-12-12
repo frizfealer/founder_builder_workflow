@@ -1,0 +1,47 @@
+{
+  "id": 240,
+  "title": "Habit tracker step 3, slice 3 of 5, product code: each habit's current and best streak, counted by day, on the main screen",
+  "item": "A product builder adds each habit's current and best streak for a habit due every day (use case 5; rules 3 and 13), counted on the server from the days stored, and shows them side by side on the second line of the habit's row on the main screen, as version A of task 211's prototype shows its run of days. It writes the handover section the test builder of task 241 needs. The scenarios this slice turns on, made @active by task 241: features/05-streaks.feature, 'The current streak counts days in a row that end today', 'An unfinished day does not break the streak', 'A day not done before today breaks the streak', 'The best streak is shown beside the current streak'; features/04-past-days.feature, 'A marked past day counts in the streak'.",
+  "motivation": "Build step 3 of examples/habit_tracker/decisions.md names the daily streak, and the vision's first line is 'mark each habit done in one tap and see the streak'. It comes after slice 2 because its scenarios set and change past days, which slice 2 makes possible.",
+  "notes": "Cut by task 226 from build step 3 of examples/habit_tracker/decisions.md, examples/habit_tracker/architecture-notes.md and the @planned scenarios of examples/habit_tracker/features/. The builder follows the architecture notes (the streak is ordinary code inside the Habit rules, which take 'today' from the one clock, AD-5) and the coding-principles skill. Streaks of habits due on chosen days, per week or per month, and a changed goal, are build step 5 and later; this slice counts days of a habit due every day, the only kind step 3 has. ORDER: slice 3 of 5: after task 239; then task 241 (step code). TWO BUILDERS: this task writes product code and the handover section only. WHAT THE EARLIER SCENARIOS READ: every part of the main screen and of the history view that the checks under examples/habit_tracker/scenarios/steps/thens/ read stays; in particular the row's 'Done today' or 'Not done today' text stays, with the run of days after it. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): no key, account or money; nothing deployed. QUESTIONS FOR THE OWNER, each to be answered before Ready and written on the working branch into decisions.md; 'yes' accepts the recommendation, which the lines below assume. Q1. Where the streaks show. Recommended: on the second line of each habit's row on the main screen, after 'Done today' or 'Not done today', in version A's words, as '4 days in a row, best run 5'; nowhere else in version 1, so rule 13's 'beside the current streak' holds everywhere it is shown. Q2. How a current streak of 0 reads. Recommended: with its number, '0 days in a row, best run 3', rather than version A's 'Not kept yesterday', so the number is always there to read. Q3. Whether a day marked before the habit was created counts. Recommended: yes; a done day counts whatever day the habit was created, since rule 4 lets such a day be marked. YOUR STEPS: after task 241 merges you may deploy (DEPLOY.md, step 6); task 246 checks all of step 3 live.",
+  "depends_on": [
+    {
+      "id": 239,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) The server counts each habit's current streak as the days done in a row that end today or yesterday, so a day not yet done today does not break it and a day not done before today does (rule 3), and its best streak as the longest such run in the days stored (rule 13), taking 'today' from the one clock (AD-5); a past day marked or cleared changes both at once. (2) Each habit's row on the main screen shows its current and its best streak side by side, in the words of Q2 in the notes, and the HTTP API gives both numbers. (3) Every part of the main screen and of the history view that the Then steps and checks under examples/habit_tracker/scenarios/steps/thens/ read is kept, so every @active scenario passes with no change to a file under examples/habit_tracker/scenarios/ or to a sentence. (4) The product's own tests show (1) through the HTTP API on a real Postgres (AD-4), with the days of the five scenarios named in the item among their cases, and are run by the product's npm test. (5) examples/habit_tracker/test-handover.md gains a section for streaks: where a scenario reads a habit's current and best streak on the page and through the HTTP API, and in what words. (6) The change touches no file under examples/habit_tracker/scenarios/ or examples/habit_tracker/features/, and not decisions.md. (7) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-12",
+  "finished": "",
+  "summary": {
+    "why": "Seeing the streak is half of the product's first line of vision, and the habit tracker shows none yet. It is missing, not broken; if dropped, the main screen never tells a user how long a habit has been kept.",
+    "what": [
+      "The server counts each habit's current run of days and its best run, so today not yet done never breaks it.",
+      "Each habit's row on the main screen shows both, as version A does.",
+      "A handover page tells the test builder where to read them."
+    ],
+    "outcome": "On a local run each habit shows its current and best streak, and a corrected past day changes them at once.",
+    "scope": "Changes the product's code and its handover page. No scenario, no step code and no decisions page change; the three questions in the notes are answered before Ready.",
+    "risk": "Medium. It adds a product rule, when a streak breaks; a wrong count could pass unnoticed by eye, which the product's tests and task 241's scenarios check, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 394,028 to 762,292 agent tokens, the middle half of the 25 finished tasks tagged implementation from 150 on (median 571,630); likely in the lower half, as it is the smallest slice of step 3."
+  },
+  "token_guess": {
+    "low": 394028,
+    "high": 762292
+  },
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready; the three questions in the notes come first."
+}
