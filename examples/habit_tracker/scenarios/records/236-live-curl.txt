@@ -1,6 +1,7 @@
 Task 236, line (2): slice 1 of build step 3 on the live address, checked with curl by its builder on 2026-12-12
 (19:58 UTC), with no cookie and no key: no one is signed in. Each command is followed by the body it got and its
-HTTP status, unchanged.
+HTTP status, unchanged, except the last command: it was run at 20:13 UTC and keeps only the page titles of its
+7,608-byte HTML body.
 
 Task 234 added two HTTP endpoints (git show 4c603e8 --stat):
 - POST /api/habits, which creates a habit. It answers 401 with no one signed in, and reads and writes nothing then
@@ -9,8 +10,10 @@ Task 234 added two HTTP endpoints (git show 4c603e8 --stat):
 - PUT /api/test/read-for-new-accounts, a test switch. On the live product, which has no test switch (AD-5), it answers
   404 {"error":"not found"}, as /api/test/clock does, and changes nothing; it is not an endpoint a signed-in user
   reaches, so 404, not 401, is its answer there. Its JSON body is the route's own refusal: a path with no route answers
-  Next.js's page instead (last command).
-/api/today answers 401 before and after the two requests: the visitor still has no account and nothing was made.
+  Next.js's HTML page "404: This page could not be found." instead (last command).
+/api/today answers 401 before and after the two requests. That shows only that no one is signed in: a visitor sees no
+account's data, so it cannot show whether anything was made. That the POST made nothing rests on the code:
+withAccount answers 401 without calling the endpoint's work when no one is signed in (web/lib/account.ts:32-39).
 
 $ curl https://habit-tracker-lxog.onrender.com/api/health
 {"ok":true}
@@ -36,6 +39,7 @@ $ curl https://habit-tracker-lxog.onrender.com/api/today
 {"error":"sign in first"}
 HTTP 401
 
-$ curl -o /dev/null -X POST https://habit-tracker-lxog.onrender.com/api/no-such-endpoint
-
+$ curl -s -X POST -w '\nHTTP %{http_code}\n' https://habit-tracker-lxog.onrender.com/api/no-such-endpoint | grep -oE '<title>[^<]*</title>|^HTTP [0-9]+$'
+<title>404: This page could not be found.</title>
+<title>Habit tracker</title>
 HTTP 404
