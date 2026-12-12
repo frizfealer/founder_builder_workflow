@@ -8,10 +8,13 @@ changes product code, and `../web/`'s own tests stay the product builder's.
 Run from this folder, once `npm ci` has run here and in `../web/`, and `npx playwright install chromium` once:
 
 - `npm test`: each `@active` scenario on a product of its own, started with `npm run start:local` on a fresh
-  database and stopped after, which throws the database away. `@planned` scenarios are left out.
-- `LIVE_URL=<the live address> npm test`: the same scenarios against the deployed product. Its clock cannot move and it
-  has no test switches (AD-5), so "today is ..." is left out and a scenario stops, as skipped, at the first step that
-  needs to set the clock or make a check-in fail. Each scenario puts back the time zone and today's check-ins it found.
+  database and stopped after, which throws the database away. `@planned` scenarios are left out. A scenario's user
+  signs in through the product's stand-in for Google, with the product's fixed user turned off (test-handover.md,
+  "Sign-in"); the browser's time zone is New York's unless a scenario names one.
+- `LIVE_URL=<the live address> npm test`: the same scenarios against the deployed product. Its clock cannot move, it
+  has no test switch and no stand-in (AD-5), and Google and the inboxes are real, so no scenario can sign in there: a
+  scenario stops, as skipped, at the first step that needs a sign-in, a stand-in, the clock or a test switch. Only
+  "Sign-in is required" runs, as a visitor who is not signed in, and it changes nothing on the live product.
 - `npm run before-slice -- <commit>`: the slice's scenarios against the product as it was at `<commit>`, the commit
   before a slice. The slice's scenarios are the ones `@active` here and not `@active` at `<commit>`, since a slice
   turns `@planned` into `@active` for each scenario it builds; earlier slices' scenarios are left out. It names each
@@ -25,8 +28,16 @@ A scenario's screenshot after each tap, `after-tap-<n>.png`, and a failed scenar
 
 Where things are:
 
-- `steps/screens.ts`: every name a screen shows, in one place. Controls are found by role, visible name or label,
-  never by an id or a path in the page's code.
-- `steps/check-in.steps.ts`: the steps of `02-check-in-today.feature`.
-- `steps/product.ts`: starting the product or reaching the live one, and the HTTP API a Given uses.
-- `steps/tracker.ts`: the tabs a scenario's user has open; `steps/parameters.ts`: days, times and cities in sentences.
+- `steps/screens.ts`: every name a screen shows, in one place, and what a user does on each screen. Controls are
+  found by role, visible name or label, never by an id or a path in the page's code.
+- `steps/thens/`: every Then step and every check a Then step calls, one file or more per slice: `tracer.ts` and
+  `tracer-checks.ts` for `02-check-in-today.feature`, `sign-in.ts` for the sign-in scenarios of
+  `07-sign-in-payment-free-limit.feature`. The folder is append-only in the manager's list of protected paths
+  (`.claude/skills/manage/protected-paths.txt`): a slice adds its own file and changes no Then step or check an
+  earlier slice wrote, so it cannot change what an earlier scenario promises (`DECISIONS.md`). Only the owner changes
+  one, on the working branch. A new slice's checks are functions in its own file, not methods added to a screen.
+- `steps/check-in.steps.ts` and `steps/sign-in.steps.ts`: the Givens and Whens of those two feature files.
+- `steps/product.ts`: starting the product or reaching the live one, its test switches and stand-ins, and the HTTP API
+  a Given uses, which acts for whoever the browser is signed in as.
+- `steps/tracker.ts`: the browser a scenario's visitor or user has open, its tabs and its sign-in;
+  `steps/fixtures.ts`: the fixtures every step gets; `steps/parameters.ts`: days, times and cities in sentences.

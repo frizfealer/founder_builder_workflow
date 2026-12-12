@@ -1,0 +1,177 @@
+Task 225: each Then step of the sign-in scenarios, run once where its sentence is false, by its builder on 2026-12-11.
+A check that passes where its sentence is false checks nothing; each of these must fail, and each did, at its Then.
+
+How: the feature below was put in features/ for one run of `npx bddgen && npx playwright test --grep Mutants` in
+scenarios/, on a fresh local product per scenario, with the step code of this task, and then removed. It changes no
+step code and no sentence of the feature files.
+
+Result, scenario | where it failed | why:
+- M1  | Then the visitor is asked to sign in, with Google or a link sent by email | the "Sign in" heading is not shown
+- M2  | Then the visitor sees no habits                     | the list "Today's habits" is there (count 1, not 0)
+- M3  | Then the visitor is signed in                       | GET /api/today answered 401: {"error":"sign in first"}
+- M4  | Then the user is not signed in                      | GET /api/today with the browser's cookies answered 200, not 401
+- M5  | Then the user is signed in                          | GET /api/today answered 401: 46 days with no visit
+- M6  | Then the user is not signed in                      | GET /api/today answered 200: 23 days after the last visit
+- M7  | Then the account's time zone is the time zone of New York | the field "Time zone" holds Asia/Tokyo
+- M8  | Then the visitor is not signed in                   | GET /api/today answered 200 after a link that works
+- M9  | Then the visitor is not signed in                   | GET /api/today answered 200: the link opened at 14 minutes
+- M10 | Then "Read" is done today                           | "Read" is not done for the account of another address
+- M11 | Then the user is asked to sign in                   | the "Sign in" heading is not shown to a signed-in user
+- M12 | Then the account's time zone is the time zone of New York | the field "Time zone" holds Asia/Tokyo
+12 failed, 0 passed.
+
+The tracer's six Then steps and their four checks are moved, not changed (task 225's line (2)); this run does not
+repeat task 217's review of them.
+
+The tracer's Then steps, run where each sentence is false, by the second builder (task/225-2) on 2026-12-11. Their
+text is unchanged, but they now run for a user signed in through the stand-in, and the helpers in steps/tracker.ts
+they reach their screens through were changed by this task, so each was run again. Same way as above: the feature
+below was put in features/ as 99-tracer-mutants.feature for one run of
+`npx bddgen && npx playwright test --grep "Tracer mutants"`, and then removed.
+
+Result, scenario | where it failed | why:
+- T1 | Then "Read" is done today                     | the "Read" button is not pressed
+- T2 | Then "Read" is not done today                 | the "Read" button is pressed
+- T3 | Then "Read" returns to done today             | the "Read" button is not pressed after the failed tap
+- T4 | Then the second tab shows "Read" done today   | the "Read" button of the second tab is not pressed
+- T5 | Then "Read" is done on Monday 2 March 2026    | "Monday 2 March 2026: done" is not in "Read, the last 7 days"
+- T6 | Then the user sees a short message that the check-in was not saved and to try again | the status line is empty
+6 failed, 0 passed, each at the Then named.
+
+Not run: "the message goes away by itself". Its sentence is false only when the product keeps the message, and no
+test switch or step makes it do that. Its check, read: the status line must be empty within 15 seconds
+(thens/tracer.ts, thens/tracer-checks.ts), so a message that stays fails it.
+
+Run again by the fix pass of 2026-12-11, after it moved the choice of the tracker's screen class from steps/tracker.ts
+to steps/fixtures.ts and wrote the sign-in screen's check of "not signed in" into thens/sign-in.ts: both features
+below, as one run of `npx bddgen && npx playwright test --grep "Mutants|Tracer mutants"`, then removed. 18 failed,
+0 passed, each at the Then named above. And once more, M4 alone with the HTTP check of "not signed in" (its first
+line, the 401) commented out: it failed at thens/sign-in.ts, where the "Sign in" heading was not found in the new
+tab, so the second half of that check fails by itself. The line was put back.
+
+The feature run:
+
+Feature: Tracer mutants, each Then false; every scenario must fail
+
+  Background:
+    Given a signed-in user
+    And the user has a yes-or-no habit "Read"
+    And today is Monday 2 March 2026 in the account's time zone
+
+  @active
+  Scenario: T1 done today, while not done
+    Given "Read" is not done today
+    Then "Read" is done today
+
+  @active
+  Scenario: T2 not done today, while done
+    Given "Read" is done today
+    Then "Read" is not done today
+
+  @active
+  Scenario: T3 returns to done, after a failed tap on a day not done
+    Given "Read" is not done today
+    And a check-in cannot be saved just now
+    When the user taps "Read" for today
+    Then "Read" returns to done today
+
+  @active
+  Scenario: T4 the second tab shows done, though it was not tapped and not reloaded
+    Given the user has the habit tracker open in two tabs, both showing "Read" not done today
+    When the user taps "Read" for today in the first tab
+    Then the second tab shows "Read" done today
+
+  @active
+  Scenario: T5 done on a day it was not done
+    Given "Read" is not done today
+    Then "Read" is done on Monday 2 March 2026
+
+  @active
+  Scenario: T6 the message that the check-in was not saved, after a tap that saved
+    Given "Read" is not done today
+    When the user taps "Read" for today
+    Then the user sees a short message that the check-in was not saved and to try again
+
+The feature run:
+
+Feature: Mutants, each Then false; every scenario must fail
+
+  @active
+  Scenario: M1 asked to sign in, while signed in
+    Given a signed-in user
+    When the visitor opens the habit tracker
+    Then the visitor is asked to sign in, with Google or a link sent by email
+
+  @active
+  Scenario: M2 sees no habits, while signed in
+    Given a signed-in user
+    When the visitor opens the habit tracker
+    Then the visitor sees no habits
+
+  @active
+  Scenario: M3 signed in, while a visitor
+    Given a visitor who is not signed in
+    When the visitor opens the habit tracker
+    Then the visitor is signed in
+
+  @active
+  Scenario: M4 not signed in, while signed in
+    Given a signed-in user
+    When the visitor opens the habit tracker
+    Then the user is not signed in
+
+  @active
+  Scenario: M5 signed in 46 days after sign-in with no visit between
+    Given a user who signed in on Monday 2 March 2026
+    When the user opens the habit tracker on Friday 17 April 2026 in the account's time zone
+    Then the user is signed in
+
+  @active
+  Scenario: M6 not signed in 23 days after the last visit
+    Given a user who signed in on Monday 2 March 2026
+    When the user opens the habit tracker on Wednesday 25 March 2026 in the account's time zone
+    Then the user is not signed in
+
+  @active
+  Scenario: M7 wrong time zone at sign-up
+    Given a visitor whose browser is set to the time zone of Tokyo
+    And Google sign-in confirms the visitor's Google account
+    When the visitor signs up with Google
+    Then the account's time zone is the time zone of New York
+
+  @active
+  Scenario: M8 a link that works, said not to
+    Given a visitor who is not signed in
+    And the email service delivers the emails the habit tracker sends
+    When the visitor asks for a sign-in link to be sent to "ana@example.com"
+    And the visitor opens the link in the email that arrives at "ana@example.com"
+    Then the visitor is not signed in
+
+  @active
+  Scenario: M9 a link at 14 minutes, said not to work
+    Given a visitor who is not signed in
+    And the email service delivers the emails the habit tracker sends
+    And the visitor asked at 10:00 for a sign-in link to be sent to "ana@example.com"
+    When the visitor opens the link in that email at 10:14
+    Then the visitor is not signed in
+
+  @active
+  Scenario: M10 another address is another account
+    Given a visitor who is not signed in
+    And Google sign-in confirms the visitor's Google account, with the email address "ana@example.com"
+    And the email service delivers the emails the habit tracker sends
+    And the visitor has signed in with Google, marked "Read" done today, and signed out
+    When the visitor asks for a sign-in link to be sent to "bob@example.com"
+    And the visitor opens the link in the email that arrives at "bob@example.com"
+    Then "Read" is done today
+
+  @active
+  Scenario: M11 asked to sign in, after an expired link, while still signed in from before
+    Given a signed-in user
+    When the visitor opens the habit tracker
+    Then the user is asked to sign in
+
+  @active
+  Scenario: M12 time zone not changed
+    Given a signed-in user whose account's time zone is the time zone of Tokyo
+    Then the account's time zone is the time zone of New York

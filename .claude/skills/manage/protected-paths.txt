@@ -44,6 +44,11 @@ append-only  eval/*/EXPERIMENTS.md
 # One file per problem found in merged work after its review passed: the cases a later test of
 # the reviewer is built from
 append-only  tasks/misses/
+# A product's Then steps and the checks they call, one file or more per slice: a later slice adds
+# its own file and changes no Then step or check an earlier slice wrote, so it cannot change what an
+# earlier scenario promises (DECISIONS.md; owner, 2026-12-10, task 225). Only the owner changes one,
+# on the working branch
+append-only  examples/*/scenarios/steps/thens/
 
 # The commands that must pass for any change to a skill, an eval folder or a product folder, which
 # checks.py verify reads from the working branch: a task changes one only when its may_edit names

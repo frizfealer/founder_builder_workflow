@@ -1,0 +1,38 @@
+Task 225, line (4): the live mode, run by its builder on 2026-12-11. Not against the live address: against a local
+product started with `PORT=3311 npm run start:local` in web/, with its fixed user turned off first
+(`PUT /api/test/fixed-user` with {"on": false}), so that, as on the live product, it acts for no one who is not
+signed in. In live mode the step code calls no test switch and no stand-in: it only opens the page as a visitor.
+Only "Sign-in is required" runs; the 16 scenarios that need a sign-in, a stand-in, the clock or a test switch are
+left out, as skipped. After the run, `GET /api/test/emails` still answered {"emails":[]}: nothing was sent.
+The live address's own run, after sign-in is deployed there, is the owner's (task 225's notes).
+Command, in examples/habit_tracker/scenarios: LIVE_URL=http://localhost:3311 npm test
+Its output, unchanged:
+
+
+> test
+> bddgen && playwright test
+
+
+Running 17 tests using 1 worker
+
+  -   1 .features-gen/02-check-in-today.feature.spec.js:12:3 › 2. A user checks a habit in for today, and undoes it › A tap marks the day done @active @uc2 @rule5b
+  -   2 .features-gen/02-check-in-today.feature.spec.js:18:3 › 2. A user checks a habit in for today, and undoes it › A second tap undoes it @active @uc2 @rule5b
+  -   3 .features-gen/02-check-in-today.feature.spec.js:24:3 › 2. A user checks a habit in for today, and undoes it › A tap in a second open tab on a day another tab already marked done keeps it done @active @uc2 @rule5
+  -   4 .features-gen/02-check-in-today.feature.spec.js:34:3 › 2. A user checks a habit in for today, and undoes it › A day ends at midnight in the account's time zone @active @uc2 @rule1
+  -   5 .features-gen/02-check-in-today.feature.spec.js:43:3 › 2. A user checks a habit in for today, and undoes it › A check-in is stored as a date, not a moment @active @uc2 @rule1
+  -   6 .features-gen/02-check-in-today.feature.spec.js:51:3 › 2. A user checks a habit in for today, and undoes it › A check-in that fails to save returns to its earlier state @active @uc2 @rule12
+  -   7 .features-gen/02-check-in-today.feature.spec.js:62:3 › 2. A user checks a habit in for today, and undoes it › An undo that fails to save returns to its earlier state @active @uc2 @rule12
+  ✓   8 .features-gen/07-sign-in-payment-free-limit.feature.spec.js:6:3 › 7. A visitor signs in, and a user pays for the full version on the website › Sign-in is required @active @uc7 (196ms)
+  -   9 .features-gen/07-sign-in-payment-free-limit.feature.spec.js:13:3 › 7. A visitor signs in, and a user pays for the full version on the website › A visitor signs in with Google @active @uc7
+  -  10 .features-gen/07-sign-in-payment-free-limit.feature.spec.js:20:3 › 7. A visitor signs in, and a user pays for the full version on the website › A visitor signs in with a link sent by email @active @uc7
+  -  11 .features-gen/07-sign-in-payment-free-limit.feature.spec.js:28:3 › 7. A visitor signs in, and a user pays for the full version on the website › A link sent by email signs in once @active @uc7
+  -  12 .features-gen/07-sign-in-payment-free-limit.feature.spec.js:37:3 › 7. A visitor signs in, and a user pays for the full version on the website › A link sent by email stops working 15 minutes after it was sent @active @uc7
+  -  13 .features-gen/07-sign-in-payment-free-limit.feature.spec.js:46:3 › 7. A visitor signs in, and a user pays for the full version on the website › A sign-in lasts 30 days from the user's last visit @active @uc7
+  -  14 .features-gen/07-sign-in-payment-free-limit.feature.spec.js:56:3 › 7. A visitor signs in, and a user pays for the full version on the website › The same email address through Google and through a link is one account @active @uc7
+  -  15 .features-gen/07-sign-in-payment-free-limit.feature.spec.js:67:3 › 7. A visitor signs in, and a user pays for the full version on the website › A signed-in user can sign out @active @uc7
+  -  16 .features-gen/07-sign-in-payment-free-limit.feature.spec.js:74:3 › 7. A visitor signs in, and a user pays for the full version on the website › The account's time zone is set from the browser at sign-up @active @uc7 @rule1
+  -  17 .features-gen/07-sign-in-payment-free-limit.feature.spec.js:81:3 › 7. A visitor signs in, and a user pays for the full version on the website › The user can change the account's time zone @active @uc7 @rule1
+
+  16 skipped
+  1 passed (2.2s)
+Exit code: 0

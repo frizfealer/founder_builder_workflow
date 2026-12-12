@@ -5,21 +5,21 @@ Feature: 7. A visitor signs in, and a user pays for the full version on the webs
   payment), 8 (the free limit), 8a (the offer to pay) and 9 (deleting an account) of
   section (c).
 
-  @planned @uc7
+  @active @uc7
   Scenario: Sign-in is required
     Given a visitor who is not signed in
     When the visitor opens the habit tracker
     Then the visitor is asked to sign in, with Google or a link sent by email
     And the visitor sees no habits
 
-  @planned @uc7
+  @active @uc7
   Scenario: A visitor signs in with Google
     Given a visitor who is not signed in
     And Google sign-in confirms the visitor's Google account
     When the visitor signs in with Google
     Then the visitor is signed in
 
-  @planned @uc7
+  @active @uc7
   Scenario: A visitor signs in with a link sent by email
     Given a visitor who is not signed in
     And the email service delivers the emails the habit tracker sends
@@ -27,7 +27,7 @@ Feature: 7. A visitor signs in, and a user pays for the full version on the webs
     And the visitor opens the link in the email that arrives at "ana@example.com"
     Then the visitor is signed in
 
-  @planned @uc7
+  @active @uc7
   Scenario: A link sent by email signs in once
     Given a visitor who is not signed in
     And the email service delivers the emails the habit tracker sends
@@ -36,7 +36,7 @@ Feature: 7. A visitor signs in, and a user pays for the full version on the webs
     Then the visitor is not signed in
     And the visitor is asked to sign in
 
-  @planned @uc7
+  @active @uc7
   Scenario: A link sent by email stops working 15 minutes after it was sent
     Given a visitor who is not signed in
     And the email service delivers the emails the habit tracker sends
@@ -45,14 +45,42 @@ Feature: 7. A visitor signs in, and a user pays for the full version on the webs
     Then the visitor is not signed in
     And the visitor is asked to sign in
 
-  @planned @uc7 @rule1
+  @active @uc7
+  Scenario: A sign-in lasts 30 days from the user's last visit
+    Given a user who signed in on Monday 2 March 2026
+    When the user opens the habit tracker on Wednesday 25 March 2026 in the account's time zone
+    And the user opens the habit tracker on Friday 17 April 2026 in the account's time zone
+    Then the user is signed in
+    When the user opens the habit tracker on Monday 18 May 2026 in the account's time zone
+    Then the user is not signed in
+    And the user is asked to sign in
+
+  @active @uc7
+  Scenario: The same email address through Google and through a link is one account
+    Given a visitor who is not signed in
+    And Google sign-in confirms the visitor's Google account, with the email address "ana@example.com"
+    And the email service delivers the emails the habit tracker sends
+    And the visitor has signed in with Google, marked "Read" done today, and signed out
+    When the visitor asks for a sign-in link to be sent to "ana@example.com"
+    And the visitor opens the link in the email that arrives at "ana@example.com"
+    Then the visitor is signed in
+    And "Read" is done today
+
+  @active @uc7
+  Scenario: A signed-in user can sign out
+    Given a signed-in user
+    When the user signs out
+    Then the user is not signed in
+    And the user is asked to sign in
+
+  @active @uc7 @rule1
   Scenario: The account's time zone is set from the browser at sign-up
     Given a visitor whose browser is set to the time zone of Tokyo
     And Google sign-in confirms the visitor's Google account
     When the visitor signs up with Google
     Then the account's time zone is the time zone of Tokyo
 
-  @planned @uc7 @rule1
+  @active @uc7 @rule1
   Scenario: The user can change the account's time zone
     Given a signed-in user whose account's time zone is the time zone of Tokyo
     When the user changes the account's time zone to the time zone of New York

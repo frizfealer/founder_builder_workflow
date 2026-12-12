@@ -26,10 +26,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 650832,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-10",
-  "finished": "",
+  "finished": "2026-12-11",
   "summary": {
     "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code. It is a risk, not a failure seen in a run. If dropped, sign-in is proven only by its own builder's tests, and nothing shows the page does what the scenarios you read say.",
     "what": [
@@ -43,5 +46,31 @@
     "risk": "Medium. If the product does not do what a scenario says, the task stops with a report and a fix goes back to a product builder, so the slice can take one more round.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 320,000 to 850,000 agent tokens, the middle half of the 50 finished tasks from 150 on; task 217, the same step for the tracer, used 861,499 with one fresh branch and a second review."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('yes' to drafting the sign-in slice). Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Written by Claude in chat on 2026-12-10 on the owner's word ('yes' to drafting the sign-in slice). Proposed: every field is a draft until the owner sets Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "task/225-2 cut from the working branch, its builder bringing over task/225's work (aecd19e, cccba1f) without task files",
+      "rejected": "reviewing task/225 as it stood",
+      "why": "task/225 forked before the working branch's later commits, and commands/manage.md step 3 cuts a new branch when the name exists",
+      "would_change": "none"
+    },
+    {
+      "chosen": "no advisor job (c) on the builder's decisions",
+      "rejected": "an advisor ruling on each decision",
+      "why": "the decisions (tracer mutant runs added to the false-Thens record, the three new scenarios starting @active, the check as one compound command) add evidence or follow done_means (1) and change no line's measure, inputs or pass",
+      "would_change": "a decision that changed how a line is checked"
+    },
+    {
+      "chosen": "fix pass on all four minor findings of tasks/reviews/225-1.md, including the two in coverage.md that checks.py unmerged placed on unchanged lines",
+      "rejected": "a Proposed task for the coverage.md findings",
+      "why": "the review says coverage.md is wrong only because of this branch's change (new dates, new @active scenarios), so they are the task's own (SKILL.md rule 2)",
+      "would_change": "none"
+    },
+    {
+      "chosen": "tokens counted as 202,941 from the run of 2026-12-11 18:28 plus 447,891 in this run",
+      "rejected": "this run's count alone",
+      "why": "the earlier run's builder wrote the work task/225-2 brought over",
+      "would_change": "none"
+    }
+  ]
 }

@@ -1,0 +1,78 @@
+Task 225: the files its builders read, on 2026-12-11. Two builders worked on it: the first on branch task/225, the
+second on task/225-2, which took over the first one's work. Neither read a file under examples/habit_tracker/web/, nor
+task 224's branch diff or merge diff. The product was only installed (`npm ci`), tested with its own `npm test` as
+examples/habit_tracker/verify.txt runs it (only the summary of passed tests was seen), started
+(`npm run start:local`, whose console lines were seen) and driven through the page and the HTTP API that
+test-handover.md gives.
+
+The first builder (task/225)
+
+Task and direction
+- tasks/225.json
+- tasks/224.json, its done_means only, for the four things its line (8) asks test-handover.md to give
+- DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+
+The product's pages, not its source
+- examples/habit_tracker/test-handover.md
+- examples/habit_tracker/decisions.md: only the lines a search for sign-in, account and "30 days" found (rows "Account"
+  and "Name and look" of section (b), rule 1, rule 9)
+- examples/habit_tracker/features/07-sign-in-payment-free-limit.feature
+- examples/habit_tracker/features/02-check-in-today.feature
+- examples/habit_tracker/features/coverage.md: its head (tags) and the table of lines with no tag of their own
+- examples/habit_tracker/verify.txt
+- examples/habit_tracker/DEPLOY.md: only the lines a search for the live address found
+
+The test code and its records
+- examples/habit_tracker/scenarios/README.md, package.json, playwright.config.ts, before-slice.mjs, .gitignore
+- examples/habit_tracker/scenarios/steps/check-in.steps.ts, fixtures.ts, parameters.ts, product.ts, screens.ts,
+  tracker.ts
+- examples/habit_tracker/scenarios/records/220-live-run.txt (its head)
+- examples/habit_tracker/scenarios/test-results/*/error-context.md: Playwright's page snapshots of failed runs
+- the file list of commit 3411aec (task 217), to find how it kept its records
+
+The manager's protected paths
+- .claude/skills/manage/protected-paths.txt
+- .claude/skills/manage/scripts/checks.py: how `append-only` is read (matches, parse_list, check_protected)
+- .claude/skills/manage/tests/: the names of its files only
+
+The second builder (task/225-2)
+
+Task and direction
+- tasks/225.json
+- DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- the commit subjects of `git log` on the working branch that name task 224, to find the commit before its merge
+
+The product's pages, not its source
+- examples/habit_tracker/test-handover.md, in full
+- examples/habit_tracker/decisions.md, in full
+- examples/habit_tracker/features/07-sign-in-payment-free-limit.feature
+- examples/habit_tracker/features/02-check-in-today.feature
+- examples/habit_tracker/features/coverage.md: the first builder's change to it
+- examples/habit_tracker/verify.txt
+
+The test code and its records
+- the diff of the first builder's commits (aecd19e, cccba1f), outside tasks/, and the names of the files the working
+  branch changed since that branch left it (none under examples/habit_tracker/)
+- examples/habit_tracker/scenarios/README.md, package.json, playwright.config.ts, .gitignore
+- examples/habit_tracker/scenarios/steps/check-in.steps.ts, fixtures.ts, parameters.ts, product.ts, screens.ts,
+  tracker.ts, sign-in.steps.ts, thens/tracer.ts, thens/tracer-checks.ts, thens/sign-in.ts
+- the working branch's steps/check-in.steps.ts (its head) and the Then steps and checks of it and of steps/screens.ts
+  that line (2)'s command compares
+- examples/habit_tracker/scenarios/records/225-before-slice.txt, 225-false-thens.txt, 225-live-mode-run.txt, and this
+  file
+
+The manager's protected paths
+- .claude/skills/manage/protected-paths.txt
+- .claude/skills/manage/verify.txt
+- .claude/skills/manage/scripts/checks.py: matches, parse_list and check_protected, and the names of its functions
+
+The fix pass (task/225-2, 2026-12-11), for four findings of the review
+- tasks/225.json, DECISIONS.md and CLAUDE.md; .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- examples/habit_tracker/features/coverage.md, in full; 07-sign-in-payment-free-limit.feature, this branch's diff
+- examples/habit_tracker/decisions.md: only the lines a search for "15 minutes" and "30 days" found (row "Account")
+- examples/habit_tracker/scenarios/README.md (its list of where things are), package.json
+- examples/habit_tracker/scenarios/steps/tracker.ts, fixtures.ts, screens.ts, check-in.steps.ts (its head),
+  thens/sign-in.ts, thens/tracer.ts, thens/tracer-checks.ts
+- examples/habit_tracker/scenarios/records/225-false-thens.txt and this file

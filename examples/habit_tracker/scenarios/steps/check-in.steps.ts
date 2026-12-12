@@ -1,19 +1,11 @@
-// Steps of features/02-check-in-today.feature: use case 2, a check-in for today and its undo, and rules 1, 5, 5b
-// and 12 as far as the tracer builds them. A Given puts the product in its state through the HTTP API of
-// test-handover.md; a When acts on the page as the user would; a Then reads what the page shows.
+// Givens and Whens of features/02-check-in-today.feature: use case 2, a check-in for today and its undo, and rules 1,
+// 5, 5b and 12 as far as the tracer builds them; "a signed-in user" is in sign-in.steps.ts, and the Thens in
+// thens/tracer.ts. A Given puts the product in its state through the HTTP API of test-handover.md, acting for the
+// signed-in user; a When acts on the page as the user would.
 import { expect, type TestInfo } from '@playwright/test';
-import { Given, Then, When, test } from './fixtures';
+import { Given, When, needsTestSwitches } from './fixtures';
 import { instantAt, type Day } from './parameters';
-import type { Product } from './product';
 import type { TodayScreen } from './screens';
-
-/** How long a message that "goes away by itself" may stay; the handover gives 5 seconds. */
-const MESSAGE_GOES_AWAY_WITHIN_MS = 15_000;
-
-/** The live product's clock never moves and it has no test switches (AD-5): a step that needs them ends the scenario there. */
-function needsTestSwitches(product: Product, what: string): void {
-  test.skip(product.live, `Left out on the live product: ${what} (AD-5, test-handover.md).`);
-}
 
 /** Taps the habit, then keeps a screenshot of the screen with the scenario's results, as `after-tap-<n>.png`. */
 async function tap(screen: TodayScreen, habit: string, testInfo: TestInfo): Promise<void> {
@@ -26,51 +18,39 @@ async function tap(screen: TodayScreen, habit: string, testInfo: TestInfo): Prom
 
 // ---- Background
 
-Given('a signed-in user', async ({ product }) => {
-  // There is no sign-in yet: every request acts for one fixed user, who is "a signed-in user" of the scenarios
-  // (test-handover.md, "The fixed user"). The user's data being served is that user being signed in.
-  await product.today();
+Given('the user has a yes-or-no habit {string}', async ({ tracker }, habit: string) => {
+  // No habit can be added yet; a new account's one habit, "Read", is tracked as yes or no (test-handover.md).
+  expect((await tracker.api.today()).habits.map((h) => h.name)).toContain(habit);
 });
 
-Given('the user has a yes-or-no habit {string}', async ({ product }, habit: string) => {
-  // No habit can be added yet; the fixed user's one habit, "Read", is tracked as yes or no (test-handover.md).
-  expect((await product.today()).habits.map((h) => h.name)).toContain(habit);
-});
-
-Given("today is {day} in the account's time zone", async ({ product, $testInfo }, day: Day) => {
-  if (product.live) {
-    $testInfo.annotations.push({
-      type: 'left out on the live product',
-      description: `"today is ${day.text}": the live clock cannot move (AD-5), so today is the live server's today.`,
-    });
-    return;
-  }
+Given("today is {day} in the account's time zone", async ({ product, tracker }, day: Day) => {
+  needsTestSwitches(product, `"today is ${day.text}" needs the clock at that day`);
   // 12:00 UTC falls on the same date in New York and in Tokyo, the two time zones these scenarios give the account,
   // so a scenario that changes the time zone keeps this day as today.
   await product.moveClock(new Date(`${day.iso}T12:00:00Z`));
-  expect((await product.today()).today, 'today in the account time zone').toBe(day.iso);
+  expect((await tracker.api.today()).today, 'today in the account time zone').toBe(day.iso);
 });
 
 // ---- Givens
 
-Given('{string} is {doneness} today', async ({ product }, habit: string, done: boolean) => {
-  await product.setDoneToday(habit, done);
+Given('{string} is {doneness} today', async ({ tracker }, habit: string, done: boolean) => {
+  await tracker.api.setDoneToday(habit, done);
 });
 
-Given('{string} is done on {day}', async ({ product }, habit: string, day: Day) => {
+Given('{string} is done on {day}', async ({ product, tracker }, habit: string, day: Day) => {
   needsTestSwitches(product, `"${habit}" done on ${day.text} needs the clock at that day`);
   // Checked in at 00:30 on that day in the account's time zone, when it is still the day before in a time zone to its
   // west, such as New York's from Tokyo's: a product that stored the moment of the check-in, not its date, would show
   // it on the day before once the account moves to that time zone. The clock then goes back to where it was.
-  const { timeZone } = await product.today();
+  const { timeZone } = await tracker.api.today();
   const was = await product.clock();
   await product.moveClock(instantAt(timeZone, day, '00:30'));
-  await product.setDoneToday(habit, true);
+  await tracker.api.setDoneToday(habit, true);
   await product.moveClock(was);
 });
 
-Given("the account's time zone is the time zone of {city}", async ({ product }, zone: string) => {
-  await product.setTimeZone(zone);
+Given("the account's time zone is the time zone of {city}", async ({ tracker }, zone: string) => {
+  await tracker.api.setTimeZone(zone);
 });
 
 Given('it is {time} on {day} in {city}', async ({ product }, time: string, day: Day, zone: string) => {
@@ -85,8 +65,8 @@ Given('a check-in cannot be saved just now', async ({ product }) => {
 
 Given(
   'the user has the habit tracker open in two tabs, both showing {string} not done today',
-  async ({ product, tracker }, habit: string) => {
-    await product.setDoneToday(habit, false);
+  async ({ tracker }, habit: string) => {
+    await tracker.api.setDoneToday(habit, false);
     for (const screen of await tracker.openTabs(2)) await screen.expectDoneToday(habit, false);
   },
 );
@@ -127,38 +107,4 @@ When("the user changes the account's time zone to the time zone of {city}", asyn
 
 When('the user opens the habit tracker again', async ({ tracker }) => {
   await tracker.openAgain();
-});
-
-// ---- Thens
-
-Then('{string} is {doneness} today', async ({ tracker }, habit: string, done: boolean) => {
-  // What the habit tracker shows when it is opened now: what the server stored for today.
-  let today = '';
-  await tracker.lookAfresh(async (screen) => {
-    today = await screen.shownDay();
-    await screen.expectDoneToday(habit, done);
-  });
-  // And the screen the user is on shows the same, unless it still shows a day that has ended since it was opened.
-  const onScreen = tracker.openScreen();
-  if (onScreen && (await onScreen.shownDay()) === today) await onScreen.expectDoneToday(habit, done);
-});
-
-Then('{string} returns to {doneness} today', async ({ tracker }, habit: string, done: boolean) => {
-  await (await tracker.screen()).expectDoneToday(habit, done);
-});
-
-Then('the second tab shows {string} done today', async ({ tracker }, habit: string) => {
-  await (await tracker.useTab(2)).expectDoneToday(habit, true);
-});
-
-Then('{string} is {doneness} on {day}', async ({ tracker }, habit: string, done: boolean, day: Day) => {
-  await tracker.lookAfresh((screen) => screen.expectDoneOn(habit, day.text, done));
-});
-
-Then('the user sees a short message that the check-in was not saved and to try again', async ({ tracker }) => {
-  await (await tracker.screen()).expectCheckInNotSavedMessage();
-});
-
-Then('the message goes away by itself', async ({ tracker }) => {
-  await (await tracker.screen()).expectMessageGoesAway(MESSAGE_GOES_AWAY_WITHIN_MS);
 });
