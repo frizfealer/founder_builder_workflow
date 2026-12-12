@@ -23,9 +23,9 @@
     "implementation"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-12",
   "summary": {
     "why": "Sign-in is built and tested but not live: on 2026-12-12 you opened the live address and saw no sign-in. No task named the deploy, so nothing reminded you. If dropped, the live page stays open to anyone with the address and slice 1 of step 3 cannot be checked live.",
     "what": [
@@ -38,5 +38,5 @@
     "risk": "Low. A wrong secret makes every sign-in fail while the page still loads; the fix is to correct the value in Render and deploy again. No data is lost.",
     "cost": "No builder run and no review: 30 to 45 minutes of your own time, by the six steps of the deploy guide. No money beyond the 14.50 US dollars a month already paid."
   },
-  "draft_note": "Written by Claude in chat on 2026-12-12 on the owner's word. Proposed until the owner says Ready or reports the steps done."
+  "draft_note": "Written by Claude in chat on 2026-12-12 on the owner's word. Proposed until the owner says Ready or reports the steps done. Done: the owner did the six steps on 2026-12-12 and reported the checks passed; commit a1869c6 is live."
 }

@@ -37,6 +37,14 @@ The steps that still needed you:
 
 You also checked `/api/health` and a check-in on the page in your browser (step 4).
 
+Sign-in went live on 2026-12-12 (task 247): you made the five secrets of step 8, entered them in the Dashboard, and
+deployed commit `a1869c6`, which is the commit live since then. In your browser the address showed "Sign in" and no
+habit, `/api/today` showed `{"error":"sign in first"}`, and you signed in with Google and with an emailed link and
+signed out. The service's log showed `signed in, with Google`, `signed in, by a link sent by email` and
+`request refused, no signed-in account`, with no address and no link. A link opened a second time is refused
+(`INVALID_TOKEN`), and Resend refuses a link to any address but your Resend sign-up address (`validation_error`)
+while the sender is Resend's test sender.
+
 ## What it costs each month
 
 The plans `web/render.yaml` names, at the prices the café's guide gives for the same plans (Render's pricing, read
