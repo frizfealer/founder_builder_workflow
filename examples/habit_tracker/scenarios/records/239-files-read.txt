@@ -35,3 +35,24 @@ The test code and its records
 
 The manager's checks, run and not read
 - .claude/skills/manage/scripts/tasks.py lint, and the commands of examples/habit_tracker/verify.txt
+
+The retry, on 2026-12-13, on branch task/239-2, by a builder that took task/239's work over with `git diff` and
+`git apply`. It too read no file under examples/habit_tracker/web/ and did not start the product by hand: the product
+ran only under the scenarios' own runs and the before-slice run. It read, besides the brief, which quoted the review
+findings of tasks/reviews/239-2.md and 239-comments-2.md (the review files themselves were not opened):
+- tasks/239.json, DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- the diff of task/239 against the working branch, outside tasks/
+- examples/habit_tracker/features/04-past-days.feature in full, and the two history scenarios of
+  03-today-list-and-history.feature (lines 25 to 60)
+- examples/habit_tracker/test-handover.md: lines 115 to 125 ("Sign-in") and 285 to 300 ("The history view and past
+  days"), and the lines a search for "30 days" printed
+- examples/habit_tracker/verify.txt
+- examples/habit_tracker/scenarios/README.md (lines 30 to 60), package.json (its scripts), playwright.config.ts,
+  .gitignore
+- examples/habit_tracker/scenarios/steps/history.steps.ts, fixtures.ts, screens.ts, check-in.steps.ts,
+  habits.steps.ts, thens/history.ts, product.ts (lines 1 to 160), and the lines of tracker.ts, parameters.ts and the
+  other files under thens/ that a search for "30", "clock" and "tracker.api" printed
+- examples/habit_tracker/scenarios/records/239-files-read.txt, 239-false-thens.txt, and the heads of 239-npm-test.txt
+  and 239-before-slice.txt
+- the output of this run's `npm test`, mutant runs and `npm run before-slice`

@@ -1,9 +1,8 @@
 Task 239, line (5): the scenarios of slice 2 of build step 3 against cae6a6e, the commit before task 237's merge (the
-first parent of merge c10509a), run by its builder on 2026-12-13. It ends with "Scenarios that pass there: none" and
-exit code 0.
+first parent of merge c10509a), run by the retry's builder on 2026-12-13 with the step code as committed on branch
+task/239-2 (commit b22992f). It ends with "Scenarios that pass there: none" and exit code 0.
 Command, in examples/habit_tracker/scenarios: npm run before-slice -- cae6a6e35cb7ebedbec6de667bc078b249ca1479
 Its output, unchanged, and the exit code after it:
-
 
 > before-slice
 > node before-slice.mjs cae6a6e35cb7ebedbec6de667bc078b249ca1479
@@ -24,7 +23,7 @@ added 128 packages in 3s
 Running 9 tests using 1 worker
 
   ✘  1 .features-gen/03-today-list-and-history.feature.spec.js:26:3 › 3. A user sees today's habits in a list, and each habit's history day by day › The history view shows each habit's history day by day @active @uc3 (1.0m)
-  ✘  2 .features-gen/03-today-list-and-history.feature.spec.js:42:3 › 3. A user sees today's habits in a list, and each habit's history day by day › The history view steps back 90 days at a time, to one year before today @active @uc3 @rule4 (574ms)
+  ✘  2 .features-gen/03-today-list-and-history.feature.spec.js:42:3 › 3. A user sees today's habits in a list, and each habit's history day by day › The history view steps back 90 days at a time, to one year before today @active @uc3 @rule4 (495ms)
   ✘  3 .features-gen/04-past-days.feature.spec.js:11:3 › 4. A user marks or clears a past day › A user marks a past day @active @uc4 (1.0m)
   ✘  4 .features-gen/04-past-days.feature.spec.js:18:3 › 4. A user marks or clears a past day › A user clears a past day @active @uc4 (1.0m)
   ✘  5 .features-gen/04-past-days.feature.spec.js:25:3 › 4. A user marks or clears a past day › A day one year before today can be changed @active @uc4 @rule4 (1.0m)
@@ -43,18 +42,18 @@ Running 9 tests using 1 worker
       - waiting for getByRole('link', { name: 'History', exact: true })
 
 
-       at ../steps/screens.ts:244
+       at ../steps/screens.ts:250
 
-      242 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
-      243 |   static async openFrom(page: Page): Promise<HistoryScreen> {
-    > 244 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
+      248 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
+      249 |   static async openFrom(page: Page): Promise<HistoryScreen> {
+    > 250 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
           |                                                                             ^
-      245 |     const screen = new HistoryScreen(page);
-      246 |     await screen.expectShown();
-      247 |     return screen;
-        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/screens.ts:244:77)
-        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:81:23)
-        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/.features-gen/03-today-list-and-history.feature.spec.js:30:5
+      251 |     const screen = new HistoryScreen(page);
+      252 |     await screen.expectShown();
+      253 |     return screen;
+        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/screens.ts:250:77)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:62:23)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/.features-gen/03-today-list-and-history.feature.spec.js:30:5
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results/03-today-list-and-history.-66b15--habit-s-history-day-by-day/test-failed-1.png
@@ -72,22 +71,22 @@ Running 9 tests using 1 worker
 
   2) .features-gen/03-today-list-and-history.feature.spec.js:42:3 › 3. A user sees today's habits in a list, and each habit's history day by day › The history view steps back 90 days at a time, to one year before today @active @uc3 @rule4 › And "Read" is done on Wednesday 5 March 2025 
 
-    Error: PUT /api/habits/46bdc3da-4386-47dd-bf83-5a7d21b889d6/days/2025-03-05 answered 422: {"error":"only today can be changed"}
+    Error: PUT /api/habits/be78229b-cb7a-41a1-8a76-1e86095954f2/days/2025-03-05 answered 422: {"error":"only today can be changed"}
 
-       at ../steps/product.ts:153
+       at ../steps/product.ts:167
 
-      151 |     const response = await this.request.fetch(new URL(path, this.url).href, { method, data: body });
-      152 |     const text = await response.text();
-    > 153 |     if (!response.ok()) throw new Error(`${method} ${path} answered ${response.status()}: ${text}`);
+      165 |     const response = await this.request.fetch(new URL(path, this.url).href, { method, data: body });
+      166 |     const text = await response.text();
+    > 167 |     if (!response.ok()) throw new Error(`${method} ${path} answered ${response.status()}: ${text}`);
           |                               ^
-      154 |     return JSON.parse(text) as T;
-      155 |   }
-      156 | }
-        at UserApi.call (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/product.ts:153:31)
-        at UserApi.setDoneOn (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/product.ts:126:5)
-        at setDoneOn (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/check-in.steps.ts:49:5)
-        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/check-in.steps.ts:63:3)
-        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/.features-gen/03-today-list-and-history.feature.spec.js:44:5
+      168 |     return JSON.parse(text) as T;
+      169 |   }
+      170 | }
+        at UserApi.call (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/product.ts:167:31)
+        at UserApi.setDoneOn (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/product.ts:134:5)
+        at setDoneOn (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/check-in.steps.ts:48:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/check-in.steps.ts:62:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/.features-gen/03-today-list-and-history.feature.spec.js:44:5
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results/03-today-list-and-history.-ce554-me-to-one-year-before-today/test-failed-1.png
@@ -112,21 +111,21 @@ Running 9 tests using 1 worker
       - waiting for getByRole('link', { name: 'History', exact: true })
 
 
-       at ../steps/screens.ts:244
+       at ../steps/screens.ts:250
 
-      242 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
-      243 |   static async openFrom(page: Page): Promise<HistoryScreen> {
-    > 244 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
+      248 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
+      249 |   static async openFrom(page: Page): Promise<HistoryScreen> {
+    > 250 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
           |                                                                             ^
-      245 |     const screen = new HistoryScreen(page);
-      246 |     await screen.expectShown();
-      247 |     return screen;
-        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/screens.ts:244:77)
-        at historyView (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:19:24)
-        at showingDay (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:24:16)
-        at tapDayInto (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:31:16)
-        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:103:3)
-        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:14:5
+      251 |     const screen = new HistoryScreen(page);
+      252 |     await screen.expectShown();
+      253 |     return screen;
+        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/screens.ts:250:77)
+        at historyView (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:19:24)
+        at showingDay (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:24:16)
+        at tapDayInto (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:31:16)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:80:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:14:5
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results/04-past-days.feature-4-A-u-b7c15-day-A-user-marks-a-past-day/test-failed-1.png
@@ -151,21 +150,21 @@ Running 9 tests using 1 worker
       - waiting for getByRole('link', { name: 'History', exact: true })
 
 
-       at ../steps/screens.ts:244
+       at ../steps/screens.ts:250
 
-      242 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
-      243 |   static async openFrom(page: Page): Promise<HistoryScreen> {
-    > 244 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
+      248 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
+      249 |   static async openFrom(page: Page): Promise<HistoryScreen> {
+    > 250 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
           |                                                                             ^
-      245 |     const screen = new HistoryScreen(page);
-      246 |     await screen.expectShown();
-      247 |     return screen;
-        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/screens.ts:244:77)
-        at historyView (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:19:24)
-        at showingDay (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:24:16)
-        at tapDayInto (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:31:16)
-        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:107:3)
-        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:21:5
+      251 |     const screen = new HistoryScreen(page);
+      252 |     await screen.expectShown();
+      253 |     return screen;
+        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/screens.ts:250:77)
+        at historyView (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:19:24)
+        at showingDay (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:24:16)
+        at tapDayInto (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:31:16)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:84:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:21:5
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results/04-past-days.feature-4-A-u-5fd3f-ay-A-user-clears-a-past-day/test-failed-1.png
@@ -190,21 +189,21 @@ Running 9 tests using 1 worker
       - waiting for getByRole('link', { name: 'History', exact: true })
 
 
-       at ../steps/screens.ts:244
+       at ../steps/screens.ts:250
 
-      242 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
-      243 |   static async openFrom(page: Page): Promise<HistoryScreen> {
-    > 244 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
+      248 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
+      249 |   static async openFrom(page: Page): Promise<HistoryScreen> {
+    > 250 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
           |                                                                             ^
-      245 |     const screen = new HistoryScreen(page);
-      246 |     await screen.expectShown();
-      247 |     return screen;
-        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/screens.ts:244:77)
-        at historyView (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:19:24)
-        at showingDay (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:24:16)
-        at tapDayInto (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:31:16)
-        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:103:3)
-        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:27:5
+      251 |     const screen = new HistoryScreen(page);
+      252 |     await screen.expectShown();
+      253 |     return screen;
+        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/screens.ts:250:77)
+        at historyView (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:19:24)
+        at showingDay (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:24:16)
+        at tapDayInto (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:31:16)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:80:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:27:5
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results/04-past-days.feature-4-A-u-b0d89-before-today-can-be-changed/test-failed-1.png
@@ -229,19 +228,19 @@ Running 9 tests using 1 worker
       - waiting for getByRole('link', { name: 'History', exact: true })
 
 
-       at ../steps/screens.ts:244
+       at ../steps/screens.ts:250
 
-      242 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
-      243 |   static async openFrom(page: Page): Promise<HistoryScreen> {
-    > 244 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
+      248 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
+      249 |   static async openFrom(page: Page): Promise<HistoryScreen> {
+    > 250 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
           |                                                                             ^
-      245 |     const screen = new HistoryScreen(page);
-      246 |     await screen.expectShown();
-      247 |     return screen;
-        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/screens.ts:244:77)
-        at historyView (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:19:24)
-        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:113:16)
-        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:33:5
+      251 |     const screen = new HistoryScreen(page);
+      252 |     await screen.expectShown();
+      253 |     return screen;
+        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/screens.ts:250:77)
+        at historyView (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:19:24)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:90:16)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:33:5
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results/04-past-days.feature-4-A-u-3b07d-ore-today-cannot-be-changed/test-failed-1.png
@@ -266,21 +265,21 @@ Running 9 tests using 1 worker
       - waiting for getByRole('link', { name: 'History', exact: true })
 
 
-       at ../steps/screens.ts:244
+       at ../steps/screens.ts:250
 
-      242 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
-      243 |   static async openFrom(page: Page): Promise<HistoryScreen> {
-    > 244 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
+      248 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
+      249 |   static async openFrom(page: Page): Promise<HistoryScreen> {
+    > 250 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
           |                                                                             ^
-      245 |     const screen = new HistoryScreen(page);
-      246 |     await screen.expectShown();
-      247 |     return screen;
-        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/screens.ts:244:77)
-        at historyView (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:19:24)
-        at showingDay (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:24:16)
-        at tapDayInto (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:31:16)
-        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:103:3)
-        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:41:5
+      251 |     const screen = new HistoryScreen(page);
+      252 |     await screen.expectShown();
+      253 |     return screen;
+        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/screens.ts:250:77)
+        at historyView (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:19:24)
+        at showingDay (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:24:16)
+        at tapDayInto (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:31:16)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:80:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:41:5
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results/04-past-days.feature-4-A-u-f7e11-February-of-the-year-before/test-failed-1.png
@@ -305,21 +304,21 @@ Running 9 tests using 1 worker
       - waiting for getByRole('link', { name: 'History', exact: true })
 
 
-       at ../steps/screens.ts:244
+       at ../steps/screens.ts:250
 
-      242 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
-      243 |   static async openFrom(page: Page): Promise<HistoryScreen> {
-    > 244 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
+      248 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
+      249 |   static async openFrom(page: Page): Promise<HistoryScreen> {
+    > 250 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
           |                                                                             ^
-      245 |     const screen = new HistoryScreen(page);
-      246 |     await screen.expectShown();
-      247 |     return screen;
-        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/screens.ts:244:77)
-        at historyView (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:19:24)
-        at showingDay (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:24:16)
-        at tapDayInto (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:31:16)
-        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:103:3)
-        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:49:5
+      251 |     const screen = new HistoryScreen(page);
+      252 |     await screen.expectShown();
+      253 |     return screen;
+        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/screens.ts:250:77)
+        at historyView (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:19:24)
+        at showingDay (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:24:16)
+        at tapDayInto (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:31:16)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:80:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:49:5
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results/04-past-days.feature-4-A-u-0d82f--was-created-can-be-changed/test-failed-1.png
@@ -344,19 +343,19 @@ Running 9 tests using 1 worker
       - waiting for getByRole('link', { name: 'History', exact: true })
 
 
-       at ../steps/screens.ts:244
+       at ../steps/screens.ts:250
 
-      242 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
-      243 |   static async openFrom(page: Page): Promise<HistoryScreen> {
-    > 244 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
+      248 |   /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
+      249 |   static async openFrom(page: Page): Promise<HistoryScreen> {
+    > 250 |     await page.getByRole('link', { name: todayNames.history, exact: true }).click();
           |                                                                             ^
-      245 |     const screen = new HistoryScreen(page);
-      246 |     await screen.expectShown();
-      247 |     return screen;
-        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/screens.ts:244:77)
-        at historyView (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:19:24)
-        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/steps/history.steps.ts:113:16)
-        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:55:5
+      251 |     const screen = new HistoryScreen(page);
+      252 |     await screen.expectShown();
+      253 |     return screen;
+        at Function.openFrom (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/screens.ts:250:77)
+        at historyView (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:19:24)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/steps/history.steps.ts:90:16)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-239-2/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:55:5
 
     attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
     test-results/04-past-days.feature-4-A-u-0bc1f-o-future-day-can-be-changed/test-failed-1.png
