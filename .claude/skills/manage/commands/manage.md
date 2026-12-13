@@ -261,13 +261,13 @@ same way, or check the builder's against that standard.
   branch. Never set
   `owner_verified`, and never read it from other text.
 
-**The comments (comment review).** Each time this step dispatches its reviewer, run `checks.py
-comments <branch>` in the main folder first; step 4's `checks.py verify` has exited 0 on the
-branch's last commit by then. On exit 0 the branch added or changed comment lines in code files:
-in the same message as the reviewer, dispatch a fresh `manager-reviewer` for a comment review,
-with the list the script printed, as it printed it, and `<worktree>` as the place to read the
-files, and nothing else: not the builder's report, not the task file, not the diff, not the other
-review or its reply. On exit 1 the branch has none: dispatch no comment review. On exit 2 it
+**The comments (comment review).** Each time this step starts, whatever the task's verifiers,
+run `checks.py comments <branch>` in the main folder first; step 4's `checks.py verify` has exited
+0 on the branch's last commit by then. On exit 0 the branch added or changed comment lines in code
+files: dispatch a fresh `manager-reviewer` for a comment review, in the same message as the
+reviewer when the task has one, with the list the script printed, as it printed it, and
+`<worktree>` as the place to read the files, and nothing else: not the builder's report, not the
+task file, not the diff, not the other review or its reply. On exit 1 the branch has none: dispatch no comment review. On exit 2 it
 cannot run: dispatch none, and put its output under Decided for you in the run report. A comment
 review's reply starts `COMMENTS: <n> findings` and is not a verdict: whatever it holds, it passes
 or fails nothing, causes no retry, parks nothing and creates no Proposed task. Its findings are

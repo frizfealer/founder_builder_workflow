@@ -611,7 +611,9 @@ def check_unmerged(repo, branch, findings, base=WORKING_BRANCH):
 # The code files a comment review reads, by suffix, and how each marks a comment: line markers,
 # block markers, and the quotes inside which neither counts. A text page (.md, .json, .txt,
 # .feature) has no entry, so a branch that changes only text pages starts no comment review.
-# Python is read by its own tokenizer and parser instead (python_comment_lines), so its
+# Nor has .html: most .html files here are text pages with <!-- --> comments, and an entry would
+# start a comment review for each; the price is that the few .html files that hold script get
+# none. Python is read by its own tokenizer and parser instead (python_comment_lines), so its
 # docstrings count.
 SLASH_COMMENTS = {"line": ("//",), "block": (("/*", "*/"),), "quotes": "'\"`"}
 HASH_COMMENTS = {"line": ("#",), "block": (), "quotes": "'\""}

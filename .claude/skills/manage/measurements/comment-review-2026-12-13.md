@@ -399,8 +399,9 @@ date (1, 2, 3, 8), outside the comment rules of `coding-principles`.
 
 **The earlier section (trials 1 and 2).** Each reports 4 of the 9, the same 4 of the five, and
 trial 2 stays at 5 of 9 even counting what it partly reported. Both trials found the
-same four: the copied constants (4, 5), the copied list of colours (7) and the copied contract
-(9), the faults "Put Knowledge in One Place" names. Neither flagged a plan, a history or a date
+same four: the restated constant (4), which "Document What Code Cannot Say" names, and the copied
+name limit (5), list of colours (7) and contract (9), which "Put Knowledge in One Place" names.
+Neither flagged a plan, a history or a date
 (1, 2, 3, 8): "a later iOS app", "so far", "owner, 2026-12-12", "task 237 removes it". Each
 trial also reported findings outside the nine, among them sentences the code contradicts (the
 icons drawn "in the colour of the text around them", `tap` called "with the habit", a form that
@@ -409,7 +410,10 @@ icons drawn "in the colour of the text around them", `tap` called "with the habi
 **The section as it now stands (trials 3 and 4).** Trial 3 reports 4 of the 9 and trial 4
 reports 5. Both now report the walk through the JSX (6), which
 neither earlier trial did; trial 3 missed the copied name limit (5), which every other trial
-found. Neither flagged "a later iOS app", "so far" or "owner, 2026-12-12" (2, 3, 8). Both quoted
+found. Its reply does quote "a name of 1 to 50 characters" (`habits.ts:69`), for the icon alone;
+by the matching rule above that is partly reported, not "not reported". Trial 3's row and lists
+are kept as recorded: counted as partly, it would have 6 of 9 with partly, and its count of the
+five and both marks would not change. Neither flagged "a later iOS app", "so far" or "owner, 2026-12-12" (2, 3, 8). Both quoted
 "task 237 removes it" (1), and both called it a fact written in more than one place, owned by
 the spec, not a sentence that has no place in a comment, so it stays partly reported. Both
 replies read the spec and checked facts against it, as the new sentence asks, and found more

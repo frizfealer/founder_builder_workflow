@@ -163,9 +163,10 @@ STEP_5 = ("commands/manage.md", "**The comments (comment review).**", "Keep ever
 
 
 @pytest.mark.parametrize("sentence", [
-    "Each time this step dispatches its reviewer, run `checks.py comments <branch>` in the main folder first; "
-    "step 4's `checks.py verify` has exited 0 on the branch's last commit by then.",
-    "dispatch a fresh `manager-reviewer` for a comment review, with the list the script printed, as it printed it, "
+    "Each time this step starts, whatever the task's verifiers, run `checks.py comments <branch>` in the main "
+    "folder first; step 4's `checks.py verify` has exited 0 on the branch's last commit by then.",
+    "dispatch a fresh `manager-reviewer` for a comment review, in the same message as the reviewer when the task has "
+    "one, with the list the script printed, as it printed it, "
     "and `<worktree>` as the place to read the files, and nothing else: not the builder's report, not the task file, "
     "not the diff, not the other review or its reply.",
     "On exit 1 the branch has none: dispatch no comment review.",
