@@ -9,8 +9,11 @@ import type { Day } from '../parameters';
 import {
   ArchivedScreen,
   HistoryScreen,
+  archivedNames,
   editHabitNames,
   habitColours,
+  historyNames,
+  todayNames,
   type HabitColour,
   type TodayScreen,
 } from '../screens';
@@ -62,14 +65,38 @@ async function expectInListWithColour(screen: TodayScreen, habit: string, colour
   await expect(item.getByRole('button', { name: habit, exact: true })).toHaveCSS('border-color', habitColours[colour].border);
 }
 
-/** Hands `look` the history view, opened from the main screen in a tab of its own, as the server now has it. */
+/**
+ * Hands `look` the history view, opened by its link on the main screen in a tab of its own, as the server now has it,
+ * once its heading and its first habit's row, or the text for no habit, are shown. That wait is here, in the
+ * append-only folder, because a check that a habit has no row would otherwise pass on the main screen.
+ */
 async function historyAfresh(tracker: HabitTracker, look: (view: HistoryScreen) => Promise<void>): Promise<void> {
-  await tracker.lookAfresh(async (screen) => look(await HistoryScreen.openFrom(screen.page)));
+  await tracker.lookAfresh(async (screen) => {
+    await screen.page.getByRole('link', { name: todayNames.history, exact: true }).click();
+    const view = new HistoryScreen(screen.page);
+    await expect(view.heading, 'the heading of the history view').toBeVisible();
+    const noHabit = screen.page.getByText(historyNames.noHabit, { exact: true });
+    await expect(view.rows.first().or(noHabit), "the history view's first habit row, or the text for no habit")
+      .toBeVisible();
+    await look(view);
+  });
 }
 
-/** Hands `look` the list of archived habits, opened from the main screen in a tab of its own. */
+/**
+ * Hands `look` the list of archived habits, opened by its link on the main screen in a tab of its own, once its
+ * heading and its list, or the text for no archived habit, are shown. Kept here for the same reason as the wait of
+ * `historyAfresh`.
+ */
 async function archivedAfresh(tracker: HabitTracker, look: (list: ArchivedScreen) => Promise<void>): Promise<void> {
-  await tracker.lookAfresh(async (screen) => look(await ArchivedScreen.openFrom(screen.page)));
+  await tracker.lookAfresh(async (screen) => {
+    await screen.archivedHabitsLink.click();
+    const list = new ArchivedScreen(screen.page);
+    await expect(list.heading, 'the heading of the list of archived habits').toBeVisible();
+    const noArchivedHabit = screen.page.getByText(archivedNames.noArchivedHabit, { exact: true });
+    await expect(list.list.or(noArchivedHabit), 'the list of archived habits, or the text for no archived habit')
+      .toBeVisible();
+    await look(list);
+  });
 }
 
 async function expectInArchivedList(list: ArchivedScreen, habit: string): Promise<void> {

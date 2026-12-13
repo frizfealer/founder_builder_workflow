@@ -1,0 +1,50 @@
+Task 243, fix pass 1 (review finding 1): `historyAfresh` and `archivedAfresh` in thens/edit-archive.ts open their view
+by clicking its link on the main screen and check, in that file, that the view is shown (its heading, and its first
+habit's row or the text for no habit; its heading, and its list or the text for no archived habit) before the absence
+checks run. Run by its builder on 2026-12-13, with the step code of branch task/243 after this change.
+
+How: the feature below was put in features/ as 99-slice4-mutants.feature, with a step file steps/mutants.steps.ts, for
+one run of `npx bddgen && npx playwright test --grep "Slice 4 mutants" --timeout 30000` in scenarios/, on a fresh local
+product per scenario, and then both were removed (git status after showed only thens/edit-archive.ts changed). Each
+scenario has the Background of 06-edit-archive-reorder-delete.feature. The product's code is not changed; a mutant
+step changes the page as the browser shows it, in every tab, through Playwright's context.addInitScript:
+
+  When the mutant makes the link "<name>" do nothing
+    a click on the link of that text is stopped before the page sees it, so the view it leads to never opens.
+  When the mutant adds a button "<name>" to the page
+    adds that button to the page's body.
+
+  M10  Given the user has the habits "Read" and "Stretch"
+       Then "Stretch" is not in the history view                     (it is: never archived)
+  M10b Given the user has the habits "Read" and "Stretch"
+       When the mutant makes the link "History" do nothing
+       Then "Stretch" is not in the history view                     (it is; the view never opens)
+  M14  Given the user has a yes-or-no habit "Read" that is not archived
+       And the user has an archived habit "Read"
+       Then the user cannot delete "Read"                            (the archived "Read" is listed with "Delete Read")
+  M14b the Givens of M14, then:
+       When the mutant makes the link "Archived habits" do nothing
+       Then the user cannot delete "Read"                            (the list never opens)
+  M16  Given the user has a yes-or-no habit "Read" that is not archived
+       When the mutant adds a button "Delete Read" to the page
+       Then the user cannot delete "Read"                            (the main screen offers "Delete Read")
+  C3   Given the user has a yes-or-no habit "Read" that is not archived
+       When the mutant makes the link "History" do nothing
+       Then the user cannot delete "Read"                            (true: must pass, so that M14b's failure comes
+                                                                      from the link it stops and not from the step)
+
+Result, scenario | where it failed | why, as Playwright printed it:
+- M10  | Then "Stretch" is not in the history view | the row of "Stretch": toHaveCount(0) failed, received 1
+- M10b | the same Then | the heading of the history view: toBeVisible() failed, element(s) not found
+- M14  | Then the user cannot delete "Read" | "Read" in the list of archived habits: toHaveCount(0) failed, received 1
+- M14b | the same Then | the heading of the list of archived habits: toBeVisible() failed, element(s) not found
+- M16  | the same Then | a button named like /\bdelete\b|\bremove\b/i in the main screen: toHaveCount(0) failed,
+  received 1
+- C3   | passed, as it must
+5 failed, 1 passed (57.3s).
+
+The wait is what fails M10b and M14b: with the four `expect(...).toBeVisible()` lines of `historyAfresh` and
+`archivedAfresh` removed for one run (and put back after, from a copy), `--grep "M10b|M14b"` gave "2 passed": the
+absence checks then ran on the main screen and passed there.
+
+After the mutant files were removed, `npm test` in scenarios/ ran every @active scenario: "45 passed (8.1m)".
