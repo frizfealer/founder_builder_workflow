@@ -1,0 +1,40 @@
+Task 241: the files its builder read, on 2026-12-13, on branch task/241. It read no file under
+examples/habit_tracker/web/, and no diff of task 240's branch or merge. The product was only installed (`npm ci`) and
+started by the scenarios' own runs (through steps/product.ts) and by the before-slice run, which copied the product at
+the commit before task 240's merge into a folder of its own with `git archive`, which nothing read. It was not started
+by hand, and was driven only through the page and the HTTP API that test-handover.md gives.
+
+Task and direction
+- tasks/241.json
+- tasks/240.json: its done_means alone, to see what its line (5) names for the handover's streaks section
+- DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- .claude/skills/manage/protected-paths.txt
+
+The product's pages, not its source
+- examples/habit_tracker/test-handover.md: its headings, lines 1 to 70 (starting it, a fresh database, the clock, the
+  fixed user) and lines 193 to the end ("Creating habits and the main screen", "The history view and past days",
+  "Streaks", "Rules for a test run")
+- examples/habit_tracker/spec.md: its headings, section (a) lines 17 to 32, "Build step 3, slice 3" (lines 127 to 140),
+  section (c) lines 185 to 200 (rules 1 to 4) and 270 to 280 (rules 12 to 14)
+- examples/habit_tracker/architecture-notes.md: its headings, AD-2 and AD-5
+- examples/habit_tracker/features/05-streaks.feature and 04-past-days.feature, in full
+- every features/*.feature, only as the lines a search for "is done on", "is not done on", "was done", "was not done",
+  "current streak", "best streak" and "due every day" printed
+- examples/habit_tracker/features/coverage.md: the lines a search for "Tags", "@active" and "@planned" printed
+- examples/habit_tracker/verify.txt
+
+The test code and its records
+- examples/habit_tracker/scenarios/README.md, package.json, playwright.config.ts, .gitignore, and before-slice.mjs
+  (lines 1 to 60)
+- examples/habit_tracker/scenarios/steps/screens.ts, parameters.ts, fixtures.ts, product.ts, tracker.ts,
+  check-in.steps.ts, history.steps.ts, thens/history.ts, thens/habits.ts, and thens/tracer-checks.ts (lines 1 to 60)
+- the step titles of habits.steps.ts, sign-in.steps.ts and thens/tracer.ts, as a search for "Given", "When" and "Then("
+  printed them
+- examples/habit_tracker/scenarios/records/239-files-read.txt, 239-false-thens.txt (lines 1 to 80), and the heads of
+  239-before-slice.txt and 239-npm-test.txt
+- `git log --oneline` of examples/habit_tracker/scenarios (commit titles only)
+- the output of this task's runs of `npm test`, of the mutant run (241-false-thens.txt) and of `npm run before-slice`
+
+The manager's checks, run and not read
+- .claude/skills/manage/scripts/tasks.py lint, and the commands of examples/habit_tracker/verify.txt
