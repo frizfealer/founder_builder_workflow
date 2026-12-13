@@ -37,8 +37,6 @@ async function expectNoHabit(tracker: HabitTracker): Promise<void> {
   expect((await tracker.api.today()).habits, "the account's habits").toEqual([]);
 }
 
-// ---- Givens
-
 // A new account starts with no habit (fixtures.ts); there is no way yet to archive or delete one, so an account with no
 // active habit is one with no habit at all.
 Given('the user has no habits', async ({ tracker }) => {
@@ -61,8 +59,6 @@ Given('the user has the habits {habits}, in that order', async ({ tracker }, hab
 Given('none of them is done today', async ({ tracker }) => {
   for (const habit of (await tracker.api.today()).habits) await tracker.api.setDoneTodayById(habit.id, false);
 });
-
-// ---- Whens
 
 When(
   'the user creates a habit with the name {string}, the colour {colour} and {icon}',

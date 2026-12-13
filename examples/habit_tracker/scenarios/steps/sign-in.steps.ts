@@ -51,8 +51,6 @@ async function signInWithLink(tracker: HabitTracker, visitor: Visitor, link: str
   await tracker.open(link);
 }
 
-// ---- Givens
-
 Given('a signed-in user', async ({ product, tracker }) => {
   await signedInWithGoogle(product, tracker);
 });
@@ -130,8 +128,6 @@ Given(
     visitor.link = await linkSentTo(product, email);
   },
 );
-
-// ---- Whens
 
 When('the visitor/user opens the habit tracker', async ({ tracker }) => {
   await tracker.open();

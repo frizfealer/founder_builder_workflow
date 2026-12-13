@@ -8,7 +8,6 @@ import { COLOUR_HEX, HabitIcon } from "./looks";
 // types, and "Create" (spec.md, "Build step 3, slice 1", answer 5). It checks nothing itself: the server judges the
 // name and the choices, and the form shows why it refused.
 
-/** What the form asks the server to create. */
 export type HabitAsked = { name: string; colour: Colour; icon: Icon };
 
 const FIRST_ICON = Object.keys(DRAWN_ICONS)[0] as DrawnIcon;

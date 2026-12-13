@@ -16,8 +16,6 @@ async function tap(screen: TodayScreen, habit: string, testInfo: TestInfo): Prom
   await testInfo.attach(`after tap ${n}`, { path, contentType: 'image/png' });
 }
 
-// ---- Background
-
 Given('the user has a yes-or-no habit {string}', async ({ tracker }, habit: string) => {
   // Every habit is tracked as yes or no until tracking by count and by measure is built (test-handover.md).
   await tracker.api.createHabit(habit);
@@ -30,8 +28,6 @@ Given("today is {day} in the account's time zone", async ({ product, tracker }, 
   await product.moveClock(new Date(`${day.iso}T12:00:00Z`));
   expect((await tracker.api.today()).today, 'today in the account time zone').toBe(day.iso);
 });
-
-// ---- Givens
 
 Given('{string} is {doneness} today', async ({ tracker }, habit: string, done: boolean) => {
   await tracker.api.setDoneToday(habit, done);
@@ -70,8 +66,6 @@ Given(
     for (const screen of await tracker.openTabs(2)) await screen.expectDoneToday(habit, false);
   },
 );
-
-// ---- Whens
 
 When('the user taps {string} for today', async ({ tracker, $testInfo }, habit: string) => {
   await tap(await tracker.screen(), habit, $testInfo);

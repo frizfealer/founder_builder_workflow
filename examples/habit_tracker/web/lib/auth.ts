@@ -17,7 +17,6 @@ import { log } from "./log";
 const LINK_MINUTES = 15;
 const SIGN_IN_DAYS = 30;
 
-/** Where Better Auth answers, under the product's address. */
 const BASE_PATH = "/api/auth";
 
 function createAuth() {
