@@ -6,7 +6,7 @@
 import { expect } from '@playwright/test';
 import { setDoneOn } from './check-in.steps';
 import { Given, When, needsTestSwitches } from './fixtures';
-import { dayOf, daysAfter, instantAt, type Day } from './parameters';
+import { dayOf, daysAfter, instantAt, type Day, type DayList } from './parameters';
 import { CLOCK_MAY_MOVE_ON_DAYS } from './product';
 import { HistoryScreen, historyNames } from './screens';
 import { expectPageEndingOn, showDay } from './thens/history';
@@ -42,8 +42,9 @@ Given('the user created a yes-or-no habit {string} today', async ({ tracker }, h
   await tracker.api.createHabit(habit);
 });
 
-Given('{string} is done on {day} and {day}', async ({ product, tracker }, habit: string, first: Day, second: Day) => {
-  for (const day of [first, second]) await setDoneOn(product, tracker, habit, day, true);
+Given('{string} is done on {days}', async ({ product, tracker }, habit: string, list: DayList) => {
+  for (const day of list.days) await setDoneOn(product, tracker, habit, day, true);
+  if (list.today) await tracker.api.setDoneToday(habit, true);
 });
 
 Given("the day has become {day} in the account's time zone", async ({ product, tracker }, day: Day) => {

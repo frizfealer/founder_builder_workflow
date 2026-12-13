@@ -10,14 +10,30 @@ const MONTHS = [
 /** A day as a sentence names it ("Monday 2 March 2026"), with its date as `YYYY-MM-DD`. */
 export type Day = { text: string; iso: string };
 
+const DAY = `(?:${WEEKDAYS.join('|')}) \\d{1,2} (?:${MONTHS.join('|')}) \\d{4}`;
+
+function dayNamed(text: string): Day {
+  const [weekday, date, month, year] = text.split(' ');
+  const utc = new Date(Date.UTC(Number(year), MONTHS.indexOf(month), Number(date)));
+  if (WEEKDAYS[utc.getUTCDay()] !== weekday) throw new Error(`${text}: that date is a ${WEEKDAYS[utc.getUTCDay()]}`);
+  return { text, iso: utc.toISOString().slice(0, 10) };
+}
+
+defineParameterType({ name: 'day', regexp: new RegExp(DAY), transformer: dayNamed });
+
+/**
+ * Two or more days as a sentence lists them, as "Monday 2 March 2026, Tuesday 3 March 2026 and today": `days` are
+ * the days named by date, in the sentence's order, and `today` is true when the list ends with today.
+ */
+export type DayList = { days: Day[]; today: boolean };
+
 defineParameterType({
-  name: 'day',
-  regexp: new RegExp(`(?:${WEEKDAYS.join('|')}) \\d{1,2} (?:${MONTHS.join('|')}) \\d{4}`),
-  transformer: (text: string): Day => {
-    const [weekday, date, month, year] = text.split(' ');
-    const utc = new Date(Date.UTC(Number(year), MONTHS.indexOf(month), Number(date)));
-    if (WEEKDAYS[utc.getUTCDay()] !== weekday) throw new Error(`${text}: that date is a ${WEEKDAYS[utc.getUTCDay()]}`);
-    return { text, iso: utc.toISOString().slice(0, 10) };
+  name: 'days',
+  regexp: new RegExp(`(?:${DAY}, )*${DAY} and (?:${DAY}|today)`),
+  transformer: (words: string): DayList => {
+    const named = words.split(/, | and /);
+    const today = named.at(-1) === 'today';
+    return { days: (today ? named.slice(0, -1) : named).map(dayNamed), today };
   },
 });
 

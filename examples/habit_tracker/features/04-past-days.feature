@@ -20,7 +20,7 @@ Feature: 4. A user marks or clears a past day
     When the user clears Monday 2 March 2026 for "Read"
     Then "Read" is not done on Monday 2 March 2026
 
-  @planned @uc4 @uc5 @rule3
+  @active @uc4 @uc5 @rule3
   Scenario: A marked past day counts in the streak
     Given the user has a yes-or-no habit "Read"
     And "Read" is done on Monday 2 March 2026 and Wednesday 4 March 2026
