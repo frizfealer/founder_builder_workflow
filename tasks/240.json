@@ -24,7 +24,7 @@
     "implementation"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-12",
   "finished": "",
   "summary": {
@@ -43,5 +43,5 @@
     "low": 394028,
     "high": 762292
   },
-  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. The owner answered the questions on 2026-12-13; Claude in chat wrote them into spec.md; the owner agreed to Ready (2026-12-13), which Claude sets after task 249's run, so that task 249 runs alone."
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. The owner answered the questions on 2026-12-13; Claude in chat wrote them into spec.md; the owner agreed to Ready (2026-12-13), which Claude in chat set on 2026-12-13 after task 249 merged."
 }
