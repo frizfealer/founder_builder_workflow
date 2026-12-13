@@ -14,6 +14,7 @@ export type TodayView = {
     icon: string;
     days: { date: string; done: boolean }[];
     weeks: { start: string; done: number }[];
+    streak: { current: number; best: number };
   }[];
 };
 

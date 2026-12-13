@@ -174,10 +174,10 @@ done today as the scenario's Given says. A fresh start has no check-in, so "Read
 The same through the HTTP API, for a Given that need not go through the page:
 
 - `GET /api/today` answers
-  `{"email": "ana@example.com", "today": "2026-03-02", "timeZone": "Asia/Tokyo", "habits": [{"id": "<id>", "name": "Read", "colour": "green", "icon": "book", "days": [{"date": "2026-02-24", "done": false}, ..., {"date": "2026-03-02", "done": true}], "weeks": [{"start": "2025-12-08", "done": 0}, ..., {"start": "2026-03-02", "done": 1}]}]}`,
-  the habits in the order of the list of today's habits; for each, the last 7 days, oldest first, ending today, and
-  the 13 weeks of its bars (see "Creating habits and the main screen"). `email` is the signed-in user's address, and
-  `null` for the fixed user.
+  `{"email": "ana@example.com", "today": "2026-03-02", "timeZone": "Asia/Tokyo", "habits": [{"id": "<id>", "name": "Read", "colour": "green", "icon": "book", "days": [{"date": "2026-02-24", "done": false}, ..., {"date": "2026-03-02", "done": true}], "weeks": [{"start": "2025-12-08", "done": 0}, ..., {"start": "2026-03-02", "done": 1}], "streak": {"current": 1, "best": 1}}]}`,
+  the habits in the order of the list of today's habits; for each, the last 7 days, oldest first, ending today, the
+  13 weeks of its bars (see "Creating habits and the main screen"), and its streaks (see "Streaks"). `email` is the
+  signed-in user's address, and `null` for the fixed user.
 - Every request here answers 401 with `{"error": "sign in first"}`, and changes nothing, when no one is signed in and
   the product does not act for the fixed user (see "Sign-in").
 - `PUT /api/habits/<id>/days/<today, YYYY-MM-DD>` with `{"done": true}` or `{"done": false}` marks the habit done or not
@@ -218,10 +218,13 @@ up (opening `/` once signed in, or `GET /api/today`). There is no test switch fo
   - the habit's icon, an image (role `img`) named by the icon's label, as "Book" (the table below), or by the emoji
     itself, as "🏃";
   - the habit's name as text;
+  - under the name, the line of its current and best streak, as `4 days in a row, best run 5` (see "Streaks");
   - for screen readers only: "Done today" or "Not done today", and the list "<name>, the last 7 days";
   - the week bars, an image (role `img`) named `Days done in each of the last 13 weeks, oldest first: ` followed by
     13 numbers, as `0, 0, 1, 3, 7, 5, 2, 0, 0, 4, 6, 7, 2`. A week starts on Monday (rule 2), the last is the week of
     today, and each number is how many of its days are done, up to today. A bar's height is that number of 7;
+  - under the bars, drawn for the eye and hidden from screen readers (`aria-hidden`), the date of the first week's
+    Monday at the left, as `8 Dec`, and `this week` at the right (spec.md, "Build step 3, slice 1", point 7);
 - the note "Each bar is one week of the last 13, from Monday: the taller, the more days done.", when there is a habit;
 - the status line (role `status`);
 - at the foot, "Signed in as" with "Sign out" (see "Sign-in"), and the field "Time zone" with "Save time zone".
@@ -385,6 +388,56 @@ page is finding no button for it; through the HTTP API the try is refused (below
   answers 422 on Thursday 5 March 2026.
 - It answers 404 for a habit the account does not have, 401 with no one signed in, and 503, storing nothing, while
   check-ins are made to fail.
+
+## Streaks (use case 5; rules 3 and 13; spec.md, "Build step 3, slice 3")
+
+**What must be true first:** the product is up; the user is signed in (or, under `npm run start:local`, is the fixed
+user); the clock is at the scenario's today, moved there before the page is opened or with a reload after; and the
+days done are as the Givens say, marked through the HTTP API as in "The history view and past days". A day not named
+done is not done: a new habit has no day done.
+
+**What the product counts.** Every habit is due every day in this step. A streak is a run of done days in a row,
+counted by the server from the days stored, with today the account's by the product's clock:
+
+- the **current streak** is the run that ends today or yesterday. A day not yet done today does not break it, and a day
+  not done before today does: with today not done and yesterday not done, it is 0;
+- the **best streak** is the longest run among all the days stored, never less than the current streak; a run older
+  than the 13 week bars or the history view's page counts too;
+- a done day counts whatever day the habit was created;
+- a day marked or cleared, today or a past day, changes both at once: the answer to the change already carries them.
+
+With today Thursday 5 March 2026, the days of the scenarios give:
+
+| Days done | Current | Best |
+|---|---|---|
+| Monday 2, Tuesday 3, Wednesday 4 March and today | 4 | 4 |
+| Monday 2, Tuesday 3 and Wednesday 4 March, not today | 3 | 3 |
+| Sunday 1, Monday 2 and Tuesday 3 March, not Wednesday 4 March or today | 0 | 3 |
+| Monday 9 to Friday 13 February, then none until Wednesday 4 March, and today | 2 | 5 |
+| Monday 2 and Wednesday 4 March, not Tuesday 3 March or today | 1 | 1 |
+| the same, once Tuesday 3 March is marked | 3 | 3 |
+
+**Where the page shows them:** on the main screen only, nowhere else (spec.md, "Build step 3, slice 3", point 1). In
+each habit's list item (see "Creating habits and the main screen"), the line under the habit's name gives both, side
+by side, in version A's words:
+
+- a current streak of 1 or more: `4 days in a row, best run 5`, and `1 day in a row, best run 1` for 1;
+- a current streak of 0: the eye sees `Not kept yesterday, best run 3`, where 3 is the best streak. The 0 is in the
+  line for screen readers only, so the line's text, as a screen reader reads it and as its `textContent` is, is
+  `Not kept yesterday: 0 days in a row, best run 3`.
+
+So the line's text always holds `<current> day(s) in a row, best run <best>`, and one regular expression reads both
+numbers whatever the current streak:
+`item.getByText(/(\d+) days? in a row, best run (\d+)$/)` finds the line in the habit's list item `item`, and its
+`textContent()` matched against the same expression gives the current streak as the first number and the best as the
+second. Playwright's `toHaveText` reads `textContent` too. Do not read `innerText`: it breaks the line where the text for
+screen readers only starts.
+
+**Through the HTTP API:** each habit of `GET /api/today`, and of the answer to `POST /api/habits` and to
+`PUT /api/habits/<id>/days/<YYYY-MM-DD>`, carries `"streak": {"current": 4, "best": 5}`, the same two numbers the line
+shows. `GET /api/history` does not carry them.
+
+**Not built yet:** streaks of a habit due on chosen days, per week or per month, and a changed goal (features 8 and 11).
 
 ## Rules for a test run
 

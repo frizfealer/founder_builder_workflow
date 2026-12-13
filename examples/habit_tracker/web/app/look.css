@@ -56,7 +56,14 @@ input, select { font: inherit; color: var(--ink); background: #fff; border: 1px 
               overflow-wrap: anywhere; }
 .habit-icon { width: 24px; height: 24px; flex: none; color: var(--c); }
 .habit-icon.emoji { width: auto; font-size: 1.3rem; line-height: 1; }
+.habit-text { min-width: 0; }
+.streak { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+.weeks-column { display: flex; flex-direction: column; }
 .weeks { display: flex; align-items: flex-end; gap: 3px; height: 40px; }
+/* The first week's Monday under the first bar and "this week" under the last (spec.md, "Build step 3, slice 1",
+   point 7). */
+.week-dates { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; color: var(--muted);
+              font-size: .75rem; white-space: nowrap; }
 .week { width: 7px; background: var(--c); border-radius: 2px 2px 0 0; }
 .week.none { background: var(--line); height: 2px; }
 .foot { margin: 20px 0 0; color: var(--muted); font-size: .9rem; }
@@ -80,6 +87,7 @@ input, select { font: inherit; color: var(--ink); background: #fff; border: 1px 
   .habit-name { font-size: 1.1rem; }
   .weeks { gap: 2px; }
   .week { width: 4px; }
+  .week-dates { gap: 4px; font-size: .7rem; }
 }
 
 /* ---------- the history view, in the look of version B (prototype/version-b.png) ---------- */

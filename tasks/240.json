@@ -23,10 +23,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 474867,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-13",
   "summary": {
     "why": "Seeing the streak is half of the product's first line of vision, and the habit tracker shows none yet. It is missing, not broken; if dropped, the main screen never tells a user how long a habit has been kept.",
     "what": [
@@ -43,5 +46,43 @@
     "low": 394028,
     "high": 762292
   },
-  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. The owner answered the questions on 2026-12-13; Claude in chat wrote them into spec.md; the owner agreed to Ready (2026-12-13), which Claude in chat set on 2026-12-13 after task 249 merged."
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. The owner answered the questions on 2026-12-13; Claude in chat wrote them into spec.md; the owner agreed to Ready (2026-12-13), which Claude in chat set on 2026-12-13 after task 249 merged.",
+  "decided_for_you": [
+    {
+      "chosen": "the streak is counted in TypeScript (lib/streaks.ts) over the stored days",
+      "rejected": "counting it in SQL",
+      "why": "the builder kept rule 3 out of a query that build step 5 must rework for weeks, months and goals.",
+      "would_change": "reading all of an account's stored days per request becoming slow."
+    },
+    {
+      "chosen": "the 0 for screen readers is ': 0 days in a row' after 'Not kept yesterday', so one regex reads both numbers in every case",
+      "rejected": "a separate hidden sentence with the visible line hidden from screen readers",
+      "why": "the builder judged hiding what the eye sees from screen readers worse; the review found it matches spec.md points 1 and 2.",
+      "would_change": "the owner wanting the 0 shown, or worded otherwise."
+    },
+    {
+      "chosen": "no advisor (job c) on the builders' decisions",
+      "rejected": "asking whether a line still proves what it was written to prove",
+      "why": "no decision changed a line's input, threshold or what counts as a pass.",
+      "would_change": "a decision that did."
+    },
+    {
+      "chosen": "the fix pass moved setClock, newUser and daysFrom into tests/users.ts and tests/days.ts, imported by streaks, past-days and history-sheet tests, with no assertion changed",
+      "rejected": "keeping a second copy in streaks.test.ts",
+      "why": "comment review 240-comments-1 found the copies this branch made; re-check 240-2 found no assertion changed.",
+      "would_change": "nothing in the product; only test layout."
+    },
+    {
+      "chosen": "no Proposed task for the setClock copies that check-in, sign-in and habits tests already held before this branch",
+      "rejected": "a Proposed task to merge them into tests/users.ts",
+      "why": "they are duplicated test helpers that work, cheapest left as they are.",
+      "would_change": "a change to the clock switch that has to be made in each copy."
+    },
+    {
+      "chosen": "try-merge ran the verify list, the builder's check and the reviewer's commands, leaving out two that repeat others (the scenarios' npm test, and lint plus the product's npm test)",
+      "rejected": "running every command, with the scenarios' npm test three times",
+      "why": "each left-out command is run by another in the same list.",
+      "would_change": "nothing; every check ran at least once."
+    }
+  ]
 }
