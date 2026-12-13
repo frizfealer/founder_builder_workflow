@@ -28,8 +28,11 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 734460,
+    "main_session": "not recorded"
+  },
+  "status": "Needs you",
   "added": "2026-12-12",
   "finished": "",
   "summary": {
@@ -47,5 +50,52 @@
     "low": 369193,
     "high": 1026978
   },
-  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. Line (9) added by Claude in chat on 2026-12-13, from the finding task 237's run left for this task. Set Ready by Claude in chat on 2026-12-13 on the owner's word ('Tasks 239–245 Ready together'), after task 249 merged."
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. Line (9) added by Claude in chat on 2026-12-13, from the finding task 237's run left for this task. Set Ready by Claude in chat on 2026-12-13 on the owner's word ('Tasks 239–245 Ready together'), after task 249 merged.",
+  "for_retry": [
+    "tasks/reviews/239-2.md, 1. **blocking**: `screens.ts:21,25-35` against `thens/tracer-checks.ts:28,37-38,41-43`.\n   - **What is duplicated.** The branch adds `todayNames.history` and `historyNames` (heading 'History', 'Earlier 90 days', the day-button format `${habit}, ${dayText}`, the days-shown regex). Before the branch, the history view's names were written only in tracer-checks.ts (task 238's widened tracer Then), and it keeps its own literal copies: 'History' link :37, heading :38, `${habit}, ${dayText}` :28 and :41, 'Earlier 90 days' :42, days-shown regex :43.\n   - **Why it fails line (4).** The history view's names are now in two places, so \"each screen's names are in one place in the test code\" does not hold. Renaming \"Earlier 90 days\" or the day-button format now takes an edit in each file.\n   - **Why it is not pre-existing.** tracer-checks.ts did not change, but the second copy exists only because this branch added `historyNames`, so it is this task's problem.\n   - **Fix.** Nothing on the task branch can fix it: tracer-checks.ts exports none of these names, and the task's notes forbid changing thens/. The fix needs the owner to change `examples/habit_tracker/scenarios/steps/thens/tracer-checks.ts`, which is append-only under `examples/*/scenarios/steps/thens/` in `.claude/skills/manage/protected-paths.txt`, on the working branch.\n   - **The change.** Replace the literals at :28, :37, :38, :41, :42 and :43 with `historyNames.day`, `todayNames.history`, `historyNames.heading`, `historyNames.earlier` and `historyNames.daysShown`. This keeps every check's meaning. Or the owner rules that line (4) does not cover the reused tracer check.",
+    "tasks/reviews/239-2.md, 2. **minor**: `screens.ts:32-34`. `anyHabitsDay` writes the \", \" separator again instead of deriving it from `day`. Both are inside `historyNames` (one place), but a change to the format needs two edits next to each other.",
+    "tasks/reviews/239-2.md, 3. **minor** (carried from review 1, still there): `history.steps.ts:105-114` and :40-46, :87-93. What \"the user cannot mark\" judges (`markedOnPage`, `apiStatus`) is observed in a When, and the only check that each step goes back 90 days (`expectPage`) also runs in a When. Both are outside the append-only folder. Line (2)'s words are met.",
+    "tasks/reviews/239-2.md, 4. **minor** (carried): `check-in.steps.ts:38-42` and `history.steps.ts:12-13` both encode the sign-in's 30-day life (`CLOCK_MAY_GO_BACK_DAYS = 28`, `CLOCK_STEP_DAYS = 25`).",
+    "tasks/reviews/239-2.md, 5. **minor** (carried): `history.steps.ts:48-51` and `habits.steps.ts:54-57` both encode \"create in reverse because the newest habit comes first\".",
+    "tasks/reviews/239-2.md, 6. **minor** (carried; this change causes it): three comments say the HTTP API is used only by Givens and that a When acts on the page, but the When \"tries to mark\" now also calls `tracker.api.tryToMarkDone` (`history.steps.ts:112`). They are README:45-46 (\"the HTTP API a Given uses\"), `product.ts:89-90` (\"The HTTP API a user's Given goes through\") and `history.steps.ts:1-4` (\"a When acts on the page as the user would\").",
+    "tasks/reviews/239-comments-2.md, examples/habit_tracker/scenarios/steps/check-in.steps.ts:38-41, examples/habit_tracker/scenarios/steps/history.steps.ts:12 and examples/habit_tracker/scenarios/steps/history.steps.ts:64: \"it ends 30 days after the last visit by the product's clock (test-handover.md, \"Sign-in\"), and a day of margin is kept\" / \"less than a sign-in lasts (test-handover.md)\" / \"The clock moves on less than a sign-in lasts at a time, with a visit after each move, so the sign-in stays alive.\": three comments state one fact, that a move of the clock must stay inside the sign-in's 30 days. Each of the two constants (`CLOCK_MAY_GO_BACK_DAYS = 28`, `CLOCK_STEP_DAYS = 25`) is worked out from it on its own, so if the length of a sign-in changes, both numbers and all three comments have to be changed by hand. Line 64 also repeats line 12 in the same file. Put Knowledge in One Place.",
+    "tasks/reviews/239-comments-2.md, examples/habit_tracker/scenarios/steps/fixtures.ts:24-25 and examples/habit_tracker/scenarios/steps/history.steps.ts:106-107: \"through the page, which may offer no button for that day, and through the HTTP API, which a later app calls as the page does (AD-2)\": the same sentence is written in two files, once on the `MarkTry` type and once inside the When that fills it in. Keep it on the type, and keep only the reason (\"the server is the one judge…\") at the step. Put Knowledge in One Place.",
+    "tasks/reviews/239-comments-2.md, examples/habit_tracker/scenarios/steps/screens.ts:265 and examples/habit_tracker/scenarios/steps/thens/history.ts:48: \"Every day's button is disabled while the view waits for the server, and so is \"Earlier 90 days\".\": the same comment appears word for word in both places, each above its own copy of the \"wait until the first day's button is enabled before reading Earlier's state\" logic. That knowledge belongs in one `HistoryScreen` method. Put Knowledge in One Place.",
+    "tasks/reviews/239-comments-2.md, examples/habit_tracker/scenarios/steps/history.steps.ts:49 and examples/habit_tracker/scenarios/steps/habits.steps.ts:55: \"A habit just created comes first, so the list shows them in the sentence's order.\": this repeats the comment at habits.steps.ts:55, which sits above the same reversed-creation loop in the Given \"the user has the habits {habits}, in that order\". The fact and its loop now live in two Givens that must change together. Put Knowledge in One Place.",
+    "tasks/reviews/239-comments-2.md, examples/habit_tracker/scenarios/steps/fixtures.ts:31-32: \"Whether the history view, stepped back as far as it goes, showed the day done after the try\": this is not true for a day the view does show. `showDay` (screens.ts:262-270, called at history.steps.ts:109) stops stepping as soon as the day appears and only reaches the earliest page when the day never shows. A reader would think every try walks back to the oldest page. Document What Code Cannot Say (the comment must match the code).",
+    "tasks/reviews/239-comments-2.md, examples/habit_tracker/scenarios/steps/screens.ts:31: \"A day's button in a habit's row, the row being a group named exactly by the habit's name.\": `historyNames.day` returns the button's accessible name, not the button. The clause about the row being a group is a fact that belongs to `row()` (screens.ts:305-307), which this function does not use. Line 33 gets the same kind of comment right (\"The name of the day's button…\"). Document What Code Cannot Say.",
+    "tasks/reviews/239-comments-2.md, examples/habit_tracker/scenarios/steps/check-in.steps.ts:44: \"Marks the habit done or not done on a day, as a Given such as '\"Read\" is done on <day>' says.\": this only restates the name `setDoneOn`. The function is now exported and called from history.steps.ts:59, and it leaves out what a caller must know: for a day up to 28 days back or any later day, it moves the product's clock and puts it back, and it ends the scenario as skipped on the live product (line 52). Older days go through the API and are not skipped. Document What Code Cannot Say (an interface comment says what a caller must know)."
+  ],
+  "needs_you": {
+    "question": "Review 239-2 failed the task on one blocking problem that only you can fix (checks.py consult: always park, as permission). Task 239's new test code puts the history view's names in one place, screens.ts, but task 238's earlier check, examples/habit_tracker/scenarios/steps/thens/tracer-checks.ts lines 28, 37-38 and 41-43, still writes the same names ('History', 'Earlier 90 days', the day-button name) as its own text, so line (4), 'each screen's names are in one place in the test code', does not hold. That file is in the append-only folder of Then checks, so no builder may change it. Will you narrow line (4) to the code this task adds, and set task 239 Ready again?",
+    "recommendation": "Yes. Reword line (4) to end 'and each screen's names are in one place in the code this task adds; thens/tracer-checks.ts, an earlier slice's check, is left as it is', and set the task Ready. The retry then fixes only the open minor findings in for_retry, and the run merges it. Changing tracer-checks.ts yourself would touch a check an earlier scenario relies on, which the append-only rule exists to avoid, to remove a duplicate that changes no result.",
+    "leaves_open": "The history view's names stay written twice, in screens.ts and in tracer-checks.ts, so renaming the 'Earlier 90 days' button or the day name later needs an edit in both, and the second edit is yours alone. Should a later task ask you to point tracer-checks.ts at screens.ts? Recommended: no, not until a slice renames something on the history view.",
+    "if_vetoed": "You change tracer-checks.ts on the working branch yourself, replacing its literals with todayNames.history, historyNames.heading, historyNames.earlier, historyNames.day and historyNames.daysShown from screens.ts, as review 239-2 lists, then set the task Ready; the next run rebuilds on that and reviews line (4) as it stands. Tasks 240 to 245 wait on 239 either way."
+  },
+  "decided_for_you": [
+    {
+      "chosen": "the builder writes a Given's day more than 28 days back through the HTTP API, and keeps the clock move to 00:30 for recent days",
+      "rejected": "writing every past day through the API",
+      "why": "the tracer scenario 'A check-in is stored as a date, not a moment' needs the 00:30 check-in, and both reviews found no earlier @active scenario weakened.",
+      "would_change": "the owner accepting a weaker tracer Given."
+    },
+    {
+      "chosen": "the builder's 'the user cannot mark <day>' needs both the page not to show the day done and the HTTP API to answer 422",
+      "rejected": "trying through the page only",
+      "why": "for a day the view never shows, a page-only check could not fail; the manager judged no builder decision changed what a done_means line proves, so no advisor (job c) ran.",
+      "would_change": "a 4xx other than 422 counting as 'cannot'."
+    },
+    {
+      "chosen": "no Proposed task for the pre-existing weak check in thens/tracer-checks.ts:30-31 ('is not done on <day>' passes when the day is not shown), named by reviews 239-1 and 239-2",
+      "rejected": "proposing a task to change it",
+      "why": "the file is append-only, so only the owner can change it, and 'the user cannot mark' already checks the server's 422 for the days it weakens.",
+      "would_change": "the owner wanting earlier Then checks strengthened in a task of his own."
+    },
+    {
+      "chosen": "park as permission with no second retry",
+      "rejected": "a fresh builder for review 239-2's blocking problem",
+      "why": "its only fix is in thens/tracer-checks.ts, which is append-only whatever may_edit says, and checks.py consult exits 1 for permission.",
+      "would_change": "the owner narrowing line (4) or changing tracer-checks.ts himself."
+    }
+  ]
 }
