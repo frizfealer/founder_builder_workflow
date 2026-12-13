@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import type { TodayView } from "../lib/habits";
+import type { HabitDays, TodayView } from "../lib/habits";
 import { checkInToday, DayEnded } from "./check-in";
 import { Refused, send, useMessage } from "./client";
+import { EditHabitDialog } from "./edit-habit";
 import { NewHabitDialog, type HabitAsked } from "./new-habit";
 import { SignInScreen } from "./sign-in";
 import { dayText, doneToday, TodaysHabits } from "./todays-habits";
@@ -15,7 +16,9 @@ import { dayText, doneToday, TodaysHabits } from "./todays-habits";
 // chose (prototype/version-a.png; spec.md, "Build step 3, slice 1", answers 3 and 4). Every control is named by its
 // visible text or its label, which is how a test finds it. What version A does not show, a habit's "Done today" and
 // its last 7 days, is on the page for screen readers only, where the earlier scenarios read it. The link "History"
-// opens the history view (app/history/page.tsx).
+// opens the history view (app/history/page.tsx), and the link "Archived habits" the list of archived habits
+// (app/archived/page.tsx). A row's "Edit" opens the habit's form, which also archives it; a move of a row by its handle
+// is shown at once and sent at once, and taken back if the server does not store it.
 
 export default function TodayPage() {
   const [view, setView] = useState<TodayView | null>(null);
@@ -23,6 +26,7 @@ export default function TodayPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<HabitDays | null>(null);
   const [message, setMessage] = useMessage();
 
   useEffect(() => {
@@ -83,10 +87,13 @@ export default function TodayPage() {
     save(() => send<TodayView>("PUT", "/api/account", { timeZone }), "The time zone was not saved. Please try again.");
   }
 
-  async function create(habit: HabitAsked): Promise<string | null> {
+  /**
+   * Sends a change asked in a habit's form and shows the view the server answers. Answers as a FormAction does, its
+   * message starting with `notDone`, as "The habit was not created".
+   */
+  async function fromForm(change: () => Promise<TodayView>, notDone: string): Promise<string | null> {
     try {
-      setView(await send<TodayView>("POST", "/api/habits", habit));
-      setCreating(false);
+      setView(await change());
       return null;
     } catch (error) {
       if (error instanceof Refused && error.status === 401) {
@@ -94,11 +101,43 @@ export default function TodayPage() {
         setSignedOut(true);
         return null;
       }
-      if (error instanceof Refused && error.status === 400 && error.reason) {
-        return `The habit was not created: ${error.reason}.`;
-      }
-      return "The habit was not created. Please try again.";
+      if (error instanceof Refused && error.status === 400 && error.reason) return `${notDone}: ${error.reason}.`;
+      return `${notDone}. Please try again.`;
     }
+  }
+
+  async function create(habit: HabitAsked): Promise<string | null> {
+    const problem = await fromForm(() => send<TodayView>("POST", "/api/habits", habit), "The habit was not created");
+    if (problem === null) setCreating(false);
+    return problem;
+  }
+
+  async function saveEdit(habit: HabitAsked): Promise<string | null> {
+    const problem = await fromForm(
+      () => send<TodayView>("PUT", `/api/habits/${editing!.id}`, habit), "The habit was not saved");
+    if (problem === null) setEditing(null);
+    return problem;
+  }
+
+  async function archive(): Promise<string | null> {
+    const problem = await fromForm(
+      () => send<TodayView>("POST", `/api/habits/${editing!.id}/archive`), "The habit was not archived");
+    if (problem === null) setEditing(null);
+    return problem;
+  }
+
+  function reorder(habitIds: string[]) {
+    const shown = view!;
+    const byId = new Map(shown.habits.map((habit) => [habit.id, habit]));
+    setView({ ...shown, habits: habitIds.map((id) => byId.get(id)!) });
+    save(async () => {
+      try {
+        return await send<TodayView>("PUT", "/api/habits/order", { habitIds });
+      } catch (error) {
+        setView(shown);
+        throw error;
+      }
+    }, "The order was not saved. Please try again.");
   }
 
   const timeZones = Intl.supportedValuesOf("timeZone");
@@ -110,7 +149,10 @@ export default function TodayPage() {
   return (
     <main className="today">
       <header className="today-head">
-        <nav className="views"><Link href="/history">History</Link></nav>
+        <nav className="views">
+          <Link href="/history">History</Link>
+          <Link href="/archived">Archived habits</Link>
+        </nav>
         <h1>{dayText(view.today, { withYear: false })}</h1>
         {view.habits.length > 0 && (
           <div className="today-sub">
@@ -119,7 +161,8 @@ export default function TodayPage() {
           </div>
         )}
       </header>
-      <TodaysHabits habits={view.habits} saving={saving} tap={tap} newHabitButton={newHabitButton} />
+      <TodaysHabits habits={view.habits} saving={saving} tap={tap} edit={setEditing} reorder={reorder}
+        newHabitButton={newHabitButton} />
       <p className="status" role="status">{message}</p>
       <footer className="account">
         {view.email !== null && (
@@ -137,6 +180,7 @@ export default function TodayPage() {
         </form>
       </footer>
       <NewHabitDialog open={creating} create={create} onClose={() => setCreating(false)} />
+      <EditHabitDialog habit={editing} save={saveEdit} archive={archive} onClose={() => setEditing(null)} />
     </main>
   );
 }

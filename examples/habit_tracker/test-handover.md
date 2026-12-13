@@ -203,16 +203,17 @@ up (opening `/` once signed in, or `GET /api/today`). There is no test switch fo
 **The main screen,** the page at `/` for someone signed in, from top to bottom:
 
 - the link (role `link`) "History", at the top right, which opens the history view (see "The history view and past
-  days");
+  days"), and beside it the link "Archived habits" (see "Editing, archiving, deleting and ordering habits");
 - the heading (level 1), today's date, as `Thursday 5 March`;
-- when the account has a habit: the text `2 of 3 done today` (how many habits are done today, of how many), and the
-  button "New habit";
-- when it has none, instead of that line and of the list: an invitation, a region named by its heading (level 2)
-  "Start your first habit", with the text "Create a habit with a name, a colour and an icon, then tap its circle here
-  on each day you do it." and the button "New habit". There is then no list "Today's habits". One button "New habit"
-  is on the page at a time;
-- the list "Today's habits" (role `list`), one item (role `listitem`) per habit, in the list's order: the habit created
-  last comes first, and checking a habit in or undoing it moves no habit. Each item holds:
+- when the account has a habit that is not archived: the text `2 of 3 done today` (how many habits are done today, of
+  how many), and the button "New habit";
+- when it has none that is not archived, instead of that line and of the list: an invitation, a region named by its
+  heading (level 2) "Start your first habit", with the text "Create a habit with a name, a colour and an icon, then tap
+  its circle here on each day you do it." and the button "New habit". There is then no list "Today's habits". One
+  button "New habit" is on the page at a time;
+- the list "Today's habits" (role `list`), one item (role `listitem`) per habit that is not archived, in the list's
+  order: the habit created last comes first, checking a habit in or undoing it moves no habit, and the user moves
+  habits as "Editing, archiving, deleting and ordering habits" says. Each item holds:
   - the round button named exactly by the habit's name, pressed when done today (see "Check-in for today"). Two
     habits of the same name have two items whose buttons have the same name; they are told apart by their place;
   - the habit's icon, an image (role `img`) named by the icon's label, as "Book" (the table below), or by the emoji
@@ -225,7 +226,10 @@ up (opening `/` once signed in, or `GET /api/today`). There is no test switch fo
     today, and each number is how many of its days are done, up to today. A bar's height is that number of 7;
   - under the bars, drawn for the eye and hidden from screen readers (`aria-hidden`), the date of the first week's
     Monday at the left, as `8 Dec`, and `this week` at the right (spec.md, "Build step 3, slice 1", point 7);
-- the note "Each bar is one week of the last 13, from Monday: the taller, the more days done.", when there is a habit;
+  - at its left, the handle (role `button`) named `Move Read`, and at its right the button `Edit Read`, seen as "Edit"
+    (see "Editing, archiving, deleting and ordering habits");
+- the note "Each bar is one week of the last 13, from Monday: the taller, the more days done.", when there is a habit
+  that is not archived;
 - the status line (role `status`);
 - at the foot, "Signed in as" with "Sign out" (see "Sign-in"), and the field "Time zone" with "Save time zone".
 
@@ -313,7 +317,7 @@ at its top right, leads back to the main screen at `/`. A visitor who is not sig
   Monday (`8`, `15`, ...);
 - under the dates, a bar for each day shown of how many habits were done that day: an image (role `img`) named
   `Habits done each day, oldest first: ` followed by one number per day shown, as `0, 2, 1, ..., 1`;
-- one row per habit, every habit the account has, in the order of the list of today's habits. A row is a group (role
+- one row per habit, every habit the account has that is not archived, in the order of the list of today's habits. A row is a group (role
   `group`) named exactly by the habit's name. It holds the habit's name, one button per day shown, oldest first, and
   the habit's share of the days shown that are done, rounded to a whole percent: seen as `62%`, read by a screen reader
   as `62% of these days done`. Two habits of the same name have two rows of the same name, told apart by their place;
@@ -438,6 +442,140 @@ screen readers only starts.
 shows. `GET /api/history` does not carry them.
 
 **Not built yet:** streaks of a habit due on chosen days, per week or per month, and a changed goal (features 8 and 11).
+
+## Editing, archiving, deleting and ordering habits (use case 6; rules 5c and 14; spec.md, "Build step 3, slice 4")
+
+**What must be true first:** the product is up; the user is signed in (or, under `npm run start:local`, is the fixed
+user); and the habits, their days and which of them are archived are as the Givens say, made through the HTTP API
+below. An archived habit is made by creating it, marking its days, and then archiving it: an archived habit's days
+cannot be marked.
+
+**What the product does,** as spec.md says:
+
+- **Editing** changes a habit's name, colour and icon, by the same rules as creating one (see "Creating habits and the
+  main screen"). The habit keeps its place in the list and its days. How a habit is tracked cannot be changed: every
+  habit is tracked as yes or no in this step, and neither the form nor the HTTP API offers another way. "Still a
+  yes-or-no habit" is seen as its round button, which a tap presses and a second tap releases (see "Check-in for
+  today"); the HTTP API names no tracking mode until build step 6.
+- **Archiving** takes a habit out of the list of today's habits, out of the history view and out of `GET /api/today`
+  and `GET /api/history`, into the list of archived habits. Its days are kept. An archived habit cannot be checked in,
+  have a past day marked, or be edited until it is restored.
+- **Restoring** puts it back in the list of today's habits and the history view, with every day it had, in the place it
+  had in the list: between the same habits as before it was archived. A habit created while it was archived still comes
+  first.
+- **Deleting** is done from the list of archived habits only, after a confirmation, and has no undo. The habit and all
+  its days are removed; it is in no list, cannot be restored, and its id answers 404 from then on. A habit that is not
+  archived cannot be deleted: the server refuses it whatever the request holds, and the page offers no way to.
+- **Ordering:** the user drags a habit by its handle to the place they want in the list of today's habits, or moves it
+  one place at a time with the arrow keys. The order is kept on the server, so it is the same on every page opened
+  after, in the history view too.
+
+**Editing a habit through the page.** On the main screen, click the button `Edit Read` (seen as "Edit") in the habit's
+list item. A dialog (role `dialog`) named "Edit habit" opens, holding what the dialog "New habit" holds (see "Creating a
+habit through the page") filled with the habit's choices: the field "Name" with its name, its colour's radio button
+checked, and its icon's radio button checked, or, for an emoji, the emoji in "Or an emoji" and no icon checked. It holds
+no choice of how the habit is tracked. Its buttons are "Archive", "Cancel" and "Save". Change what the scenario names
+and click "Save": once the server has saved it, the dialog closes and the list shows the habit with its new name and
+colour, in the same place. When the server refuses it, the dialog stays open and an alert (role `alert`) in it says
+why: `The habit was not saved: a name is required.`, `The habit was not saved: a name has up to 50 characters.`, or
+`The habit was not saved. Please try again.` "Cancel" or the Escape key closes the dialog and changes nothing.
+
+**Archiving a habit through the page.** Open its dialog "Edit habit" as above and click "Archive". Once the server has
+archived it, the dialog closes and the habit is no longer in the list of today's habits. When it fails, the alert says
+`The habit was not archived. Please try again.` and the habit stays.
+
+**The list of archived habits.** On the main screen, click the link (role `link`) "Archived habits", beside "History".
+It opens as a page of its own at `/archived`; going to `/archived` opens it too, and a visitor who is not signed in sees
+the sign-in screen there. From top to bottom it shows:
+
+- the link "Today", at the top right, which leads back to the main screen at `/`;
+- the heading (level 1) "Archived habits";
+- the list (role `list`) "Archived habits", one item (role `listitem`) per archived habit, in the order they had in the
+  list of today's habits. Each item holds the habit's icon, an image named as on the main screen; its name as text; and
+  the buttons `Restore Stretch` and `Delete Stretch`, seen as "Restore" and "Delete". With no archived habit there is no
+  list, and instead the text `No archived habit. A habit is archived from its “Edit” on the main screen.`;
+- the status line (role `status`), empty until a message below.
+
+The page is shown once its heading and either the list or that text are there. "Stretch is in the list of archived
+habits" is one item of the list "Archived habits" holding the text "Stretch" exactly, as
+`page.getByRole('list', { name: 'Archived habits', exact: true }).getByRole('listitem').filter({ has: page.getByText('Stretch', { exact: true }) })`
+having a count of 1, or the button `Restore Stretch` being there; "not in the list" is a count of 0, which holds too when
+the page shows the text for no archived habit. Two archived habits of the same name are told apart by their place.
+
+**Restoring through the page.** In the list of archived habits, click `Restore Stretch`. A dialog (role `dialog`) named
+`Restore Stretch?` opens, with the buttons "Cancel", which has the focus, and "Restore". Click "Restore": once the server
+has restored it, the dialog closes and the habit is gone from the list. "Cancel", or the Escape key, closes the dialog and
+restores nothing.
+
+**Deleting through the page.** In the list of archived habits, click `Delete Stretch`. A dialog (role `dialog`) named
+`Delete Stretch and all its days? This cannot be undone.` opens, with the buttons "Cancel", which has the focus, and
+"Delete". "The user confirms" is a click on "Delete" in that dialog: once the server has deleted the habit, the dialog
+closes and the habit is gone from the list. "The user does not confirm" is a click on "Cancel", or the Escape key: the
+dialog closes and nothing is deleted. While the server has not answered, the buttons of the list and the dialog's
+"Delete" are disabled. When a restore or a delete fails, the dialog closes, the list stays as it was, and the status
+line says `Stretch was not restored. Please try again.` or `Stretch was not deleted. Please try again.` for 5 seconds.
+"The user cannot delete Read", for a habit that is not archived: "Read" has no item and no button `Delete Read` in the
+list of archived habits, and the main screen and its dialog "Edit habit" have no button to delete; through the HTTP API
+the try is refused with 409 (below).
+
+**Ordering through the page.** Each item of the list of today's habits has at its left a handle, a button named
+`Move Read`, seen as six dots, described to screen readers by `Drag a habit by its handle, or press the up or down
+arrow key on the handle, to move it in the list.`
+
+- **A drag** is made with the mouse on the handle: press it, move the pointer to the place wanted, and release it. While
+  the button is held, the list shows the habit at the place the pointer is over, lifted by a shadow; on release the new
+  order is shown at once and sent to the server at once. The place is decided by the pointer's height alone: above the
+  middle of a row is before it, below is after it. So "drag Water to the top" is to press Water's handle and release
+  the pointer above the middle of the first row:
+  `await page.getByRole('button', { name: 'Move Water', exact: true }).dragTo(firstItem, { targetPosition: { x: 30, y: 2 } })`,
+  where `firstItem` is the first item of the list as "Creating habits and the main screen" finds the items. To drag to
+  the bottom, release below the middle of the last row. Playwright's `page.mouse` (`move` to the handle's centre,
+  `down`, `move` to the place, `up`) does the same. A press that is released where it started moves nothing.
+- **The keyboard:** focus the handle (`focus()`, or Tab to it) and press ArrowUp or ArrowDown to move the habit one
+  place up or down, sent to the server at once. The handle keeps the focus. ArrowUp on the first habit and ArrowDown on
+  the last do nothing.
+- **When it is stored.** While the server has not answered a move, every round button of the list is disabled and every
+  handle is marked disabled (`aria-disabled="true"`, which Playwright's `toBeEnabled()` reads as disabled), and a drag or
+  a key on a handle does nothing. So before the next move, wait until a handle is enabled again; a move has then been
+  stored, or has failed. When it fails, the list goes back to the order the page showed before the move and the status
+  line says `The order was not saved. Please try again.` for 5 seconds.
+- "When the user opens the habit tracker again" is a new tab or a reload: the list shows the order the server holds.
+
+**Through the HTTP API,** acting for the signed-in user as in "Through the HTTP API" of "Sign-in". The `<id>` is the
+habit's `id` from `GET /api/today`, or, for an archived habit, from `GET /api/habits/archived`. Each answers 401 with
+`{"error": "sign in first"}`, and changes nothing, when no one is signed in.
+
+- `GET /api/habits/archived` answers the list of archived habits, in the order they had in the list of today's habits:
+  `{"habits": [{"id": "<id>", "name": "Stretch", "colour": "green", "icon": "book"}]}`, and `{"habits": []}` when there
+  is none.
+- `PUT /api/habits/<id>` with `{"name": "Read a book", "colour": "blue", "icon": "book"}` edits the habit, all three
+  required, by the names and the rules of `POST /api/habits`. It answers 200 with the same body as `GET /api/today`.
+  It answers 400, changing nothing, with the errors of `POST /api/habits` for a name, colour or icon refused, and with
+  `{"error": "only a habit's name, colour and icon can be changed"}` for a body naming anything else, such as
+  `"tracking": "count"`; 404 with `{"error": "no such habit"}` for a habit the account does not have; and 409 with
+  `{"error": "the habit is archived: restore it first"}` for an archived habit.
+- `POST /api/habits/<id>/archive`, with no body, archives the habit and answers 200 with the same body as
+  `GET /api/today`, now without it. Archiving an archived habit changes nothing and answers the same.
+- `POST /api/habits/<id>/restore`, with no body, restores the habit and answers 200 with the same body as
+  `GET /api/habits/archived`, now without it. Restoring a habit that is not archived changes nothing and answers the
+  same.
+- `DELETE /api/habits/<id>` deletes an archived habit with all its days, for good, and answers 200 with the same body as
+  `GET /api/habits/archived`, now without it. For a habit that is not archived it answers 409 with
+  `{"error": "only an archived habit can be deleted"}` and deletes nothing, whatever the request holds.
+- `PUT /api/habits/order` with `{"habitIds": ["<id of Water>", "<id of Read>", "<id of Walk>"]}` puts the list of
+  today's habits in that order and answers 200 with the same body as `GET /api/today`, in the new order. The ids must be
+  those of every habit in the list, archived habits left out, each once; otherwise, as when a habit was created or
+  archived since the list was read, it answers 409 with `{"error": "the list of habits has changed: reload it"}` and
+  changes nothing. A body without a list of strings answers 400.
+- Archive, restore and delete answer 404 with `{"error": "no such habit"}` for a habit the account does not have, or no
+  longer has: so a deleted habit's restore answers 404, which is "it cannot be restored".
+- A check-in or a past day of an archived habit, `PUT /api/habits/<id>/days/<YYYY-MM-DD>`, answers 409 with
+  `{"error": "the habit is archived: restore it first"}` and stores nothing.
+
+**Not built yet:** downloading a file of the user's history, which is build step 7, so the last Then of "An archived
+habit is deleted after a confirmation, with its check-ins" cannot run yet: through the HTTP API, a deleted habit's
+days are gone with it, and the product's own tests read the database to show it. Rule 14's reminders arrive at build
+step 8, and the free limit on restoring (rule 8) at build step 4.
 
 ## Rules for a test run
 

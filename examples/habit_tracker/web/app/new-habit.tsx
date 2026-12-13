@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { COLOURS, DRAWN_ICONS, isDrawnIcon, type Colour, type DrawnIcon, type Icon } from "../lib/habit-looks";
 import { COLOUR_HEX, HabitIcon } from "./looks";
 
-// The form that creates a habit (use case 1): a name, a choice of colour and of icon, one of ours or an emoji the user
-// types, and "Create" (spec.md, "Build step 3, slice 1", answer 5). It checks nothing itself: the server judges the
-// name and the choices, and the form shows why it refused.
+// The form of a habit's name, colour and icon, one of ours or an emoji the user types, in a dialog: here it creates a
+// habit (use case 1; spec.md, "Build step 3, slice 1", answer 5), and app/edit-habit.tsx edits one with it (use case 6).
+// It checks nothing itself: the server judges the name and the choices, and the form shows why it refused.
 
 export type HabitAsked = { name: string; colour: Colour; icon: Icon };
 
@@ -15,13 +15,15 @@ const FIRST_ICON = Object.keys(DRAWN_ICONS)[0] as DrawnIcon;
 const capitalised = (word: string) => word[0].toUpperCase() + word.slice(1);
 
 /**
- * A modal dialog, shown while `open`, which starts empty each time it opens. `create` answers null once the habit is
- * created, or the message to show when it was not; `onClose` is called when the user closes the dialog.
+ * A modal dialog named by the heading whose id is `titleId`, shown while `open`. Its form is made anew at each opening,
+ * so it starts from what it is given; showModal() puts the focus on its first field, the name. `onClose` is called each
+ * time the dialog closes: when the user closes it, and also when `open` turns false, as after a habit is created.
  */
-export function NewHabitDialog({ open, create, onClose }: {
+export function HabitDialog({ open, titleId, onClose, children }: {
   open: boolean;
-  create: (habit: HabitAsked) => Promise<string | null>;
+  titleId: string;
   onClose: () => void;
+  children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -31,34 +33,55 @@ export function NewHabitDialog({ open, create, onClose }: {
     else if (!open && shown.open) shown.close();
   }, [open]);
 
-  // The form is made anew at each opening, so it starts empty; showModal() puts the focus on its first field, the name.
   return (
-    <dialog ref={dialog} className="new-habit" aria-labelledby="new-habit-title" onClose={onClose}>
-      {open && <NewHabitForm create={create} cancel={onClose} />}
+    <dialog ref={dialog} className="habit-dialog" aria-labelledby={titleId} onClose={onClose}>
+      {open && children}
     </dialog>
   );
 }
 
-function NewHabitForm({ create, cancel }: { create: (habit: HabitAsked) => Promise<string | null>; cancel: () => void }) {
-  const [colour, setColour] = useState<Colour>(COLOURS[0]);
-  const [icon, setIcon] = useState<Icon>(FIRST_ICON);
+/**
+ * Answers the message to show in the form when the request was not done, or null when the form has nothing to show:
+ * the server has taken the request, or the sign-in has ended and the page has left the form.
+ */
+export type FormAction = () => Promise<string | null>;
+
+/**
+ * The form, starting from `start`, under the heading `title`. Its submit button, `submitLabel`, sends the habit asked
+ * to `submit`; `more`, when given, is one more button, as "Archive", left of "Cancel".
+ */
+export function HabitForm({ title, titleId, start, submitLabel, submit, cancel, more }: {
+  title: string;
+  titleId: string;
+  start: HabitAsked;
+  submitLabel: string;
+  submit: (habit: HabitAsked) => Promise<string | null>;
+  cancel: () => void;
+  more?: { label: string; act: FormAction };
+}) {
+  const [colour, setColour] = useState<Colour>(start.colour);
+  const [icon, setIcon] = useState<Icon>(start.icon);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const name = String(new FormData(event.currentTarget).get("name") ?? "");
+  async function run(action: FormAction) {
     setBusy(true);
-    const refused = await create({ name, colour, icon });
+    const refused = await action();
     setBusy(false);
     setProblem(refused);
   }
 
+  function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = String(new FormData(event.currentTarget).get("name") ?? "");
+    run(() => submit({ name, colour, icon }));
+  }
+
   return (
-    <form onSubmit={submit} style={{ "--c": COLOUR_HEX[colour] } as CSSProperties}>
-      <h2 id="new-habit-title">New habit</h2>
+    <form onSubmit={send} style={{ "--c": COLOUR_HEX[colour] } as CSSProperties}>
+      <h2 id={titleId}>{title}</h2>
       <label className="field-label" htmlFor="habit-name">Name</label>
-      <input id="habit-name" name="name" autoComplete="off" />
+      <input id="habit-name" name="name" autoComplete="off" defaultValue={start.name} />
       <fieldset>
         <legend>Colour</legend>
         <div className="choices">
@@ -89,9 +112,26 @@ function NewHabitForm({ create, cancel }: { create: (habit: HabitAsked) => Promi
       </fieldset>
       <p className="problem" role="alert">{problem}</p>
       <div className="actions">
+        {more && (
+          <button type="button" className="more" disabled={busy} onClick={() => run(more.act)}>{more.label}</button>
+        )}
         <button type="button" onClick={cancel}>Cancel</button>
-        <button type="submit" className="primary" disabled={busy}>Create</button>
+        <button type="submit" className="primary" disabled={busy}>{submitLabel}</button>
       </div>
     </form>
+  );
+}
+
+/** The dialog "New habit"; `create` answers as a FormAction does. */
+export function NewHabitDialog({ open, create, onClose }: {
+  open: boolean;
+  create: (habit: HabitAsked) => Promise<string | null>;
+  onClose: () => void;
+}) {
+  return (
+    <HabitDialog open={open} titleId="new-habit-title" onClose={onClose}>
+      <HabitForm title="New habit" titleId="new-habit-title" start={{ name: "", colour: COLOURS[0], icon: FIRST_ICON }}
+        submitLabel="Create" submit={create} cancel={onClose} />
+    </HabitDialog>
   );
 }

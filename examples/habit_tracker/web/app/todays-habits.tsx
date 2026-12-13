@@ -1,11 +1,15 @@
-import type { CSSProperties, ReactNode } from "react";
+import {
+  useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode,
+} from "react";
 import type { HabitDays } from "../lib/habits";
 import type { Streaks } from "../lib/streaks";
 import { COLOUR_HEX, HabitIcon } from "./looks";
 
 // The body of the page at / (app/page.tsx) once the server has answered: the list of today's habits in the look of
 // version A, or, with no habit, the invitation to create one (use case 3). Kept apart from the page so that the
-// product's tests can render it without a browser (tests/todays-habits.test.ts).
+// product's tests can render it without a browser (tests/todays-habits.test.ts). Each row also has a handle that moves
+// the habit in the list, by dragging or by the arrow keys, and a button "Edit" (spec.md, "Build step 3, slice 4",
+// points 1 and 4).
 
 /** The headline, "Monday 2 March" for "2026-03-02", or with its year, "Monday 2 March 2026". */
 export function dayText(day: string, { withYear }: { withYear: boolean }): string {
@@ -39,15 +43,83 @@ function StreakLine({ streak: { current, best } }: { streak: Streaks }) {
 }
 
 /**
- * The list of today's habits, each row's button calling `tap` with the habit and whether it is now done; or, when
- * `habits` is empty, the invitation to create one, with `newHabitButton` as the way to create it.
+ * A drag of a habit's handle under way: the order of the list as it began, the middle of each row then, and the order
+ * shown while the drag lasts.
  */
-export function TodaysHabits({ habits, saving, tap, newHabitButton }: {
+type Drag = { habitId: string; from: string[]; middles: Map<string, number>; order: string[] };
+
+/** `order` with `habitId` taken out and put back at `place`, counted among the others. */
+function moved(order: string[], habitId: string, place: number): string[] {
+  const others = order.filter((id) => id !== habitId);
+  return [...others.slice(0, place), habitId, ...others.slice(place)];
+}
+
+const sameOrder = (a: string[], b: string[]) => a.join() === b.join();
+
+/**
+ * The list of today's habits, each row's button calling `tap` with the habit and whether it is now done, its "Edit"
+ * calling `edit` with the habit, and its handle calling `reorder` with every habit's id in the new order when a drag
+ * ends in an order other than the one it began in, or when an arrow key moves the habit one place, which it does not
+ * past the top or the bottom of the list; or, when `habits` is empty, the invitation to create one, with
+ * `newHabitButton` as the way to create it. While `saving`, a row's buttons and its handle do nothing; the handle is
+ * marked disabled (aria-disabled) and not made so, so that it keeps the focus.
+ */
+export function TodaysHabits({ habits, saving, tap, edit, reorder, newHabitButton }: {
   habits: HabitDays[];
   saving: boolean;
   tap: (habitId: string, done: boolean) => void;
+  edit: (habit: HabitDays) => void;
+  reorder: (habitIds: string[]) => void;
   newHabitButton: ReactNode;
 }) {
+  const [drag, setDragShown] = useState<Drag | null>(null);
+  // The same drag, and `reorder`, as the window's listeners read them while the drag lasts.
+  const dragNow = useRef<Drag | null>(null);
+  const reorderNow = useRef(reorder);
+  reorderNow.current = reorder;
+  const list = useRef<HTMLUListElement>(null);
+  // The habit whose handle keeps the focus once a move by the keyboard has been drawn: React may redraw its row anew.
+  const focusAfterMove = useRef<string | null>(null);
+  const order = habits.map((habit) => habit.id);
+
+  function setDrag(next: Drag | null) {
+    dragNow.current = next;
+    setDragShown(next);
+  }
+
+  useEffect(() => {
+    if (focusAfterMove.current === null) return;
+    list.current?.querySelector<HTMLElement>(`[data-handle="${focusAfterMove.current}"]`)?.focus();
+    focusAfterMove.current = null;
+  }, [habits]);
+
+  // While a drag lasts, the pointer is followed on the whole window, wherever the moving rows put the handle.
+  const dragging = drag !== null;
+  useEffect(() => {
+    if (!dragging) return;
+    const follow = (event: globalThis.PointerEvent) => {
+      const current = dragNow.current!;
+      const above = [...current.middles].filter(([id, middle]) => id !== current.habitId && middle < event.pageY);
+      const place = above.length;
+      const order = moved(current.order, current.habitId, place);
+      if (!sameOrder(order, current.order)) setDrag({ ...current, order });
+    };
+    const drop = () => {
+      const { from, order } = dragNow.current!;
+      setDrag(null);
+      if (!sameOrder(order, from)) reorderNow.current(order);
+    };
+    const cancel = () => setDrag(null);
+    window.addEventListener("pointermove", follow);
+    window.addEventListener("pointerup", drop);
+    window.addEventListener("pointercancel", cancel);
+    return () => {
+      window.removeEventListener("pointermove", follow);
+      window.removeEventListener("pointerup", drop);
+      window.removeEventListener("pointercancel", cancel);
+    };
+  }, [dragging]);
+
   if (habits.length === 0) {
     return (
       <section className="invitation" aria-labelledby="invitation-title">
@@ -57,12 +129,41 @@ export function TodaysHabits({ habits, saving, tap, newHabitButton }: {
       </section>
     );
   }
+
+  function startDrag(habitId: string, event: PointerEvent<HTMLButtonElement>) {
+    if (saving || event.button !== 0) return;
+    event.preventDefault();
+    const middles = new Map<string, number>();
+    for (const row of list.current!.querySelectorAll<HTMLElement>("[data-habit]")) {
+      const box = row.getBoundingClientRect();
+      middles.set(row.dataset.habit!, box.top + window.scrollY + box.height / 2);
+    }
+    setDrag({ habitId, from: order, middles, order });
+  }
+
+  function moveByKey(habitId: string, event: KeyboardEvent<HTMLButtonElement>) {
+    const step = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+    if (step === undefined) return;
+    event.preventDefault();
+    const place = order.indexOf(habitId) + step;
+    if (saving || place < 0 || place >= order.length) return;
+    focusAfterMove.current = habitId;
+    reorder(moved(order, habitId, place));
+  }
+
+  const byId = new Map(habits.map((habit) => [habit.id, habit]));
+  const shown = drag ? drag.order.map((id) => byId.get(id)!) : habits;
   return (
     <>
-      <ul className="habits" aria-label="Today's habits">
-        {habits.map((habit) => (
+      <p id="move-hint" className="sr-only">
+        Drag a habit by its handle, or press the up or down arrow key on the handle, to move it in the list.
+      </p>
+      <ul className="habits" aria-label="Today's habits" ref={list}>
+        {shown.map((habit) => (
           <HabitRow key={habit.id} habit={habit} done={doneToday(habit)} saving={saving}
-            tap={() => tap(habit.id, !doneToday(habit))} />
+            dragged={drag?.habitId === habit.id} tap={() => tap(habit.id, !doneToday(habit))}
+            edit={() => edit(habit)} startDrag={(event) => startDrag(habit.id, event)}
+            moveByKey={(event) => moveByKey(habit.id, event)} />
         ))}
       </ul>
       <p className="foot">
@@ -72,9 +173,25 @@ export function TodaysHabits({ habits, saving, tap, newHabitButton }: {
   );
 }
 
-function HabitRow({ habit, done, saving, tap }: { habit: HabitDays; done: boolean; saving: boolean; tap: () => void }) {
+function HabitRow({ habit, done, saving, dragged, tap, edit, startDrag, moveByKey }: {
+  habit: HabitDays;
+  done: boolean;
+  saving: boolean;
+  dragged: boolean;
+  tap: () => void;
+  edit: () => void;
+  startDrag: (event: PointerEvent<HTMLButtonElement>) => void;
+  moveByKey: (event: KeyboardEvent<HTMLButtonElement>) => void;
+}) {
   return (
-    <li className="habit" style={{ "--c": COLOUR_HEX[habit.colour] } as CSSProperties}>
+    <li className={dragged ? "habit dragged" : "habit"} data-habit={habit.id}
+      style={{ "--c": COLOUR_HEX[habit.colour] } as CSSProperties}>
+      <button type="button" className="handle" aria-label={`Move ${habit.name}`} aria-describedby="move-hint"
+        aria-disabled={saving} data-handle={habit.id} onPointerDown={startDrag} onKeyDown={moveByKey}>
+        <svg viewBox="0 0 12 20" aria-hidden="true">
+          {[4, 10, 16].map((y) => [3, 9].map((x) => <circle key={`${x},${y}`} cx={x} cy={y} r="1.6" />))}
+        </svg>
+      </button>
       <button type="button" className="check" aria-pressed={done} aria-label={habit.name} disabled={saving}
         onClick={tap} />
       <div className="habit-text">
@@ -99,6 +216,9 @@ function HabitRow({ habit, done, saving, tap }: { habit: HabitDays; done: boolea
           <span>this week</span>
         </div>
       </div>
+      <button type="button" className="edit" aria-label={`Edit ${habit.name}`} disabled={saving} onClick={edit}>
+        Edit
+      </button>
       <ul className="sr-only" aria-label={`${habit.name}, the last ${habit.days.length} days`}>
         {habit.days.map((day) => (
           <li key={day.date}>{dayText(day.date, { withYear: true })}: {day.done ? "done" : "not done"}</li>

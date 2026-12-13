@@ -1,12 +1,14 @@
 import type { Account } from "./account";
 import { today } from "./clock";
 import { addDays, mondayOf, sameDateAYearBefore, type Day } from "./days";
-import { db } from "./db";
+import { db, transaction } from "./db";
 import { COLOURS, DRAWN_ICONS, isColour, isIcon, type Colour, type Icon } from "./habit-looks";
 import { streaksOf, type Streaks } from "./streaks";
 
-// The Habit rules (architecture notes): what the page sees of an account's habits, the creation of a habit, and every
-// write of a day. They take "today" from the Clock (AD-5). Every habit is tracked as yes or no.
+// The Habit rules (architecture notes): what the page sees of an account's habits; creating, editing, archiving,
+// restoring, deleting and ordering a habit; and every write of a day. They take "today" from the Clock (AD-5). Every
+// habit is tracked as yes or no. An archived habit is in the list of archived habits only, not in the list of today's
+// habits nor in the history view (use case 6; spec.md, "Build step 3, slice 4").
 
 const SHOWN_DAYS = 7;
 /** The week bars of the list of today's habits, one per week, weeks starting on Monday (rule 2). */
@@ -30,7 +32,7 @@ export type HabitDays = HabitLook & {
 
 /**
  * What the page shows: who is signed in (null for the tracer's fixed user), today in the account's time zone, and the
- * account's habits in the order of its list of today's habits, the habit created last first.
+ * account's habits that are not archived, in the order of its list of today's habits.
  */
 export type TodayView = { email: string | null; today: Day; timeZone: string; habits: HabitDays[] };
 
@@ -42,10 +44,11 @@ function changeableDays(today: Day): { oldest: Day; newest: Day } {
   return { oldest: sameDateAYearBefore(today), newest: today };
 }
 
-/** The account's habits in the order of its list of today's habits. */
-async function habitsOf(account: Account): Promise<HabitLook[]> {
+/** The account's habits that are not archived, or with `archived` those that are, in the order of its list. */
+async function habitsOf(account: Account, { archived = false } = {}): Promise<HabitLook[]> {
   const { rows } = await db().query(
-    "SELECT id, name, colour, icon FROM habits WHERE account_id = $1 ORDER BY position", [account.id]);
+    "SELECT id, name, colour, icon FROM habits WHERE account_id = $1 AND archived = $2 ORDER BY position",
+    [account.id, archived]);
   return rows;
 }
 
@@ -103,10 +106,10 @@ export async function todayView(account: Account): Promise<TodayView> {
 
 /**
  * One page of the history view (use case 3; rule 4): today in the account's time zone; the days shown, `first` to
- * `last`; every habit, in the order of the list of today's habits, with each of those days, oldest first; and where
- * to step: `earlier` and `later` are the `end` to ask for the page before and after, or null when this page reaches
- * one year before today, or today. A day before a habit was created is a day not done (spec.md, "Build step 3, slice
- * 2", point 4).
+ * `last`; every habit that is not archived, in the order of the list of today's habits, with each of those days, oldest
+ * first; and where to step: `earlier` and `later` are the `end` to ask for the page before and after, or null when this
+ * page reaches one year before today, or today. A day before a habit was created is a day not done (spec.md, "Build
+ * step 3, slice 2", point 4).
  */
 export type HistoryView = {
   today: Day;
@@ -146,14 +149,18 @@ export async function historyView(account: Account, end?: Day): Promise<HistoryV
   };
 }
 
-/** A habit as a user asks for it, checked: a name of 1 to NAME_MAX_CHARACTERS, and a colour and an icon of ours. */
-export type NewHabit = { name: string; colour: Colour; icon: Icon };
+/**
+ * A habit's name, colour and icon as a user asks for them, checked: a name of 1 to NAME_MAX_CHARACTERS, and a colour and
+ * an icon of ours.
+ */
+export type HabitChoices = { name: string; colour: Colour; icon: Icon };
 
 /**
- * Checks what a request asks a new habit to be (use case 1). The name is trimmed, and its characters are counted as
- * Unicode code points, as the database's check on the name counts them. Gives the habit, or why it is refused.
+ * Checks the name, colour and icon a request asks a habit to have, when it is created (use case 1) and when it is
+ * edited (use case 6), by the same rules. The name is trimmed, and its characters are counted as Unicode code points, as
+ * the database's check on the name counts them. Gives the choices, or why they are refused.
  */
-export function newHabitFrom(body: Record<string, unknown> | undefined): NewHabit | { refused: string } {
+export function habitChoicesFrom(body: Record<string, unknown> | undefined): HabitChoices | { refused: string } {
   const { name: asked, colour, icon } = body ?? {};
   const name = typeof asked === "string" ? asked.trim() : "";
   if (name === "") return { refused: "a name is required" };
@@ -163,36 +170,131 @@ export function newHabitFrom(body: Record<string, unknown> | undefined): NewHabi
   return { name, colour, icon };
 }
 
+const EDITABLE = ["name", "colour", "icon"];
+
 /**
- * Creates a habit for the account, first in its list of today's habits (use case 1). Two habits may have the same name.
- * The account's row is locked while the habit takes its place, so two creations at once take two places.
+ * Checks what a request asks an edit of a habit to change: its name, colour and icon, all three, and nothing else. The
+ * tracking mode is fixed when the habit is created (rule 5c), so a request that names anything more is refused whole.
  */
-export async function createHabit(account: Account, habit: NewHabit): Promise<void> {
-  const client = await db().connect();
-  try {
-    await client.query("BEGIN");
+export function editFrom(body: Record<string, unknown> | undefined): HabitChoices | { refused: string } {
+  if (Object.keys(body ?? {}).some((key) => !EDITABLE.includes(key))) {
+    return { refused: "only a habit's name, colour and icon can be changed" };
+  }
+  return habitChoicesFrom(body);
+}
+
+/**
+ * Creates a habit for the account, first in its list of today's habits (use case 1), archived habits counted, so a new
+ * habit also comes before any habit restored later. Two habits may have the same name. The account's row is locked while
+ * the habit takes its place, so two creations at once take two places.
+ */
+export async function createHabit(account: Account, habit: HabitChoices): Promise<void> {
+  await transaction(async (client) => {
     await client.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [account.id]);
     await client.query(
       `INSERT INTO habits (account_id, name, colour, icon, position)
        SELECT $1, $2, $3, $4, COALESCE(MIN(position), 1) - 1 FROM habits WHERE account_id = $1`,
       [account.id, habit.name, habit.colour, habit.icon]);
-    await client.query("COMMIT");
-  } catch (error) {
-    await client.query("ROLLBACK");
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }
 
-export type DayChange = { ok: true } | { ok: false; reason: "no-such-habit" | "out-of-reach" | "no-longer-today" };
+/** A habit's id is a UUID; anything else names no habit. */
+export function isHabitId(text: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(text);
+}
+
+/**
+ * Why a change to one habit was refused: the account has no such habit (or it was deleted); the habit is archived, so it
+ * cannot be checked in or edited until it is restored (spec.md, "Build step 3, slice 4", point 5); or it is not
+ * archived, so it cannot be deleted (rule 14).
+ */
+export type HabitRefusal = "no-such-habit" | "archived" | "not-archived";
+export type HabitChange = { ok: true } | { ok: false; reason: HabitRefusal };
+
+/** Whether the account's habit is archived, or null when the account has no such habit. */
+async function isArchived(account: Account, habitId: string): Promise<boolean | null> {
+  const { rows } = await db().query(
+    "SELECT archived FROM habits WHERE id = $1 AND account_id = $2", [habitId, account.id]);
+  return rows.length === 0 ? null : rows[0].archived;
+}
+
+/** The refusal of a change that only a habit archived, or only one not archived, may take. */
+async function refusalOf(account: Account, habitId: string): Promise<HabitChange> {
+  const archived = await isArchived(account, habitId);
+  if (archived === null) return { ok: false, reason: "no-such-habit" };
+  return { ok: false, reason: archived ? "archived" : "not-archived" };
+}
+
+/** Gives a habit that is not archived the name, colour and icon asked; it keeps its place and its days (use case 6). */
+export async function editHabit(account: Account, habitId: string, choices: HabitChoices): Promise<HabitChange> {
+  const { rowCount } = await db().query(
+    "UPDATE habits SET name = $3, colour = $4, icon = $5 WHERE id = $1 AND account_id = $2 AND NOT archived",
+    [habitId, account.id, choices.name, choices.colour, choices.icon]);
+  return rowCount === 1 ? { ok: true } : refusalOf(account, habitId);
+}
+
+/**
+ * Archives a habit, or restores it with `archived` false; either is done once, and asked again changes nothing more. The
+ * habit keeps its days and its position, so restored it is back where it was among the habits around it.
+ */
+export async function setArchived(account: Account, habitId: string, archived: boolean): Promise<HabitChange> {
+  const { rowCount } = await db().query(
+    "UPDATE habits SET archived = $3 WHERE id = $1 AND account_id = $2", [habitId, account.id, archived]);
+  return rowCount === 1 ? { ok: true } : { ok: false, reason: "no-such-habit" };
+}
+
+/** Deletes an archived habit with all its days, for good (rule 14): the database removes its day records with it. */
+export async function deleteHabit(account: Account, habitId: string): Promise<HabitChange> {
+  const { rowCount } = await db().query(
+    "DELETE FROM habits WHERE id = $1 AND account_id = $2 AND archived", [habitId, account.id]);
+  return rowCount === 1 ? { ok: true } : refusalOf(account, habitId);
+}
+
+/** The list of archived habits, in the order they had in the list of today's habits. */
+export type ArchivedView = { habits: HabitLook[] };
+
+export async function archivedView(account: Account): Promise<ArchivedView> {
+  return { habits: await habitsOf(account, { archived: true }) };
+}
+
+/**
+ * Puts the list of today's habits in the order of `habitIds`, which must name each habit of that list once, archived
+ * habits not included: otherwise the list has changed since the page showed it, as after a habit was created in another
+ * tab, and nothing changes ("list-changed"). The habits take the positions they held between them, so an archived
+ * habit keeps its place among them.
+ */
+export async function reorderHabits(
+  account: Account, habitIds: string[],
+): Promise<{ ok: true } | { ok: false; reason: "list-changed" }> {
+  return transaction(async (client) => {
+    await client.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [account.id]);
+    const { rows } = await client.query(
+      "SELECT id, position FROM habits WHERE account_id = $1 AND NOT archived ORDER BY position", [account.id]);
+    const listed = new Set<string>(rows.map((row) => row.id));
+    const asked = new Set(habitIds);
+    if (asked.size !== habitIds.length || asked.size !== listed.size || !habitIds.every((id) => listed.has(id))) {
+      return { ok: false, reason: "list-changed" };
+    }
+    await client.query(
+      `UPDATE habits h SET position = asked.position
+         FROM unnest($2::uuid[], $3::int[]) AS asked (id, position)
+        WHERE h.id = asked.id AND h.account_id = $1`,
+      [account.id, habitIds, rows.map((row) => row.position)]);
+    return { ok: true };
+  });
+}
+
+export type DayChange =
+  | { ok: true }
+  | { ok: false; reason: "no-such-habit" | "archived" | "out-of-reach" | "no-longer-today" };
 
 /**
  * Marks a habit done or not done on a day, through the one write of a day's record (AD-6): done stores amount 1,
  * creating the record or keeping the one there, so a tab that is behind never undoes a check-in (rule 5); not done
  * removes it. Any day from one year before today to today can change, days before the habit was created included, and
  * no other (rule 4): "out-of-reach". With `forToday`, a tap on the list of today's habits for the day it showed as
- * today, only that day can change, and once it has ended nothing is stored: "no-longer-today".
+ * today, only that day can change, and once it has ended nothing is stored: "no-longer-today". An archived habit's
+ * days cannot change until it is restored: "archived".
  */
 export async function setDone(
   account: Account, habitId: string, date: Day, done: boolean, { forToday = false } = {},
@@ -201,8 +303,9 @@ export async function setDone(
   const { oldest, newest } = changeableDays(now);
   if (date < oldest || date > newest) return { ok: false, reason: "out-of-reach" };
   if (forToday && date !== now) return { ok: false, reason: "no-longer-today" };
-  const owned = await db().query("SELECT 1 FROM habits WHERE id = $1 AND account_id = $2", [habitId, account.id]);
-  if (owned.rowCount === 0) return { ok: false, reason: "no-such-habit" };
+  const archived = await isArchived(account, habitId);
+  if (archived === null) return { ok: false, reason: "no-such-habit" };
+  if (archived) return { ok: false, reason: "archived" };
   if (done) {
     await db().query(
       `INSERT INTO day_records (habit_id, day, amount) VALUES ($1, $2, 1)

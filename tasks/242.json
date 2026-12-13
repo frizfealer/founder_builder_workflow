@@ -23,10 +23,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 682701,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-13",
   "summary": {
     "why": "Once you use the tracker daily, a habit's name or colour will need changing, an old habit will need putting away without losing its history, and the list will need ordering; none of that exists yet. Missing, not broken; if dropped, a habit can never be changed or removed after it is created.",
     "what": [
@@ -45,5 +48,55 @@
     "low": 394028,
     "high": 762292
   },
-  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. The owner answered the questions on 2026-12-13; Claude in chat wrote them into spec.md; the owner agreed to Ready (2026-12-13), which Claude in chat set on 2026-12-13 after task 249 merged."
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. The owner answered the questions on 2026-12-13; Claude in chat wrote them into spec.md; the owner agreed to Ready (2026-12-13), which Claude in chat set on 2026-12-13 after task 249 merged.",
+  "decided_for_you": [
+    {
+      "chosen": "an archived habit keeps its position, and a reorder gives the moved habits only the positions they already held, so a restored habit returns between the same neighbours",
+      "rejected": "storing its index at archive time",
+      "why": "the builder read the owner's point 3 ('the place it had in the list') as among its neighbours; review 242-1 found line (2) holds.",
+      "would_change": "the owner reading 'place' as an absolute index in the list."
+    },
+    {
+      "chosen": "PUT /api/habits/order takes the full list of active ids, and a stale list gets 409 and changes nothing",
+      "rejected": "a per-habit move endpoint",
+      "why": "one idempotent call, and a page that is behind cannot scramble the order.",
+      "would_change": "task 243 or a later app needing single moves."
+    },
+    {
+      "chosen": "the edit endpoint refuses any key other than name, colour and icon; the API has no tracking-mode field until step 6",
+      "rejected": "adding a tracking field to the API now",
+      "why": "every habit is yes-or-no until step 6, so rule 5c is met by refusing the key; the handover says how a scenario reads it.",
+      "would_change": "task 243 needing an API field to read the tracking mode."
+    },
+    {
+      "chosen": "the fix pass corrected the handover's line on a failed move to say the list goes back to the order the page showed; the code still does not reload the server's order after a 409",
+      "rejected": "changing the code to reload the order on a 409",
+      "why": "a behaviour change beyond a minor fix, with no browser test to cover it; it shows only with two tabs open, and the re-check passed.",
+      "would_change": "a user hitting 'Please try again' with one tab, or the owner wanting the reload; it would be a small product task."
+    },
+    {
+      "chosen": "the arrow-key test reads the real onKeyDown handlers from the server-rendered element tree, with no new dependency",
+      "rejected": "adding happy-dom as a dev dependency",
+      "why": "the permission system refused the install, and a test of a pure function would not catch the handle's wiring breaking.",
+      "would_change": "a DOM test environment being approved."
+    },
+    {
+      "chosen": "I ran checks.py verify myself after the builder had run it on its own branch",
+      "rejected": "taking the builder's run as the record",
+      "why": "the builder never verifies its own work, and my run replaced its record on the same commit.",
+      "would_change": "nothing; the record is the manager's run."
+    },
+    {
+      "chosen": "no advisor (job c) on the builders' decisions",
+      "rejected": "asking whether a line still proves what it was written to prove",
+      "why": "no decision changed a line's input, threshold or what counts as a pass.",
+      "would_change": "a decision that did."
+    },
+    {
+      "chosen": "left open: restore/route.ts:5 is about 140 characters long, found by the re-check after the one fix pass",
+      "rejected": "a second fix pass",
+      "why": "the skill allows one fix pass; what is open after it stays in the review file.",
+      "would_change": "nothing; no formatter checks line length."
+    }
+  ]
 }

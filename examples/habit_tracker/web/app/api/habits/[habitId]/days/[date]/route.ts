@@ -1,17 +1,16 @@
 import { withAccount } from "../../../../../../lib/account";
 import { isDay } from "../../../../../../lib/days";
-import { setDone, todayView } from "../../../../../../lib/habits";
+import { isHabitId, setDone, todayView } from "../../../../../../lib/habits";
 import { jsonObject, refuse } from "../../../../../../lib/http";
 import { checkInsFail } from "../../../../../../lib/test-switches";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { refuseChange } from "../../../one-habit";
 
 // PUT /api/habits/{habitId}/days/{YYYY-MM-DD} with { "done": true | false }: marks the habit done or not done on that
 // day, any day from one year before today to today (spec.md, rule 4). With "forToday": true, as the list of today's
 // habits sends a tap, the day must still be today. Answers 200 with the TodayView after the change, 400 for a body
 // without a boolean "done" or with a "forToday" that is not a boolean, 401 with no one signed in, 404 for a habit the
-// account does not have, 409 with "forToday" for a day that is no longer today, 422 for a day before one year before
-// today or after today, and 503, storing nothing, while a test has made check-ins fail
+// account does not have, 409 for an archived habit and, with "forToday", for a day that is no longer today, 422 for a
+// day before one year before today or after today, and 503, storing nothing, while a test has made check-ins fail
 // (app/api/test/failing-check-ins).
 export async function PUT(request: Request, { params }: { params: Promise<{ habitId: string; date: string }> }) {
   return withAccount(request, "/api/habits/{habitId}/days/{date}", async (account) => {
@@ -21,14 +20,15 @@ export async function PUT(request: Request, { params }: { params: Promise<{ habi
       return refuse(
         400, 'the body must be { "done": true } or { "done": false }, and "forToday", if given, true or false');
     }
-    if (!UUID.test(habitId)) return refuse(404, "no such habit");
+    if (!isHabitId(habitId)) return refuseChange("no-such-habit");
     if (!isDay(date)) return refuse(404, "a day is written YYYY-MM-DD");
     if (checkInsFail()) return refuse(503, "the check-in cannot be saved just now");
     const change = await setDone(account, habitId, date, body.done, { forToday: body.forToday === true });
     if (!change.ok) {
       switch (change.reason) {
         case "no-such-habit":
-          return refuse(404, "no such habit");
+        case "archived":
+          return refuseChange(change.reason);
         case "no-longer-today":
           return refuse(409, "that day is no longer today");
         case "out-of-reach":
