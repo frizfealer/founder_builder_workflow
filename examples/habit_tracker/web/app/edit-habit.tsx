@@ -3,8 +3,7 @@
 import { HabitDialog, HabitForm, type FormAction, type HabitAsked } from "./new-habit";
 
 // The dialog "Edit habit" that the button "Edit" of a habit's row opens (use case 6; spec.md, "Build step 3, slice 4",
-// point 1): the habit's name, colour and icon, and no choice of how it is tracked, since that is fixed when the habit is
-// created (rule 5c); "Save", "Cancel", and "Archive".
+// point 1): the habit's name, colour and icon, and no choice of how it is tracked; "Save", "Cancel", and "Archive".
 
 /**
  * Shown while `habit` is given, starting from its name, colour and icon. `save` and `archive` answer as a FormAction

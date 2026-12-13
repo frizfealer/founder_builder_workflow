@@ -3,10 +3,9 @@ import { jsonObject, refuse } from "../../../../lib/http";
 import { refuseChange, withHabit, type HabitParams } from "../one-habit";
 
 // PUT /api/habits/{habitId} with { "name": "Read a book", "colour": "blue", "icon": "book" }: edits a habit's name,
-// colour and icon, by the rules of POST /api/habits (use case 6). It keeps its place and its days. Answers 200 with the
-// TodayView after the change; 400 with why for a name, a colour or an icon refused, or for a body naming anything else,
-// since the tracking mode is fixed when the habit is created (rule 5c); 404 for a habit the account does not have; 409
-// for an archived habit; 401 with no one signed in.
+// colour and icon, by the rules of POST /api/habits (use case 6). Answers 200 with the TodayView after the change; 400
+// with why for a name, a colour or an icon refused, or for a body naming anything else (editFrom); 404 for a habit the
+// account does not have; 409 for an archived habit; 401 with no one signed in.
 export async function PUT(request: Request, context: HabitParams) {
   return withHabit(request, "/api/habits/{habitId}", context, async (account, habitId) => {
     const choices = editFrom(await jsonObject(request));

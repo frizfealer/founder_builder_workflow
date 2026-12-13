@@ -19,7 +19,6 @@ type Habit = { id: string; name: string; colour: string; icon: string };
 
 let emails = 0;
 
-/** A user with these habits, the first named first in the list of today's habits, all green with the book. */
 function userWith(habits: string[]): Promise<Visitor> {
   emails += 1;
   return newUser(`habit-list.${emails}`, NOW, habits);

@@ -8,8 +8,7 @@ import { streaksOf, type Streaks } from "./streaks";
 // The Habit rules (architecture notes): what the page sees of an account's habits; creating, editing, archiving,
 // restoring, deleting and ordering a habit; and every write of a day. They take "today" from the Clock (AD-5). Every
 // habit is tracked as yes or no. An archived habit is in the list of archived habits only, not in the list of today's
-// habits nor in the history view, and it keeps its days and its position, so that restoring it puts it back in its place
-// (use case 6; spec.md, "Build step 3, slice 4").
+// habits nor in the history view (use case 6; spec.md, "Build step 3, slice 4").
 
 const SHOWN_DAYS = 7;
 /** The week bars of the list of today's habits, one per week, weeks starting on Monday (rule 2). */
@@ -244,10 +243,7 @@ export async function setArchived(account: Account, habitId: string, archived: b
   return rowCount === 1 ? { ok: true } : { ok: false, reason: "no-such-habit" };
 }
 
-/**
- * Deletes an archived habit with all its days, for good (rule 14): the database removes its day records with it. A
- * habit that is not archived is refused, whatever the request asked.
- */
+/** Deletes an archived habit with all its days, for good (rule 14): the database removes its day records with it. */
 export async function deleteHabit(account: Account, habitId: string): Promise<HabitChange> {
   const { rowCount } = await db().query(
     "DELETE FROM habits WHERE id = $1 AND account_id = $2 AND archived", [habitId, account.id]);

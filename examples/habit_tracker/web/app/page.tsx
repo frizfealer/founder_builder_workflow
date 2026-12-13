@@ -88,8 +88,8 @@ export default function TodayPage() {
   }
 
   /**
-   * Sends a change asked in a habit's form and shows the view the server answers. Gives null once it is done, or the
-   * message the form shows when it is not, starting with `notDone`, as "The habit was not created".
+   * Sends a change asked in a habit's form and shows the view the server answers. Answers as a FormAction does, its
+   * message starting with `notDone`, as "The habit was not created".
    */
   async function fromForm(change: () => Promise<TodayView>, notDone: string): Promise<string | null> {
     try {

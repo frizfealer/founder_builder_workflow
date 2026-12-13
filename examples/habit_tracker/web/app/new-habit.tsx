@@ -16,8 +16,8 @@ const capitalised = (word: string) => word[0].toUpperCase() + word.slice(1);
 
 /**
  * A modal dialog named by the heading whose id is `titleId`, shown while `open`. Its form is made anew at each opening,
- * so it starts from what it is given; showModal() puts the focus on its first field, the name. `onClose` is called when
- * the user closes the dialog.
+ * so it starts from what it is given; showModal() puts the focus on its first field, the name. `onClose` is called each
+ * time the dialog closes: when the user closes it, and also when `open` turns false, as after a habit is created.
  */
 export function HabitDialog({ open, titleId, onClose, children }: {
   open: boolean;
@@ -40,7 +40,10 @@ export function HabitDialog({ open, titleId, onClose, children }: {
   );
 }
 
-/** Answers null once the server has taken the request, or the message to show in the form when it has not. */
+/**
+ * Answers the message to show in the form when the request was not done, or null when the form has nothing to show:
+ * the server has taken the request, or the sign-in has ended and the page has left the form.
+ */
 export type FormAction = () => Promise<string | null>;
 
 /**
@@ -119,7 +122,7 @@ export function HabitForm({ title, titleId, start, submitLabel, submit, cancel, 
   );
 }
 
-/** The dialog "New habit", which starts empty, with Green and Book chosen; `create` answers as a FormAction does. */
+/** The dialog "New habit"; `create` answers as a FormAction does. */
 export function NewHabitDialog({ open, create, onClose }: {
   open: boolean;
   create: (habit: HabitAsked) => Promise<string | null>;

@@ -9,7 +9,7 @@ export type HabitParams = { params: Promise<{ habitId: string }> };
 
 /**
  * Runs `act` for the request's account and the habit its path names, as withAccount does; a path whose id cannot be a
- * habit's answers 404. `route` is the endpoint's path pattern, as withAccount logs it.
+ * habit's answers 404.
  */
 export function withHabit(
   request: Request,
@@ -19,7 +19,7 @@ export function withHabit(
 ): Promise<Response> {
   return withAccount(request, route, async (account) => {
     const { habitId } = await params;
-    if (!isHabitId(habitId)) return refuse(404, "no such habit");
+    if (!isHabitId(habitId)) return refuseChange("no-such-habit");
     return act(account, habitId);
   });
 }

@@ -205,12 +205,12 @@ up (opening `/` once signed in, or `GET /api/today`). There is no test switch fo
 - the link (role `link`) "History", at the top right, which opens the history view (see "The history view and past
   days"), and beside it the link "Archived habits" (see "Editing, archiving, deleting and ordering habits");
 - the heading (level 1), today's date, as `Thursday 5 March`;
-- when the account has a habit: the text `2 of 3 done today` (how many habits are done today, of how many), and the
-  button "New habit";
-- when it has none, instead of that line and of the list: an invitation, a region named by its heading (level 2)
-  "Start your first habit", with the text "Create a habit with a name, a colour and an icon, then tap its circle here
-  on each day you do it." and the button "New habit". There is then no list "Today's habits". One button "New habit"
-  is on the page at a time;
+- when the account has a habit that is not archived: the text `2 of 3 done today` (how many habits are done today, of
+  how many), and the button "New habit";
+- when it has none that is not archived, instead of that line and of the list: an invitation, a region named by its
+  heading (level 2) "Start your first habit", with the text "Create a habit with a name, a colour and an icon, then tap
+  its circle here on each day you do it." and the button "New habit". There is then no list "Today's habits". One
+  button "New habit" is on the page at a time;
 - the list "Today's habits" (role `list`), one item (role `listitem`) per habit that is not archived, in the list's
   order: the habit created last comes first, checking a habit in or undoing it moves no habit, and the user moves
   habits as "Editing, archiving, deleting and ordering habits" says. Each item holds:
@@ -228,7 +228,8 @@ up (opening `/` once signed in, or `GET /api/today`). There is no test switch fo
     Monday at the left, as `8 Dec`, and `this week` at the right (spec.md, "Build step 3, slice 1", point 7);
   - at its left, the handle (role `button`) named `Move Read`, and at its right the button `Edit Read`, seen as "Edit"
     (see "Editing, archiving, deleting and ordering habits");
-- the note "Each bar is one week of the last 13, from Monday: the taller, the more days done.", when there is a habit;
+- the note "Each bar is one week of the last 13, from Monday: the taller, the more days done.", when there is a habit
+  that is not archived;
 - the status line (role `status`);
 - at the foot, "Signed in as" with "Sign out" (see "Sign-in"), and the field "Time zone" with "Save time zone".
 
@@ -536,8 +537,8 @@ arrow key on the handle, to move it in the list.`
 - **When it is stored.** While the server has not answered a move, every round button of the list is disabled and every
   handle is marked disabled (`aria-disabled="true"`, which Playwright's `toBeEnabled()` reads as disabled), and a drag or
   a key on a handle does nothing. So before the next move, wait until a handle is enabled again; a move has then been
-  stored, or has failed. When it fails, the list goes back to the order the server holds and the status line says
-  `The order was not saved. Please try again.` for 5 seconds.
+  stored, or has failed. When it fails, the list goes back to the order the page showed before the move and the status
+  line says `The order was not saved. Please try again.` for 5 seconds.
 - "When the user opens the habit tracker again" is a new tab or a reload: the list shows the order the server holds.
 
 **Through the HTTP API,** acting for the signed-in user as in "Through the HTTP API" of "Sign-in". The `<id>` is the

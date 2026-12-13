@@ -58,8 +58,9 @@ const sameOrder = (a: string[], b: string[]) => a.join() === b.join();
 
 /**
  * The list of today's habits, each row's button calling `tap` with the habit and whether it is now done, its "Edit"
- * calling `edit` with the habit, and its handle calling `reorder` with every habit's id in the order the user moved
- * them to, once a drag ends or an arrow key is pressed; or, when `habits` is empty, the invitation to create one, with
+ * calling `edit` with the habit, and its handle calling `reorder` with every habit's id in the new order when a drag
+ * ends in an order other than the one it began in, or when an arrow key moves the habit one place, which it does not
+ * past the top or the bottom of the list; or, when `habits` is empty, the invitation to create one, with
  * `newHabitButton` as the way to create it. While `saving`, a row's buttons and its handle do nothing; the handle is
  * marked disabled (aria-disabled) and not made so, so that it keeps the focus.
  */

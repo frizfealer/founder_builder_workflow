@@ -7,7 +7,9 @@ import { useEffect, useRef } from "react";
 
 /**
  * A modal dialog named by `question`, shown while it is given, with the buttons "Cancel", which has the focus, and
- * `confirmLabel`. Only a click on `confirmLabel` calls `confirm`; "Cancel" or the Escape key calls `cancel`.
+ * `confirmLabel`. Only a click on `confirmLabel` calls `confirm`. `cancel` is called on "Cancel", on the Escape key, and
+ * each time the dialog closes, as when `question` turns null after a confirmed change: it may be called more than once,
+ * so it should do no more than clear the question.
  */
 export function ConfirmDialog({ question, confirmLabel, busy, confirm, cancel }: {
   question: string | null;
