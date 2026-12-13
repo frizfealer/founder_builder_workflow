@@ -1,8 +1,7 @@
 // The switches of a local or test run, which the live product never has: the movable clock (lib/clock.ts, AD-5), a
 // failure forced on check-ins, as the scenarios of rule 12 need (DECISIONS.md: "the failures a scenario needs are
-// forced by switches on it"), acting for the tracer's fixed user while no one is signed in, and giving a new account
-// the habit "Read" (spec.md, "Build step 3, slice 1", answer 6). A switch only forces a failure, moves the clock,
-// stands for a signed-in user or sets what a new account starts with; it never replaces a rule.
+// forced by switches on it"), and acting for the tracer's fixed user while no one is signed in. A switch only forces a
+// failure, moves the clock or stands for a signed-in user; it never replaces a rule.
 //
 // They work only while the setting SETTING is "on", which `npm run start:local` and the tests turn on. Should the
 // setting be on in a Render service, where Render sets RENDER, every use of a switch throws. The stand-ins for Google
@@ -14,11 +13,9 @@ const SETTING = "HABIT_TRACKER_TEST_SWITCHES";
 const shared = globalThis as typeof globalThis & {
   habitTrackerFailingCheckIns?: { on: boolean };
   habitTrackerFixedUser?: { on: boolean };
-  habitTrackerReadForNewAccounts?: { on: boolean };
 };
 const failingCheckIns = (shared.habitTrackerFailingCheckIns ??= { on: false });
 const fixedUser = (shared.habitTrackerFixedUser ??= { on: true });
-const readForNewAccounts = (shared.habitTrackerReadForNewAccounts ??= { on: true });
 
 /** Whether the test switches work. Throws when the setting is on in a Render service. */
 export function testSwitchesAreOn(): boolean {
@@ -53,15 +50,4 @@ export function actForFixedUser(on: boolean): void {
 /** Whether a request with no signed-in account acts for the fixed user: never without the setting, as live. */
 export function actsForFixedUser(): boolean {
   return testSwitchesAreOn() && fixedUser.on;
-}
-
-/** Whether a new account starts with the habit "Read". On from the start of a local or test run. */
-export function giveNewAccountsRead(on: boolean): void {
-  assertTestSwitchesAreOn();
-  readForNewAccounts.on = on;
-}
-
-/** Whether a new account starts with the habit "Read": never without the setting, so live a new account has none. */
-export function newAccountsGetRead(): boolean {
-  return testSwitchesAreOn() && readForNewAccounts.on;
 }

@@ -30,8 +30,7 @@ scenario can only be a visitor who is not signed in (see "Sign-in").
 
 Every `npm run start:local` makes a new, empty database on a Postgres server of its own, holding the fixed user and its
 one habit with no check-in, and no one who has signed in. Its stand-ins have sent no email, Google confirms no
-account, and every test switch is as a fresh start has it: among them, a new account starts with the habit "Read" (see
-"Creating habits and the main screen"). Stopping the command throws the server and the database away. So a fresh database is a
+account, and every test switch is as a fresh start has it. Stopping the command throws the server and the database away. So a fresh database is a
 fresh start: stop the product and start it again. There is no way to empty the database of a running product.
 
 ## Moving the clock
@@ -122,9 +121,8 @@ text in it starting with `http`, and it starts with the product's address follow
   screen shows.
 - The same email address through Google and through a link is one account, with the same habits and time zone. Case
   does not matter: `Ana@Example.com` is `ana@example.com`.
-- A new account starts with no habit, as on the live product, and is invited to create one. Under
-  `npm run start:local` it starts instead with one habit, "Read", green with the book, tracked as yes or no and not done
-  on any day, as the fixed user's, until a test switch turns that off (see "Creating habits and the main screen").
+- A new account starts with no habit, as on the live product, and is invited to create one (see "Creating habits and
+  the main screen").
 
 **The browser's time zone.** A new account takes its time zone from the browser, at the first request after sign-up:
 the page sends the browser's IANA time zone with each request, in the header `Time-Zone`. Set the browser's time zone
@@ -184,27 +182,28 @@ The same through the HTTP API, for a Given that need not go through the page:
   the product does not act for the fixed user (see "Sign-in").
 - `PUT /api/habits/<id>/days/<today, YYYY-MM-DD>` with `{"done": true}` or `{"done": false}` marks the habit done or not
   done today, and answers 200 with the same body as `GET /api/today`. `{"done": true}` on a day already done keeps it
-  done. A day other than today answers 422: past days come with a later slice.
+  done. The same request marks or clears any day from one year before today to today, and answers 422 for a day older
+  than that or after today: see "The history view and past days".
+- The page's own tap sends `{"done": true or false, "forToday": true}`: with `"forToday": true` the day must still be today, and
+  a day that is no longer today, as from a page left open past midnight, answers 409 with
+  `{"error": "that day is no longer today"}` and stores nothing.
 
-**Not built in this slice:** past days, and habits tracked by count or measure, so the two-tab scenario of a count
-habit cannot run yet.
+**Not built yet:** habits tracked by count or measure, so the two-tab scenario of a count habit cannot run yet.
 
 ## Creating habits and the main screen (use cases 1 and 3; spec.md, "Build step 3, slice 1")
 
 **What must be true first:** the product is up, and the user is signed in (or, under `npm run start:local`, is the
-fixed user). For a Given such as "the user has no habits", the user's account must start empty: turn off the switch
-below before the user signs up.
+fixed user).
 
-**What a new account starts with.** On the live product, and under `npm run start:local` once the switch is off, a new
-account starts with no habit. Under `npm run start:local` a new account starts with one habit, "Read", green with the
-book, until `PUT /api/test/read-for-new-accounts` with `{"on": false}`; from then on every account made starts with no
-habit, until `{"on": true}`. It answers 200 with `{"on": <the value sent>}`, 400 for any other body, and 404 on the live
-product. A fresh start has it on. An account is made at the user's first request after signing up (opening `/` once
-signed in, or `GET /api/today`), so the switch must be off at that moment; an account made earlier keeps its "Read".
-The switch is for the earlier scenarios' Givens and goes when they create "Read" themselves (task 237).
+**What a new account starts with.** A new account starts with no habit, under `npm run start:local` as on the live
+product. A Given that names a habit creates it (below). An account is made at the user's first request after signing
+up (opening `/` once signed in, or `GET /api/today`). There is no test switch for what a new account starts with:
+`PUT /api/test/read-for-new-accounts` answers 404.
 
 **The main screen,** the page at `/` for someone signed in, from top to bottom:
 
+- the link (role `link`) "History", at the top right, which opens the history view (see "The history view and past
+  days");
 - the heading (level 1), today's date, as `Thursday 5 March`;
 - when the account has a habit: the text `2 of 3 done today` (how many habits are done today, of how many), and the
   button "New habit";
@@ -282,6 +281,110 @@ name or one of spaces only, `{"error": "a name has up to 50 characters"}` for a 
 not count), and an error naming the choices for a colour or an icon not offered; and 401 with no one signed in. A name
 counts its characters as Unicode code points: `"😀"` is one. Two habits may have the same name. To give a user the
 habits "Walk" and "Stretch", in that order, create "Stretch" first, then "Walk".
+
+## The history view and past days (use cases 3 and 4; rule 4; spec.md, "Build step 3, slice 2")
+
+**What must be true first:** the product is up; the user is signed in (or, under `npm run start:local`, is the fixed
+user); the clock is at the scenario's today, moved there before the page is opened or with a reload after; and the
+habits and the days done are as the Givens say, made through the HTTP API below. A past day is marked through the HTTP
+API with the clock at today: there is no need to move the clock to that day.
+
+A Given that moves today far on, such as "the day has become Tuesday 29 February 2028" from Thursday 5 March 2026, must
+keep the sign-in alive: a sign-in ends 30 days after the last visit by the product's clock (see "Sign-in"). Move the
+clock on less than 30 days at a time, with a visit (`GET /api/today` with the browser's cookies) after each move.
+
+**Opening it and leaving it.** On the main screen, click the link (role `link`) "History", at the top right above the
+date. The history view opens as a page of its own at `/history`; going to `/history` opens it too. Its link "Today",
+at its top right, leads back to the main screen at `/`. A visitor who is not signed in sees the sign-in screen at
+`/history` too. The view is shown once its heading "History" and its first habit's row are there.
+
+**What it shows,** from top to bottom, in the look of `prototype/version-b.png`:
+
+- the heading (level 1) "History", and beside it the days shown, as `6 December 2025 to 5 March 2026`; on the page that
+  ends today it goes on with how many habits are done today, as `6 December 2025 to 5 March 2026, 1 of 2 done today`;
+- the link "Today";
+- the buttons "Earlier 90 days" and "Later 90 days" (below);
+- the sheet, whose dates across the top are drawn for the eye and hidden from screen readers (`aria-hidden`): the word
+  "Today" over today's column, a month's short name where each month starts and over the first day shown, the first
+  name and each January's with its year (`Dec 2025`, `Jan 2026`, `Feb`, `Mar`), and the day of the month over each
+  Monday (`8`, `15`, ...);
+- under the dates, a bar for each day shown of how many habits were done that day: an image (role `img`) named
+  `Habits done each day, oldest first: ` followed by one number per day shown, as `0, 2, 1, ..., 1`;
+- one row per habit, every habit the account has, in the order of the list of today's habits. A row is a group (role
+  `group`) named exactly by the habit's name. It holds the habit's name, one button per day shown, oldest first, and
+  the habit's share of the days shown that are done, rounded to a whole percent: seen as `62%`, read by a screen reader
+  as `62% of these days done`. Two habits of the same name have two rows of the same name, told apart by their place;
+- the key "A stroke is a day done, a dot a day not done. The shaded column is today. Tap a day to mark it done, and tap
+  it again to clear it.";
+- the status line (role `status`), empty until a message below.
+
+With no habit, there is no sheet: instead of it, the text `No habit yet. Create one on the main screen, under “Today”.`
+
+**A day's button** is named `<habit>, <weekday> <day> <month> <year>`, as `Read, Monday 2 March 2026`, and is pressed
+(`aria-pressed="true"`) when the habit is done that day, not pressed (`"false"`) when it is not. Its tooltip (`title`)
+is the full date, as `Monday 2 March 2026`. It is seen as a stroke in the habit's colour when done and a small grey dot
+when not; today's column is shaded, and today not done is a small ring in the habit's colour. A day before the habit was
+created is a day not done, like any other.
+
+**Reading a day as done or not done.** In the habit's row, the day's button is pressed or not:
+`page.getByRole('group', { name: 'Read', exact: true }).getByRole('button', { name: 'Read, Monday 2 March 2026', exact: true, pressed: true })`
+has a count of 1 when "Read" is done on Monday 2 March 2026, and `pressed: false` when it is not. Each day shown has
+exactly one button in each habit's row, so "the history view shows the 90 days ending today for Read" is 90 buttons in
+the row "Read", the first named `Read, Saturday 6 December 2025` and the last `Read, Thursday 5 March 2026` when today
+is Thursday 5 March 2026. A day not shown has no button.
+
+**Which days it shows, and stepping.** It opens on the 90 days ending today. "Earlier 90 days" shows the 90 days before
+the first day shown, and "Later 90 days" the 90 after the last day shown, up to today. So the pages end today, 90, 180,
+270 and 360 days before it, and the earliest page starts on one year before today and is shorter. With today Thursday
+5 March 2026 the pages are:
+
+| Page | First day | Last day | Days |
+|---|---|---|---|
+| The one it opens on | Saturday 6 December 2025 | Thursday 5 March 2026 (today) | 90 |
+| 1 step back | Sunday 7 September 2025 | Friday 5 December 2025 | 90 |
+| 2 steps back | Monday 9 June 2025 | Saturday 6 September 2025 | 90 |
+| 3 steps back | Tuesday 11 March 2025 | Sunday 8 June 2025 | 90 |
+| 4 steps back, the earliest | Wednesday 5 March 2025 | Monday 10 March 2025 | 6 |
+
+One year before today is the same date a year earlier; when today is 29 February, it is 28 February of the year before.
+No day older than that and no day after today is ever shown. "Earlier 90 days" is disabled on the earliest page,
+"Later 90 days" on the page that ends today, and both while a step or a tap waits for the server's answer. To step back
+until a day is shown: click "Earlier 90 days", wait for the line beside the heading to change, and repeat until the
+day's button is there. On the earliest page, the button of the day before one year before today is not there and
+"Earlier 90 days" is disabled. A reload opens the page that ends today again.
+
+**Marking or clearing a past day through the page.** Click the day's button in the habit's row: a day not done becomes
+done, and a done day is cleared (rule 5b), for any day shown, today included. The page shows the new state only once
+the server has stored it: every day's button is disabled until the answer comes, and the page then shows the same days
+as they are stored. So a click has been answered when the buttons are enabled again and either the day's button has
+flipped or the status line has a message. When the save fails, the page keeps what it showed and the status line says
+`The day was not saved. Please try again.` for 5 seconds; the switch of "Check-in for today" that makes check-ins fail
+(`PUT /api/test/failing-check-ins`) makes these saves fail too. When the server refuses the day because it can no
+longer be changed, as on a page left open past midnight on the earliest page, the status line says
+`That day can no longer be changed. The page now shows the days that can.` and the page shows the days as they are.
+The page has no button for a day older than one year before today or after today, so trying to mark one through the
+page is finding no button for it; through the HTTP API the try is refused (below).
+
+**Through the HTTP API,** acting for the signed-in user as in "Through the HTTP API" of "Sign-in":
+
+- `GET /api/history` answers the page that ends today:
+  `{"today": "2026-03-05", "first": "2025-12-06", "last": "2026-03-05", "earlier": "2025-12-05", "later": null, "habits": [{"id": "<id>", "name": "Read", "colour": "green", "icon": "book", "days": [{"date": "2025-12-06", "done": false}, ..., {"date": "2026-03-05", "done": true}]}]}`.
+  `today` is the account's today; `first` and `last` the days shown; each habit's `days` every day shown, oldest first;
+  `earlier` and `later` the `end` to send for the page before and the page after, or `null` when there is none.
+  `GET /api/history?end=2025-12-05` answers the page that ends on that day. An `end` after today gives the page that ends
+  today, and an `end` before one year before today the page of that oldest day alone. An `end` that is not a day written
+  `YYYY-MM-DD` answers 400, and no one signed in 401.
+- `PUT /api/habits/<id>/days/<YYYY-MM-DD>` with `{"done": true}` marks the habit done on that day, and `{"done": false}`
+  clears it, for any day from one year before today to today, days before the habit was created included. Today is the
+  account's, by the product's clock, whatever the request sends. It answers 200 with the same body as `GET /api/today`.
+  `{"done": true}` on a day already done keeps it done; `{"done": false}` on a day not done changes nothing.
+- A day older than one year before today, or after today, answers 422 with
+  `{"error": "only a day from one year before today to today can be changed"}` and stores nothing. With today Thursday
+  5 March 2026, Wednesday 5 March 2025 can be changed and Tuesday 4 March 2025 answers 422; with today Tuesday 29
+  February 2028, Sunday 28 February 2027 can be changed and Saturday 27 February 2027 answers 422; Friday 6 March 2026
+  answers 422 on Thursday 5 March 2026.
+- It answers 404 for a habit the account does not have, 401 with no one signed in, and 503, storing nothing, while
+  check-ins are made to fail.
 
 ## Rules for a test run
 

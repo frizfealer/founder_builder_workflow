@@ -27,12 +27,12 @@
     "implementation"
   ],
   "tokens": {
-    "agents": 66495,
+    "agents": 573638,
     "main_session": "not recorded"
   },
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-12",
   "summary": {
     "why": "Build step 3 promises each habit's history day by day and a way to mark a day you forgot, and neither exists: today only the last 7 days show and only today can change. Seen in the product as it stands; if dropped, a missed tap can never be put right and the streak slice has no past days to count.",
     "what": [
@@ -57,6 +57,24 @@
       "rejected": "building lines (1) to (6) and (8) first and leaving line (7) for later",
       "why": "work that cannot merge until the owner answers would be reviewed for nothing, and the brief said to stop on a deletion the task does not allow.",
       "would_change": "the owner asking for the rest to be built while the deletion waits."
+    },
+    {
+      "chosen": "the builder's earliest history page is short (6 days when today is 5 March 2026), so every page stays aligned to today in 90-day steps",
+      "rejected": "a full 90-day earliest page starting one year before today",
+      "why": "line (1) asks for steps of 90 days, and a full earliest page would make the last step a few days.",
+      "would_change": "the owner asking for a full sheet on the earliest page."
+    },
+    {
+      "chosen": "the main screen's tap sends \"forToday\": true and the server answers 409 once that day has ended, so a page left open past midnight saves nothing and shows the new day",
+      "rejected": "letting the tap write the day the page showed, now that past days can be written",
+      "why": "it keeps the handover's promise for the main screen, and the fix pass added a test that fails if the page stops sending it.",
+      "would_change": "the owner preferring a late tap to mark the day the page showed."
+    },
+    {
+      "chosen": "the review's minor finding on examples/habit_tracker/scenarios/steps/product.ts:58-75 (it still calls the removed switch, printing a 404 warning) is left in tasks/reviews/237-1.md for task 239, with no fix and no Proposed task",
+      "rejected": "fixing it in the fix pass, or proposing a task for it",
+      "why": "it is wrong only because of this task's change, so rule 2 makes it the task's own, but line (6) forbids touching scenarios/, and task 239 writes the step code.",
+      "would_change": "task 239 not touching scenarios/steps/product.ts."
     }
   ]
 }

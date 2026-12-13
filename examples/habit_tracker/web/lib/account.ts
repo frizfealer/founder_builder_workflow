@@ -2,7 +2,7 @@ import { sessionOf } from "./auth";
 import { db } from "./db";
 import { BROWSER_TIME_ZONE, refuse } from "./http";
 import { log } from "./log";
-import { actsForFixedUser, newAccountsGetRead } from "./test-switches";
+import { actsForFixedUser } from "./test-switches";
 
 // The account a request acts for (architecture notes, AD-7), resolved in this one place: every endpoint that reads or
 // changes a habit, a check-in or the account reaches the account only through withAccount, so every read and write is
@@ -45,23 +45,16 @@ export async function withAccount(
 
 /**
  * The account of a person who has signed in, made at their first request after sign-up with the time zone their
- * browser gives (spec.md, rule 1), and with no habit (spec.md, "Build step 3, slice 1", answer 1). Under a local or
- * test run's switch it starts with one habit, "Read", tracked as yes or no, as the tracer's fixed user does
- * (lib/test-switches.ts).
+ * browser gives (spec.md, rule 1), and with no habit (spec.md, "Build step 3, slice 1", answer 1).
  */
 async function accountOfPerson(userId: string, email: string, request: Request): Promise<Account> {
   const found = await db().query("SELECT id, time_zone FROM accounts WHERE user_id = $1", [userId]);
   if (found.rows.length === 0) {
     const browserZone = request.headers.get(BROWSER_TIME_ZONE);
     const timeZone = browserZone && isTimeZone(browserZone) ? browserZone : TIME_ZONE_WITHOUT_BROWSER;
-    const makeAccount = `INSERT INTO accounts (id, user_id, time_zone) VALUES (gen_random_uuid(), $1, $2)
-                         ON CONFLICT (user_id) DO NOTHING RETURNING id`;
-    // One statement, so that two first requests at once make one account, with one habit when it gets "Read".
     await db().query(
-      newAccountsGetRead()
-        ? `WITH made AS (${makeAccount})
-           INSERT INTO habits (account_id, name, colour, icon, position) SELECT id, 'Read', 'green', 'book', 0 FROM made`
-        : makeAccount,
+      `INSERT INTO accounts (id, user_id, time_zone) VALUES (gen_random_uuid(), $1, $2)
+       ON CONFLICT (user_id) DO NOTHING`,
       [userId, timeZone]);
     return accountOfPerson(userId, email, request);
   }
