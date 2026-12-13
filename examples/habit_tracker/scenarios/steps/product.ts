@@ -15,6 +15,13 @@ export type Today = {
   habits: { id: string; name: string; days: { date: string; done: boolean }[] }[];
 };
 
+/**
+ * The most days the product's clock may move on between two visits of a signed-in user with the sign-in still alive:
+ * a sign-in ends 30 days after the last visit by the product's clock (test-handover.md, "Sign-in"), and two days are
+ * kept as margin.
+ */
+export const CLOCK_MAY_MOVE_ON_DAYS = 28;
+
 /** A Google account the stand-in for Google confirms (test-handover.md, "Signing in with Google"). */
 export type GoogleAccount = { email: string; name: string };
 
@@ -87,7 +94,8 @@ export class Product {
 }
 
 /**
- * The HTTP API a user's Given goes through, for what need not go through the page. It acts for whoever the browser
+ * The HTTP API a user's Givens and the checks of Then steps go through, for what need not go through the page, and that
+ * a later app calls as the page does (AD-2). It acts for whoever the browser
  * `request` belongs to is signed in as: the browser's cookies are the sign-in (test-handover.md, "Through the HTTP API").
  */
 export class UserApi {
@@ -141,6 +149,12 @@ export class UserApi {
    */
   async createHabit(name: string): Promise<void> {
     await this.call('POST', '/api/habits', { name, colour: 'green', icon: 'book' });
+  }
+
+  /** Creates the habits so that the list of today's habits shows them in the order given. */
+  async createHabitsInOrder(names: string[]): Promise<void> {
+    // A habit just created comes first (test-handover.md), so the last name is created first.
+    for (const name of [...names].reverse()) await this.createHabit(name);
   }
 
   async setTimeZone(timeZone: string): Promise<void> {

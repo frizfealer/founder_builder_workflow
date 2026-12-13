@@ -21,6 +21,11 @@ export const todayNames = {
   history: 'History',
 };
 
+/** The name of the day's button in the habit's row of the history view. */
+function historyDayName(habit: string, dayText: string): string {
+  return `${habit}, ${dayText}`;
+}
+
 /** Every name the history view shows, as test-handover.md ("The history view and past days") gives them. */
 export const historyNames = {
   heading: 'History',
@@ -28,10 +33,9 @@ export const historyNames = {
   /** The line beside the heading, which starts with the days shown, as `6 December 2025 to 5 March 2026`. */
   daysShown: /^\d{1,2} [A-Z][a-z]+ \d{4} to \d{1,2} [A-Z][a-z]+ \d{4}/,
   noHabit: 'No habit yet. Create one on the main screen, under “Today”.',
-  /** A day's button in a habit's row, the row being a group named exactly by the habit's name. */
-  day: (habit: string, dayText: string) => `${habit}, ${dayText}`,
-  /** The name of the day's button in any habit's row. */
-  anyHabitsDay: (dayText: string) => new RegExp(`^.+, ${dayText}$`),
+  day: historyDayName,
+  /** The name of the day's button in any habit's row; a day's text, as `Monday 2 March 2026`, has no regex sign. */
+  anyHabitsDay: (dayText: string) => new RegExp(`^.+${historyDayName('', dayText)}$`),
 };
 
 /** Every name the dialog "New habit" shows, as test-handover.md ("Creating a habit through the page") gives them. */
@@ -262,11 +266,16 @@ export class HistoryScreen {
   async showDay(habit: string, dayText: string): Promise<boolean> {
     for (;;) {
       if ((await this.dayButton(habit, dayText).count()) > 0) return true;
-      // Every day's button is disabled while the view waits for the server, and so is "Earlier 90 days".
-      await expect(this.row(habit).getByRole('button').first()).toBeEnabled();
-      if (await this.earlierButton.isDisabled()) return false;
+      if (!(await this.canStepBack())) return false;
       await this.stepBack();
     }
+  }
+
+  /** Whether "Earlier 90 days" is enabled, read once the view has the server's answer; false on the earliest page. */
+  async canStepBack(): Promise<boolean> {
+    // Every day's button is disabled while the view waits for the server, and so is "Earlier 90 days".
+    await expect(this.rows.first().getByRole('button').first()).toBeEnabled();
+    return this.earlierButton.isEnabled();
   }
 
   /** Clicks "Earlier 90 days" and waits for the server's answer: the line beside the heading names other days. */

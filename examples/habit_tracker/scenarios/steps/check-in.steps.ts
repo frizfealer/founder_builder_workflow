@@ -5,7 +5,7 @@
 import { expect, type TestInfo } from '@playwright/test';
 import { Given, When, needsTestSwitches } from './fixtures';
 import { dayOf, daysBetween, instantAt, type Day } from './parameters';
-import type { Product } from './product';
+import { CLOCK_MAY_MOVE_ON_DAYS, type Product } from './product';
 import type { TodayScreen } from './screens';
 import type { HabitTracker } from './tracker';
 
@@ -36,15 +36,14 @@ Given('{string} is {doneness} today', async ({ tracker }, habit: string, done: b
 });
 
 /**
- * The days back from today the clock may go and come again with the sign-in still alive: it ends 30 days after the
- * last visit by the product's clock (test-handover.md, "Sign-in"), and a day of margin is kept.
+ * For a day at most `CLOCK_MAY_MOVE_ON_DAYS` before today, or any later day, it moves the product's clock to that day
+ * and back, so it ends the scenario as skipped on the live product. For an older day it writes through the HTTP API
+ * with the clock left at today, and skips nothing.
  */
-const CLOCK_MAY_GO_BACK_DAYS = 28;
-
-/** Marks the habit done or not done on a day, as a Given such as '"Read" is done on <day>' says. */
 export async function setDoneOn(product: Product, tracker: HabitTracker, habit: string, day: Day, done: boolean) {
   const { timeZone, today } = await tracker.api.today();
-  if (daysBetween(day, dayOf(today)) > CLOCK_MAY_GO_BACK_DAYS) {
+  // The clock coming back from an older day would end the sign-in.
+  if (daysBetween(day, dayOf(today)) > CLOCK_MAY_MOVE_ON_DAYS) {
     // Written for that date with the clock left at today (test-handover.md, "The history view and past days").
     await tracker.api.setDoneOn(habit, day.iso, done);
     return;

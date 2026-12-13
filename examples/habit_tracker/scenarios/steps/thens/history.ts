@@ -1,10 +1,10 @@
 // The Then steps of slice 2 of build step 3: the history view (features/03-today-list-and-history.feature) and past days
 // (features/04-past-days.feature), and the checks they call. A Then reads the history view the user has open, as the
-// sentence says "the history view shows" or "it shows". '"Read" is done/not done on <day>' is the tracer's, in
-// tracer.ts.
+// sentence says "the history view shows" or "it shows"; "the user cannot mark <day>" also tries to mark the day through
+// the HTTP API. '"Read" is done/not done on <day>' is the tracer's, in tracer.ts.
 import { expect } from '@playwright/test';
 import { Then, type Visitor } from '../fixtures';
-import { dayOf, daysAfter, type Day } from '../parameters';
+import { dayOf, daysAfter, daysBetween, oneYearBefore, type Day } from '../parameters';
 import { HistoryScreen, historyNames } from '../screens';
 import type { HabitTracker } from '../tracker';
 
@@ -45,21 +45,43 @@ async function expectNoDayBefore(tracker: HabitTracker, view: HistoryScreen, day
   const before = daysAfter(day, -1);
   for (const { name } of (await tracker.api.today()).habits) {
     const days = view.row(name).getByRole('button');
-    // Every day's button is disabled while the view waits for the server, and so is "Earlier 90 days".
-    await expect(days.first()).toBeEnabled();
     await expect(days.first(), `the first day shown for "${name}"`).toHaveAccessibleName(historyNames.day(name, day.text));
     await expect(view.dayButton(name, before.text), `${before.text} for "${name}"`).toHaveCount(0);
   }
-  await expect(view.earlierButton).toBeDisabled();
+  expect(await view.canStepBack(), `"${historyNames.earlier}" enabled`).toBe(false);
 }
 
-/** The user's last try to mark `day` done marked it neither on the page nor through the HTTP API, which refused it. */
-function expectCannotMark(visitor: Visitor, day: Day): void {
+/**
+ * The first row of the history view shows exactly the 90 days ending on `last`, or, on the earliest page, the days
+ * from one year before today to `last` (spec.md, rule 4), oldest first: the page a step back from the page ending 90
+ * days later leads to. The When "the user steps back 90 days at a time" calls it after each step, so that a later
+ * slice cannot weaken it.
+ */
+export async function expectPageEndingOn(view: HistoryScreen, last: Day, today: Day): Promise<void> {
+  const oldest = oneYearBefore(today);
+  const ninetyDays = daysAfter(last, -(DAYS_A_PAGE - 1));
+  const first = ninetyDays.iso < oldest.iso ? oldest : ninetyDays;
+  const days = view.rows.first().getByRole('button');
+  const page = `the page from ${first.text} to ${last.text}`;
+  await expect(days, page).toHaveCount(daysBetween(first, last) + 1);
+  await expect(days.first(), page).toHaveAccessibleName(historyNames.anyHabitsDay(first.text));
+  await expect(days.last(), page).toHaveAccessibleName(historyNames.anyHabitsDay(last.text));
+}
+
+/**
+ * The user's last try to mark `day` done left it not done on the page, and the HTTP API, which a later app calls as
+ * the page does (AD-2), refuses to mark it with 422: the server is the one judge of which days can be changed, and for
+ * a day the history view never shows, the page alone could not fail this check.
+ */
+async function expectCannotMark(tracker: HabitTracker, visitor: Visitor, day: Day): Promise<void> {
   const tried = visitor.markTry;
   if (!tried) throw new Error('No step before this one tried to mark a day');
   expect(tried.day.iso, 'the day the user tried to mark').toBe(day.iso);
-  expect(tried.markedOnPage, `the history view showed "${tried.habit}" done on ${day.text} after the try`).toBe(false);
-  expect(tried.apiStatus, `the HTTP API's answer to marking "${tried.habit}" done on ${day.text}`).toBe(422);
+  const view = await historyOnScreen(tracker);
+  await view.showDay(tried.habit, day.text);
+  await expect(view.dayButton(tried.habit, day.text, true), `"${tried.habit}" shown done on ${day.text}`).toHaveCount(0);
+  const status = await tracker.api.tryToMarkDone(tried.habit, day.iso);
+  expect(status, `the HTTP API's answer to marking "${tried.habit}" done on ${day.text}`).toBe(422);
 }
 
 Then('the history view shows the 90 days ending today for each of {habits}', async ({ tracker }, habits: string[]) => {
@@ -97,6 +119,6 @@ Then('the history view shows no day before {day}', async ({ tracker }, day: Day)
   await expectNoDayBefore(tracker, await historyOnScreen(tracker), day);
 });
 
-Then('the user cannot mark {day}', async ({ visitor }, day: Day) => {
-  expectCannotMark(visitor, day);
+Then('the user cannot mark {day}', async ({ tracker, visitor }, day: Day) => {
+  await expectCannotMark(tracker, visitor, day);
 });

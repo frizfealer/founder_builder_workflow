@@ -16,24 +16,11 @@ export type Visitor = {
   habitName?: string;
   /** How many habits the user had just before the last try to create one, which "no habit ... is created" reads. */
   habitCountBefore?: number;
-  /** What came of the user's last try to mark a day done, which "the user cannot mark <day>" reads. */
-  markTry?: MarkTry;
-};
-
-/**
- * A try to mark a habit done on a day: through the page, which may offer no button for that day, and through the HTTP
- * API, which a later app calls as the page does (AD-2).
- */
-export type MarkTry = {
-  habit: string;
-  day: Day;
   /**
-   * Whether the history view, stepped back as far as it goes, showed the day done after the try: false when it showed
-   * no button for the day.
+   * The habit and the day of the user's last try to mark a day done, which "the user cannot mark <day>" reads, as that
+   * sentence names no habit.
    */
-  markedOnPage: boolean;
-  /** The status of the HTTP API's answer to marking the day done. */
-  apiStatus: number;
+  markTry?: { habit: string; day: Day };
 };
 
 export const test = base.extend<{ product: Product; tracker: HabitTracker<TodayChecks>; visitor: Visitor }>({

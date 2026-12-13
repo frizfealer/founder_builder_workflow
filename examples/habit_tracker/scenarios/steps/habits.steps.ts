@@ -52,8 +52,7 @@ Given('the user has a habit {string}', async ({ tracker }, habit: string) => {
 });
 
 Given('the user has the habits {habits}, in that order', async ({ tracker }, habits: string[]) => {
-  // A habit just created comes first, so the last of the list is created first (test-handover.md).
-  for (const habit of [...habits].reverse()) await tracker.api.createHabit(habit);
+  await tracker.api.createHabitsInOrder(habits);
 });
 
 Given('none of them is done today', async ({ tracker }) => {
