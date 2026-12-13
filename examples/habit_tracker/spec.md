@@ -124,6 +124,50 @@ he said yes to points 2 and 5.
    Monday, and today's column marked "Today". Each day's mark also gives its full date, such as
    "Saturday 5 December 2026", when the pointer rests on it and to a screen reader.
 
+### Build step 3, slice 3: streaks
+
+Owner, 2026-12-13, in answer to task 240's three questions. Points 1 and 2 follow this page and
+the prototype, so they were not put to him (the gap rule, section (e)); he said yes to point 3.
+
+1. Each habit's current and best streak show on the line under its name on the main screen, in
+   version A's words, such as "4 days in a row, best run 5", and nowhere else in version 1
+   (rule 13).
+2. A current streak of 0 reads "Not kept yesterday, best run 3", as version A does, where 3
+   stands for the habit's best streak. The number 0 is on the page for screen readers.
+3. A done day counts in the streak whatever day the habit was created, as in the reference app
+   (rule 4 lets such a day be marked).
+
+### Build step 3, slice 4: editing, archiving, deleting and ordering
+
+Owner, 2026-12-13, in answer to task 242's five questions. He said yes to points 1 and 3, where
+this page and the reference app are silent; points 2, 4 and 5 follow them, so they were not put
+to him (the gap rule, section (e)).
+
+1. An "Edit" control on each row of the main screen opens the habit form, which has a button
+   "Archive". A link "Archived habits" beside "History" opens a page that lists the archived
+   habits, each with "Restore" and "Delete". The reference app's screen per habit and its
+   settings page are not built now; they are a matter for the look round after step 3.
+2. Restoring asks for a confirmation, as the reference app does. Deleting asks for one too and
+   says it cannot be undone (rule 14).
+3. A restored habit comes back in the place it had in the list.
+4. Habits are put in order by dragging a row by a handle on the main screen, saved at once. The
+   handle also takes the arrow keys.
+5. An archived habit cannot be checked in or edited until it is restored.
+
+### Build step 3, slice 5: categories
+
+Owner, 2026-12-13, in answer to task 244's four questions. Points 1, 2 and 4 follow this page
+and the reference app, so they were not put to him (the gap rule, section (e)); he said yes to
+point 3.
+
+1. A habit's categories are chosen in the form that creates and edits a habit: any number of
+   the twelve ready-made ones and the user's own. The same form creates a category.
+2. A row above the list of today's habits has "All" and one choice per category in use, each
+   with its icon. Choosing one shows only its habits. The list opens on "All" each time.
+3. A category's name is required and has up to 30 characters. A name the user already has, or
+   one of the twelve, in any case, picks that category instead of making a second.
+4. Choosing a category does not narrow the history view.
+
 ## (b) Differences on purpose from the reference app
 
 All rows: owner accepted, 2026-12-06.
