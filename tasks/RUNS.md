@@ -1,5 +1,31 @@
 # Manager runs
 
+## Run 2026-12-13 11:30
+
+Stopped because: no task to take.
+
+### Done
+- none.
+
+### Tokens
+- task 239: 734460
+- total: 734460
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 239: chose to write a Given's day more than 28 days back through the HTTP API and keep the clock move to 00:30 for recent days, over writing every past day through the API, because the tracer scenario "A check-in is stored as a date, not a moment" needs the 00:30 check-in; would change if you accept a weaker tracer Given.
+- task 239: chose to make "the user cannot mark <day>" need both the page not showing the day done and the API answering 422, over a page-only check, because a page-only check could not fail for a day the view never shows; would change if another 4xx should count as "cannot".
+- task 239: chose no Proposed task for the weak earlier check in thens/tracer-checks.ts:30-31 ("is not done on <day>" passes when the day is not shown), over proposing one, because that file is append-only and "the user cannot mark" already checks the server's 422; would change if you want earlier Then checks strengthened.
+- task 239: chose to park as permission with no second retry, over a fresh builder, because the only fix for review 239-2's blocking problem is in the append-only thens/tracer-checks.ts; would change if you narrow line (4) or change that file yourself.
+
+### Parked
+- task 239 (permission): Review 239-2 failed the task on one blocking problem that only you can fix (checks.py consult: always park, as permission). Task 239's new test code puts the history view's names in one place, screens.ts, but task 238's earlier check, examples/habit_tracker/scenarios/steps/thens/tracer-checks.ts lines 28, 37-38 and 41-43, still writes the same names ('History', 'Earlier 90 days', the day-button name) as its own text, so line (4), 'each screen's names are in one place in the test code', does not hold. That file is in the append-only folder of Then checks, so no builder may change it. Will you narrow line (4) to the code this task adds, and set task 239 Ready again? Recommended: Yes. Reword line (4) to end 'and each screen's names are in one place in the code this task adds; thens/tracer-checks.ts, an earlier slice's check, is left as it is', and set the task Ready. The retry then fixes only the open minor findings in for_retry, and the run merges it. Changing tracer-checks.ts yourself would touch a check an earlier scenario relies on, which the append-only rule exists to avoid, to remove a duplicate that changes no result. Leaves open: The history view's names stay written twice, in screens.ts and in tracer-checks.ts, so renaming the 'Earlier 90 days' button or the day name later needs an edit in both, and the second edit is yours alone. Should a later task ask you to point tracer-checks.ts at screens.ts? Recommended: no, not until a slice renames something on the history view. If you veto: You change tracer-checks.ts on the working branch yourself, replacing its literals with todayNames.history, historyNames.heading, historyNames.earlier, historyNames.day and historyNames.daysShown from screens.ts, as review 239-2 lists, then set the task Ready; the next run rebuilds on that and reviews line (4) as it stands. Tasks 240 to 245 wait on 239 either way.
+
+### Needs you
+- none.
+
 ## Run 2026-12-13 10:05
 
 Stopped because: no task to take.
