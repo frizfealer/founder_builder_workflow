@@ -26,9 +26,10 @@
     "examples"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-13",
+  "owner_verified": "2026-12-13",
   "summary": {
     "why": "Found while cutting step 3: the test behind 'Read is done on <day>' looks only at the last 7 days on the main screen, and four past-day scenarios use the same words for days a year back or in the future. It is a sure stop, not only a risk: that test is in a folder no task may change, so slice 2's test builder would fail on those four and park.",
     "what": [
@@ -40,5 +41,5 @@
     "risk": "Medium. It changes what an earlier scenario's check reads; a mistake could make it pass when a day is wrong, which the earlier scenarios' run guards. Line (3) puts to you how a day the history view does not show is read. Reverting one commit undoes it.",
     "cost": "No builder run and no review: a short session of your own. No Claude API calls beyond your own session, whose use is not recorded."
   },
-  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready; it runs as you, so the manager does not start it."
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready; it runs as you, so the manager does not start it. Done: the change is commit cc3b261 (the owner's own Claude Code session, 2026-12-13); the owner said \"yes 238 is done\" on 2026-12-13, which is his check of line (3)."
 }
