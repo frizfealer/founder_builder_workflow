@@ -10,7 +10,9 @@ const NEW_HABIT_BUTTON = createElement("button", { type: "button" }, "New habit"
 
 function render(habits: HabitDays[]): string {
   return renderToStaticMarkup(
-    createElement(TodaysHabits, { habits, saving: false, tap: () => {}, newHabitButton: NEW_HABIT_BUTTON }));
+    createElement(TodaysHabits, {
+      habits, saving: false, tap: () => {}, edit: () => {}, reorder: () => {}, newHabitButton: NEW_HABIT_BUTTON,
+    }));
 }
 
 const READ: HabitDays = {
@@ -80,5 +82,17 @@ describe("the dates under the week bars (spec.md, \"Build step 3, slice 1\", poi
     const page = render([READ]);
 
     expect(page).toContain('<div class="week-dates" aria-hidden="true"><span>8 Dec</span><span>this week</span></div>');
+  });
+});
+
+describe("the controls of a row (spec.md, \"Build step 3, slice 4\", points 1 and 4)", () => {
+  test("test_row_has_a_handle_to_move_it_and_an_edit_button_named_by_the_habit", () => {
+    const page = render([READ, { ...READ, id: "00000000-0000-4000-8000-000000000003", name: "Walk" }]);
+
+    expect(page).toMatch(/<button type="button" class="handle" aria-label="Move Read" aria-describedby="move-hint"/);
+    expect(page).toMatch(/<button type="button" class="edit" aria-label="Edit Walk">Edit<\/button>/);
+    expect(page).toContain(
+      '<p id="move-hint" class="sr-only">Drag a habit by its handle, or press the up or down arrow key on the handle, ' +
+      "to move it in the list.</p>");
   });
 });

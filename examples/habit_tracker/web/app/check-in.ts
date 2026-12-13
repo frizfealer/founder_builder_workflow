@@ -14,16 +14,18 @@ export class DayEnded extends Error {
 /**
  * Marks the habit done or not done on `today`, the day the page shows as today, and gives the view after the change.
  * Throws DayEnded, having stored nothing, when that day is no longer today on the server, as on a page left open past
- * midnight: the tap is not carried over to the new today, nor written to the day the page showed.
+ * midnight: the tap is not carried over to the new today, nor written to the day the page showed. Throws Refused for
+ * any other refusal, such as 409 for a habit archived in another tab.
  */
 export async function checkInToday(habitId: string, today: string, done: boolean): Promise<TodayView> {
   try {
     // "forToday" is what makes the server refuse a day that has ended: without it, the same request marks a past day.
     return await send<TodayView>("PUT", `/api/habits/${habitId}/days/${today}`, { done, forToday: true });
   } catch (error) {
-    // 409, or 422 after a year. Trying again cannot work, so the caller is given the new today to show.
+    // 409, or 422 after a year. When the day has ended, trying again cannot work, so the caller is given the new today.
     if (error instanceof Refused && (error.status === 409 || error.status === 422)) {
-      throw new DayEnded(await send<TodayView>("GET", "/api/today"));
+      const now = await send<TodayView>("GET", "/api/today");
+      if (now.today !== today) throw new DayEnded(now);
     }
     throw error;
   }
