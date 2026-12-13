@@ -1,0 +1,266 @@
+Task 243, line (5): the scenarios of slice 4 of build step 3 against 355634d, the commit before task 242's merge (the
+first parent of merge c79d273), run by its builder on 2026-12-13 with the step code of branch task/243. It ends with
+"Scenarios that pass there: none" and exit code 0. Five fail at their first step that clicks a control that product
+does not have ("Edit <habit>" or the handle "Move Water"), by the test timeout; "Without a confirmation nothing is
+deleted" fails at its Given, since that product answers 404 to archiving a habit.
+Command, in examples/habit_tracker/scenarios: npm run before-slice -- 355634d710c3e7c9cb7d2b924164e0eaa2ea8d6d
+Its output, unchanged, and the exit code after it:
+
+
+> before-slice
+> node before-slice.mjs 355634d710c3e7c9cb7d2b924164e0eaa2ea8d6d
+
+The slice's scenarios, @active here and not at 355634d710c3e7c9cb7d2b924164e0eaa2ea8d6d: 6.
+  - A user edits a habit's name and colour
+  - The tracking mode is fixed when the habit is created
+  - Archiving hides a habit and keeps its history
+  - A user drags habits into the order they want
+  - Without a confirmation nothing is deleted
+  - A habit that is not archived cannot be deleted
+
+added 128 packages in 6s
+
+Running 6 tests using 1 worker
+
+  ✘  1 .features-gen/06-edit-archive-reorder-delete.feature.spec.js:11:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A user edits a habit's name and colour @active @uc6 (1.0m)
+  ✘  2 .features-gen/06-edit-archive-reorder-delete.feature.spec.js:18:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › The tracking mode is fixed when the habit is created @active @uc6 @rule5c (1.0m)
+  ✘  3 .features-gen/06-edit-archive-reorder-delete.feature.spec.js:25:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › Archiving hides a habit and keeps its history @active @uc6 (1.0m)
+  ✘  4 .features-gen/06-edit-archive-reorder-delete.feature.spec.js:37:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A user drags habits into the order they want @active @uc6 (1.0m)
+  ✘  5 .features-gen/06-edit-archive-reorder-delete.feature.spec.js:45:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › Without a confirmation nothing is deleted @active @uc6 @rule14 (587ms)
+  ✘  6 .features-gen/06-edit-archive-reorder-delete.feature.spec.js:52:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A habit that is not archived cannot be deleted @active @uc6 @rule14 (1.0m)
+
+
+  1) .features-gen/06-edit-archive-reorder-delete.feature.spec.js:11:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A user edits a habit's name and colour @active @uc6 › When the user changes the name of "Read" to "Read a book" and its colour to blue 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByRole('button', { name: 'Edit Read', exact: true })
+
+
+       at ../steps/screens.ts:207
+
+      205 |   /** Clicks the habit's "Edit" and waits for its dialog "Edit habit", which it gives back, open. */
+      206 |   async openEditDialog(habit: string): Promise<Locator> {
+    > 207 |     await this.habitItem(habit).getByRole('button', { name: todayNames.edit(habit), exact: true }).click();
+          |                                                                                                    ^
+      208 |     const dialog = this.editDialog;
+      209 |     await expect(dialog).toBeVisible();
+      210 |     return dialog;
+        at TodayChecks.openEditDialog (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/screens.ts:207:100)
+        at TodayChecks.editHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/screens.ts:218:31)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/edit-archive.steps.ts:37:40)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/.features-gen/06-edit-archive-reorder-delete.feature.spec.js:13:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-98f9b-s-a-habit-s-name-and-colour/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/06-edit-archive-reorder-de-98f9b-s-a-habit-s-name-and-colour/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-98f9b-s-a-habit-s-name-and-colour/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/06-edit-archive-reorder-de-98f9b-s-a-habit-s-name-and-colour/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) .features-gen/06-edit-archive-reorder-delete.feature.spec.js:18:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › The tracking mode is fixed when the habit is created @active @uc6 @rule5c › When the user edits "Read" 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByRole('button', { name: 'Edit Read', exact: true })
+
+
+       at ../steps/screens.ts:207
+
+      205 |   /** Clicks the habit's "Edit" and waits for its dialog "Edit habit", which it gives back, open. */
+      206 |   async openEditDialog(habit: string): Promise<Locator> {
+    > 207 |     await this.habitItem(habit).getByRole('button', { name: todayNames.edit(habit), exact: true }).click();
+          |                                                                                                    ^
+      208 |     const dialog = this.editDialog;
+      209 |     await expect(dialog).toBeVisible();
+      210 |     return dialog;
+        at TodayChecks.openEditDialog (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/screens.ts:207:100)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/edit-archive.steps.ts:43:38)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/.features-gen/06-edit-archive-reorder-delete.feature.spec.js:20:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-7ac2c-d-when-the-habit-is-created/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/06-edit-archive-reorder-de-7ac2c-d-when-the-habit-is-created/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-7ac2c-d-when-the-habit-is-created/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/06-edit-archive-reorder-de-7ac2c-d-when-the-habit-is-created/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) .features-gen/06-edit-archive-reorder-delete.feature.spec.js:25:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › Archiving hides a habit and keeps its history @active @uc6 › When the user archives "Stretch" 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Stretch', exact: true }) }).getByRole('button', { name: 'Edit Stretch', exact: true })
+
+
+       at ../steps/screens.ts:207
+
+      205 |   /** Clicks the habit's "Edit" and waits for its dialog "Edit habit", which it gives back, open. */
+      206 |   async openEditDialog(habit: string): Promise<Locator> {
+    > 207 |     await this.habitItem(habit).getByRole('button', { name: todayNames.edit(habit), exact: true }).click();
+          |                                                                                                    ^
+      208 |     const dialog = this.editDialog;
+      209 |     await expect(dialog).toBeVisible();
+      210 |     return dialog;
+        at TodayChecks.openEditDialog (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/screens.ts:207:100)
+        at TodayChecks.archive (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/screens.ts:234:51)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/edit-archive.steps.ts:47:38)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/.features-gen/06-edit-archive-reorder-delete.feature.spec.js:28:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-bb561-habit-and-keeps-its-history/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/06-edit-archive-reorder-de-bb561-habit-and-keeps-its-history/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-bb561-habit-and-keeps-its-history/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/06-edit-archive-reorder-de-bb561-habit-and-keeps-its-history/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) .features-gen/06-edit-archive-reorder-delete.feature.spec.js:37:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A user drags habits into the order they want @active @uc6 › When the user drags "Water" to the top of the list of today's habits 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.dragTo: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Water', exact: true }) }).getByRole('button', { name: 'Move Water', exact: true })
+
+
+       at ../steps/screens.ts:246
+
+      244 |     const before = await this.habitItems.allInnerTexts();
+      245 |     const handle = this.moveHandle(habit);
+    > 246 |     await handle.dragTo(this.habitItems.first(), { targetPosition: { x: 30, y: 2 } });
+          |                  ^
+      247 |     await expect(async () => {
+      248 |       const moved = JSON.stringify(await this.habitItems.allInnerTexts()) !== JSON.stringify(before);
+      249 |       const message = (await this.status.innerText()).trim();
+        at TodayChecks.dragToTop (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/screens.ts:246:18)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/edit-archive.steps.ts:58:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/.features-gen/06-edit-archive-reorder-delete.feature.spec.js:39:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-02df4-ts-into-the-order-they-want/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/06-edit-archive-reorder-de-02df4-ts-into-the-order-they-want/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-02df4-ts-into-the-order-they-want/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/06-edit-archive-reorder-de-02df4-ts-into-the-order-they-want/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) .features-gen/06-edit-archive-reorder-delete.feature.spec.js:45:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › Without a confirmation nothing is deleted @active @uc6 @rule14 › Given the user has an archived habit "Stretch" 
+
+    Error: POST /api/habits/511fcba6-aa59-4eda-a912-d368881e45ab/archive answered 404: <!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/2n0qlgq2ooaoq.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/3b2e2hlmp0878.js"/><script src="/_next/static/chunks/2mq-pu4_mzyzw.js" async=""></script><script src="/_next/static/chunks/22iga-p4b4t_d.js" async=""></script><script src="/_next/static/chunks/0rv3z29efv-iz.js" async=""></script><script src="/_next/static/chunks/turbopack-27u243h3tbor7.js" async=""></script><script src="/_next/static/chunks/3gn8tobloa-jd.js" async=""></script><meta name="robots" content="noindex"/><title>404: This page could not be found.</title><title>Habit tracker</title><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><div style="font-family:system-ui,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;;height:100vh;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center"><div><style>body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}</style><h1 class="next-error-h1" style="display:inline-block;margin:0 20px 0 0;padding:0 23px 0 0;font-size:24px;font-weight:500;vertical-align:top;line-height:49px">404</h1><div style="display:inline-block"><h2 style="font-size:14px;font-weight:400;line-height:49px;margin:0">This page could not be found.</h2></div></div></div><!--$--><!--/$--><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/3b2e2hlmp0878.js","static/chunks/2mq-pu4_mzyzw.js","static/chunks/22iga-p4b4t_d.js","static/chunks/0rv3z29efv-iz.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/3b2e2hlmp0878.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/3gn8tobloa-jd.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n8:I[97367,[\"$2\"],\"OutletBoundary\"]\n9:\"$Sreact.suspense\"\nb:\"ViewportBoundary\"\nc:I[97367,[\"$2\"],\"$b\"]\ne:\"MetadataBoundary\"\nf:I[97367,[\"$2\"],\"$e\"]\n11:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/2n0qlgq2ooaoq.css\",\"style\"]\n6:X\n7:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:1:props:style\",\"children\":404}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"}]}]]}]}]],null,[\"$\",\"$L8\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@a\"}]}]]}],\"p\":false,\"v\":null}}]]\n5:[[\"children\",{\"s\":\"/_not-found\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$6\"},\"c\":\"$Q7\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"_not-found\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/2n0qlgq2ooaoq.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3gn8tobloa-jd.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"children\":[\"$\",\"body\",null,{\"children\":[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[[\"$\",\"meta\",null,{\"name\":\"robots\",\"content\":\"noindex\"}],[\"$\",\"$Lc\",null,{\"children\":\"$Ld\"}],[\"$\",\"$Lf\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L10\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$11\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/2n0qlgq2ooaoq.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"D6cS9fdrbHXxuZ7UviMz0\"}\n"])</script><script>self.__next_f.push([1,"6:C\nd:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"a:null\n10:[[\"$\",\"title\",\"0\",{\"children\":\"Habit tracker\"}]]\n"])</script></body></html>
+
+       at ../steps/product.ts:202
+
+      200 |   }
+      201 | }
+    > 202 |
+          | ^
+      203 | /**
+      204 |  * The deployed product at `url`. Fails as "down", not as failing scenarios, when its health check does not answer
+      205 |  * 200 (test-handover.md, rules for a test run, rule 1).
+        at UserApi.call (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/product.ts:202:31)
+        at UserApi.archive (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/product.ts:165:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/edit-archive.steps.ts:31:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/.features-gen/06-edit-archive-reorder-delete.feature.spec.js:46:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-73680-irmation-nothing-is-deleted/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/06-edit-archive-reorder-de-73680-irmation-nothing-is-deleted/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-73680-irmation-nothing-is-deleted/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/06-edit-archive-reorder-de-73680-irmation-nothing-is-deleted/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) .features-gen/06-edit-archive-reorder-delete.feature.spec.js:52:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A habit that is not archived cannot be deleted @active @uc6 @rule14 › Then the user cannot delete "Read" 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByRole('button', { name: 'Edit Read', exact: true })
+
+
+       at ../steps/screens.ts:207
+
+      205 |   /** Clicks the habit's "Edit" and waits for its dialog "Edit habit", which it gives back, open. */
+      206 |   async openEditDialog(habit: string): Promise<Locator> {
+    > 207 |     await this.habitItem(habit).getByRole('button', { name: todayNames.edit(habit), exact: true }).click();
+          |                                                                                                    ^
+      208 |     const dialog = this.editDialog;
+      209 |     await expect(dialog).toBeVisible();
+      210 |     return dialog;
+        at TodayChecks.openEditDialog (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/screens.ts:207:100)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/thens/edit-archive.ts:119:33
+        at HabitTracker.inNewTab (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/tracker.ts:90:5)
+        at HabitTracker.lookAfresh (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/tracker.ts:96:5)
+        at expectCannotDelete (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/thens/edit-archive.ts:116:3)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/steps/thens/edit-archive.ts:177:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-243/examples/habit_tracker/scenarios/.features-gen/06-edit-archive-reorder-delete.feature.spec.js:54:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-41941--archived-cannot-be-deleted/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-41941--archived-cannot-be-deleted/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/06-edit-archive-reorder-de-41941--archived-cannot-be-deleted/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-41941--archived-cannot-be-deleted/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/06-edit-archive-reorder-de-41941--archived-cannot-be-deleted/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6 failed
+    .features-gen/06-edit-archive-reorder-delete.feature.spec.js:11:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A user edits a habit's name and colour @active @uc6 
+    .features-gen/06-edit-archive-reorder-delete.feature.spec.js:18:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › The tracking mode is fixed when the habit is created @active @uc6 @rule5c 
+    .features-gen/06-edit-archive-reorder-delete.feature.spec.js:25:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › Archiving hides a habit and keeps its history @active @uc6 
+    .features-gen/06-edit-archive-reorder-delete.feature.spec.js:37:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A user drags habits into the order they want @active @uc6 
+    .features-gen/06-edit-archive-reorder-delete.feature.spec.js:45:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › Without a confirmation nothing is deleted @active @uc6 @rule14 
+    .features-gen/06-edit-archive-reorder-delete.feature.spec.js:52:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A habit that is not archived cannot be deleted @active @uc6 @rule14 
+
+Scenarios run against 355634d710c3e7c9cb7d2b924164e0eaa2ea8d6d (355634d): 6.
+Scenarios that pass there: none
+Screenshots and traces of this run: test-results/.
+exit 0

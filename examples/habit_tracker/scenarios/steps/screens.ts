@@ -1,13 +1,18 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Every name the today screen shows, as test-handover.md ("Check-in for today", "Creating habits and the main screen",
- * and "Sign-in" for the signed-in line) gives them and the page's accessibility tree shows them: the one place step
- * code takes them from, so a renamed control is one edit here.
+ * "Editing, archiving, deleting and ordering habits", and "Sign-in" for the signed-in line) gives them and the page's
+ * accessibility tree shows them: the one place step code takes them from, so a renamed control is one edit here.
  */
 export const todayNames = {
   habitsList: "Today's habits",
   newHabit: 'New habit',
+  archivedHabits: 'Archived habits',
+  /** The button seen as "Edit" in the habit's list item, which opens the dialog "Edit habit". */
+  edit: (habit: string) => `Edit ${habit}`,
+  /** The handle at the left of the habit's list item, by which it is dragged or moved with the arrow keys. */
+  move: (habit: string) => `Move ${habit}`,
   invitation: 'Start your first habit',
   doneToday: 'Done today',
   notDoneToday: 'Not done today',
@@ -52,6 +57,35 @@ export const newHabitNames = {
   colourGroup: 'Colour',
   iconGroup: 'Icon',
   create: 'Create',
+};
+
+/**
+ * The names of the dialog "Edit habit" that step code uses, as test-handover.md ("Editing a habit through the page")
+ * gives them: the fields and groups of the dialog "New habit", and its own buttons.
+ */
+export const editHabitNames = {
+  dialog: 'Edit habit',
+  nameField: newHabitNames.nameField,
+  colourGroup: newHabitNames.colourGroup,
+  archive: 'Archive',
+  save: 'Save',
+};
+
+/**
+ * Every name the list of archived habits at `/archived` shows, as test-handover.md ("The list of archived habits",
+ * "Restoring through the page", "Deleting through the page") gives them.
+ */
+export const archivedNames = {
+  heading: 'Archived habits',
+  list: 'Archived habits',
+  today: 'Today',
+  noArchivedHabit: 'No archived habit. A habit is archived from its “Edit” on the main screen.',
+  restore: (habit: string) => `Restore ${habit}`,
+  delete: (habit: string) => `Delete ${habit}`,
+  restoreDialog: (habit: string) => `Restore ${habit}?`,
+  deleteDialog: (habit: string) => `Delete ${habit} and all its days? This cannot be undone.`,
+  confirmRestore: 'Restore',
+  cancel: 'Cancel',
 };
 
 /**
@@ -110,6 +144,24 @@ export async function openHabitTracker(page: Page, url = TodayScreen.path): Prom
 export type CreateOutcome = { created: true } | { created: false; alert: string };
 
 /**
+ * Clicks the button `button` of a habit's dialog and waits for the server's answer: the dialog closes once the server
+ * has done what was asked, and stays open with an alert in it saying why when it was refused (test-handover.md,
+ * "Creating a habit through the page" and "Editing a habit through the page"). Gives back that alert, or undefined.
+ */
+async function answerOfDialog(dialog: Locator, button: string): Promise<string | undefined> {
+  await dialog.getByRole('button', { name: button, exact: true }).click();
+  const alert = dialog.getByRole('alert').filter({ hasText: /\S/ });
+  await expect(async () => {
+    const closed = !(await dialog.isVisible());
+    expect(closed || (await alert.isVisible()), 'the dialog closed or shows why it was refused').toBe(true);
+  }).toPass();
+  return (await dialog.isVisible()) ? (await alert.innerText()).trim() : undefined;
+}
+
+/** A change to a habit through the dialog "Edit habit"; what is not given is left as it is. */
+export type HabitChange = { name?: string; colour?: HabitColour };
+
+/**
  * The page at `/` for someone signed in: the list of today's habits, each habit's last 7 days, or, with no habit, the
  * invitation to create one; the button "New habit"; the account's time zone, and the signed-in line with "Sign out".
  * Checks of what it shows are in `thens/`.
@@ -146,13 +198,58 @@ export class TodayScreen {
         .getByRole('radio', { name: habitIcons[look.icon], exact: true })
         .check();
     }
-    await dialog.getByRole('button', { name: newHabitNames.create, exact: true }).click();
-    const alert = dialog.getByRole('alert').filter({ hasText: /\S/ });
+    const alert = await answerOfDialog(dialog, newHabitNames.create);
+    return alert === undefined ? { created: true } : { created: false, alert };
+  }
+
+  /** Clicks the habit's "Edit" and waits for its dialog "Edit habit", which it gives back, open. */
+  async openEditDialog(habit: string): Promise<Locator> {
+    await this.habitItem(habit).getByRole('button', { name: todayNames.edit(habit), exact: true }).click();
+    const dialog = this.editDialog;
+    await expect(dialog).toBeVisible();
+    return dialog;
+  }
+
+  /**
+   * Changes the habit through its dialog "Edit habit" and clicks "Save"; fails, saying why, when the server does not
+   * save it (test-handover.md, "Editing a habit through the page").
+   */
+  async editHabit(habit: string, change: HabitChange): Promise<void> {
+    const dialog = await this.openEditDialog(habit);
+    if (change.name !== undefined) {
+      await dialog.getByRole('textbox', { name: editHabitNames.nameField, exact: true }).fill(change.name);
+    }
+    if (change.colour) {
+      await dialog
+        .getByRole('group', { name: editHabitNames.colourGroup, exact: true })
+        .getByRole('radio', { name: habitColours[change.colour].radio, exact: true })
+        .check();
+    }
+    const alert = await answerOfDialog(dialog, editHabitNames.save);
+    if (alert !== undefined) throw new Error(`"${habit}" was not saved: ${alert}`);
+  }
+
+  /** Archives the habit through its dialog "Edit habit"; fails, saying why, when the server does not archive it. */
+  async archive(habit: string): Promise<void> {
+    const alert = await answerOfDialog(await this.openEditDialog(habit), editHabitNames.archive);
+    if (alert !== undefined) throw new Error(`"${habit}" was not archived: ${alert}`);
+  }
+
+  /**
+   * Drags the habit by its handle above the middle of the first row, which puts it first (test-handover.md, "Ordering
+   * through the page"), and waits for the server's answer: every handle is disabled until it comes, and a move that
+   * fails puts the list back and says so in the status line.
+   */
+  async dragToTop(habit: string): Promise<void> {
+    const before = await this.habitItems.allInnerTexts();
+    const handle = this.moveHandle(habit);
+    await handle.dragTo(this.habitItems.first(), { targetPosition: { x: 30, y: 2 } });
     await expect(async () => {
-      const closed = !(await dialog.isVisible());
-      expect(closed || (await alert.isVisible()), 'the dialog closed or shows why the habit was not created').toBe(true);
+      const moved = JSON.stringify(await this.habitItems.allInnerTexts()) !== JSON.stringify(before);
+      const message = (await this.status.innerText()).trim();
+      expect(moved || message !== '', 'the drag was answered').toBe(true);
     }).toPass();
-    return (await dialog.isVisible()) ? { created: false, alert: (await alert.innerText()).trim() } : { created: true };
+    await expect(handle).toBeEnabled();
   }
 
   /** The day the screen shows as today, as its heading reads, e.g. "Monday 2 March". */
@@ -227,6 +324,18 @@ export class TodayScreen {
 
   streakLine(habit: string) {
     return this.habitItem(habit).getByText(todayNames.streakLine);
+  }
+
+  moveHandle(habit: string) {
+    return this.habitItem(habit).getByRole('button', { name: todayNames.move(habit), exact: true });
+  }
+
+  get editDialog() {
+    return this.page.getByRole('dialog', { name: editHabitNames.dialog, exact: true });
+  }
+
+  get archivedHabitsLink() {
+    return this.page.getByRole('link', { name: todayNames.archivedHabits, exact: true });
   }
 
   get status() {
@@ -328,6 +437,98 @@ export class HistoryScreen {
 
   get status() {
     return this.page.getByRole('status');
+  }
+}
+
+/**
+ * The list of archived habits at `/archived`: one item per archived habit, each with "Restore" and "Delete", which ask
+ * for a confirmation in a dialog. Checks of what it shows are in `thens/`.
+ */
+export class ArchivedScreen {
+  static readonly path = '/archived';
+
+  constructor(readonly page: Page) {}
+
+  /** Clicks the link "Archived habits" on the main screen open in `page` and waits for the list of archived habits. */
+  static async openFrom(page: Page): Promise<ArchivedScreen> {
+    await new TodayScreen(page).archivedHabitsLink.click();
+    const screen = new ArchivedScreen(page);
+    await screen.expectShown();
+    return screen;
+  }
+
+  /** The page is shown once its heading and either its list or the text for no archived habit are there. */
+  async expectShown(): Promise<void> {
+    await expect(this.heading).toBeVisible();
+    await expect(this.list.or(this.page.getByText(archivedNames.noArchivedHabit, { exact: true }))).toBeVisible();
+  }
+
+  async openToday(): Promise<TodayScreen> {
+    await this.page.getByRole('link', { name: archivedNames.today, exact: true }).click();
+    const today = new TodayScreen(this.page);
+    await expect(today.shown).toBeVisible();
+    return today;
+  }
+
+  /**
+   * Clicks the habit's "Restore", then "Restore" in the dialog that asks, and waits for the server's answer: the dialog
+   * closes, and the habit leaves the list or the status line says it was not restored, in which case this fails.
+   */
+  async restore(habit: string): Promise<void> {
+    await this.restoreButton(habit).click();
+    const dialog = this.page.getByRole('dialog', { name: archivedNames.restoreDialog(habit), exact: true });
+    await dialog.getByRole('button', { name: archivedNames.confirmRestore, exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(async () => {
+      const gone = (await this.item(habit).count()) === 0;
+      expect(gone || (await this.message.count()) > 0, 'the restore was answered').toBe(true);
+    }).toPass();
+    if ((await this.message.count()) > 0) throw new Error(`"${habit}" was not restored: ${await this.message.innerText()}`);
+  }
+
+  /** Clicks the habit's "Delete" and gives back the dialog that asks for a confirmation, open. */
+  async askToDelete(habit: string): Promise<Locator> {
+    await this.deleteButton(habit).click();
+    const dialog = this.deleteDialog(habit);
+    await expect(dialog).toBeVisible();
+    return dialog;
+  }
+
+  /** Clicks "Cancel" in the dialog that asks whether to delete the habit, and waits for it to close. */
+  async cancelDelete(habit: string): Promise<void> {
+    const dialog = this.deleteDialog(habit);
+    await dialog.getByRole('button', { name: archivedNames.cancel, exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+
+  deleteDialog(habit: string) {
+    return this.page.getByRole('dialog', { name: archivedNames.deleteDialog(habit), exact: true });
+  }
+
+  get heading() {
+    return this.page.getByRole('heading', { level: 1, name: archivedNames.heading, exact: true });
+  }
+
+  get list() {
+    return this.page.getByRole('list', { name: archivedNames.list, exact: true });
+  }
+
+  /** The habit's item: one per archived habit of that name, told from another by the name's text, matched whole. */
+  item(habit: string) {
+    return this.list.getByRole('listitem').filter({ has: this.page.getByText(habit, { exact: true }) });
+  }
+
+  restoreButton(habit: string) {
+    return this.page.getByRole('button', { name: archivedNames.restore(habit), exact: true });
+  }
+
+  deleteButton(habit: string) {
+    return this.page.getByRole('button', { name: archivedNames.delete(habit), exact: true });
+  }
+
+  /** The status line once it holds a message; empty, it matches nothing. */
+  private get message() {
+    return this.page.getByRole('status').filter({ hasText: /\S/ });
   }
 }
 

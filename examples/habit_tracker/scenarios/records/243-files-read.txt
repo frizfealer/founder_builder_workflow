@@ -1,0 +1,37 @@
+Task 243: the files its builder read, on 2026-12-13, on branch task/243. It read no file under
+examples/habit_tracker/web/, and no diff of task 242's branch or merge (only the titles of their commits, which
+`git log --oneline` printed). The product was only installed (`npm ci`) and started by the scenarios' own runs (through
+steps/product.ts) and by the before-slice run, which copied the product at the commit before task 242's merge into a
+folder of its own with `git archive`, which nothing read. It was not started by hand, and was driven only through the
+page and the HTTP API that test-handover.md gives. The TypeScript compiler in web/node_modules/.bin/tsc, and the Node
+type definitions beside it, were run to type-check the step code; no file of the product was read.
+
+Task and direction
+- tasks/243.json
+- tasks/242.json: its done_means alone, to see what its line (7) names for the handover's section
+- DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- .claude/skills/manage/protected-paths.txt
+
+The product's pages, not its source
+- examples/habit_tracker/test-handover.md, in full
+- examples/habit_tracker/spec.md: its headings, section (a) lines 17 to 40, "Build step 3, slice 4" (lines 140 to 156),
+  rule 5c (lines 212 to 222) and rule 14 (lines 274 to 279)
+- examples/habit_tracker/architecture-notes.md: its headings
+- examples/habit_tracker/features/06-edit-archive-reorder-delete.feature, in full
+- examples/habit_tracker/features/coverage.md: lines 1 to 30, and the lines a search for "06", "uc6" and "slice 4"
+  printed
+
+The test code and its records
+- examples/habit_tracker/scenarios/README.md, package.json, playwright.config.ts, .gitignore, and before-slice.mjs
+  (lines 1 to 60)
+- examples/habit_tracker/scenarios/steps/screens.ts, parameters.ts, fixtures.ts, product.ts, tracker.ts,
+  check-in.steps.ts, habits.steps.ts, history.steps.ts, streaks.steps.ts, sign-in.steps.ts (lines 1 to 60),
+  thens/habits.ts, thens/history.ts, thens/streaks.ts, thens/tracer.ts and thens/tracer-checks.ts
+- the step titles of sign-in.steps.ts and thens/sign-in.ts, as a search for "Given(", "When(" and "Then(" printed them
+- examples/habit_tracker/scenarios/records/241-files-read.txt and 241-false-thens.txt, the head of
+  241-before-slice.txt and the tail of 241-npm-test.txt
+- the output of this task's runs of `npm test`, of the mutant run (243-false-thens.txt) and of `npm run before-slice`
+
+The manager's checks, run and not read
+- .claude/skills/manage/scripts/tasks.py lint, and the commands of examples/habit_tracker/verify.txt

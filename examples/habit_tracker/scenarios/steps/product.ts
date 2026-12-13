@@ -3,6 +3,7 @@ import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import type { APIRequestContext } from '@playwright/test';
+import type { HabitColour } from './screens';
 
 /**
  * What `GET /api/today` answers (test-handover.md): the signed-in user's address, today in the account's time zone and
@@ -12,7 +13,7 @@ export type Today = {
   email: string | null;
   today: string;
   timeZone: string;
-  habits: { id: string; name: string; days: { date: string; done: boolean }[] }[];
+  habits: { id: string; name: string; colour: string; icon: string; days: { date: string; done: boolean }[] }[];
 };
 
 /**
@@ -144,11 +145,37 @@ export class UserApi {
   }
 
   /**
-   * Creates a habit, which comes first in the list of today's habits. No Given names a look, so it is green with the
-   * book: what the dialog "New habit" holds before the user chooses.
+   * Creates a habit, which comes first in the list of today's habits. What a Given does not name is what the dialog
+   * "New habit" holds before the user chooses: green, with the book.
    */
-  async createHabit(name: string): Promise<void> {
-    await this.call('POST', '/api/habits', { name, colour: 'green', icon: 'book' });
+  async createHabit(name: string, colour: HabitColour = 'green'): Promise<void> {
+    await this.call('POST', '/api/habits', { name, colour, icon: 'book' });
+  }
+
+  /** Archives the habit of the list of today's habits named `name`. */
+  async archive(name: string): Promise<void> {
+    await this.call('POST', `/api/habits/${await this.habitId(name)}/archive`);
+  }
+
+  /**
+   * Tries to delete the habit of the list of today's habits named `name`, and gives back the answer's status: 409 for a
+   * habit that is not archived, which deletes nothing (test-handover.md, "Editing, archiving, deleting and ordering
+   * habits").
+   */
+  async tryToDelete(name: string): Promise<number> {
+    return this.status('DELETE', `/api/habits/${await this.habitId(name)}`);
+  }
+
+  /**
+   * Tries to change how the habit named `name` is tracked, sending its name, colour and icon as they are with
+   * `"tracking": "count"`, and gives back the answer's status: 400 when only a habit's name, colour and icon can be
+   * changed, which changes nothing.
+   */
+  async tryToTrackByCount(name: string): Promise<number> {
+    const habit = (await this.today()).habits.find((h) => h.name === name);
+    if (!habit) throw new Error(`The user has no habit named "${name}"`);
+    const body = { name: habit.name, colour: habit.colour, icon: habit.icon, tracking: 'count' };
+    return this.status('PUT', `/api/habits/${habit.id}`, body);
   }
 
   /** Creates the habits so that the list of today's habits shows them in the order given. */
@@ -166,6 +193,10 @@ export class UserApi {
     const text = await response.text();
     if (!response.ok()) throw new Error(`${method} ${path} answered ${response.status()}: ${text}`);
     return JSON.parse(text) as T;
+  }
+
+  private async status(method: string, path: string, body?: unknown): Promise<number> {
+    return (await this.request.fetch(new URL(path, this.url).href, { method, data: body })).status();
   }
 }
 

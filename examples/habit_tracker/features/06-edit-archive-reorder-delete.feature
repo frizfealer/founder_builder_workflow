@@ -8,21 +8,21 @@ Feature: 6. A user edits, archives and restores a habit, and drags habits into t
     Given a signed-in user
     And today is Thursday 5 March 2026 in the account's time zone
 
-  @planned @uc6
+  @active @uc6
   Scenario: A user edits a habit's name and colour
     Given the user has a yes-or-no habit "Read" with the colour green
     When the user changes the name of "Read" to "Read a book" and its colour to blue
     Then "Read a book" is in the list of today's habits with the colour blue
     And no habit named "Read" is in the list of today's habits
 
-  @planned @uc6 @rule5c
+  @active @uc6 @rule5c
   Scenario: The tracking mode is fixed when the habit is created
     Given the user has a yes-or-no habit "Read"
     When the user edits "Read"
     Then the user cannot change the tracking mode of "Read"
     And "Read" is still a yes-or-no habit
 
-  @planned @uc6
+  @active @uc6
   Scenario: Archiving hides a habit and keeps its history
     Given the user has the habits "Read" and "Stretch"
     And "Stretch" is done on Monday 2 March 2026
@@ -34,7 +34,7 @@ Feature: 6. A user edits, archives and restores a habit, and drags habits into t
     Then "Stretch" is in the list of today's habits
     And "Stretch" is in the history view, done on Monday 2 March 2026
 
-  @planned @uc6
+  @active @uc6
   Scenario: A user drags habits into the order they want
     Given the user has the habits "Read", "Walk" and "Water", in that order
     When the user drags "Water" to the top of the list of today's habits
@@ -53,14 +53,14 @@ Feature: 6. A user edits, archives and restores a habit, and drags habits into t
     And the deletion has no undo: "Stretch" cannot be restored
     And a file of the user's history downloaded after that holds no "Stretch"
 
-  @planned @uc6 @rule14
+  @active @uc6 @rule14
   Scenario: Without a confirmation nothing is deleted
     Given the user has an archived habit "Stretch"
     When the user deletes "Stretch" from the list of archived habits
     And the user does not confirm
     Then "Stretch" is in the list of archived habits
 
-  @planned @uc6 @rule14
+  @active @uc6 @rule14
   Scenario: A habit that is not archived cannot be deleted
     Given the user has a yes-or-no habit "Read" that is not archived
     Then the user cannot delete "Read"
