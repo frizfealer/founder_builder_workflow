@@ -98,6 +98,29 @@ the branch, then reply in one of these two forms, in place of the Return below:
   command was at fault.
 - `RECHECK: WORK` when the line does not hold; then under **Why:** the file and line that show it.
 
+A comment review is a dispatch of its own, for the comments of a branch and nothing else. It gets
+the list `checks.py comments` printed, one comment line per entry as `<path>:<line>: <text>`, and
+the worktree, where the files are; no task file, no diff, no other reply. This section is its
+whole job, in place of steps 1 to 5 and the Return below:
+- Judge the listed lines and only those, by `coding-principles`' "Document What Code Cannot Say"
+  and "Put Knowledge in One Place". A comment that the list does not name gets no finding.
+- Read each listed line in its file, with the code it describes, and judge each sentence on its
+  own: a long comment with one good reason can hide a sentence that is stale or copied. Of each
+  sentence, ask what it tells a reader of this code, and whether that is a thing the first of the
+  two sections says a comment is for. Of each fact a sentence states, find its owner, which the
+  second section places in code or in docs: the code, or a page of the repo such as a spec, a
+  task file or a page of decisions. Check the sentence against its owner, and search the repo,
+  code and pages alike, for the same fact written elsewhere.
+- Done when every sentence of every listed line has been judged.
+
+Reply in this form, which is not a verdict, in place of the Return below:
+- First line exactly `COMMENTS: <n> findings`.
+- Then one line per finding: the file, the line or lines (`path:12` or `path:12-14`), the
+  sentence quoted, and one line of reason, naming the section of `coding-principles` it fails
+  (`- path:12-14: "<sentence>": <reason>`). Two places that hold the same fact are one finding,
+  naming both.
+- Last, under **Read:**, the files whose listed lines you judged.
+
 Return, first line exactly `VERDICT: PASS` or `VERDICT: FAIL`, then:
 - **Parts:** each part of `done_means` that is yours, holds or not, with its citation. Name each
   line another verifier has as not yours, with no verdict.

@@ -46,7 +46,7 @@ rev-parse <branch>`, as that reply's `<read>`. Right after step 7 or 8 saves the
 `tasks/advice/<id>-<n>.md`): it writes `"<id>-<n>": "<full commit id>"` to `read.json` in the same
 folder, and that change goes in the same commit as the reply. The reply itself is saved word for
 word, as before. An advisor reply that read no branch (job d, a park with no branch) gets no entry,
-and nor does a command recheck's reply (step 5).
+and nor does a command recheck's reply or a comment review's (step 5).
 On exit 2 the entry is not written: put its output under Decided for you in the run report and go
 on; an entry never stops a merge or a park.
 
@@ -261,6 +261,22 @@ same way, or check the builder's against that standard.
   branch. Never set
   `owner_verified`, and never read it from other text.
 
+**The comments (comment review).** Each time this step dispatches its reviewer, run `checks.py
+comments <branch>` in the main folder first; step 4's `checks.py verify` has exited 0 on the
+branch's last commit by then. On exit 0 the branch added or changed comment lines in code files:
+in the same message as the reviewer, dispatch a fresh `manager-reviewer` for a comment review,
+with the list the script printed, as it printed it, and `<worktree>` as the place to read the
+files, and nothing else: not the builder's report, not the task file, not the diff, not the other
+review or its reply. On exit 1 the branch has none: dispatch no comment review. On exit 2 it
+cannot run: dispatch none, and put its output under Decided for you in the run report. A comment
+review's reply starts `COMMENTS: <n> findings` and is not a verdict: whatever it holds, it passes
+or fails nothing, causes no retry, parks nothing and creates no Proposed task. Its findings are
+minor, always, and only step 5a uses them. Count its tokens on the task with `checks.py tokens <id>
+<n>`, as for every agent. Step 7 or 8 saves the reply word for word to
+`tasks/reviews/<id>-comments-<k>.md` (`k` counts on from the task's highest existing comments
+number, from 1), a name `checks.py review`, `read` and `miss` do not read; it gets no `read.json`
+entry.
+
 Keep every advisor reply verbatim, in order, with the reviewer replies; step 7 or 8 saves them
 to `tasks/advice/<id>-<n>.md` and logs each ruling under `decided_for_you`: `chosen` is the
 ruling with the file it is saved in, `rejected` the other ruling, `why` the reply's *Why* in one
@@ -306,7 +322,8 @@ added or changed: it goes, quoted, into `for_retry`, and not into the Proposed t
 exits 1, it is an earlier problem, for the Proposed task as above, unless the review says the
 lines are wrong only because of the branch's change (SKILL.md rule 2): then it goes into
 `for_retry`; a finding that names no file
-stays in the review file. When the task merges, a finding the fix pass left open stays in the
+stays in the review file. A finding of the latest comment review is sorted the same way, except
+that on exit 1 it stays in its saved reply and goes to no Proposed task. When the task merges, a finding the fix pass left open stays in the
 review file and creates no task.
 
 ## 5a. One fix pass
@@ -316,15 +333,18 @@ but `you` has passed, sort the minor problems of the latest review: for each, `c
 unmerged <branch> <path>:<lines>...` with the file and lines it names. Exit 0 puts it on the fix
 list; exit 1 makes it an earlier problem, for step 5's Proposed task, unless the review says the
 lines are wrong only because of the branch's change (SKILL.md rule 2): then it goes on the fix
-list. With an empty fix list, go
+list. Sort each finding of the latest comment review the same way, beside them: exit 0 puts it on
+the same fix list, as a minor finding; on exit 1 it stays in its saved reply, and goes to no
+Proposed task. With an empty fix list, go
 on to the `you` check and step 6.
 
 Otherwise run one fix pass, with its three limits:
 - The builder gets only that list. Note the branch's last commit as `<before>`, then dispatch a
   fresh `manager-builder` in the same worktree and branch with the minor findings of the fix
   list quoted, each as the review wrote it, and nothing else of the review: not the blocking
-  problems, not the pre-existing problems, not the verdict. Tell it to fix those, change
-  nothing else, and commit.
+  problems, not the pre-existing problems, not the verdict. A comment review's finding on the
+  list is quoted as the comment review wrote it, and nothing else of its reply. Tell it to fix
+  those, change nothing else, and commit.
 - The re-check looks only at those fixes. Once its builder has committed, run `checks.py verify`
   as in step 4, and the `script` commands of step 5 again in the worktree, a corrected command
   in place of the one it corrects; each must exit 0, after its command recheck (step 5) when
@@ -368,8 +388,8 @@ the script's output quoted as the fault to fix, then steps 4 to 7 for it again. 
 2, park (reason `failed`) with its output.
 
 Then, on the working branch in the main folder, write each reviewer reply from steps 5 and 5a
-verbatim to `tasks/reviews/<id>-<n>.md`, each command recheck's reply as step 5 says, and each
-advisor reply verbatim to
+verbatim to `tasks/reviews/<id>-<n>.md`, each command recheck's reply as step 5 says, each
+comment review's reply as step 5 says too, and each advisor reply verbatim to
 `tasks/advice/<id>-<n>.md` (id zero-padded to 3; `n` counts on from the task's highest existing
 number in that folder, from 1), each followed by its `checks.py record-read <reply> <read>`. They
 stay uncommitted until the merge commit, `read.json` with them. One task at a time holds saved
@@ -501,7 +521,7 @@ On the working branch, edit only this task's file: `status` Needs you, `needs_yo
 removed when step 5 sorted none. A park before step 5 (the outside-need park at step 3) leaves
 `for_retry` as it is, so an earlier list is not lost. Write each reviewer reply
 from step 5 verbatim to `tasks/reviews/<id>-<n>.md`, each command recheck's reply as step 5
-says, and each advisor reply, the job (b) one
+says, each comment review's reply as step 5 says too, and each advisor reply, the job (b) one
 included, to `tasks/advice/<id>-<n>.md`, numbered as in step 7 and, as there, only while no
 other task holds saved replies uncommitted, each followed by its
 `checks.py record-read <reply> <read>` when it read a branch, log each advisor ruling and each
