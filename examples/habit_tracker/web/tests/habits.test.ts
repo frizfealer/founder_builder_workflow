@@ -1,8 +1,8 @@
 // Creating habits (use case 1) and the list of today's habits with its week bars (use case 3; spec.md, "Build step 3,
 // slice 1"), through the HTTP API (AD-2) on this run's fresh database (AD-4). Each test signs up users of its own,
 // through the stand-in for the email service, so it reads no other test's habits; the account takes the time zone UTC
-// from its browser, so noon UTC on a day, by the movable clock (AD-5), is that day for it. What a new account starts
-// with live is shown on the second product, started with the test switches setting off.
+// from its browser, so noon UTC on a day, by the movable clock (AD-5), is that day for it. A new account starts with no
+// habit, on this product and on the second, started as live with the test switches setting off.
 import { randomBytes, randomUUID } from "node:crypto";
 import pg from "pg";
 import { afterAll, describe, expect, inject, test } from "vitest";
@@ -26,26 +26,17 @@ async function clock(): Promise<Date> {
   return new Date((await new Visitor().call("GET", "/api/test/clock")).body.now);
 }
 
-async function giveNewAccountsRead(on: boolean) {
-  expect((await new Visitor().call("PUT", "/api/test/read-for-new-accounts", { on })).status).toBe(200);
-}
-
 /**
- * A user who has just signed up, with the habit "Read" only when `withRead`, as a local run's switch gives it. Signed
- * up at noon on `day`, or on a minute of its own in February 2027, so that no two users ask for a link in one minute.
+ * A user who has just signed up, signed up at noon on `day`, or on a minute of its own in February 2027, so that no two
+ * users ask for a link in one minute.
  */
-async function newUser({ withRead = false, day }: { withRead?: boolean; day?: string } = {}): Promise<Visitor> {
+async function newUser({ day }: { day?: string } = {}): Promise<Visitor> {
   const user = new Visitor("UTC");
   users += 1;
   await setClock(day ? new Date(`${day}T12:00:00Z`) : new Date(Date.UTC(2027, 1, 1, 0, users)));
-  await giveNewAccountsRead(withRead);
-  try {
-    await user.signInByLink(`habits.${users}@example.com`);
-    // The account is made at the first request after sign-up.
-    await user.today();
-  } finally {
-    await giveNewAccountsRead(true);
-  }
+  await user.signInByLink(`habits.${users}@example.com`);
+  // The account is made at the first request after sign-up.
+  await user.today();
   return user;
 }
 
@@ -222,8 +213,8 @@ describe("creating a habit", () => {
 });
 
 describe("what a new account starts with", () => {
-  test("test_new_account_starts_with_no_habit_once_its_switch_is_off", async () => {
-    expect((await newUser({ withRead: false }).then((user) => user.today())).habits).toEqual([]);
+  test("test_new_account_starts_with_no_habit", async () => {
+    expect((await newUser().then((user) => user.today())).habits).toEqual([]);
   });
 
   test("test_new_account_starts_with_no_habit_on_the_live_like_product", async () => {
@@ -236,18 +227,6 @@ describe("what a new account starts with", () => {
          LEFT JOIN habits h ON h.account_id = a.id WHERE u.email = $1 GROUP BY a.id`,
       [email]);
     expect(rows).toEqual([{ habits: 0 }]);
-  });
-
-  test("test_new_account_starts_with_read_while_its_switch_is_on", async () => {
-    const { habits } = await (await newUser({ withRead: true })).today();
-
-    expect(habits).toMatchObject([{ name: "Read", colour: "green", icon: "book" }]);
-  });
-
-  test("test_switch_takes_only_on_or_off", async () => {
-    const answer = await new Visitor().call("PUT", "/api/test/read-for-new-accounts", { on: "no" });
-
-    expect(answer.status).toBe(400);
   });
 });
 

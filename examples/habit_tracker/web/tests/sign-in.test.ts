@@ -64,10 +64,9 @@ describe("a request with no signed-in account, as on the live product", () => {
       await visitor.call("POST", "/api/test/google/token"),
       await visitor.call("GET", "/api/test/emails"),
       await visitor.call("PUT", "/api/test/clock", { now: "2026-03-02T12:00:00Z" }),
-      await visitor.call("PUT", "/api/test/read-for-new-accounts", { on: true }),
     ];
 
-    expect(answers.map((answer) => answer.status)).toEqual([404, 404, 404, 404, 404, 404, 404]);
+    expect(answers.map((answer) => answer.status)).toEqual([404, 404, 404, 404, 404, 404]);
     expect(isRefused(await visitor.call("GET", "/api/today"))).toBe(true);
   });
 
@@ -124,7 +123,7 @@ describe("sign-in, with the stand-ins for Google and the email service", () => {
 
     const view = await visitor.today();
     expect(view.email).toBe("link.one@example.com");
-    expect(view.habits.map((habit) => habit.name)).toEqual(["Read"]);
+    expect(view.habits).toEqual([]);
   });
 
   test("test_the_email_holds_the_link_and_how_long_it_works", async () => {
@@ -191,7 +190,8 @@ describe("sign-in, with the stand-ins for Google and the email service", () => {
   test("test_same_email_by_a_link_then_google_is_one_account", async () => {
     const byLink = new Visitor();
     await byLink.signInByLink("same.one@example.com");
-    const first = await byLink.today();
+    const first: TodayView =
+      (await byLink.call("POST", "/api/habits", { name: "Read", colour: "green", icon: "book" })).body;
     await byLink.call("PUT", "/api/account", { timeZone: "Europe/Paris" });
 
     const withGoogle = new Visitor("America/New_York");
@@ -199,6 +199,7 @@ describe("sign-in, with the stand-ins for Google and the email service", () => {
     const second = await withGoogle.today();
 
     expect(second.habits.map((habit) => habit.id)).toEqual(first.habits.map((habit) => habit.id));
+    expect(second.habits).toHaveLength(1);
     expect(second.timeZone).toBe("Europe/Paris");
     expect(await storedAccount("same.one@example.com")).toHaveLength(1);
   });
@@ -206,13 +207,15 @@ describe("sign-in, with the stand-ins for Google and the email service", () => {
   test("test_same_email_with_google_then_a_link_is_one_account", async () => {
     const withGoogle = new Visitor();
     await withGoogle.signInWithGoogle({ email: "same.two@example.com", name: "Same Two" });
-    const first = await withGoogle.today();
+    const first: TodayView =
+      (await withGoogle.call("POST", "/api/habits", { name: "Read", colour: "green", icon: "book" })).body;
 
     const byLink = new Visitor();
     await byLink.signInByLink("Same.Two@Example.com");
     const second = await byLink.today();
 
     expect(second.habits.map((habit) => habit.id)).toEqual(first.habits.map((habit) => habit.id));
+    expect(second.habits).toHaveLength(1);
     expect(await storedAccount("same.two@example.com")).toHaveLength(1);
   });
 
@@ -262,7 +265,8 @@ describe("sign-in, with the stand-ins for Google and the email service", () => {
     await setClock("2026-08-03T12:00:00Z");
     const ana = new Visitor("Asia/Tokyo");
     await ana.signInByLink("ana.first@example.com");
-    const anasHabit = (await ana.today()).habits[0].id;
+    const created = await ana.call("POST", "/api/habits", { name: "Read", colour: "green", icon: "book" });
+    const anasHabit = created.body.habits[0].id;
     expect((await ana.call("PUT", `/api/habits/${anasHabit}/days/2026-08-03`, { done: true })).status).toBe(200);
     const bo = new Visitor("Europe/Paris");
     await bo.signInByLink("bo.second@example.com");

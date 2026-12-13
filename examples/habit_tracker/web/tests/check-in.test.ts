@@ -153,15 +153,21 @@ describe("the check-in of one habit for today", () => {
     expect(isDone(view, "2026-03-19")).toBe(false);
   });
 
-  test("test_tap_on_a_day_other_than_today_is_refused", async () => {
+  test("test_tap_for_today_on_a_day_that_has_ended_is_refused", async () => {
+    // A tap on the list of today's habits, from a page still showing 9 April after midnight.
     await setTimeZone("America/New_York");
-    await setClock("2026-04-10T12:00:00-05:00");
+    await setClock("2026-04-10T00:10:00-04:00");
     const habitId = await theHabit();
 
-    const answer = await tap(habitId, "2026-04-09", true);
+    const answer = await call("PUT", `/api/habits/${habitId}/days/2026-04-09`, { done: true, forToday: true });
+    const wrongBody = await call("PUT", `/api/habits/${habitId}/days/2026-04-10`, { done: true, forToday: "yes" });
 
-    expect(answer.status).toBe(422);
+    expect(answer.status).toBe(409);
+    expect(answer.body.error).toBe("that day is no longer today");
+    expect(wrongBody.status).toBe(400);
     expect(await storedAmounts(habitId, "2026-04-09")).toEqual([]);
+    expect((await call("PUT", `/api/habits/${habitId}/days/2026-04-10`, { done: true, forToday: true })).status)
+      .toBe(200);
   });
 
   test("test_check_in_fails_while_a_test_forces_it", async () => {
