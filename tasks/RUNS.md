@@ -1,5 +1,29 @@
 # Manager runs
 
+## Run 2026-12-13 08:40
+
+Stopped because: no task to take.
+
+### Done
+- none.
+
+### Tokens
+- task 249: 908172
+- total: 908172
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 249: chose to let the one retry change only how the comment review reads, where coding-principles' existing text covers the missed kind, keep the first two trials in the record and run no third trial, over letting it tune the section freely or rerun until two trials reached 6, because you ruled out a new rule about comments and rerunning until a pass would pick results against a mark set before any trial; would change if you allow a rule about comments or another way to measure the comment review.
+- task 249: the advisor ruled PARK (tasks/advice/249-1.md), because no builder can pass line (6) inside the task's limits; would change if coding-principles named history, plans or dates as things a comment does not hold, or you changed line (6).
+
+### Parked
+- task 249 (failed): checks.py verify failed after the one fresh retry, on the builder's check for done_means line (6): it needs at least 6 of the 9 known findings of tasks/misses/2026-12-12-234.md in each of two trials of the comment review, and the trials of the current section found 4 and 5 (the first section's found 4 and 4). Every other verify command passes (manager tests 1127 passed, lint, glossary, eval/manage-reviewer tests). The four findings no trial reported (1, 2, 3, 8) are comments that record history, plans or dates, a kind coding-principles does not name, and your 2026-12-12 ruling keeps a rule about comments out of this task. Will you change line (6) to record the two trials and what each found, with no pass mark, and set task 249 Ready again? Recommended: Yes. In every trial the comment review found the copied facts (findings 4, 7 and 9) and also sentences the code contradicts; reaching the mark needs a rule naming history, plans and dates, which you ruled out. Know that a yes drops a bar you set before any trial ran, and that no reviewer has read the branch yet: the next run's builder changes line (6)'s check and the record's 'not met' wording, then verify and the first review run. The record is .claude/skills/manage/measurements/comment-review-2026-12-13.md on task/249. Leaves open: A yes makes the comment review standing at that yield: each later task that adds or changes a comment in code pays one more reviewer run, measured at about 100,000 to 121,000 tokens on 144 comment lines, and nothing measures it afterwards; recommended: accept that cost for now. Comments that record history, plans or dates keep passing review. Follow-up: should coding-principles name them as things a comment does not hold, in a task of its own? Recommended: no, not now; decide once a few tasks' comment reviews are saved. If you veto: The task stays Needs you, with its work kept on task/249. You may instead allow a rule naming history, plans and dates (in reviewer.md or coding-principles), which reruns the two trials, or drop the task.
+
+### Needs you
+- none.
+
 ## Run 2026-12-12 21:27
 
 Stopped because: no task to take.
