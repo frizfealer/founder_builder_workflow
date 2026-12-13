@@ -16,7 +16,8 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
 - `lib/google.ts`, `lib/email.ts`: the adapters for Google sign-in and the email service (Resend), each with its stand-in.
 - `lib/environment.ts`: the secrets, taken from the environment only; `lib/log.ts`: a log line.
 - `lib/habits.ts`: the habit rules: creating a habit and its place in the list, the week bars, the pages of the
-  history view, which days can be changed (rule 4), and every write of a day (AD-6); `lib/habit-looks.ts`: the colours and icons a habit may take, which the page loads too.
+  history view, which days can be changed (rule 4), and every write of a day (AD-6); `lib/streaks.ts`: a habit's
+  current and best streak (rules 3 and 13), which `lib/habits.ts` gives with each habit; `lib/habit-looks.ts`: the colours and icons a habit may take, which the page loads too.
 - `lib/clock.ts`: the one clock (AD-5); `lib/days.ts`: a day as `YYYY-MM-DD`.
 - `lib/test-switches.ts`: what only a local or test run has: the clock's guard, a check-in forced to fail, acting
   for the tracer's fixed user while no one is signed in.

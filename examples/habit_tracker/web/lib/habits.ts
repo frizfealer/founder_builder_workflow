@@ -3,9 +3,10 @@ import { today } from "./clock";
 import { addDays, mondayOf, sameDateAYearBefore, type Day } from "./days";
 import { db } from "./db";
 import { COLOURS, DRAWN_ICONS, isColour, isIcon, type Colour, type Icon } from "./habit-looks";
+import { streaksOf, type Streaks } from "./streaks";
 
 // The Habit rules (architecture notes): what the page sees of an account's habits, the creation of a habit, and every
-// write of a day. They take "today" from the Clock (AD-5). Every habit is tracked as yes or no.
+// write of a day. They take "today" from the Clock (AD-5). Every habit is tracked as yes or no, and is due every day.
 
 const SHOWN_DAYS = 7;
 /** The week bars of the list of today's habits, one per week, weeks starting on Monday (rule 2). */
@@ -17,12 +18,14 @@ const NAME_MAX_CHARACTERS = 50;
 type HabitLook = { id: string; name: string; colour: Colour; icon: Icon };
 
 /**
- * One habit as the page shows it: its last SHOWN_DAYS days, oldest first and ending today, and its last SHOWN_WEEKS
- * weeks, oldest first and ending with the week of today, each with the number of its days done so far (0 to 7).
+ * One habit as the page shows it: its last SHOWN_DAYS days, oldest first and ending today; its last SHOWN_WEEKS
+ * weeks, oldest first and ending with the week of today, each with the number of its days done so far (0 to 7); and its
+ * current and best streak, counted from every day stored.
  */
 export type HabitDays = HabitLook & {
   days: { date: Day; done: boolean }[];
   weeks: { start: Day; done: number }[];
+  streak: Streaks;
 };
 
 /**
@@ -46,15 +49,21 @@ async function habitsOf(account: Account): Promise<HabitLook[]> {
   return rows;
 }
 
-/** Whether a habit of the account is done on a day from `first` to `last`. */
-async function doneDays(account: Account, first: Day, last: Day): Promise<(habitId: string, date: Day) => boolean> {
+/** The days each habit of the account is done from `first` to `last`, or up to `last` when `first` is null. */
+async function doneDays(
+  account: Account, first: Day | null, last: Day,
+): Promise<(habitId: string) => ReadonlySet<Day>> {
   const { rows } = await db().query(
     `SELECT r.habit_id, to_char(r.day, 'YYYY-MM-DD') AS day
        FROM day_records r JOIN habits h ON h.id = r.habit_id
-      WHERE h.account_id = $1 AND r.day BETWEEN $2 AND $3`,
+      WHERE h.account_id = $1 AND ($2::date IS NULL OR r.day >= $2) AND r.day <= $3`,
     [account.id, first, last]);
-  const done = new Set(rows.map((row) => `${row.habit_id} ${row.day}`));
-  return (habitId, date) => done.has(`${habitId} ${date}`);
+  const done = new Map<string, Set<Day>>();
+  for (const row of rows) {
+    if (!done.has(row.habit_id)) done.set(row.habit_id, new Set());
+    done.get(row.habit_id)!.add(row.day);
+  }
+  return (habitId) => done.get(habitId) ?? new Set();
 }
 
 /** The days from `first` to `last`, oldest first. */
@@ -69,21 +78,26 @@ export async function todayView(account: Account): Promise<TodayView> {
   const firstDay = addDays(last, 1 - SHOWN_DAYS);
   const firstWeek = addDays(mondayOf(last), -7 * (SHOWN_WEEKS - 1));
   const habits = await habitsOf(account);
-  const isDone = await doneDays(account, firstWeek, last);
+  // Every day stored, not only those shown: the best streak may lie further back than the week bars.
+  const doneOf = await doneDays(account, null, last);
   const days = daysFrom(firstDay, last);
   const weeks = Array.from({ length: SHOWN_WEEKS }, (_, i) => addDays(firstWeek, 7 * i));
   return {
     email: account.email,
     today: last,
     timeZone: account.timeZone,
-    habits: habits.map((habit) => ({
-      ...habit,
-      days: days.map((date) => ({ date, done: isDone(habit.id, date) })),
-      weeks: weeks.map((start) => ({
-        start,
-        done: daysFrom(start, addDays(start, 6)).filter((date) => isDone(habit.id, date)).length,
-      })),
-    })),
+    habits: habits.map((habit) => {
+      const done = doneOf(habit.id);
+      return {
+        ...habit,
+        days: days.map((date) => ({ date, done: done.has(date) })),
+        weeks: weeks.map((start) => ({
+          start,
+          done: daysFrom(start, addDays(start, 6)).filter((date) => done.has(date)).length,
+        })),
+        streak: streaksOf(done, last),
+      };
+    }),
   };
 }
 
@@ -117,7 +131,7 @@ export async function historyView(account: Account, end?: Day): Promise<HistoryV
   const first = fullFirst < oldest ? oldest : fullFirst;
   const laterEnd = addDays(last, HISTORY_PAGE_DAYS);
   const habits = await habitsOf(account);
-  const isDone = await doneDays(account, first, last);
+  const doneOf = await doneDays(account, first, last);
   const days = daysFrom(first, last);
   return {
     today: now,
@@ -125,7 +139,10 @@ export async function historyView(account: Account, end?: Day): Promise<HistoryV
     last,
     earlier: first > oldest ? addDays(first, -1) : null,
     later: last < newest ? (laterEnd > newest ? newest : laterEnd) : null,
-    habits: habits.map((habit) => ({ ...habit, days: days.map((date) => ({ date, done: isDone(habit.id, date) })) })),
+    habits: habits.map((habit) => {
+      const done = doneOf(habit.id);
+      return { ...habit, days: days.map((date) => ({ date, done: done.has(date) })) };
+    }),
   };
 }
 
