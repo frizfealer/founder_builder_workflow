@@ -94,9 +94,9 @@ export class Product {
 }
 
 /**
- * The HTTP API a user's Givens and the checks of Then steps go through, for what need not go through the page, and that
- * a later app calls as the page does (AD-2). It acts for whoever the browser
- * `request` belongs to is signed in as: the browser's cookies are the sign-in (test-handover.md, "Through the HTTP API").
+ * The HTTP API a user's Givens and the checks of Then steps go through, for what need not go through the page. It acts
+ * for whoever the browser `request` belongs to is signed in as: the browser's cookies are the sign-in (test-handover.md,
+ * "Through the HTTP API").
  */
 export class UserApi {
   constructor(

@@ -1,15 +1,15 @@
 // Givens and Whens of slice 2 of build step 3 (spec.md, "Build step 3, slice 2"): the history view, in the scenarios of
 // features/03-today-list-and-history.feature that the slice built, and past days, in features/04-past-days.feature. A
 // Given puts the account in its state through the HTTP API of test-handover.md; a When acts on the page as the user
-// would. The Thens are in thens/history.ts, with the check of each page a step back shows, so that a later slice cannot
-// weaken it.
+// would. The Thens are in thens/history.ts, and so are `showDay` and the check of each page a step back shows, which the
+// Whens below call: that folder is append-only (scenarios/README.md), these calls are not.
 import { expect } from '@playwright/test';
 import { setDoneOn } from './check-in.steps';
 import { Given, When, needsTestSwitches } from './fixtures';
 import { dayOf, daysAfter, instantAt, type Day } from './parameters';
 import { CLOCK_MAY_MOVE_ON_DAYS } from './product';
 import { HistoryScreen, historyNames } from './screens';
-import { expectPageEndingOn } from './thens/history';
+import { expectPageEndingOn, showDay } from './thens/history';
 import type { HabitTracker } from './tracker';
 
 /** The history view in the tab the user is looking at, opened from the main screen when it is not shown there. */
@@ -22,7 +22,7 @@ async function historyView(tracker: HabitTracker): Promise<HistoryScreen> {
 /** Opens the history view and steps back until the habit's row shows the day; fails when it never does. */
 async function showingDay(tracker: HabitTracker, habit: string, day: Day): Promise<HistoryScreen> {
   const view = await historyView(tracker);
-  if (!(await view.showDay(habit, day.text))) throw new Error(`The history view never shows ${day.text} for "${habit}"`);
+  if (!(await showDay(view, habit, day.text))) throw new Error(`The history view never shows ${day.text} for "${habit}"`);
   return view;
 }
 
@@ -88,6 +88,6 @@ When('the user tries to mark {day} done for {string}', async ({ tracker, visitor
   // The page may offer no button for the day; what came of the try is for "the user cannot mark <day>" to check.
   visitor.markTry = { habit, day };
   const view = await historyView(tracker);
-  const shown = await view.showDay(habit, day.text);
+  const shown = await showDay(view, habit, day.text);
   if (shown && (await view.dayButton(habit, day.text, false).count()) === 1) await view.tapDay(habit, day.text);
 });

@@ -34,10 +34,28 @@ async function expectNinetyDaysEndingToday(view: HistoryScreen, habit: string, t
   }
 }
 
-/** The day's button in the habit's row is pressed when `done`, and not pressed when not. */
 async function expectShownDone(view: HistoryScreen, habit: string, day: Day, done: boolean): Promise<void> {
   await expect(view.dayButton(habit, day.text, done), `"${habit}" ${done ? 'done' : 'not done'} on ${day.text}`)
     .toHaveCount(1);
+}
+
+/** Whether "Earlier 90 days" is enabled, read once the view has the server's answer; false on the earliest page. */
+async function canStepBack(view: HistoryScreen): Promise<boolean> {
+  // Every day's button is disabled while the view waits for the server, and so is "Earlier 90 days".
+  await expect(view.rows.first().getByRole('button').first()).toBeEnabled();
+  return view.earlierButton.isEnabled();
+}
+
+/**
+ * Steps back until the habit's row shows `dayText`, and says whether it does: false once the earliest page is shown
+ * without it.
+ */
+export async function showDay(view: HistoryScreen, habit: string, dayText: string): Promise<boolean> {
+  for (;;) {
+    if ((await view.dayButton(habit, dayText).count()) > 0) return true;
+    if (!(await canStepBack(view))) return false;
+    await view.stepBack();
+  }
 }
 
 /** Every habit's row starts on `day`, no row has the day before it, and the view cannot step back further. */
@@ -48,14 +66,13 @@ async function expectNoDayBefore(tracker: HabitTracker, view: HistoryScreen, day
     await expect(days.first(), `the first day shown for "${name}"`).toHaveAccessibleName(historyNames.day(name, day.text));
     await expect(view.dayButton(name, before.text), `${before.text} for "${name}"`).toHaveCount(0);
   }
-  expect(await view.canStepBack(), `"${historyNames.earlier}" enabled`).toBe(false);
+  expect(await canStepBack(view), `"${historyNames.earlier}" enabled`).toBe(false);
 }
 
 /**
- * The first row of the history view shows exactly the 90 days ending on `last`, or, on the earliest page, the days
- * from one year before today to `last` (spec.md, rule 4), oldest first: the page a step back from the page ending 90
- * days later leads to. The When "the user steps back 90 days at a time" calls it after each step, so that a later
- * slice cannot weaken it.
+ * The first row of the history view shows as many days as lie from `first` to `last`, the first of them `first` and
+ * the last `last`, where `first` is 89 days before `last` or, on the earliest page, one year before today (spec.md,
+ * rule 4): the page a step back from the page ending 90 days later leads to.
  */
 export async function expectPageEndingOn(view: HistoryScreen, last: Day, today: Day): Promise<void> {
   const oldest = oneYearBefore(today);
@@ -78,7 +95,7 @@ async function expectCannotMark(tracker: HabitTracker, visitor: Visitor, day: Da
   if (!tried) throw new Error('No step before this one tried to mark a day');
   expect(tried.day.iso, 'the day the user tried to mark').toBe(day.iso);
   const view = await historyOnScreen(tracker);
-  await view.showDay(tried.habit, day.text);
+  await showDay(view, tried.habit, day.text);
   await expect(view.dayButton(tried.habit, day.text, true), `"${tried.habit}" shown done on ${day.text}`).toHaveCount(0);
   const status = await tracker.api.tryToMarkDone(tried.habit, day.iso);
   expect(status, `the HTTP API's answer to marking "${tried.habit}" done on ${day.text}`).toBe(422);

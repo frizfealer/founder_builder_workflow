@@ -44,7 +44,6 @@ export async function setDoneOn(product: Product, tracker: HabitTracker, habit: 
   const { timeZone, today } = await tracker.api.today();
   // The clock coming back from an older day would end the sign-in.
   if (daysBetween(day, dayOf(today)) > CLOCK_MAY_MOVE_ON_DAYS) {
-    // Written for that date with the clock left at today (test-handover.md, "The history view and past days").
     await tracker.api.setDoneOn(habit, day.iso, done);
     return;
   }

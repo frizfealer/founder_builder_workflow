@@ -259,25 +259,6 @@ export class HistoryScreen {
     await expect(this.rows.first().or(this.page.getByText(historyNames.noHabit, { exact: true }))).toBeVisible();
   }
 
-  /**
-   * Steps back until the habit's row shows `dayText`, and says whether it does: false once the earliest page is
-   * shown without it, as for a day older than one year before today or after today.
-   */
-  async showDay(habit: string, dayText: string): Promise<boolean> {
-    for (;;) {
-      if ((await this.dayButton(habit, dayText).count()) > 0) return true;
-      if (!(await this.canStepBack())) return false;
-      await this.stepBack();
-    }
-  }
-
-  /** Whether "Earlier 90 days" is enabled, read once the view has the server's answer; false on the earliest page. */
-  async canStepBack(): Promise<boolean> {
-    // Every day's button is disabled while the view waits for the server, and so is "Earlier 90 days".
-    await expect(this.rows.first().getByRole('button').first()).toBeEnabled();
-    return this.earlierButton.isEnabled();
-  }
-
   /** Clicks "Earlier 90 days" and waits for the server's answer: the line beside the heading names other days. */
   async stepBack(): Promise<void> {
     const before = (await this.daysShown.innerText()).trim();
@@ -325,7 +306,6 @@ export class HistoryScreen {
     return this.page.getByRole('button', { name: historyNames.earlier, exact: true });
   }
 
-  /** The line beside the heading that names the days shown. */
   get daysShown() {
     return this.page.getByText(historyNames.daysShown);
   }
