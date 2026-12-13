@@ -18,6 +18,20 @@ export const todayNames = {
   checkInNotSaved: 'The check-in was not saved. Please try again.',
   signedInAs: (email: string) => `Signed in as ${email}`,
   signOut: 'Sign out',
+  history: 'History',
+};
+
+/** Every name the history view shows, as test-handover.md ("The history view and past days") gives them. */
+export const historyNames = {
+  heading: 'History',
+  earlier: 'Earlier 90 days',
+  /** The line beside the heading, which starts with the days shown, as `6 December 2025 to 5 March 2026`. */
+  daysShown: /^\d{1,2} [A-Z][a-z]+ \d{4} to \d{1,2} [A-Z][a-z]+ \d{4}/,
+  noHabit: 'No habit yet. Create one on the main screen, under “Today”.',
+  /** A day's button in a habit's row, the row being a group named exactly by the habit's name. */
+  day: (habit: string, dayText: string) => `${habit}, ${dayText}`,
+  /** The name of the day's button in any habit's row. */
+  anyHabitsDay: (dayText: string) => new RegExp(`^.+, ${dayText}$`),
 };
 
 /** Every name the dialog "New habit" shows, as test-handover.md ("Creating a habit through the page") gives them. */
@@ -215,6 +229,100 @@ export class TodayScreen {
 
   get signOutButton() {
     return this.page.getByRole('button', { name: todayNames.signOut, exact: true });
+  }
+}
+
+/**
+ * The history view at `/history`: one row per habit, a button per day shown, and the buttons that step it 90 days at a
+ * time. Checks of what it shows are in `thens/`.
+ */
+export class HistoryScreen {
+  static readonly path = '/history';
+
+  constructor(readonly page: Page) {}
+
+  /** Clicks the link "History" on the main screen open in `page` and waits for the history view. */
+  static async openFrom(page: Page): Promise<HistoryScreen> {
+    await page.getByRole('link', { name: todayNames.history, exact: true }).click();
+    const screen = new HistoryScreen(page);
+    await screen.expectShown();
+    return screen;
+  }
+
+  /** The view is shown once its heading and its first habit's row, or the text for no habit, are there. */
+  async expectShown(): Promise<void> {
+    await expect(this.heading).toBeVisible();
+    await expect(this.rows.first().or(this.page.getByText(historyNames.noHabit, { exact: true }))).toBeVisible();
+  }
+
+  /**
+   * Steps back until the habit's row shows `dayText`, and says whether it does: false once the earliest page is
+   * shown without it, as for a day older than one year before today or after today.
+   */
+  async showDay(habit: string, dayText: string): Promise<boolean> {
+    for (;;) {
+      if ((await this.dayButton(habit, dayText).count()) > 0) return true;
+      // Every day's button is disabled while the view waits for the server, and so is "Earlier 90 days".
+      await expect(this.row(habit).getByRole('button').first()).toBeEnabled();
+      if (await this.earlierButton.isDisabled()) return false;
+      await this.stepBack();
+    }
+  }
+
+  /** Clicks "Earlier 90 days" and waits for the server's answer: the line beside the heading names other days. */
+  async stepBack(): Promise<void> {
+    const before = (await this.daysShown.innerText()).trim();
+    await this.earlierButton.click();
+    await expect(this.daysShown).not.toHaveText(before);
+  }
+
+  /**
+   * Clicks the day's button in the habit's row and waits for the server's answer: the page shows a click's result only
+   * once the server has stored it, with the day's button disabled until then, so the answer has come when the button
+   * is enabled again and either it has flipped or the status line says why not (test-handover.md).
+   */
+  async tapDay(habit: string, dayText: string): Promise<void> {
+    const button = this.dayButton(habit, dayText);
+    const wasDone = (await this.dayButton(habit, dayText, true).count()) === 1;
+    await button.click();
+    await expect(async () => {
+      const flipped = (await this.dayButton(habit, dayText, !wasDone).count()) === 1;
+      const message = (await this.status.innerText()).trim();
+      expect(flipped || message !== '', 'the click on the day was answered').toBe(true);
+    }).toPass();
+    await expect(button).toBeEnabled();
+  }
+
+  get heading() {
+    return this.page.getByRole('heading', { level: 1, name: historyNames.heading, exact: true });
+  }
+
+  /** The rows, one per habit, in the order of the list of today's habits. */
+  get rows() {
+    return this.page.getByRole('group');
+  }
+
+  /** The habit's row; two habits of the same name have two rows of that name. */
+  row(habit: string) {
+    return this.page.getByRole('group', { name: habit, exact: true });
+  }
+
+  /** The day's button in the habit's row; with `done` given, only while it is pressed (done) or not (not done). */
+  dayButton(habit: string, dayText: string, done?: boolean) {
+    return this.row(habit).getByRole('button', { name: historyNames.day(habit, dayText), exact: true, pressed: done });
+  }
+
+  get earlierButton() {
+    return this.page.getByRole('button', { name: historyNames.earlier, exact: true });
+  }
+
+  /** The line beside the heading that names the days shown. */
+  get daysShown() {
+    return this.page.getByText(historyNames.daysShown);
+  }
+
+  get status() {
+    return this.page.getByRole('status');
   }
 }
 

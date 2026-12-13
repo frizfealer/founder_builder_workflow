@@ -4,8 +4,10 @@
 // signed-in user; a When acts on the page as the user would.
 import { expect, type TestInfo } from '@playwright/test';
 import { Given, When, needsTestSwitches } from './fixtures';
-import { instantAt, type Day } from './parameters';
+import { dayOf, daysBetween, instantAt, type Day } from './parameters';
+import type { Product } from './product';
 import type { TodayScreen } from './screens';
+import type { HabitTracker } from './tracker';
 
 /** Taps the habit, then keeps a screenshot of the screen with the scenario's results, as `after-tap-<n>.png`. */
 async function tap(screen: TodayScreen, habit: string, testInfo: TestInfo): Promise<void> {
@@ -33,16 +35,32 @@ Given('{string} is {doneness} today', async ({ tracker }, habit: string, done: b
   await tracker.api.setDoneToday(habit, done);
 });
 
-Given('{string} is done on {day}', async ({ product, tracker }, habit: string, day: Day) => {
-  needsTestSwitches(product, `"${habit}" done on ${day.text} needs the clock at that day`);
+/**
+ * The days back from today the clock may go and come again with the sign-in still alive: it ends 30 days after the
+ * last visit by the product's clock (test-handover.md, "Sign-in"), and a day of margin is kept.
+ */
+const CLOCK_MAY_GO_BACK_DAYS = 28;
+
+/** Marks the habit done or not done on a day, as a Given such as '"Read" is done on <day>' says. */
+export async function setDoneOn(product: Product, tracker: HabitTracker, habit: string, day: Day, done: boolean) {
+  const { timeZone, today } = await tracker.api.today();
+  if (daysBetween(day, dayOf(today)) > CLOCK_MAY_GO_BACK_DAYS) {
+    // Written for that date with the clock left at today (test-handover.md, "The history view and past days").
+    await tracker.api.setDoneOn(habit, day.iso, done);
+    return;
+  }
+  needsTestSwitches(product, `"${habit}" ${done ? 'done' : 'not done'} on ${day.text} needs the clock at that day`);
   // Checked in at 00:30 on that day in the account's time zone, when it is still the day before in a time zone to its
   // west, such as New York's from Tokyo's: a product that stored the moment of the check-in, not its date, would show
   // it on the day before once the account moves to that time zone. The clock then goes back to where it was.
-  const { timeZone } = await tracker.api.today();
   const was = await product.clock();
   await product.moveClock(instantAt(timeZone, day, '00:30'));
-  await tracker.api.setDoneToday(habit, true);
+  await tracker.api.setDoneToday(habit, done);
   await product.moveClock(was);
+}
+
+Given('{string} is {doneness} on {day}', async ({ product, tracker }, habit: string, done: boolean, day: Day) => {
+  await setDoneOn(product, tracker, habit, day, done);
 });
 
 Given("the account's time zone is the time zone of {city}", async ({ tracker }, zone: string) => {

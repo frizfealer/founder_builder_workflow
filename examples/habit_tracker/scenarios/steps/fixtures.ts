@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { createBdd, test as base } from 'playwright-bdd';
+import type { Day } from './parameters';
 import { liveProduct, startLocalProduct, type Product } from './product';
 import { TodayChecks } from './thens/tracer-checks';
 import { HabitTracker } from './tracker';
@@ -15,6 +16,24 @@ export type Visitor = {
   habitName?: string;
   /** How many habits the user had just before the last try to create one, which "no habit ... is created" reads. */
   habitCountBefore?: number;
+  /** What came of the user's last try to mark a day done, which "the user cannot mark <day>" reads. */
+  markTry?: MarkTry;
+};
+
+/**
+ * A try to mark a habit done on a day: through the page, which may offer no button for that day, and through the HTTP
+ * API, which a later app calls as the page does (AD-2).
+ */
+export type MarkTry = {
+  habit: string;
+  day: Day;
+  /**
+   * Whether the history view, stepped back as far as it goes, showed the day done after the try: false when it showed
+   * no button for the day.
+   */
+  markedOnPage: boolean;
+  /** The status of the HTTP API's answer to marking the day done. */
+  apiStatus: number;
 };
 
 export const test = base.extend<{ product: Product; tracker: HabitTracker<TodayChecks>; visitor: Visitor }>({
@@ -31,9 +50,6 @@ export const test = base.extend<{ product: Product; tracker: HabitTracker<TodayC
       }
       const { product, stop } = await startLocalProduct(PRODUCT_DIR);
       try {
-        // Every account a scenario makes starts with no habit, as on the live product; a scenario's Givens create the
-        // habits it names.
-        await product.startNewAccountsWithNoHabit();
         await use(product);
       } finally {
         await stop();

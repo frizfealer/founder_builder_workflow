@@ -55,25 +55,6 @@ export class Product {
     await this.call('PUT', '/api/test/failing-check-ins', { on });
   }
 
-  /**
-   * Makes every account made from now on start with no habit, as on the live product, instead of with "Read"
-   * (test-handover.md, "What a new account starts with"). Local runs only. A product that answers 404 has no such
-   * switch. A 404 is warned of, because on a product whose switch went missing new accounts keep "Read", and a later
-   * step fails on a duplicate or a count.
-   */
-  async startNewAccountsWithNoHabit(): Promise<void> {
-    const response = await this.send('PUT', '/api/test/read-for-new-accounts', { on: false });
-    if (response.status === 404) {
-      console.warn(
-        'PUT /api/test/read-for-new-accounts answered 404: this product has no switch for what a new account starts ' +
-          'with. If its new accounts start with "Read", a step that expects an empty account, one "Read" or a count of ' +
-          'habits fails because of this missing switch.',
-      );
-      return;
-    }
-    if (!response.ok) throw new Error(`PUT /api/test/read-for-new-accounts answered ${response.status}: ${await response.text()}`);
-  }
-
   /** While off, a request from someone who is not signed in acts for no one, as on the live product. Local runs only. */
   async actForFixedUser(on: boolean): Promise<void> {
     await this.call('PUT', '/api/test/fixed-user', { on });
@@ -140,9 +121,23 @@ export class UserApi {
     await this.call('PUT', `/api/habits/${habitId}/days/${today}`, { done });
   }
 
+  /** Marks a habit done or not done on `date`, `YYYY-MM-DD`, with the clock left at today. */
+  async setDoneOn(name: string, date: string, done: boolean): Promise<void> {
+    await this.call('PUT', `/api/habits/${await this.habitId(name)}/days/${date}`, { done });
+  }
+
+  /**
+   * Tries to mark a habit done on `date` and gives back the answer's status: 200 once stored, 422 for a day older than
+   * one year before today or after today, which stores nothing (test-handover.md, "The history view and past days").
+   */
+  async tryToMarkDone(name: string, date: string): Promise<number> {
+    const path = `/api/habits/${await this.habitId(name)}/days/${date}`;
+    return (await this.request.put(new URL(path, this.url).href, { data: { done: true } })).status();
+  }
+
   /**
    * Creates a habit, which comes first in the list of today's habits. No Given names a look, so it is green with the
-   * book: what the dialog "New habit" holds before the user chooses, and what a new account's "Read" had.
+   * book: what the dialog "New habit" holds before the user chooses.
    */
   async createHabit(name: string): Promise<void> {
     await this.call('POST', '/api/habits', { name, colour: 'green', icon: 'book' });
