@@ -36,6 +36,11 @@
                                            lines <branch> added or changed since it left the working
                                            branch, so it is the task's own (its fix pass, or its
                                            for_retry); exit 1 when any is not
+  checks.py comments <branch>              each comment line of a code file that <branch> added or
+                                           changed since it left the working branch, one per line
+                                           as <path>:<line>: <text>, the comment review's list;
+                                           exit 0 when there is one, 1 when there is none (no
+                                           comment review), 2 when <branch> names no commit
   checks.py superseded <branch>            exit 0 when the branch is superseded, so the manager may
                                            delete it with git branch -D: named task/<id> or
                                            task/<id>-<n>, task <id> Done and merged on the working
@@ -180,7 +185,9 @@ task file from the working branch too; a task file the working branch does not h
 verify reads each skill's, eval folder's and product folder's verify.txt and reads.txt from the
 working branch for the same reason: a task cannot shorten the list that judges it.
 """
+import ast
 import fnmatch
+import io
 import json
 import os
 import re
@@ -188,6 +195,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import tokenize
 from datetime import datetime
 from pathlib import Path
 
@@ -546,13 +554,19 @@ def check_skills_in_repo(repo):
 FINDING = re.compile(r"^(.+):(\d+)(?:-(\d+))?$")  # <path>:<line> or <path>:<first>-<last>
 
 
+def diff_hunks(repo, fork, branch, path):
+    """(start, count) of each hunk of path's diff from fork to branch, on branch's side: count 0 is
+    a pure deletion after line start."""
+    out = git(repo, "diff", "-U0", "--no-renames", fork, branch, "--", path).stdout
+    for m in re.finditer(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", out, re.M):
+        yield int(m.group(1)), int(m.group(2) or 1)
+
+
 def changed_lines(repo, fork, branch, path):
     """The numbers of the lines of path on branch that the branch added or changed since fork. A
     pure deletion counts the two lines on either side of it."""
-    out = git(repo, "diff", "-U0", "--no-renames", fork, branch, "--", path).stdout
     lines = set()
-    for m in re.finditer(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@", out, re.M):
-        start, count = int(m.group(1)), int(m.group(2) or 1)
+    for start, count in diff_hunks(repo, fork, branch, path):
         lines.update(range(start, start + count) if count else (start, start + 1))
     return lines
 
@@ -590,6 +604,119 @@ def check_unmerged(repo, branch, findings, base=WORKING_BRANCH):
                else f"not every finding is on lines {branch} added or changed: a problem that existed "
                     f"before the branch goes to the Proposed task")
     return ok, "\n".join(out + [verdict])
+
+
+# --- comment lines a branch added or changed, for the comment review ----------------------------
+
+# The code files a comment review reads, by suffix, and how each marks a comment: line markers,
+# block markers, and the quotes inside which neither counts. A text page (.md, .json, .txt,
+# .feature) has no entry, so a branch that changes only text pages starts no comment review.
+# Nor has .html: most .html files here are text pages with <!-- --> comments, and an entry would
+# start a comment review for each; the price is that the few .html files that hold script get
+# none. Python is read by its own tokenizer and parser instead (python_comment_lines), so its
+# docstrings count.
+SLASH_COMMENTS = {"line": ("//",), "block": (("/*", "*/"),), "quotes": "'\"`"}
+HASH_COMMENTS = {"line": ("#",), "block": (), "quotes": "'\""}
+COMMENT_SYNTAX = {
+    **dict.fromkeys((".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"), SLASH_COMMENTS),
+    ".css": {"line": (), "block": (("/*", "*/"),), "quotes": "'\""},
+    ".sql": {"line": ("--",), "block": (("/*", "*/"),), "quotes": "'"},
+    **dict.fromkeys((".sh", ".bash", ".yml", ".yaml", ".toml"), HASH_COMMENTS),
+}
+
+
+def scanned_comment_lines(text, syntax):
+    """The numbers of the lines of text that hold part of a comment, by syntax's markers. A quote
+    other than a backtick ends at its line's end, so an apostrophe in a text value cannot hide the
+    rest of the file; # starts a comment only at a line's start or after a space, as in a shell."""
+    lines, i, line = set(), 0, 1
+    while i < len(text):
+        c = text[i]
+        if c == "\n":
+            line, i = line + 1, i + 1
+            continue
+        block = next((b for b in syntax["block"] if text.startswith(b[0], i)), None)
+        marker = next((m for m in syntax["line"] if text.startswith(m, i)
+                       and (m != "#" or i == 0 or text[i - 1].isspace())), None)
+        if block:
+            end = text.find(block[1], i + len(block[0]))
+            end = len(text) if end == -1 else end + len(block[1])
+        elif marker:
+            end = text.find("\n", i)
+            end = len(text) if end == -1 else end
+        elif c in syntax["quotes"]:
+            end = i + 1
+            while end < len(text) and text[end] != c and (c == "`" or text[end] != "\n"):
+                end += 2 if text[end] == "\\" else 1
+            line += text.count("\n", i, end)
+            i = end + 1 if end < len(text) and text[end] == c else end
+            continue
+        else:
+            i += 1
+            continue
+        last = line + text.count("\n", i, end)
+        lines.update(range(line, last + 1))
+        line, i = last, end
+    if text.startswith("#!"):
+        lines.discard(1)
+    return lines
+
+
+def python_comment_lines(text):
+    """The numbers of the lines of Python source that hold a # comment or a module's, class's or
+    function's docstring; by the markers alone when the source does not parse."""
+    try:
+        lines = {t.start[0] for t in tokenize.generate_tokens(io.StringIO(text).readline)
+                 if t.type == tokenize.COMMENT}
+        tree = ast.parse(text)
+    except (SyntaxError, tokenize.TokenError, ValueError):
+        return scanned_comment_lines(text, HASH_COMMENTS)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.body:
+            first = node.body[0]
+            if (isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant)
+                    and isinstance(first.value.value, str)):
+                lines.update(range(first.lineno, first.end_lineno + 1))
+    if text.startswith("#!"):
+        lines.discard(1)
+    return lines
+
+
+def comment_lines(repo, branch, base=WORKING_BRANCH):
+    """[(path, line, text)] for each comment line of a code file that branch added or changed since
+    it left base, in path and line order, with the line as branch holds it. A line counts when it
+    holds part of a comment and is on branch's side of the diff against the fork point; a comment
+    the branch only deleted counts nothing. Raises ValueError when branch names no commit."""
+    tip = git(repo, "rev-parse", "-q", "--verify", f"{branch}^{{commit}}", check=False).stdout.strip()
+    if not tip:
+        raise ValueError(f"{branch} is not a commit")
+    fork = git(repo, "merge-base", base, tip).stdout.strip()
+    paths = git(repo, "diff", "--name-only", "--no-renames", "--diff-filter=d", fork, tip).stdout.split("\n")
+    out = []
+    for path in sorted(p for p in paths if p):
+        suffix = Path(path).suffix.lower()
+        if suffix != ".py" and suffix not in COMMENT_SYNTAX:
+            continue
+        text = show(repo, tip, path)
+        if text is None:
+            continue
+        comments = python_comment_lines(text) if suffix == ".py" else scanned_comment_lines(text, COMMENT_SYNTAX[suffix])
+        added = {n for start, count in diff_hunks(repo, fork, tip, path) for n in range(start, start + count)}
+        source = text.splitlines()
+        out += [(path, n, source[n - 1].strip()) for n in sorted(comments & added)]
+    return out
+
+
+def check_comments(repo, branch, base=WORKING_BRANCH):
+    """(found, message): found when branch added or changed a comment line in a code file; the
+    message lists each as <path>:<line>: <text>, then a count."""
+    found = comment_lines(repo, branch, base)
+    if not found:
+        return False, f"no comment line in a code file added or changed on {branch} since it left {base}"
+    files = len({p for p, _, _ in found})
+    return True, "\n".join([f"{p}:{n}: {t}" for p, n, t in found] +
+                           [f"{len(found)} comment line(s) in {files} code file(s) added or changed on "
+                            f"{branch} since it left {base}"])
 
 
 # --- leftover task branches ------------------------------------------------------------------
@@ -2114,6 +2241,12 @@ def main(argv):
         ok, msg = check_needs(".", int(argv[1]), base)
     elif cmd == "unmerged" and len(argv) >= 3:
         ok, msg = check_unmerged(".", argv[1], argv[2:], base)
+    elif cmd == "comments" and len(argv) == 2:
+        try:
+            ok, msg = check_comments(".", argv[1], base)
+        except (ValueError, RuntimeError) as e:
+            print(f"FAIL {e}")
+            return 2
     elif cmd == "superseded" and len(argv) == 2:
         try:
             ok, msg = check_superseded(".", argv[1], base)

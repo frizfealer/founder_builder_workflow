@@ -77,8 +77,12 @@ alone.
    (`checks.py unmerged`) are fixed before the merge, in one fix pass. Its builder gets only
    that list, and its re-check looks only at those fixes. A blocking problem stays the only
    reason a review fails, and whatever is still open after the one pass stays in the review
-   file and creates no task. Every reviewer reply is saved verbatim in `tasks/reviews/`, in the
-   task's merge commit or, when the task is parked, its park commit.
+   file and creates no task. A branch that adds or changes comment lines in code files
+   (`checks.py comments`) also gets a comment review: a second, fresh reviewer that judges only
+   those lines and gives findings, not a verdict. Its findings are minor, always: they join the
+   review's minor findings on the one fix pass's list, and none fails a review, causes a retry,
+   parks a task or creates a Proposed task. Every reviewer reply is saved verbatim in
+   `tasks/reviews/`, in the task's merge commit or, when the task is parked, its park commit.
 4. One merge commit per task. The task file shows Done, `finished` and `tokens` in that merge.
 5. Inside an iterate task, skill-iterate's `references/escalation.md` applies as well. Outside
    it, this skill's stop list is the only one. `DECISIONS.md` is the direction every brief
@@ -304,7 +308,8 @@ All from the repo root, all with `python3`:
 - `scripts/checks.py record-read <reply> <commit>`: writes the commit a saved reply read, as a full
   id, under the reply's `<id>-<n>` in `read.json` beside it, in the working tree. Exit 2, writing
   nothing, when the reply is not a saved `tasks/reviews/<id>-<n>.md` or `tasks/advice/<id>-<n>.md`
-  reply (a command recheck's `<id>-recheck-<k>.md` is not), the commit is not one, or the key
+  reply (a command recheck's `<id>-recheck-<k>.md` is not, nor a comment review's
+  `<id>-comments-<k>.md`), the commit is not one, or the key
   already holds another commit.
 - `scripts/checks.py read <id> <branch>`: one line for the task's highest-numbered review reply,
   in the working tree during the merge: its `read.json` entry is missing, or names a commit that is
@@ -327,6 +332,12 @@ All from the repo root, all with `python3`:
   finding on lines the branch left as they were, or on an earlier file with no line named, is an
   earlier problem, unless the review says those lines are wrong only because of the branch's
   change (rule 2).
+- `scripts/checks.py comments <branch>`: each comment line of a code file the branch added or
+  changed since it left the working branch, as `<path>:<line>: <text>`, the list a comment review
+  judges (step 5 of `commands/manage.md`). A code file is one of the suffixes its
+  `COMMENT_SYNTAX` names, or `.py`, whose docstrings count; a text page (`.md`, `.json`, `.txt`,
+  `.feature`) is none. Exit 0 when there is such a line, 1 when there is none, so no comment
+  review runs, 2 when the branch names no commit.
 - `scripts/checks.py owner <id>`: exits 1 while a line of `done_means` is verified by `you`
   (`verified_by` and `verifier_of_line`) and `owner_verified` is empty on the working branch. Its
   output names only the owner's lines.
@@ -524,8 +535,8 @@ at the cap names the setting, not this reason.
   description starts `task <id>:`, so each result, its tokens and its decisions belong to one
   task; `checks.py tokens` counts the tokens per task.
 - `tasks/reviews/<id>-<n>.md`: each reviewer reply verbatim, in the task's merge or park commit;
-  a command recheck's reply goes to `tasks/reviews/<id>-recheck-<k>.md`, a name `checks.py
-  review`, `read` and `miss` do not read.
+  a command recheck's reply goes to `tasks/reviews/<id>-recheck-<k>.md` and a comment review's to
+  `tasks/reviews/<id>-comments-<k>.md`, names `checks.py review`, `read` and `miss` do not read.
 - `tasks/advice/<id>-<n>.md`: each advisor reply verbatim, in the task's merge or park commit,
   or for job (d) in the drafted task's commit.
 - `tasks/advice/run-<date>-<time>.md`: job (e)'s reply verbatim, `<date>` and `<time>` those of
@@ -535,7 +546,7 @@ at the cap names the setting, not this reason.
   `{"<id>-<n>": "<full commit id>"}`, the branch's last commit when the manager dispatched the
   agent of reply `<id>-<n>.md` beside it, written by `checks.py record-read` in the same commit
   as the reply. A reply that read no branch (job d, a park with no branch) has none, and nor do
-  a command recheck's reply or the replies saved before task 74. `checks.py read` and `checks.py
+  a command recheck's reply, a comment review's, or the replies saved before task 74. `checks.py read` and `checks.py
   miss` read them.
 - `tasks/misses/<date>-<id>.md`: one file per miss, a problem in what a task added or changed
   found after a review of that commit passed, in the form of `tasks/misses/README.md`;

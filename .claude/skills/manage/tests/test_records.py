@@ -288,6 +288,19 @@ def test_recheck_reply_is_not_read_as_a_review(repo):
     assert entries(repo, "tasks/reviews") == {"001-1": tip(repo, "task/001")}
 
 
+def test_comment_review_reply_is_not_read_as_a_review(repo):
+    """Should leave checks.py review, read and miss on the task's numbered review replies when a comment review's reply is saved as tasks/reviews/<id>-comments-<k>.md, a later one included, and refuse it a read.json entry (task 249)."""
+    reviewed_and_advised(repo)
+    for k in (1, 2):
+        save(repo, f"tasks/reviews/001-comments-{k}.md", "COMMENTS: 3 findings", "")
+    assert checks.check_review(repo.path, 1) == (True, "tasks/reviews/001-1.md: VERDICT: PASS")
+    assert cli(repo, "read", "1", "task/001")[1].startswith("task 1: tasks/reviews/001-1.md read ")
+    assert cli(repo, "miss", "1")[1].startswith("task 1: tasks/reviews/001-1.md passed ")
+    code, out, _ = cli(repo, "record-read", "tasks/reviews/001-comments-1.md", "task/001")
+    assert code == 2 and "is not tasks/reviews/<id>-<n>.md" in out
+    assert entries(repo, "tasks/reviews") == {"001-1": tip(repo, "task/001")}
+
+
 # --- the text ---------------------------------------------------------------------------------
 
 def text(doc):

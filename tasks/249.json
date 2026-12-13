@@ -20,12 +20,12 @@
     "manager"
   ],
   "tokens": {
-    "agents": 908172,
+    "agents": 1276249,
     "main_session": "not recorded"
   },
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-13",
   "summary": {
     "why": "An independent review on 2026-12-12 found 55 comment problems in the habit tracker, on 90 of about 603 comment lines, in work the manager's reviewer had passed; 5 of them were sentences the code contradicts. Seen, not only feared. If not done, each slice adds more such comments, and the next builder copies them.",
     "what": [
@@ -57,6 +57,36 @@
       "rejected": "Let the retry tune the section freely or rerun trials until two reached 6",
       "why": "The owner ruled out a new rule about comments, and rerunning until a pass would pick results against a mark set before any trial.",
       "would_change": "The owner allowing a rule about comments, or setting a different way to measure the comment review."
+    },
+    {
+      "chosen": "Score all four trials against the new mark in the record's Result table, with line (6) judged on trials 3 and 4 only, and keep a column for the first mark (6 of 9)",
+      "rejected": "Leave trials 1 and 2 unscored, or drop the first mark's column",
+      "why": "A uniform table keeps the change of mark after the results visible, and the text says which trials line (6) is judged on.",
+      "would_change": "The owner reading 'met' on trials 1 and 2 as misleading."
+    },
+    {
+      "chosen": "Fix pass: run the comment review whatever the task's verifiers, dispatched with the reviewer when there is one",
+      "rejected": "Keep it tied to the reviewer's dispatch",
+      "why": "Tied to the reviewer, a code task verified only by metrics would get no comment review (minor finding 3 of tasks/reviews/249-1.md).",
+      "would_change": "The owner wanting comment reviews only on tasks a reviewer verifies."
+    },
+    {
+      "chosen": "Fix pass: leave .html out of the code files and state why in checks.py",
+      "rejected": "Add .html, or list board.html and chat.html by path",
+      "why": "Most .html files are text pages with comments, and the notes say a task that changes only text pages starts no comment review.",
+      "would_change": "The owner wanting board.html and chat.html covered at the cost of reviews on text pages."
+    },
+    {
+      "chosen": "Fix pass: leave reviewer.md:110-112 as it is (minor finding 1, still open in tasks/reviews/249-2.md)",
+      "rejected": "Reword it",
+      "why": "Trials 3 and 4, on which line (6) is judged, ran on that exact sentence; rewording it would need two new trials, and the review held line (1) with it.",
+      "would_change": "The owner reading the sentence as restating coding-principles."
+    },
+    {
+      "chosen": "Fix pass: note in the record's Result text that trial 3's quote of 'a name of 1 to 50 characters' counts as partly, keeping the trial's row as recorded",
+      "rejected": "Change trial 3's row",
+      "why": "The notes keep the four trials as they are, and the change moves no mark.",
+      "would_change": "The owner allowing the trial rows to be corrected."
     }
   ]
 }
