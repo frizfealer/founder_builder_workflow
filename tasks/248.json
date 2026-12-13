@@ -19,9 +19,9 @@
     "deployment"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Dropped",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-12",
   "outside_problems": [
     {
       "file": "examples/habit_tracker/DEPLOY.md",
@@ -43,7 +43,7 @@
     "low": 200000,
     "high": 400000
   },
-  "draft_note": "Drafted by the manager on 2026-12-12 from the review of task 236 (pre-existing finding on DEPLOY.md). Proposed: every field is a draft until the owner sets Ready.",
+  "draft_note": "Drafted by the manager on 2026-12-12 from the review of task 236 (pre-existing finding on DEPLOY.md). Proposed: every field is a draft until the owner sets Ready. Dropped by the owner on 2026-12-12 ('yes 248'): Claude in chat made the change to DEPLOY.md on the working branch instead of a builder run. The guide now says who can sign in and leaves opening sign-in to others as the owner's decision.",
   "decided_for_you": [
     {
       "chosen": "the rewrite says the 'share with no one' warning ended when sign-in went live",

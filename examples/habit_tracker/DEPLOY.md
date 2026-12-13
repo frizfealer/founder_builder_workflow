@@ -7,7 +7,7 @@ section says; "Your steps" below are the way to do the same by hand in the Rende
 
 ## The live tracer
 
-Its address is https://habit-tracker-lxog.onrender.com. Share it with no one (see "Before you start").
+Its address is https://habit-tracker-lxog.onrender.com. Who can sign in there is under "Before you start".
 
 It was made on 2026-12-10 from `web/render.yaml`, as the Blueprint `exs-dcdk71t6e07s739d3fu0` on the branch
 `re-create-from-scratch`, with manual sync: Render applies a change to `web/render.yaml` only when asked. Render also
@@ -78,9 +78,10 @@ plan. The tracer makes no Claude API calls.
 
 ## Before you start
 
-Until the deploy of step 8, which turns sign-in on, anyone with the address can check the habit in, and every live test
-run adds check-ins to this database (architecture notes, R8; you accepted this on 2026-12-07). Share the address with
-no one until then.
+Sign-in has been live since 2026-12-12 (task 247): a visitor who is not signed in sees only the sign-in page, and a
+live test run signs no one in and writes nothing. As step 8 sets it up, only you can sign in for now: Google's sign-in client is in Testing
+with you as its one test user, and Resend's test sender delivers a link only to your own address (step 8). Letting
+anyone else sign in, by publishing the Google client or sending from a domain of your own, is your decision.
 
 A product with sign-in (task 224) needs five secrets, which `web/render.yaml` names with `sync: false` and which only
 you enter, in the Render Dashboard (step 8). A new service made from the Blueprint in step 3 asks for them there; until
