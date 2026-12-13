@@ -1,0 +1,58 @@
+Task 239: the files its builder read, on 2026-12-13, on branch task/239. It read no file under
+examples/habit_tracker/web/, and no diff of task 237's or task 238's branch or merge. The product was only installed
+(`npm ci`), started with `npm run start:local` once by hand to look at the history view's accessibility tree through
+the page and the HTTP API (a probe script in the builder's scratch folder, outside the repo, that signed in through the
+stand-in for Google, created two habits, marked days and printed Playwright's ARIA snapshot of /history), started by
+the scenarios' own runs (through steps/product.ts), and driven through the page and the HTTP API that test-handover.md
+gives. The commit before task 237's merge was given by the brief; the before-slice run copied the product at that commit
+into a folder of its own with `git archive`, which nothing read.
+
+Task and direction
+- tasks/239.json
+- DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- .claude/skills/manage/protected-paths.txt
+
+The product's pages, not its source
+- examples/habit_tracker/test-handover.md, in full
+- examples/habit_tracker/spec.md: its headings, section (a) lines 17 to 40, "Build step 3, slice 2" (lines 104 to 126),
+  and section (c) lines 185 to 215 (rules 1 to 5b)
+- examples/habit_tracker/architecture-notes.md: its headings, AD-2 and AD-5
+- examples/habit_tracker/features/03-today-list-and-history.feature and 04-past-days.feature, in full
+- examples/habit_tracker/features/02-check-in-today.feature: its head and Background (lines 1 to 15) and lines 40 to 65
+- every features/*.feature, only as the lines a search for "done on" printed
+- examples/habit_tracker/features/coverage.md: lines 1 to 40 (tags and the head of the coverage table)
+- examples/habit_tracker/verify.txt
+
+The test code and its records
+- examples/habit_tracker/scenarios/README.md, package.json, playwright.config.ts, .gitignore, and before-slice.mjs
+  (lines 1 to 80)
+- examples/habit_tracker/scenarios/steps/check-in.steps.ts, fixtures.ts, habits.steps.ts, parameters.ts, product.ts,
+  screens.ts, sign-in.steps.ts, tracker.ts, thens/tracer.ts, thens/tracer-checks.ts, thens/habits.ts
+- examples/habit_tracker/scenarios/records/235-files-read.txt, 235-false-thens.txt, 235-before-slice.txt (its head)
+- the output of this task's runs of `npm test`, of the mutant run (239-false-thens.txt) and of `npm run before-slice`
+- `git log --oneline` of examples/habit_tracker/scenarios (commit titles only)
+
+The manager's checks, run and not read
+- .claude/skills/manage/scripts/tasks.py lint, and the commands of examples/habit_tracker/verify.txt
+
+The retry, on 2026-12-13, on branch task/239-2, by a builder that took task/239's work over with `git diff` and
+`git apply`. It too read no file under examples/habit_tracker/web/ and did not start the product by hand: the product
+ran only under the scenarios' own runs and the before-slice run. It read, besides the brief, which quoted the review
+findings of tasks/reviews/239-2.md and 239-comments-2.md (the review files themselves were not opened):
+- tasks/239.json, DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- the diff of task/239 against the working branch, outside tasks/
+- examples/habit_tracker/features/04-past-days.feature in full, and the two history scenarios of
+  03-today-list-and-history.feature (lines 25 to 60)
+- examples/habit_tracker/test-handover.md: lines 115 to 125 ("Sign-in") and 285 to 300 ("The history view and past
+  days"), and the lines a search for "30 days" printed
+- examples/habit_tracker/verify.txt
+- examples/habit_tracker/scenarios/README.md (lines 30 to 60), package.json (its scripts), playwright.config.ts,
+  .gitignore
+- examples/habit_tracker/scenarios/steps/history.steps.ts, fixtures.ts, screens.ts, check-in.steps.ts,
+  habits.steps.ts, thens/history.ts, product.ts (lines 1 to 160), and the lines of tracker.ts, parameters.ts and the
+  other files under thens/ that a search for "30", "clock" and "tracker.api" printed
+- examples/habit_tracker/scenarios/records/239-files-read.txt, 239-false-thens.txt, and the heads of 239-npm-test.txt
+  and 239-before-slice.txt
+- the output of this run's `npm test`, mutant runs and `npm run before-slice`

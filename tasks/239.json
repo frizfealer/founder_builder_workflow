@@ -29,12 +29,12 @@
     "implementation"
   ],
   "tokens": {
-    "agents": 734460,
+    "agents": 1257051,
     "main_session": "not recorded"
   },
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-13",
   "summary": {
     "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code, and slice 2's product task (237) has no scenario of its own. It is a risk, not a failure seen: without this task the history view and past days are proven only by their own builder's tests.",
     "what": [
@@ -51,21 +51,6 @@
     "high": 1026978
   },
   "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. Line (9) added by Claude in chat on 2026-12-13, from the finding task 237's run left for this task. Set Ready by Claude in chat on 2026-12-13 on the owner's word ('Tasks 239–245 Ready together'), after task 249 merged.",
-  "for_retry": [
-    "tasks/reviews/239-2.md, 1. **blocking**: `screens.ts:21,25-35` against `thens/tracer-checks.ts:28,37-38,41-43`.\n   - **What is duplicated.** The branch adds `todayNames.history` and `historyNames` (heading 'History', 'Earlier 90 days', the day-button format `${habit}, ${dayText}`, the days-shown regex). Before the branch, the history view's names were written only in tracer-checks.ts (task 238's widened tracer Then), and it keeps its own literal copies: 'History' link :37, heading :38, `${habit}, ${dayText}` :28 and :41, 'Earlier 90 days' :42, days-shown regex :43.\n   - **Why it fails line (4).** The history view's names are now in two places, so \"each screen's names are in one place in the test code\" does not hold. Renaming \"Earlier 90 days\" or the day-button format now takes an edit in each file.\n   - **Why it is not pre-existing.** tracer-checks.ts did not change, but the second copy exists only because this branch added `historyNames`, so it is this task's problem.\n   - **Fix.** Nothing on the task branch can fix it: tracer-checks.ts exports none of these names, and the task's notes forbid changing thens/. The fix needs the owner to change `examples/habit_tracker/scenarios/steps/thens/tracer-checks.ts`, which is append-only under `examples/*/scenarios/steps/thens/` in `.claude/skills/manage/protected-paths.txt`, on the working branch.\n   - **The change.** Replace the literals at :28, :37, :38, :41, :42 and :43 with `historyNames.day`, `todayNames.history`, `historyNames.heading`, `historyNames.earlier` and `historyNames.daysShown`. This keeps every check's meaning. Or the owner rules that line (4) does not cover the reused tracer check.",
-    "tasks/reviews/239-2.md, 2. **minor**: `screens.ts:32-34`. `anyHabitsDay` writes the \", \" separator again instead of deriving it from `day`. Both are inside `historyNames` (one place), but a change to the format needs two edits next to each other.",
-    "tasks/reviews/239-2.md, 3. **minor** (carried from review 1, still there): `history.steps.ts:105-114` and :40-46, :87-93. What \"the user cannot mark\" judges (`markedOnPage`, `apiStatus`) is observed in a When, and the only check that each step goes back 90 days (`expectPage`) also runs in a When. Both are outside the append-only folder. Line (2)'s words are met.",
-    "tasks/reviews/239-2.md, 4. **minor** (carried): `check-in.steps.ts:38-42` and `history.steps.ts:12-13` both encode the sign-in's 30-day life (`CLOCK_MAY_GO_BACK_DAYS = 28`, `CLOCK_STEP_DAYS = 25`).",
-    "tasks/reviews/239-2.md, 5. **minor** (carried): `history.steps.ts:48-51` and `habits.steps.ts:54-57` both encode \"create in reverse because the newest habit comes first\".",
-    "tasks/reviews/239-2.md, 6. **minor** (carried; this change causes it): three comments say the HTTP API is used only by Givens and that a When acts on the page, but the When \"tries to mark\" now also calls `tracker.api.tryToMarkDone` (`history.steps.ts:112`). They are README:45-46 (\"the HTTP API a Given uses\"), `product.ts:89-90` (\"The HTTP API a user's Given goes through\") and `history.steps.ts:1-4` (\"a When acts on the page as the user would\").",
-    "tasks/reviews/239-comments-2.md, examples/habit_tracker/scenarios/steps/check-in.steps.ts:38-41, examples/habit_tracker/scenarios/steps/history.steps.ts:12 and examples/habit_tracker/scenarios/steps/history.steps.ts:64: \"it ends 30 days after the last visit by the product's clock (test-handover.md, \"Sign-in\"), and a day of margin is kept\" / \"less than a sign-in lasts (test-handover.md)\" / \"The clock moves on less than a sign-in lasts at a time, with a visit after each move, so the sign-in stays alive.\": three comments state one fact, that a move of the clock must stay inside the sign-in's 30 days. Each of the two constants (`CLOCK_MAY_GO_BACK_DAYS = 28`, `CLOCK_STEP_DAYS = 25`) is worked out from it on its own, so if the length of a sign-in changes, both numbers and all three comments have to be changed by hand. Line 64 also repeats line 12 in the same file. Put Knowledge in One Place.",
-    "tasks/reviews/239-comments-2.md, examples/habit_tracker/scenarios/steps/fixtures.ts:24-25 and examples/habit_tracker/scenarios/steps/history.steps.ts:106-107: \"through the page, which may offer no button for that day, and through the HTTP API, which a later app calls as the page does (AD-2)\": the same sentence is written in two files, once on the `MarkTry` type and once inside the When that fills it in. Keep it on the type, and keep only the reason (\"the server is the one judge…\") at the step. Put Knowledge in One Place.",
-    "tasks/reviews/239-comments-2.md, examples/habit_tracker/scenarios/steps/screens.ts:265 and examples/habit_tracker/scenarios/steps/thens/history.ts:48: \"Every day's button is disabled while the view waits for the server, and so is \"Earlier 90 days\".\": the same comment appears word for word in both places, each above its own copy of the \"wait until the first day's button is enabled before reading Earlier's state\" logic. That knowledge belongs in one `HistoryScreen` method. Put Knowledge in One Place.",
-    "tasks/reviews/239-comments-2.md, examples/habit_tracker/scenarios/steps/history.steps.ts:49 and examples/habit_tracker/scenarios/steps/habits.steps.ts:55: \"A habit just created comes first, so the list shows them in the sentence's order.\": this repeats the comment at habits.steps.ts:55, which sits above the same reversed-creation loop in the Given \"the user has the habits {habits}, in that order\". The fact and its loop now live in two Givens that must change together. Put Knowledge in One Place.",
-    "tasks/reviews/239-comments-2.md, examples/habit_tracker/scenarios/steps/fixtures.ts:31-32: \"Whether the history view, stepped back as far as it goes, showed the day done after the try\": this is not true for a day the view does show. `showDay` (screens.ts:262-270, called at history.steps.ts:109) stops stepping as soon as the day appears and only reaches the earliest page when the day never shows. A reader would think every try walks back to the oldest page. Document What Code Cannot Say (the comment must match the code).",
-    "tasks/reviews/239-comments-2.md, examples/habit_tracker/scenarios/steps/screens.ts:31: \"A day's button in a habit's row, the row being a group named exactly by the habit's name.\": `historyNames.day` returns the button's accessible name, not the button. The clause about the row being a group is a fact that belongs to `row()` (screens.ts:305-307), which this function does not use. Line 33 gets the same kind of comment right (\"The name of the day's button…\"). Document What Code Cannot Say.",
-    "tasks/reviews/239-comments-2.md, examples/habit_tracker/scenarios/steps/check-in.steps.ts:44: \"Marks the habit done or not done on a day, as a Given such as '\"Read\" is done on <day>' says.\": this only restates the name `setDoneOn`. The function is now exported and called from history.steps.ts:59, and it leaves out what a caller must know: for a day up to 28 days back or any later day, it moves the product's clock and puts it back, and it ends the scenario as skipped on the live product (line 52). Older days go through the API and are not skipped. Document What Code Cannot Say (an interface comment says what a caller must know)."
-  ],
   "decided_for_you": [
     {
       "chosen": "the builder writes a Given's day more than 28 days back through the HTTP API, and keeps the clock move to 00:30 for recent days",
@@ -90,6 +75,48 @@
       "rejected": "a fresh builder for review 239-2's blocking problem",
       "why": "its only fix is in thens/tracer-checks.ts, which is append-only whatever may_edit says, and checks.py consult exits 1 for permission.",
       "would_change": "the owner narrowing line (4) or changing tracer-checks.ts himself."
+    },
+    {
+      "chosen": "the Then 'the user cannot mark <day>' steps the view to the day and asks the HTTP API to mark it itself, expecting no pressed button and a 422",
+      "rejected": "observing the try in the When, as the earlier attempt did",
+      "why": "reviews 239-1 and 239-2 flagged a When doing the judging, and a refused PUT stores nothing while an accepted one fails the Then.",
+      "would_change": "a rule that a Then must never write."
+    },
+    {
+      "chosen": "one limit of 28 days, CLOCK_MAY_MOVE_ON_DAYS in product.ts, for both clock moves; the 'day has become' loop steps 28 days, not 25",
+      "rejected": "a 30-day constant with two margins worked out from it",
+      "why": "review 239-2 and comment review 239-comments-2 found the sign-in's life encoded twice.",
+      "would_change": "the clock being moved back without a visit after."
+    },
+    {
+      "chosen": "no advisor (job c) on the builders' decisions",
+      "rejected": "asking the advisor whether line (2) or (4) still proves what it was written to prove",
+      "why": "each decision moved code into thens/ or reworded a comment, which keeps or tightens what lines (2) and (4) check, and the review found every line holds.",
+      "would_change": "a decision that changed a line's input, threshold or what counts as a pass."
+    },
+    {
+      "chosen": "the fix pass moved canStepBack and showDay from HistoryScreen into thens/history.ts as functions, and the two Whens import showDay from there",
+      "rejected": "writing the wait into expectNoDayBefore, or leaving them on the screen",
+      "why": "review 239-3 minor 2: README:42 says a new slice's checks are functions in its own file, and inlining would state the server-wait fact twice.",
+      "would_change": "the owner wanting Whens not to import from thens/."
+    },
+    {
+      "chosen": "the fix pass made the comment of expectPageEndingOn say what it checks (count, first and last day)",
+      "rejected": "checking each day of every page",
+      "why": "comment review 239-comments-3 allowed either, and the fix pass changes nothing else.",
+      "would_change": "the owner wanting the stronger per-day check."
+    },
+    {
+      "chosen": "no Proposed task for the point the builder noticed, that scenarios/README.md says thens/ holds only Then steps and their checks while it now also holds checks a When calls",
+      "rejected": "a Proposed task to reword the README",
+      "why": "history.steps.ts:4-5 now states the When-calls-thens link and points to the README; the gap is one sentence of wording, cheapest left as it is.",
+      "would_change": "a reader misled by README's line about thens/."
+    },
+    {
+      "chosen": "reviewer's commands run verbatim from files build/cmds239/c01.sh to c14.sh in the worktree; all 14 exited 0 before and after the fix pass",
+      "rejected": "running them through bash -c with escaping",
+      "why": "a file keeps each command's text exactly as the reviewer wrote it.",
+      "would_change": "nothing; it is how the commands were run."
     }
   ]
 }

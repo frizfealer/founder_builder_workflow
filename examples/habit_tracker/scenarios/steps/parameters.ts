@@ -21,6 +21,30 @@ defineParameterType({
   },
 });
 
+/** The day whose date is `iso`, written `YYYY-MM-DD`. */
+export function dayOf(iso: string): Day {
+  const utc = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(utc.getTime()) || utc.toISOString().slice(0, 10) !== iso) throw new Error(`${iso} is not a date`);
+  const text = `${WEEKDAYS[utc.getUTCDay()]} ${utc.getUTCDate()} ${MONTHS[utc.getUTCMonth()]} ${utc.getUTCFullYear()}`;
+  return { text, iso };
+}
+
+/** The day `count` days after `day`, or before it when `count` is negative. */
+export function daysAfter(day: Day, count: number): Day {
+  return dayOf(new Date(Date.parse(`${day.iso}T00:00:00Z`) + count * 86_400_000).toISOString().slice(0, 10));
+}
+
+/** The number of days from `from` to `to`, negative when `to` comes first. */
+export function daysBetween(from: Day, to: Day): number {
+  return Math.round((Date.parse(`${to.iso}T00:00:00Z`) - Date.parse(`${from.iso}T00:00:00Z`)) / 86_400_000);
+}
+
+/** The same date a year before `day`; for 29 February, 28 February of the year before (spec.md, rule 4). */
+export function oneYearBefore(day: Day): Day {
+  const [year, month, date] = day.iso.split('-');
+  return dayOf(`${Number(year) - 1}-${month}-${month === '02' && date === '29' ? '28' : date}`);
+}
+
 /** The IANA time zone of each city a sentence names (test-handover.md, "The fixed user"). */
 const TIME_ZONE_OF: Record<string, string> = { Tokyo: 'Asia/Tokyo', 'New York': 'America/New_York' };
 

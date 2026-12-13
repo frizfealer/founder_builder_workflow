@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { createBdd, test as base } from 'playwright-bdd';
+import type { Day } from './parameters';
 import { liveProduct, startLocalProduct, type Product } from './product';
 import { TodayChecks } from './thens/tracer-checks';
 import { HabitTracker } from './tracker';
@@ -15,6 +16,11 @@ export type Visitor = {
   habitName?: string;
   /** How many habits the user had just before the last try to create one, which "no habit ... is created" reads. */
   habitCountBefore?: number;
+  /**
+   * The habit and the day of the user's last try to mark a day done, which "the user cannot mark <day>" reads, as that
+   * sentence names no habit.
+   */
+  markTry?: { habit: string; day: Day };
 };
 
 export const test = base.extend<{ product: Product; tracker: HabitTracker<TodayChecks>; visitor: Visitor }>({
@@ -31,9 +37,6 @@ export const test = base.extend<{ product: Product; tracker: HabitTracker<TodayC
       }
       const { product, stop } = await startLocalProduct(PRODUCT_DIR);
       try {
-        // Every account a scenario makes starts with no habit, as on the live product; a scenario's Givens create the
-        // habits it names.
-        await product.startNewAccountsWithNoHabit();
         await use(product);
       } finally {
         await stop();

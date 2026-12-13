@@ -6,14 +6,14 @@ Feature: 4. A user marks or clears a past day
     Given a signed-in user
     And today is Thursday 5 March 2026 in the account's time zone
 
-  @planned @uc4
+  @active @uc4
   Scenario: A user marks a past day
     Given the user has a yes-or-no habit "Read"
     And "Read" is not done on Monday 2 March 2026
     When the user marks Monday 2 March 2026 done for "Read"
     Then "Read" is done on Monday 2 March 2026
 
-  @planned @uc4
+  @active @uc4
   Scenario: A user clears a past day
     Given the user has a yes-or-no habit "Read"
     And "Read" is done on Monday 2 March 2026
@@ -29,20 +29,20 @@ Feature: 4. A user marks or clears a past day
     When the user marks Tuesday 3 March 2026 done for "Read"
     Then the current streak of "Read" is 3
 
-  @planned @uc4 @rule4
+  @active @uc4 @rule4
   Scenario: A day one year before today can be changed
     Given the user has a yes-or-no habit "Read"
     When the user marks Wednesday 5 March 2025 done for "Read"
     Then "Read" is done on Wednesday 5 March 2025
 
-  @planned @uc4 @rule4
+  @active @uc4 @rule4
   Scenario: A day more than one year before today cannot be changed
     Given the user has a yes-or-no habit "Read"
     When the user tries to mark Tuesday 4 March 2025 done for "Read"
     Then the user cannot mark Tuesday 4 March 2025
     And "Read" is not done on Tuesday 4 March 2025
 
-  @planned @uc4 @rule4
+  @active @uc4 @rule4
   Scenario: When today is 29 February, the oldest day that can be changed is 28 February of the year before
     Given the user has a yes-or-no habit "Read"
     And the day has become Tuesday 29 February 2028 in the account's time zone
@@ -51,13 +51,13 @@ Feature: 4. A user marks or clears a past day
     When the user tries to mark Saturday 27 February 2027 done for "Read"
     Then the user cannot mark Saturday 27 February 2027
 
-  @planned @uc4 @rule4
+  @active @uc4 @rule4
   Scenario: A day before the habit was created can be changed
     Given the user created a yes-or-no habit "Read" today
     When the user marks Monday 2 March 2026 done for "Read"
     Then "Read" is done on Monday 2 March 2026
 
-  @planned @uc4 @rule4
+  @active @uc4 @rule4
   Scenario: No future day can be changed
     Given the user has a yes-or-no habit "Read"
     When the user tries to mark Friday 6 March 2026 done for "Read"

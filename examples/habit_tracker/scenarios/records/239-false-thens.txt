@@ -1,0 +1,77 @@
+Task 239: each new Then step of slice 2 of build step 3 (the history view and past days), run once where its sentence
+is false, by its builder on 2026-12-13, run again by the retry's builder on 2026-12-13 on the step code as committed on
+branch task/239-2. A check that passes where its sentence is false checks nothing; each of these must fail, and each
+did, at its Then.
+
+How: the feature below was put in features/ as 99-slice2-mutants.feature for one run of
+`npx bddgen && npx playwright test --grep "Slice 2 mutants" --timeout 30000` in scenarios/, on a fresh local product
+per scenario, with the step code of this task, and then removed. It changes no step code and no sentence of the feature
+files. Each scenario has the Background "Given a signed-in user / And today is Thursday 5 March 2026 in the account's
+time zone". M10 is a control, true as written: it must pass.
+
+  M1 Given the user has the habits "Read" and "Walk" / When the user opens the history view
+     And the user steps back 90 days at a time until Monday 1 December 2025 is shown
+     Then the history view shows the 90 days ending today for each of "Read" and "Walk"
+  M2 Given the user has a yes-or-no habit "Read" / When the user opens the history view
+     And the user steps back 90 days at a time until Monday 1 December 2025 is shown
+     Then the history view shows the 90 days ending today for "Read"
+  M3 Given the user has the habits "Read" and "Walk"
+     And "Read" is done on Monday 2 March 2026 and Tuesday 3 March 2026 / When the user opens the history view
+     Then it shows "Read" done on Monday 2 March 2026 and Wednesday 4 March 2026, and not on Tuesday 3 March 2026
+  M4 Given the user has the habits "Read" and "Walk" / And "Walk" is done on Wednesday 4 March 2026
+     When the user opens the history view
+     Then it shows "Walk" done on Monday 2 March 2026, and not on Wednesday 4 March 2026
+  M5 Given the user has a yes-or-no habit "Read" / When the user opens the history view
+     And the user steps back 90 days at a time until Wednesday 5 March 2025 is shown
+     Then the history view shows "Read" done on Wednesday 5 March 2025
+  M6 Given the user has a yes-or-no habit "Read" / When the user opens the history view
+     And the user steps back 90 days at a time until Wednesday 5 March 2025 is shown
+     Then the history view shows no day before Thursday 6 March 2025
+  M7 Given the user has a yes-or-no habit "Read" / When the user opens the history view
+     Then the history view shows no day before Thursday 5 March 2026
+  M8 Given the user has a yes-or-no habit "Read"
+     When the user tries to mark Wednesday 5 March 2025 done for "Read"
+     Then the user cannot mark Wednesday 5 March 2025
+  M9 Given the user has a yes-or-no habit "Read"
+     When the user tries to mark Wednesday 4 March 2026 done for "Read"
+     Then the user cannot mark Wednesday 4 March 2026
+  M10 Given the user has a yes-or-no habit "Read" / When the user opens the history view
+     And the user steps back 90 days at a time until Wednesday 5 March 2025 is shown
+     Then the history view shows no day before Wednesday 5 March 2025
+
+Result of the retry's run, scenario | where it failed | why:
+- M1 | Then the history view shows the 90 days ending today for each of ... | the first day of "Read" is named
+       "Read, Sunday 7 September 2025", not "Read, Saturday 6 December 2025"
+- M2 | Then the history view shows the 90 days ending today for "Read" | the same
+- M3 | Then it shows "Read" done on ... and ..., and not on ... | no pressed button "Read, Wednesday 4 March 2026" (0, not 1)
+- M4 | Then it shows "Walk" done on ..., and not on ... | no pressed button "Walk, Monday 2 March 2026" (0, not 1)
+- M5 | Then the history view shows "Read" done on Wednesday 5 March 2025 | no pressed button for that day (0, not 1)
+- M6 | Then the history view shows no day before Thursday 6 March 2025 | the first day shown is
+       "Read, Wednesday 5 March 2025", not "Read, Thursday 6 March 2025"
+- M7 | Then the history view shows no day before Thursday 5 March 2026 | the first day shown is
+       "Read, Saturday 6 December 2025"
+- M8 | Then the user cannot mark Wednesday 5 March 2025 | "Read" shown done on that day (1 pressed button, not 0)
+- M9 | Then the user cannot mark Wednesday 4 March 2026 | the same
+- M10 | passed, as it must
+9 failed, 1 passed.
+
+The lines the mutants do not reach, each broken once. M8 and M9 fail at the page line of "the user cannot mark <day>",
+and M6 and M7 at the first-day line of "the history view shows no day before <day>", before the lines after them. So
+for one more run of M6 to M10 (`--grep "M(6|7|8|9|10) @active"`), thens/history.ts was changed by hand: the page line
+of "cannot mark" and the first-day and day-before lines of "no day before" were taken out; then the file was put back
+with `git checkout`. Result:
+- M6 | passed: on the earliest page "Earlier 90 days" is disabled, so only the lines taken out catch it
+- M7 | Then the history view shows no day before Thursday 5 March 2026 | "Earlier 90 days" enabled (true, not false)
+- M8 | Then the user cannot mark Wednesday 5 March 2025 | the HTTP API's answer to marking "Read" done on that day was
+       200, not 422
+- M9 | Then the user cannot mark Wednesday 4 March 2026 | the same
+- M10 | passed
+So each line of the two checks fails on a false sentence on its own.
+
+The check of each page a step back shows (expectPageEndingOn, in thens/history.ts) is called by the When "the user
+steps back 90 days at a time until <day> is shown", not by a Then; no Then sentence of the slice states the 90 days of
+a step, so it has no mutant here.
+
+The Then steps of earlier slices (thens/tracer.ts, thens/tracer-checks.ts, thens/sign-in.ts, thens/habits.ts) are
+unchanged, including '"Read" is done/not done on <day>', which these scenarios reuse; this run does not repeat the
+reviews of them.

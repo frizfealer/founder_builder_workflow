@@ -24,7 +24,7 @@ Feature: 3. A user sees today's habits in a list, and each habit's history day b
     Then "Walk" is done today
     And the list of today's habits shows "Read", "Walk" and "Water", in that order
 
-  @planned @uc3
+  @active @uc3
   Scenario: The history view shows each habit's history day by day
     Given the user has the habits "Read" and "Walk"
     And "Read" is done on Monday 2 March 2026 and Tuesday 3 March 2026
@@ -40,7 +40,7 @@ Feature: 3. A user sees today's habits in a list, and each habit's history day b
     When the user opens the habit tracker
     Then the user is invited to create a habit
 
-  @planned @uc3 @rule4
+  @active @uc3 @rule4
   Scenario: The history view steps back 90 days at a time, to one year before today
     Given the user has a yes-or-no habit "Read"
     And "Read" is done on Wednesday 5 March 2025
