@@ -6,7 +6,7 @@ import { COLOURS, DRAWN_ICONS, isColour, isIcon, type Colour, type Icon } from "
 import { streaksOf, type Streaks } from "./streaks";
 
 // The Habit rules (architecture notes): what the page sees of an account's habits, the creation of a habit, and every
-// write of a day. They take "today" from the Clock (AD-5). Every habit is tracked as yes or no, and is due every day.
+// write of a day. They take "today" from the Clock (AD-5). Every habit is tracked as yes or no.
 
 const SHOWN_DAYS = 7;
 /** The week bars of the list of today's habits, one per week, weeks starting on Monday (rule 2). */

@@ -25,9 +25,9 @@ const shortDate = (day: string) =>
 export const doneToday = (habit: HabitDays) => habit.days[habit.days.length - 1].done;
 
 /**
- * The current and the best streak side by side, in version A's words: "4 days in a row, best run 5", or, for a current
- * streak of 0, "Not kept yesterday, best run 3", where the 0 is given to screen readers only (spec.md, "Build step 3,
- * slice 3", points 1 and 2). So the line's text always holds "<n> day(s) in a row, best run <m>".
+ * spec.md, "Build step 3, slice 3", points 1 and 2. The scenarios' step code reads both numbers from this line's text
+ * with one regular expression, which test-handover.md ("Where the page shows them") gives: a change to the words breaks
+ * it.
  */
 function StreakLine({ streak: { current, best } }: { streak: Streaks }) {
   if (current > 0) {

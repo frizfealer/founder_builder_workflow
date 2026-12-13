@@ -5,15 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { HistorySheet } from "../app/history-sheet";
 import type { HistoryView } from "../lib/habits";
-
-function daysFrom(first: string, last: string): string[] {
-  const days = [];
-  const end = new Date(`${last}T00:00:00Z`);
-  for (let day = new Date(`${first}T00:00:00Z`); day <= end; day.setUTCDate(day.getUTCDate() + 1)) {
-    days.push(day.toISOString().slice(0, 10));
-  }
-  return days;
-}
+import { daysFrom } from "./days";
 
 /** A page of the history view from `first` to `last`, with Read done on `readDone` and Walk on `walkDone`. */
 function page(first: string, last: string, today: string, readDone: string[], walkDone: string[]): HistoryView {
