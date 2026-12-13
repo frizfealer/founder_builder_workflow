@@ -79,9 +79,9 @@ plan. The tracer makes no Claude API calls.
 ## Before you start
 
 Sign-in has been live since 2026-12-12 (task 247): a visitor who is not signed in sees only the sign-in page, and a
-live test run signs no one in and writes nothing. As step 8 sets it up, only you can sign in for now: Google's sign-in client is in Testing
-with you as its one test user, and Resend's test sender delivers a link only to your own address (step 8). Letting
-anyone else sign in, by publishing the Google client or sending from a domain of your own, is your decision.
+live test run signs no one in and writes nothing. As step 8 sets it up, only you can sign in for now: Google's sign-in
+client is in Testing with you as its one test user, and Resend's test sender delivers a link only to your own address.
+Letting anyone else sign in, by publishing the Google client or sending from a domain of your own, is your decision.
 
 A product with sign-in (task 224) needs five secrets, which `web/render.yaml` names with `sync: false` and which only
 you enter, in the Render Dashboard (step 8). A new service made from the Blueprint in step 3 asks for them there; until
