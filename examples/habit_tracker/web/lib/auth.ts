@@ -9,10 +9,10 @@ import { log } from "./log";
 
 // Sign-in (build order step 2; architecture notes, R3): Better Auth, keeping who has signed in in our own Postgres, with
 // Google and a link sent by email, both through the adapters of lib/google.ts and lib/email.ts. The rules of
-// spec.md section (b), row "Account", are set here: a link signs in once and stops working 15 minutes after it
-// was sent; a sign-in lasts 30 days from the last visit; the same email address through either way is one person,
-// since Better Auth finds a person by their email address and links a Google account whose address Google has
-// verified. Better Auth reads time from Date, which a local or test run's moved clock sets (lib/clock.ts).
+// spec.md section (b), row "Account", are set here: a link signs in once and stops working LINK_MINUTES after it
+// was sent; a sign-in lasts SIGN_IN_DAYS from the last visit; the same email address through either way is one
+// person, since Better Auth finds a person by their email address and links a Google account whose address Google
+// has verified. How Better Auth reads a moved clock is in lib/clock.ts.
 
 const LINK_MINUTES = 15;
 const SIGN_IN_DAYS = 30;
@@ -32,7 +32,7 @@ function createAuth() {
     session: {
       modelName: "auth_sessions",
       expiresIn: SIGN_IN_DAYS * 24 * 60 * 60,
-      // Every visit moves the end of the sign-in to 30 days after it, not once a day as by default.
+      // Every visit moves the end of the sign-in, not only one visit a day as by default.
       updateAge: 0,
     },
     account: { modelName: "auth_accounts", encryptOAuthTokens: true },

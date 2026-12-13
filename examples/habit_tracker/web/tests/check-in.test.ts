@@ -154,7 +154,6 @@ describe("the check-in of one habit for today", () => {
   });
 
   test("test_tap_on_a_day_other_than_today_is_refused", async () => {
-    // Past days are a later slice.
     await setTimeZone("America/New_York");
     await setClock("2026-04-10T12:00:00-05:00");
     const habitId = await theHabit();

@@ -4,11 +4,11 @@ import { addDays, mondayOf, type Day } from "./days";
 import { db } from "./db";
 import { COLOURS, DRAWN_ICONS, isColour, isIcon, type Colour, type Icon } from "./habit-looks";
 
-// The Habit rules (architecture notes): what the page and a later iOS app see of an account's habits, the creation of a
-// habit, and every write of a day. They take "today" from the Clock (AD-5). Every habit is tracked as yes or no so far.
+// The Habit rules (architecture notes): what the page sees of an account's habits, the creation of a habit, and every
+// write of a day. They take "today" from the Clock (AD-5). Every habit is tracked as yes or no.
 
 const SHOWN_DAYS = 7;
-/** The week bars of the list of today's habits: one per week of the last 13, weeks starting on Monday (rule 2). */
+/** The week bars of the list of today's habits, one per week, weeks starting on Monday (rule 2). */
 const SHOWN_WEEKS = 13;
 const NAME_MAX_CHARACTERS = 50;
 
@@ -66,7 +66,7 @@ export async function todayView(account: Account): Promise<TodayView> {
   };
 }
 
-/** A habit as a user asks for it, checked: a name of 1 to 50 characters, and a colour and an icon of ours. */
+/** A habit as a user asks for it, checked: a name of 1 to NAME_MAX_CHARACTERS, and a colour and an icon of ours. */
 export type NewHabit = { name: string; colour: Colour; icon: Icon };
 
 /**
@@ -110,7 +110,7 @@ export type DayChange = { ok: true } | { ok: false; reason: "no-such-habit" | "n
 /**
  * Marks a habit done or not done on a day, through the one write of a day's record (AD-6): done stores amount 1,
  * creating the record or keeping the one there, so a tab that is behind never undoes a check-in (rule 5); not done
- * removes it. Only today can change in the tracer; other days come with the past-days slice (rule 4).
+ * removes it. Only today can change.
  */
 export async function setDone(account: Account, habitId: string, date: Day, done: boolean): Promise<DayChange> {
   if (date !== today(account.timeZone)) return { ok: false, reason: "not-today" };

@@ -1,5 +1,4 @@
-// The email adapter: the stand-in keeps each email while the test switches work, and without their setting, as live,
-// every email goes to Resend with the key from the environment. No test here reaches Resend.
+// No test here reaches Resend.
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { sendEmail, sentEmails } from "../lib/email";
 

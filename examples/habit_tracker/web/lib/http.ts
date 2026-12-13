@@ -1,5 +1,3 @@
-// What every endpoint of the HTTP API (AD-2) answers when a request is refused: a status and { error }.
-
 /**
  * The request header in which the page sends the browser's IANA time zone. A new account takes its time zone from the
  * first request after sign-up (spec.md, rule 1; lib/account.ts).

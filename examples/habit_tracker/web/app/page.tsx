@@ -128,7 +128,6 @@ export default function TodayPage() {
     save(() => send("PUT", "/api/account", { timeZone }), "The time zone was not saved. Please try again.");
   }
 
-  /** Asks the server to create the habit; answers null once it is created, or why it was not. */
   async function create(habit: HabitAsked): Promise<string | null> {
     try {
       setView(await send("POST", "/api/habits", habit));

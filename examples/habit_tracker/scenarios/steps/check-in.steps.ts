@@ -1,5 +1,5 @@
 // Givens and Whens of features/02-check-in-today.feature: use case 2, a check-in for today and its undo, and rules 1,
-// 5, 5b and 12 as far as the tracer builds them; "a signed-in user" is in sign-in.steps.ts, and the Thens in
+// 5, 5b and 12; "a signed-in user" is in sign-in.steps.ts, and the Thens in
 // thens/tracer.ts. A Given puts the product in its state through the HTTP API of test-handover.md, acting for the
 // signed-in user; a When acts on the page as the user would.
 import { expect, type TestInfo } from '@playwright/test';
@@ -17,7 +17,7 @@ async function tap(screen: TodayScreen, habit: string, testInfo: TestInfo): Prom
 }
 
 Given('the user has a yes-or-no habit {string}', async ({ tracker }, habit: string) => {
-  // Every habit is tracked as yes or no until tracking by count and by measure is built (test-handover.md).
+  // Every habit is tracked as yes or no (test-handover.md).
   await tracker.api.createHabit(habit);
 });
 

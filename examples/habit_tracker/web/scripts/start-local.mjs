@@ -1,5 +1,5 @@
 // `npm run start:local`: the product on this machine, on a fresh database, with every test switch on, until Ctrl-C,
-// which stops it and throws the database away. The port is PORT, or 3000.
+// which stops it and throws the database away.
 import { startProduct } from "./local-product.mjs";
 
 const port = Number(process.env.PORT ?? 3000);

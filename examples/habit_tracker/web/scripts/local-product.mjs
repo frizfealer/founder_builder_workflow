@@ -1,9 +1,7 @@
 // The product started locally, as `npm run start:local` and the tests start it: a fresh database (AD-4), the tables
 // made by the same migration command Render runs before each deploy, a production build, and the server on the given
-// port with every test switch on (lib/test-switches.ts): the movable clock (AD-5), check-ins forced to fail, acting for
-// the tracer's fixed user while no one is signed in, and the stand-ins for Google and the email service in place of
-// the real ones. A local or test run has them; the live product never has. Each start signs sessions with a new
-// random secret, so no secret is kept anywhere.
+// port with every test switch on and the stand-ins for Google and the email service in place of the real ones
+// (lib/test-switches.ts). Each start signs sessions with a new random secret, so no secret is kept anywhere.
 //
 //     const product = await startProduct({ port: 3000 });   // { baseUrl, databaseUrl, stop }
 //     await product.stop();                                  // stops the server and throws the database away

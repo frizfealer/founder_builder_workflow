@@ -52,10 +52,6 @@ export function TodaysHabits({ habits, saving, tap, newHabitButton }: {
   );
 }
 
-/**
- * One habit in the list of today's habits: its round button in its colour, filled when done today and named by the
- * habit's name; its icon and name; and its bars, one per week of the last 13, the taller the more days done.
- */
 function HabitRow({ habit, done, saving, tap }: { habit: HabitDays; done: boolean; saving: boolean; tap: () => void }) {
   return (
     <li className="habit" style={{ "--c": COLOUR_HEX[habit.colour] } as CSSProperties}>

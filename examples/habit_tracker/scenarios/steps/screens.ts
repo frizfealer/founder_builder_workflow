@@ -30,7 +30,7 @@ export const newHabitNames = {
 };
 
 /**
- * The six colours of a habit, as a sentence names them: the name of the colour's radio button in the dialog "New
+ * The colours of a habit, as a sentence names them: the name of the colour's radio button in the dialog "New
  * habit", and the computed `border-color` of the habit's round button, where the page shows the colour
  * (test-handover.md, "A habit's colour").
  */
@@ -45,7 +45,7 @@ export const habitColours = {
 export type HabitColour = keyof typeof habitColours;
 
 /**
- * The twelve icons of our own, by the thing a sentence names ("the icon of a book"), with their label: the name of the
+ * The icons of our own, by the thing a sentence names ("the icon of a book"), with their label: the name of the
  * icon's image in a habit's list item and of its radio button in the dialog "New habit" (test-handover.md, "A habit's
  * icon").
  */
@@ -82,7 +82,6 @@ export async function openHabitTracker(page: Page, url = TodayScreen.path): Prom
   await expect(new TodayScreen(page).shown.or(new SignInScreen(page).heading)).toBeVisible();
 }
 
-/** What a try to create a habit through the dialog "New habit" came to: created, or refused with the alert's text. */
 export type CreateOutcome = { created: true } | { created: false; alert: string };
 
 /**

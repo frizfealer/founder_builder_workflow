@@ -1,4 +1,3 @@
-// The clock's guard (AD-5): it moves only with the test switches on, and never on Render, where the live product runs.
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { moveClockTo, today } from "../lib/clock";
 import { testSwitchesAreOn } from "../lib/test-switches";
@@ -32,7 +31,6 @@ describe("the clock", () => {
   });
 
   test("test_date_reads_the_moved_clock", () => {
-    // So that Better Auth, which reads time from Date, sees a sign-in link or a sign-in expire on the moved clock.
     vi.stubEnv("HABIT_TRACKER_TEST_SWITCHES", "on");
     vi.stubEnv("RENDER", "");
 

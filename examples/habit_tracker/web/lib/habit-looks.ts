@@ -1,6 +1,6 @@
-// What a habit can look like (spec.md, "Build step 3, slice 1", answer 2; owner, 2026-12-12): one of six colours, and
-// one of twelve line icons of our own or one emoji the user chooses. The server takes only these (lib/habits.ts), and
-// the page offers them (app/looks.tsx draws them). This module imports nothing of the server's, so the page can load it.
+// What a habit can look like (spec.md, "Build step 3, slice 1", answer 2): one of COLOURS, and one of DRAWN_ICONS,
+// line icons of our own, or one emoji the user chooses. The server takes only these (lib/habits.ts), and the page
+// offers them (app/looks.tsx draws them). This module imports nothing of the server's, so the page can load it.
 
 export const COLOURS = ["green", "blue", "teal", "yellow", "red", "purple"] as const;
 export type Colour = (typeof COLOURS)[number];

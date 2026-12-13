@@ -55,8 +55,8 @@ export const test = base.extend<{ product: Product; tracker: HabitTracker<TodayC
 export const { Given, When, Then } = createBdd(test);
 
 /**
- * Ends the scenario as skipped on the live product, whose clock never moves and which has no test switch and no
- * stand-in (AD-5): a step that needs one of them, or a sign-in, which needs the stand-ins, calls this first.
+ * Ends the scenario as skipped on the live product (`Product.live`, product.ts): a step that needs the movable clock,
+ * a test switch or a stand-in, or a sign-in, which needs the stand-ins, calls this first.
  */
 export function needsTestSwitches(product: Product, what: string): void {
   test.skip(product.live, `Left out on the live product: ${what} (AD-5, test-handover.md).`);

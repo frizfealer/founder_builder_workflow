@@ -1,4 +1,3 @@
-// The guard of the test switches: they work only with their setting on, and never on Render, where the live product runs.
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   actForFixedUser, actsForFixedUser, failCheckIns, giveNewAccountsRead, newAccountsGetRead,
