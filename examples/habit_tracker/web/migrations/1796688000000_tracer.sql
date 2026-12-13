@@ -24,7 +24,7 @@ CREATE TABLE day_records (
 );
 
 -- The tracer's one fixed user, whose time zone is America/New_York, and its one habit (AD-7). lib/account.ts names
--- this id; the sign-in slice replaces both.
+-- this id.
 INSERT INTO accounts (id, time_zone) VALUES ('00000000-0000-4000-8000-000000000001', 'America/New_York');
 INSERT INTO habits (account_id, name) VALUES ('00000000-0000-4000-8000-000000000001', 'Read');
 

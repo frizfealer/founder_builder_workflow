@@ -1,6 +1,4 @@
-// The checks the tracer's Then steps call (thens/tracer.ts), moved here from screens.ts by task 225 with their text
-// unchanged. This folder is append-only (.claude/skills/manage/protected-paths.txt): a later slice adds a file of its
-// own and changes nothing here, so what the tracer's scenarios promise stays as the tracer wrote it.
+// The checks the tracer's Then steps call (thens/tracer.ts).
 import { expect, type Locator } from '@playwright/test';
 import { TodayScreen, todayNames } from '../screens';
 
@@ -15,7 +13,7 @@ export class TodayChecks extends TodayScreen {
   /**
    * A day among the main screen's last 7 days is read there. Any other day is read from the history view, stepped back
    * until the day's button shows; a day the history view does not show, a future day or one older than one year,
-   * counts as not done (owner, 2026-12-13, task 238).
+   * counts as not done.
    */
   async expectDoneOn(habit: string, dayText: string, done: boolean): Promise<void> {
     const lastSevenDays = this.page.getByRole('list', { name: todayNames.lastSevenDays(habit), exact: true });

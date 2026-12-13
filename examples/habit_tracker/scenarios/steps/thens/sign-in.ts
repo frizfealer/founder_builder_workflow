@@ -1,6 +1,4 @@
-// The Then steps of the sign-in scenarios of features/07-sign-in-payment-free-limit.feature, and the checks they call,
-// written by task 225. A check is a function of what it reads, here in its slice's file, so a later slice adds its
-// own file and changes none here: this folder is append-only (.claude/skills/manage/protected-paths.txt).
+// The Then steps of the sign-in scenarios of features/07-sign-in-payment-free-limit.feature, and the checks they call.
 import { expect } from '@playwright/test';
 import { Then } from '../fixtures';
 import { SignInScreen, TodayScreen, openHabitTracker, todayNames } from '../screens';

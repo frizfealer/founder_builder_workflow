@@ -1,7 +1,5 @@
-// The Then steps of slice 1 of build step 3, creating habits (features/01-create-habit.feature) and the main screen
-// (the scenarios of features/03-today-list-and-history.feature that the slice built), and the checks they call,
-// written by task 235. A check is a function of what it reads, here in its slice's file, so a later slice adds its own
-// file and changes none here: this folder is append-only (.claude/skills/manage/protected-paths.txt).
+// The Then steps for creating habits (features/01-create-habit.feature) and for the main screen
+// (features/03-today-list-and-history.feature), and the checks they call.
 import { expect } from '@playwright/test';
 import { Then, type Visitor } from '../fixtures';
 import { TodayScreen, habitColours, habitIcons, todayNames, type HabitColour, type HabitIcon } from '../screens';

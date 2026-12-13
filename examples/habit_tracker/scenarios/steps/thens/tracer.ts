@@ -1,10 +1,10 @@
-// The Then steps of the tracer's scenarios (features/02-check-in-today.feature), moved here from check-in.steps.ts by
-// task 225 with their text unchanged; their checks are in tracer-checks.ts. A Then reads what the page shows. This
-// folder is append-only (.claude/skills/manage/protected-paths.txt): a later slice adds a file of its own.
+// The Then steps of the tracer's scenarios (features/02-check-in-today.feature); their checks are in tracer-checks.ts.
+// A Then reads what the page shows. This folder is append-only (.claude/skills/manage/protected-paths.txt): a later
+// slice adds a file of its own and changes none here, so what an earlier slice's scenarios promise stays as written.
 import { Then } from '../fixtures';
 import type { Day } from '../parameters';
 
-/** How long a message that "goes away by itself" may stay; the handover gives 5 seconds. */
+/** How long a message that "goes away by itself" may stay: three times the 5 seconds test-handover.md gives. */
 const MESSAGE_GOES_AWAY_WITHIN_MS = 15_000;
 
 Then('{string} is {doneness} today', async ({ tracker }, habit: string, done: boolean) => {
