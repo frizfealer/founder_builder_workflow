@@ -1,5 +1,35 @@
 # Manager runs
 
+## Run 2026-12-12 21:27
+
+Stopped because: no task to take.
+
+### Done
+- task 237: Habit tracker step 3, slice 2 of 5, product code: the history view in the look of version B, and marking or clearing a past day there; merge c10509a; tokens 507143 (task total 573638; main session: not recorded)
+- branch task/237 deleted, last commit edca952aaf9c94118f3c2d265514200200cc4ad8
+- branch task/237-2 deleted, last commit 8828f4364b4a0f2b122028513e220046f2dc1d58
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 237: 507143
+- total: 507143
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 237: chose an earliest history page that is short (6 days when today is 5 March 2026), so every page steps 90 days from today, over a full 90-day earliest page, because line (1) asks for steps of 90 days; would change if you want a full sheet on the earliest page.
+- task 237: chose a main-screen tap that sends "forToday" and is refused with 409 once its day has ended, over letting a late tap mark the day the page showed, because the handover promises a tap past midnight saves nothing; the fix pass added a test that fails if the page stops sending it; would change if you prefer a late tap to mark that day.
+- task 237: chose to fix both minor findings of tasks/reviews/237-1.md on the branch's own lines (the handover's tap sentence, and a test for the midnight tap) in the fix pass, over leaving them in the review file, because both are on lines the branch added; would change if none.
+- task 237: chose to leave the review's finding on examples/habit_tracker/scenarios/steps/product.ts:58-75 (it still calls the removed 'Read' switch and prints a 404 warning per scenario) in the review file for task 239, over a fix or a Proposed task, because line (6) forbids touching scenarios/ and task 239 writes the step code; would change if task 239 does not touch that file.
+
+### Parked
+- none.
+
+### Needs you
+- none.
+
 ## Run 2026-12-12 15:18
 
 Stopped because: no task to take.
