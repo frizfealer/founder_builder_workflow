@@ -20,10 +20,11 @@ export const todayNames = {
   signOut: 'Sign out',
   history: 'History',
   /**
-   * The line under a habit's name, read by its text as a screen reader reads it: the current streak is the first
-   * number and the best the second, a current streak of 0 included (test-handover.md, "Streaks").
+   * The line under a habit's name that gives its current and best streak, found by its text as a screen reader reads
+   * it, a current streak of 0 included (test-handover.md, "Streaks"). Which number is which is read in
+   * `thens/streaks.ts`, not here.
    */
-  streakLine: /(\d+) days? in a row, best run (\d+)$/,
+  streakLine: /\d+ days? in a row, best run \d+$/,
 };
 
 /** The name of the day's button in the habit's row of the history view. */
@@ -224,7 +225,6 @@ export class TodayScreen {
       .filter({ has: this.page.getByRole('button', { name: habit, exact: true }) });
   }
 
-  /** The line of the habit's current and best streak, under its name in its list item. */
   streakLine(habit: string) {
     return this.habitItem(habit).getByText(todayNames.streakLine);
   }
@@ -270,7 +270,6 @@ export class HistoryScreen {
     await expect(this.rows.first().or(this.page.getByText(historyNames.noHabit, { exact: true }))).toBeVisible();
   }
 
-  /** Clicks the link "Today" and waits for the main screen. */
   async openToday(): Promise<void> {
     await this.page.getByRole('link', { name: historyNames.today, exact: true }).click();
     await expect(new TodayScreen(this.page).shown).toBeVisible();
