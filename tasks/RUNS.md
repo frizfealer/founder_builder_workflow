@@ -1,5 +1,36 @@
 # Manager runs
 
+## Run 2026-12-13 10:05
+
+Stopped because: no task to take.
+
+### Done
+- task 249: Manager: the reviewer agent, dispatched a second time with a fresh context, reads only the comments a task's branch adds or changes, and what it finds is fixed in the task's one fix pass; merge 87363d7; tokens 368077 (task total 1276249; main session: not recorded)
+- branch task/249 deleted, last commit c1627e37bc3bf32912b3f18c7a1c3ad102e4b542, kept as tag kept/task-249
+- branch task/249-2 deleted, last commit 927c02895fc7dc0f1ea82c0a56af04db7dd354f3
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 249: 368077
+- total: 368077
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 249: chose to score all four trials against your new mark in the record's Result table, with line (6) judged on trials 3 and 4 only, and to keep a column for the first mark (6 of 9), over leaving trials 1 and 2 unscored, because the change of mark after the results stays visible; would change if you read "met" on trials 1 and 2 as misleading.
+- task 249: chose to run the comment review on every task whatever its verifiers, dispatched with the reviewer when there is one, over tying it to the reviewer, because a code task verified only by metrics would otherwise get none; would change if you want comment reviews only on tasks a reviewer verifies.
+- task 249: chose to leave .html out of the code files and say why in checks.py, over adding it, because most .html files are text pages and a text-only task is to start no comment review; would change if you want board.html and chat.html covered at the cost of reviews on text pages.
+- task 249: chose to leave the reviewer section's sentence on a fact's owner (agents/reviewer.md:110-112) as it is, over rewording it, because trials 3 and 4 ran on that exact sentence and the review held line (1) with it; it stays open as minor in tasks/reviews/249-2.md; would change if you read it as restating coding-principles.
+- task 249: chose a note in the record that trial 3's quote of "a name of 1 to 50 characters" counts as partly, over changing its row, because your notes keep the four trials as recorded and no mark moves; would change if you allow the rows to be corrected.
+
+### Parked
+- none.
+
+### Needs you
+- none.
+
 ## Run 2026-12-13 08:40
 
 Stopped because: no task to take.
