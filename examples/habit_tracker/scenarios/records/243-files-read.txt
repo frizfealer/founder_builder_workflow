@@ -21,6 +21,7 @@ The product's pages, not its source
 - examples/habit_tracker/features/06-edit-archive-reorder-delete.feature, in full
 - examples/habit_tracker/features/coverage.md: lines 1 to 30, and the lines a search for "06", "uc6" and "slice 4"
   printed
+- examples/habit_tracker/verify.txt
 
 The test code and its records
 - examples/habit_tracker/scenarios/README.md, package.json, playwright.config.ts, .gitignore, and before-slice.mjs
@@ -31,7 +32,9 @@ The test code and its records
 - the step titles of sign-in.steps.ts and thens/sign-in.ts, as a search for "Given(", "When(" and "Then(" printed them
 - examples/habit_tracker/scenarios/records/241-files-read.txt and 241-false-thens.txt, the head of
   241-before-slice.txt and the tail of 241-npm-test.txt
-- the output of this task's runs of `npm test`, of the mutant run (243-false-thens.txt) and of `npm run before-slice`
+- the output of this task's runs of `npm test` (243-npm-test.txt), of the mutant run (243-false-thens.txt), of
+  `npm run before-slice` (243-before-slice.txt), and of the product's own `npm test` in web/ (its summary lines)
 
 The manager's checks, run and not read
-- .claude/skills/manage/scripts/tasks.py lint, and the commands of examples/habit_tracker/verify.txt
+- .claude/skills/manage/scripts/tasks.py lint, checks.py protected 243 task/243 (and the head of checks.py --help), and
+  the commands of examples/habit_tracker/verify.txt
