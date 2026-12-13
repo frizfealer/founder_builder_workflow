@@ -1,0 +1,63 @@
+Task 241: each new Then step of slice 3 of build step 3 (streaks), and the Given that calls the same check, run where
+its sentence is false, by its builder on 2026-12-13, with the step code as committed on branch task/241 (commit
+b10f632). A check that passes where its sentence is false checks nothing; each of these must fail, and each did, at the
+step named.
+
+How: the feature below was put in features/ as 99-slice3-mutants.feature for one run of
+`npx bddgen && npx playwright test --grep "Slice 3 mutants" --timeout 30000` in scenarios/, on a fresh local product
+per scenario, and then removed (git status after showed no file of it). It changes no step code and no sentence of the
+feature files. Each scenario has the Background of 05-streaks.feature: "Given a signed-in user / And the user has a
+yes-or-no habit "Read" due every day / And today is Thursday 5 March 2026 in the account's time zone". M9 and M10 are
+controls, true as written: they must pass. The page's streaks for each set of days are those of test-handover.md,
+"Streaks".
+
+  M1 Given "Read" is done on Monday 2 March 2026, Tuesday 3 March 2026, Wednesday 4 March 2026 and today
+     Then the current streak of "Read" is 3                                     (the page shows 4)
+  M2 Given "Read" is done on Wednesday 4 March 2026 and today
+     Then the current streak of "Read" is 3                                     (the page shows 2)
+  M3 Given "Read" is done on Monday 2 March 2026, Tuesday 3 March 2026 and Wednesday 4 March 2026
+     And "Read" is not done today
+     Then the current streak of "Read" is 0                                     (the page shows 3)
+  M4 Given "Read" is done on Sunday 1 March 2026, Monday 2 March 2026 and Tuesday 3 March 2026
+     And "Read" is not done on Wednesday 4 March 2026 or today
+     Then the current streak of "Read" is 3                                     (the page shows 0)
+  M5 Given "Read" was done every day from Monday 9 February 2026 to Friday 13 February 2026
+     And "Read" was not done from Saturday 14 February 2026 to Tuesday 3 March 2026
+     And "Read" is done on Wednesday 4 March 2026 and today
+     When the user sees the current streak of "Read"
+     Then the best streak of "Read", 4, is shown beside it                      (the page shows 5)
+  M6 the same as M5, with: Then the best streak of "Read", 6, is shown beside it (the page shows 5)
+  M7 Given "Read" is done on Monday 2 March 2026 and Wednesday 4 March 2026
+     And "Read" is not done on Tuesday 3 March 2026 or today
+     And the current streak of "Read" is 1
+     When the user marks Tuesday 3 March 2026 done for "Read"
+     Then the current streak of "Read" is 1                                     (the page shows 3 once marked)
+  M8 Given "Read" is done on Monday 2 March 2026 and Wednesday 4 March 2026
+     And "Read" is not done on Tuesday 3 March 2026 or today
+     And the current streak of "Read" is 2                                      (the page shows 1)
+  M9 M7 with its last line true: Then the current streak of "Read" is 3
+  M10 M5 with its last lines true: Then the current streak of "Read" is 2 / And the best streak of "Read", 5, is shown
+      beside it
+
+Result, scenario | where it failed | why, as Playwright printed it:
+- M1 | Then the current streak of "Read" is 3 | the current streak of "Read": Expected 3, Received 4
+- M2 | Then the current streak of "Read" is 3 | the current streak of "Read": Expected 3, Received 2
+- M3 | Then the current streak of "Read" is 0 | the current streak of "Read": Expected 0, Received 3
+- M4 | Then the current streak of "Read" is 3 (thens/streaks.ts:31, the Then's line) | Expected 3, Received 0
+- M5 | Then the best streak of "Read", 4, is shown beside it | the best streak of "Read": Expected 4, Received 5
+- M6 | Then the best streak of "Read", 6, is shown beside it | the best streak of "Read": Expected 6, Received 5
+- M7 | Then the current streak of "Read" is 1 | the current streak of "Read": Expected 1, Received 3
+- M8 | And the current streak of "Read" is 2 (the Given) | the current streak of "Read": Expected 2, Received 1
+- M9 | passed, as it must
+- M10 | passed, as it must
+8 failed, 2 passed (1.5m).
+
+So a check of 'the current streak of "Read" is 3' fails when the page shows 4 (M1), 2 (M2) or 0 (M4). By its code (not
+by a run), the number is read whole from the line and compared, not searched for in it, so a 13 would not pass for 3.
+
+The line the mutants do not reach: each check first expects the habit's streak line to be visible, and every mutant
+above has one. The run of `npm run before-slice` (241-before-slice.txt) reaches it: the product before task 240 shows no
+streak line, and each scenario of the slice fails there.
+
+The Then steps of earlier slices (thens/tracer.ts, thens/tracer-checks.ts, thens/sign-in.ts, thens/habits.ts,
+thens/history.ts) are unchanged; this run does not repeat the reviews of them.

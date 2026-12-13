@@ -1,0 +1,265 @@
+Task 241, line (5): the scenarios of slice 3 of build step 3 against 1ddd707, the commit before task 240's merge (the
+first parent of merge bb1aab9), run by its builder on 2026-12-13 with the step code as committed on branch task/241
+(commit b10f632). It ends with "Scenarios that pass there: none" and exit code 0. Each of the five fails at its first
+step that reads the streak line, which that product does not show.
+Command, in examples/habit_tracker/scenarios: npm run before-slice -- 1ddd7077751dee4c3f5bebf7f8c85a3d0966a09b
+Its output, unchanged, and the exit code after it:
+
+
+> before-slice
+> node before-slice.mjs 1ddd7077751dee4c3f5bebf7f8c85a3d0966a09b
+
+The slice's scenarios, @active here and not at 1ddd7077751dee4c3f5bebf7f8c85a3d0966a09b: 5.
+  - A marked past day counts in the streak
+  - The current streak counts days in a row that end today
+  - An unfinished day does not break the streak
+  - A day not done before today breaks the streak
+  - The best streak is shown beside the current streak
+
+added 128 packages in 3s
+
+Running 5 tests using 1 worker
+
+  ✘  1 .features-gen/04-past-days.feature.spec.js:25:3 › 4. A user marks or clears a past day › A marked past day counts in the streak @active @uc4 @uc5 @rule3 (5.8s)
+  ✘  2 .features-gen/05-streaks.feature.spec.js:12:3 › 5. A user sees a habit's current and best streak › The current streak counts days in a row that end today @active @uc5 @rule3 (5.7s)
+  ✘  3 .features-gen/05-streaks.feature.spec.js:17:3 › 5. A user sees a habit's current and best streak › An unfinished day does not break the streak @active @uc5 @rule3 (5.6s)
+  ✘  4 .features-gen/05-streaks.feature.spec.js:23:3 › 5. A user sees a habit's current and best streak › A day not done before today breaks the streak @active @uc5 @rule3 (5.6s)
+  ✘  5 .features-gen/05-streaks.feature.spec.js:29:3 › 5. A user sees a habit's current and best streak › The best streak is shown beside the current streak @active @uc5 @rule13 (6.0s)
+
+
+  1) .features-gen/04-past-days.feature.spec.js:25:3 › 4. A user marks or clears a past day › A marked past day counts in the streak @active @uc4 @uc5 @rule3 › And the current streak of "Read" is 1 
+
+    Error: the streak line of "Read"
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - the streak line of "Read" getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/) with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/)
+
+
+       at ../steps/thens/streaks.ts:20
+
+      18 | /** The habit's streak line is shown, and the number of the streak `which` in it is `value`. */
+      19 | async function expectShownStreak(screen: TodayScreen, habit: string, which: keyof Streak, value: number): Promise<void> {
+    > 20 |   await expect(screen.streakLine(habit), `the streak line of "${habit}"`).toBeVisible();
+         |                                                                           ^
+      21 |   await expect
+      22 |     .poll(async () => (await shownStreak(screen, habit))?.[which], { message: `the ${which} streak of "${habit}"` })
+      23 |     .toBe(value);
+        at expectShownStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/thens/streaks.ts:20:75)
+        at expectCurrentStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/thens/streaks.ts:27:9)
+        at look (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/streaks.steps.ts:45:40)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/tracker.ts:96:40
+        at HabitTracker.inNewTab (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/tracker.ts:90:5)
+        at HabitTracker.lookAfresh (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/tracker.ts:96:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/streaks.steps.ts:45:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:29:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/04-past-days.feature-4-A-u-e7f23-st-day-counts-in-the-streak/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/04-past-days.feature-4-A-u-e7f23-st-day-counts-in-the-streak/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/04-past-days.feature-4-A-u-e7f23-st-day-counts-in-the-streak/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/04-past-days.feature-4-A-u-e7f23-st-day-counts-in-the-streak/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/04-past-days.feature-4-A-u-e7f23-st-day-counts-in-the-streak/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) .features-gen/05-streaks.feature.spec.js:12:3 › 5. A user sees a habit's current and best streak › The current streak counts days in a row that end today @active @uc5 @rule3 › Then the current streak of "Read" is 4 
+
+    Error: the streak line of "Read"
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - the streak line of "Read" getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/) with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/)
+
+
+       at ../steps/thens/streaks.ts:20
+
+      18 | /** The habit's streak line is shown, and the number of the streak `which` in it is `value`. */
+      19 | async function expectShownStreak(screen: TodayScreen, habit: string, which: keyof Streak, value: number): Promise<void> {
+    > 20 |   await expect(screen.streakLine(habit), `the streak line of "${habit}"`).toBeVisible();
+         |                                                                           ^
+      21 |   await expect
+      22 |     .poll(async () => (await shownStreak(screen, habit))?.[which], { message: `the ${which} streak of "${habit}"` })
+      23 |     .toBe(value);
+        at expectShownStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/thens/streaks.ts:20:75)
+        at expectCurrentStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/thens/streaks.ts:27:9)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/thens/streaks.ts:31:9)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/.features-gen/05-streaks.feature.spec.js:14:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-8e1ab-ays-in-a-row-that-end-today/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/05-streaks.feature-5-A-use-8e1ab-ays-in-a-row-that-end-today/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-8e1ab-ays-in-a-row-that-end-today/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/05-streaks.feature-5-A-use-8e1ab-ays-in-a-row-that-end-today/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) .features-gen/05-streaks.feature.spec.js:17:3 › 5. A user sees a habit's current and best streak › An unfinished day does not break the streak @active @uc5 @rule3 › Then the current streak of "Read" is 3 
+
+    Error: the streak line of "Read"
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - the streak line of "Read" getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/) with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/)
+
+
+       at ../steps/thens/streaks.ts:20
+
+      18 | /** The habit's streak line is shown, and the number of the streak `which` in it is `value`. */
+      19 | async function expectShownStreak(screen: TodayScreen, habit: string, which: keyof Streak, value: number): Promise<void> {
+    > 20 |   await expect(screen.streakLine(habit), `the streak line of "${habit}"`).toBeVisible();
+         |                                                                           ^
+      21 |   await expect
+      22 |     .poll(async () => (await shownStreak(screen, habit))?.[which], { message: `the ${which} streak of "${habit}"` })
+      23 |     .toBe(value);
+        at expectShownStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/thens/streaks.ts:20:75)
+        at expectCurrentStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/thens/streaks.ts:27:9)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/thens/streaks.ts:31:9)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/.features-gen/05-streaks.feature.spec.js:20:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-3cb78-y-does-not-break-the-streak/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/05-streaks.feature-5-A-use-3cb78-y-does-not-break-the-streak/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-3cb78-y-does-not-break-the-streak/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/05-streaks.feature-5-A-use-3cb78-y-does-not-break-the-streak/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) .features-gen/05-streaks.feature.spec.js:23:3 › 5. A user sees a habit's current and best streak › A day not done before today breaks the streak @active @uc5 @rule3 › Then the current streak of "Read" is 0 
+
+    Error: the streak line of "Read"
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - the streak line of "Read" getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/) with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/)
+
+
+       at ../steps/thens/streaks.ts:20
+
+      18 | /** The habit's streak line is shown, and the number of the streak `which` in it is `value`. */
+      19 | async function expectShownStreak(screen: TodayScreen, habit: string, which: keyof Streak, value: number): Promise<void> {
+    > 20 |   await expect(screen.streakLine(habit), `the streak line of "${habit}"`).toBeVisible();
+         |                                                                           ^
+      21 |   await expect
+      22 |     .poll(async () => (await shownStreak(screen, habit))?.[which], { message: `the ${which} streak of "${habit}"` })
+      23 |     .toBe(value);
+        at expectShownStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/thens/streaks.ts:20:75)
+        at expectCurrentStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/thens/streaks.ts:27:9)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/thens/streaks.ts:31:9)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/.features-gen/05-streaks.feature.spec.js:26:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-697e6-ore-today-breaks-the-streak/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/05-streaks.feature-5-A-use-697e6-ore-today-breaks-the-streak/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-697e6-ore-today-breaks-the-streak/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/05-streaks.feature-5-A-use-697e6-ore-today-breaks-the-streak/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) .features-gen/05-streaks.feature.spec.js:29:3 › 5. A user sees a habit's current and best streak › The best streak is shown beside the current streak @active @uc5 @rule13 › When the user sees the current streak of "Read" 
+
+    Error: the streak line of "Read"
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - the streak line of "Read" getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/) with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/(\d+) days? in a row, best run (\d+)$/)
+
+
+       at ../steps/streaks.steps.ts:50
+
+      48 | When('the user sees the current streak of {string}', async ({ tracker }, habit: string) => {
+      49 |   const screen = await tracker.mainScreen();
+    > 50 |   await expect(screen.streakLine(habit), `the streak line of "${habit}"`).toBeVisible();
+         |                                                                           ^
+      51 | });
+      52 |
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/steps/streaks.steps.ts:50:75)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-241/examples/habit_tracker/scenarios/.features-gen/05-streaks.feature.spec.js:33:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-0d526-n-beside-the-current-streak/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/05-streaks.feature-5-A-use-0d526-n-beside-the-current-streak/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-0d526-n-beside-the-current-streak/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/05-streaks.feature-5-A-use-0d526-n-beside-the-current-streak/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    .features-gen/04-past-days.feature.spec.js:25:3 › 4. A user marks or clears a past day › A marked past day counts in the streak @active @uc4 @uc5 @rule3 
+    .features-gen/05-streaks.feature.spec.js:12:3 › 5. A user sees a habit's current and best streak › The current streak counts days in a row that end today @active @uc5 @rule3 
+    .features-gen/05-streaks.feature.spec.js:17:3 › 5. A user sees a habit's current and best streak › An unfinished day does not break the streak @active @uc5 @rule3 
+    .features-gen/05-streaks.feature.spec.js:23:3 › 5. A user sees a habit's current and best streak › A day not done before today breaks the streak @active @uc5 @rule3 
+    .features-gen/05-streaks.feature.spec.js:29:3 › 5. A user sees a habit's current and best streak › The best streak is shown beside the current streak @active @uc5 @rule13 
+
+Scenarios run against 1ddd7077751dee4c3f5bebf7f8c85a3d0966a09b (1ddd707): 5.
+Scenarios that pass there: none
+Screenshots and traces of this run: test-results/.
+exit code: 0

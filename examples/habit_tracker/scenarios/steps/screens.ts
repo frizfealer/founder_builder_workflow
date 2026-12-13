@@ -19,6 +19,12 @@ export const todayNames = {
   signedInAs: (email: string) => `Signed in as ${email}`,
   signOut: 'Sign out',
   history: 'History',
+  /**
+   * The line under a habit's name that gives its current and best streak, found by its text as a screen reader reads
+   * it, a current streak of 0 included (test-handover.md, "Streaks"). Which number is which is read in
+   * `thens/streaks.ts`, not here.
+   */
+  streakLine: /\d+ days? in a row, best run \d+$/,
 };
 
 /** The name of the day's button in the habit's row of the history view. */
@@ -29,6 +35,7 @@ function historyDayName(habit: string, dayText: string): string {
 /** Every name the history view shows, as test-handover.md ("The history view and past days") gives them. */
 export const historyNames = {
   heading: 'History',
+  today: 'Today',
   earlier: 'Earlier 90 days',
   /** The line beside the heading, which starts with the days shown, as `6 December 2025 to 5 March 2026`. */
   daysShown: /^\d{1,2} [A-Z][a-z]+ \d{4} to \d{1,2} [A-Z][a-z]+ \d{4}/,
@@ -218,6 +225,10 @@ export class TodayScreen {
       .filter({ has: this.page.getByRole('button', { name: habit, exact: true }) });
   }
 
+  streakLine(habit: string) {
+    return this.habitItem(habit).getByText(todayNames.streakLine);
+  }
+
   get status() {
     return this.page.getByRole('status');
   }
@@ -257,6 +268,11 @@ export class HistoryScreen {
   async expectShown(): Promise<void> {
     await expect(this.heading).toBeVisible();
     await expect(this.rows.first().or(this.page.getByText(historyNames.noHabit, { exact: true }))).toBeVisible();
+  }
+
+  async openToday(): Promise<void> {
+    await this.page.getByRole('link', { name: historyNames.today, exact: true }).click();
+    await expect(new TodayScreen(this.page).shown).toBeVisible();
   }
 
   /** Clicks "Earlier 90 days" and waits for the server's answer: the line beside the heading names other days. */

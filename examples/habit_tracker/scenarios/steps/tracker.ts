@@ -1,6 +1,6 @@
 import type { BrowserContext, Page } from '@playwright/test';
 import { UserApi } from './product';
-import { SignInScreen, TodayScreen, openHabitTracker } from './screens';
+import { HistoryScreen, SignInScreen, TodayScreen, openHabitTracker } from './screens';
 
 /**
  * The browser a scenario's visitor or user has the habit tracker open in: its tabs, the one they are looking at, and
@@ -34,6 +34,16 @@ export class HabitTracker<Screen extends TodayScreen = TodayScreen> {
 
   async screen(): Promise<Screen> {
     return this.opened(this.current);
+  }
+
+  /**
+   * The main screen in the tab the user is looking at: opened there when no page is open in it yet, and reached by the
+   * link "Today" when it shows the history view.
+   */
+  async mainScreen(): Promise<Screen> {
+    const page = await this.lookingAt();
+    if (new URL(page.url()).pathname === HistoryScreen.path) await new HistoryScreen(page).openToday();
+    return new this.screenKind(page);
   }
 
   /** The tab the visitor is looking at, as the sign-in screen; opened at `/` when no page is open in it yet. */

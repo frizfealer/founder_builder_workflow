@@ -24,10 +24,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 455376,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-13",
   "summary": {
     "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code, and slice 3's product task (240) has no scenario of its own. It is a risk, not a failure seen: without this task the streak count is proven only by its own builder's tests.",
     "what": [
@@ -43,5 +46,37 @@
     "low": 369193,
     "high": 1026978
   },
-  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-13 on the owner's word ('Tasks 239–245 Ready together'), after task 249 merged."
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-13 on the owner's word ('Tasks 239–245 Ready together'), after task 249 merged.",
+  "decided_for_you": [
+    {
+      "chosen": "the Given '{string} is done on {day} and {day}' now takes a {days} list, one step for done on a list of days",
+      "rejected": "a second step with a parameter shaped not to overlap the two-day one",
+      "why": "review 241-1 found that for 'X and Y' it makes the same two calls as before, so task 239's scenarios are not weakened.",
+      "would_change": "an earlier scenario that reads differently through the list."
+    },
+    {
+      "chosen": "the streak Thens read the numbers on the main screen, going there by the link 'Today' from the history view",
+      "rejected": "reading them through the HTTP API",
+      "why": "the sentences are about what the user sees, and the main screen is the only place the page shows streaks.",
+      "would_change": "a scenario whose sentence is about stored data, not the page."
+    },
+    {
+      "chosen": "the fix pass gave thens/streaks.ts its own expression for which number is current and which is best, and left screens.ts a locator with no capture groups",
+      "rejected": "keeping the capture groups in screens.ts, which is not append-only",
+      "why": "review 241-1's minor finding: a later slice could reorder the groups and change what slice 3's Thens check.",
+      "would_change": "nothing; a drift between the two patterns fails the Then rather than passing it."
+    },
+    {
+      "chosen": "no advisor (job c) on the builders' decisions",
+      "rejected": "asking whether a line still proves what it was written to prove",
+      "why": "no decision changed a line's input, threshold or what counts as a pass.",
+      "would_change": "a decision that did."
+    },
+    {
+      "chosen": "try-merge ran the verify list, the builder's check and the reviewer's commands, leaving out three that repeat others (npm test of the scenarios, lint, and the verify list as one line)",
+      "rejected": "running every command, with the scenarios' npm test several times",
+      "why": "each left-out command is run by another in the same list.",
+      "would_change": "nothing; every check ran at least once."
+    }
+  ]
 }
