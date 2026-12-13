@@ -1,13 +1,23 @@
 # Comment review: trials on task 234's branch, 2026-12-13
 
 Task 249, line (6) of its `done_means`. Each trial is one comment review, as step 5 of
-`commands/manage.md` dispatches it, on the comment lines task 234's branch added. The pass mark,
-set in task 249's notes before any trial ran: each trial reports at least 6 of the 9 findings of
-`tasks/misses/2026-12-12-234.md`.
+`commands/manage.md` dispatches it, on the comment lines task 234's branch added. The pass mark:
+each trial of the section as it now stands reports at least 4 of the 5 findings of
+`tasks/misses/2026-12-12-234.md` that the comment rules of `coding-principles` cover, numbers 4,
+5, 6, 7 and 9.
 
-Trials 1 and 2 are of the earlier section (`agents/reviewer.md` at commit `7f0b7a4`); neither
-met the pass mark. Trials 3 and 4 are of the section as it now stands, after task 249's retry
-changed one sentence of how it reads. Line (6) is judged on trials 3 and 4.
+Findings 1, 2, 3 and 8 are outside those rules and outside the mark: each is a plan, a history or
+a date in a comment ("task 237 removes it", "a later iOS app", "so far", "owner, 2026-12-12"),
+which neither "Document What Code Cannot Say" nor "Put Knowledge in One Place" names. They stay
+in the tables below, counted as the trials found them.
+
+The mark was changed by the owner after the results were seen (2026-12-13, "yes 4 of 5"). The
+first mark, set in task 249's notes before any trial ran, was at least 6 of all 9 findings in
+each trial; no trial met it.
+
+Trials 1 and 2 are of the earlier section (`agents/reviewer.md` at commit `7f0b7a4`). Trials 3
+and 4 are of the section as it now stands, after task 249's retry changed one sentence of how it
+reads. Line (6) is judged on trials 3 and 4.
 
 ## The two sections
 
@@ -76,6 +86,11 @@ Short labels; the full text is in `tasks/misses/2026-12-12-234.md`.
 7. `lib/habit-looks.ts` and `app/looks.tsx`: "six colours", "twelve line icons", "named green, blue, ...": counts and names beside the lists.
 8. `lib/habit-looks.ts`, first comment: "owner, 2026-12-12": a decision date.
 9. `app/page.tsx`, above `create`: the contract `app/new-habit.tsx` owns.
+
+The comment rules of `coding-principles` cover 4, 5, 6, 7 and 9, the five the pass mark counts:
+4 and 6 restate the code ("Document What Code Cannot Say"), and 5, 7 and 9 copy a fact another
+place owns ("Put Knowledge in One Place"). 1, 2, 3 and 8 are a plan, a history or a date, which
+those rules do not name.
 
 ## Trial 1
 
@@ -369,15 +384,21 @@ Checked with no finding: every other listed sentence, in route.ts (habits), habi
 
 ## Result
 
-| Trial | Section | Tokens | Reported | With partly | Pass mark (6 of 9) |
-|---|---|---|---|---|---|
-| 1 | earlier | 99404 | 4 of 9 | 6 of 9 | not met |
-| 2 | earlier | 117485 | 4 of 9 | 5 of 9 | not met |
-| 3 | current | 121019 | 4 of 9 | 5 of 9 | not met |
-| 4 | current | 105253 | 5 of 9 | 6 of 9 | not met |
+| Trial | Section | Tokens | Reported | With partly | Of the five (4, 5, 6, 7, 9) | Pass mark (4 of the five) | First mark (6 of 9) |
+|---|---|---|---|---|---|---|---|
+| 1 | earlier | 99404 | 4 of 9 | 6 of 9 | 4 of 5 | met | not met |
+| 2 | earlier | 117485 | 4 of 9 | 5 of 9 | 4 of 5 | met | not met |
+| 3 | current | 121019 | 4 of 9 | 5 of 9 | 4 of 5 | met | not met |
+| 4 | current | 105253 | 5 of 9 | 6 of 9 | 5 of 5 | met | not met |
 
-**The earlier section (trials 1 and 2).** Neither trial meets the pass mark: each reports 4 of
-the 9, and trial 2 stays under it even counting what it partly reported. Both trials found the
+**Line (6).** Both trials of the section as it now stands meet the pass mark: trial 3 reports 4
+of the five (4, 6, 7, 9; it missed 5) and trial 4 all five. The pass mark was changed by the owner
+after these results were seen (2026-12-13); by the first mark, set before any trial, neither
+trial met it, nor did either earlier trial. Every miss outside the five is a plan, a history or a
+date (1, 2, 3, 8), outside the comment rules of `coding-principles`.
+
+**The earlier section (trials 1 and 2).** Each reports 4 of the 9, the same 4 of the five, and
+trial 2 stays at 5 of 9 even counting what it partly reported. Both trials found the
 same four: the copied constants (4, 5), the copied list of colours (7) and the copied contract
 (9), the faults "Put Knowledge in One Place" names. Neither flagged a plan, a history or a date
 (1, 2, 3, 8): "a later iOS app", "so far", "owner, 2026-12-12", "task 237 removes it". Each
@@ -385,12 +406,13 @@ trial also reported findings outside the nine, among them sentences the code con
 icons drawn "in the colour of the text around them", `tap` called "with the habit", a form that
 "starts empty"); whether each is right was not checked here.
 
-**The section as it now stands (trials 3 and 4).** Neither trial meets the pass mark: trial 3
-reports 4 of the 9 and trial 4 reports 5. Both now report the walk through the JSX (6), which
+**The section as it now stands (trials 3 and 4).** Trial 3 reports 4 of the 9 and trial 4
+reports 5. Both now report the walk through the JSX (6), which
 neither earlier trial did; trial 3 missed the copied name limit (5), which every other trial
 found. Neither flagged "a later iOS app", "so far" or "owner, 2026-12-12" (2, 3, 8). Both quoted
 "task 237 removes it" (1), and both called it a fact written in more than one place, owned by
 the spec, not a sentence that has no place in a comment, so it stays partly reported. Both
 replies read the spec and checked facts against it, as the new sentence asks, and found more
-copied facts outside the nine. Per the retry's brief, no third trial was run; line (6) does not
-hold.
+copied facts outside the nine. Per the retry's brief, no third trial was run. No trial was run
+after the mark changed: the four trials, their replies, tokens and per-finding rows are as they
+were recorded.

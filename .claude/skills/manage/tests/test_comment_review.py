@@ -207,6 +207,9 @@ def test_skill_rule_3_says_a_comment_review_finding_is_minor_always():
 
 RECORD = SKILL / "measurements/comment-review-2026-12-13.md"
 NINE = set(range(1, 10))
+# The five of the nine that coding-principles' comment rules cover; the record says why the rest are not.
+COVERED = {4, 5, 6, 7, 9}
+MARK = 4
 
 
 def numbers(field, body):
@@ -214,21 +217,36 @@ def numbers(field, body):
     return {int(n) for n in m.group(1).split(",")} if m and m.group(1).strip() != "none" else set()
 
 
+def trial(t, k):
+    return t.split(f"## Trial {k}\n", 1)[1].split("\n## ", 1)[0]
+
+
 SECTIONS = {1: "earlier", 2: "earlier", 3: "current", 4: "current"}
 
 
 def test_record_judges_line_6_on_two_trials_of_the_section_as_it_now_stands():
-    """Should keep the two trials of the earlier section and hold two trials of the section as it now stands, each trial marked with its section."""
+    """Should keep the two trials of the earlier section and hold two trials of the section as it now stands, each marked with its section, each of the latter reporting at least 4 of the five findings the comment rules cover."""
     t = RECORD.read_text()
     marked = {int(k): s for k, s in re.findall(r"^## Trial (\d+)\n\n- Section: (earlier|current)$", t, re.M)}
     assert marked == SECTIONS
+    for k in (k for k, s in SECTIONS.items() if s == "current"):
+        assert len(numbers("Reported", trial(t, k)) & COVERED) >= MARK, f"trial {k}"
+
+
+def test_record_says_which_findings_are_outside_the_mark_and_when_the_mark_changed():
+    """Should say that findings 1, 2, 3 and 8 are outside coding-principles' comment rules and the mark, and that the owner changed the mark after the results were seen."""
+    t = " ".join(RECORD.read_text().split())
+    assert ("Findings 1, 2, 3 and 8 are outside those rules and outside the mark: each is a plan, a history or "
+            "a date in a comment") in t
+    assert "at least 4 of the 5 findings of `tasks/misses/2026-12-12-234.md` that the comment rules of `coding-principles` cover, numbers 4, 5, 6, 7 and 9" in t
+    assert "The mark was changed by the owner after the results were seen (2026-12-13" in t
 
 
 @pytest.mark.parametrize("k", sorted(SECTIONS))
 def test_record_holds_each_trial_with_its_reply_tokens_and_which_of_the_nine_it_reported(k):
-    """Should hold each trial with its section, its tokens, its reply verbatim as a comment review starts it, and for each of the nine findings one result that agrees with the trial's lists and the Result table."""
+    """Should hold each trial with its section, its tokens, its reply verbatim as a comment review starts it, and for each of the nine findings one result that agrees with the trial's lists and the Result table, under both marks."""
     t = RECORD.read_text()
-    body = t.split(f"## Trial {k}\n", 1)[1].split("\n## ", 1)[0]
+    body = trial(t, k)
     tokens = int(re.search(r"^- Tokens: (\d+)$", body, re.M).group(1))
     assert tokens > 0
     reply = body.split("### Reply, verbatim\n\n```\n", 1)[1].split("\n```", 1)[0]
@@ -238,9 +256,13 @@ def test_record_holds_each_trial_with_its_reply_tokens_and_which_of_the_nine_it_
     assert sorted(n for s in lists.values() for n in s) == sorted(NINE)
     rows = dict(re.findall(r"^\| (\d) \| (reported|partly|not reported) \|", body, re.M))
     assert {int(n): r for n, r in rows.items()} == {n: r for r, s in lists.items() for n in s}
-    result = re.search(rf"^\| {k} \| {SECTIONS[k]} \| (\d+) \| (\d) of 9 \| (\d) of 9 \| (met|not met) \|$", t, re.M)
+    result = re.search(rf"^\| {k} \| {SECTIONS[k]} \| (\d+) \| (\d) of 9 \| (\d) of 9 \| (\d) of 5 \| (met|not met) \| (met|not met) \|$",
+                       t, re.M)
     assert result, f"no Result row for trial {k}"
     assert int(result.group(1)) == tokens
     assert int(result.group(2)) == len(lists["reported"])
     assert int(result.group(3)) == len(lists["reported"]) + len(lists["partly"])
-    assert result.group(4) == ("met" if len(lists["reported"]) >= 6 else "not met")
+    covered = len(lists["reported"] & COVERED)
+    assert int(result.group(4)) == covered
+    assert result.group(5) == ("met" if covered >= MARK else "not met")
+    assert result.group(6) == ("met" if len(lists["reported"]) >= 6 else "not met")
