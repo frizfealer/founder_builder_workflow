@@ -15,12 +15,12 @@
     ".claude/skills/manage/"
   ],
   "runs_as": "build",
-  "priority": "medium",
+  "priority": "high",
   "tags": [
     "manager"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-12",
   "finished": "",
   "summary": {
@@ -41,5 +41,5 @@
     "low": 210978,
     "high": 617945
   },
-  "draft_note": "Drafted by Claude in chat on 2026-12-12 on the owner's word ('draft comment review task'; priority medium, so the tracer's slices go first). Proposed: every field is a draft until the owner sets Ready. Redrafted on 2026-12-13 on the owner's question ('can I have this reviewer under the reviewer agent'): a second dispatch of the reviewer agent in place of a new agent."
+  "draft_note": "Drafted by Claude in chat on 2026-12-12 on the owner's word ('draft comment review task'; priority medium, so the tracer's slices go first). Proposed: every field is a draft until the owner sets Ready. Set Ready and high on 2026-12-13 on the owner's word ('Task 249 first that is good'), to run alone before tasks 239 to 245. Redrafted on 2026-12-13 on the owner's question ('can I have this reviewer under the reviewer agent'): a second dispatch of the reviewer agent in place of a new agent."
 }
