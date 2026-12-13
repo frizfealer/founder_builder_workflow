@@ -1,0 +1,30 @@
+import type { TodayView } from "../lib/habits";
+import { Refused, send } from "./client";
+
+// A tap on the list of today's habits (app/page.tsx), apart from the page so that the product's tests can send it as
+// the page does (tests/check-in.test.ts).
+
+/** Thrown by a check-in for a day that is no longer today, with today's view to show instead. */
+export class DayEnded extends Error {
+  constructor(readonly today: TodayView) {
+    super("the day the page showed has ended");
+  }
+}
+
+/**
+ * Marks the habit done or not done on `today`, the day the page shows as today, and gives the view after the change.
+ * Throws DayEnded, having stored nothing, when that day is no longer today on the server, as on a page left open past
+ * midnight: the tap is not carried over to the new today, nor written to the day the page showed.
+ */
+export async function checkInToday(habitId: string, today: string, done: boolean): Promise<TodayView> {
+  try {
+    // "forToday" is what makes the server refuse a day that has ended: without it, the same request marks a past day.
+    return await send<TodayView>("PUT", `/api/habits/${habitId}/days/${today}`, { done, forToday: true });
+  } catch (error) {
+    // 409, or 422 after a year. Trying again cannot work, so the caller is given the new today to show.
+    if (error instanceof Refused && (error.status === 409 || error.status === 422)) {
+      throw new DayEnded(await send<TodayView>("GET", "/api/today"));
+    }
+    throw error;
+  }
+}

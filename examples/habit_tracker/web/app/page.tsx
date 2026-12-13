@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import type { TodayView } from "../lib/habits";
+import { checkInToday, DayEnded } from "./check-in";
 import { Refused, send, useMessage } from "./client";
 import { NewHabitDialog, type HabitAsked } from "./new-habit";
 import { SignInScreen } from "./sign-in";
@@ -15,13 +16,6 @@ import { dayText, doneToday, TodaysHabits } from "./todays-habits";
 // visible text or its label, which is how a test finds it. What version A does not show, a habit's "Done today" and
 // its last 7 days, is on the page for screen readers only, where the earlier scenarios read it. The link "History"
 // opens the history view (app/history/page.tsx).
-
-/** Thrown by a check-in for a day that is no longer today, with today's view to show instead. */
-class DayEnded extends Error {
-  constructor(readonly today: TodayView) {
-    super("the day the page showed has ended");
-  }
-}
 
 export default function TodayPage() {
   const [view, setView] = useState<TodayView | null>(null);
@@ -80,19 +74,7 @@ export default function TodayPage() {
   if (!view) return <main><p>Loading…</p></main>;
 
   function tap(habitId: string, done: boolean) {
-    save(async () => {
-      try {
-        return await send<TodayView>("PUT", `/api/habits/${habitId}/days/${view!.today}`, { done, forToday: true });
-      } catch (error) {
-        // 409, or 422 after a year: the day this page shows as today has ended, as on a page left open past midnight.
-        // Nothing was stored, and trying again cannot work, so the page shows the new today rather than carry the tap
-        // over to it or to the day it showed.
-        if (error instanceof Refused && (error.status === 409 || error.status === 422)) {
-          throw new DayEnded(await send<TodayView>("GET", "/api/today"));
-        }
-        throw error;
-      }
-    }, "The check-in was not saved. Please try again.");
+    save(() => checkInToday(habitId, view!.today, done), "The check-in was not saved. Please try again.");
   }
 
   function saveTimeZone(event: FormEvent<HTMLFormElement>) {

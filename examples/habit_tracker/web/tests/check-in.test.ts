@@ -2,7 +2,8 @@
 // clock moved through the API's movable clock (AD-5). The tests share the run's one fixed user and its habit, so each
 // works on days of its own and sets the account's time zone it needs; the first reads the fixed user as made.
 import pg from "pg";
-import { afterAll, describe, expect, inject, test } from "vitest";
+import { afterAll, describe, expect, inject, test, vi } from "vitest";
+import { checkInToday, DayEnded } from "../app/check-in";
 
 const baseUrl = inject("baseUrl");
 const database = new pg.Pool({ connectionString: inject("databaseUrl") });
@@ -168,6 +169,27 @@ describe("the check-in of one habit for today", () => {
     expect(await storedAmounts(habitId, "2026-04-09")).toEqual([]);
     expect((await call("PUT", `/api/habits/${habitId}/days/2026-04-10`, { done: true, forToday: true })).status)
       .toBe(200);
+  });
+
+  test("test_tap_from_a_page_left_open_past_midnight_stores_nothing_and_shows_the_new_today", async () => {
+    await setTimeZone("America/New_York");
+    await setClock("2026-04-12T00:10:00-04:00");
+    const habitId = await theHabit();
+
+    // The requests as the page at / sends them (app/check-in.ts), to the product of this run.
+    const toProduct = globalThis.fetch;
+    vi.stubGlobal("fetch", (path: string, init: RequestInit) => toProduct(`${baseUrl}${path}`, init));
+    let ended: unknown;
+    try {
+      ended = await checkInToday(habitId, "2026-04-11", true).then(() => null, (error: unknown) => error);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(ended).toBeInstanceOf(DayEnded);
+    expect((ended as DayEnded).today.today).toBe("2026-04-12");
+    expect(await storedAmounts(habitId, "2026-04-11")).toEqual([]);
+    expect(await storedAmounts(habitId, "2026-04-12")).toEqual([]);
   });
 
   test("test_check_in_fails_while_a_test_forces_it", async () => {

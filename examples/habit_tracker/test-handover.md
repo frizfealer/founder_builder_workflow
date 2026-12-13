@@ -184,7 +184,7 @@ The same through the HTTP API, for a Given that need not go through the page:
   done today, and answers 200 with the same body as `GET /api/today`. `{"done": true}` on a day already done keeps it
   done. The same request marks or clears any day from one year before today to today, and answers 422 for a day older
   than that or after today: see "The history view and past days".
-- The page's own tap sends `{"done": true, "forToday": true}`: with `"forToday": true` the day must still be today, and
+- The page's own tap sends `{"done": true or false, "forToday": true}`: with `"forToday": true` the day must still be today, and
   a day that is no longer today, as from a page left open past midnight, answers 409 with
   `{"error": "that day is no longer today"}` and stores nothing.
 
