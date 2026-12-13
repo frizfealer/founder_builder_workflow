@@ -1,9 +1,9 @@
 // The switches of a local or test run, which the live product never has: the movable clock (lib/clock.ts, AD-5), a
 // failure forced on check-ins, as the scenarios of rule 12 need (DECISIONS.md: "the failures a scenario needs are
 // forced by switches on it"), and acting for the tracer's fixed user while no one is signed in, which keeps the
-// tracer's scenarios running until their step code signs a user in (task 224); and giving a new account the habit
+// tracer's scenarios running until their step code signs a user in; and giving a new account the habit
 // "Read", which the earlier scenarios' Givens rely on until their step code creates it (spec.md, "Build step 3, slice
-// 1", answer 6: owner, 2026-12-12; task 237 removes it). A switch only forces a failure, moves the clock, stands for a
+// 1", answer 6: owner, 2026-12-12). A switch only forces a failure, moves the clock, stands for a
 // signed-in user or sets what a new account starts with; it never replaces a rule.
 //
 // They work only while the setting SETTING is "on", which `npm run start:local` and the tests turn on. Should the

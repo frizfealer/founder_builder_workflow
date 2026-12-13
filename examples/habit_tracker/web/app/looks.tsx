@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { DRAWN_ICONS, isDrawnIcon, type Colour, type DrawnIcon, type Icon } from "../lib/habit-looks";
 
-// How a habit's colour and icon are drawn on the page. The colours are the six of task 211's prototype, which the owner
+// How a habit's colour and icon are drawn on the page. The colours are the six of the prototype, which the owner
 // named green, blue, teal, yellow, red and purple (spec.md, "Build step 3, slice 1", answer 2); the icons are plain
 // line drawings of our own, drawn here on a 24-unit square in the colour of the text around them.
 
