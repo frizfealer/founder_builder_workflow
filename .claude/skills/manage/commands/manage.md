@@ -164,14 +164,19 @@ branch>...<branch>` touches, in the folder or at a path its `reads.txt` lists (S
 bullet), reads each one's `verify.txt` from the working branch, never the branch's copy, runs
 every command of those lists in the worktree, once however many lists hold it, and then the
 builder's check, and prints each command with its exit code and the end of its output, and each
-existing test file the diff changes. Last, it writes the task's record in the run's state: the
-branch's last commit, and passed or failed. The merge hook reads
-that record (step 7); only the script writes it, never you. On exit 1 dispatch no advisor and no
+existing test file the diff changes. It prints each command's wall time in seconds, and a `slower:`
+line for each command that took over half of `VERIFY_TIMEOUT` (600 s), or 10 s or more and over
+25% longer than the same command, by folder and text, in the newest record of another task whose
+work merged, kept from earlier runs (SKILL.md, the `verify` bullet); else `slower: none`. A flag
+fails nothing: the exit code and the record follow the commands' exit codes alone. Last, it writes
+the task's record in the run's state: the branch's last commit, passed or failed, and the times.
+The merge hook reads that record (step 7); only the script writes it, never you. On exit 1 dispatch no advisor and no
 reviewer: it is a failed step 5. When the task has not had its one fresh retry, that retry
 (step 5, On a fail) gets the output quoted as the fault to fix; when it has, park (reason
 `failed`) with the output. On exit 2 it cannot run: park (reason `failed`) with the output. On
 exit 0 go on to job (c) below, and keep the output for the reviewer's brief (step 5) and every
-command it ran for step 7's `try-merge`.
+command it ran for step 7's `try-merge`. Keep the `slower:` lines of each task's last verify, passed
+or failed, for the run report (step 9).
 
 **The builder's decisions (advisor, job c).** After each builder returns, here and in step 5,
 once `checks.py verify` has exited 0 on the branch's last commit, read its decisions. For each
@@ -542,7 +547,9 @@ one line for each product spec a merged task changed in this run, and each goes,
 exit 2, check.py cannot load a spec's model: put its output there as it is; report-form cannot pass
 then, so commit nothing and give the report, with that output, in your final message, as on a
 second refusal below. They are a report (SKILL.md, What reaches the owner), never an item under
-Needs you. Then list the items you would put under Needs you, each
+Needs you. So are the flags of step 4: under `### Slower commands` goes each `slower:` line, but
+`slower: none`, of the last `checks.py verify` of each task merged or parked in this run, as it is;
+with none, that section holds `- none.`. Then list the items you would put under Needs you, each
 in its five parts (below the template), and put the list to a second reader before you write the
 report. With an empty list, dispatch no advisor. Otherwise dispatch a fresh `manager-advisor` for
 job (e), described `run report: advisor (job e)`, with the list quoted and SKILL.md's sections
@@ -601,6 +608,9 @@ A deleted branch is restored with `git branch <name> <id>` while git still holds
 - task <id>: <n>, leaves out helper <job>: its tokens were not reported
 - total: <n>
 - run report advisor (job e): <n>, not in the total
+
+### Slower commands
+- <a slower: line of a task's last checks.py verify, as it is>
 
 ### Fallback row
 - <checks.py fallback's line, as it is, one per product spec a merged task changed>
