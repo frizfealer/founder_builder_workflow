@@ -19,7 +19,7 @@
     "implementation"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-13",
   "finished": "",
   "summary": {
@@ -38,5 +38,5 @@
     "low": 398626,
     "high": 861499
   },
-  "draft_note": "Drafted by Claude in chat on 2026-12-13 on the owner's word ('yes to all', thread 'Check if verification step slowed down') and written into tasks/ after the run of 2026-12-13 12:59 ended. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by Claude in chat on 2026-12-13 on the owner's word ('yes to all', thread 'Check if verification step slowed down') and written into tasks/ after the run of 2026-12-13 12:59 ended. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-14 on the owner's word ('set ready'), after the run of task 246 ended."
 }
