@@ -160,6 +160,23 @@ describe("putting a habit in categories (use case 13; spec.md, \"Build step 3, s
     expect(await ownCategories(user)).toEqual(["Languages"]);
   });
 
+  test("test_names_that_differ_only_by_full_case_folding_or_unicode_form_pick_one_category", async () => {
+    // "STRASSE" is "Straße" in upper case, which lower-casing alone does not undo; "Café" is "Café" written
+    // with a combining accent.
+    const user = await userWith(["Read"]);
+    await createCategory(user, "Straße");
+    await createCategory(user, "Café");
+
+    const upper = await createCategory(user, "STRASSE");
+    const decomposed = await createCategory(user, "Café");
+
+    expect(upper.status, JSON.stringify(upper.body)).toBe(200);
+    expect(upper.body.category).toEqual({ name: "Straße", readyMade: false });
+    expect(decomposed.status, JSON.stringify(decomposed.body)).toBe(200);
+    expect(decomposed.body.category).toEqual({ name: "Café", readyMade: false });
+    expect(await ownCategories(user)).toEqual(["Café", "Straße"]);
+  });
+
   test("test_two_creations_of_one_name_at_once_make_one_category", async () => {
     // Should make one "Languages" when two tabs create it at the same moment.
     const user = await userWith(["Read"]);

@@ -16,10 +16,14 @@ export type Category = { name: string; readyMade: boolean };
 
 /**
  * The form of a name two names share when they differ only in case (point 3): "Languages" and "LANGUAGES" are one
- * category. Stored with each category the user creates (migrations/1797379200000_categories.sql).
+ * category, and so are "Straße" and "STRASSE", which lower-casing alone keeps apart. Stored with each category the user
+ * creates (migrations/1797379200000_categories.sql), so changing it needs the stored keys rebuilt.
  */
 export function nameKey(name: string): string {
-  return name.toLowerCase();
+  // NFC makes a composed and a decomposed "Café" one name. Upper-casing between two lower-casings applies the
+  // case mappings that change a letter's length, such as ß to SS, which toLowerCase alone does not; this is close to
+  // Unicode full case folding, though it also makes Turkish "ı" and "i" one letter.
+  return name.normalize("NFC").toLowerCase().toUpperCase().toLowerCase();
 }
 
 /** The ready-made category a name means, in any case, or undefined when it means none of them. */
