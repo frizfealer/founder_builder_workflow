@@ -1,14 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import type { Category } from "../lib/categories";
 import { COLOURS, DRAWN_ICONS, isDrawnIcon, type Colour, type DrawnIcon, type Icon } from "../lib/habit-looks";
+import { CategoryChoice, type AddCategory } from "./categories";
 import { COLOUR_HEX, HabitIcon } from "./looks";
 
-// The form of a habit's name, colour and icon, one of ours or an emoji the user types, in a dialog: here it creates a
-// habit (use case 1; spec.md, "Build step 3, slice 1", answer 5), and app/edit-habit.tsx edits one with it (use case 6).
-// It checks nothing itself: the server judges the name and the choices, and the form shows why it refused.
+// The form of a habit's name, colour and icon, one of ours or an emoji the user types, and its categories, in a dialog:
+// here it creates a habit (use case 1; spec.md, "Build step 3, slice 1", answer 5), and app/edit-habit.tsx edits one
+// with it (use case 6). The same form creates a category (use case 13; spec.md, "Build step 3, slice 5", point 1). It
+// checks nothing itself: the server judges the name and the choices, and the form shows why it refused.
 
-export type HabitAsked = { name: string; colour: Colour; icon: Icon };
+/** A habit as the form asks for it; `categories` are the names of its categories. */
+export type HabitAsked = { name: string; colour: Colour; icon: Icon; categories: string[] };
+
+/** What the form offers of categories: every category a habit can be put in, and how a new one is added. */
+export type CategoryChoices = { categories: Category[]; add: AddCategory };
 
 const FIRST_ICON = Object.keys(DRAWN_ICONS)[0] as DrawnIcon;
 
@@ -47,13 +54,15 @@ export function HabitDialog({ open, titleId, onClose, children }: {
 export type FormAction = () => Promise<string | null>;
 
 /**
- * The form, starting from `start`, under the heading `title`. Its submit button, `submitLabel`, sends the habit asked
- * to `submit`; `more`, when given, is one more button, as "Archive", left of "Cancel".
+ * The form, starting from `start`, under the heading `title`, offering `choices` of categories. Its submit button,
+ * `submitLabel`, sends the habit asked to `submit`; `more`, when given, is one more button, as "Archive", left of
+ * "Cancel".
  */
-export function HabitForm({ title, titleId, start, submitLabel, submit, cancel, more }: {
+export function HabitForm({ title, titleId, start, choices, submitLabel, submit, cancel, more }: {
   title: string;
   titleId: string;
   start: HabitAsked;
+  choices: CategoryChoices;
   submitLabel: string;
   submit: (habit: HabitAsked) => Promise<string | null>;
   cancel: () => void;
@@ -61,20 +70,31 @@ export function HabitForm({ title, titleId, start, submitLabel, submit, cancel, 
 }) {
   const [colour, setColour] = useState<Colour>(start.colour);
   const [icon, setIcon] = useState<Icon>(start.icon);
+  const [categories, setCategories] = useState<string[]>(start.categories);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function run(action: FormAction) {
+    // A problem shown earlier, such as a category "Add" refused, is not left to stand for this action's answer.
+    setProblem(null);
     setBusy(true);
     const refused = await action();
     setBusy(false);
     setProblem(refused);
   }
 
+  // The form is busy while a category is added too, so that the habit is not sent before its new category exists.
+  async function addCategory(name: string) {
+    setBusy(true);
+    const answer = await choices.add(name);
+    setBusy(false);
+    return answer;
+  }
+
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = String(new FormData(event.currentTarget).get("name") ?? "");
-    run(() => submit({ name, colour, icon }));
+    run(() => submit({ name, colour, icon, categories }));
   }
 
   return (
@@ -110,6 +130,8 @@ export function HabitForm({ title, titleId, start, submitLabel, submit, cancel, 
         <input id="habit-emoji" className="emoji-field" autoComplete="off" value={isDrawnIcon(icon) ? "" : icon}
           onChange={(event) => setIcon(event.target.value.trim() || FIRST_ICON)} />
       </fieldset>
+      <CategoryChoice categories={choices.categories} chosen={categories} setChosen={setCategories} add={addCategory}
+        busy={busy} showProblem={setProblem} />
       <p className="problem" role="alert">{problem}</p>
       <div className="actions">
         {more && (
@@ -122,15 +144,17 @@ export function HabitForm({ title, titleId, start, submitLabel, submit, cancel, 
   );
 }
 
-/** The dialog "New habit"; `create` answers as a FormAction does. */
-export function NewHabitDialog({ open, create, onClose }: {
+/** The dialog "New habit", with no category chosen; `create` answers as a FormAction does. */
+export function NewHabitDialog({ open, choices, create, onClose }: {
   open: boolean;
+  choices: CategoryChoices;
   create: (habit: HabitAsked) => Promise<string | null>;
   onClose: () => void;
 }) {
   return (
     <HabitDialog open={open} titleId="new-habit-title" onClose={onClose}>
-      <HabitForm title="New habit" titleId="new-habit-title" start={{ name: "", colour: COLOURS[0], icon: FIRST_ICON }}
+      <HabitForm title="New habit" titleId="new-habit-title"
+        start={{ name: "", colour: COLOURS[0], icon: FIRST_ICON, categories: [] }} choices={choices}
         submitLabel="Create" submit={create} cancel={onClose} />
     </HabitDialog>
   );

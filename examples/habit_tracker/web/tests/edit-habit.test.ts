@@ -4,10 +4,20 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { EditHabitDialog } from "../app/edit-habit";
+import { READY_MADE_CATEGORIES } from "../lib/categories";
 
-function render(habit: { name: string; colour: "blue"; icon: string }): string {
+const CATEGORIES = [
+  ...READY_MADE_CATEGORIES.map((name) => ({ name, readyMade: true })),
+  { name: "Languages", readyMade: false },
+];
+
+function render(habit: { name: string; colour: "blue"; icon: string; categories?: string[] }): string {
   return renderToStaticMarkup(createElement(EditHabitDialog, {
-    habit, save: async () => null, archive: async () => null, onClose: () => {},
+    habit: { categories: [], ...habit },
+    choices: { categories: CATEGORIES, add: async () => null },
+    save: async () => null,
+    archive: async () => null,
+    onClose: () => {},
   }));
 }
 
@@ -30,14 +40,25 @@ describe("the dialog Edit habit", () => {
     expect(page.match(/checked=""/g)).toHaveLength(1);
   });
 
-  test("test_offers_name_colour_and_icon_and_no_choice_of_tracking_mode_with_archive_cancel_and_save", () => {
+  test("test_offers_name_colour_icon_and_categories_and_no_choice_of_tracking_mode_with_archive_cancel_and_save", () => {
     const page = render({ name: "Read", colour: "blue", icon: "book" });
 
-    expect(page.match(/<legend>[^<]*<\/legend>/g)).toEqual(["<legend>Colour</legend>", "<legend>Icon</legend>"]);
+    expect(page.match(/<legend>[^<]*<\/legend>/g))
+      .toEqual(["<legend>Colour</legend>", "<legend>Icon</legend>", "<legend>Categories</legend>"]);
     expect(page.match(/<label class="field-label"[^>]*>[^<]*<\/label>/g)!.map((label) => label.replace(/<[^>]*>/g, "")))
-      .toEqual(["Name", "Or an emoji"]);
+      .toEqual(["Name", "Or an emoji", "New category"]);
     expect(page.match(/<button[^>]*>[^<]*<\/button>/g)!.map((button) => button.replace(/<[^>]*>/g, "")))
-      .toEqual(["Archive", "Cancel", "Save"]);
+      .toEqual(["Add", "Archive", "Cancel", "Save"]);
     expect(page).not.toMatch(/tracking|yes or no|count|measure/i);
+  });
+
+  test("test_offers_every_category_and_checks_the_habits_own", () => {
+    const page = render({ name: "Read", colour: "blue", icon: "book", categories: ["evening", "Languages"] });
+
+    const offered = [...page.matchAll(/<input type="checkbox" name="categories"[^>]*value="([^"]*)"/g)].map((m) => m[1]);
+    expect(offered).toEqual([...READY_MADE_CATEGORIES, "Languages"]);
+    const checked = [...page.matchAll(/<input type="checkbox" name="categories" checked="" value="([^"]*)"/g)]
+      .map((m) => m[1]);
+    expect(checked).toEqual(["evening", "Languages"]);
   });
 });

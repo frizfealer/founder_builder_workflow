@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
+import { categoriesInUse, habitsIn, type Category } from "../lib/categories";
 import type { HabitDays, TodayView } from "../lib/habits";
+import { CategoryFilter, orderOfAll } from "./categories";
 import { checkInToday, DayEnded } from "./check-in";
 import { Refused, send, useMessage } from "./client";
 import { EditHabitDialog } from "./edit-habit";
-import { NewHabitDialog, type HabitAsked } from "./new-habit";
+import { NewHabitDialog, type CategoryChoices, type HabitAsked } from "./new-habit";
 import { SignInScreen } from "./sign-in";
 import { dayText, doneToday, TodaysHabits } from "./todays-habits";
 
@@ -18,7 +20,9 @@ import { dayText, doneToday, TodaysHabits } from "./todays-habits";
 // its last 7 days, is on the page for screen readers only, where the earlier scenarios read it. The link "History"
 // opens the history view (app/history/page.tsx), and the link "Archived habits" the list of archived habits
 // (app/archived/page.tsx). A row's "Edit" opens the habit's form, which also archives it; a move of a row by its handle
-// is shown at once and sent at once, and taken back if the server does not store it.
+// is shown at once and sent at once, and taken back if the server does not store it. Above the list, a row chooses a
+// category to show only its habits, or "All"; it opens on "All" each time, and it does not narrow the history view
+// (spec.md, "Build step 3, slice 5", points 2 and 4).
 
 export default function TodayPage() {
   const [view, setView] = useState<TodayView | null>(null);
@@ -27,6 +31,8 @@ export default function TodayPage() {
   const [saving, setSaving] = useState(false);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<HabitDays | null>(null);
+  // The name of the category chosen above the list, or null for "All".
+  const [chosenCategory, setChosenCategory] = useState<string | null>(null);
   const [message, setMessage] = useMessage();
 
   useEffect(() => {
@@ -108,15 +114,52 @@ export default function TodayPage() {
 
   async function create(habit: HabitAsked): Promise<string | null> {
     const problem = await fromForm(() => send<TodayView>("POST", "/api/habits", habit), "The habit was not created");
-    if (problem === null) setCreating(false);
+    if (problem === null) {
+      setCreating(false);
+      // So that the new habit is shown, whatever its categories.
+      setChosenCategory(null);
+    }
     return problem;
   }
 
-  async function saveEdit(habit: HabitAsked): Promise<string | null> {
-    const problem = await fromForm(
-      () => send<TodayView>("PUT", `/api/habits/${editing!.id}`, habit), "The habit was not saved");
+  /**
+   * Saves the habit's name, colour and icon, then its categories, each by its own endpoint. The first refuses a name
+   * before anything is saved. If the second fails after it, the list shows what was saved and the form says that the
+   * categories were not; saving again sends both again, which ends the same.
+   */
+  async function saveEdit({ categories, ...choices }: HabitAsked): Promise<string | null> {
+    const habitId = editing!.id;
+    let looksSaved = false;
+    const lookProblem = await fromForm(async () => {
+      const saved = await send<TodayView>("PUT", `/api/habits/${habitId}`, choices);
+      looksSaved = true;
+      return saved;
+    }, "The habit was not saved");
+    // Refused, failed, or the sign-in has ended (fromForm answers null then too): the categories are not sent.
+    if (!looksSaved) return lookProblem;
+    const problem = await fromForm(() => send<TodayView>("PUT", `/api/habits/${habitId}/categories`, { categories }),
+      "The name, colour and icon were saved, but the categories were not");
     if (problem === null) setEditing(null);
     return problem;
+  }
+
+  /** Creates or picks the category named `name`, and adds it to the categories the page offers. */
+  async function addCategory(name: string): Promise<{ category: Category } | { problem: string } | null> {
+    try {
+      const added = await send<{ category: Category; categories: Category[] }>("POST", "/api/categories", { name });
+      setView((shown) => shown && { ...shown, categories: added.categories });
+      return { category: added.category };
+    } catch (error) {
+      if (error instanceof Refused && error.status === 401) {
+        setView(null);
+        setSignedOut(true);
+        return null;
+      }
+      if (error instanceof Refused && error.status === 400 && error.reason) {
+        return { problem: `The category was not added: ${error.reason}.` };
+      }
+      return { problem: "The category was not added. Please try again." };
+    }
   }
 
   async function archive(): Promise<string | null> {
@@ -126,8 +169,10 @@ export default function TodayPage() {
     return problem;
   }
 
-  function reorder(habitIds: string[]) {
+  /** Moves the habits the list shows into `shownIds`'s order, which, while a category is chosen, is only some of them. */
+  function reorder(shownIds: string[]) {
     const shown = view!;
+    const habitIds = orderOfAll(shown.habits.map((habit) => habit.id), shownIds);
     const byId = new Map(shown.habits.map((habit) => [habit.id, habit]));
     setView({ ...shown, habits: habitIds.map((id) => byId.get(id)!) });
     save(async () => {
@@ -145,6 +190,12 @@ export default function TodayPage() {
   const newHabitButton = (
     <button type="button" className="primary" onClick={() => setCreating(true)}>New habit</button>
   );
+  const inUse = categoriesInUse(view.categories, view.habits);
+  // A chosen category no habit of the list is in any more, as after its last habit was archived, gives way to "All",
+  // which stays chosen when a habit goes back into it. Set while rendering, React renders again at once.
+  const category = inUse.some(({ name }) => name === chosenCategory) ? chosenCategory : null;
+  if (category !== chosenCategory) setChosenCategory(null);
+  const choices: CategoryChoices = { categories: view.categories, add: addCategory };
 
   return (
     <main className="today">
@@ -161,8 +212,9 @@ export default function TodayPage() {
           </div>
         )}
       </header>
-      <TodaysHabits habits={view.habits} saving={saving} tap={tap} edit={setEditing} reorder={reorder}
-        newHabitButton={newHabitButton} />
+      {inUse.length > 0 && <CategoryFilter inUse={inUse} chosen={category} choose={setChosenCategory} />}
+      <TodaysHabits habits={category === null ? view.habits : habitsIn(view.habits, category)} saving={saving} tap={tap}
+        edit={setEditing} reorder={reorder} newHabitButton={newHabitButton} />
       <p className="status" role="status">{message}</p>
       <footer className="account">
         {view.email !== null && (
@@ -179,8 +231,9 @@ export default function TodayPage() {
           <button type="submit" disabled={saving}>Save time zone</button>
         </form>
       </footer>
-      <NewHabitDialog open={creating} create={create} onClose={() => setCreating(false)} />
-      <EditHabitDialog habit={editing} save={saveEdit} archive={archive} onClose={() => setEditing(null)} />
+      <NewHabitDialog open={creating} choices={choices} create={create} onClose={() => setCreating(false)} />
+      <EditHabitDialog habit={editing} choices={choices} save={saveEdit} archive={archive}
+        onClose={() => setEditing(null)} />
     </main>
   );
 }

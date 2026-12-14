@@ -1,14 +1,19 @@
+import type { PoolClient } from "pg";
 import type { Account } from "./account";
 import { today } from "./clock";
 import { addDays, mondayOf, sameDateAYearBefore, type Day } from "./days";
 import { db, transaction } from "./db";
+import {
+  CATEGORY_NAME_MAX_CHARACTERS, READY_MADE_CATEGORIES, habitsIn, nameKey, readyMadeNamed, type Category,
+} from "./categories";
 import { COLOURS, DRAWN_ICONS, isColour, isIcon, type Colour, type Icon } from "./habit-looks";
 import { streaksOf, type Streaks } from "./streaks";
 
 // The Habit rules (architecture notes): what the page sees of an account's habits; creating, editing, archiving,
 // restoring, deleting and ordering a habit; and every write of a day. They take "today" from the Clock (AD-5). Every
 // habit is tracked as yes or no. An archived habit is in the list of archived habits only, not in the list of today's
-// habits nor in the history view (use case 6; spec.md, "Build step 3, slice 4").
+// habits nor in the history view (use case 6; spec.md, "Build step 3, slice 4"). A habit is in any number of categories,
+// ready-made or the account's own (use case 13; spec.md, "Build step 3, slice 5"); an archived habit keeps them.
 
 const SHOWN_DAYS = 7;
 /** The week bars of the list of today's habits, one per week, weeks starting on Monday (rule 2). */
@@ -22,19 +27,28 @@ type HabitLook = { id: string; name: string; colour: Colour; icon: Icon };
 /**
  * One habit as the page shows it: its last SHOWN_DAYS days, oldest first and ending today; its last SHOWN_WEEKS
  * weeks, oldest first and ending with the week of today, each with the number of its days done so far (0 to 7); and its
- * current and best streak, counted from every day stored.
+ * current and best streak, counted from every day stored; and the names of the categories it is in, in the order of the
+ * account's categories.
  */
 export type HabitDays = HabitLook & {
   days: { date: Day; done: boolean }[];
   weeks: { start: Day; done: number }[];
   streak: Streaks;
+  categories: string[];
 };
 
 /**
- * What the page shows: who is signed in (null for the tracer's fixed user), today in the account's time zone, and the
- * account's habits that are not archived, in the order of its list of today's habits.
+ * What the page shows: who is signed in (null for the tracer's fixed user), today in the account's time zone, the
+ * account's habits that are not archived, in the order of its list of today's habits, and every category a habit can
+ * be put in: the twelve ready-made ones in their order, then the account's own by name.
  */
-export type TodayView = { email: string | null; today: Day; timeZone: string; habits: HabitDays[] };
+export type TodayView = {
+  email: string | null;
+  today: Day;
+  timeZone: string;
+  habits: HabitDays[];
+  categories: Category[];
+};
 
 /**
  * The days that can be changed: from one year before today to today (spec.md, rule 4). Every day of the history view is
@@ -76,6 +90,33 @@ function daysFrom(first: Day, last: Day): Day[] {
   return days;
 }
 
+/** Every category a habit of the account can be put in, in the order TodayView gives. */
+async function categoriesOf(account: Account): Promise<Category[]> {
+  const { rows } = await db().query(
+    "SELECT name FROM categories WHERE account_id = $1 ORDER BY name_key, name", [account.id]);
+  return [
+    ...READY_MADE_CATEGORIES.map((name) => ({ name, readyMade: true })),
+    ...rows.map((row) => ({ name: row.name as string, readyMade: false })),
+  ];
+}
+
+/** The names of the categories each habit of the account is in, in the order of `categories`. */
+async function categoriesOfHabits(account: Account, categories: Category[]): Promise<(habitId: string) => string[]> {
+  const { rows } = await db().query(
+    `SELECT hc.habit_id, COALESCE(hc.ready_made, c.name) AS name
+       FROM habit_categories hc JOIN habits h ON h.id = hc.habit_id LEFT JOIN categories c ON c.id = hc.category_id
+      WHERE h.account_id = $1`,
+    [account.id]);
+  const place = new Map(categories.map((category, index) => [category.name, index]));
+  const inCategories = new Map<string, string[]>();
+  for (const row of rows) {
+    if (!inCategories.has(row.habit_id)) inCategories.set(row.habit_id, []);
+    inCategories.get(row.habit_id)!.push(row.name);
+  }
+  for (const names of inCategories.values()) names.sort((a, b) => place.get(a)! - place.get(b)!);
+  return (habitId) => inCategories.get(habitId) ?? [];
+}
+
 export async function todayView(account: Account): Promise<TodayView> {
   const last = today(account.timeZone);
   const firstDay = addDays(last, 1 - SHOWN_DAYS);
@@ -83,6 +124,8 @@ export async function todayView(account: Account): Promise<TodayView> {
   const habits = await habitsOf(account);
   // Every day stored, not only those shown: the best streak may lie further back than the week bars.
   const doneOf = await doneDays(account, null, last);
+  const categories = await categoriesOf(account);
+  const categoriesOfHabit = await categoriesOfHabits(account, categories);
   const days = daysFrom(firstDay, last);
   const weeks = Array.from({ length: SHOWN_WEEKS }, (_, i) => addDays(firstWeek, 7 * i));
   return {
@@ -99,9 +142,21 @@ export async function todayView(account: Account): Promise<TodayView> {
           done: daysFrom(start, addDays(start, 6)).filter((date) => done.has(date)).length,
         })),
         streak: streaksOf(done, last),
+        categories: categoriesOfHabit(habit.id),
       };
     }),
+    categories,
   };
+}
+
+/**
+ * The TodayView with only the habits in the category named `category`, in any case (use case 13; spec.md, "Build step
+ * 3, slice 5", point 2), or null when the account has no category of that name.
+ */
+export async function todayViewIn(account: Account, category: string): Promise<TodayView | null> {
+  const view = await todayView(account);
+  const chosen = view.categories.find((each) => nameKey(each.name) === nameKey(category.trim()));
+  return chosen ? { ...view, habits: habitsIn(view.habits, chosen.name) } : null;
 }
 
 /**
@@ -184,17 +239,140 @@ export function editFrom(body: Record<string, unknown> | undefined): HabitChoice
 }
 
 /**
- * Creates a habit for the account, first in its list of today's habits (use case 1), archived habits counted, so a new
- * habit also comes before any habit restored later. Two habits may have the same name. The account's row is locked while
- * the habit takes its place, so two creations at once take two places.
+ * Checks a request's list of category names: a list of strings, each trimmed. It does not check that each names a
+ * category of the account's; the caller still resolves the names, as categoryRefs does.
  */
-export async function createHabit(account: Account, habit: HabitChoices): Promise<void> {
-  await transaction(async (client) => {
+export function categoryNamesFrom(value: unknown): string[] | { refused: string } {
+  if (!Array.isArray(value) || !value.every((name) => typeof name === "string")) {
+    return { refused: "categories is a list of category names" };
+  }
+  return value.map((name) => name.trim());
+}
+
+/** A habit as a request asks to create it: its name, colour and icon, and the names of its categories, maybe none. */
+export type NewHabit = HabitChoices & { categories: string[] };
+
+/** Checks a request to create a habit: its choices by habitChoicesFrom, and `categories`, which may be left out. */
+export function newHabitFrom(body: Record<string, unknown> | undefined): NewHabit | { refused: string } {
+  const choices = habitChoicesFrom(body);
+  if ("refused" in choices) return choices;
+  const categories = body?.categories === undefined ? [] : categoryNamesFrom(body.categories);
+  if ("refused" in categories) return categories;
+  return { ...choices, categories };
+}
+
+/**
+ * A category as a habit_categories row names it: a ready-made one by its name, or one of the account's own by its id.
+ */
+type CategoryRef = { readyMade: string | null; categoryId: string | null };
+
+/**
+ * The categories `names` mean for the account, each once however often or in whatever case it is named, or the first
+ * name that means none of them. Another account's category is none of them (AD-7).
+ */
+async function categoryRefs(
+  client: PoolClient, account: Account, names: string[],
+): Promise<CategoryRef[] | { refused: string }> {
+  const { rows } = await client.query(
+    "SELECT id, name_key FROM categories WHERE account_id = $1 AND name_key = ANY($2::text[])",
+    [account.id, names.map(nameKey)]);
+  const ownByKey = new Map<string, string>(rows.map((row) => [row.name_key, row.id]));
+  const refs = new Map<string, CategoryRef>();
+  for (const name of names) {
+    const readyMade = readyMadeNamed(name);
+    const categoryId = ownByKey.get(nameKey(name));
+    if (readyMade) refs.set(readyMade, { readyMade, categoryId: null });
+    else if (categoryId) refs.set(categoryId, { readyMade: null, categoryId });
+    else return { refused: `no such category: ${name}` };
+  }
+  return [...refs.values()];
+}
+
+async function putInCategories(client: PoolClient, habitId: string, refs: CategoryRef[]): Promise<void> {
+  await client.query(
+    `INSERT INTO habit_categories (habit_id, ready_made, category_id)
+     SELECT $1, ref.ready_made, ref.category_id FROM unnest($2::text[], $3::uuid[]) AS ref (ready_made, category_id)`,
+    [habitId, refs.map((ref) => ref.readyMade), refs.map((ref) => ref.categoryId)]);
+}
+
+/**
+ * Creates a habit for the account, first in its list of today's habits (use case 1), archived habits counted, so a new
+ * habit also comes before any habit restored later, and in the categories it names. Two habits may have the same name.
+ * The account's row is locked while the habit takes its place, so two creations at once take two places. A name that
+ * means no category of the account's refuses the habit, and nothing is created.
+ */
+export async function createHabit(account: Account, habit: NewHabit): Promise<{ ok: true } | { refused: string }> {
+  return transaction(async (client) => {
     await client.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [account.id]);
-    await client.query(
+    const refs = await categoryRefs(client, account, habit.categories);
+    if ("refused" in refs) return refs;
+    const { rows } = await client.query(
       `INSERT INTO habits (account_id, name, colour, icon, position)
-       SELECT $1, $2, $3, $4, COALESCE(MIN(position), 1) - 1 FROM habits WHERE account_id = $1`,
+       SELECT $1, $2, $3, $4, COALESCE(MIN(position), 1) - 1 FROM habits WHERE account_id = $1
+       RETURNING id`,
       [account.id, habit.name, habit.colour, habit.icon]);
+    await putInCategories(client, rows[0].id, refs);
+    return { ok: true };
+  });
+}
+
+/**
+ * Checks the name of a category a request asks to create (spec.md, "Build step 3, slice 5", point 3): required, and of
+ * up to CATEGORY_NAME_MAX_CHARACTERS once trimmed, counted as Unicode code points as the database counts them.
+ */
+export function categoryNameFrom(body: Record<string, unknown> | undefined): string | { refused: string } {
+  const asked = body?.name;
+  const name = typeof asked === "string" ? asked.trim() : "";
+  if (name === "") return { refused: "a category's name is required" };
+  if ([...name].length > CATEGORY_NAME_MAX_CHARACTERS) {
+    return { refused: `a category's name has up to ${CATEGORY_NAME_MAX_CHARACTERS} characters` };
+  }
+  return name;
+}
+
+/**
+ * Creates a category of the account's own named `name`, unless the name, in any case, is one of the twelve ready-made
+ * ones or one the account already has: then that category is picked and nothing is created (point 3). Gives the
+ * category, as stored, and whether it was created. Safe to run twice at once: the second picks what the first created.
+ */
+export async function createCategory(
+  account: Account, name: string,
+): Promise<{ category: Category; created: boolean; categories: Category[] }> {
+  const readyMade = readyMadeNamed(name);
+  if (readyMade) {
+    return { category: { name: readyMade, readyMade: true }, created: false, categories: await categoriesOf(account) };
+  }
+  const inserted = await db().query(
+    `INSERT INTO categories (account_id, name, name_key) VALUES ($1, $2, $3)
+     ON CONFLICT (account_id, name_key) DO NOTHING RETURNING name`,
+    [account.id, name, nameKey(name)]);
+  const { rows } = inserted.rowCount === 1 ? inserted : await db().query(
+    "SELECT name FROM categories WHERE account_id = $1 AND name_key = $2", [account.id, nameKey(name)]);
+  return {
+    category: { name: rows[0].name, readyMade: false },
+    created: inserted.rowCount === 1,
+    categories: await categoriesOf(account),
+  };
+}
+
+/**
+ * Puts a habit that is not archived in exactly the categories `names` mean, taking it out of any other. Refused, changing
+ * nothing, for a habit the account does not have or that is archived, as editHabit is, and for a name that means no
+ * category of the account's.
+ */
+export async function setCategories(
+  account: Account, habitId: string, names: string[],
+): Promise<HabitChange | { ok: false; reason: "no-such-category"; refused: string }> {
+  return transaction(async (client) => {
+    const { rows } = await client.query(
+      "SELECT archived FROM habits WHERE id = $1 AND account_id = $2 FOR UPDATE", [habitId, account.id]);
+    if (rows.length === 0) return { ok: false, reason: "no-such-habit" };
+    if (rows[0].archived) return { ok: false, reason: "archived" };
+    const refs = await categoryRefs(client, account, names);
+    if ("refused" in refs) return { ok: false, reason: "no-such-category", refused: refs.refused };
+    await client.query("DELETE FROM habit_categories WHERE habit_id = $1", [habitId]);
+    await putInCategories(client, habitId, refs);
+    return { ok: true };
   });
 }
 

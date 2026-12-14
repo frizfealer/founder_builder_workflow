@@ -23,10 +23,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 904430,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-13",
   "summary": {
     "why": "You chose categories for version 1 on 2026-12-06, with a ready-made list of twelve, and the habit tracker has none yet. Missing, not broken; if dropped, a long list of habits cannot be narrowed to, say, the morning ones, and build step 3 is not finished.",
     "what": [
@@ -44,5 +47,37 @@
     "low": 394028,
     "high": 762292
   },
-  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. The owner answered the questions on 2026-12-13; Claude in chat wrote them into spec.md; the owner agreed to Ready (2026-12-13), which Claude in chat set on 2026-12-13 after task 249 merged."
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. The owner answered the questions on 2026-12-13; Claude in chat wrote them into spec.md; the owner agreed to Ready (2026-12-13), which Claude in chat set on 2026-12-13 after task 249 merged.",
+  "decided_for_you": [
+    {
+      "chosen": "one fresh retry after review 244-1 failed on one blocking problem: a category name differing only in case, such as 'STRASSE' against 'Straße', made a second category",
+      "rejected": "parking the task",
+      "why": "rule 3 gives a failed review one fresh retry; the fix was in product code the task owns. Review 244-2 found it fixed.",
+      "would_change": "a retry that failed too."
+    },
+    {
+      "chosen": "a habit's categories are set through their own endpoint, PUT /api/habits/<id>/categories, so Save in the edit dialog sends two requests; when the second fails the list shows what was saved and the alert says the categories were not",
+      "rejected": "adding categories to PUT /api/habits/<id>",
+      "why": "an @active Then (task 243) requires that endpoint's exact refusal 'only a habit's name, colour and icon can be changed'; the builder's choice, reviewed in 244-1 to 244-3.",
+      "would_change": "the owner changing that Then's message."
+    },
+    {
+      "chosen": "a category name's key is NFC, then lower, upper, lower case, then NFC again; it also makes Turkish 'ı' and 'i' one letter",
+      "rejected": "exact Unicode case folding",
+      "why": "JavaScript has no built-in for it, and the tests run on Postgres 14, before casefold(); review 244-2 and 244-3 judged it minor, as no done_means line asks distinct names to stay distinct.",
+      "would_change": "users who write Turkish category names."
+    },
+    {
+      "chosen": "ran the re-check reviewer's corrected command for line (2) in place of review 244-2's",
+      "rejected": "the earlier command, which matched the key's line before the fix pass added .normalize(\"NFC\") at its end, as 244-2's own finding 1 asked",
+      "why": "rule 3: a corrected command a fresh reviewer gives runs once in its place; review 244-3 judged the command at fault.",
+      "would_change": "nothing; the npm test proves the behaviour."
+    },
+    {
+      "chosen": "left open: two minor problems from re-check 244-3: the Café/Straße test now sorts before comparing, so the handover's order of a user's own categories is untested; and the half-saved edit and the reset of the chosen category have no test, since the product's tests cannot run the page",
+      "rejected": "a second fix pass or a Proposed task",
+      "why": "rule 3 allows one fix pass; what is still open stays in the review file.",
+      "would_change": "task 245's scenarios or a later task covering them."
+    }
+  ]
 }

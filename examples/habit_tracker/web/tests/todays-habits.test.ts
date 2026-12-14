@@ -23,6 +23,7 @@ const READ: HabitDays = {
   days: [{ date: "2026-03-05", done: false }],
   weeks: [{ start: "2025-12-08", done: 0 }, { start: "2025-12-15", done: 7 }, { start: "2026-03-02", done: 3 }],
   streak: { current: 4, best: 5 },
+  categories: [],
 };
 
 /** The text of the line under the habit's name as a screen reader and a scenario read it, its `textContent`. */

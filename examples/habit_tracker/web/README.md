@@ -6,7 +6,8 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
 - `app/page.tsx`: the page, the list of today's habits in the look of version A of the prototype (`app/look.css`),
   with `app/todays-habits.tsx`, the list itself, its rows' handles to drag them into order and their "Edit";
   `app/new-habit.tsx`, the form of a habit's name, colour and icon, which creates a habit, and `app/edit-habit.tsx`,
-  which edits or archives one with it; and `app/looks.tsx`, how a habit's colour and icon are drawn;
+  which edits or archives one with it; `app/looks.tsx`, how a habit's colour and icon are drawn; and
+  `app/categories.tsx`, the categories' icons, the row that shows one category's habits, and the form's categories;
   `app/history/page.tsx` and `app/history-sheet.tsx`, the history view in the look of version B;
   `app/archived/page.tsx`, the list of archived habits, which restores and deletes them after `app/confirm.tsx`'s
   question; `app/sign-in.tsx` the sign-in screen; `app/client.ts`, how the pages ask the API. They hold no rule and
@@ -22,7 +23,9 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
 - `lib/habits.ts`: the habit rules: creating, editing, archiving, restoring, deleting and ordering a habit and its place
   in the list, the week bars, the pages of the history view, which days can be changed (rule 4), and every write of a
   day (AD-6); `lib/streaks.ts`: a habit's
-  current and best streak (rules 3 and 13), which `lib/habits.ts` gives with each habit; `lib/habit-looks.ts`: the colours and icons a habit may take, which the page loads too.
+  current and best streak (rules 3 and 13), which `lib/habits.ts` gives with each habit; `lib/habit-looks.ts`: the colours and icons a habit may take, which the page loads too;
+  `lib/categories.ts`: the twelve ready-made categories, when two names are one, and the habits of one category, which
+  the page loads too; `lib/habits.ts` stores a user's own categories and a habit's.
 - `lib/clock.ts`: the one clock (AD-5); `lib/days.ts`: a day as `YYYY-MM-DD`; `lib/db.ts`: the database, and a
   transaction on it.
 - `lib/test-switches.ts`: what only a local or test run has: the clock's guard, a check-in forced to fail, acting
