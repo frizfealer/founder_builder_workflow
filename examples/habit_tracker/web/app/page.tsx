@@ -124,14 +124,21 @@ export default function TodayPage() {
 
   /**
    * Saves the habit's name, colour and icon, then its categories, each by its own endpoint. The first refuses a name
-   * before anything is saved; if the second fails after it, saving again sends both again, which ends the same.
+   * before anything is saved. If the second fails after it, the list shows what was saved and the form says that the
+   * categories were not; saving again sends both again, which ends the same.
    */
   async function saveEdit({ categories, ...choices }: HabitAsked): Promise<string | null> {
     const habitId = editing!.id;
-    const problem = await fromForm(async () => {
-      await send<TodayView>("PUT", `/api/habits/${habitId}`, choices);
-      return send<TodayView>("PUT", `/api/habits/${habitId}/categories`, { categories });
+    let looksSaved = false;
+    const lookProblem = await fromForm(async () => {
+      const saved = await send<TodayView>("PUT", `/api/habits/${habitId}`, choices);
+      looksSaved = true;
+      return saved;
     }, "The habit was not saved");
+    // Refused, failed, or the sign-in has ended (fromForm answers null then too): the categories are not sent.
+    if (!looksSaved) return lookProblem;
+    const problem = await fromForm(() => send<TodayView>("PUT", `/api/habits/${habitId}/categories`, { categories }),
+      "The name, colour and icon were saved, but the categories were not");
     if (problem === null) setEditing(null);
     return problem;
   }
@@ -184,8 +191,10 @@ export default function TodayPage() {
     <button type="button" className="primary" onClick={() => setCreating(true)}>New habit</button>
   );
   const inUse = categoriesInUse(view.categories, view.habits);
-  // A chosen category no habit of the list is in any more, as after its last habit was archived, shows "All".
+  // A chosen category no habit of the list is in any more, as after its last habit was archived, gives way to "All",
+  // which stays chosen when a habit goes back into it. Set while rendering, React renders again at once.
   const category = inUse.some(({ name }) => name === chosenCategory) ? chosenCategory : null;
+  if (category !== chosenCategory) setChosenCategory(null);
   const choices: CategoryChoices = { categories: view.categories, add: addCategory };
 
   return (

@@ -45,7 +45,6 @@ const namesIn = (view: { habits: { name: string }[] }) => view.habits.map((habit
 
 describe("the ready-made list (use case 13)", () => {
   test("test_ready_made_list_holds_exactly_the_twelve_categories_in_order", async () => {
-    // Should offer a new account the twelve ready-made categories, in the spec's order, and none of its own.
     const user = await userWith(["Read"]);
 
     const { categories } = await user.today();
@@ -68,7 +67,6 @@ describe("the ready-made list (use case 13)", () => {
 
 describe("putting a habit in categories (use case 13; spec.md, \"Build step 3, slice 5\", points 1 and 3)", () => {
   test("test_put_habit_in_a_ready_made_category", async () => {
-    // Should put "Read" in "study", and give it back with the habit.
     const user = await userWith(["Read"]);
 
     const answer = await putIn(user, "Read", ["study"]);
@@ -79,7 +77,6 @@ describe("putting a habit in categories (use case 13; spec.md, \"Build step 3, s
   });
 
   test("test_create_a_category_and_put_habit_in_it", async () => {
-    // Should create "Languages" for the user, offer it after the twelve, and put "Read" in it.
     const user = await userWith(["Read"]);
 
     const created = await createCategory(user, "Languages");
@@ -127,7 +124,6 @@ describe("putting a habit in categories (use case 13; spec.md, \"Build step 3, s
   });
 
   test("test_category_name_is_required_and_has_up_to_30_characters", async () => {
-    // Should refuse a missing, empty or too long name, creating nothing, and take one of 30 characters.
     const user = await userWith(["Read"]);
 
     const refused = [
@@ -162,23 +158,28 @@ describe("putting a habit in categories (use case 13; spec.md, \"Build step 3, s
 
   test("test_names_that_differ_only_by_full_case_folding_or_unicode_form_pick_one_category", async () => {
     // "STRASSE" is "Straße" in upper case, which lower-casing alone does not undo; "Café" is "Café" written
-    // with a combining accent.
+    // with a combining accent; "Ϊ́" is "ΐ" in upper case, and upper-casing "ΐ" gives three code
+    // points, which lower-case to the letter taken apart.
     const user = await userWith(["Read"]);
     await createCategory(user, "Straße");
     await createCategory(user, "Café");
+    await createCategory(user, "ΐ");
 
     const upper = await createCategory(user, "STRASSE");
     const decomposed = await createCategory(user, "Café");
+    const greekCapital = await createCategory(user, "Ϊ́");
 
     expect(upper.status, JSON.stringify(upper.body)).toBe(200);
     expect(upper.body.category).toEqual({ name: "Straße", readyMade: false });
     expect(decomposed.status, JSON.stringify(decomposed.body)).toBe(200);
     expect(decomposed.body.category).toEqual({ name: "Café", readyMade: false });
-    expect(await ownCategories(user)).toEqual(["Café", "Straße"]);
+    expect(greekCapital.status, JSON.stringify(greekCapital.body)).toBe(200);
+    expect(greekCapital.body.category).toEqual({ name: "ΐ", readyMade: false });
+    // Sorted here, since where the database's collation puts a Greek letter among Latin ones is not this test's matter.
+    expect((await ownCategories(user)).sort()).toEqual(["Café", "Straße", "ΐ"].sort());
   });
 
   test("test_two_creations_of_one_name_at_once_make_one_category", async () => {
-    // Should make one "Languages" when two tabs create it at the same moment.
     const user = await userWith(["Read"]);
 
     const answers = await Promise.all([createCategory(user, "Languages"), createCategory(user, "LANGUAGES")]);
@@ -212,7 +213,6 @@ describe("putting a habit in categories (use case 13; spec.md, \"Build step 3, s
   });
 
   test("test_editing_a_habit_keeps_its_categories_and_the_edit_takes_no_categories", async () => {
-    // Should keep "Read" in "study" through an edit of its name, and refuse categories sent to the edit itself.
     const user = await userWith(["Read"]);
     const read = await idOf(user, "Read");
     await putIn(user, "Read", ["study"]);
@@ -239,6 +239,9 @@ describe("a category belongs to its account only (AD-7)", () => {
 
     const offered = (await second.today()).categories.map((category) => category.name);
     const putInFirsts = await putIn(second, "Walk", ["Languages"]);
+    const createdInFirsts = await second.call("POST", "/api/habits", {
+      name: "Read", colour: "green", icon: "book", categories: ["Languages"],
+    });
     const narrowed = await narrowedTo(second, "Languages");
     const onFirstsHabit = await second.call("PUT", `/api/habits/${await idOf(first, "Read")}/categories`, {
       categories: ["study"],
@@ -247,6 +250,9 @@ describe("a category belongs to its account only (AD-7)", () => {
 
     expect(offered).toEqual(TWELVE);
     expect(putInFirsts.status).toBe(400);
+    expect(createdInFirsts.status).toBe(400);
+    expect(createdInFirsts.body.error).toBe("no such category: Languages");
+    expect(namesIn(await second.today())).toEqual(["Walk"]);
     expect(narrowed.status).toBe(404);
     expect(onFirstsHabit.status).toBe(404);
     expect(ownOfSameName.status, "the second user's own category of that name is a new one").toBe(201);
@@ -286,7 +292,6 @@ describe("choosing a category in the list of today's habits (spec.md, \"Build st
   });
 
   test("test_an_archived_habit_is_not_shown_under_its_category_and_keeps_it", async () => {
-    // Should leave an archived habit out of its category's list, and show it there again once restored.
     const user = await userWith(["Read", "Walk"]);
     await putIn(user, "Read", ["study"]);
     await putIn(user, "Walk", ["study"]);

@@ -83,6 +83,14 @@ export function HabitForm({ title, titleId, start, choices, submitLabel, submit,
     setProblem(refused);
   }
 
+  // The form is busy while a category is added too, so that the habit is not sent before its new category exists.
+  async function addCategory(name: string) {
+    setBusy(true);
+    const answer = await choices.add(name);
+    setBusy(false);
+    return answer;
+  }
+
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const name = String(new FormData(event.currentTarget).get("name") ?? "");
@@ -122,7 +130,7 @@ export function HabitForm({ title, titleId, start, choices, submitLabel, submit,
         <input id="habit-emoji" className="emoji-field" autoComplete="off" value={isDrawnIcon(icon) ? "" : icon}
           onChange={(event) => setIcon(event.target.value.trim() || FIRST_ICON)} />
       </fieldset>
-      <CategoryChoice categories={choices.categories} chosen={categories} setChosen={setCategories} add={choices.add}
+      <CategoryChoice categories={choices.categories} chosen={categories} setChosen={setCategories} add={addCategory}
         busy={busy} showProblem={setProblem} />
       <p className="problem" role="alert">{problem}</p>
       <div className="actions">

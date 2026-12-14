@@ -238,7 +238,10 @@ export function editFrom(body: Record<string, unknown> | undefined): HabitChoice
   return habitChoicesFrom(body);
 }
 
-/** Checks a request's list of category names: a list of strings, each trimmed. Whether each names a category is not. */
+/**
+ * Checks a request's list of category names: a list of strings, each trimmed. It does not check that each names a
+ * category of the account's; the caller still resolves the names, as categoryRefs does.
+ */
 export function categoryNamesFrom(value: unknown): string[] | { refused: string } {
   if (!Array.isArray(value) || !value.every((name) => typeof name === "string")) {
     return { refused: "categories is a list of category names" };

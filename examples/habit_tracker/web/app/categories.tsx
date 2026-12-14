@@ -3,8 +3,8 @@ import type { Category, ReadyMadeCategory } from "../lib/categories";
 
 // How categories show on the page (use case 13; spec.md, "Build step 3, slice 5"): their icons, the row above the list
 // of today's habits that chooses one, and the choice of a habit's categories in its form. Each control is named by its
-// visible text, a category by its name; the icons are for the eye only. The icons are plain line drawings of our own,
-// on a 24-unit square in the colour of the text around them, as app/looks.tsx draws a habit's.
+// visible text, a category by its name. The icons are plain line drawings of our own, on a 24-unit square in the colour
+// of the text around them, as app/looks.tsx draws a habit's.
 
 const READY_MADE_DRAWINGS: Record<ReadyMadeCategory, ReactNode> = {
   fitness: (
@@ -130,7 +130,8 @@ export type AddCategory = (name: string) => Promise<{ category: Category } | { p
 /**
  * The habit's categories in its form (point 1): a checkbox per category of `categories`, checked for each name in
  * `chosen`, in the group "Categories"; and the field "New category" with its button "Add", which asks `add` for the
- * category and checks it. A problem `add` answers goes to `showProblem`, the form's alert.
+ * category and checks it. A problem `add` answers goes to `showProblem`, the form's alert. While `busy`, neither "Add"
+ * nor Enter in the field asks `add`; the form is busy while any request of it, `add` included, waits for the server.
  */
 export function CategoryChoice({ categories, chosen, setChosen, add, busy, showProblem }: {
   categories: Category[];
@@ -141,7 +142,6 @@ export function CategoryChoice({ categories, chosen, setChosen, add, busy, showP
   showProblem: (problem: string | null) => void;
 }) {
   const [newName, setNewName] = useState("");
-  const [adding, setAdding] = useState(false);
 
   function toggle(name: string, checked: boolean) {
     setChosen(checked ? [...chosen, name] : chosen.filter((each) => each !== name));
@@ -149,9 +149,7 @@ export function CategoryChoice({ categories, chosen, setChosen, add, busy, showP
 
   async function addTyped() {
     showProblem(null);
-    setAdding(true);
     const answer = await add(newName);
-    setAdding(false);
     if (answer === null) return;
     if ("problem" in answer) {
       showProblem(answer.problem);
@@ -165,7 +163,7 @@ export function CategoryChoice({ categories, chosen, setChosen, add, busy, showP
   function addOnEnter(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key !== "Enter") return;
     event.preventDefault();
-    if (!adding) addTyped();
+    if (!busy) addTyped();
   }
 
   return (
@@ -185,7 +183,7 @@ export function CategoryChoice({ categories, chosen, setChosen, add, busy, showP
       <div className="new-category">
         <input id="new-category" autoComplete="off" value={newName} onChange={(event) => setNewName(event.target.value)}
           onKeyDown={addOnEnter} />
-        <button type="button" disabled={busy || adding} onClick={addTyped}>Add</button>
+        <button type="button" disabled={busy} onClick={addTyped}>Add</button>
       </div>
     </fieldset>
   );

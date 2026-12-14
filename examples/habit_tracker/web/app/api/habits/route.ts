@@ -6,8 +6,8 @@ import { jsonObject, refuse } from "../../../lib/http";
 // creates a habit, first in the list of today's habits (use case 1), in the categories named, by their names in any
 // case; "categories" may be left out. The colour is one of lib/habit-looks.ts's COLOURS; the icon is the name of one of
 // its DRAWN_ICONS, or one emoji. Answers 201 with the TodayView after the change, 400 with why, creating nothing, for a
-// missing name, a name longer than lib/habits.ts allows, a colour or an icon not offered, or a category the account
-// does not have, and 401 with no one signed in.
+// missing name, a name longer than lib/habits.ts allows, a colour or an icon not offered, a "categories" that is not a
+// list of names, or a category the account does not have, and 401 with no one signed in.
 export async function POST(request: Request) {
   return withAccount(request, "/api/habits", async (account) => {
     const habit = newHabitFrom(await jsonObject(request));

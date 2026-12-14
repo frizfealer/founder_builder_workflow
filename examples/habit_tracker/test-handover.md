@@ -174,10 +174,11 @@ done today as the scenario's Given says. A fresh start has no check-in, so "Read
 The same through the HTTP API, for a Given that need not go through the page:
 
 - `GET /api/today` answers
-  `{"email": "ana@example.com", "today": "2026-03-02", "timeZone": "Asia/Tokyo", "habits": [{"id": "<id>", "name": "Read", "colour": "green", "icon": "book", "days": [{"date": "2026-02-24", "done": false}, ..., {"date": "2026-03-02", "done": true}], "weeks": [{"start": "2025-12-08", "done": 0}, ..., {"start": "2026-03-02", "done": 1}], "streak": {"current": 1, "best": 1}}]}`,
+  `{"email": "ana@example.com", "today": "2026-03-02", "timeZone": "Asia/Tokyo", "habits": [{"id": "<id>", "name": "Read", "colour": "green", "icon": "book", "days": [{"date": "2026-02-24", "done": false}, ..., {"date": "2026-03-02", "done": true}], "weeks": [{"start": "2025-12-08", "done": 0}, ..., {"start": "2026-03-02", "done": 1}], "streak": {"current": 1, "best": 1}, "categories": ["study"]}], "categories": [{"name": "fitness", "readyMade": true}, ..., {"name": "evening", "readyMade": true}]}`,
   the habits in the order of the list of today's habits; for each, the last 7 days, oldest first, ending today, the
-  13 weeks of its bars (see "Creating habits and the main screen"), and its streaks (see "Streaks"). `email` is the
-  signed-in user's address, and `null` for the fixed user.
+  13 weeks of its bars (see "Creating habits and the main screen"), its streaks (see "Streaks"), and the categories
+  it is in; and every category the user can choose (both in "Categories"). `email` is the signed-in user's address,
+  and `null` for the fixed user.
 - Every request here answers 401 with `{"error": "sign in first"}`, and changes nothing, when no one is signed in and
   the product does not act for the fixed user (see "Sign-in").
 - `PUT /api/habits/<id>/days/<today, YYYY-MM-DD>` with `{"done": true}` or `{"done": false}` marks the habit done or not
@@ -611,7 +612,8 @@ page" and "Editing a habit through the page") hold, under the group "Icon" and a
 - the field (role `textbox`) labelled "New category", and beside it the button "Add".
 
 **Creating a category through the page.** Open either dialog, type the name in "New category" and click "Add" (or press
-Enter in the field, which adds and does not send the dialog). While the server has not answered, "Add" is disabled.
+Enter in the field, which adds and does not send the dialog). While the server has not answered, every button of the
+dialog but "Cancel" is disabled, and Enter adds nothing; so too while "Create", "Save" or "Archive" waits for it.
 Once it has created the category, or picked the one the name means, the field is emptied and the category's checkbox
 is in the group "Categories" and checked. The category exists from then on, whether the dialog is then saved or
 cancelled; only "Create" or "Save" puts the habit in it. When the server refuses it, the field keeps the name and the
@@ -623,8 +625,9 @@ or "Save" is clicked again.
 **Putting a habit in categories through the page.** On the main screen, click `Edit Read` (seen as "Edit"), check the
 categories wanted in the group "Categories" and uncheck the others, and click "Save" (see "Editing a habit through the
 page"): once the server has saved them, the dialog closes. "Save" sends the name, colour and icon first, then the
-categories; when the second fails, the alert says `The habit was not saved. Please try again.` and saving again sends
-both. A new habit is put in categories by checking them in "New habit" before "Create". "The user chooses a category
+categories. When the first fails, the alert says `The habit was not saved. Please try again.` and nothing is saved.
+When the second fails, the list shows the new name, colour and icon, the dialog stays open, the alert says `The name,
+colour and icon were saved, but the categories were not. Please try again.`, and saving again sends both. A new habit is put in categories by checking them in "New habit" before "Create". "The user chooses a category
 for Read" is opening the dialog "Edit habit" of "Read": the first twelve checkboxes of its group "Categories" are the
 ready-made list.
 
@@ -645,7 +648,7 @@ server; check "All" to see every habit again. While a category is chosen:
 - the line `2 of 3 done today` still counts every habit of the list, not only those shown;
 - a habit dragged or moved by the keyboard moves among the habits shown, and keeps its place among the others;
 - when no habit of the list is left in the category chosen, as after its last one was archived, or after the user
-  creates a habit, "All" is checked again;
+  creates a habit, "All" is checked again, and stays checked when a habit goes back into that category;
 - the history view, opened by its link, shows every habit that is not archived.
 
 **Through the HTTP API,** acting for the signed-in user as in "Through the HTTP API" of "Sign-in". A category is named by

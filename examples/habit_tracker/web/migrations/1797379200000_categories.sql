@@ -13,7 +13,7 @@ CREATE TABLE categories (
 );
 
 -- The categories a habit is in, each either one of the twelve ready-made ones, by its name, or one the user created.
--- An archived habit keeps its categories; a deleted habit, or a deleted account, takes them with it.
+-- A deleted habit, or a deleted account, takes them with it.
 CREATE TABLE habit_categories (
   habit_id uuid NOT NULL REFERENCES habits (id) ON DELETE CASCADE,
   ready_made text,
