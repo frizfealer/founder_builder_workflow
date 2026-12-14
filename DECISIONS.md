@@ -158,10 +158,12 @@ answer that "yes" accepts.
 - A policy choice is not judged by how unusual it is. The owner is shown what it leads to.
   Where it differs from common practice in a way that changes an outcome, the owner is also
   told how common systems do it, in one line, without a verdict.
-- During a /manage run the advisor reads the owner's decisions added since the last run and,
-  where one differs from common practice in a way that changes what a user or the business
-  gets, says in one line in the run report how products of that kind usually do it, without a
-  verdict. Builders and reviewers add no such line.
+- During a /manage run the advisor reads the owner's decisions added since the last run. Where
+  one differs from common practice so far that the owner should weigh it now, because work
+  built on it would likely have to be redone, the advisor says in one line in the run report how
+  products of that kind usually do it and what would have to be redone, without a verdict. It
+  is trusted to judge which differences are that significant; no count limits its lines.
+  Builders and reviewers add no such line.
 - Every limit set to "none": say what ends it. If nothing does, propose a bound.
 - Every money value the agent passes on from a tool: say what the agent does when the value
   differs from what the customer confirmed.
