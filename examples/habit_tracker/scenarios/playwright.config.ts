@@ -14,7 +14,10 @@ const testDir = defineBddConfig({
 
 export default defineConfig({
   testDir,
-  // One product runs at a time on a checkout, since it builds into its own folder (test-handover.md).
+  // The product is built once for the run, before the first scenario; each scenario then starts it without building.
+  globalSetup: './global-setup.ts',
+  // One scenario at a time. Several products may run from one build at once (test-handover.md), but several workers
+  // have not been tried here.
   workers: 1,
   timeout: 60_000,
   reporter: [['list'], ['json', { outputFile: 'test-results/results.json' }]],

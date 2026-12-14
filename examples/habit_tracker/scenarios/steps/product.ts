@@ -1,7 +1,8 @@
 import { spawn, execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { APIRequestContext } from '@playwright/test';
 import type { HabitColour } from './screens';
 
@@ -236,20 +237,50 @@ export async function liveProduct(url: string): Promise<Product> {
   return product;
 }
 
+/** The product's own folder, beside this one; PRODUCT_DIR puts another copy in its place (before-slice.mjs). */
+export const PRODUCT_DIR = process.env.PRODUCT_DIR ?? fileURLToPath(new URL('../../web', import.meta.url));
+
 const UP_LINE = 'The habit tracker is up at';
 const START_LIMIT_MS = 5 * 60_000;
 const STOP_LIMIT_MS = 30_000;
+/** Starts the build `npm run build` made, without building (test-handover.md, "Starting the product"). */
+const START_BUILT = 'start:local:built';
 
 /**
- * Starts the product in `webDir` with `npm run start:local`, which makes a fresh database on a Postgres server of its
- * own (test-handover.md, "A fresh database"), and gives it back with a `stop` that throws that database away. One
- * product runs at a time on a checkout, since it builds into its own folder.
+ * Builds the product in `webDir` once for a run, so that each `startLocalProduct` after it starts without building
+ * (test-handover.md: "A test run builds once and starts many times"). Call it before the first start and never while a
+ * product from `webDir` runs, since a build replaces the folder every running start reads. Does nothing when there is
+ * no product at `webDir`, so each start fails as having none, nor for a copy of the product from before
+ * `npm run start:local:built` existed, which builds at each start instead (before-slice.mjs on an older commit).
+ */
+export function buildLocalProduct(webDir: string): void {
+  if (!existsSync(join(webDir, 'package.json'))) return;
+  if (!startsBuilt(webDir)) {
+    console.log(`The product at ${webDir} has no \`npm run ${START_BUILT}\`: each scenario's start builds it.`);
+    return;
+  }
+  const began = Date.now();
+  console.log(`Building the product once for this run: npm run build in ${webDir}`);
+  execFileSync('npm', ['run', 'build'], { cwd: webDir, stdio: 'inherit' });
+  console.log(`Built the product once for this run in ${((Date.now() - began) / 1000).toFixed(1)}s.`);
+}
+
+function startsBuilt(webDir: string): boolean {
+  const { scripts } = JSON.parse(readFileSync(join(webDir, 'package.json'), 'utf8')) as { scripts?: object };
+  return Object.hasOwn(scripts ?? {}, START_BUILT);
+}
+
+/**
+ * Starts the product in `webDir`, built by `buildLocalProduct`, with `npm run start:local:built`, which makes a fresh
+ * database on a Postgres server of its own (test-handover.md, "A fresh database"), and gives it back with a `stop`
+ * that throws that database away. A copy of the product without that command starts with `npm run start:local`, which
+ * builds first.
  */
 export async function startLocalProduct(webDir: string): Promise<{ product: Product; stop: () => Promise<void> }> {
   if (!existsSync(join(webDir, 'package.json'))) throw new Error(`There is no product at ${webDir}`);
   const port = await freePort();
   const databasesBefore = new Set(throwawayDatabases());
-  const command = spawn('npm', ['run', 'start:local'], {
+  const command = spawn('npm', ['run', startsBuilt(webDir) ? START_BUILT : 'start:local'], {
     cwd: webDir,
     env: { ...process.env, PORT: String(port) },
     stdio: ['ignore', 'pipe', 'pipe'],

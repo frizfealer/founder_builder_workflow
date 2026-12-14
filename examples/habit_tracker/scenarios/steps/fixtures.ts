@@ -1,12 +1,8 @@
-import { fileURLToPath } from 'node:url';
 import { createBdd, test as base } from 'playwright-bdd';
 import type { Day } from './parameters';
-import { liveProduct, startLocalProduct, type Product } from './product';
+import { liveProduct, PRODUCT_DIR, startLocalProduct, type Product } from './product';
 import { TodayChecks } from './thens/tracer-checks';
 import { HabitTracker } from './tracker';
-
-/** The product's own folder, beside this one; PRODUCT_DIR puts another copy in its place (before-slice.mjs). */
-const PRODUCT_DIR = process.env.PRODUCT_DIR ?? fileURLToPath(new URL('../../web', import.meta.url));
 
 /** What a scenario's visitor remembers from one step to the next. */
 export type Visitor = {
@@ -36,7 +32,8 @@ export const test = base.extend<{ product: Product; tracker: HabitTracker<TodayC
   /**
    * Each scenario gets a product of its own: with LIVE_URL, the deployed product, which a scenario can only open as
    * a visitor who is not signed in, so it changes nothing there; otherwise a local one on a fresh database, thrown
-   * away after the scenario, because a scenario's Givens assume a fresh account.
+   * away after the scenario, because a scenario's Givens assume a fresh account. The run built it once before the
+   * first scenario (global-setup.ts), so a start does not build.
    */
   product: [
     async ({}, use) => {
