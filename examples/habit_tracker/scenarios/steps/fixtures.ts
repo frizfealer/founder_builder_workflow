@@ -32,8 +32,8 @@ export const test = base.extend<{ product: Product; tracker: HabitTracker<TodayC
   /**
    * Each scenario gets a product of its own: with LIVE_URL, the deployed product, which a scenario can only open as
    * a visitor who is not signed in, so it changes nothing there; otherwise a local one on a fresh database, thrown
-   * away after the scenario, because a scenario's Givens assume a fresh account. The run built it once before the
-   * first scenario (global-setup.ts), so a start does not build.
+   * away after the scenario, because a scenario's Givens assume a fresh account. Whether that start builds is
+   * `startLocalProduct`'s to say.
    */
   product: [
     async ({}, use) => {

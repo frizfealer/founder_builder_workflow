@@ -14,7 +14,7 @@ const testDir = defineBddConfig({
 
 export default defineConfig({
   testDir,
-  // The product is built once for the run, before the first scenario; each scenario then starts it without building.
+  // Builds the local product once for the run: `buildLocalProduct` in steps/product.ts.
   globalSetup: './global-setup.ts',
   // One scenario at a time. Several products may run from one build at once (test-handover.md), but several workers
   // have not been tried here.
