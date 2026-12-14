@@ -1,5 +1,77 @@
 # Manager runs
 
+## Run 2026-12-13 12:59
+
+Stopped because: no task to take.
+
+### Done
+- task 239: Habit tracker step 3, slice 2 of 5, step code: a fresh builder makes the scenarios of the history view and of past days run in a browser; merge 73ebc4e; tokens 522591 (task total 1257051; main session: not recorded)
+- task 240: Habit tracker step 3, slice 3 of 5, product code: each habit's current and best streak, counted by day, on the main screen; merge bb1aab9; tokens 474867 (task total 474867; main session: not recorded)
+- task 241: Habit tracker step 3, slice 3 of 5, step code: a fresh builder makes the streak scenarios run in a browser; merge e7d53c2; tokens 455376 (task total 455376; main session: not recorded)
+- task 242: Habit tracker step 3, slice 4 of 5, product code: a user edits, archives, restores and deletes a habit, and drags habits into order; merge c79d273; tokens 682701 (task total 682701; main session: not recorded)
+- task 243: Habit tracker step 3, slice 4 of 5, step code: a fresh builder makes the scenarios of editing, archiving, deleting and ordering run in a browser; merge 165bc05; tokens 943348 (task total 943348; main session: not recorded)
+- task 244: Habit tracker step 3, slice 5 of 5, product code: a user puts habits in categories and chooses one to see only its habits; merge 6bd9c9d; tokens 904430 (task total 904430; main session: not recorded)
+- task 245: Habit tracker step 3, slice 5 of 5, step code: a fresh builder makes the category scenarios run in a browser; merge 380111c; tokens 562727 (task total 562727; main session: not recorded)
+- branch task/239 deleted, last commit d2fdd09, kept as tag kept/task-239
+- branch task/239-2 deleted, last commit 844930f
+- branch task/240 deleted, last commit 9f01e40
+- branch task/241 deleted, last commit bd78868
+- branch task/242 deleted, last commit 462c4c1
+- branch task/243 deleted, last commit 2e13ad9
+- branch task/244 deleted, last commit 0f5c4ab
+- branch task/245 deleted, last commit 984ef41
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 239: 522591
+- task 240: 474867
+- task 241: 455376
+- task 242: 682701
+- task 243: 943348
+- task 244: 904430
+- task 245: 562727
+- total: 4546040
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 239: chose to write a Given's day more than 28 days back through the HTTP API and keep the clock move to 00:30 for recent days, over writing every past day through the API; would change if you accept a weaker tracer Given.
+- task 239: chose a Then "the user cannot mark <day>" that steps the view to the day and asks the HTTP API to mark it itself, expecting no pressed button and a 422, over observing the try in the When; would change if another 4xx should count as "cannot".
+- task 239: chose one 28-day limit, CLOCK_MAY_MOVE_ON_DAYS in product.ts, for both clock moves, over a 30-day constant with two margins; would change if the product's limit on past days changes.
+- task 239: chose no Proposed task for the README's sentence that thens/ holds only Then steps and their checks, which now also holds a When helper, over a task to reword it; would change if you want the README exact.
+- tasks 239 to 245: chose no advisor (job c) on the builders' decisions, over asking whether a line still proves what it was written to prove, because each review judged every line after the decision; would change if a review had passed a line a decision weakened.
+- task 240: chose to count streaks in TypeScript (lib/streaks.ts), over SQL, because the rule reads more plainly there and the tests run on a real Postgres either way; would change if counting gets slow.
+- task 240: chose no Proposed task for the setClock copies that the check-in, sign-in and habits tests held before this branch, over a task to merge them into tests/users.ts; would change if you want them in one place.
+- tasks 240 and 241: try-merge ran the verify list, the builder's check and the reviewer's commands, leaving out commands that repeat others, over running the scenarios' npm test several times; would change if a left-out command checked something the others do not.
+- task 241: chose streak Thens that read the numbers on the main screen, over the HTTP API, and gave thens/streaks.ts its own expression for which number is current and which best, over capture groups in screens.ts, which is not append-only; would change if the main screen stops showing the numbers.
+- task 242: chose that an archived habit keeps its position and a restored one returns between the same neighbours, over storing its index at archive time, reading your point 3 ("the place it had in the list") as among its neighbours; would change if you meant an absolute index.
+- task 242: chose PUT /api/habits/order with the full list of active ids, a stale list getting 409 and changing nothing, over a per-habit move endpoint; would change if a page needs to move one habit without the whole list.
+- task 242: left open: with two tabs open, a move refused with 409 keeps failing until the page is reloaded; only the handover text was corrected, over changing the code to reload the order on a 409; would change if you want the page to recover by itself.
+- task 242: chose an arrow-key test that reads the real handlers from the rendered element tree, over adding happy-dom, whose install the permission system refused; would change if happy-dom is allowed.
+- task 242: I ran checks.py verify myself after the builder had run it on its own branch, over taking the builder's run as the record; later briefs tell the builder not to run it.
+- task 242: left open: restore/route.ts:5 is about 140 characters long, found by the re-check after the one fix pass.
+- task 243: chose one fresh retry after review 243-1 failed it on one blocking problem: two absence Thens relied on a wait in screens.ts, outside the append-only folder. Review 243-2 found it fixed.
+- task 243: chose to copy the Thens' waits for the history view and the archived list into thens/edit-archive.ts, with a comment saying why, over one owner of each wait in screens.ts, because screens.ts is not append-only; would change if you prefer one owner of each wait.
+- task 243: ran the re-check reviewer's corrected command for line (6), over the earlier one, which exited 1 on the fix pass's record naming web/node_modules/.bin/tsc, a tool, not product source. My own run of that command had reported exit 0 by mistake, and the re-check reviewer caught it.
+- task 243: left open: four earlier step files still copy the Given/When convention that scenarios/README.md now states once.
+- task 244: chose one fresh retry after review 244-1 failed it on one blocking problem: "STRASSE" did not pick an existing "Straße" and made a second category. Review 244-2 found it fixed.
+- task 244: chose a separate endpoint for a habit's categories, PUT /api/habits/<id>/categories, so "Save" sends two requests and, when the second fails, says the name was saved and the categories were not, over adding categories to PUT /api/habits/<id>, because an @active Then of task 243 requires that endpoint's exact refusal; would change if you change that Then's message.
+- task 244: chose a category name key of NFC, then lower, upper, lower case, then NFC, which also makes Turkish "ı" and "i" one letter, over exact Unicode case folding, which JavaScript and Postgres 14 lack; would change if users write Turkish category names.
+- task 244: ran the re-check reviewer's corrected command for line (2), over review 244-2's, which matched the key's line before the fix pass added the last NFC that 244-2 itself asked for.
+- task 244: left open: the order of a user's own categories is no longer tested, and the half-saved edit and the reset of the chosen category have no test, since the product's tests cannot run the page.
+- task 245: chose that "the user creates the category" uses "New category" and "Add" in the "New habit" dialog, then "Cancel", over the habit's "Edit habit" dialog; would change if the handover named one dialog for it.
+- task 245: chose that "the ready-made list offers ..." also requires the user's own categories to be exactly those the steps created, over allowing any category the product marks not ready-made; would change if a scenario creates a category outside the three recording steps.
+- task 245: ran the re-check reviewer's corrected command for line (6), over review 245-1's, whose pattern took the full stop after "web/" as a file name.
+- task 245: left open: the step code's record of created categories does not trim a name or recognise a ready-made name, and a comment at thens/categories.ts:76 says the copy and screens.ts change together; thens/ is append-only, so that comment now needs you to change.
+
+### Parked
+- none.
+
+### Needs you
+- none.
+
 ## Run 2026-12-13 11:30
 
 Stopped because: no task to take.
