@@ -37,12 +37,14 @@ Where things are:
   and the scenarios of `03-today-list-and-history.feature` that slice 1 of build step 3 built), `history.ts` for the
   history view and past days (the scenarios of `03-today-list-and-history.feature` that slice 2 built, and
   `04-past-days.feature`), `streaks.ts` for a habit's current and best streak (`05-streaks.feature` and the streak
-  scenario of `04-past-days.feature` that slice 3 built). The folder is append-only in the manager's list of protected paths
+  scenario of `04-past-days.feature` that slice 3 built), `edit-archive.ts` for editing, archiving, restoring, deleting
+  and ordering habits (the scenarios of `06-edit-archive-reorder-delete.feature` that slice 4 built). The folder is append-only in the manager's list of protected paths
   (`.claude/skills/manage/protected-paths.txt`): a slice adds its own file and changes no Then step or check an
   earlier slice wrote, so it cannot change what an earlier scenario promises (`DECISIONS.md`). Only the owner changes
   one, on the working branch. A new slice's checks are functions in its own file, not methods added to a screen.
-- `steps/check-in.steps.ts`, `steps/sign-in.steps.ts`, `steps/habits.steps.ts`, `steps/history.steps.ts` and
-  `steps/streaks.steps.ts`: the Givens and Whens of those scenarios.
+- `steps/check-in.steps.ts`, `steps/sign-in.steps.ts`, `steps/habits.steps.ts`, `steps/history.steps.ts`,
+  `steps/streaks.steps.ts` and `steps/edit-archive.steps.ts`: the Givens and Whens of those scenarios. A Given puts the
+  account in its state through the HTTP API of `test-handover.md`; a When acts on the page as the user would.
 - `steps/product.ts`: starting the product or reaching the live one, its test switches and stand-ins, and the HTTP API
   that Givens and the checks of Then steps use, which acts for whoever the browser is signed in as.
 - `steps/tracker.ts`: the browser a scenario's visitor or user has open, its tabs and its sign-in;

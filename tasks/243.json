@@ -24,10 +24,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 943348,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-13",
   "summary": {
     "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code, and slice 4's product task (242) has no scenario of its own. It is a risk, not a failure seen: without this task editing, archiving, deleting and ordering are proven only by their own builder's tests.",
     "what": [
@@ -43,5 +46,37 @@
     "low": 369193,
     "high": 1026978
   },
-  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-13 on the owner's word ('Tasks 239–245 Ready together'), after task 249 merged."
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-13 on the owner's word ('Tasks 239–245 Ready together'), after task 249 merged.",
+  "decided_for_you": [
+    {
+      "chosen": "one fresh retry after review 243-1 failed on one blocking problem: two absence Thens relied on a wait in screens.ts, outside the append-only folder",
+      "rejected": "parking the task",
+      "why": "rule 3 gives a failed review one fresh retry; the fix sat in the task's own new file, thens/edit-archive.ts, so no protected path was needed. Review 243-2 found it fixed.",
+      "would_change": "a retry that failed too, or a fix that needed a protected path."
+    },
+    {
+      "chosen": "the Thens' waits for the history view and the archived list are copied into thens/edit-archive.ts, beside the same waits in screens.ts, with a comment saying why",
+      "rejected": "one owner for each wait, in screens.ts",
+      "why": "screens.ts is not append-only, so a later slice could weaken a wait a frozen Then relies on (review 243-1, problem 1; 243-2, problem 4 calls it a trade-off).",
+      "would_change": "the owner preferring one owner of each wait over the append-only guarantee."
+    },
+    {
+      "chosen": "the 'cannot change the tracking mode' Then builds its edit request in thens/ and requires the refusal text of test-handover.md; expectNoControl also searches hidden controls",
+      "rejected": "accepting any 400, and searching only visible controls",
+      "why": "fix pass for review 243-2 problems 2 and 3; re-check 243-3 found both fixed and the Thens still fail when their sentence is false.",
+      "would_change": "the product changing its refusal text, which then needs this Then changed too."
+    },
+    {
+      "chosen": "ran the re-check reviewer's corrected command for line (6) in place of the earlier one",
+      "rejected": "the earlier command, which exits 1 since the fix pass's files-read record names web/node_modules/.bin/tsc, a tool it ran, not product source",
+      "why": "rule 3: a corrected command a fresh reviewer gives runs once in its place; review 243-3 judged the command, not the work, at fault. The manager's own run of the 12 commands on 2e13ad9 had reported that command as exit 0 and told the re-check reviewer so; a rerun showed exit 1.",
+      "would_change": "an entry in the record naming product source under web/, which the corrected command still fails."
+    },
+    {
+      "chosen": "left open: four earlier step files (check-in, habits, history, streaks) still copy the Given/When convention now stated in scenarios/README.md",
+      "rejected": "a Proposed task",
+      "why": "review 243-3 labels it pre-existing and minor; the cost of a task outweighs four comment lines.",
+      "would_change": "the owner wanting the copies removed."
+    }
+  ]
 }

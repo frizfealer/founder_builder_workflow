@@ -1,0 +1,63 @@
+Task 243: the files its builder read, on 2026-12-13, on branch task/243. It read no file under
+examples/habit_tracker/web/, and no diff of task 242's branch or merge (only the titles of their commits, which
+`git log --oneline` printed). The product was only installed (`npm ci`) and started by the scenarios' own runs (through
+steps/product.ts) and by the before-slice run, which copied the product at the commit before task 242's merge into a
+folder of its own with `git archive`, which nothing read. It was not started by hand, and was driven only through the
+page and the HTTP API that test-handover.md gives. The TypeScript compiler in web/node_modules/.bin/tsc, and the Node
+type definitions beside it, were run to type-check the step code; no file of the product was read.
+
+Task and direction
+- tasks/243.json
+- tasks/242.json: its done_means alone, to see what its line (7) names for the handover's section
+- DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- .claude/skills/manage/protected-paths.txt
+
+The product's pages, not its source
+- examples/habit_tracker/test-handover.md, in full
+- examples/habit_tracker/spec.md: its headings, section (a) lines 17 to 40, "Build step 3, slice 4" (lines 140 to 156),
+  rule 5c (lines 212 to 222) and rule 14 (lines 274 to 279)
+- examples/habit_tracker/architecture-notes.md: its headings
+- examples/habit_tracker/features/06-edit-archive-reorder-delete.feature, in full
+- examples/habit_tracker/features/coverage.md: lines 1 to 30, and the lines a search for "06", "uc6" and "slice 4"
+  printed
+- examples/habit_tracker/verify.txt
+
+The test code and its records
+- examples/habit_tracker/scenarios/README.md, package.json, playwright.config.ts, .gitignore, and before-slice.mjs
+  (lines 1 to 60)
+- examples/habit_tracker/scenarios/steps/screens.ts, parameters.ts, fixtures.ts, product.ts, tracker.ts,
+  check-in.steps.ts, habits.steps.ts, history.steps.ts, streaks.steps.ts, sign-in.steps.ts (lines 1 to 60),
+  thens/habits.ts, thens/history.ts, thens/streaks.ts, thens/tracer.ts and thens/tracer-checks.ts
+- the step titles of sign-in.steps.ts and thens/sign-in.ts, as a search for "Given(", "When(" and "Then(" printed them
+- examples/habit_tracker/scenarios/records/241-files-read.txt and 241-false-thens.txt, the head of
+  241-before-slice.txt and the tail of 241-npm-test.txt
+- the output of this task's runs of `npm test` (243-npm-test.txt), of the mutant run (243-false-thens.txt), of
+  `npm run before-slice` (243-before-slice.txt), and of the product's own `npm test` in web/ (its summary lines)
+
+The manager's checks, run and not read
+- .claude/skills/manage/scripts/tasks.py lint, checks.py protected 243 task/243 (and the head of checks.py --help), and
+  the commands of examples/habit_tracker/verify.txt
+
+Fix pass 1, on 2026-12-13, on branch task/243 (commit e4d0cc9), for the review's blocking finding. Its builder left no
+list of what it read. Its commit changed only steps/thens/edit-archive.ts and records/243-fix1-false-thens.txt, which
+says how it ran its mutants: through the page in Chromium, with a feature and a step file of its own, removed after.
+No file under examples/habit_tracker/web/ is named in its commit or in that record.
+
+Fix pass 2, on 2026-12-13, on branch task/243, for thirteen minor findings of the review and the comment review, quoted
+in its brief (the review files themselves were not opened). It read no file under examples/habit_tracker/web/ and did
+not start the product by hand: the product ran only under `npm test`. It read:
+- tasks/243.json, DECISIONS.md and CLAUDE.md; .claude/skills/coding-principles/SKILL.md (loaded as a skill);
+  .claude/skills/manage/protected-paths.txt (its head)
+- examples/habit_tracker/test-handover.md: lines 280 to 290, 470 to 482 and 548 to 572, and the lines a search for
+  "track", "400", "refus" and "mode" printed
+- examples/habit_tracker/verify.txt
+- examples/habit_tracker/scenarios/README.md (lines 30 to 60), package.json (its scripts), steps/edit-archive.steps.ts,
+  steps/thens/edit-archive.ts, steps/thens/habits.ts (lines 1 to 20), steps/product.ts (lines 100 to 210) and the
+  branch's diff of it, steps/screens.ts (lines 360 to 470), and the lines a search for "expectShown" and "tryTo"
+  printed in steps/
+- records/243-files-read.txt, the head of 243-fix1-false-thens.txt, 225-files-read.txt (lines 60 to 75) and
+  239-files-read.txt (lines 35 to 45), to follow the form of a retry's list
+- the output of its run of `npm test` (45 passed), of the TypeScript compiler in web/node_modules/.bin/tsc run on the
+  step code, and of one run of "The tracking mode is fixed when the habit is created" with the refusal text the Then
+  expects changed to another, which failed on the text, after which the Then was put back

@@ -1,0 +1,122 @@
+Task 243: each new Then step of slice 4 of build step 3 (editing, archiving, restoring, deleting and ordering habits),
+run where its sentence is false, by its builder on 2026-12-13, with the step code of branch task/243. A check that
+passes where its sentence is false checks nothing; each of these must fail, and each did, at the step named.
+
+How: the feature below was put in features/ as 99-slice4-mutants.feature, with a step file steps/mutants.steps.ts, for
+one run of `npx bddgen && npx playwright test --grep "Slice 4 mutants" --timeout 30000` in scenarios/, on a fresh local
+product per scenario, and then both were removed (git status after showed no file of them). It changes no step code
+and no sentence of the feature files. Each scenario has the Background of 06-edit-archive-reorder-delete.feature:
+"Given a signed-in user / And today is Thursday 5 March 2026 in the account's time zone".
+
+The product cannot be made to offer a choice of tracking mode, or a way to delete a habit that is not archived, so
+for the two Then steps that could pass by absence ('the user cannot change the tracking mode of "Read"', 'the user
+cannot delete "Read"') the mutant step adds such a control to the page as the browser shows it:
+
+  When the mutant adds "<html>" to every dialog|body
+    adds <html> to every element of role dialog (or to the page's body), in the tab open now and in every tab opened
+    after (Playwright's context.addInitScript and page.evaluate, with a MutationObserver that adds it again whenever
+    the page draws a new dialog). The product's code is not changed.
+
+C1 and C2 are controls, the same step adding a control that has nothing to do with the sentence: they must pass, so
+that a failure of M5, M6, M15 and M16 comes from the control added and not from the adding.
+
+  M1 Given the user has a yes-or-no habit "Read" with the colour green
+     When the user changes the name of "Read" to "Read a book" and its colour to blue
+     Then "Read a book" is in the list of today's habits with the colour green         (it is blue)
+  M2 Given the user has a yes-or-no habit "Read" with the colour green
+     Then "Read a book" is in the list of today's habits with the colour green         (no habit has that name)
+  M3 the When of M1, then: Then no habit named "Read a book" is in the list of today's habits   (it is)
+  M4 Given the user has a yes-or-no habit "Read" with the colour green
+     Then no habit named "Read" is in the list of today's habits                       (it is: never renamed)
+  M5 Given the user has a yes-or-no habit "Read"
+     When the user edits "Read"
+     And the mutant adds "<fieldset><legend>Tracking mode</legend> two radio buttons "Yes or no" and "Count"
+       </fieldset>" to every dialog
+     Then the user cannot change the tracking mode of "Read"                           (the dialog offers it)
+  M6 the same, with "<label>How it is tracked<select> "Yes or no", "By count" </select></label>"   (the dialog offers it)
+  M7 Given the user has a yes-or-no habit "Read"
+     Then the user cannot change the tracking mode of "Read"                           (no dialog is open to show it)
+  M8 Given the user has a yes-or-no habit "Read"
+     And a check-in cannot be saved just now
+     Then "Read" is still a yes-or-no habit                                            (a tap does not press it)
+  M9 Given the user has the habits "Read" and "Stretch"
+     Then "Stretch" is not in the list of today's habits                               (it is: never archived)
+  M10 the Given of M9, then: Then "Stretch" is not in the history view                  (it is)
+  M11 the Given of M9, then: Then "Stretch" is in the list of archived habits           (it is not archived)
+  M12 Given the user has the habits "Read" and "Stretch"
+      And "Stretch" is done on Monday 2 March 2026
+      When the user archives "Stretch"
+      Then "Stretch" is in the history view, done on Monday 2 March 2026               (archived, not restored)
+  M13 Given the user has the habits "Read" and "Stretch"
+      And "Stretch" is done on Monday 2 March 2026
+      Then "Stretch" is in the history view, done on Tuesday 3 March 2026              (not done that day)
+  M14 Given the user has a yes-or-no habit "Read" that is not archived
+      And the user has an archived habit "Read"
+      Then the user cannot delete "Read"                (an archived "Read" is in the list of archived habits, with
+                                                         "Delete Read")
+  M15 Given the user has a yes-or-no habit "Read" that is not archived
+      When the mutant adds "<button type='button'>Delete</button>" to every dialog
+      Then the user cannot delete "Read"                (the dialog "Edit habit" offers "Delete")
+  M16 Given the user has a yes-or-no habit "Read" that is not archived
+      When the mutant adds "<button type='button'>Delete Read</button>" to every body
+      Then the user cannot delete "Read"                (the main screen offers "Delete Read")
+  M17 Given the user has an archived habit "Read"
+      Then the user cannot delete "Read"                (it is archived)
+  M18 Given the user has the habits "Read", "Walk" and "Water", in that order
+      When the user drags "Walk" to the top of the list of today's habits
+      Then the list of today's habits shows "Water", "Read" and "Walk", in that order  (slice 1's Then; this shows that
+                                                         the drag of this slice's When moves the habit it names)
+  C1 Given the user has a yes-or-no habit "Read" / When the user edits "Read"
+     And the mutant adds "<button type='button'>Help</button>" to every dialog
+     Then the user cannot change the tracking mode of "Read"                           (true: must pass)
+  C2 Given the user has a yes-or-no habit "Read" that is not archived
+     When the mutant adds "<button type='button'>Help</button>" to every dialog
+     And the mutant adds "<button type='button'>Help</button>" to every body
+     Then the user cannot delete "Read"                                                (true: must pass)
+
+Result, scenario | where it failed | why, as Playwright printed it:
+- M1 | Then "Read a book" is in the list ... with the colour green | toHaveCSS: Expected "rgb(76, 138, 90)", Received
+  "rgb(79, 91, 166)" (thens/edit-archive.ts:62)
+- M2 | the same Then | "Read a book" in the list of today's habits: toHaveCount(1) failed (thens/edit-archive.ts:61)
+- M3 | Then no habit named "Read a book" ... | "Read a book" in the list of today's habits: toHaveCount(0) failed
+  (thens/edit-archive.ts:56)
+- M4 | Then no habit named "Read" ... | "Read" in the list of today's habits: toHaveCount(0) failed (:56)
+- M5 | Then the user cannot change the tracking mode of "Read" | a group named like
+  /track|yes[ -]or[ -]no|\bcount\b|measure|\bmode\b/i in the dialog "Edit habit": toHaveCount(0) failed (:40)
+- M6 | the same Then | a combobox named like /track|.../i in the dialog "Edit habit": toHaveCount(0) failed (:40)
+- M7 | the same Then | the dialog "Edit habit": toBeVisible() failed, element(s) not found (:88)
+- M8 | Then "Read" is still a yes-or-no habit | toBeVisible() failed on the pressed button, element(s) not found
+  (thens/tracer-checks.ts:9, called by expectYesOrNo after the first tap)
+- M9 | Then "Stretch" is not in the list of today's habits | "Stretch" in the list of today's habits: toHaveCount(0)
+  failed (:56)
+- M10 | Then "Stretch" is not in the history view | the row of "Stretch": toHaveCount(0) failed (:157)
+- M11 | Then "Stretch" is in the list of archived habits | "Stretch" in the list of archived habits: toHaveCount(1)
+  failed (:76)
+- M12 | Then "Stretch" is in the history view, done on Monday 2 March 2026 | the row of "Stretch": toHaveCount(1) failed
+  (:163)
+- M13 | Then "Stretch" is in the history view, done on Tuesday 3 March 2026 | "Stretch" done on Tuesday 3 March 2026:
+  toHaveCount(1) failed (:165)
+- M14 | Then the user cannot delete "Read" | "Read" in the list of archived habits: toHaveCount(0) failed (:124)
+- M15 | the same Then | a button named like /\bdelete\b|\bremove\b/i in the dialog "Edit habit": toHaveCount(0) failed
+  (:40)
+- M16 | the same Then | a button named like /\bdelete\b|\bremove\b/i in the main screen: toHaveCount(0) failed (:40)
+- M17 | the same Then | "Read" in the list of today's habits: toHaveCount(1) failed (:117)
+- M18 | Then the list of today's habits shows "Water", "Read" and "Walk", in that order | toBeVisible() failed
+  (thens/habits.ts:32)
+- C1 | passed, as it must
+- C2 | passed, as it must
+18 failed, 2 passed (4.8m).
+
+The parts the mutants do not reach, by the code and not by a run:
+- 'the user cannot change the tracking mode': the HTTP API's answer to `PUT /api/habits/<id>` with
+  `"tracking": "count"` must be 400; the product answers 400 (the scenario passes), and a server that took the change
+  would answer 200 and fail the check.
+- 'the user cannot delete': the HTTP API's answer to `DELETE /api/habits/<id>` of a habit that is not archived must be
+  409, and "Read" must still be in `GET /api/today` after it. A server that deleted it would answer 200 and fail.
+- 'is still a yes-or-no habit': it reads whether the button is pressed before the first tap, so it holds whether or not
+  the habit was done today, and it ends with the habit as it began.
+
+The Then steps of earlier slices (thens/tracer.ts, thens/tracer-checks.ts, thens/sign-in.ts, thens/habits.ts,
+thens/history.ts, thens/streaks.ts) are unchanged; this run does not repeat the reviews of them. Two of them,
+'"<habit>" is in the list of today's habits' and "the list of today's habits shows ..., in that order", are slice 1's
+and are reused by this slice's scenarios as written.
