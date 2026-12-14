@@ -1,5 +1,49 @@
 # Manager runs
 
+## Run 2026-12-14 11:16
+
+Stopped because: no task to take.
+
+### Done
+- task 250: Habit tracker: the product can be built once and then started many times without building; merge 9a7d2be; tokens 335047 (task total 335047; main session: not recorded)
+- task 252: Manager: verify records how long each command took, and the run report flags a command that got slower; merge 0bbd941; tokens 744303 (task total 744303; main session: not recorded)
+- task 251: Habit tracker: a run of the browser scenarios builds the product once, not once per scenario; merge beb8b06; tokens 342345 (task total 342345; main session: not recorded)
+- branch task/250 deleted, last commit e41540139439e65e04c7aa1cdc5660864f96fa47
+- branch task/252 deleted, last commit 0975b65f9c2ab1047a086637fd617009e90238ed
+- branch task/251 deleted, last commit df293fe24a2d57682ab4880899230138bc5438c4
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 250: 335047
+- task 252: 744303
+- task 251: 342345
+- total: 1421695
+
+### Slower commands
+- none.
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 250: chose no advisor check (job c) of the builder's decisions over a check of its choices to detect a missing build by .next/BUILD_ID and to build before the database is made, because neither changes what a done_means line measures; would change if a decision had changed what line (3)'s test or line (4)'s timing checks
+- task 250: chose no Proposed task for the stale citations in scenarios/playwright.config.ts and scenarios/steps/product.ts over a task of its own, because task 251 rewrote those files; it removed both citations and merged in this run
+- task 250: chose to drop the test's check that no /tmp/habit-pg-* folder appears over a check of something only the failing start makes, because no done_means line asks for it and a machine-wide check fails falsely; would change if line (3) asked that a start without a build makes no database
+- task 252: chose RULING: HOLDS (tasks/advice/252-1.md) over FAILS on taking the earlier time per command from another task's passed, merged record, because the task merged last often holds no matching command; would change if you want a strict comparison with only the task merged last
+- task 252: chose RULING: HOLDS (tasks/advice/252-2.md) over FAILS on applying the 10-second floor to this run's time, because a command that grows from 3 s to 60 s is what the flag is for; would change if you meant the floor for the earlier time or for both
+- task 252: the review failed on two blocking problems (tasks/reviews/252-1.md): no test held the real 10 s floor, and manage.md said "kept from earlier runs"; one retry fixed both and the next review passed (tasks/reviews/252-2.md)
+- task 252: chose to keep verify's history of times in .git/manage-verify-history over a committed file or build/, because a committed file needs commits the main-folder check refuses; would change if times must survive a fresh clone
+- task 252: chose no advisor check (job c) of the fix pass's change to take the earlier record by merge order, because the fix-pass re-check (tasks/reviews/252-3.md) judged it against line (2); would change if the change had altered the threshold, the floor or what counts as a flag
+- task 251: chose no advisor check (job c) of the fallback that lets an older copy build at each start, because it keeps `npm run before-slice` working as line (4) asks and changes no line's measure; would change if a decision had changed which scenarios count or the time limit
+- task 251: the review's finding that the builder's check counts only the setup's build line named no file, so it stayed in tasks/reviews/251-1.md; the reviewer's stronger command for line (1) ran instead and passed
+
+### Parked
+- none.
+
+### Needs you
+- none.
+
 ## Run 2026-12-14 09:02
 
 Stopped because: no task to take.
