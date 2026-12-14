@@ -1821,8 +1821,8 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
     test file the diff changes or deletes that base held at the fork point, each command's wall
     time, and slower_flags' lines, or "slower: none". A flag is a report and changes nothing else.
     Code 0 when every command exits 0, 1 when one does not; either way it writes, last, the task's
-    verify record for the branch's last commit, with the times (write_verify_record). Raises ValueError when it cannot run: no task file on
-    base, no such branch, or the worktree not at the branch's last commit or holding uncommitted
+    verify record for the branch's last commit, with the times (write_verify_record). Raises
+    ValueError when it cannot run: no task file on base, no such branch, or the worktree not at the branch's last commit or holding uncommitted
     changes to tracked files, so the commands would not run on the branch's work. Untracked files
     are not checked, as in try-merge: a leftover the branch does not hold is there for the commands.
     A command still running after VERIFY_TIMEOUT is killed with every process it started."""

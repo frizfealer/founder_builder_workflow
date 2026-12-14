@@ -170,8 +170,8 @@ line for each command that took over half of `VERIFY_TIMEOUT` (600 s), or 10 s o
 work merged, kept from earlier runs (SKILL.md, the `verify` bullet); else `slower: none`. A flag
 fails nothing: the exit code and the record follow the commands' exit codes alone. Last, it writes
 the task's record in the run's state: the branch's last commit, passed or failed, and the times.
-The merge hook reads that record (step 7); only the script writes it, never you. On exit 1 dispatch no advisor and no
-reviewer: it is a failed step 5. When the task has not had its one fresh retry, that retry
+The merge hook reads that record (step 7); only the script writes it, never you. On exit 1
+dispatch no advisor and no reviewer: it is a failed step 5. When the task has not had its one fresh retry, that retry
 (step 5, On a fail) gets the output quoted as the fault to fix; when it has, park (reason
 `failed`) with the output. On exit 2 it cannot run: park (reason `failed`) with the output. On
 exit 0 go on to job (c) below, and keep the output for the reviewer's brief (step 5) and every
