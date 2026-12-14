@@ -69,7 +69,7 @@ the branch `re-create-from-scratch` you pushed for this deploy. You did not read
 | --- | --- | --- |
 | Push the branch `re-create-from-scratch` at `2884d64` (step 2) | You | git |
 | Deploy it, which ran the migrations of step 3 first (step 6) | You, in your own session | Manual Deploy on the service's page in the Render Dashboard |
-| Check that `/api/health` shows `{"ok":true}`, `/api/test/clock` shows `{"error":"not found"}`, and each endpoint tasks 234, 237, 240, 242 and 244 added or changed answers 401 with no sign-in and changes nothing | Task 246's builder, with no Render tool and no key | `curl`; its output is `scenarios/records/246-live-curl.txt` |
+| Check that `/api/health` shows `{"ok":true}`, `/api/test/clock` shows `{"error":"not found"}`, and each endpoint tasks 234, 237, 240, 242 and 244 added or changed answers 401 with no sign-in and changes nothing (`GET /api/today?category=`, task 244's change, was not curled; it reads the query only after the sign-in check) | Task 246's builder, with no Render tool and no key | `curl`; its output is `scenarios/records/246-live-curl.txt` |
 | Run the scenarios against the live address (step 5): "Sign-in is required" passed, and the 49 that need a sign-in, a stand-in, the movable clock or a test switch were left out | Task 246's builder | `LIVE_URL=https://habit-tracker-lxog.onrender.com npm test` in `scenarios/`; its output is `scenarios/records/246-live-run.txt` |
 | Sign in, compare the history view with `prototype/version-b.png`, and try the streak line, editing, archiving, ordering and categories; your habits and check-ins from before the deploy were there | You, in your browser | — |
 

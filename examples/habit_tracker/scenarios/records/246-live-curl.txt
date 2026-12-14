@@ -15,7 +15,9 @@ The HTTP endpoints build step 3 added or changed, read from each task's commits 
   last below.
 - Task 242: PUT /api/habits/{habitId} (edit), DELETE /api/habits/{habitId} (delete), POST
   /api/habits/{habitId}/archive, POST /api/habits/{habitId}/restore, GET /api/habits/archived, PUT /api/habits/order.
-- Task 244: POST /api/categories (create a category), PUT /api/habits/{habitId}/categories (put a habit in categories).
+- Task 244: POST /api/categories (create a category), PUT /api/habits/{habitId}/categories (put a habit in categories);
+  and GET /api/today, which it changed to take ?category= (web/app/api/today/route.ts). That form was not curled: the
+  route reads the query string only inside withAccount, so it answers the same 401 as GET /api/today below.
 Each answers 401 {"error":"sign in first"} with no one signed in, through withAccount (web/lib/account.ts), which then
 answers without calling the endpoint's work, so it reads and writes nothing (web/lib/account.ts, withAccount; the
 endpoints under /api/habits/{habitId} reach it through withHabit, web/app/api/habits/one-habit.ts). That the requests
