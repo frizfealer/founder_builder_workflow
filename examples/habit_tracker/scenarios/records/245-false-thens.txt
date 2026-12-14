@@ -1,0 +1,100 @@
+Task 245: each new Then step of slice 5 of build step 3 (categories), run where its sentence is false, by its builder
+on 2026-12-13, with the step code of branch task/245. A check that passes where its sentence is false checks nothing;
+each of these must fail, and each did, at its Then step, for the reason given.
+
+How: the feature below was put in features/ as 99-slice5-mutants.feature, with a step file steps/mutants.steps.ts, for
+one run of `npx bddgen && npx playwright test --grep "Slice 5 mutants" --timeout 30000 --reporter=list` in scenarios/,
+on a fresh local product per scenario, and then both were removed (git status after showed no file of them). It changes
+no step code and no sentence of the feature files. Each scenario has the Background of 13-categories.feature:
+"Given a signed-in user / And the user has a yes-or-no habit "Read"".
+
+The mutant steps change what the browser shows, or the server's data through the HTTP API of test-handover.md
+("Categories"); the product's code is not changed:
+
+  the mutant removes the checkbox "<name>" from every dialog opened from now on
+    a script added to the browser (Playwright's context.addInitScript) that removes, whenever the page draws, each
+    checkbox in a dialog whose label is <name>, with its label; so a tab opened after shows the dialog without it.
+  the mutant adds a checkbox "<name>" / a paragraph "<text>" to the group "Categories" of the open dialog
+  the mutant removes the checkbox "<name>" from the group "Categories" of the open dialog
+  the mutant moves the checkbox "<a>" before the checkbox "<b>" in the open dialog
+    change the dialog open in the tab the user looks at (page.evaluate on the group found by its role and name).
+  the mutant removes the list of today's habits from the page
+    removes the list "Today's habits" from the tab the user looks at.
+  the mutant puts "<habit>" in "<category>" through the HTTP API and remembers "<a>" and "<b>"
+    adds the category to the habit's (PUT /api/habits/<id>/categories) and remembers <a> and <b> as the two categories
+    the user last put the habit in, which "<habit> is in both categories" reads.
+  the mutant also puts "<habit>" in "<category>" through the HTTP API
+    puts the habit in that category alone (PUT /api/habits/<id>/categories).
+
+C1 to C5 are controls: the same mutant step where the sentence stays true, or the ready-made list with a category of
+the user's own. They must pass, so that a failure of M3, M4, M5, M6 and M14 comes from what the mutant made false and
+not from the mutant step itself.
+
+  M1  Then "Read" is in "study"                                     (Read was never put in a category)
+  M2  When the user puts "Read" in the category "study" from the ready-made list
+      Then "Read" is in "art"                                       (it is in study)
+  M3  When the user puts "Read" in the category "study" from the ready-made list
+      And the mutant removes the checkbox "study" from every dialog opened from now on
+      Then "Read" is in "study"                                     (the server has it; the page does not show it)
+  C1  the same as M3, removing the checkbox "art"                   (must pass)
+  M4  Given the user has created the category "Languages"
+      When the mutant puts "Read" in "Languages" through the HTTP API and remembers "Languages" and "evening"
+      Then "Read" is in both categories                             (it is not in evening)
+  C2  the same as M4, with "Given only "Read" is in the category "evening"" first   (must pass)
+  M5  When the user chooses a category for "Read"
+      And the mutant adds a checkbox "sport" to the group "Categories" of the open dialog
+      Then the ready-made list offers fitness, art, study, health, social, finances, work, nutrition, other, morning,
+      day and evening                                               (the page offers one more)
+  M6  the same, the mutant removing the checkbox "evening"          (the page offers one fewer)
+  C3  the same, the mutant adding a paragraph "Pick any"            (must pass)
+  M14 the same, the mutant moving the checkbox "art" before "fitness"   (the page offers them in another order)
+  C5  the same, the mutant moving "art" before "study", where it is (must pass)
+  M7  When the user chooses a category for "Read"
+      Then the ready-made list offers fitness, art, study, health, social, finances, work, nutrition, other, morning
+      and day                                                       (the sentence names one fewer than there are)
+  M8  the same, the sentence ending "..., day, evening and sport"   (one more than there are)
+  M9  the same, the sentence starting "art, fitness, ..."           (the twelve in another order)
+  C4  Given the user has created the category "Languages"
+      When the user chooses a category for "Read"
+      Then the ready-made list offers the twelve, in the right order (must pass: the user's own follows the twelve)
+  M10 Given the user also has the habits "Walk" and "Water"
+      And only "Read" is in the category "Languages"
+      Then the list of today's habits shows "Read" only             (no category chosen: it shows all three)
+  M11 the Givens of M10, and the mutant also puts "Walk" in "Languages" through the HTTP API
+      When the user chooses "Languages" in the list of today's habits
+      Then the list of today's habits shows "Read" only             (it shows Read and Walk)
+  M12 the Givens of M10
+      When the user chooses "Languages" in the list of today's habits
+      Then the list of today's habits shows "Walk" only             (it shows Read only)
+  M13 the same as M12 with "Read", and the mutant removes the list of today's habits from the page
+      Then the list of today's habits shows "Read" only             (the list is not shown: an empty page must not pass)
+
+Result (the run's list reporter, failures cut to their first lines):
+
+  ✘  M1   Then "Read" is in "study": the categories of "Read" through the HTTP API, expected "study", received []
+  ✘  M2   Then "Read" is in "art": the categories of "Read" through the HTTP API, expected "art", received ["study"]
+  ✘  M3   Then "Read" is in "study": the checkbox "study" of "Read", toHaveCount expected 1, received 0
+  ✓  C1
+  ✘  M4   Then "Read" is in both categories: the categories of "Read" through the HTTP API, expected "evening",
+          received ["Languages"]
+  ✓  C2
+  ✘  M5   Then the ready-made list offers ...: the checkboxes of the group "Categories", expected 12, received 13
+  ✘  M6   Then the ready-made list offers ...: the checkboxes of the group "Categories", expected 12, received 11
+  ✓  C3
+  ✘  M14  Then the ready-made list offers ...: checkbox 1 of the group "Categories", toHaveAccessibleName expected
+          "fitness", received "art"
+  ✓  C5
+  ✘  M7   Then the ready-made list offers ... morning and day: the ready-made list through the HTTP API, one more
+          received than expected (evening)
+  ✘  M8   Then the ready-made list offers ... evening and sport: the ready-made list through the HTTP API, one fewer
+          received than expected (sport)
+  ✘  M9   Then the ready-made list offers art, fitness, ...: the ready-made list through the HTTP API, the first two
+          in another order
+  ✓  C4
+  ✘  M10  Then the list of today's habits shows "Read" only: the habits the list shows, expected 1, received 3
+  ✘  M11  Then the list of today's habits shows "Read" only: the habits the list shows, expected 1, received 2
+  ✘  M12  Then the list of today's habits shows "Walk" only: the round button of "Walk", expected visible, not found
+  ✘  M13  Then the list of today's habits shows "Read" only: the list of today's habits, expected visible, not found
+
+  14 failed
+  5 passed (2.7m)

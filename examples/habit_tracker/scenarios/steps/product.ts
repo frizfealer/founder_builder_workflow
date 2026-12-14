@@ -5,15 +5,27 @@ import { join } from 'node:path';
 import type { APIRequestContext } from '@playwright/test';
 import type { HabitColour } from './screens';
 
+/** A category the user can choose, as the HTTP API gives it (test-handover.md, "Categories"). */
+export type Category = { name: string; readyMade: boolean };
+
 /**
- * What `GET /api/today` answers (test-handover.md): the signed-in user's address, today in the account's time zone and
- * each habit's last 7 days.
+ * What `GET /api/today` answers (test-handover.md): the signed-in user's address, today in the account's time zone,
+ * each habit's last 7 days and the names of the categories it is in, and every category the user can choose, in the
+ * order of the form's group "Categories".
  */
 export type Today = {
   email: string | null;
   today: string;
   timeZone: string;
-  habits: { id: string; name: string; colour: string; icon: string; days: { date: string; done: boolean }[] }[];
+  habits: {
+    id: string;
+    name: string;
+    colour: string;
+    icon: string;
+    days: { date: string; done: boolean }[];
+    categories: string[];
+  }[];
+  categories: Category[];
 };
 
 /**
@@ -185,6 +197,16 @@ export class UserApi {
   async createHabitsInOrder(names: string[]): Promise<void> {
     // A habit just created comes first (test-handover.md), so the last name is created first.
     for (const name of [...names].reverse()) await this.createHabit(name);
+  }
+
+  /** Creates the category, or, for a name the user already has or one of the twelve in any case, picks that one. */
+  async createCategory(name: string): Promise<void> {
+    await this.call('POST', '/api/categories', { name });
+  }
+
+  /** Puts the habit in exactly these categories, by their names, and takes it out of any other. */
+  async setCategories(habitId: string, categories: string[]): Promise<void> {
+    await this.call('PUT', `/api/habits/${habitId}/categories`, { categories });
   }
 
   async setTimeZone(timeZone: string): Promise<void> {
