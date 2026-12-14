@@ -214,6 +214,8 @@ A file or folder stays only while it is needed. It is not needed when all five h
   that starts empty and is thrown away after the test. Its switches only force a failure, such
   as a call that gets no answer or a hold that has expired. They never replace the system's own
   logic. "The fake system" of lane 1 is the stand-in for a system that is someone else's.
+- Only the store is new for each test. What does not change during a run, such as a build, an
+  install or a downloaded browser, is made once per run (owner, 2026-12-13).
 
 ## Examples
 
