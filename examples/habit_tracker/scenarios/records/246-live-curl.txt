@@ -1,0 +1,98 @@
+Task 246, line (2): build step 3 (tasks 234 to 245) on the live address, checked with curl by its builder on 2026-12-14
+(13:34 UTC), with no cookie and no key: no one is signed in. Each command is followed by the body it got and its HTTP
+status, unchanged, except the last two commands, which keep only the page titles of their HTML body.
+
+The habit id 8714d752-dc8c-44bf-b775-bc27734df75e in the paths was made for this check with uuidgen: it has a habit
+id's form (lib/habits.ts, isHabitId), so a request with it passes the path check, and it names no habit.
+
+The HTTP endpoints build step 3 added or changed, read from each task's commits (git show --stat on the route files):
+- Task 234: POST /api/habits, which creates a habit. Its test switch PUT /api/test/read-for-new-accounts was removed
+  again by task 237: it now answers Next.js's HTML page "404: This page could not be found.", as a path with no route
+  does (the last two commands).
+- Task 237: GET /api/history (with or without ?end=YYYY-MM-DD), the history view; and PUT
+  /api/habits/{habitId}/days/{date}, which it widened from today to any day of the past year.
+- Task 240: no new endpoint. It added each habit's streaks to the answer of GET /api/today, which is called first and
+  last below.
+- Task 242: PUT /api/habits/{habitId} (edit), DELETE /api/habits/{habitId} (delete), POST
+  /api/habits/{habitId}/archive, POST /api/habits/{habitId}/restore, GET /api/habits/archived, PUT /api/habits/order.
+- Task 244: POST /api/categories (create a category), PUT /api/habits/{habitId}/categories (put a habit in categories).
+Each answers 401 {"error":"sign in first"} with no one signed in, through withAccount (web/lib/account.ts), which then
+answers without calling the endpoint's work, so it reads and writes nothing (web/lib/account.ts, withAccount; the
+endpoints under /api/habits/{habitId} reach it through withHabit, web/app/api/habits/one-habit.ts). That the requests
+changed nothing rests on that code: /api/today answers 401 before and after them, which shows only that a visitor sees
+no account's data. Before task 244 there was no route at /api/categories, so its 401 here, beside the HTML 404 of a
+path with no route, shows the live product holds slice 5, the last slice of build step 3.
+
+$ curl https://habit-tracker-lxog.onrender.com/api/health
+{"ok":true}
+HTTP 200
+
+$ curl https://habit-tracker-lxog.onrender.com/api/test/clock
+{"error":"not found"}
+HTTP 404
+
+$ curl https://habit-tracker-lxog.onrender.com/api/today
+{"error":"sign in first"}
+HTTP 401
+
+$ curl -X POST -H 'content-type: application/json' --data '{"name":"Live check 246","colour":"green","icon":"book"}' https://habit-tracker-lxog.onrender.com/api/habits
+{"error":"sign in first"}
+HTTP 401
+
+$ curl https://habit-tracker-lxog.onrender.com/api/history
+{"error":"sign in first"}
+HTTP 401
+
+$ curl 'https://habit-tracker-lxog.onrender.com/api/history?end=2026-12-01'
+{"error":"sign in first"}
+HTTP 401
+
+$ curl -X PUT -H 'content-type: application/json' --data '{"done":true}' https://habit-tracker-lxog.onrender.com/api/habits/8714d752-dc8c-44bf-b775-bc27734df75e/days/2026-12-01
+{"error":"sign in first"}
+HTTP 401
+
+$ curl -X PUT -H 'content-type: application/json' --data '{"name":"Live check 246","colour":"blue","icon":"book"}' https://habit-tracker-lxog.onrender.com/api/habits/8714d752-dc8c-44bf-b775-bc27734df75e
+{"error":"sign in first"}
+HTTP 401
+
+$ curl -X DELETE https://habit-tracker-lxog.onrender.com/api/habits/8714d752-dc8c-44bf-b775-bc27734df75e
+{"error":"sign in first"}
+HTTP 401
+
+$ curl -X POST https://habit-tracker-lxog.onrender.com/api/habits/8714d752-dc8c-44bf-b775-bc27734df75e/archive
+{"error":"sign in first"}
+HTTP 401
+
+$ curl -X POST https://habit-tracker-lxog.onrender.com/api/habits/8714d752-dc8c-44bf-b775-bc27734df75e/restore
+{"error":"sign in first"}
+HTTP 401
+
+$ curl https://habit-tracker-lxog.onrender.com/api/habits/archived
+{"error":"sign in first"}
+HTTP 401
+
+$ curl -X PUT -H 'content-type: application/json' --data '{"habitIds":["8714d752-dc8c-44bf-b775-bc27734df75e"]}' https://habit-tracker-lxog.onrender.com/api/habits/order
+{"error":"sign in first"}
+HTTP 401
+
+$ curl -X POST -H 'content-type: application/json' --data '{"name":"Live check 246"}' https://habit-tracker-lxog.onrender.com/api/categories
+{"error":"sign in first"}
+HTTP 401
+
+$ curl -X PUT -H 'content-type: application/json' --data '{"categories":["study"]}' https://habit-tracker-lxog.onrender.com/api/habits/8714d752-dc8c-44bf-b775-bc27734df75e/categories
+{"error":"sign in first"}
+HTTP 401
+
+$ curl https://habit-tracker-lxog.onrender.com/api/today
+{"error":"sign in first"}
+HTTP 401
+
+$ curl -s -X PUT -w '\nHTTP %{http_code}\n' https://habit-tracker-lxog.onrender.com/api/test/read-for-new-accounts | grep -oE '<title>[^<]*</title>|^HTTP [0-9]+$'
+<title>404: This page could not be found.</title>
+<title>Habit tracker</title>
+HTTP 404
+
+$ curl -s -X POST -w '\nHTTP %{http_code}\n' https://habit-tracker-lxog.onrender.com/api/no-such-endpoint | grep -oE '<title>[^<]*</title>|^HTTP [0-9]+$'
+<title>404: This page could not be found.</title>
+<title>Habit tracker</title>
+HTTP 404
