@@ -166,9 +166,9 @@ every command of those lists in the worktree, once however many lists hold it, a
 builder's check, and prints each command with its exit code and the end of its output, and each
 existing test file the diff changes. It prints each command's wall time in seconds, and a `slower:`
 line for each command that took over half of `VERIFY_TIMEOUT` (600 s), or 10 s or more and over
-25% longer than the same command, by folder and text, in the newest record of another task whose
-work merged, kept across runs (SKILL.md, the `verify` bullet); else `slower: none`. A flag
-fails nothing: the exit code and the record follow the commands' exit codes alone. Last, it writes
+25% longer than the same command, by folder and text, in the passed record of the other task
+merged last that holds it, kept across runs (SKILL.md, the `verify` bullet); else `slower: none`.
+A flag fails nothing: the exit code and the record follow the commands' exit codes alone. Last, it writes
 the task's record in the run's state: the branch's last commit, passed or failed, and the times.
 The merge hook reads that record (step 7); only the script writes it, never you. On exit 1
 dispatch no advisor and no reviewer: it is a failed step 5. When the task has not had its one fresh retry, that retry

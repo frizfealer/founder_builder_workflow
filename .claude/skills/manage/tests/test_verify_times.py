@@ -8,29 +8,20 @@ import pytest
 
 import checks
 from conftest import BASE, SKILL
-from test_hook_gates import MERGE, hook
+from test_hook_gates import MERGE, hook, run  # run: a fixture
 from test_skill_text import step, text
 from test_verify import branch
-
-
-@pytest.fixture
-def run(repo):
-    """The working branch with build/ git-ignored and a manager run marked active."""
-    repo.write(".gitignore", "build/\n")
-    repo.commit("ignore build/")
-    assert checks.run_start(repo.path, base=BASE)[0]
-    return repo
 
 
 def verify(repo, task_id, name, path, *extra):
     return checks.check_verify(repo.path, task_id, name, path, list(extra), base=BASE)
 
 
-def merged_record(repo, task_id, times):
-    """A passed verify record of task task_id, as an earlier run wrote it, on a commit the working
-    branch holds through a task merge."""
+def merged_record(repo, task_id, times, passed=True):
+    """A verify record of task task_id, as an earlier run wrote it, on a commit the working branch
+    holds through a task merge."""
     repo.merge_task(task_id)
-    checks.write_verify_record(repo.path, task_id, repo.git("rev-parse", f"task/{task_id}").strip(), True, times)
+    checks.write_verify_record(repo.path, task_id, repo.git("rev-parse", f"task/{task_id}").strip(), passed, times)
 
 
 def unmerged_record(repo, task_id, times):
@@ -40,6 +31,10 @@ def unmerged_record(repo, task_id, times):
     repo.commit(f"task {task_id}: work")
     repo.git("switch", "-q", BASE)
     checks.write_verify_record(repo.path, task_id, repo.git("rev-parse", f"task/{task_id}").strip(), True, times)
+
+
+def merge(repo, task_id):
+    repo.git("merge", "-q", "--no-ff", "-m", f"Merge task {task_id}: Task {task_id}", f"task/{task_id}")
 
 
 def printed_times(msg):
@@ -89,19 +84,35 @@ def test_a_record_written_before_times_were_kept_still_reads():
 
 # --- (2) growth over 25% against the previous merged task's record -------------------------------
 
-def test_flags_only_the_command_over_25_percent_slower_than_the_previous_merged_record(run, tmp_path, monkeypatch):
+GREW = "task 1: [given] grew took 13.0 s, over 25% longer than the 10.0 s it took for task 2"
+
+
+def test_flags_only_the_command_over_25_percent_slower_than_the_previous_merged_record(run):
     """Should flag, with both times, a command over 25% slower than in the newest merged record of another task, and not one within 25%, one under the floor, one with no earlier time, nor compare with an unmerged record or the same text from another folder."""
-    monkeypatch.setattr(checks, "GROWTH_FLOOR", 1.0)
-    merged_record(run, 4, [["given", "sleep 1.5", 5.0]])  # older: the record of task 2 replaces it
-    merged_record(run, 2, [["given", "sleep 1.5", 1.0], ["given", "sleep 1.3", 1.2], ["given", "sleep 0.5", 0.1]])
-    unmerged_record(run, 3, [["given", "sleep 1.5", 10.0]])
-    merged_record(run, 5, [["alpha", "sleep 1.1", 0.1]])  # same text, another folder
-    name, path = branch(run, tmp_path, {"notes.txt": "n\n"})
-    code, msg = verify(run, 1, name, path, "sleep 1.5", "sleep 1.3", "sleep 0.5", "sleep 1.1")
-    assert code == 0, msg
-    seconds = dict((c, s) for _, c, s in printed_times(msg))
-    assert flags(msg) == [f"slower: task 1: [given] sleep 1.5 took {seconds['sleep 1.5']} s, "
-                          f"over 25% longer than the 1.0 s it took for task 2"], msg
+    merged_record(run, 4, [["given", "grew", 30.0]])  # merged before task 2: task 2's record replaces it
+    merged_record(run, 2, [["given", "grew", 10.0], ["given", "within", 12.0], ["given", "under", 1.0]])
+    unmerged_record(run, 3, [["given", "grew", 20.0], ["given", "within", 1.0]])
+    merged_record(run, 5, [["alpha", "other", 1.0]])  # same text, another folder
+    got = checks.slower_flags(run.path, 1, [("given", "grew", 13.0), ("given", "within", 14.0),
+                                            ("given", "under", 9.0), ("given", "other", 15.0)], base=BASE)
+    assert got == [GREW]
+
+
+def test_the_previous_merged_record_is_the_last_merged_not_the_last_written(run):
+    """Should compare with the task merged last when two tasks merge in the other order than their verify records were written."""
+    unmerged_record(run, 2, [["given", "grew", 10.0]])
+    unmerged_record(run, 7, [["given", "grew", 20.0]])
+    merge(run, 7)
+    merge(run, 2)
+    assert checks.slower_flags(run.path, 1, [("given", "grew", 13.0)], base=BASE) == [GREW]
+
+
+@pytest.mark.parametrize("task_id, passed", [(1, True), (6, False)], ids=["the task's own", "failed"])
+def test_a_merged_record_that_is_the_tasks_own_or_failed_is_not_compared_with(run, task_id, passed):
+    """Should skip a newer merged record of the task being verified, and one whose commands failed."""
+    merged_record(run, 2, [["given", "grew", 10.0]])
+    merged_record(run, task_id, [["given", "grew", 20.0]], passed=passed)
+    assert checks.slower_flags(run.path, 1, [("given", "grew", 13.0)], base=BASE) == [GREW]
 
 
 def test_the_real_floor_spares_a_command_under_10_seconds(run):
@@ -121,42 +132,46 @@ def test_no_earlier_record_flags_nothing(run, tmp_path, monkeypatch):
 
 # --- (3) over half of VERIFY_TIMEOUT --------------------------------------------------------------
 
-def test_flags_a_command_over_half_the_timeout_whatever_its_earlier_time(run, tmp_path, monkeypatch):
+def test_flags_a_command_over_half_the_timeout_whatever_its_earlier_time(run, monkeypatch):
     """Should flag a command that took over half of VERIFY_TIMEOUT, with no earlier time and with an earlier time just as long."""
-    monkeypatch.setattr(checks, "VERIFY_TIMEOUT", 2)
-    merged_record(run, 2, [["given", "sleep 1.1", 1.1]])
-    name, path = branch(run, tmp_path, {"notes.txt": "n\n"})
-    code, msg = verify(run, 1, name, path, "sleep 1.1", "sleep 1.2")
-    assert code == 0, msg
-    seconds = dict((c, s) for _, c, s in printed_times(msg))
-    assert flags(msg) == [
-        f"slower: task 1: [given] sleep 1.1 took {seconds['sleep 1.1']} s, over half of the 2 s limit "
-        f"on one command; it took 1.1 s for task 2",
-        f"slower: task 1: [given] sleep 1.2 took {seconds['sleep 1.2']} s, over half of the 2 s limit "
-        f"on one command; no earlier time"], msg
+    monkeypatch.setattr(checks, "VERIFY_TIMEOUT", 100)
+    merged_record(run, 2, [["given", "long", 51.0]])
+    got = checks.slower_flags(run.path, 1, [("given", "long", 51.0), ("given", "new", 80.0)], base=BASE)
+    assert got == [
+        "task 1: [given] long took 51.0 s, over half of the 100 s limit on one command; it took 51.0 s for task 2",
+        "task 1: [given] new took 80.0 s, over half of the 100 s limit on one command; no earlier time"]
 
 
 # --- (4) a flag fails nothing ----------------------------------------------------------------------
 
-@pytest.mark.parametrize("cmd, code", [("sleep 1.2", 0), ("sleep 1.2; false", 1)])
-def test_a_flag_changes_neither_the_exit_code_nor_the_record(run, tmp_path, monkeypatch, cmd, code):
+@pytest.fixture
+def grown(run, monkeypatch):
+    """A floor of 0.1 s and a merged record of task 2 in which "sleep 0.2" and "sleep 0.2; false" took
+    0.1 s, so either is flagged however slow the machine: a sleep is never shorter than asked."""
+    monkeypatch.setattr(checks, "GROWTH_FLOOR", 0.1)
+    merged_record(run, 2, [["given", "sleep 0.2", 0.1], ["given", "sleep 0.2; false", 0.1]])
+    return run
+
+
+@pytest.mark.parametrize("cmd, code", [("sleep 0.2", 0), ("sleep 0.2; false", 1)])
+def test_a_flag_changes_neither_the_exit_code_nor_the_record(grown, tmp_path, cmd, code):
     """Should exit, and record passed or failed, by the commands' exit codes alone when a command is flagged."""
-    monkeypatch.setattr(checks, "VERIFY_TIMEOUT", 2)
-    name, path = branch(run, tmp_path, {"notes.txt": "n\n"})
-    got, msg = verify(run, 1, name, path, cmd)
+    name, path = branch(grown, tmp_path, {"notes.txt": "n\n"})
+    got, msg = verify(grown, 1, name, path, cmd)
     assert len(flags(msg)) == 1 and flags(msg)[0] != "slower: none", msg
     assert got == code, msg
-    assert checks.verify_record(run.path, 1)[1] == ("passed" if code == 0 else "failed")
+    assert checks.verify_record(grown.path, 1)[1] == ("passed" if code == 0 else "failed")
 
 
-def test_a_flag_changes_nothing_the_merge_hook_decides(run, tmp_path, monkeypatch):
+def test_a_flag_changes_nothing_the_merge_hook_decides(grown, tmp_path):
     """Should let the merge hook allow the merge of a task whose verify passed with a flagged command."""
-    monkeypatch.setattr(checks, "VERIFY_TIMEOUT", 2)
-    name, path = branch(run, tmp_path, {"notes.txt": "n\n"}, name="task/001")
-    code, msg = verify(run, 1, name, path, "sleep 1.2")
-    assert code == 0 and flags(msg)[0].startswith("slower: task 1: [given] sleep 1.2 took"), msg
-    run.write("tasks/reviews/001-1.md", "VERDICT: PASS\n- **Parts:** ...\n")
-    assert hook(run, MERGE) == (0, "")
+    name, path = branch(grown, tmp_path, {"notes.txt": "n\n"}, name="task/001")
+    code, msg = verify(grown, 1, name, path, "sleep 0.2")
+    seconds = printed_times(msg)[0][2]
+    assert code == 0 and flags(msg) == [f"slower: task 1: [given] sleep 0.2 took {seconds} s, over 25% "
+                                        f"longer than the 0.1 s it took for task 2"], msg
+    grown.write("tasks/reviews/001-1.md", "VERDICT: PASS\n- **Parts:** ...\n")
+    assert hook(grown, MERGE) == (0, "")
 
 
 # --- (5) and (6) the skill text --------------------------------------------------------------------

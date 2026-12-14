@@ -146,13 +146,13 @@
                                            in the worktree; prints each with its exit code and the
                                            end of its output, each existing test file the diff
                                            changes, each command's wall time, and a "slower:" line
-                                           for each command over half of VERIFY_TIMEOUT or over 25%
-                                           slower than in the newest merged task's kept record, a
-                                           report that changes no exit code. During a run it then
-                                           records, in the run's state and in the history kept
-                                           beside it, the branch's last commit, passed or failed and
-                                           the times, replacing the task's earlier record in the
-                                           run's state. Exit 0 when every command exits
+                                           for each command it flags as slow (when: SKILL.md, the
+                                           verify bullet), a report that changes no exit code.
+                                           During a run it then records, in the run's state and in
+                                           the history kept beside it, the branch's last commit,
+                                           passed or failed and the times, replacing the task's
+                                           earlier record in the run's state. Exit 0 when every
+                                           command exits
                                            0, 1 when one fails, 2 when it cannot run (no task file on
                                            the working branch, no such branch, the worktree not at the
                                            branch's last commit or holding uncommitted changes)
@@ -1822,8 +1822,9 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
     time, and slower_flags' lines, or "slower: none". A flag is a report and changes nothing else.
     Code 0 when every command exits 0, 1 when one does not; either way it writes, last, the task's
     verify record for the branch's last commit, with the times (write_verify_record). Raises
-    ValueError when it cannot run: no task file on base, no such branch, or the worktree not at the branch's last commit or holding uncommitted
-    changes to tracked files, so the commands would not run on the branch's work. Untracked files
+    ValueError when it cannot run: no task file on base, no such branch, or the worktree not at the
+    branch's last commit or holding uncommitted changes to tracked files, so the commands would not
+    run on the branch's work. Untracked files
     are not checked, as in try-merge: a leftover the branch does not hold is there for the commands.
     A command still running after VERIFY_TIMEOUT is killed with every process it started."""
     task_on(repo, task_id, base)
@@ -1889,10 +1890,10 @@ GROWTH_FLOOR = 10  # seconds; a shorter time varies by more than 25% from run to
 
 
 def write_verify_record(repo, task_id, commit, passed, times=()):
-    """Record, in the run's state and in the history, that the commands ran on commit, whether all
-    passed, and times, (folder, command, seconds) of each; it replaces the task's earlier record and
-    leaves every other task's. One line for the output. Outside a run nothing is written: no merge
-    hook reads a record then."""
+    """Record in the run's state that the commands ran on commit, whether all passed, and times,
+    (folder, command, seconds) of each, replacing the task's earlier record there and leaving every
+    other task's; and append the same record to the history, which keeps every record. One line for
+    the output. Outside a run nothing is written: no merge hook reads a record then."""
     m = marker_path(repo)
     if m is None or not m.exists():
         return "verify record: none written, no manager run is active"
@@ -1922,28 +1923,40 @@ def verify_record(repo, task_id):
     return record
 
 
+def merged_at(repo, commit, base, line):
+    """How many commits base's first-parent line holds after the one that took commit in, so the
+    smaller the later; None when base does not hold commit. line maps each commit of that line to
+    its index, 0 for base's last commit."""
+    after = git(repo, "rev-list", "--ancestry-path", f"{commit}..{base}", check=False).stdout.split()
+    held = [line[c] for c in (commit, *after) if c in line]
+    return max(held) if held else None
+
+
 def slower_flags(repo, task_id, times, base=WORKING_BRANCH):
     """One line for each command of times, (folder, command, seconds) from a verify of the task, that
     took over half of VERIFY_TIMEOUT, or at least GROWTH_FLOOR seconds and over GROWTH times its
-    earlier time. The earlier time is the same command's, matched by folder and text, in the newest
-    record of the history that is another task's, passed, and on a commit base holds, so its work
-    merged; a command with none is flagged only for the timeout. Writes nothing."""
+    earlier time. A command's earlier time is its own, matched by folder and text, in the record of
+    the history that holds it, is another task's, passed, and is on the commit base took in last;
+    of two records base took in by one merge, the later written. So each command may take its
+    earlier time from a different task, and a command with none is flagged only for the timeout.
+    Writes nothing."""
     history = marker_path(repo).parent / VERIFY_HISTORY
     records = history.read_text().splitlines() if history.exists() else []
     wanted = {(folder, cmd) for folder, cmd, _ in times}
-    earlier = {}  # (folder, command): (task id, seconds)
-    for value in reversed(records):
+    line = {c: i for i, c in enumerate(git(repo, "rev-list", "--first-parent", base).stdout.split())}
+    earlier = {}  # (folder, command): (merged_at, task id, seconds)
+    for value in reversed(records):  # the later written first, so it wins a tie
         other, commit, result, held = parse_record(value)
-        hits = [(f, c, s) for f, c, s in held if (f, c) in wanted and (f, c) not in earlier]
+        hits = [(f, c, s) for f, c, s in held if (f, c) in wanted]
         if other == task_id or result != "passed" or not hits:
             continue
-        if git(repo, "merge-base", "--is-ancestor", commit, base, check=False).returncode == 0:
-            earlier.update({(f, c): (other, s) for f, c, s in hits})
-            if len(earlier) == len(wanted):
-                break
+        at = merged_at(repo, commit, base, line)
+        for f, c, s in hits:
+            if at is not None and ((f, c) not in earlier or at < earlier[(f, c)][0]):
+                earlier[(f, c)] = (at, other, s)
     flags = []
     for folder, cmd, seconds in times:
-        before = earlier.get((folder, cmd))
+        before = earlier[(folder, cmd)][1:] if (folder, cmd) in earlier else None
         said = f"task {task_id}: [{folder}] {cmd} took {seconds} s, "
         if seconds > VERIFY_TIMEOUT / 2:
             flags.append(said + f"over half of the {VERIFY_TIMEOUT} s limit on one command; "

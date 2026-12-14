@@ -491,7 +491,8 @@ All from the repo root, all with `python3`:
   record is kept, too, in `.git/manage-verify-history`, which no run clears. A `slower:` line flags
   each command that took over half of `VERIFY_TIMEOUT` (600 s), whatever its earlier time, or 10 s
   or more and over 25% longer than its earlier time: the same command, by its folder and its text,
-  in the newest kept record of another task that passed on a commit the working branch holds. A
+  in the kept, passed record of the other task merged last that holds it, so each command may
+  compare with a different task. A
   command with no earlier time is flagged only for the timeout; with no flag the line is `slower:
   none`. A flag is a report for the owner, under `### Slower commands` in the run report: it
   changes neither the exit code, nor the record's passed or failed, nor the merge hook's decision.
