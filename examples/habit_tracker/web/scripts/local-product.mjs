@@ -1,20 +1,23 @@
-// The product started locally, as `npm run start:local` and the tests start it: a fresh database (AD-4), the tables
-// made by the same migration command Render runs before each deploy, a production build, and the server on the given
+// The product started locally, as `npm run start:local` and the tests start it: a production build, a fresh database
+// (AD-4), the tables made by the same migration command Render runs before each deploy, and the server on the given
 // port with every test switch on and the stand-ins for Google and the email service in place of the real ones
 // (lib/test-switches.ts). Each start signs sessions with a new random secret, so no secret is kept anywhere.
 //
 //     const product = await startProduct({ port: 3000 });   // { baseUrl, databaseUrl, stop }
 //     await product.stop();                                  // stops the server and throws the database away
 //
-// Options for the product's own tests: `testSwitches: false` starts it as it runs live, with the real adapters, whose
-// settings `env` then gives; `build: false` reuses the build an earlier start made; `logFile` also writes the server's
-// output to that file.
+// Options: `build: false` starts the build already in .next, which `npm run build` or an earlier start made, and
+// throws, naming `npm run build`, when there is none; `testSwitches: false` starts it as it runs live, with the real
+// adapters, whose settings `env` then gives; `logFile` also writes the server's output to that file.
+//
+// When one build can serve many starts, and when building is safe: test-handover.md, "Starting the product and
+// checking it is up".
 //
 // It resolves once GET /api/health answers 200, and rejects with the server's output if the server exits first or
-// does not answer within STARTUP_SECONDS. It builds into .next, so one local start or test run at a time per folder.
+// does not answer within STARTUP_SECONDS.
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startFreshDatabase } from "./fresh-database.mjs";
@@ -48,6 +51,11 @@ async function waitForHealth(baseUrl, server, output) {
  * @param {{ port: number, testSwitches?: boolean, build?: boolean, env?: Record<string, string>, logFile?: string }} options
  */
 export async function startProduct({ port, testSwitches = true, build = true, env: extraEnv = {}, logFile }) {
+  if (build) npmRun("build", process.env);
+  // next start reads the build's id from this file, and fails without it.
+  else if (!existsSync(join(WEB, ".next", "BUILD_ID"))) {
+    throw new Error(`there is no build of the product in ${join(WEB, ".next")}: run \`npm run build\` there first`);
+  }
   const database = await startFreshDatabase();
   const baseUrl = `http://localhost:${port}`;
   const env = {
@@ -70,7 +78,6 @@ export async function startProduct({ port, testSwitches = true, build = true, en
   };
   try {
     npmRun("migrate", env);
-    if (build) npmRun("build", env);
     server = spawn(join(BIN, "next"), ["start", "--port", String(port)], { cwd: WEB, env });
     let said = "";
     const hear = (chunk) => {

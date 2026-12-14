@@ -33,7 +33,8 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
 - `migrations/`: the tables, as SQL files run by node-pg-migrate in name order (`npm run migrate`), locally at each
   start and on Render as the pre-deploy command (risk R9). A change to a table is a new file, never an edit to one
   already deployed.
-- `scripts/`: `npm run start:local`, and the fresh database it and the tests run on (AD-4).
+- `scripts/`: `npm run start:local`, which builds and starts the product, and `npm run start:local:built`, which
+  starts the build `npm run build` made; and the fresh database they and the tests run on (AD-4).
 - `tests/`: the builder's own tests, through the HTTP API on a fresh database (`npm test`), with `tests/visitor.ts`
   playing a browser; the guard of the test switches; and each migration that changes stored data, on a database of
   its own.

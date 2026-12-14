@@ -7,6 +7,7 @@
   },
   "scripts": {
     "start:local": "node scripts/start-local.mjs",
+    "start:local:built": "node scripts/start-local.mjs --no-build",
     "build": "next build",
     "start": "next start",
     "migrate": "node-pg-migrate up --migrations-dir migrations",

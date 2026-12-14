@@ -18,10 +18,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 335047,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-13",
-  "finished": "",
+  "finished": "2026-12-14",
   "summary": {
     "why": "Verification of the habit tracker got about 2 minutes slower at task 242, measured from the saved verify output, because the product is built again for each of the 39 browser scenarios. The test builder cannot fix it alone: the product has no way to start without building. If this is not done, the time grows with every slice and reaches the manager's 10-minute limit, which one run of task 243 came within 96 seconds of.",
     "what": [
@@ -38,5 +41,25 @@
     "low": 398626,
     "high": 861499
   },
-  "draft_note": "Drafted by Claude in chat on 2026-12-13 on the owner's word ('yes to all', thread 'Check if verification step slowed down') and written into tasks/ after the run of 2026-12-13 12:59 ended. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-14 on the owner's word ('set ready'), after the run of task 246 ended."
+  "draft_note": "Drafted by Claude in chat on 2026-12-13 on the owner's word ('yes to all', thread 'Check if verification step slowed down') and written into tasks/ after the run of 2026-12-13 12:59 ended. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-14 on the owner's word ('set ready'), after the run of task 246 ended.",
+  "decided_for_you": [
+    {
+      "chosen": "no advisor check (job c) of the builder's decisions",
+      "rejected": "an advisor check of the decision to detect a missing build by .next/BUILD_ID, or of the decision to run the build before the database is made",
+      "why": "each decision changes how the product starts, not what a done_means line measures, its inputs or what counts as a pass",
+      "would_change": "if a decision had changed what line (3)'s test or line (4)'s timing checks"
+    },
+    {
+      "chosen": "no Proposed task for the review's pre-existing finding that scenarios/playwright.config.ts:17 and scenarios/steps/product.ts:246 cite a handover sentence this branch removed",
+      "rejected": "a Proposed task to update those two citations",
+      "why": "task 251, already Ready, rewrites how scenarios/steps/product.ts starts the product from the handover page, and line (7) keeps this task out of scenarios/",
+      "would_change": "if task 251 were dropped, or merged with the citations unchanged"
+    },
+    {
+      "chosen": "the fix pass dropped the test's check that no /tmp/habit-pg-* folder appears (tasks/reviews/250-2.md)",
+      "rejected": "a check of something only the failing start produces",
+      "why": "no done_means line asks for it, and a machine-wide folder check fails falsely when another run makes such a folder",
+      "would_change": "if line (3) asked that a start without a build makes no database"
+    }
+  ]
 }
