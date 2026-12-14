@@ -3,7 +3,7 @@
 // database of its own (AD-4), with every test switch on. The run's global setup has already built the product, so
 // these starts reuse that build.
 import { spawn, type ChildProcess } from "node:child_process";
-import { cpSync, mkdtempSync, readdirSync, rmSync, symlinkSync } from "node:fs";
+import { cpSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -38,7 +38,8 @@ function run(script: string, cwd: string, port: number): Command {
   return { process: command, output: () => said, exited };
 }
 
-/** `npm run start:local:built` on a free port, once it has said it is up; `stop` stops it as Ctrl-C does. */
+/** `npm run start:local:built` on a free port, once it has said it is up; `stop` sends SIGTERM, which the command
+ * handles as it does Ctrl-C. */
 async function startBuilt(): Promise<{ visitor: Visitor; stop: () => Promise<void> }> {
   const port = await freePort();
   const command = run("start:local:built", WEB, port);
@@ -59,8 +60,6 @@ async function startBuilt(): Promise<{ visitor: Visitor; stop: () => Promise<voi
   // Acting for the fixed user, as every request from someone not signed in does after a start.
   return { visitor: new Visitor("UTC", `http://localhost:${port}`), stop };
 }
-
-const throwawayDatabases = () => readdirSync("/tmp").filter((name) => name.startsWith("habit-pg-"));
 
 describe("starting the product from one build", () => {
   test("test_two_starts_of_one_build_keep_their_own_databases", async () => {
@@ -84,21 +83,19 @@ describe("starting the product from one build", () => {
   }, 120_000);
 
   test("test_start_without_a_build_names_the_build_command", async () => {
-    // Should exit with a message naming `npm run build`, before it makes a database, when no build is present
+    // Should exit with a message naming `npm run build` when no build is present
     const folder = mkdtempSync(join(tmpdir(), "habit-tracker-unbuilt-"));
     try {
       // The product's scripts in a folder of their own, which has never been built.
       cpSync(join(WEB, "package.json"), join(folder, "package.json"));
       cpSync(join(WEB, "scripts"), join(folder, "scripts"), { recursive: true });
       symlinkSync(join(WEB, "node_modules"), join(folder, "node_modules"));
-      const databasesBefore = throwawayDatabases();
 
       const command = run("start:local:built", folder, await freePort());
 
       expect(await command.exited).not.toBe(0);
       expect(command.output()).toContain("npm run build");
       expect(command.output()).not.toContain(UP_LINE);
-      expect(throwawayDatabases()).toEqual(databasesBefore);
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }

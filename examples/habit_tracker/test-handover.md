@@ -16,9 +16,9 @@ needed.
    Both print `The habit tracker is up at http://localhost:3000 ...` once it is up. Wait for that line.
    - `npm run start:local` builds the product and then starts it. The build takes from a few seconds to a few minutes
      by machine and cache.
-   - `npm run start:local:built` starts the build that `npm run build` made, without building, in about a second and a
-     half on the owner's Mac. Build first, once, with `npm run build` in the same folder. With no build there, it
-     exits at once with a message that ends ``run `npm run build` there first``.
+   - `npm run start:local:built` starts the build that `npm run build` made, without building. Build first, once,
+     with `npm run build` in the same folder. With no build there, it exits at once with a message that ends
+     ``run `npm run build` there first``.
 3. Check it is up: `GET /api/health` answers 200 with `{"ok":true}`. It answers 503 while the server cannot reach its
    database, and nothing at all before the server listens.
 4. Stop it with Ctrl-C, or SIGINT or SIGTERM to the command.

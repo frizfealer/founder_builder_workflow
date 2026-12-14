@@ -1,6 +1,6 @@
 // `npm run start:local`: the product on this machine, on a fresh database, with every test switch on, until Ctrl-C,
 // which stops it and throws the database away. It builds the product first; with `--no-build`, as
-// `npm run start:local:built` runs it, it starts the build `npm run build` made instead.
+// `npm run start:local:built` runs it, it starts the build already in .next instead.
 import { startProduct } from "./local-product.mjs";
 
 const port = Number(process.env.PORT ?? 3000);

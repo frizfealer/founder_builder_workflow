@@ -10,9 +10,8 @@
 // throws, naming `npm run build`, when there is none; `testSwitches: false` starts it as it runs live, with the real
 // adapters, whose settings `env` then gives; `logFile` also writes the server's output to that file.
 //
-// The build is made before the database and the start's secret and address exist, so it can hold nothing of one
-// start: many starts, on databases of their own, can run from one build at once. A build replaces .next under any
-// server running from it, so build only while none runs from this folder.
+// When one build can serve many starts, and when building is safe: test-handover.md, "Starting the product and
+// checking it is up".
 //
 // It resolves once GET /api/health answers 200, and rejects with the server's output if the server exits first or
 // does not answer within STARTUP_SECONDS.
