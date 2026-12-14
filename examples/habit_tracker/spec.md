@@ -175,7 +175,7 @@ All rows: owner accepted, 2026-12-06.
 | Point | The reference app | Ours |
 |---|---|---|
 | Name and look | Its own, a grid of tiles | Our own name, decided later; builders use the working name "habit tracker" until the sign-in step (owner accepted, 2026-12-06). At the sign-in step the working name stays, also on Google's sign-in screen, while Google's sign-in client is in testing (owner, 2026-12-10). The first screen is version A of task 211's prototype, the list of today's habits (owner, 2026-12-06). The history view is version B, the 90-day sheet with one row per habit, built at step 3; version C is left out for now (owner accepted, 2026-12-06) |
-| Platform | A phone app | A website first, an iOS app after |
+| Platform | A phone app | A website first, an iOS app after. Every screen of the website fits the width of the screen it is shown on, from a small phone to a desktop: the page does not scroll sideways, and every control is big enough to tap (owner, 2026-12-14) |
 | Account | No account; data stays on the phone, backed up to the user's iCloud | Sign-in required, with Google or a link sent by email; data in our own database. A link sent by email signs in once, and stops working 15 minutes after it was sent (owner, 2026-12-08). A sign-in lasts 30 days from the user's last visit, and the user can sign out. The same email address through Google and through a link is one account (owner, 2026-12-10) |
 | Payment | Through the app store | On the website, through a payment provider |
 | Price | Monthly, yearly and lifetime | Monthly and yearly only: 3 US dollars a month and 20 a year (owner accepted, 2026-12-06). These are the only two prices at launch; there is no dearer one (owner, 2026-12-08) |
