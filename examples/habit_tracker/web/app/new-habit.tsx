@@ -75,6 +75,8 @@ export function HabitForm({ title, titleId, start, choices, submitLabel, submit,
   const [busy, setBusy] = useState(false);
 
   async function run(action: FormAction) {
+    // A problem shown earlier, such as a category "Add" refused, is not left to stand for this action's answer.
+    setProblem(null);
     setBusy(true);
     const refused = await action();
     setBusy(false);

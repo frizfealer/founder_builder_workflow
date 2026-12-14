@@ -148,6 +148,7 @@ export function CategoryChoice({ categories, chosen, setChosen, add, busy, showP
   }
 
   async function addTyped() {
+    showProblem(null);
     setAdding(true);
     const answer = await add(newName);
     setAdding(false);
@@ -156,7 +157,6 @@ export function CategoryChoice({ categories, chosen, setChosen, add, busy, showP
       showProblem(answer.problem);
       return;
     }
-    showProblem(null);
     setNewName("");
     if (!chosen.includes(answer.category.name)) setChosen([...chosen, answer.category.name]);
   }

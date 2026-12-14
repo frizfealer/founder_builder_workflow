@@ -211,6 +211,8 @@ up (opening `/` once signed in, or `GET /api/today`). There is no test switch fo
   heading (level 2) "Start your first habit", with the text "Create a habit with a name, a colour and an icon, then tap
   its circle here on each day you do it." and the button "New habit". There is then no list "Today's habits". One
   button "New habit" is on the page at a time;
+- when a habit is in a category, the group "Filter by category", which chooses the habits the list shows (see
+  "Categories");
 - the list "Today's habits" (role `list`), one item (role `listitem`) per habit that is not archived, in the list's
   order: the habit created last comes first, checking a habit in or undoing it moves no habit, and the user moves
   habits as "Editing, archiving, deleting and ordering habits" says. Each item holds:
@@ -271,6 +273,7 @@ holding:
 - the group "Icon": twelve radio buttons named by the labels above, with Book checked, and the field labelled
   "Or an emoji". An emoji typed there is the icon in place of the checked one, and no radio button is then checked;
   emptied, it gives back Book;
+- the group "Categories", the field "New category" and the button "Add" (see "Categories");
 - the buttons "Create" and "Cancel".
 
 Fill "Name", check a colour and an icon, and click "Create". Once the server has created the habit, the dialog closes
@@ -474,7 +477,8 @@ cannot be marked.
 list item. A dialog (role `dialog`) named "Edit habit" opens, holding what the dialog "New habit" holds (see "Creating a
 habit through the page") filled with the habit's choices: the field "Name" with its name, its colour's radio button
 checked, and its icon's radio button checked, or, for an emoji, the emoji in "Or an emoji" and no icon checked. It holds
-no choice of how the habit is tracked. Its buttons are "Archive", "Cancel" and "Save". Change what the scenario names
+no choice of how the habit is tracked. Its buttons are "Add" (of "New category"; see "Categories"), "Archive", "Cancel"
+and "Save". Change what the scenario names
 and click "Save": once the server has saved it, the dialog closes and the list shows the habit with its new name and
 colour, in the same place. When the server refuses it, the dialog stays open and an alert (role `alert`) in it says
 why: `The habit was not saved: a name is required.`, `The habit was not saved: a name has up to 50 characters.`, or
@@ -576,6 +580,106 @@ habit's `id` from `GET /api/today`, or, for an archived habit, from `GET /api/ha
 habit is deleted after a confirmation, with its check-ins" cannot run yet: through the HTTP API, a deleted habit's
 days are gone with it, and the product's own tests read the database to show it. Rule 14's reminders arrive at build
 step 8, and the free limit on restoring (rule 8) at build step 4.
+
+## Categories (use case 13; spec.md, "Build step 3, slice 5")
+
+**What must be true first:** the product is up; the user is signed in (or, under `npm run start:local`, is the fixed
+user); and the habits and the categories they are in are as the Givens say, made through the HTTP API below.
+
+**What the product does,** as spec.md says:
+
+- **The ready-made list** has twelve categories, in this order: fitness, art, study, health, social, finances, work,
+  nutrition, other, morning, day, evening. A scenario names each as the page shows it and the HTTP API writes it, in
+  lower case, as `study`. Each has an icon of our own; a category the user creates has the icon of a tag. Icons are
+  drawn for the eye only (`aria-hidden`): a category is always named by its name, never by its icon.
+- **A category the user creates** has a name of 1 to 30 characters, spaces at either end not counted, and counted as
+  Unicode code points (`"😀"` is one). A name the user already has, or one of the twelve, in any case, picks that
+  category instead of making a second: "LANGUAGES" picks "Languages", and "Study" picks "study". It keeps the case it
+  was first created with. It belongs to that account only: another account is never offered it, cannot put a habit in
+  it, and may create its own of the same name. It cannot be renamed or deleted in version 1.
+- **A habit** is in any number of categories, none to begin with, ready-made and the user's own together. An archived
+  habit keeps its categories; restored, it is back in them.
+- **Choosing a category** in the row above the list of today's habits shows only the habits in it; choosing "All"
+  shows every habit that is not archived again. The history view is never narrowed by it.
+
+**The habit's categories in its form.** The dialogs "New habit" and "Edit habit" (see "Creating a habit through the
+page" and "Editing a habit through the page") hold, under the group "Icon" and above the alert:
+
+- the group (role `group`) "Categories": one checkbox (role `checkbox`) per category the user can choose, named exactly
+  by the category's name: the twelve ready-made ones in the order above, then the user's own in the order of their
+  names, case aside. Any number may be checked. In "New habit" none is checked; in "Edit habit" the habit's own are;
+- the field (role `textbox`) labelled "New category", and beside it the button "Add".
+
+**Creating a category through the page.** Open either dialog, type the name in "New category" and click "Add" (or press
+Enter in the field, which adds and does not send the dialog). While the server has not answered, "Add" is disabled.
+Once it has created the category, or picked the one the name means, the field is emptied and the category's checkbox
+is in the group "Categories" and checked. The category exists from then on, whether the dialog is then saved or
+cancelled; only "Create" or "Save" puts the habit in it. When the server refuses it, the field keeps the name and the
+dialog's alert (role `alert`) says `The category was not added: a category's name is required.`, `The category was not
+added: a category's name has up to 30 characters.`, or `The category was not added. Please try again.` The page
+limits nothing: a name of 31 characters reaches the server, which refuses it. The alert is emptied when "Add", "Create"
+or "Save" is clicked again.
+
+**Putting a habit in categories through the page.** On the main screen, click `Edit Read` (seen as "Edit"), check the
+categories wanted in the group "Categories" and uncheck the others, and click "Save" (see "Editing a habit through the
+page"): once the server has saved them, the dialog closes. "Save" sends the name, colour and icon first, then the
+categories; when the second fails, the alert says `The habit was not saved. Please try again.` and saving again sends
+both. A new habit is put in categories by checking them in "New habit" before "Create". "The user chooses a category
+for Read" is opening the dialog "Edit habit" of "Read": the first twelve checkboxes of its group "Categories" are the
+ready-made list.
+
+**Reading a habit's categories.** The list of today's habits does not show a habit's categories. On the page, they are
+the checked checkboxes of the group "Categories" in the habit's dialog "Edit habit" (close it with "Cancel" after);
+through the HTTP API, the habit's `categories` in `GET /api/today`, below. "Read is in both categories" is both names
+checked there, or both in that list.
+
+**Choosing a category through the page.** When at least one habit that is not archived is in a category, the main screen
+has, between the line `2 of 3 done today` and the list "Today's habits", the group (role `group`) "Filter by category",
+whose name is for screen readers only. It holds one radio button (role `radio`) named "All", then one per category
+some habit of the list is in, named exactly by the category's name, in the order of the form's group "Categories", each
+drawn with its icon. A category no habit of the list is in has no radio button. With no category in use there is no
+such group. "All" is checked each time the page is opened or reloaded. Check a category's radio button (`check()`, or a
+click on it): the list "Today's habits" then holds only the habits in that category, at once, with no request to the
+server; check "All" to see every habit again. While a category is chosen:
+
+- the line `2 of 3 done today` still counts every habit of the list, not only those shown;
+- a habit dragged or moved by the keyboard moves among the habits shown, and keeps its place among the others;
+- when no habit of the list is left in the category chosen, as after its last one was archived, or after the user
+  creates a habit, "All" is checked again;
+- the history view, opened by its link, shows every habit that is not archived.
+
+**Through the HTTP API,** acting for the signed-in user as in "Through the HTTP API" of "Sign-in". A category is named by
+its name, in any case. Each answers 401 with `{"error": "sign in first"}`, and changes nothing, when no one is signed in.
+
+- `GET /api/today` gives, beside `habits`, `"categories"`: every category the user can choose, in the form's order, as
+  `[{"name": "fitness", "readyMade": true}, ..., {"name": "evening", "readyMade": true}, {"name": "Languages",
+  "readyMade": false}]`; and each habit's `"categories"`, the names of the categories it is in, in that order, as
+  `["evening", "Languages"]`, or `[]`.
+- `GET /api/today?category=Languages` answers the same, with only the habits in that category in `habits`, in the
+  list's order; `[]` for a category no habit of the list is in; 404 with `{"error": "no such category"}` for a name the
+  user has no category of.
+- `POST /api/categories` with `{"name": "Languages"}` creates the category and answers 201 with
+  `{"category": {"name": "Languages", "readyMade": false}, "categories": [<as GET /api/today gives them>]}`. For a name
+  the user already has, or one of the twelve, in any case, it creates nothing and answers 200 with that category, as
+  `{"category": {"name": "study", "readyMade": true}, ...}`. It answers 400, creating nothing, with
+  `{"error": "a category's name is required"}` for a missing or empty name or one of spaces only, and
+  `{"error": "a category's name has up to 30 characters"}` for a longer one.
+- `PUT /api/habits/<id>/categories` with `{"categories": ["Languages", "evening"]}` puts the habit in exactly those
+  categories, and takes it out of any other; `{"categories": []}` takes it out of all. A category named twice, in any
+  case, counts once. It answers 200 with the same body as `GET /api/today`. It answers 400, changing nothing, with
+  `{"error": "no such category: Cooking"}` for a name the user has no category of (a category of another account's
+  included), and with `{"error": "categories is a list of category names"}` for a body without a list of strings; 404
+  with `{"error": "no such habit"}` for a habit the account does not have; and 409 with
+  `{"error": "the habit is archived: restore it first"}` for an archived habit.
+- `POST /api/habits` takes `"categories"` too, as `{"name": "Read", "colour": "green", "icon": "book", "categories":
+  ["study"]}`, which may be left out. A name the user has no category of answers 400 with `{"error": "no such
+  category: Cooking"}` and creates no habit.
+- `PUT /api/habits/<id>` does not take `"categories"`: it changes the name, colour and icon only, and answers 400 with
+  `{"error": "only a habit's name, colour and icon can be changed"}` to a body naming them.
+
+So a Given "the user has created the category Languages" is `POST /api/categories` with `{"name": "Languages"}`, and
+"only Read is in the category Languages" is `PUT /api/habits/<id of Read>/categories` with
+`{"categories": ["Languages"]}`.
 
 ## Rules for a test run
 
