@@ -1,0 +1,48 @@
+{
+  "id": 251,
+  "title": "Habit tracker: a run of the browser scenarios builds the product once, not once per scenario",
+  "item": "A test builder changes examples/habit_tracker/scenarios so that one run of `npm test` builds the product once before the first scenario and starts each scenario's product without building, each scenario still on a fresh database of its own.",
+  "motivation": "The owner's word of 2026-12-13 ('yes to all'). Measured from build/verify-<task>.txt: one run of the browser scenarios took 4.9 to 5.6 seconds per scenario from task 220 to task 241 (3.4 minutes for 39 scenarios at 241) and 8.3 to 8.6 seconds at task 242 (5.4 to 5.6 minutes for the same 39). By task 245 a run of 50 scenarios took 5.0 to 5.4 minutes, and one run of 45 scenarios in task 243's verify took 8.4 minutes. Each scenario starts the product with `npm run start:local`, which runs a full `next build` every time, one build per scenario. The build took 2.98 seconds before slice 3 and 4.95 to 7.02 seconds in task 242's worktree (.next/trace-build). checks.py verify stops a command after 600 seconds (10 minutes), and the 8.4-minute run was within 96 seconds of it.",
+  "notes": "The builder follows examples/habit_tracker/scenarios/README.md, test-handover.md and the coding-principles skill, and does not read or change product code. ORDER: after task 250, whose two commands it uses as the handover page gives them. WHERE: the start is in scenarios/steps/product.ts (`startLocalProduct`) and the fixture in scenarios/steps/fixtures.ts; a Playwright global setup is the usual place for the one build. WHAT STAYS (DECISIONS.md, 'What a product's tests run against'): each scenario gets a product on a database of its own that starts empty and is thrown away after; no scenario, sentence or Then check changes, and no file under scenarios/steps/thens/ changes. `npm run before-slice`, which runs the scenarios on another copy of the product (PRODUCT_DIR), still works and builds that copy once. WORKERS: the run stays on 1 worker; several workers are not part of this task. If the scenarios fail in a way that shows the product carries something from one start to the next, the builder stops and reports it for a product builder. CHECKED AGAINST WHAT A BUILDER CAN DO: everything runs locally; no key, account or money.",
+  "depends_on": [
+    {
+      "id": 250,
+      "soft": false
+    }
+  ],
+  "source_chat": "Claude project thread 'Check if verification step slowed down', 2026-12-13",
+  "done_means": "(1) One run of `npm test` in examples/habit_tracker/scenarios builds the product once, shown by the run's output or a record under scenarios/records/, and each scenario starts a product of its own on a fresh database. (2) Every @active scenario passes in 3 runs in a row, and the run collects no fewer scenarios than before the change; none is deleted, skipped or marked to be left out. (3) The builder's report gives, measured on the owner's Mac, the time of one run before and after the change by Playwright's own total, and after the change it is at most 2.5 minutes, or the report shows where the remaining time goes and why it cannot be cut while each scenario keeps a database of its own. (4) `npm run before-slice` against the commit before task 240's merge still names the scenarios of slice 3 as failing there. (5) No file under examples/habit_tracker/scenarios/steps/thens/ that the working branch holds is changed or removed, no sentence of a feature file changes, and the change touches no product code. (6) examples/habit_tracker/scenarios/README.md says how a run builds and starts the product. (7) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "bdd",
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-13",
+  "finished": "",
+  "summary": {
+    "why": "Verification of the habit tracker got about 2 minutes slower at task 242, measured from the saved verify output: one run of the 39 browser scenarios went from 3.4 to 5.6 minutes because each scenario builds the product again. If this is not done, every verify pass and every builder's own test run pays that time, and it grows with each slice.",
+    "what": [
+      "The scenario run builds the product once at its start.",
+      "Each scenario still starts on its own fresh database.",
+      "A measured before and after time in the builder's report."
+    ],
+    "outcome": "One run of the scenarios takes at most 2.5 minutes instead of 5.6, and stops growing with the size of the product.",
+    "scope": "Test start-up code and its README. No scenario, no check an earlier slice wrote and no product code change.",
+    "risk": "Low. If a shared build lets one scenario's data reach another, scenarios fail and the task stops with a report.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 396,708 to 1,008,947 agent tokens, the middle half of the 26 finished tasks tagged bdd from id 150 on (median 771,220); likely in the lower half, since it adds no scenario and no check."
+  },
+  "token_guess": {
+    "low": 396708,
+    "high": 1008947
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-12-13 on the owner's word ('yes to all', thread 'Check if verification step slowed down') and written into tasks/ after the run of 2026-12-13 12:59 ended. Proposed: every field is a draft until the owner sets Ready."
+}

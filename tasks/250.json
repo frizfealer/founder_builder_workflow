@@ -1,0 +1,42 @@
+{
+  "id": 250,
+  "title": "Habit tracker: the product can be built once and then started many times without building",
+  "item": "A product builder gives examples/habit_tracker/web two documented commands beside `npm run start:local`: one that builds the product once, and one that starts it on a fresh database with every test switch on and reuses that build; test-handover.md describes both and says a test run builds once and starts many times.",
+  "motivation": "The owner's word of 2026-12-13 ('yes to all'). Measured from build/verify-<task>.txt: one run of the browser scenarios took 4.9 to 5.6 seconds per scenario from task 220 to task 241 (3.4 minutes for 39 scenarios at 241) and 8.3 to 8.6 seconds at task 242 (5.4 to 5.6 minutes for the same 39). By task 245 a run of 50 scenarios took 5.0 to 5.4 minutes, and one run of 45 scenarios in task 243's verify took 8.4 minutes. Each scenario starts the product with `npm run start:local`, which runs a full `next build` every time, one build per scenario. The build took 2.98 seconds before slice 3 and 4.95 to 7.02 seconds in task 242's worktree (.next/trace-build). checks.py verify stops a command after 600 seconds (10 minutes), and the 8.4-minute run was within 96 seconds of it.",
+  "notes": "The builder follows examples/habit_tracker/architecture-notes.md (AD-4, AD-5) and the coding-principles skill. WHAT EXISTS: web/scripts/local-product.mjs already takes `build: false`, which the product's own tests use (web/tests/start-product.ts); web/scripts/start-local.mjs does not pass it on. WHAT STAYS: `npm run start:local` behaves as today for a person; each start still makes a fresh database, runs the migrations and signs sessions with a new secret. THE RISK TO CHECK FIRST: a build shared by many starts must hold nothing of one database or one start; the builder's report says, for each page and route, whether `next build` fills it from the database or from a value of one start (the secret, the port, the database address), and a page that is filled that way is made to be filled at request time. A start without a build present fails with a message that names the build command. TWO BUILDERS: this task changes product code and the handover page only; task 251 changes the scenarios. CHECKED AGAINST WHAT A BUILDER CAN DO: no key, account or money; nothing deployed.",
+  "depends_on": [],
+  "source_chat": "Claude project thread 'Check if verification step slowed down', 2026-12-13",
+  "done_means": "(1) examples/habit_tracker/web has a command that builds the product once and a command that starts it without building, on a fresh database with every test switch on; `npm run start:local` still builds and starts as before. (2) A test of the product starts it twice from one build, on two databases, and shows that a habit created through the first start is not seen through the second. (3) A start without a build present exits with a message that names the build command, shown by a test. (4) The builder's report gives, measured on the owner's Mac, the seconds from the start command to GET /api/health answering 200, with and without the build, and the start without build takes under 3 seconds. (5) The report lists each page and route and says none is filled at build time from the database or from a value of one start. (6) examples/habit_tracker/test-handover.md describes both commands where it describes `npm run start:local`, and says a test run builds once and starts many times. (7) The change touches nothing under examples/habit_tracker/scenarios/ or features/. (8) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-13",
+  "finished": "",
+  "summary": {
+    "why": "Verification of the habit tracker got about 2 minutes slower at task 242, measured from the saved verify output, because the product is built again for each of the 39 browser scenarios. The test builder cannot fix it alone: the product has no way to start without building. If this is not done, the time grows with every slice and reaches the manager's 10-minute limit, which one run of task 243 came within 96 seconds of.",
+    "what": [
+      "A command that builds the habit tracker once.",
+      "A command that starts it on a fresh database without building.",
+      "The handover page tells test builders to build once and start many times."
+    ],
+    "outcome": "The product can be started in under 3 seconds once built, which task 251 then uses for the scenarios.",
+    "scope": "Product start scripts and the handover page. No screen, no rule of the product and no scenario changes.",
+    "risk": "Low. The one real risk is a page filled from the database at build time, which line (5) makes the builder check.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 398,626 to 861,499 agent tokens, the middle half of the 51 finished tasks tagged examples from id 150 on (median 589,592); likely in the lower half, since it changes start scripts and one page."
+  },
+  "token_guess": {
+    "low": 398626,
+    "high": 861499
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-12-13 on the owner's word ('yes to all', thread 'Check if verification step slowed down') and written into tasks/ after the run of 2026-12-13 12:59 ended. Proposed: every field is a draft until the owner sets Ready."
+}

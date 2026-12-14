@@ -1,0 +1,44 @@
+{
+  "id": 252,
+  "title": "Manager: verify records how long each command took, and the run report flags a command that got slower",
+  "item": "`checks.py verify` writes the wall time of each command it runs into its output and the task's verify record, and the run's report flags, for each merged or parked task, a command that took over 25% longer than the same command in the previous merged task's record, or over half of VERIFY_TIMEOUT.",
+  "motivation": "The owner's word of 2026-12-13 ('yes to all'). Measured from build/verify-<task>.txt: one run of the browser scenarios took 4.9 to 5.6 seconds per scenario from task 220 to task 241 (3.4 minutes for 39 scenarios at 241) and 8.3 to 8.6 seconds at task 242 (5.4 to 5.6 minutes for the same 39). By task 245 a run of 50 scenarios took 5.0 to 5.4 minutes, and one run of 45 scenarios in task 243's verify took 8.4 minutes. Each scenario starts the product with `npm run start:local`, which runs a full `next build` every time, one build per scenario. The build took 2.98 seconds before slice 3 and 4.95 to 7.02 seconds in task 242's worktree (.next/trace-build). checks.py verify stops a command after 600 seconds (10 minutes), and the 8.4-minute run was within 96 seconds of it.",
+  "notes": "The builder follows the coding-principles skill and the manage skill's own pages. WHY A FLAG AND NOT A FAILURE: a slower command is often the product growing, not the task's fault, so the flag goes to the owner in the run report ('Needs you' or a line of its own) and never fails verify, blocks a merge or parks a task. WHERE: `checks.py verify` already starts and stops each command and holds VERIFY_TIMEOUT (600 seconds); the comparison needs the previous times kept somewhere that outlives a run, the builder's choice, logged (the run's state alone does not). The same command is matched by its text and the folder it came from; a command with no earlier time is not flagged. Times under 10 seconds are not flagged for growth, since they vary by more than 25% from run to run. NOT IN THIS TASK: a time line in any task's done_means; a limit per product. The manager's tests cover the new behaviour with commands that sleep, not with real builds.",
+  "depends_on": [],
+  "source_chat": "Claude project thread 'Check if verification step slowed down', 2026-12-13",
+  "done_means": "(1) The output of `checks.py verify` gives, for each command it ran, its wall time in seconds, and the verify record holds the same numbers. (2) A test shows a command that takes over 25% longer than in the previous merged task's record is named in the flag, with both times, and one within 25%, one under 10 seconds and one with no earlier time are not. (3) A test shows a command over half of VERIFY_TIMEOUT is flagged whatever its earlier time. (4) A test shows a flag changes neither verify's exit code nor what the merge hook decides. (5) The run report (tasks/RUNS.md) carries each flag in a line the owner can read without the record, as commands/manage.md describes. (6) SKILL.md and commands/manage.md describe the times and the flag once, in the place that describes `checks.py verify`. (7) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "manager"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-13",
+  "finished": "",
+  "summary": {
+    "why": "Nothing in the workflow measures test time: the manager records pass or fail and tokens only. The habit tracker's verification got 2 minutes slower at task 242 and the café's suite needed task 148 for the same kind of problem, and both were found only when the owner noticed. If this is not done, the next slow-down is again found by chance, or when a command reaches the 10-minute limit and verify fails.",
+    "what": [
+      "Verify stores the seconds each command took.",
+      "The run report flags a command that got over 25% slower than in the previous merged task.",
+      "It also flags a command past half of the 10-minute limit.",
+      "A flag never blocks a merge."
+    ],
+    "outcome": "The owner reads in the run report when verification got slower, with the two times, in the run where it happened.",
+    "scope": "The manager's verify script, its tests and its pages. No product and no task's done_means change.",
+    "risk": "Low. The flag cannot fail a task; the risk is noise from run-to-run variance, which the 10-second floor limits.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 217,360 to 646,280 agent tokens, the middle half of the 13 finished tasks tagged manager from id 150 on (median 349,517)."
+  },
+  "token_guess": {
+    "low": 217360,
+    "high": 646280
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-12-13 on the owner's word ('yes to all', thread 'Check if verification step slowed down') and written into tasks/ after the run of 2026-12-13 12:59 ended. Proposed: every field is a draft until the owner sets Ready."
+}
