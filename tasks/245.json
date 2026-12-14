@@ -24,10 +24,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 562727,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-13",
   "summary": {
     "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code, and slice 5's product task (244) has no scenario of its own. It is a risk, not a failure seen: without this task categories are proven only by their own builder's tests.",
     "what": [
@@ -43,5 +46,31 @@
     "low": 369193,
     "high": 1026978
   },
-  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-13 on the owner's word ('Tasks 239–245 Ready together'), after task 249 merged."
+  "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-13 on the owner's word ('Tasks 239–245 Ready together'), after task 249 merged.",
+  "decided_for_you": [
+    {
+      "chosen": "the step 'the user creates the category' uses 'New category' and 'Add' in the 'New habit' dialog, then 'Cancel'; the next step finds the category in the habit's own dialog",
+      "rejected": "creating it in the habit's 'Edit habit' dialog",
+      "why": "the builder's choice, so the creation is not tied to one habit; review 245-1 found line (1) holds.",
+      "would_change": "a handover note naming one dialog for creating a category."
+    },
+    {
+      "chosen": "the Then 'the ready-made list offers ...' also requires the user's own categories to be exactly those the steps created, recorded in the visitor",
+      "rejected": "allowing any category the product marks not ready-made",
+      "why": "fix pass for review 245-1 problem 2: a product that gave each account a default category of its own would otherwise pass with 13 offered; re-check 245-2 found it fixed.",
+      "would_change": "a scenario that creates a category outside the three recording steps, which must then record it."
+    },
+    {
+      "chosen": "ran the re-check reviewer's corrected command for line (6) in place of review 245-1's",
+      "rejected": "the earlier command, whose pattern took the full stop after 'web/' in the fix pass's files-read record as a file name",
+      "why": "rule 3: a corrected command a fresh reviewer gives runs once in its place; review 245-2 judged the command at fault and found the record names no product source.",
+      "would_change": "an entry naming product source under web/, which the corrected command still fails."
+    },
+    {
+      "chosen": "left open: two minor problems from re-check 245-2: rememberCreated does not trim a name or recognise a ready-made name, and a comment at thens/categories.ts:76 says the copy and screens.ts change together",
+      "rejected": "a second fix pass or a Proposed task",
+      "why": "rule 3 allows one fix pass; no scenario uses such a name today, and thens/ is append-only, so the comment now needs the owner to change.",
+      "would_change": "a later scenario that creates a category with spaces or a ready-made name."
+    }
+  ]
 }

@@ -30,6 +30,11 @@ export const todayNames = {
    * `thens/streaks.ts`, not here.
    */
   streakLine: /\d+ days? in a row, best run \d+$/,
+  /**
+   * The group of radio buttons above the list that chooses the habits it shows: "All", then one per category some habit
+   * of the list is in, named by the category's name (test-handover.md, "Choosing a category through the page").
+   */
+  categoryFilter: 'Filter by category',
 };
 
 /** The name of the day's button in the habit's row of the history view. */
@@ -50,13 +55,21 @@ export const historyNames = {
   anyHabitsDay: (dayText: string) => new RegExp(`^.+${historyDayName('', dayText)}$`),
 };
 
-/** Every name the dialog "New habit" shows, as test-handover.md ("Creating a habit through the page") gives them. */
+/**
+ * Every name the dialog "New habit" shows, as test-handover.md ("Creating a habit through the page", and "The habit's
+ * categories in its form" for the categories) gives them.
+ */
 export const newHabitNames = {
   dialog: 'New habit',
   nameField: 'Name',
   colourGroup: 'Colour',
   iconGroup: 'Icon',
+  /** The group of checkboxes, one per category the user can choose, named by the category's name. */
+  categoriesGroup: 'Categories',
+  newCategoryField: 'New category',
+  addCategory: 'Add',
   create: 'Create',
+  cancel: 'Cancel',
 };
 
 /**
@@ -67,6 +80,7 @@ export const editHabitNames = {
   dialog: 'Edit habit',
   nameField: newHabitNames.nameField,
   colourGroup: newHabitNames.colourGroup,
+  categoriesGroup: newHabitNames.categoriesGroup,
   archive: 'Archive',
   save: 'Save',
 };
@@ -158,8 +172,11 @@ async function answerOfDialog(dialog: Locator, button: string): Promise<string |
   return (await dialog.isVisible()) ? (await alert.innerText()).trim() : undefined;
 }
 
-/** A change to a habit through the dialog "Edit habit"; what is not given is left as it is. */
-export type HabitChange = { name?: string; colour?: HabitColour };
+/**
+ * A change to a habit through the dialog "Edit habit"; what is not given is left as it is. `toCategories` are the
+ * categories whose checkboxes are checked, by their names; the others stay as they are.
+ */
+export type HabitChange = { name?: string; colour?: HabitColour; toCategories?: string[] };
 
 /**
  * The page at `/` for someone signed in: the list of today's habits, each habit's last 7 days, or, with no habit, the
@@ -225,8 +242,46 @@ export class TodayScreen {
         .getByRole('radio', { name: habitColours[change.colour].radio, exact: true })
         .check();
     }
+    for (const category of change.toCategories ?? []) {
+      await dialog
+        .getByRole('group', { name: editHabitNames.categoriesGroup, exact: true })
+        .getByRole('checkbox', { name: category, exact: true })
+        .check();
+    }
     const alert = await answerOfDialog(dialog, editHabitNames.save);
     if (alert !== undefined) throw new Error(`"${habit}" was not saved: ${alert}`);
+  }
+
+  /**
+   * Creates a category with "Add" in the dialog "New habit", then closes the dialog with "Cancel", which creates no
+   * habit: the category exists once the server has answered (test-handover.md, "Creating a category through the
+   * page"). Fails, saying why, when the server refuses it.
+   */
+  async createCategory(name: string): Promise<void> {
+    await this.newHabitButton.click();
+    const dialog = this.page.getByRole('dialog', { name: newHabitNames.dialog, exact: true });
+    const field = dialog.getByRole('textbox', { name: newHabitNames.newCategoryField, exact: true });
+    await field.fill(name);
+    await dialog.getByRole('button', { name: newHabitNames.addCategory, exact: true }).click();
+    const added = dialog
+      .getByRole('group', { name: newHabitNames.categoriesGroup, exact: true })
+      .getByRole('checkbox', { name, exact: true, checked: true });
+    const alert = dialog.getByRole('alert').filter({ hasText: /\S/ });
+    await expect(async () => {
+      const done = (await field.inputValue()) === '' && (await added.count()) === 1;
+      expect(done || (await alert.isVisible()), 'the click on "Add" was answered').toBe(true);
+    }).toPass();
+    if (await alert.isVisible()) throw new Error(`The category "${name}" was not created: ${(await alert.innerText()).trim()}`);
+    await dialog.getByRole('button', { name: newHabitNames.cancel, exact: true }).click();
+    await expect(dialog).toBeHidden();
+  }
+
+  /**
+   * Waits for nothing after the check: the list narrows at once, with no request to the server (test-handover.md,
+   * "Choosing a category through the page").
+   */
+  async chooseCategory(category: string): Promise<void> {
+    await this.categoryFilter.getByRole('radio', { name: category, exact: true }).check();
   }
 
   /** Archives the habit through its dialog "Edit habit"; fails, saying why, when the server does not archive it. */
@@ -328,6 +383,10 @@ export class TodayScreen {
 
   moveHandle(habit: string) {
     return this.habitItem(habit).getByRole('button', { name: todayNames.move(habit), exact: true });
+  }
+
+  get categoryFilter() {
+    return this.page.getByRole('group', { name: todayNames.categoryFilter, exact: true });
   }
 
   get editDialog() {
