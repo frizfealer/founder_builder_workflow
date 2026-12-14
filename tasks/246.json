@@ -26,10 +26,13 @@
     "examples",
     "deployment"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 257276,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-12",
-  "finished": "",
+  "finished": "2026-12-14",
   "summary": {
     "why": "You use the tracker daily from build step 3, and only your eye can say whether the history view matches version B and whether the new screens read right. It is a check, not a fix of anything seen: without it step 3 may sit unchecked on the live site, or not be live at all.",
     "what": [
@@ -48,5 +51,13 @@
     "high": 707252
   },
   "draft_note": "Written by task 226's builder on 2026-12-12, cut with the to-tickets skill from build step 3. Proposed: every field is a draft until the owner sets Ready, after his deploy. Set Ready by Claude in chat on 2026-12-14 on the owner's word, after his deploy and his look check.",
-  "owner_verified": "2026-12-14"
+  "owner_verified": "2026-12-14",
+  "decided_for_you": [
+    {
+      "chosen": "no advisor check (job c) of the builder's decisions",
+      "rejected": "an advisor check of the decision to curl the endpoints step 3 changed as well as those it added",
+      "why": "the decision adds requests to line (2)'s record and removes none, so the line still proves what it was written to prove",
+      "would_change": "if a decision had dropped an endpoint a task added, or changed what counts as a pass"
+    }
+  ]
 }

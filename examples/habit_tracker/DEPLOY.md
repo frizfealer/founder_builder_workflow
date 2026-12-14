@@ -46,7 +46,8 @@ signed out. The service's log showed `signed in, with Google`, `signed in, by a 
 while the sender is Resend's test sender.
 
 Slice 1 of build step 3 (tasks 234 and 235: creating habits, and the main screen in the look of version A) went live on
-2026-12-12 (task 236). Commit `98ac208` is live since then: the latest commit of the branch when you deployed it.
+2026-12-12 (task 236). Commit `98ac208` was live from then until build step 3 below: the latest commit of the branch
+when you deployed it.
 
 | Step | Who | Tool |
 | --- | --- | --- |
@@ -59,6 +60,24 @@ Slice 1 of build step 3 (tasks 234 and 235: creating habits, and the main screen
 The builder had no Render tool and could not read which commit Render shows as live; that it is `98ac208` rests on your
 report. The live product answering `POST /api/habits` at all, which no commit before task 234 did, shows it holds slice 1.
 The streak line under each habit's name, which version A shows, comes with slice 3 (task 240); you accepted that.
+
+All of build step 3 (tasks 234 to 245: creating habits, the history view in the look of version B, streaks, editing,
+archiving, ordering and categories) went live on 2026-12-14 (task 246). Commit `2884d64` is live since then: the tip of
+the branch `re-create-from-scratch` you pushed for this deploy. You did not read the commit off Render's page.
+
+| Step | Who | Tool |
+| --- | --- | --- |
+| Push the branch `re-create-from-scratch` at `2884d64` (step 2) | You | git |
+| Deploy it, which ran the migrations of step 3 first (step 6) | You, in your own session | Manual Deploy on the service's page in the Render Dashboard |
+| Check that `/api/health` shows `{"ok":true}`, `/api/test/clock` shows `{"error":"not found"}`, and each endpoint tasks 234, 237, 240, 242 and 244 added or changed answers 401 with no sign-in and changes nothing (`GET /api/today?category=`, task 244's change, was not curled; it reads the query only after the sign-in check) | Task 246's builder, with no Render tool and no key | `curl`; its output is `scenarios/records/246-live-curl.txt` |
+| Run the scenarios against the live address (step 5): "Sign-in is required" passed, and the 49 that need a sign-in, a stand-in, the movable clock or a test switch were left out | Task 246's builder | `LIVE_URL=https://habit-tracker-lxog.onrender.com npm test` in `scenarios/`; its output is `scenarios/records/246-live-run.txt` |
+| Sign in, compare the history view with `prototype/version-b.png`, and try the streak line, editing, archiving, ordering and categories; your habits and check-ins from before the deploy were there | You, in your browser | — |
+
+The steps that needed you were the push, the Manual Deploy and your look check. The builder had no Render tool and
+could not read which commit Render shows as live; that it is `2884d64` rests on your report of the commit you pushed.
+The live product answering `POST /api/categories` with 401, where a path with no route answers an HTML 404, shows it
+holds slice 5, the last of step 3. One finding of your look check is kept for the look round after step 3: on a phone
+the 90-day sheet is wider than the screen and scrolls sideways with no visible hint.
 
 ## What it costs each month
 
