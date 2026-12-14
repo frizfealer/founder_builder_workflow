@@ -7,8 +7,11 @@ changes product code, and `../web/`'s own tests stay the product builder's.
 
 Run from this folder, once `npm ci` has run here and in `../web/`, and `npx playwright install chromium` once:
 
-- `npm test`: each `@active` scenario on a product of its own, started with `npm run start:local` on a fresh
-  database and stopped after, which throws the database away. `@planned` scenarios are left out. A scenario's user
+- `npm test`: each `@active` scenario on a product of its own on a fresh database. The run builds the product once,
+  with `npm run build` in `../web/` before the first scenario (`global-setup.ts`; its output says `Built the product
+  once for this run`), and each scenario then starts that build with `npm run start:local:built`, which does not
+  build, and stops it after, which throws the database away (`../test-handover.md`, "Starting the product"). So never
+  build in `../web/` while a run is on. `@planned` scenarios are left out. A scenario's user
   signs in through the product's stand-in for Google, with the product's fixed user turned off (test-handover.md,
   "Sign-in"); the browser's time zone is New York's unless a scenario names one. Every account a scenario makes starts
   with no habit, as on the live product, and a scenario's Givens create the habits it names.
@@ -21,7 +24,8 @@ Run from this folder, once `npm ci` has run here and in `../web/`, and `npx play
   turns `@planned` into `@active` for each scenario it builds; earlier slices' scenarios are left out. It names each
   that passes there and exits 1 if any does: a scenario a slice built must fail before it. It exits 0 when none
   passes, and 2 when it cannot tell: a bad commit, a slice with no scenario, a failed install, or a scenario of the
-  slice that did not run.
+  slice that did not run. It builds that copy of the product once, as `npm test` does; a copy from before
+  `npm run start:local:built` existed (task 250) is built at each scenario's start, with `npm run start:local`.
 
 A scenario's screenshot after each tap, `after-tap-<n>.png`, and a failed scenario's screenshots and trace stay in
 `test-results/` until the next run of `npm test` or `npm run before-slice` (`npx playwright show-trace <trace.zip>`).

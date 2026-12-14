@@ -1,0 +1,690 @@
+Task 251, line (4): `npm run before-slice` against 1ddd707, the commit before task 240's merge (the first parent of
+merge bb1aab9), run by its builder on 2026-12-14 with the step code of commit 8124fc0 on branch task/251. The scenarios
+@active here and not there are now 16: the 5 of slice 3 and the 11 slices 4 and 5 added since record 241. That copy of
+the product has no `npm run start:local:built`, so the run says so and each scenario's start builds it with
+`npm run start:local`, as before this change. Each of slice 3's five fails at the first step that reads the streak line,
+as in record 241-before-slice.txt. It ends with "Scenarios that pass there: none" and exit code 0.
+Command, in examples/habit_tracker/scenarios: npm run before-slice -- 1ddd7077751dee4c3f5bebf7f8c85a3d0966a09b
+Its output, unchanged, and the exit code after it:
+
+
+> before-slice
+> node before-slice.mjs 1ddd7077751dee4c3f5bebf7f8c85a3d0966a09b
+
+The slice's scenarios, @active here and not at 1ddd7077751dee4c3f5bebf7f8c85a3d0966a09b: 16.
+  - A marked past day counts in the streak
+  - The current streak counts days in a row that end today
+  - An unfinished day does not break the streak
+  - A day not done before today breaks the streak
+  - The best streak is shown beside the current streak
+  - A user edits a habit's name and colour
+  - The tracking mode is fixed when the habit is created
+  - Archiving hides a habit and keeps its history
+  - A user drags habits into the order they want
+  - Without a confirmation nothing is deleted
+  - A habit that is not archived cannot be deleted
+  - A user puts a habit in a category from the ready-made list
+  - The ready-made list has twelve categories
+  - A user creates a category and puts a habit in it
+  - A habit can be in several categories
+  - Choosing a category shows only the habits in it
+
+added 128 packages in 3s
+The product at /var/folders/hb/79cr56vn3538zpsrk8nznlr40000gn/T/habit-before-slice-v9DsVZ/examples/habit_tracker/web has no `npm run start:local:built`: each scenario's start builds it.
+
+Running 16 tests using 1 worker
+
+  ✘   1 .features-gen/04-past-days.feature.spec.js:25:3 › 4. A user marks or clears a past day › A marked past day counts in the streak @active @uc4 @uc5 @rule3 (6.0s)
+  ✘   2 .features-gen/05-streaks.feature.spec.js:12:3 › 5. A user sees a habit's current and best streak › The current streak counts days in a row that end today @active @uc5 @rule3 (5.7s)
+  ✘   3 .features-gen/05-streaks.feature.spec.js:17:3 › 5. A user sees a habit's current and best streak › An unfinished day does not break the streak @active @uc5 @rule3 (5.7s)
+  ✘   4 .features-gen/05-streaks.feature.spec.js:23:3 › 5. A user sees a habit's current and best streak › A day not done before today breaks the streak @active @uc5 @rule3 (5.7s)
+  ✘   5 .features-gen/05-streaks.feature.spec.js:29:3 › 5. A user sees a habit's current and best streak › The best streak is shown beside the current streak @active @uc5 @rule13 (6.1s)
+  ✘   6 .features-gen/06-edit-archive-reorder-delete.feature.spec.js:11:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A user edits a habit's name and colour @active @uc6 (1.0m)
+  ✘   7 .features-gen/06-edit-archive-reorder-delete.feature.spec.js:18:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › The tracking mode is fixed when the habit is created @active @uc6 @rule5c (1.0m)
+  ✘   8 .features-gen/06-edit-archive-reorder-delete.feature.spec.js:25:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › Archiving hides a habit and keeps its history @active @uc6 (1.0m)
+  ✘   9 .features-gen/06-edit-archive-reorder-delete.feature.spec.js:37:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A user drags habits into the order they want @active @uc6 (1.0m)
+  ✘  10 .features-gen/06-edit-archive-reorder-delete.feature.spec.js:45:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › Without a confirmation nothing is deleted @active @uc6 @rule14 (514ms)
+  ✘  11 .features-gen/06-edit-archive-reorder-delete.feature.spec.js:52:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A habit that is not archived cannot be deleted @active @uc6 @rule14 (1.0m)
+  ✘  12 .features-gen/13-categories.feature.spec.js:11:3 › 13. A user puts a habit in one or several categories › A user puts a habit in a category from the ready-made list @active @uc13 (539ms)
+  ✘  13 .features-gen/13-categories.feature.spec.js:16:3 › 13. A user puts a habit in one or several categories › The ready-made list has twelve categories @active @uc13 (1.0m)
+  ✘  14 .features-gen/13-categories.feature.spec.js:21:3 › 13. A user puts a habit in one or several categories › A user creates a category and puts a habit in it @active @uc13 (1.0m)
+  ✘  15 .features-gen/13-categories.feature.spec.js:27:3 › 13. A user puts a habit in one or several categories › A habit can be in several categories @active @uc13 (494ms)
+  ✘  16 .features-gen/13-categories.feature.spec.js:33:3 › 13. A user puts a habit in one or several categories › Choosing a category shows only the habits in it @active @uc13 (547ms)
+
+
+  1) .features-gen/04-past-days.feature.spec.js:25:3 › 4. A user marks or clears a past day › A marked past day counts in the streak @active @uc4 @uc5 @rule3 › And the current streak of "Read" is 1 
+
+    Error: the streak line of "Read"
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - the streak line of "Read" getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/) with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/)
+
+
+       at ../steps/thens/streaks.ts:27
+
+      25 |
+      26 | async function expectShownStreak(screen: TodayScreen, habit: string, which: keyof Streak, value: number): Promise<void> {
+    > 27 |   await expect(screen.streakLine(habit), `the streak line of "${habit}"`).toBeVisible();
+         |                                                                           ^
+      28 |   await expect
+      29 |     .poll(async () => (await shownStreak(screen, habit))?.[which], { message: `the ${which} streak of "${habit}"` })
+      30 |     .toBe(value);
+        at expectShownStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/thens/streaks.ts:27:75)
+        at expectCurrentStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/thens/streaks.ts:34:9)
+        at look (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/streaks.steps.ts:45:40)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/tracker.ts:96:40
+        at HabitTracker.inNewTab (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/tracker.ts:90:5)
+        at HabitTracker.lookAfresh (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/tracker.ts:96:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/streaks.steps.ts:45:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/04-past-days.feature.spec.js:29:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/04-past-days.feature-4-A-u-e7f23-st-day-counts-in-the-streak/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/04-past-days.feature-4-A-u-e7f23-st-day-counts-in-the-streak/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/04-past-days.feature-4-A-u-e7f23-st-day-counts-in-the-streak/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/04-past-days.feature-4-A-u-e7f23-st-day-counts-in-the-streak/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/04-past-days.feature-4-A-u-e7f23-st-day-counts-in-the-streak/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) .features-gen/05-streaks.feature.spec.js:12:3 › 5. A user sees a habit's current and best streak › The current streak counts days in a row that end today @active @uc5 @rule3 › Then the current streak of "Read" is 4 
+
+    Error: the streak line of "Read"
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - the streak line of "Read" getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/) with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/)
+
+
+       at ../steps/thens/streaks.ts:27
+
+      25 |
+      26 | async function expectShownStreak(screen: TodayScreen, habit: string, which: keyof Streak, value: number): Promise<void> {
+    > 27 |   await expect(screen.streakLine(habit), `the streak line of "${habit}"`).toBeVisible();
+         |                                                                           ^
+      28 |   await expect
+      29 |     .poll(async () => (await shownStreak(screen, habit))?.[which], { message: `the ${which} streak of "${habit}"` })
+      30 |     .toBe(value);
+        at expectShownStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/thens/streaks.ts:27:75)
+        at expectCurrentStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/thens/streaks.ts:34:9)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/thens/streaks.ts:38:9)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/05-streaks.feature.spec.js:14:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-8e1ab-ays-in-a-row-that-end-today/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/05-streaks.feature-5-A-use-8e1ab-ays-in-a-row-that-end-today/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-8e1ab-ays-in-a-row-that-end-today/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/05-streaks.feature-5-A-use-8e1ab-ays-in-a-row-that-end-today/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) .features-gen/05-streaks.feature.spec.js:17:3 › 5. A user sees a habit's current and best streak › An unfinished day does not break the streak @active @uc5 @rule3 › Then the current streak of "Read" is 3 
+
+    Error: the streak line of "Read"
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - the streak line of "Read" getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/) with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/)
+
+
+       at ../steps/thens/streaks.ts:27
+
+      25 |
+      26 | async function expectShownStreak(screen: TodayScreen, habit: string, which: keyof Streak, value: number): Promise<void> {
+    > 27 |   await expect(screen.streakLine(habit), `the streak line of "${habit}"`).toBeVisible();
+         |                                                                           ^
+      28 |   await expect
+      29 |     .poll(async () => (await shownStreak(screen, habit))?.[which], { message: `the ${which} streak of "${habit}"` })
+      30 |     .toBe(value);
+        at expectShownStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/thens/streaks.ts:27:75)
+        at expectCurrentStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/thens/streaks.ts:34:9)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/thens/streaks.ts:38:9)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/05-streaks.feature.spec.js:20:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-3cb78-y-does-not-break-the-streak/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/05-streaks.feature-5-A-use-3cb78-y-does-not-break-the-streak/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-3cb78-y-does-not-break-the-streak/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/05-streaks.feature-5-A-use-3cb78-y-does-not-break-the-streak/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) .features-gen/05-streaks.feature.spec.js:23:3 › 5. A user sees a habit's current and best streak › A day not done before today breaks the streak @active @uc5 @rule3 › Then the current streak of "Read" is 0 
+
+    Error: the streak line of "Read"
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - the streak line of "Read" getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/) with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/)
+
+
+       at ../steps/thens/streaks.ts:27
+
+      25 |
+      26 | async function expectShownStreak(screen: TodayScreen, habit: string, which: keyof Streak, value: number): Promise<void> {
+    > 27 |   await expect(screen.streakLine(habit), `the streak line of "${habit}"`).toBeVisible();
+         |                                                                           ^
+      28 |   await expect
+      29 |     .poll(async () => (await shownStreak(screen, habit))?.[which], { message: `the ${which} streak of "${habit}"` })
+      30 |     .toBe(value);
+        at expectShownStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/thens/streaks.ts:27:75)
+        at expectCurrentStreak (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/thens/streaks.ts:34:9)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/thens/streaks.ts:38:9)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/05-streaks.feature.spec.js:26:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-697e6-ore-today-breaks-the-streak/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/05-streaks.feature-5-A-use-697e6-ore-today-breaks-the-streak/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-697e6-ore-today-breaks-the-streak/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/05-streaks.feature-5-A-use-697e6-ore-today-breaks-the-streak/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) .features-gen/05-streaks.feature.spec.js:29:3 › 5. A user sees a habit's current and best streak › The best streak is shown beside the current streak @active @uc5 @rule13 › When the user sees the current streak of "Read" 
+
+    Error: the streak line of "Read"
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/)
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - the streak line of "Read" getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/) with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByText(/\d+ days? in a row, best run \d+$/)
+
+
+       at ../steps/streaks.steps.ts:50
+
+      48 | When('the user sees the current streak of {string}', async ({ tracker }, habit: string) => {
+      49 |   const screen = await tracker.mainScreen();
+    > 50 |   await expect(screen.streakLine(habit), `the streak line of "${habit}"`).toBeVisible();
+         |                                                                           ^
+      51 | });
+      52 |
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/streaks.steps.ts:50:75)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/05-streaks.feature.spec.js:33:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-0d526-n-beside-the-current-streak/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/05-streaks.feature-5-A-use-0d526-n-beside-the-current-streak/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/05-streaks.feature-5-A-use-0d526-n-beside-the-current-streak/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/05-streaks.feature-5-A-use-0d526-n-beside-the-current-streak/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) .features-gen/06-edit-archive-reorder-delete.feature.spec.js:11:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A user edits a habit's name and colour @active @uc6 › When the user changes the name of "Read" to "Read a book" and its colour to blue 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByRole('button', { name: 'Edit Read', exact: true })
+
+
+       at ../steps/screens.ts:224
+
+      222 |   /** Clicks the habit's "Edit" and waits for its dialog "Edit habit", which it gives back, open. */
+      223 |   async openEditDialog(habit: string): Promise<Locator> {
+    > 224 |     await this.habitItem(habit).getByRole('button', { name: todayNames.edit(habit), exact: true }).click();
+          |                                                                                                    ^
+      225 |     const dialog = this.editDialog;
+      226 |     await expect(dialog).toBeVisible();
+      227 |     return dialog;
+        at TodayChecks.openEditDialog (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/screens.ts:224:100)
+        at TodayChecks.editHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/screens.ts:235:31)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/edit-archive.steps.ts:36:40)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/06-edit-archive-reorder-delete.feature.spec.js:13:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-98f9b-s-a-habit-s-name-and-colour/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/06-edit-archive-reorder-de-98f9b-s-a-habit-s-name-and-colour/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-98f9b-s-a-habit-s-name-and-colour/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/06-edit-archive-reorder-de-98f9b-s-a-habit-s-name-and-colour/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) .features-gen/06-edit-archive-reorder-delete.feature.spec.js:18:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › The tracking mode is fixed when the habit is created @active @uc6 @rule5c › When the user edits "Read" 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByRole('button', { name: 'Edit Read', exact: true })
+
+
+       at ../steps/screens.ts:224
+
+      222 |   /** Clicks the habit's "Edit" and waits for its dialog "Edit habit", which it gives back, open. */
+      223 |   async openEditDialog(habit: string): Promise<Locator> {
+    > 224 |     await this.habitItem(habit).getByRole('button', { name: todayNames.edit(habit), exact: true }).click();
+          |                                                                                                    ^
+      225 |     const dialog = this.editDialog;
+      226 |     await expect(dialog).toBeVisible();
+      227 |     return dialog;
+        at TodayChecks.openEditDialog (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/screens.ts:224:100)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/edit-archive.steps.ts:42:38)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/06-edit-archive-reorder-delete.feature.spec.js:20:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-7ac2c-d-when-the-habit-is-created/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/06-edit-archive-reorder-de-7ac2c-d-when-the-habit-is-created/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-7ac2c-d-when-the-habit-is-created/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/06-edit-archive-reorder-de-7ac2c-d-when-the-habit-is-created/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) .features-gen/06-edit-archive-reorder-delete.feature.spec.js:25:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › Archiving hides a habit and keeps its history @active @uc6 › When the user archives "Stretch" 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Stretch', exact: true }) }).getByRole('button', { name: 'Edit Stretch', exact: true })
+
+
+       at ../steps/screens.ts:224
+
+      222 |   /** Clicks the habit's "Edit" and waits for its dialog "Edit habit", which it gives back, open. */
+      223 |   async openEditDialog(habit: string): Promise<Locator> {
+    > 224 |     await this.habitItem(habit).getByRole('button', { name: todayNames.edit(habit), exact: true }).click();
+          |                                                                                                    ^
+      225 |     const dialog = this.editDialog;
+      226 |     await expect(dialog).toBeVisible();
+      227 |     return dialog;
+        at TodayChecks.openEditDialog (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/screens.ts:224:100)
+        at TodayChecks.archive (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/screens.ts:289:51)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/edit-archive.steps.ts:46:38)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/06-edit-archive-reorder-delete.feature.spec.js:28:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-bb561-habit-and-keeps-its-history/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/06-edit-archive-reorder-de-bb561-habit-and-keeps-its-history/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-bb561-habit-and-keeps-its-history/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/06-edit-archive-reorder-de-bb561-habit-and-keeps-its-history/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) .features-gen/06-edit-archive-reorder-delete.feature.spec.js:37:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A user drags habits into the order they want @active @uc6 › When the user drags "Water" to the top of the list of today's habits 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.dragTo: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Water', exact: true }) }).getByRole('button', { name: 'Move Water', exact: true })
+
+
+       at ../steps/screens.ts:301
+
+      299 |     const before = await this.habitItems.allInnerTexts();
+      300 |     const handle = this.moveHandle(habit);
+    > 301 |     await handle.dragTo(this.habitItems.first(), { targetPosition: { x: 30, y: 2 } });
+          |                  ^
+      302 |     await expect(async () => {
+      303 |       const moved = JSON.stringify(await this.habitItems.allInnerTexts()) !== JSON.stringify(before);
+      304 |       const message = (await this.status.innerText()).trim();
+        at TodayChecks.dragToTop (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/screens.ts:301:18)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/edit-archive.steps.ts:57:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/06-edit-archive-reorder-delete.feature.spec.js:39:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-02df4-ts-into-the-order-they-want/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/06-edit-archive-reorder-de-02df4-ts-into-the-order-they-want/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-02df4-ts-into-the-order-they-want/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/06-edit-archive-reorder-de-02df4-ts-into-the-order-they-want/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10) .features-gen/06-edit-archive-reorder-delete.feature.spec.js:45:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › Without a confirmation nothing is deleted @active @uc6 @rule14 › Given the user has an archived habit "Stretch" 
+
+    Error: POST /api/habits/70592892-dec5-4c05-81cd-4881f5bc6314/archive answered 404: <!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/2qzw1sp23eu8a.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/3b2e2hlmp0878.js"/><script src="/_next/static/chunks/2mq-pu4_mzyzw.js" async=""></script><script src="/_next/static/chunks/22iga-p4b4t_d.js" async=""></script><script src="/_next/static/chunks/0rv3z29efv-iz.js" async=""></script><script src="/_next/static/chunks/turbopack-27u243h3tbor7.js" async=""></script><script src="/_next/static/chunks/3gn8tobloa-jd.js" async=""></script><meta name="robots" content="noindex"/><title>404: This page could not be found.</title><title>Habit tracker</title><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><div style="font-family:system-ui,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;;height:100vh;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center"><div><style>body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}</style><h1 class="next-error-h1" style="display:inline-block;margin:0 20px 0 0;padding:0 23px 0 0;font-size:24px;font-weight:500;vertical-align:top;line-height:49px">404</h1><div style="display:inline-block"><h2 style="font-size:14px;font-weight:400;line-height:49px;margin:0">This page could not be found.</h2></div></div></div><!--$--><!--/$--><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/3b2e2hlmp0878.js","static/chunks/2mq-pu4_mzyzw.js","static/chunks/22iga-p4b4t_d.js","static/chunks/0rv3z29efv-iz.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/3b2e2hlmp0878.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/3gn8tobloa-jd.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n8:I[97367,[\"$2\"],\"OutletBoundary\"]\n9:\"$Sreact.suspense\"\nb:\"ViewportBoundary\"\nc:I[97367,[\"$2\"],\"$b\"]\ne:\"MetadataBoundary\"\nf:I[97367,[\"$2\"],\"$e\"]\n11:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/2qzw1sp23eu8a.css\",\"style\"]\n6:X\n7:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:1:props:style\",\"children\":404}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"}]}]]}]}]],null,[\"$\",\"$L8\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@a\"}]}]]}],\"p\":false,\"v\":null}}]]\n5:[[\"children\",{\"s\":\"/_not-found\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$6\"},\"c\":\"$Q7\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"_not-found\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/2qzw1sp23eu8a.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3gn8tobloa-jd.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"children\":[\"$\",\"body\",null,{\"children\":[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[[\"$\",\"meta\",null,{\"name\":\"robots\",\"content\":\"noindex\"}],[\"$\",\"$Lc\",null,{\"children\":\"$Ld\"}],[\"$\",\"$Lf\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L10\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$11\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/2qzw1sp23eu8a.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"s84EkkKUjS_3X1VbBIOtq\"}\n"])</script><script>self.__next_f.push([1,"6:C\nd:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"a:null\n10:[[\"$\",\"title\",\"0\",{\"children\":\"Habit tracker\"}]]\n"])</script></body></html>
+
+       at ../steps/product.ts:220
+
+      218 |     const response = await this.request.fetch(new URL(path, this.url).href, { method, data: body });
+      219 |     const text = await response.text();
+    > 220 |     if (!response.ok()) throw new Error(`${method} ${path} answered ${response.status()}: ${text}`);
+          |                               ^
+      221 |     return JSON.parse(text) as T;
+      222 |   }
+      223 |
+        at UserApi.call (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/product.ts:220:31)
+        at UserApi.archive (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/product.ts:170:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/edit-archive.steps.ts:30:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/06-edit-archive-reorder-delete.feature.spec.js:46:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-73680-irmation-nothing-is-deleted/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/06-edit-archive-reorder-de-73680-irmation-nothing-is-deleted/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-73680-irmation-nothing-is-deleted/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/06-edit-archive-reorder-de-73680-irmation-nothing-is-deleted/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  11) .features-gen/06-edit-archive-reorder-delete.feature.spec.js:52:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A habit that is not archived cannot be deleted @active @uc6 @rule14 › Then the user cannot delete "Read" 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByRole('button', { name: 'Edit Read', exact: true })
+
+
+       at ../steps/screens.ts:224
+
+      222 |   /** Clicks the habit's "Edit" and waits for its dialog "Edit habit", which it gives back, open. */
+      223 |   async openEditDialog(habit: string): Promise<Locator> {
+    > 224 |     await this.habitItem(habit).getByRole('button', { name: todayNames.edit(habit), exact: true }).click();
+          |                                                                                                    ^
+      225 |     const dialog = this.editDialog;
+      226 |     await expect(dialog).toBeVisible();
+      227 |     return dialog;
+        at TodayChecks.openEditDialog (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/screens.ts:224:100)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/thens/edit-archive.ts:165:33
+        at HabitTracker.inNewTab (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/tracker.ts:90:5)
+        at HabitTracker.lookAfresh (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/tracker.ts:96:5)
+        at expectCannotDelete (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/thens/edit-archive.ts:162:3)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/thens/edit-archive.ts:223:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/06-edit-archive-reorder-delete.feature.spec.js:54:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-41941--archived-cannot-be-deleted/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-41941--archived-cannot-be-deleted/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/06-edit-archive-reorder-de-41941--archived-cannot-be-deleted/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/06-edit-archive-reorder-de-41941--archived-cannot-be-deleted/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/06-edit-archive-reorder-de-41941--archived-cannot-be-deleted/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  12) .features-gen/13-categories.feature.spec.js:11:3 › 13. A user puts a habit in one or several categories › A user puts a habit in a category from the ready-made list @active @uc13 › When the user puts "Read" in the category "study" from the ready-made list 
+
+    TypeError: Cannot read properties of undefined (reading 'filter')
+
+       at ../steps/categories.steps.ts:9
+
+       7 | /** Fails unless the category is one of the ready-made list, as a sentence that picks it "from the ready-made list" says. */
+       8 | async function expectReadyMade(tracker: HabitTracker, category: string): Promise<void> {
+    >  9 |   const readyMade = (await tracker.api.today()).categories.filter((c) => c.readyMade).map((c) => c.name);
+         |                                                            ^
+      10 |   expect(readyMade, 'the ready-made list').toContain(category);
+      11 | }
+      12 |
+        at expectReadyMade (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/categories.steps.ts:9:60)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/categories.steps.ts:50:5)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/13-categories.feature.spec.js:12:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-8719a-ry-from-the-ready-made-list/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/13-categories.feature-13-A-8719a-ry-from-the-ready-made-list/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-8719a-ry-from-the-ready-made-list/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/13-categories.feature-13-A-8719a-ry-from-the-ready-made-list/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  13) .features-gen/13-categories.feature.spec.js:16:3 › 13. A user puts a habit in one or several categories › The ready-made list has twelve categories @active @uc13 › When the user chooses a category for "Read" 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }).getByRole('button', { name: 'Edit Read', exact: true })
+
+
+       at ../steps/screens.ts:224
+
+      222 |   /** Clicks the habit's "Edit" and waits for its dialog "Edit habit", which it gives back, open. */
+      223 |   async openEditDialog(habit: string): Promise<Locator> {
+    > 224 |     await this.habitItem(habit).getByRole('button', { name: todayNames.edit(habit), exact: true }).click();
+          |                                                                                                    ^
+      225 |     const dialog = this.editDialog;
+      226 |     await expect(dialog).toBeVisible();
+      227 |     return dialog;
+        at TodayChecks.openEditDialog (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/screens.ts:224:100)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/categories.steps.ts:69:38)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/13-categories.feature.spec.js:17:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-5acf0--list-has-twelve-categories/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/13-categories.feature-13-A-5acf0--list-has-twelve-categories/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-5acf0--list-has-twelve-categories/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/13-categories.feature-13-A-5acf0--list-has-twelve-categories/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  14) .features-gen/13-categories.feature.spec.js:21:3 › 13. A user puts a habit in one or several categories › A user creates a category and puts a habit in it @active @uc13 › When the user creates the category "Languages" 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.fill: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog', { name: 'New habit', exact: true }).getByRole('textbox', { name: 'New category', exact: true })
+
+
+       at ../steps/screens.ts:264
+
+      262 |     const dialog = this.page.getByRole('dialog', { name: newHabitNames.dialog, exact: true });
+      263 |     const field = dialog.getByRole('textbox', { name: newHabitNames.newCategoryField, exact: true });
+    > 264 |     await field.fill(name);
+          |                 ^
+      265 |     await dialog.getByRole('button', { name: newHabitNames.addCategory, exact: true }).click();
+      266 |     const added = dialog
+      267 |       .getByRole('group', { name: newHabitNames.categoriesGroup, exact: true })
+        at TodayChecks.createCategory (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/screens.ts:264:17)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/categories.steps.ts:73:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/13-categories.feature.spec.js:22:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-dbe92-gory-and-puts-a-habit-in-it/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/13-categories.feature-13-A-dbe92-gory-and-puts-a-habit-in-it/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-dbe92-gory-and-puts-a-habit-in-it/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/13-categories.feature-13-A-dbe92-gory-and-puts-a-habit-in-it/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  15) .features-gen/13-categories.feature.spec.js:27:3 › 13. A user puts a habit in one or several categories › A habit can be in several categories @active @uc13 › Given the user has created the category "Languages" 
+
+    Error: POST /api/categories answered 404: <!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/2qzw1sp23eu8a.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/3b2e2hlmp0878.js"/><script src="/_next/static/chunks/2mq-pu4_mzyzw.js" async=""></script><script src="/_next/static/chunks/22iga-p4b4t_d.js" async=""></script><script src="/_next/static/chunks/0rv3z29efv-iz.js" async=""></script><script src="/_next/static/chunks/turbopack-27u243h3tbor7.js" async=""></script><script src="/_next/static/chunks/3gn8tobloa-jd.js" async=""></script><meta name="robots" content="noindex"/><title>404: This page could not be found.</title><title>Habit tracker</title><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><div style="font-family:system-ui,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;;height:100vh;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center"><div><style>body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}</style><h1 class="next-error-h1" style="display:inline-block;margin:0 20px 0 0;padding:0 23px 0 0;font-size:24px;font-weight:500;vertical-align:top;line-height:49px">404</h1><div style="display:inline-block"><h2 style="font-size:14px;font-weight:400;line-height:49px;margin:0">This page could not be found.</h2></div></div></div><!--$--><!--/$--><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/3b2e2hlmp0878.js","static/chunks/2mq-pu4_mzyzw.js","static/chunks/22iga-p4b4t_d.js","static/chunks/0rv3z29efv-iz.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/3b2e2hlmp0878.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/3gn8tobloa-jd.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n8:I[97367,[\"$2\"],\"OutletBoundary\"]\n9:\"$Sreact.suspense\"\nb:\"ViewportBoundary\"\nc:I[97367,[\"$2\"],\"$b\"]\ne:\"MetadataBoundary\"\nf:I[97367,[\"$2\"],\"$e\"]\n11:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/2qzw1sp23eu8a.css\",\"style\"]\n6:X\n7:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:1:props:style\",\"children\":404}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"}]}]]}]}]],null,[\"$\",\"$L8\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@a\"}]}]]}],\"p\":false,\"v\":null}}]]\n5:[[\"children\",{\"s\":\"/_not-found\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$6\"},\"c\":\"$Q7\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"_not-found\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/2qzw1sp23eu8a.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3gn8tobloa-jd.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"children\":[\"$\",\"body\",null,{\"children\":[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[[\"$\",\"meta\",null,{\"name\":\"robots\",\"content\":\"noindex\"}],[\"$\",\"$Lc\",null,{\"children\":\"$Ld\"}],[\"$\",\"$Lf\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L10\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$11\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/2qzw1sp23eu8a.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"dLByHn5vhfuxky0kDda1X\"}\n"])</script><script>self.__next_f.push([1,"6:C\nd:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"a:null\n10:[[\"$\",\"title\",\"0\",{\"children\":\"Habit tracker\"}]]\n"])</script></body></html>
+
+       at ../steps/product.ts:220
+
+      218 |     const response = await this.request.fetch(new URL(path, this.url).href, { method, data: body });
+      219 |     const text = await response.text();
+    > 220 |     if (!response.ok()) throw new Error(`${method} ${path} answered ${response.status()}: ${text}`);
+          |                               ^
+      221 |     return JSON.parse(text) as T;
+      222 |   }
+      223 |
+        at UserApi.call (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/product.ts:220:31)
+        at UserApi.createCategory (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/product.ts:205:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/categories.steps.ts:34:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/13-categories.feature.spec.js:28:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-15192-an-be-in-several-categories/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/13-categories.feature-13-A-15192-an-be-in-several-categories/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-15192-an-be-in-several-categories/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/13-categories.feature-13-A-15192-an-be-in-several-categories/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  16) .features-gen/13-categories.feature.spec.js:33:3 › 13. A user puts a habit in one or several categories › Choosing a category shows only the habits in it @active @uc13 › And only "Read" is in the category "Languages" 
+
+    Error: POST /api/categories answered 404: <!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/2qzw1sp23eu8a.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/3b2e2hlmp0878.js"/><script src="/_next/static/chunks/2mq-pu4_mzyzw.js" async=""></script><script src="/_next/static/chunks/22iga-p4b4t_d.js" async=""></script><script src="/_next/static/chunks/0rv3z29efv-iz.js" async=""></script><script src="/_next/static/chunks/turbopack-27u243h3tbor7.js" async=""></script><script src="/_next/static/chunks/3gn8tobloa-jd.js" async=""></script><meta name="robots" content="noindex"/><title>404: This page could not be found.</title><title>Habit tracker</title><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><div style="font-family:system-ui,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;;height:100vh;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center"><div><style>body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}</style><h1 class="next-error-h1" style="display:inline-block;margin:0 20px 0 0;padding:0 23px 0 0;font-size:24px;font-weight:500;vertical-align:top;line-height:49px">404</h1><div style="display:inline-block"><h2 style="font-size:14px;font-weight:400;line-height:49px;margin:0">This page could not be found.</h2></div></div></div><!--$--><!--/$--><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/3b2e2hlmp0878.js","static/chunks/2mq-pu4_mzyzw.js","static/chunks/22iga-p4b4t_d.js","static/chunks/0rv3z29efv-iz.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/3b2e2hlmp0878.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/3gn8tobloa-jd.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n8:I[97367,[\"$2\"],\"OutletBoundary\"]\n9:\"$Sreact.suspense\"\nb:\"ViewportBoundary\"\nc:I[97367,[\"$2\"],\"$b\"]\ne:\"MetadataBoundary\"\nf:I[97367,[\"$2\"],\"$e\"]\n11:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/2qzw1sp23eu8a.css\",\"style\"]\n6:X\n7:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:1:props:style\",\"children\":404}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"}]}]]}]}]],null,[\"$\",\"$L8\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@a\"}]}]]}],\"p\":false,\"v\":null}}]]\n5:[[\"children\",{\"s\":\"/_not-found\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$6\"},\"c\":\"$Q7\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"_not-found\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/2qzw1sp23eu8a.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3gn8tobloa-jd.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"children\":[\"$\",\"body\",null,{\"children\":[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[[\"$\",\"meta\",null,{\"name\":\"robots\",\"content\":\"noindex\"}],[\"$\",\"$Lc\",null,{\"children\":\"$Ld\"}],[\"$\",\"$Lf\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L10\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$11\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/2qzw1sp23eu8a.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"R395YZ8wdDB57b_93rSR0\"}\n"])</script><script>self.__next_f.push([1,"6:C\nd:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"a:null\n10:[[\"$\",\"title\",\"0\",{\"children\":\"Habit tracker\"}]]\n"])</script></body></html>
+
+       at ../steps/product.ts:220
+
+      218 |     const response = await this.request.fetch(new URL(path, this.url).href, { method, data: body });
+      219 |     const text = await response.text();
+    > 220 |     if (!response.ok()) throw new Error(`${method} ${path} answered ${response.status()}: ${text}`);
+          |                               ^
+      221 |     return JSON.parse(text) as T;
+      222 |   }
+      223 |
+        at UserApi.call (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/product.ts:220:31)
+        at UserApi.createCategory (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/product.ts:205:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/steps/categories.steps.ts:39:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-251/examples/habit_tracker/scenarios/.features-gen/13-categories.feature.spec.js:35:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-0eaea-shows-only-the-habits-in-it/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/13-categories.feature-13-A-0eaea-shows-only-the-habits-in-it/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-0eaea-shows-only-the-habits-in-it/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/13-categories.feature-13-A-0eaea-shows-only-the-habits-in-it/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  16 failed
+    .features-gen/04-past-days.feature.spec.js:25:3 › 4. A user marks or clears a past day › A marked past day counts in the streak @active @uc4 @uc5 @rule3 
+    .features-gen/05-streaks.feature.spec.js:12:3 › 5. A user sees a habit's current and best streak › The current streak counts days in a row that end today @active @uc5 @rule3 
+    .features-gen/05-streaks.feature.spec.js:17:3 › 5. A user sees a habit's current and best streak › An unfinished day does not break the streak @active @uc5 @rule3 
+    .features-gen/05-streaks.feature.spec.js:23:3 › 5. A user sees a habit's current and best streak › A day not done before today breaks the streak @active @uc5 @rule3 
+    .features-gen/05-streaks.feature.spec.js:29:3 › 5. A user sees a habit's current and best streak › The best streak is shown beside the current streak @active @uc5 @rule13 
+    .features-gen/06-edit-archive-reorder-delete.feature.spec.js:11:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A user edits a habit's name and colour @active @uc6 
+    .features-gen/06-edit-archive-reorder-delete.feature.spec.js:18:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › The tracking mode is fixed when the habit is created @active @uc6 @rule5c 
+    .features-gen/06-edit-archive-reorder-delete.feature.spec.js:25:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › Archiving hides a habit and keeps its history @active @uc6 
+    .features-gen/06-edit-archive-reorder-delete.feature.spec.js:37:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A user drags habits into the order they want @active @uc6 
+    .features-gen/06-edit-archive-reorder-delete.feature.spec.js:45:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › Without a confirmation nothing is deleted @active @uc6 @rule14 
+    .features-gen/06-edit-archive-reorder-delete.feature.spec.js:52:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A habit that is not archived cannot be deleted @active @uc6 @rule14 
+    .features-gen/13-categories.feature.spec.js:11:3 › 13. A user puts a habit in one or several categories › A user puts a habit in a category from the ready-made list @active @uc13 
+    .features-gen/13-categories.feature.spec.js:16:3 › 13. A user puts a habit in one or several categories › The ready-made list has twelve categories @active @uc13 
+    .features-gen/13-categories.feature.spec.js:21:3 › 13. A user puts a habit in one or several categories › A user creates a category and puts a habit in it @active @uc13 
+    .features-gen/13-categories.feature.spec.js:27:3 › 13. A user puts a habit in one or several categories › A habit can be in several categories @active @uc13 
+    .features-gen/13-categories.feature.spec.js:33:3 › 13. A user puts a habit in one or several categories › Choosing a category shows only the habits in it @active @uc13 
+
+Scenarios run against 1ddd7077751dee4c3f5bebf7f8c85a3d0966a09b (1ddd707): 16.
+Scenarios that pass there: none
+Screenshots and traces of this run: test-results/.
+exit code: 0

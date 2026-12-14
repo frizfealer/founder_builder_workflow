@@ -24,10 +24,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 342345,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-13",
-  "finished": "",
+  "finished": "2026-12-14",
   "summary": {
     "why": "Verification of the habit tracker got about 2 minutes slower at task 242, measured from the saved verify output: one run of the 39 browser scenarios went from 3.4 to 5.6 minutes because each scenario builds the product again. If this is not done, every verify pass and every builder's own test run pays that time, and it grows with each slice.",
     "what": [
@@ -44,5 +47,19 @@
     "low": 396708,
     "high": 1008947
   },
-  "draft_note": "Drafted by Claude in chat on 2026-12-13 on the owner's word ('yes to all', thread 'Check if verification step slowed down') and written into tasks/ after the run of 2026-12-13 12:59 ended. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-14 on the owner's word ('set ready'), after the run of task 246 ended."
+  "draft_note": "Drafted by Claude in chat on 2026-12-13 on the owner's word ('yes to all', thread 'Check if verification step slowed down') and written into tasks/ after the run of 2026-12-13 12:59 ended. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-14 on the owner's word ('set ready'), after the run of task 246 ended.",
+  "decided_for_you": [
+    {
+      "chosen": "no advisor check (job c) of the builder's decisions",
+      "rejected": "an advisor check of the fallback that lets an older copy without start:local:built build at each start",
+      "why": "the fallback keeps npm run before-slice working as line (4) asks and changes no line's measure, inputs or pass",
+      "would_change": "if a decision had changed which scenarios count, the time limit, or what line (4) compares"
+    },
+    {
+      "chosen": "the reviewer's finding that the builder's check counts only the global setup's build line stays in tasks/reviews/251-1.md",
+      "rejected": "putting it on the fix pass",
+      "why": "it names no file of the branch, and the reviewer's own command for line (1), which checks every scenario started after the one build, ran and passed in its place",
+      "would_change": "if the builder's check were kept as the only proof of line (1)"
+    }
+  ]
 }
