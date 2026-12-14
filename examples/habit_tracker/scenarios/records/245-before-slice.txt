@@ -1,0 +1,218 @@
+Task 245, line (5): the scenarios of slice 5 of build step 3 against 4eadc34, the commit before task 244's merge (the
+first parent of merge 6bd9c9d), run by its builder on 2026-12-13 with the step code of branch task/245. It ends with
+"Scenarios that pass there: none" and exit code 0. "A user puts a habit in a category from the ready-made list" fails
+at its When, since that product's GET /api/today gives no categories; "The ready-made list has twelve categories"
+fails at its Then, since that product's dialog "Edit habit" has no group "Categories"; "A user creates a category and
+puts a habit in it" fails at its When, which finds no field "New category" in the dialog "New habit", by the test
+timeout; the other two fail at their Given, since that product answers 404 to POST /api/categories.
+Command, in examples/habit_tracker/scenarios: npm run before-slice -- 4eadc344434c8e0e9d223bf5681b21d42eeb456c
+Its output, unchanged, and the exit code after it:
+
+
+> before-slice
+> node before-slice.mjs 4eadc344434c8e0e9d223bf5681b21d42eeb456c
+
+The slice's scenarios, @active here and not at 4eadc344434c8e0e9d223bf5681b21d42eeb456c: 5.
+  - A user puts a habit in a category from the ready-made list
+  - The ready-made list has twelve categories
+  - A user creates a category and puts a habit in it
+  - A habit can be in several categories
+  - Choosing a category shows only the habits in it
+
+added 128 packages in 5s
+
+Running 5 tests using 1 worker
+
+  ✘  1 .features-gen/13-categories.feature.spec.js:11:3 › 13. A user puts a habit in one or several categories › A user puts a habit in a category from the ready-made list @active @uc13 (690ms)
+  ✘  2 .features-gen/13-categories.feature.spec.js:16:3 › 13. A user puts a habit in one or several categories › The ready-made list has twelve categories @active @uc13 (5.8s)
+  ✘  3 .features-gen/13-categories.feature.spec.js:21:3 › 13. A user puts a habit in one or several categories › A user creates a category and puts a habit in it @active @uc13 (1.0m)
+  ✘  4 .features-gen/13-categories.feature.spec.js:27:3 › 13. A user puts a habit in one or several categories › A habit can be in several categories @active @uc13 (563ms)
+  ✘  5 .features-gen/13-categories.feature.spec.js:33:3 › 13. A user puts a habit in one or several categories › Choosing a category shows only the habits in it @active @uc13 (550ms)
+
+
+  1) .features-gen/13-categories.feature.spec.js:11:3 › 13. A user puts a habit in one or several categories › A user puts a habit in a category from the ready-made list @active @uc13 › When the user puts "Read" in the category "study" from the ready-made list 
+
+    TypeError: Cannot read properties of undefined (reading 'filter')
+
+       at ../steps/categories.steps.ts:9
+
+       7 | /** Fails unless the category is one of the ready-made list, as a sentence that picks it "from the ready-made list" says. */
+       8 | async function expectReadyMade(tracker: HabitTracker, category: string): Promise<void> {
+    >  9 |   const readyMade = (await tracker.api.today()).categories.filter((c) => c.readyMade).map((c) => c.name);
+         |                                                            ^
+      10 |   expect(readyMade, 'the ready-made list').toContain(category);
+      11 | }
+      12 |
+        at expectReadyMade (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/steps/categories.steps.ts:9:60)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/steps/categories.steps.ts:38:5)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/.features-gen/13-categories.feature.spec.js:12:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-8719a-ry-from-the-ready-made-list/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/13-categories.feature-13-A-8719a-ry-from-the-ready-made-list/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-8719a-ry-from-the-ready-made-list/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/13-categories.feature-13-A-8719a-ry-from-the-ready-made-list/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) .features-gen/13-categories.feature.spec.js:16:3 › 13. A user puts a habit in one or several categories › The ready-made list has twelve categories @active @uc13 › Then the ready-made list offers fitness, art, study, health, social, finances, work, nutrition, other, morning, day and evening 
+
+    Error: the group "Categories" of the dialog "Edit habit"
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog', { name: 'Edit habit', exact: true }).getByRole('group', { name: 'Categories', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - the group "Categories" of the dialog "Edit habit" getByRole('dialog', { name: 'Edit habit', exact: true }).getByRole('group', { name: 'Categories', exact: true }) with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Edit habit', exact: true }).getByRole('group', { name: 'Categories', exact: true })
+
+
+       at ../steps/thens/categories.ts:13
+
+      11 |   await expect(dialog, 'the dialog "Edit habit"').toBeVisible();
+      12 |   const group = dialog.getByRole('group', { name: editHabitNames.categoriesGroup, exact: true });
+    > 13 |   await expect(group, 'the group "Categories" of the dialog "Edit habit"').toBeVisible();
+         |                                                                            ^
+      14 |   return group;
+      15 | }
+      16 |
+        at categoriesOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/steps/thens/categories.ts:13:76)
+        at expectReadyMadeList (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/steps/thens/categories.ts:47:17)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/steps/thens/categories.ts:88:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/.features-gen/13-categories.feature.spec.js:18:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-5acf0--list-has-twelve-categories/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/13-categories.feature-13-A-5acf0--list-has-twelve-categories/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-5acf0--list-has-twelve-categories/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/13-categories.feature-13-A-5acf0--list-has-twelve-categories/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) .features-gen/13-categories.feature.spec.js:21:3 › 13. A user puts a habit in one or several categories › A user creates a category and puts a habit in it @active @uc13 › When the user creates the category "Languages" 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.fill: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog', { name: 'New habit', exact: true }).getByRole('textbox', { name: 'New category', exact: true })
+
+
+       at ../steps/screens.ts:264
+
+      262 |     const dialog = this.page.getByRole('dialog', { name: newHabitNames.dialog, exact: true });
+      263 |     const field = dialog.getByRole('textbox', { name: newHabitNames.newCategoryField, exact: true });
+    > 264 |     await field.fill(name);
+          |                 ^
+      265 |     await dialog.getByRole('button', { name: newHabitNames.addCategory, exact: true }).click();
+      266 |     // Answered: the field is emptied and the category's checkbox is there, checked; or the alert says why not.
+      267 |     const added = dialog
+        at TodayChecks.createCategory (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/steps/screens.ts:264:17)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/steps/categories.steps.ts:61:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/.features-gen/13-categories.feature.spec.js:22:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-dbe92-gory-and-puts-a-habit-in-it/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/13-categories.feature-13-A-dbe92-gory-and-puts-a-habit-in-it/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-dbe92-gory-and-puts-a-habit-in-it/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/13-categories.feature-13-A-dbe92-gory-and-puts-a-habit-in-it/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) .features-gen/13-categories.feature.spec.js:27:3 › 13. A user puts a habit in one or several categories › A habit can be in several categories @active @uc13 › Given the user has created the category "Languages" 
+
+    Error: POST /api/categories answered 404: <!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/126_0h9f03knv.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/3b2e2hlmp0878.js"/><script src="/_next/static/chunks/2mq-pu4_mzyzw.js" async=""></script><script src="/_next/static/chunks/22iga-p4b4t_d.js" async=""></script><script src="/_next/static/chunks/0rv3z29efv-iz.js" async=""></script><script src="/_next/static/chunks/turbopack-27u243h3tbor7.js" async=""></script><script src="/_next/static/chunks/3gn8tobloa-jd.js" async=""></script><meta name="robots" content="noindex"/><title>404: This page could not be found.</title><title>Habit tracker</title><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><div style="font-family:system-ui,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;;height:100vh;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center"><div><style>body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}</style><h1 class="next-error-h1" style="display:inline-block;margin:0 20px 0 0;padding:0 23px 0 0;font-size:24px;font-weight:500;vertical-align:top;line-height:49px">404</h1><div style="display:inline-block"><h2 style="font-size:14px;font-weight:400;line-height:49px;margin:0">This page could not be found.</h2></div></div></div><!--$--><!--/$--><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/3b2e2hlmp0878.js","static/chunks/2mq-pu4_mzyzw.js","static/chunks/22iga-p4b4t_d.js","static/chunks/0rv3z29efv-iz.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/3b2e2hlmp0878.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/3gn8tobloa-jd.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n8:I[97367,[\"$2\"],\"OutletBoundary\"]\n9:\"$Sreact.suspense\"\nb:\"ViewportBoundary\"\nc:I[97367,[\"$2\"],\"$b\"]\ne:\"MetadataBoundary\"\nf:I[97367,[\"$2\"],\"$e\"]\n11:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/126_0h9f03knv.css\",\"style\"]\n6:X\n7:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:1:props:style\",\"children\":404}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"}]}]]}]}]],null,[\"$\",\"$L8\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@a\"}]}]]}],\"p\":false,\"v\":null}}]]\n5:[[\"children\",{\"s\":\"/_not-found\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$6\"},\"c\":\"$Q7\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"_not-found\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/126_0h9f03knv.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3gn8tobloa-jd.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"children\":[\"$\",\"body\",null,{\"children\":[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[[\"$\",\"meta\",null,{\"name\":\"robots\",\"content\":\"noindex\"}],[\"$\",\"$Lc\",null,{\"children\":\"$Ld\"}],[\"$\",\"$Lf\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L10\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$11\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/126_0h9f03knv.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"4hs-nkhS450pNICnI-bpI\"}\n"])</script><script>self.__next_f.push([1,"6:C\nd:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"a:null\n10:[[\"$\",\"title\",\"0\",{\"children\":\"Habit tracker\"}]]\n"])</script></body></html>
+
+       at ../steps/product.ts:219
+
+      217 |     const response = await this.request.fetch(new URL(path, this.url).href, { method, data: body });
+      218 |     const text = await response.text();
+    > 219 |     if (!response.ok()) throw new Error(`${method} ${path} answered ${response.status()}: ${text}`);
+          |                               ^
+      220 |     return JSON.parse(text) as T;
+      221 |   }
+      222 |
+        at UserApi.call (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/steps/product.ts:219:31)
+        at UserApi.createCategory (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/steps/product.ts:204:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/steps/categories.steps.ts:24:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/.features-gen/13-categories.feature.spec.js:28:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-15192-an-be-in-several-categories/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/13-categories.feature-13-A-15192-an-be-in-several-categories/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-15192-an-be-in-several-categories/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/13-categories.feature-13-A-15192-an-be-in-several-categories/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) .features-gen/13-categories.feature.spec.js:33:3 › 13. A user puts a habit in one or several categories › Choosing a category shows only the habits in it @active @uc13 › And only "Read" is in the category "Languages" 
+
+    Error: POST /api/categories answered 404: <!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/126_0h9f03knv.css" data-precedence="next"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/3b2e2hlmp0878.js"/><script src="/_next/static/chunks/2mq-pu4_mzyzw.js" async=""></script><script src="/_next/static/chunks/22iga-p4b4t_d.js" async=""></script><script src="/_next/static/chunks/0rv3z29efv-iz.js" async=""></script><script src="/_next/static/chunks/turbopack-27u243h3tbor7.js" async=""></script><script src="/_next/static/chunks/3gn8tobloa-jd.js" async=""></script><meta name="robots" content="noindex"/><title>404: This page could not be found.</title><title>Habit tracker</title><script src="/_next/static/chunks/0cz1d0mv5g_q7.js" noModule=""></script></head><body><div hidden=""><!--$--><!--/$--></div><div style="font-family:system-ui,&quot;Segoe UI&quot;,Roboto,Helvetica,Arial,sans-serif,&quot;Apple Color Emoji&quot;,&quot;Segoe UI Emoji&quot;;height:100vh;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center"><div><style>body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}</style><h1 class="next-error-h1" style="display:inline-block;margin:0 20px 0 0;padding:0 23px 0 0;font-size:24px;font-weight:500;vertical-align:top;line-height:49px">404</h1><div style="display:inline-block"><h2 style="font-size:14px;font-weight:400;line-height:49px;margin:0">This page could not be found.</h2></div></div></div><!--$--><!--/$--><script id="_R_">(globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/3b2e2hlmp0878.js","static/chunks/2mq-pu4_mzyzw.js","static/chunks/22iga-p4b4t_d.js","static/chunks/0rv3z29efv-iz.js"],"runtimeModuleIds":[94553]});</script><script src="/_next/static/chunks/3b2e2hlmp0878.js" async=""></script><script>(self.__next_f=self.__next_f||[]).push([0])</script><script>self.__next_f.push([1,"1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/3gn8tobloa-jd.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n8:I[97367,[\"$2\"],\"OutletBoundary\"]\n9:\"$Sreact.suspense\"\nb:\"ViewportBoundary\"\nc:I[97367,[\"$2\"],\"$b\"]\ne:\"MetadataBoundary\"\nf:I[97367,[\"$2\"],\"$e\"]\n11:I[68027,[\"$2\"],\"default\",1]\n:HL[\"/_next/static/chunks/126_0h9f03knv.css\",\"style\"]\n6:X\n7:[[\"children\",{\"s\":\"__PAGE__\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:style\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:1:props:style\",\"children\":404}],[\"$\",\"div\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:style\",\"children\":[\"$\",\"h2\",null,{\"style\":\"$0:t:t:d:r:props:children:1:props:children:props:children:props:notFound:0:1:props:children:props:children:2:props:children:props:style\",\"children\":\"This page could not be found.\"}]}]]}]}]],null,[\"$\",\"$L8\",null,{\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.MetadataOutlet\",\"children\":\"$@a\"}]}]]}],\"p\":false,\"v\":null}}]]\n5:[[\"children\",{\"s\":\"/_not-found\",\"h\":512,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[null,[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":\"$undefined\",\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]]}],\"p\":false,\"v\":\"$6\"},\"c\":\"$Q7\"}]]\n"])</script><script>self.__next_f.push([1,"0:{\"P\":null,\"c\":[\"\",\"_not-found\"],\"q\":\"\",\"i\":false,\"t\":{\"t\":{\"s\":\"\",\"h\":528,\"d\":{\"r\":[\"$\",\"$1\",\"c\",{\"children\":[[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/126_0h9f03knv.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}],[\"$\",\"script\",\"script-0\",{\"src\":\"/_next/static/chunks/3gn8tobloa-jd.js\",\"async\":true,\"nonce\":\"$undefined\"}]],[\"$\",\"html\",null,{\"lang\":\"en\",\"children\":[\"$\",\"body\",null,{\"children\":[\"$\",\"$L3\",null,{\"parallelRouterKey\":\"children\",\"error\":\"$undefined\",\"errorStyles\":\"$undefined\",\"errorScripts\":\"$undefined\",\"template\":[\"$\",\"$L4\",null,{}],\"templateStyles\":\"$undefined\",\"templateScripts\":\"$undefined\",\"notFound\":[[[\"$\",\"title\",null,{\"children\":\"404: This page could not be found.\"}],[\"$\",\"div\",null,{\"style\":{\"fontFamily\":\"system-ui,\\\"Segoe UI\\\",Roboto,Helvetica,Arial,sans-serif,\\\"Apple Color Emoji\\\",\\\"Segoe UI Emoji\\\"\",\"height\":\"100vh\",\"textAlign\":\"center\",\"display\":\"flex\",\"flexDirection\":\"column\",\"alignItems\":\"center\",\"justifyContent\":\"center\"},\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"style\",null,{\"dangerouslySetInnerHTML\":{\"__html\":\"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}\"}}],[\"$\",\"h1\",null,{\"className\":\"next-error-h1\",\"style\":{\"display\":\"inline-block\",\"margin\":\"0 20px 0 0\",\"padding\":\"0 23px 0 0\",\"fontSize\":24,\"fontWeight\":500,\"verticalAlign\":\"top\",\"lineHeight\":\"49px\"},\"children\":404}],[\"$\",\"div\",null,{\"style\":{\"display\":\"inline-block\"},\"children\":[\"$\",\"h2\",null,{\"style\":{\"fontSize\":14,\"fontWeight\":400,\"lineHeight\":\"49px\",\"margin\":0},\"children\":\"This page could not be found.\"}]}]]}]}]],[]],\"forbidden\":\"$undefined\",\"unauthorized\":\"$undefined\"}]}]}]]}],\"p\":false,\"v\":null},\"c\":\"$Q5\"},\"h\":{\"r\":[\"$\",\"$1\",\"h\",{\"children\":[[\"$\",\"meta\",null,{\"name\":\"robots\",\"content\":\"noindex\"}],[\"$\",\"$Lc\",null,{\"children\":\"$Ld\"}],[\"$\",\"$Lf\",null,{\"children\":[[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"$\",\"$9\",null,{\"name\":\"Next.Metadata\",\"children\":\"$L10\"}]}],null]}],null]}],\"p\":false,\"v\":null}},\"m\":\"$undefined\",\"G\":[\"$11\",[[\"$\",\"link\",\"0\",{\"rel\":\"stylesheet\",\"href\":\"/_next/static/chunks/126_0h9f03knv.css\",\"precedence\":\"next\",\"crossOrigin\":\"$undefined\",\"nonce\":\"$undefined\"}]]],\"S\":true,\"r\":\"$undefined\",\"s\":\"$undefined\",\"a\":\"$undefined\",\"p\":\"$undefined\",\"d\":\"$undefined\",\"b\":\"mnnBiai5G8BH_gd3Lb-R_\"}\n"])</script><script>self.__next_f.push([1,"6:C\nd:[[\"$\",\"meta\",\"0\",{\"charSet\":\"utf-8\"}],[\"$\",\"meta\",\"1\",{\"name\":\"viewport\",\"content\":\"width=device-width, initial-scale=1\"}]]\n"])</script><script>self.__next_f.push([1,"a:null\n10:[[\"$\",\"title\",\"0\",{\"children\":\"Habit tracker\"}]]\n"])</script></body></html>
+
+       at ../steps/product.ts:219
+
+      217 |     const response = await this.request.fetch(new URL(path, this.url).href, { method, data: body });
+      218 |     const text = await response.text();
+    > 219 |     if (!response.ok()) throw new Error(`${method} ${path} answered ${response.status()}: ${text}`);
+          |                               ^
+      220 |     return JSON.parse(text) as T;
+      221 |   }
+      222 |
+        at UserApi.call (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/steps/product.ts:219:31)
+        at UserApi.createCategory (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/steps/product.ts:204:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/steps/categories.steps.ts:28:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-245/examples/habit_tracker/scenarios/.features-gen/13-categories.feature.spec.js:35:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-0eaea-shows-only-the-habits-in-it/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/13-categories.feature-13-A-0eaea-shows-only-the-habits-in-it/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/13-categories.feature-13-A-0eaea-shows-only-the-habits-in-it/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/13-categories.feature-13-A-0eaea-shows-only-the-habits-in-it/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    .features-gen/13-categories.feature.spec.js:11:3 › 13. A user puts a habit in one or several categories › A user puts a habit in a category from the ready-made list @active @uc13 
+    .features-gen/13-categories.feature.spec.js:16:3 › 13. A user puts a habit in one or several categories › The ready-made list has twelve categories @active @uc13 
+    .features-gen/13-categories.feature.spec.js:21:3 › 13. A user puts a habit in one or several categories › A user creates a category and puts a habit in it @active @uc13 
+    .features-gen/13-categories.feature.spec.js:27:3 › 13. A user puts a habit in one or several categories › A habit can be in several categories @active @uc13 
+    .features-gen/13-categories.feature.spec.js:33:3 › 13. A user puts a habit in one or several categories › Choosing a category shows only the habits in it @active @uc13 
+
+Scenarios run against 4eadc344434c8e0e9d223bf5681b21d42eeb456c (4eadc34): 5.
+Scenarios that pass there: none
+Screenshots and traces of this run: test-results/.
+exit 0

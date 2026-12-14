@@ -1,0 +1,38 @@
+Task 245: the files its builder read, on 2026-12-13, on branch task/245. It read no file under
+examples/habit_tracker/web/, and no diff of task 244's branch or merge (only the titles of their commits, which
+`git log --oneline` printed). The product was only installed (`npm ci`) and started by the scenarios' own runs (through
+steps/product.ts) and by the before-slice run, which copied the product at the commit before task 244's merge into a
+folder of its own with `git archive`, which nothing read. It was not started by hand, and was driven only through the
+page and the HTTP API that test-handover.md gives. The TypeScript compiler in web/node_modules/.bin/tsc, and the Node
+type definitions beside it, were run to type-check the step code; no file of the product was read.
+
+Task and direction
+- tasks/245.json
+- tasks/244.json: its done_means alone, to see what its line (6) names for the handover's section
+- DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- .claude/skills/manage/protected-paths.txt: its head and its lines that are not comments
+
+The product's pages, not its source
+- examples/habit_tracker/test-handover.md, in full
+- examples/habit_tracker/spec.md: "Build step 3, slice 5" (lines 157 to 170), and the line a search for "slice 5" printed
+- examples/habit_tracker/features/13-categories.feature, in full
+- examples/habit_tracker/features/coverage.md: lines 1 to 30, and the lines a search for "13", "uc13" and "categor"
+  printed
+- examples/habit_tracker/verify.txt
+
+The test code and its records
+- examples/habit_tracker/scenarios/README.md, package.json, playwright.config.ts, .gitignore, and before-slice.mjs
+  (lines 1 to 80)
+- examples/habit_tracker/scenarios/steps/screens.ts, fixtures.ts, product.ts, tracker.ts, parameters.ts,
+  habits.steps.ts, edit-archive.steps.ts, check-in.steps.ts (lines 1 to 60), sign-in.steps.ts (lines 1 to 60),
+  history.steps.ts (lines 1 to 45), thens/habits.ts, thens/edit-archive.ts and thens/tracer-checks.ts
+- the step titles of every file in steps/ and steps/thens/, as a search for "Given(", "When(" and "Then(" printed them
+- examples/habit_tracker/scenarios/records/243-files-read.txt and the head of 243-false-thens.txt, to follow their form
+- the file names task 243's first commit changed (`git show --stat f90172d`), to follow the form of a slice's step code
+- the output of this task's runs of `npm test` (245-npm-test.txt), of the mutant run (245-false-thens.txt), of
+  `npm run before-slice` (245-before-slice.txt), and of the product's own `npm test` in web/ (its summary lines). The
+  screenshots these runs kept in test-results/ were not opened.
+
+The manager's checks, run and not read
+- .claude/skills/manage/scripts/tasks.py lint, and the commands of examples/habit_tracker/verify.txt
