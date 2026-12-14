@@ -1,5 +1,33 @@
 # Manager runs
 
+## Run 2026-12-14 09:02
+
+Stopped because: no task to take.
+
+### Done
+- task 246: Habit tracker step 3, live: after your deploy of all of step 3, a builder checks the live address, and you check the history view has the look of version B and the new screens read right; merge 0779958; tokens 257276 (task total 257276; main session: not recorded)
+- branch task/246 deleted, last commit ea669b1
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+### Tokens
+- task 246: 257276
+- total: 257276
+
+### Fallback row
+- none.
+
+### Decided for you
+- task 246: chose no advisor check (job c) of the builder's decisions over an advisor check of its decision to curl the endpoints step 3 changed as well as those it added, because that decision adds requests to line (2)'s record and removes none; would change if a decision had dropped an endpoint a task added, or changed what counts as a pass
+- task 246: chose to amend the merge commit over a second commit, because the first merge commit wrote `tokens` as a plain number and `tasks.py lint` failed; the amended merge 0779958 keeps one merge commit per task and still reaches the branch's last commit ea669b1; would change if the merge had been pushed
+- task 246: the review's second minor finding (the builder's check only printed and could not fail) named no file, so it stayed in tasks/reviews/246-1.md; the reviewer's own asserting commands were run instead and all exited 0
+
+### Parked
+- none.
+
+### Needs you
+- none.
+
 ## Run 2026-12-13 12:59
 
 Stopped because: no task to take.
