@@ -18,7 +18,7 @@
     "examples",
     "implementation"
   ],
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-14",
   "summary": {
     "why": "The history view reached your phone about 1,180px wide on a 390px screen, and only your own look found it: no spec line, prototype picture or test used a phone's width. If this is not done, the UI round's new screens are again built and checked at desktop width only.",
@@ -37,7 +37,7 @@
     "low": 403820,
     "high": 722668
   },
-  "draft_note": "Drafted by Claude in chat on 2026-12-14 on the owner's word ('Yes', thread 'Explain history view layout on phone'), with no /manage run active. Proposed: every field is a draft until the owner sets Ready. Pictures of every page added the same day on his word ('yes'), for task 255. The rule is in spec.md without a number and the check's small-phone width is 360px, on his word of 2026-12-14.",
+  "draft_note": "Drafted by Claude in chat on 2026-12-14 on the owner's word ('Yes', thread 'Explain history view layout on phone'), with no /manage run active. Proposed: every field is a draft until the owner sets Ready. Pictures of every page added the same day on his word ('yes'), for task 255. The rule is in spec.md without a number and the check's small-phone width is 360px, on his word of 2026-12-14. Set Ready by Claude in chat on 2026-12-14 on the owner's word ('set ready'), with no /manage run active.",
   "tokens": null,
   "finished": ""
 }

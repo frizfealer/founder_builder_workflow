@@ -17,7 +17,7 @@
     "risk": "Medium. The lines come from the model's general knowledge, so one can be wrong or noise. No count limits them, on your word; the trial reports how many it wrote on one real page, and a line never blocks anything.",
     "cost": "One builder run and one review. A guess of 223,742 to 691,939 agent tokens, the middle half of the finished tasks tagged manager from id 150 on (median 369,473); the trials add agent calls this guess does not count."
   },
-  "draft_note": "Drafted by Claude in chat on 2026-12-14 on the owner's word ('yes', thread 'Explain history view layout on phone'), with no /manage run active. Proposed: every field is a draft until the owner sets Ready; the notes name what he gives and what Claude checks before that.",
+  "draft_note": "Drafted by Claude in chat on 2026-12-14 on the owner's word ('yes', thread 'Explain history view layout on phone'), with no /manage run active. Proposed: every field is a draft until the owner sets Ready; the notes name what he gives and what Claude checks before that. Set Ready by Claude in chat on 2026-12-14 on the owner's word ('set ready'), with no /manage run active.",
   "depends_on": [],
   "source_chat": "Claude project thread 'Explain history view layout on phone', 2026-12-14",
   "verified_by": [
@@ -33,7 +33,7 @@
     "manager"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-14",
   "finished": "",
   "token_guess": {
