@@ -77,6 +77,18 @@ input, select { font: inherit; color: var(--ink); background: #fff; border: 1px 
 .habit.dragged .handle { cursor: grabbing; }
 .edit { padding: 3px 12px; font-size: .9rem; color: var(--muted); border-color: var(--line); }
 
+/* ---------- categories: the row above the list that chooses one, and the chips of the habit's form ---------- */
+.category-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 32px 0 0; padding: 0; border: 0; }
+.category-filter ~ .habits { margin-top: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border: 1px solid var(--line);
+        border-radius: 999px; background: #fff; color: var(--ink); font-size: .92rem; cursor: pointer; }
+/* The radio button or checkbox itself lies over the chip, unseen, so a tap on the chip is a tap on it. */
+.chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.chip:has(input:checked) { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chip:has(input:focus-visible) { outline: 3px solid var(--today); outline-offset: 2px; }
+.category-icon { width: 18px; height: 18px; flex: none; }
+
 .invitation { margin-top: 40px; padding: 28px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .invitation h2 { margin: 0; font-size: 1.3rem; font-weight: 600; }
 .invitation p { margin: 8px 0 20px; color: var(--muted); }
@@ -155,6 +167,10 @@ dialog.habit-dialog::backdrop, dialog.confirm::backdrop { background: rgba(31, 4
 .choice:has(input:focus-visible) { outline: 3px solid var(--today); outline-offset: 2px; }
 .choice.swatch { background: var(--c); border-width: 3px; }
 .choice.swatch:has(input:checked) { border-color: var(--sheet); box-shadow: 0 0 0 2px var(--c); }
+.habit-dialog .chips { margin-bottom: 14px; }
+.habit-dialog .field-label[for="new-category"] { font-weight: 400; color: var(--muted); }
+.new-category { display: flex; gap: 8px; }
+.new-category input { flex: 1; min-width: 0; }
 .problem { min-height: 1.4em; margin: 16px 0 0; color: #A9473A; }
 .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
 

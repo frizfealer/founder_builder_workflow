@@ -15,7 +15,9 @@ export type TodayView = {
     days: { date: string; done: boolean }[];
     weeks: { start: string; done: number }[];
     streak: { current: number; best: number };
+    categories: string[];
   }[];
+  categories: { name: string; readyMade: boolean }[];
 };
 
 export type Answer = { status: number; body: any; location: string | null; setCookies: string[] };
