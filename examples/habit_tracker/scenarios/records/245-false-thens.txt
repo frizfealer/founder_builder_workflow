@@ -98,3 +98,27 @@ Result (the run's list reporter, failures cut to their first lines):
 
   14 failed
   5 passed (2.7m)
+
+Fix pass of reviews 245-1 and 245-comments-1, on 2026-12-13. The two checks of the dialog "Edit habit" now find the
+dialog themselves, and "the ready-made list offers ..." also requires the user's own categories, through the HTTP API,
+to be those the scenario's steps created (the steps record them in the visitor as `categoriesCreated`). Run the same
+way, as 99-slice5-mutants.feature and steps/mutants.steps.ts, both removed after (git status after showed neither):
+
+  M3, C1, M5, M6, C4  as above
+  M15 Given the mutant creates the category "sport" through the HTTP API, as a product could for every new account
+      When the user chooses a category for "Read"
+      Then the ready-made list offers the twelve, in the right order  (a fresh user who created nothing is offered 13)
+  C6  When the user creates the category "Languages"
+      And the user chooses a category for "Read"
+      Then the ready-made list offers the twelve, in the right order  (must pass: created through the page)
+
+Result:
+
+  ✘  M3   Then "Read" is in "study": the checkbox "study" of "Read", toHaveCount expected 1, received 0
+  ✓  C1
+  ✘  M5   Then the ready-made list offers ...: the checkboxes of the group "Categories", expected 12, received 13
+  ✘  M6   Then the ready-made list offers ...: the checkboxes of the group "Categories", expected 12, received 11
+  ✘  M15  Then the ready-made list offers ...: the user's own categories through the HTTP API: those the scenario's
+          steps created, expected [], received ["sport"]
+  ✓  C4
+  ✓  C6

@@ -263,7 +263,6 @@ export class TodayScreen {
     const field = dialog.getByRole('textbox', { name: newHabitNames.newCategoryField, exact: true });
     await field.fill(name);
     await dialog.getByRole('button', { name: newHabitNames.addCategory, exact: true }).click();
-    // Answered: the field is emptied and the category's checkbox is there, checked; or the alert says why not.
     const added = dialog
       .getByRole('group', { name: newHabitNames.categoriesGroup, exact: true })
       .getByRole('checkbox', { name, exact: true, checked: true });
@@ -277,7 +276,10 @@ export class TodayScreen {
     await expect(dialog).toBeHidden();
   }
 
-  /** Checks the category's radio button in the row above the list, which then shows only the habits in it. */
+  /**
+   * Waits for nothing after the check: the list narrows at once, with no request to the server (test-handover.md,
+   * "Choosing a category through the page").
+   */
   async chooseCategory(category: string): Promise<void> {
     await this.categoryFilter.getByRole('radio', { name: category, exact: true }).check();
   }
@@ -383,7 +385,6 @@ export class TodayScreen {
     return this.habitItem(habit).getByRole('button', { name: todayNames.move(habit), exact: true });
   }
 
-  /** The row above the list that chooses the habits it shows, there only while some habit is in a category. */
   get categoryFilter() {
     return this.page.getByRole('group', { name: todayNames.categoryFilter, exact: true });
   }

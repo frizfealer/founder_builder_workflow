@@ -36,3 +36,19 @@ The test code and its records
 
 The manager's checks, run and not read
 - .claude/skills/manage/scripts/tasks.py lint, and the commands of examples/habit_tracker/verify.txt
+
+The fix pass of reviews 245-1 and 245-comments-1, on 2026-12-13, read no file under examples/habit_tracker/web/. It ran
+`npm test` and a mutant run in scenarios/, and type-checked the step code with web/node_modules/.bin/tsc. It read:
+- tasks/245.json (its may_edit and done_means), DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- .claude/skills/manage/protected-paths.txt: its lines that are not comments
+- examples/habit_tracker/test-handover.md: lines 580 to 680 (the section "Categories")
+- examples/habit_tracker/features/13-categories.feature
+- examples/habit_tracker/scenarios/playwright.config.ts and package.json (its scripts)
+- examples/habit_tracker/scenarios/steps/thens/categories.ts, categories.steps.ts, fixtures.ts (the type `Visitor`),
+  screens.ts (lines 1 to 60 and 200 to 400), tracker.ts (lines 85 to 110 and the lines a search for "screen()",
+  "lookAfresh", "mainScreen" and "page" printed), thens/edit-archive.ts (lines 50 to 110) and thens/streaks.ts
+  (lines 1 to 25), to follow how a Then says it copies a locator or a wait
+- this branch's diff of screens.ts, product.ts, fixtures.ts and README.md against the working branch
+- examples/habit_tracker/scenarios/records/245-false-thens.txt and 245-files-read.txt
+- the output of the pass's runs of `npm test` and of the mutant run

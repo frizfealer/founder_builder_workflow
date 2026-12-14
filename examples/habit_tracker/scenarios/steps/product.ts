@@ -199,7 +199,7 @@ export class UserApi {
     for (const name of [...names].reverse()) await this.createHabit(name);
   }
 
-  /** Creates the category, or, for a name the user already has or one of the twelve in any case, picks that one. */
+  /** Creates the category, or picks the one its name already means (test-handover.md, "Categories"). */
   async createCategory(name: string): Promise<void> {
     await this.call('POST', '/api/categories', { name });
   }

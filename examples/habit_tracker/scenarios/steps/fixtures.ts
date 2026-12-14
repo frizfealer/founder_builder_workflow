@@ -25,6 +25,11 @@ export type Visitor = {
   deleteAsked?: string;
   /** The categories the user last put a habit in, by their names, which "<habit> is in both categories" reads. */
   categoriesPut?: string[];
+  /**
+   * The categories the scenario's steps created, by the names they gave, which "the ready-made list offers ..." reads
+   * as all the user's own.
+   */
+  categoriesCreated?: string[];
 };
 
 export const test = base.extend<{ product: Product; tracker: HabitTracker<TodayChecks>; visitor: Visitor }>({

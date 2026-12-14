@@ -16,16 +16,28 @@ async function putIn(tracker: HabitTracker, visitor: Visitor, habit: string, cat
   await (await tracker.mainScreen()).editHabit(habit, { toCategories: categories });
 }
 
+/**
+ * Remembers the category the scenario created; its name given again, in any case, means the same one (test-handover.md,
+ * "Categories").
+ */
+function rememberCreated(visitor: Visitor, category: string): void {
+  const created = visitor.categoriesCreated ?? [];
+  if (!created.some((c) => c.toLowerCase() === category.toLowerCase())) created.push(category);
+  visitor.categoriesCreated = created;
+}
+
 Given('the user also has the habits {habits}', async ({ tracker }, habits: string[]) => {
   await tracker.api.createHabitsInOrder(habits);
 });
 
-Given('the user has created the category {string}', async ({ tracker }, category: string) => {
+Given('the user has created the category {string}', async ({ tracker, visitor }, category: string) => {
   await tracker.api.createCategory(category);
+  rememberCreated(visitor, category);
 });
 
-Given('only {string} is in the category {string}', async ({ tracker }, habit: string, category: string) => {
+Given('only {string} is in the category {string}', async ({ tracker, visitor }, habit: string, category: string) => {
   await tracker.api.createCategory(category);
+  rememberCreated(visitor, category);
   for (const each of (await tracker.api.today()).habits) {
     const others = each.categories.filter((c) => c.toLowerCase() !== category.toLowerCase());
     await tracker.api.setCategories(each.id, each.name === habit ? [...others, category] : others);
@@ -57,8 +69,9 @@ When('the user chooses a category for {string}', async ({ tracker }, habit: stri
   await (await tracker.mainScreen()).openEditDialog(habit);
 });
 
-When('the user creates the category {string}', async ({ tracker }, category: string) => {
+When('the user creates the category {string}', async ({ tracker, visitor }, category: string) => {
   await (await tracker.mainScreen()).createCategory(category);
+  rememberCreated(visitor, category);
 });
 
 When("the user chooses {string} in the list of today's habits", async ({ tracker }, category: string) => {
