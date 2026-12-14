@@ -19,10 +19,13 @@
   "tags": [
     "manager"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 744303,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-13",
-  "finished": "",
+  "finished": "2026-12-14",
   "summary": {
     "why": "Nothing in the workflow measures test time: the manager records pass or fail and tokens only. The habit tracker's verification got 2 minutes slower at task 242 and the café's suite needed task 148 for the same kind of problem, and both were found only when the owner noticed. If this is not done, the next slow-down is again found by chance, or when a command reaches the 10-minute limit and verify fails.",
     "what": [
@@ -40,5 +43,31 @@
     "low": 217360,
     "high": 646280
   },
-  "draft_note": "Drafted by Claude in chat on 2026-12-13 on the owner's word ('yes to all', thread 'Check if verification step slowed down') and written into tasks/ after the run of 2026-12-13 12:59 ended. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-14 on the owner's word ('set ready'), after the run of task 246 ended."
+  "draft_note": "Drafted by Claude in chat on 2026-12-13 on the owner's word ('yes to all', thread 'Check if verification step slowed down') and written into tasks/ after the run of 2026-12-13 12:59 ended. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-14 on the owner's word ('set ready'), after the run of task 246 ended.",
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/252-1.md): taking the earlier time per command, matched by folder and text, from another task's passed, merged record keeps line (2) proving what it was written to prove",
+      "rejected": "RULING: FAILS",
+      "why": "the task merged last often holds no matching command, so a strict reading would leave the slow-downs the task exists to report unflagged",
+      "would_change": "the owner wanting a strict merge-order comparison, the manager merging by squash or rebase, or the (2) test losing the records that tell the readings apart"
+    },
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/252-2.md): the 10-second floor applies to this run's time, not the earlier one",
+      "rejected": "RULING: FAILS",
+      "why": "a command that grows from 3 s to 60 s is the slow-down the task exists to report, and the floor on the earlier time would hide it",
+      "would_change": "the owner saying the floor is meant for the earlier time or for both times"
+    },
+    {
+      "chosen": "no advisor check (job c) of the fix pass's change that takes the earlier record by merge order instead of write order",
+      "rejected": "an advisor check of that change",
+      "why": "the fix-pass re-check (tasks/reviews/252-3.md) judged the change against line (2) and found it holds, and it narrows the comparison to the reading line (2) names, the previous merged task",
+      "would_change": "if the change had altered the threshold, the floor or what counts as a flag"
+    },
+    {
+      "chosen": "verify's history of times is kept in .git/manage-verify-history, outside the commits, as the builder chose",
+      "rejected": "a committed file under tasks/, or a file under build/",
+      "why": "a committed file would need commits the main-folder check does not allow, and build/ is per folder and easily cleaned",
+      "would_change": "if times must survive a fresh clone"
+    }
+  ]
 }

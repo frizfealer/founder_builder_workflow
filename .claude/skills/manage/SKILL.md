@@ -487,6 +487,15 @@ All from the repo root, all with `python3`:
   verify record in the run's state, the branch's last commit and passed or failed, replacing the
   task's earlier record and leaving every other task's, also when it had no command to run; the
   merge hook reads it. Only the script writes it, and a new run starts with none.
+  It also prints each command's wall time in seconds, and the record holds the same times; every
+  record is kept, too, in `.git/manage-verify-history`, which no run clears. A `slower:` line flags
+  each command that took over half of `VERIFY_TIMEOUT` (600 s), whatever its earlier time, or 10 s
+  or more and over 25% longer than its earlier time: the same command, by its folder and its text,
+  in the kept, passed record of the other task merged last that holds it, so each command may
+  compare with a different task. A
+  command with no earlier time is flagged only for the timeout; with no flag the line is `slower:
+  none`. A flag is a report for the owner, under `### Slower commands` in the run report: it
+  changes neither the exit code, nor the record's passed or failed, nor the merge hook's decision.
 - `scripts/checks.py stale <skill> <branch>`: exits 1 when the working branch changed, since the
   branch left it, what a result of `eval/<skill>/` watches: that folder, and of the skill its
   `grading.json` names (else `<skill>`) the paths its `reads.txt` lists, relative to that skill's

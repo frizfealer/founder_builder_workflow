@@ -144,10 +144,15 @@
                                            commands of its verify.txt as the working branch holds
                                            it, each once, then each command given, all run
                                            in the worktree; prints each with its exit code and the
-                                           end of its output, and each existing test file the diff
-                                           changes. During a run it then records, in the run's state,
-                                           the branch's last commit and passed or failed, replacing
-                                           the task's earlier record. Exit 0 when every command exits
+                                           end of its output, each existing test file the diff
+                                           changes, each command's wall time, and a "slower:" line
+                                           for each command it flags as slow (when: SKILL.md, the
+                                           verify bullet), a report that changes no exit code.
+                                           During a run it then records, in the run's state and in
+                                           the history kept beside it, the branch's last commit,
+                                           passed or failed and the times, replacing the task's
+                                           earlier record in the run's state. Exit 0 when every
+                                           command exits
                                            0, 1 when one fails, 2 when it cannot run (no task file on
                                            the working branch, no such branch, the worktree not at the
                                            branch's last commit or holding uncommitted changes)
@@ -195,6 +200,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 import tokenize
 from datetime import datetime
 from pathlib import Path
@@ -1811,12 +1817,14 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
     touches, the commands of its verify.txt as base holds it, never the branch's or the worktree's
     copy, each command once however many lists hold it; then each command of extra. Each runs as a
     shell command from the worktree, all of them, whatever an earlier one gave. The message has
-    verify_plan's lines, one line per command with its exit code and the end of its output, and
-    each test file the diff changes or deletes that base held at the fork point. Code 0 when every
-    command exits 0, 1 when one does not; either way it writes, last, the task's verify record for
-    the branch's last commit (write_verify_record). Raises ValueError when it cannot run: no task file on
-    base, no such branch, or the worktree not at the branch's last commit or holding uncommitted
-    changes to tracked files, so the commands would not run on the branch's work. Untracked files
+    verify_plan's lines, one line per command with its exit code and the end of its output, each
+    test file the diff changes or deletes that base held at the fork point, each command's wall
+    time, and slower_flags' lines, or "slower: none". A flag is a report and changes nothing else.
+    Code 0 when every command exits 0, 1 when one does not; either way it writes, last, the task's
+    verify record for the branch's last commit, with the times (write_verify_record). Raises
+    ValueError when it cannot run: no task file on base, no such branch, or the worktree not at the
+    branch's last commit or holding uncommitted changes to tracked files, so the commands would not
+    run on the branch's work. Untracked files
     are not checked, as in try-merge: a leftover the branch does not hold is there for the commands.
     A command still running after VERIFY_TIMEOUT is killed with every process it started."""
     task_on(repo, task_id, base)
@@ -1833,8 +1841,9 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
     changes, found, commands = verify_plan(repo, branch, base)
     lines = [f"task {task_id}: the commands for {branch}, run in {worktree}", *found]
     commands += [("given", c) for c in extra]
-    failed = []
+    failed, times = [], []
     for label, cmd in commands:
+        started = time.monotonic()
         # its own session, so a timeout kills the shell's children (uv, pytest) with it
         p = subprocess.Popen(cmd, shell=True, cwd=worktree, stdin=subprocess.DEVNULL,
                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
@@ -1849,6 +1858,7 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
                 pass
             said, _ = p.communicate()
             code = f"none, no exit within {VERIFY_TIMEOUT} s"
+        times.append((label, cmd, round(time.monotonic() - started, 1)))
         if code != 0:
             failed.append(cmd)
         lines.append(f"[{label}] exit {code}: {cmd}")
@@ -1856,7 +1866,10 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
     tests = [f"{p} ({'deleted' if s == 'D' else 'changed'})" for s, p in changes if s != "A" and is_test(p)]
     lines.append(f"existing test files the diff changes: {len(tests)}")
     lines += [f"    {t}" for t in tests]
-    lines.append(write_verify_record(repo, task_id, tip, not failed))
+    lines.append("wall time of each command, in seconds:")
+    lines += [f"    {seconds} [{label}] {cmd}" for label, cmd, seconds in times]
+    lines += [f"slower: {f}" for f in slower_flags(repo, task_id, times, base)] or ["slower: none"]
+    lines.append(write_verify_record(repo, task_id, tip, not failed, times))
     if failed:
         lines.append(f"verify: FAIL, {len(failed)} of {len(commands)} command(s) exit non-zero: "
                      f"{'; '.join(repr(c) for c in failed)}")
@@ -1865,22 +1878,38 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
     return 0, "\n".join(lines)
 
 
-# The task's verify record: the last "verify <id> <commit> passed|failed" line of the run's state.
-# Only check_verify writes one, so the merge hook knows the commands passed on what it merges
-# without running them again. A new run starts with none.
+# The task's verify record: the last "verify <id> <commit> passed|failed <times>" line of the run's
+# state, times a JSON list of [folder, command, seconds]. Only check_verify writes one, so the merge
+# hook knows the commands passed on what it merges without running them again. A new run starts with
+# none. Each record is also appended to VERIFY_HISTORY, beside the marker in the git common dir,
+# which no run clears: the earlier times slower_flags compares with.
 VERIFY_STATE = "verify"
+VERIFY_HISTORY = "manage-verify-history"
+GROWTH = 1.25  # a command over 25% longer than its earlier time is flagged
+GROWTH_FLOOR = 10  # seconds; a shorter time varies by more than 25% from run to run, so is not flagged for growth
 
 
-def write_verify_record(repo, task_id, commit, passed):
-    """Record, in the run's state, that the commands ran on commit and whether all passed; it
-    replaces the task's earlier record and leaves every other task's. One line for the output.
-    Outside a run nothing is written: no merge hook reads a record then."""
+def write_verify_record(repo, task_id, commit, passed, times=()):
+    """Record in the run's state that the commands ran on commit, whether all passed, and times,
+    (folder, command, seconds) of each, replacing the task's earlier record there and leaving every
+    other task's; and append the same record to the history, which keeps every record. One line for
+    the output. Outside a run nothing is written: no merge hook reads a record then."""
     m = marker_path(repo)
     if m is None or not m.exists():
         return "verify record: none written, no manager run is active"
     result = "passed" if passed else "failed"
-    add_state(repo, VERIFY_STATE, f"{task_id} {commit} {result}")
+    value = f"{task_id} {commit} {result} {json.dumps([list(t) for t in times])}"
+    add_state(repo, VERIFY_STATE, value)
+    with (m.parent / VERIFY_HISTORY).open("a") as f:  # one small append, as add_state's
+        f.write(f"{value}\n")
     return f"verify record: task {task_id} {result} on {commit}"
+
+
+def parse_record(value):
+    """(task id, commit, "passed" or "failed", times) of a verify record; times is empty in a record
+    written before task 252, which held none, as a run started before it does."""
+    task_id, commit, result, *times = value.split(" ", 3)
+    return int(task_id), commit, result, json.loads(times[0]) if times else []
 
 
 def verify_record(repo, task_id):
@@ -1888,10 +1917,54 @@ def verify_record(repo, task_id):
     record = None
     for key, value in run_state(repo):
         if key == VERIFY_STATE:
-            rec_id, commit, result = value.split()
-            if int(rec_id) == task_id:
+            rec_id, commit, result, _ = parse_record(value)
+            if rec_id == task_id:
                 record = (commit, result)
     return record
+
+
+def merged_at(repo, commit, base, line):
+    """How many commits base's first-parent line holds after the one that took commit in, so the
+    smaller the later; None when base does not hold commit. line maps each commit of that line to
+    its index, 0 for base's last commit."""
+    after = git(repo, "rev-list", "--ancestry-path", f"{commit}..{base}", check=False).stdout.split()
+    held = [line[c] for c in (commit, *after) if c in line]
+    return max(held) if held else None
+
+
+def slower_flags(repo, task_id, times, base=WORKING_BRANCH):
+    """One line for each command of times, (folder, command, seconds) from a verify of the task, that
+    took over half of VERIFY_TIMEOUT, or at least GROWTH_FLOOR seconds and over GROWTH times its
+    earlier time. A command's earlier time is its own, matched by folder and text, in the record of
+    the history that holds it, is another task's, passed, and is on the commit base took in last;
+    of two records base took in by one merge, the later written. So each command may take its
+    earlier time from a different task, and a command with none is flagged only for the timeout.
+    Writes nothing."""
+    history = marker_path(repo).parent / VERIFY_HISTORY
+    records = history.read_text().splitlines() if history.exists() else []
+    wanted = {(folder, cmd) for folder, cmd, _ in times}
+    line = {c: i for i, c in enumerate(git(repo, "rev-list", "--first-parent", base).stdout.split())}
+    earlier = {}  # (folder, command): (merged_at, task id, seconds)
+    for value in reversed(records):  # the later written first, so it wins a tie
+        other, commit, result, held = parse_record(value)
+        hits = [(f, c, s) for f, c, s in held if (f, c) in wanted]
+        if other == task_id or result != "passed" or not hits:
+            continue
+        at = merged_at(repo, commit, base, line)
+        for f, c, s in hits:
+            if at is not None and ((f, c) not in earlier or at < earlier[(f, c)][0]):
+                earlier[(f, c)] = (at, other, s)
+    flags = []
+    for folder, cmd, seconds in times:
+        before = earlier[(folder, cmd)][1:] if (folder, cmd) in earlier else None
+        said = f"task {task_id}: [{folder}] {cmd} took {seconds} s, "
+        if seconds > VERIFY_TIMEOUT / 2:
+            flags.append(said + f"over half of the {VERIFY_TIMEOUT} s limit on one command; "
+                         + (f"it took {before[1]} s for task {before[0]}" if before else "no earlier time"))
+        elif before and seconds >= GROWTH_FLOOR and seconds > before[1] * GROWTH:
+            flags.append(said + f"over {round((GROWTH - 1) * 100)}% longer than the {before[1]} s it "
+                         f"took for task {before[0]}")
+    return flags
 
 
 def check_verify_record(repo, task_id, branch):

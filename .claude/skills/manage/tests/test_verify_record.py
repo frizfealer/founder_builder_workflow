@@ -117,8 +117,10 @@ def test_records_written_at_the_same_moment_keep_both_tasks(run):
     assert checks.verify_record(run.path, 1) == (f"1{n - 1:039d}", "passed")
     assert checks.verify_record(run.path, 2) == (f"2{n - 1:039d}", "passed")
     lines = [v for k, v in checks.run_state(run.path) if k == "verify"]
-    assert sorted(lines) == sorted(f"{i} {i}{m:039d} {'passed' if m % 2 else 'failed'}"
-                                   for i in (1, 2) for m in range(n))
+    written = sorted(f"{i} {i}{m:039d} {'passed' if m % 2 else 'failed'} []" for i in (1, 2) for m in range(n))
+    assert sorted(lines) == written
+    history = checks.marker_path(run.path).parent / checks.VERIFY_HISTORY  # task 252: kept past the run
+    assert sorted(history.read_text().splitlines()) == written
 
 
 def test_two_verify_runs_side_by_side_keep_both_records(run, tmp_path):
