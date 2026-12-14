@@ -1,8 +1,8 @@
 // The Then steps of slice 4 of build step 3: editing, archiving, restoring, deleting and ordering habits
 // (features/06-edit-archive-reorder-delete.feature), and the checks they call. '"<habit>" is in the list of today's
 // habits' and "the list of today's habits shows ..., in that order" are slice 1's, in habits.ts. A sentence that says
-// what the user cannot do is checked as something present as well as something absent, so that it fails when the page
-// offers what the sentence says it does not.
+// what the user cannot do is checked as something absent and as something present: the dialog or screen the absence
+// is looked for in must be shown first, or the absence check would pass on a page that never showed it.
 import { expect, type Locator } from '@playwright/test';
 import { Then } from '../fixtures';
 import type { Day } from '../parameters';
@@ -31,22 +31,32 @@ const TRACKING_MODE = /track|yes[ -]or[ -]no|\bcount\b|measure|\bmode\b/i;
 /** A control that would delete a habit. Kept here for the same reason as `TRACKING_MODE`. */
 const DELETE = /\bdelete\b|\bremove\b/i;
 
-/** Every role by which a page offers a choice or an action. */
+/**
+ * The ARIA widget roles a user chooses or acts with (WAI-ARIA 1.2, "Widget roles", without progressbar, scrollbar,
+ * separator and tabpanel, which offer no choice), and 'group', which names a set of them, as a fieldset "Tracking"
+ * would.
+ */
 const CONTROL_ROLES = [
-  'button', 'checkbox', 'combobox', 'group', 'link', 'listbox', 'menuitem', 'option', 'radio', 'radiogroup', 'slider',
-  'spinbutton', 'switch', 'tab', 'textbox',
+  'button', 'checkbox', 'combobox', 'grid', 'gridcell', 'group', 'link', 'listbox', 'menu', 'menubar', 'menuitem',
+  'menuitemcheckbox', 'menuitemradio', 'option', 'radio', 'radiogroup', 'searchbox', 'slider', 'spinbutton', 'switch',
+  'tab', 'tablist', 'textbox', 'tree', 'treegrid', 'treeitem',
 ] as const;
 
-/** No control in `area` has a name matching `named`. */
+/**
+ * Sees the controls in the page now, shown or hidden, such as those of a closed menu. A control the page adds only when
+ * something is opened, or one named in words `named` does not match, escapes it; the HTTP API half of each Then covers
+ * a server that would make the change.
+ */
 async function expectNoControl(area: Locator, named: RegExp, where: string): Promise<void> {
   for (const role of CONTROL_ROLES) {
-    await expect(area.getByRole(role, { name: named }), `a ${role} named like ${named} in ${where}`).toHaveCount(0);
+    await expect(area.getByRole(role, { name: named, includeHidden: true }), `a ${role} named like ${named} in ${where}`)
+      .toHaveCount(0);
   }
 }
 
 /**
- * Runs `check` on the screen the user is looking at and on the habit tracker opened afresh: what the user sees, and
- * what the server stored, since a page opened now shows only that.
+ * A copy of `onScreenAndAfresh` in habits.ts, which says what it does. That file does not export it, and this folder
+ * is append-only, so habits.ts cannot be changed to export it.
  */
 async function onScreenAndAfresh(tracker: HabitTracker, check: (screen: TodayScreen) => Promise<void>): Promise<void> {
   await check(await tracker.screen());
@@ -67,8 +77,9 @@ async function expectInListWithColour(screen: TodayScreen, habit: string, colour
 
 /**
  * Hands `look` the history view, opened by its link on the main screen in a tab of its own, as the server now has it,
- * once its heading and its first habit's row, or the text for no habit, are shown. That wait is here, in the
- * append-only folder, because a check that a habit has no row would otherwise pass on the main screen.
+ * once its heading and its first habit's row, or the text for no habit, are shown: without that wait, a check that a
+ * habit has no row would pass on the main screen. The wait copies that of `HistoryScreen.openFrom` in screens.ts,
+ * which is not append-only: a later slice could weaken it there, under a Then this slice made.
  */
 async function historyAfresh(tracker: HabitTracker, look: (view: HistoryScreen) => Promise<void>): Promise<void> {
   await tracker.lookAfresh(async (screen) => {
@@ -84,8 +95,8 @@ async function historyAfresh(tracker: HabitTracker, look: (view: HistoryScreen) 
 
 /**
  * Hands `look` the list of archived habits, opened by its link on the main screen in a tab of its own, once its
- * heading and its list, or the text for no archived habit, are shown. Kept here for the same reason as the wait of
- * `historyAfresh`.
+ * heading and its list, or the text for no archived habit, are shown. The wait copies that of `ArchivedScreen.openFrom`
+ * in screens.ts, for the reasons `historyAfresh` gives.
  */
 async function archivedAfresh(tracker: HabitTracker, look: (list: ArchivedScreen) => Promise<void>): Promise<void> {
   await tracker.lookAfresh(async (screen) => {
@@ -107,7 +118,8 @@ async function expectInArchivedList(list: ArchivedScreen, habit: string): Promis
 /**
  * The dialog "Edit habit" the user has open is the habit's form, with its name, colours and icons; none of its
  * controls chooses how the habit is tracked; and the HTTP API, which a later app calls as the page does (AD-2), refuses
- * to change it.
+ * an edit that keeps the habit's name, colour and icon and asks to track it by count, with the reason test-handover.md
+ * gives ("Editing, archiving, deleting and ordering habits").
  */
 async function expectTrackingModeFixed(tracker: HabitTracker, habit: string): Promise<void> {
   const screen = await tracker.screen();
@@ -116,13 +128,20 @@ async function expectTrackingModeFixed(tracker: HabitTracker, habit: string): Pr
   await expect(dialog.getByRole('textbox', { name: editHabitNames.nameField, exact: true }), 'the name in the dialog').toHaveValue(habit);
   await expect(dialog.getByRole('radio'), "the dialog's colours and icons").not.toHaveCount(0);
   await expectNoControl(dialog, TRACKING_MODE, 'the dialog "Edit habit"');
-  const status = await tracker.api.tryToTrackByCount(habit);
-  expect(status, `the HTTP API's answer to tracking "${habit}" by count`).toBe(400);
+  const stored = (await tracker.api.today()).habits.find((h) => h.name === habit);
+  if (!stored) throw new Error(`The user has no habit named "${habit}" in the list of today's habits`);
+  const answer = await tracker.api.tryToEdit(stored.id, {
+    name: stored.name, colour: stored.colour, icon: stored.icon, tracking: 'count',
+  });
+  expect(answer, `the HTTP API's answer to tracking "${habit}" by count`).toEqual({
+    status: 400,
+    body: { error: "only a habit's name, colour and icon can be changed" },
+  });
 }
 
 /**
- * A tap presses the habit's round button and a second tap releases it, as a yes-or-no habit's does (test-handover.md,
- * "Editing, archiving, deleting and ordering habits"), on the habit tracker opened afresh; it ends as it began.
+ * A tap presses the habit's round button on `screen` and a second tap releases it, as a yes-or-no habit's does
+ * (test-handover.md, "Editing, archiving, deleting and ordering habits"); it ends as it began.
  */
 async function expectYesOrNo(screen: TodayChecks, habit: string): Promise<void> {
   const button = screen.habitItem(habit).getByRole('button', { name: habit, exact: true });

@@ -167,15 +167,18 @@ export class UserApi {
   }
 
   /**
-   * Tries to change how the habit named `name` is tracked, sending its name, colour and icon as they are with
-   * `"tracking": "count"`, and gives back the answer's status: 400 when only a habit's name, colour and icon can be
-   * changed, which changes nothing.
+   * Sends `body` as an edit of the habit `habitId`, `PUT /api/habits/<id>` (test-handover.md, "Editing, archiving,
+   * deleting and ordering habits"), and gives back the answer whatever it is: its status, and its body read as JSON, or
+   * as text when it is not JSON.
    */
-  async tryToTrackByCount(name: string): Promise<number> {
-    const habit = (await this.today()).habits.find((h) => h.name === name);
-    if (!habit) throw new Error(`The user has no habit named "${name}"`);
-    const body = { name: habit.name, colour: habit.colour, icon: habit.icon, tracking: 'count' };
-    return this.status('PUT', `/api/habits/${habit.id}`, body);
+  async tryToEdit(habitId: string, body: unknown): Promise<{ status: number; body: unknown }> {
+    const response = await this.request.put(new URL(`/api/habits/${habitId}`, this.url).href, { data: body });
+    const text = await response.text();
+    try {
+      return { status: response.status(), body: JSON.parse(text) };
+    } catch {
+      return { status: response.status(), body: text };
+    }
   }
 
   /** Creates the habits so that the list of today's habits shows them in the order given. */

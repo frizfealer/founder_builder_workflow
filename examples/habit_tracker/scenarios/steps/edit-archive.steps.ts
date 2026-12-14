@@ -1,6 +1,5 @@
 // Givens and Whens of slice 4 of build step 3 (spec.md, "Build step 3, slice 4"): editing, archiving, restoring,
-// deleting and ordering habits, in features/06-edit-archive-reorder-delete.feature. A Given puts the account in its state
-// through the HTTP API of test-handover.md; a When acts on the page as the user would. The Thens are in
+// deleting and ordering habits, in features/06-edit-archive-reorder-delete.feature. The Thens are in
 // thens/edit-archive.ts.
 import { Given, When } from './fixtures';
 import { ArchivedScreen, type HabitColour } from './screens';

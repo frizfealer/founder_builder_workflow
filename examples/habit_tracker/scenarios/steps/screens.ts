@@ -449,18 +449,16 @@ export class ArchivedScreen {
 
   constructor(readonly page: Page) {}
 
-  /** Clicks the link "Archived habits" on the main screen open in `page` and waits for the list of archived habits. */
+  /**
+   * Clicks the link "Archived habits" on the main screen open in `page` and waits for the list of archived habits: its
+   * heading, and either its list or the text for no archived habit.
+   */
   static async openFrom(page: Page): Promise<ArchivedScreen> {
     await new TodayScreen(page).archivedHabitsLink.click();
     const screen = new ArchivedScreen(page);
-    await screen.expectShown();
+    await expect(screen.heading).toBeVisible();
+    await expect(screen.list.or(page.getByText(archivedNames.noArchivedHabit, { exact: true }))).toBeVisible();
     return screen;
-  }
-
-  /** The page is shown once its heading and either its list or the text for no archived habit are there. */
-  async expectShown(): Promise<void> {
-    await expect(this.heading).toBeVisible();
-    await expect(this.list.or(this.page.getByText(archivedNames.noArchivedHabit, { exact: true }))).toBeVisible();
   }
 
   async openToday(): Promise<TodayScreen> {

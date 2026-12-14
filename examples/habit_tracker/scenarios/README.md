@@ -43,7 +43,8 @@ Where things are:
   earlier slice wrote, so it cannot change what an earlier scenario promises (`DECISIONS.md`). Only the owner changes
   one, on the working branch. A new slice's checks are functions in its own file, not methods added to a screen.
 - `steps/check-in.steps.ts`, `steps/sign-in.steps.ts`, `steps/habits.steps.ts`, `steps/history.steps.ts`,
-  `steps/streaks.steps.ts` and `steps/edit-archive.steps.ts`: the Givens and Whens of those scenarios.
+  `steps/streaks.steps.ts` and `steps/edit-archive.steps.ts`: the Givens and Whens of those scenarios. A Given puts the
+  account in its state through the HTTP API of `test-handover.md`; a When acts on the page as the user would.
 - `steps/product.ts`: starting the product or reaching the live one, its test switches and stand-ins, and the HTTP API
   that Givens and the checks of Then steps use, which acts for whoever the browser is signed in as.
 - `steps/tracker.ts`: the browser a scenario's visitor or user has open, its tabs and its sign-in;
