@@ -12,14 +12,26 @@ so Homebrew's `postgresql@18` is the closest; the product's own tests last passe
 needed.
 
 1. Once, in `examples/habit_tracker/web/`: `npm ci`.
-2. Start it, from the same folder: `npm run start:local`. The port is `PORT`, or 3000: `PORT=3100 npm run start:local`.
-   It builds the product first, which takes from a few seconds to a few minutes by machine and cache, and only then
-   prints `The habit tracker is up at http://localhost:3000 ...`. Wait for that line.
+2. Start it, from the same folder, by one of two commands. The port is `PORT`, or 3000: `PORT=3100 npm run start:local`.
+   Both print `The habit tracker is up at http://localhost:3000 ...` once it is up. Wait for that line.
+   - `npm run start:local` builds the product and then starts it. The build takes from a few seconds to a few minutes
+     by machine and cache.
+   - `npm run start:local:built` starts the build that `npm run build` made, without building, in about a second and a
+     half on the owner's Mac. Build first, once, with `npm run build` in the same folder. With no build there, it
+     exits at once with a message that ends ``run `npm run build` there first``.
 3. Check it is up: `GET /api/health` answers 200 with `{"ok":true}`. It answers 503 while the server cannot reach its
    database, and nothing at all before the server listens.
 4. Stop it with Ctrl-C, or SIGINT or SIGTERM to the command.
 
-It builds into `web/.next`, so run one local start or one run of the product's own tests at a time on a checkout.
+Each start, by either command, has a fresh database of its own and every test switch on, and everything this page says
+of `npm run start:local` holds for `npm run start:local:built` too. The build holds nothing of a database or of one
+start, so many starts can run from one build, at once or one after another, each on its own port.
+
+**A test run builds once and starts many times:** `npm run build` once, before the first scenario, and then
+`npm run start:local:built` for each scenario that needs a fresh product. A build replaces `web/.next`, which every
+running start reads, so never build while a product from this checkout is running: not `npm run build`, not
+`npm run start:local`, and not the product's own tests, which build too. A change to `web/` shows only after a new
+build.
 
 **The live product** is at the address the owner gives (`DEPLOY.md`, step 5). It answers `GET /api/health` the same way.
 Its database is the real one, its clock cannot be moved, it has no test switch and no stand-in, and it acts for no one
@@ -28,7 +40,7 @@ scenario can only be a visitor who is not signed in (see "Sign-in").
 
 ## A fresh database
 
-Every `npm run start:local` makes a new, empty database on a Postgres server of its own, holding the fixed user and its
+Every `npm run start:local` and every `npm run start:local:built` makes a new, empty database on a Postgres server of its own, holding the fixed user and its
 one habit with no check-in, and no one who has signed in. Its stand-ins have sent no email, Google confirms no
 account, and every test switch is as a fresh start has it. Stopping the command throws the server and the database away. So a fresh database is a
 fresh start: stop the product and start it again. There is no way to empty the database of a running product.
@@ -686,9 +698,10 @@ So a Given "the user has created the category Languages" is `POST /api/categorie
 
 ## Rules for a test run
 
-1. **Check health first.** Before the first step, once `npm run start:local` has printed that the product is up,
-   `GET /api/health` must answer 200. If it does not, stop and report the product as down, not as failing scenarios. A
-   run that cannot read that line polls `GET /api/health` for up to 5 minutes before calling the product down.
+1. **Check health first.** Before the first step, once `npm run start:local:built` (or `npm run start:local`) has
+   printed that the product is up, `GET /api/health` must answer 200. If it does not, stop and report the product as
+   down, not as failing scenarios. A run that cannot read that line polls `GET /api/health` for up to 5 minutes before
+   calling the product down.
 2. **Keep screenshots and traces.** Every failed scenario keeps its screenshot and its trace, where the reviewer and the
    owner can read them.
 3. **Clean up after a failed run.** Stop the product even when the run fails, so its database is thrown away. Then no
