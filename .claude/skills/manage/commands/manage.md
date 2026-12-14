@@ -167,7 +167,7 @@ builder's check, and prints each command with its exit code and the end of its o
 existing test file the diff changes. It prints each command's wall time in seconds, and a `slower:`
 line for each command that took over half of `VERIFY_TIMEOUT` (600 s), or 10 s or more and over
 25% longer than the same command, by folder and text, in the newest record of another task whose
-work merged, kept from earlier runs (SKILL.md, the `verify` bullet); else `slower: none`. A flag
+work merged, kept across runs (SKILL.md, the `verify` bullet); else `slower: none`. A flag
 fails nothing: the exit code and the record follow the commands' exit codes alone. Last, it writes
 the task's record in the run's state: the branch's last commit, passed or failed, and the times.
 The merge hook reads that record (step 7); only the script writes it, never you. On exit 1

@@ -104,6 +104,13 @@ def test_flags_only_the_command_over_25_percent_slower_than_the_previous_merged_
                           f"over 25% longer than the 1.0 s it took for task 2"], msg
 
 
+def test_the_real_floor_spares_a_command_under_10_seconds(run):
+    """Should not flag a command at 9.9 s, and flag one at 12.0 s, over an earlier 1.0 s, with GROWTH_FLOOR as it ships."""
+    merged_record(run, 2, [["given", "fast", 1.0], ["given", "slow", 1.0]])
+    got = checks.slower_flags(run.path, 1, [("given", "fast", 9.9), ("given", "slow", 12.0)], base=BASE)
+    assert got == ["task 1: [given] slow took 12.0 s, over 25% longer than the 1.0 s it took for task 2"]
+
+
 def test_no_earlier_record_flags_nothing(run, tmp_path, monkeypatch):
     """Should say no command is flagged when no earlier record holds any of them."""
     monkeypatch.setattr(checks, "GROWTH_FLOOR", 0.1)
