@@ -19,9 +19,9 @@
     "implementation"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Dropped",
   "added": "2026-12-14",
-  "finished": "",
+  "finished": "2026-12-14",
   "outside_problems": [
     {
       "file": "examples/habit_tracker/web/app/look.css",
@@ -46,5 +46,5 @@
     "low": 403820,
     "high": 722668
   },
-  "draft_note": "Drafted by the builder of task 253 on 2026-12-14, with the fix tried on a copy of the product (scenarios/records/253-npm-test.txt, run B). Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by the builder of task 253 on 2026-12-14, with the fix tried on a copy of the product (scenarios/records/253-npm-test.txt, run B). Proposed: every field is a draft until the owner sets Ready. Dropped by the owner on 2026-12-14 ('yes'): task 253's amended line (5) lets its builder make the same fix."
 }
