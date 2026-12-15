@@ -566,7 +566,8 @@ at the cap names the setting, not this reason.
   or for job (d) in the drafted task's commit.
 - `tasks/advice/run-<date>-<time>.md`: job (e)'s reply verbatim, `<date>` and `<time>` those of
   the run's heading with the colon left out (`run-2026-11-21-1612.md`), in the run report's
-  commit; job (f)'s beside it, as `run-<date>-<time>-decisions.md`. `checks.py advice` and `checks.py miss` do not read it, and it has no `read.json` entry.
+  commit; job (f)'s beside it, as `run-<date>-<time>-decisions.md`. `checks.py advice` and
+  `checks.py miss` read neither, and neither has a `read.json` entry.
 - `tasks/reviews/read.json` and `tasks/advice/read.json`: one JSON object per folder,
   `{"<id>-<n>": "<full commit id>"}`, the branch's last commit when the manager dispatched the
   agent of reply `<id>-<n>.md` beside it, written by `checks.py record-read` in the same commit
