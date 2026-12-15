@@ -1,0 +1,18 @@
+# The pages that state the owner's decisions, read by scripts/checks.py decisions from the working
+# branch: the lines added to them since the last run report's commit go to the advisor, job (f).
+# One pattern per line, matched as protected-paths.txt matches: one path segment at a time, * within
+# a segment. A line starting # is a comment.
+
+# The repo's direction
+DECISIONS.md
+
+# Each product's spec or decisions page, and its architecture notes
+examples/*/spec.md
+examples/*/spec/rules.md
+examples/*/spec/claims.md
+examples/*/architecture-notes.md
+
+# The café's spec, which lives with the skill that writes it; its rules page holds the decisions
+# log, and its claims page the owner's words on the café and its systems
+.claude/skills/agent-spec/examples/cafe/spec/rules.md
+.claude/skills/agent-spec/examples/cafe/spec/claims.md

@@ -99,7 +99,7 @@ alone.
    deleted is decided by `checks.py superseded`, not by git's `-d`, which refuses an earlier
    attempt whose work the retry copied as a new commit (tasks 28, 36 and 49).
 7. The advisor (`agents/advisor.md`) gets a fresh context and read-only tools, like the reviewer,
-   and has five jobs: (a) verify the `done_means` lines assigned to it, given only the paths the
+   and has six jobs: (a) verify the `done_means` lines assigned to it, given only the paths the
    line names (its Read tool can open any file in the repo, so only the brief keeps a blind check
    blind; no tool enforces it); for a line that compares labels with verdicts it must not see, it
    gives the labels, and the manager writes them to a labels file and runs the comparison command
@@ -117,11 +117,18 @@ alone.
    lists anything in the draft that is new scope, which it names and
    does not add. The advisor writes no field; the task stays Proposed; (e) before the run report is
    written, rule on each item the manager would put under Needs you: `REACHES HIM`, `SETTLE` with
-   the option the manager takes, or `TASK`, a Proposed task the manager drafts when rule 2 allows.
+   the option the manager takes, or `TASK`, a Proposed task the manager drafts when rule 2 allows;
+   (f) at the start of a run, read the lines added since the last run report to the pages that
+   state the owner's decisions (`checks.py decisions`) and, for each decision that differs from how
+   products of that kind are usually built so far that work built on it would likely have to be
+   redone, give one line on how they usually do it and what would be redone, with no verdict and no
+   count limit; its lines go in a section of their own in the run report, never under Needs you,
+   park nothing and block nothing, and a run with no added line dispatches none.
    What it never decides is decided by a script, `checks.py consult`: the always-park cases
    below. Every advisor reply is saved verbatim in `tasks/advice/<id>-<n>.md` and its ruling is logged under
    `decided_for_you` with why and what would change it; job (e)'s reply is saved verbatim in
-   `tasks/advice/run-<date>-<time>.md` and committed with the run report.
+   `tasks/advice/run-<date>-<time>.md` and job (f)'s in `tasks/advice/run-<date>-<time>-decisions.md`,
+   both committed with the run report.
 8. Tasks run side by side only when `tasks.py batch` finds them independent: no hard dependency
    between them in either direction, no protected path named in both `may_edit`, and at most
    one iterate task per skill (another task may run beside an iterate task). Tags are not part
@@ -279,6 +286,15 @@ All from the repo root, all with `python3`:
   deletes or renames that existed on the working branch at the fork point, unless the working
   branch's copy of the task's `may_delete` names it; it reads git's record of the change, so it
   does not matter which command deleted it. A file the branch added itself may go freely.
+- `scripts/checks.py decisions [<since>]`: each line the working branch added since `<since>`, by
+  default the newest commit whose subject starts `manage: run report`, to a page that
+  `decision-pages.txt` lists, the one list of the pages that state the owner's decisions, read
+  from the working branch: as `<path>:<line>: <text>`, a changed line counted as added, a blank
+  line left out, and every line of a page new since then, a renamed one included. It is job (f)'s
+  input (rule 7). Exit 0 when there is such a line, 1 when there is none, so no advisor runs for
+  it, 2 when it cannot run: `<since>` names no commit, the working branch has no run report
+  commit, or it holds no `decision-pages.txt`. A line a task merges during a run comes after that
+  run's start and before its report, so no run reads it.
 - `scripts/checks.py superseded <branch>`: exits 0 when the branch is superseded, so the manager
   may delete it with `git branch -D`: its name is `task/<id>` or `task/<id>-<n>`; task `<id>` is
   Done on the working branch and its task merge is on it; and no worktree, the main folder
@@ -550,7 +566,7 @@ at the cap names the setting, not this reason.
   or for job (d) in the drafted task's commit.
 - `tasks/advice/run-<date>-<time>.md`: job (e)'s reply verbatim, `<date>` and `<time>` those of
   the run's heading with the colon left out (`run-2026-11-21-1612.md`), in the run report's
-  commit. `checks.py advice` and `checks.py miss` do not read it, and it has no `read.json` entry.
+  commit; job (f)'s beside it, as `run-<date>-<time>-decisions.md`. `checks.py advice` and `checks.py miss` do not read it, and it has no `read.json` entry.
 - `tasks/reviews/read.json` and `tasks/advice/read.json`: one JSON object per folder,
   `{"<id>-<n>": "<full commit id>"}`, the branch's last commit when the manager dispatched the
   agent of reply `<id>-<n>.md` beside it, written by `checks.py record-read` in the same commit
