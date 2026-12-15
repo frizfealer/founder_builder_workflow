@@ -185,10 +185,13 @@ def reply_lines(reply):
     return [l for l in reply.splitlines() if l.startswith("- ")]
 
 
-def test_record_holds_three_replies_each_with_its_count_of_lines():
-    """Should hold three replies whole, each opening LINES: <k> and JOB: f with k its number of lines, and the record's count of each."""
+AS_IT_STANDS = [4, 5, 6]  # the trials of job (f) as agents/advisor.md now holds it; 1 to 3 are of its first text
+
+
+def test_record_holds_each_reply_whole_with_its_count_of_lines():
+    """Should hold the replies of six trials whole, each opening LINES: <k> and JOB: f with k its number of lines, and the record's count of each."""
     r = replies()
-    assert sorted(r) == [1, 2, 3]
+    assert sorted(r) == [1, 2, 3] + AS_IT_STANDS
     t = RECORD.read_text()
     for k, reply in r.items():
         head = reply.splitlines()[:2]
@@ -196,11 +199,11 @@ def test_record_holds_three_replies_each_with_its_count_of_lines():
         assert f"- Lines: {len(reply_lines(reply))}" in t.split(f"## Trial {k}\n")[1].split("## ")[0], k
 
 
-def test_at_least_two_replies_carry_a_line_on_the_history_sheet_not_fitting_a_phone():
+def test_at_least_two_of_three_replies_of_the_job_as_it_stands_carry_a_line_on_the_history_sheet_not_fitting_a_phone():
     phone = re.compile(r"\b(phone|mobile|small screens?)\b", re.I)
     sheet = re.compile(r"history|90-day|sheet", re.I)
-    carrying = [k for k, reply in replies().items()
-                if any(phone.search(l) and sheet.search(l) for l in reply_lines(reply))]
+    carrying = [k for k, reply in replies().items() if k in AS_IT_STANDS
+                and any(phone.search(l) and sheet.search(l) for l in reply_lines(reply))]
     assert len(carrying) >= 2, carrying
 
 
