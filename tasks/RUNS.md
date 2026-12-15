@@ -1,5 +1,57 @@
 # Manager runs
 
+## Run 2026-12-14 21:16
+
+Stopped because: no task to take.
+
+### Done
+- task 253: Habit tracker: every page is checked and pictured at phone width, and a prototype is shot at phone and desktop width; merge 526f502; tokens 477874 (task total 650554; main session: not recorded)
+- task 255: Manager: the reviewer reads the pictures of the pages a task changed, at phone and desktop width; merge 1651f19; tokens 2054443 (task total 2054443; main session: not recorded)
+- branch task/253 deleted, last commit 69e671b6a38fb92ddde626629e5fb5cad8330be9, kept as tag kept/task-253
+- branch task/253-2 deleted, last commit d55def2c141c0c8df15ea8d1027df9759bc4c485
+- branch task/255 deleted, last commit 7c31027a7894771a60a5ddd70d9fe3f214b305c2
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 253: with the one line your amended line (5) allows, `.sheet-wrap { position: relative; }` in look.css, the history page no longer scrolls sideways on a phone; the before and after pictures differ by at most 3 of 255 in a colour channel. The sheet still scrolls inside its box, and its day marks stay 9px wide.
+
+Task 255's trial: 3 of 3 reviews with pictures failed task 237's history view as blocking, on its 9px day marks and on opening at the oldest days, with today off screen; none noticed that the page itself was 1199px wide. The page that fits was the archived page, not the main screen, which does not fit a phone today (task 260); 2 of 3 reviews of it raised no finding from its pictures. Three reviews without pictures also failed the history view, from the code and the spec's row Platform, so on this case the spec's row changed the verdict, not the pictures. A review with pictures cost 125,943 tokens on average and one without 153,710: no added cost was seen. The trial's nine helper reviews cost 1,337,989 tokens of the task's total. Record: .claude/skills/manage/measurements/page-pictures-2026-12-14.md. Task 255 changed agents/reviewer.md, so eval/manage-reviewer's saved results are now out of date.
+
+### Tokens
+- task 253: 477874
+- task 255: 2054443, of which 1337989 are the nine trial reviews
+- total: 2532317
+- run report advisor (job f): 16232, not in the total
+
+### Slower commands
+- slower: task 253: [examples/habit_tracker] cd examples/habit_tracker/web && npm test took 22.0 s, over 25% longer than the 16.3 s it took for task 251
+- slower: task 253: [examples/habit_tracker] cd examples/habit_tracker/scenarios && npm test took 180.2 s, over 25% longer than the 133.7 s it took for task 251
+
+### Fallback row
+- none.
+
+### Your decisions and common practice
+- none.
+
+### Decided for you
+- task 253: chose RECHECK: COMMAND (tasks/reviews/253-recheck-1.md) over WORK, because line (7)'s command counted the file name `pages/fit.spec.ts` in the README, and the fix pass had added a pointer to it that describes nothing again; the corrected command, counting the check's and the list's words once each, exited 0; would change if line (7) meant the name may appear only in the one paragraph
+- task 253: chose to judge line (6) on the last verify run, 180.2 s inside the 196 s bound, over failing it on the first run of 225.6 s at load average 21 to 25, because the branch adds about 2 s of tests (tasks/reviews/253-1.md); would change if a run on an idle machine took over 196 s
+- task 255: chose RULING: HOLDS (tasks/advice/255-1.md) over FAILS on line (3), after the builder used task 253's before pictures of the history view, the archived page in place of the main screen, and today's spec, because the pictures show the view as task 237 built it, the main screen does not fit a phone, and tap size is part of fitting in the spec's row Platform; would change if you mean by "not fitting 360px" only a page wider than the screen (then 0 of 3)
+
+### Parked
+- none.
+
+### Needs you
+- task 260 (Proposed): Habit tracker: on a phone, a habit's name on the main screen breaks inside its words. Ready, change or drop.
+  - Why: On a phone the main screen shows a habit's name broken inside its words, as 'Rea d 10 pag es' for 'Read 10 pages'. The builder of task 255 saw it in the pictures of the main screen at 360px that task 253's check now saves. If not done, every habit name longer than a short word looks broken on your phone's main screen.
+  - What:
+    - The main screen's row gives a habit's name enough room on a small phone that no word of it breaks.
+    - You judge the new row's look on its pictures at phone and desktop width.
+  - Outcome: At a small phone's width each habit's name on the main screen breaks only between words.
+  - Scope: How the main screen's row is laid out on a phone: the builder picks the layout and you judge it. Leave the task Proposed if the UI round named in task 253's notes should pick it instead; the desktop look and every other page stay as they are.
+  - Risk: Medium. It changes how the main screen looks on a phone, a product's look you decide; the task waits on your line (4) before it merges, and reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 405,552 to 682,701 agent tokens, the middle half of the 39 finished tasks tagged implementation from id 150 on (median 573,638); expect the top, since you verify a line.
+
 ## Run 2026-12-14 19:42
 
 Stopped because: no task to take.
