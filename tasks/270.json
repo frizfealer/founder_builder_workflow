@@ -26,7 +26,7 @@
     "outcome": "All of step 4 is live in Stripe's test mode.",
     "scope": "No code change. One deploy from your own account, and two facts written in the next task's notes.",
     "risk": "Low. If the deploy fails, the version before goes on serving, and no money is involved.",
-    "cost": "No builder run and no review: about 10 minutes of your own time. No money beyond the 14.50 US dollars a month already paid."
+    "cost": "No builder runs: about 10 minutes of your own time, then a script checks that the live site is up and a reviewer checks that the next task's notes name the live address and commit. No money beyond the 14.50 US dollars a month already paid."
   },
   "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed until the owner says Ready or reports the steps done. It runs as you, so it has no token guess."
 }

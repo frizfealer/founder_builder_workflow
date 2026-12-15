@@ -27,7 +27,7 @@
     "outcome": "The live habit tracker takes a test payment through Stripe and gives the full version for it.",
     "scope": "No code change. Your own Stripe and Render accounts, and a few lines in the deploy guide naming the live commit and the date.",
     "risk": "Low. No real money can move: only test keys are used and the product refuses any other. A wrong value makes a payment fail while the rest of the site works; the fix is to correct it in Render and deploy again.",
-    "cost": "No builder run and no review: about 45 minutes of your own time, by the steps of the deploy guide. No money beyond the 14.50 US dollars a month already paid."
+    "cost": "No builder runs: about 45 minutes of your own time, by the steps of the deploy guide, then a script checks that the live site is up and refuses unsigned events, and a reviewer reads the lines added to the deploy guide. No money beyond the 14.50 US dollars a month already paid."
   },
   "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed until the owner says Ready or reports the steps done. It runs as you, so it has no token guess."
 }
