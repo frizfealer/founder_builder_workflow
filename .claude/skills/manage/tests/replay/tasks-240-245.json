@@ -1,0 +1,290 @@
+{
+ "about": "The reviewers' command lists and the commands of the verify records of four finished tasks, as the manager saved them on 2026-12-13 (build/cmds<id>/c*.sh and the lines of build/verify-<id>b.txt that start with [). Data for a replay test (task 257). 'skipped' names the reviewer's commands made only of commands the record holds with exit 0, worked out on 2026-12-14.",
+ "skipped": {
+  "240": [
+   "c04"
+  ],
+  "241": [
+   "c03",
+   "c09"
+  ],
+  "242": [
+   "c03",
+   "c06"
+  ],
+  "245": [
+   "c03",
+   "c04"
+  ]
+ },
+ "tasks": {
+  "240": {
+   "record": [
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/web && npm ci --no-audit --no-fund"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/web && npm test"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/scenarios && npm ci --no-audit --no-fund"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/scenarios && npx playwright install chromium"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/scenarios && npm test"
+    },
+    {
+     "from": "given",
+     "exit": 0,
+     "command": "(cd examples/habit_tracker/web && npm ci --no-audit --no-fund >/dev/null && npm test 2>&1 | grep -E \"Test Files|Tests \") && (cd examples/habit_tracker/scenarios && npm ci --no-audit --no-fund >/dev/null && npx playwright install chromium && npm test 2>&1 | tail -2) && python3 .claude/skills/manage/scripts/tasks.py lint && git diff --quiet 1ddd707..HEAD -- examples/habit_tracker/scenarios examples/habit_tracker/features examples/habit_tracker/spec.md && echo \"no change to scenarios/, features/, spec.md\""
+    }
+   ],
+   "reviewer_commands": [
+    {
+     "name": "c01",
+     "command": "cd examples/habit_tracker/web && npm ci --no-audit --no-fund >/dev/null && npx vitest run tests/streaks.test.ts"
+    },
+    {
+     "name": "c02",
+     "command": "cd examples/habit_tracker/web && npm ci --no-audit --no-fund >/dev/null && npx vitest run tests/todays-habits.test.ts"
+    },
+    {
+     "name": "c03",
+     "command": "grep -q 'include: \\[\"tests/\\*\\*/\\*.test.ts\"\\]' examples/habit_tracker/web/vitest.config.ts && test -f examples/habit_tracker/web/tests/streaks.test.ts"
+    },
+    {
+     "name": "c04",
+     "command": "cd examples/habit_tracker/scenarios && npm ci --no-audit --no-fund >/dev/null && npx playwright install chromium && npm test"
+    },
+    {
+     "name": "c05",
+     "command": "sec=$(awk '/^## Streaks/{s=1;print;next} /^## /{s=0} s' examples/habit_tracker/test-handover.md) && echo \"$sec\" | grep -q 'in a row, best run' && echo \"$sec\" | grep -q 'Not kept yesterday: 0 days in a row' && echo \"$sec\" | grep -q 'GET /api/today' && echo \"$sec\" | grep -q '\"streak\": {\"current\"'"
+    },
+    {
+     "name": "c06",
+     "command": "git diff --quiet re-create-from-scratch...HEAD -- examples/habit_tracker/scenarios examples/habit_tracker/features examples/habit_tracker/spec.md"
+    },
+    {
+     "name": "c07",
+     "command": "python3 .claude/skills/manage/scripts/tasks.py lint && (cd examples/habit_tracker/web && npm ci --no-audit --no-fund >/dev/null && npm test)"
+    }
+   ]
+  },
+  "241": {
+   "record": [
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/web && npm ci --no-audit --no-fund"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/web && npm test"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/scenarios && npm ci --no-audit --no-fund"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/scenarios && npx playwright install chromium"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/scenarios && npm test"
+    },
+    {
+     "from": "given",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/scenarios && npm test && npm run before-slice -- 1ddd7077751dee4c3f5bebf7f8c85a3d0966a09b; cd ../../.. && python3 .claude/skills/manage/scripts/tasks.py lint && python3 .claude/skills/manage/scripts/checks.py protected 241 task/241"
+    }
+   ],
+   "reviewer_commands": [
+    {
+     "name": "c01",
+     "command": "test \"$(grep -c '^  @active @uc5 @rule' examples/habit_tracker/features/05-streaks.feature)\" = 4 && ! grep -q '@planned' examples/habit_tracker/features/05-streaks.feature && grep -B1 -F 'Scenario: A marked past day counts in the streak' examples/habit_tracker/features/04-past-days.feature | grep -qF '@active @uc4 @uc5 @rule3'"
+    },
+    {
+     "name": "c02",
+     "command": "test -z \"$(git diff -U0 re-create-from-scratch...HEAD -- examples/habit_tracker/features | grep -E '^[-+][^-+]' | grep -vE '^[-+]  @(planned|active) ')\" && test \"$(git diff -U0 re-create-from-scratch...HEAD -- examples/habit_tracker/features | grep -cE '^[-+][^-+]')\" = 10"
+    },
+    {
+     "name": "c03",
+     "command": "cd examples/habit_tracker/scenarios && npm test"
+    },
+    {
+     "name": "c04",
+     "command": "python3 .claude/skills/manage/scripts/checks.py protected 241 task/241 && git diff --quiet --diff-filter=DMR re-create-from-scratch...HEAD -- examples/habit_tracker/scenarios/steps/thens/ && ! grep -rlE '\\bThen\\(' examples/habit_tracker/scenarios/steps --include='*.ts' | grep -v '/thens/' && grep -q 'async function expectShownStreak' examples/habit_tracker/scenarios/steps/thens/streaks.ts"
+    },
+    {
+     "name": "c05",
+     "command": "! grep -nE 'getBy(Role|Text|Label)\\(' examples/habit_tracker/scenarios/steps/streaks.steps.ts examples/habit_tracker/scenarios/steps/thens/streaks.ts && grep -q 'streakLine: /' examples/habit_tracker/scenarios/steps/screens.ts && grep -q \"today: 'Today',\" examples/habit_tracker/scenarios/steps/screens.ts"
+    },
+    {
+     "name": "c06",
+     "command": "grep -qx 'Scenarios that pass there: none' examples/habit_tracker/scenarios/records/241-before-slice.txt && cd examples/habit_tracker/scenarios && npm run before-slice -- 1ddd7077751dee4c3f5bebf7f8c85a3d0966a09b | grep -qx 'Scenarios that pass there: none'"
+    },
+    {
+     "name": "c07",
+     "command": "test -z \"$(git diff --name-only re-create-from-scratch...HEAD | grep -vE '^examples/habit_tracker/(scenarios/|features/0[45]-)')\" && test -s examples/habit_tracker/scenarios/records/241-files-read.txt && ! grep -nE 'examples/habit_tracker/web/[A-Za-z0-9_.]' examples/habit_tracker/scenarios/records/241-files-read.txt"
+    },
+    {
+     "name": "c08",
+     "command": "python3 .claude/skills/manage/scripts/tasks.py lint"
+    },
+    {
+     "name": "c09",
+     "command": "cd examples/habit_tracker/web && npm ci --no-audit --no-fund && npm test && cd ../scenarios && npm ci --no-audit --no-fund && npx playwright install chromium && npm test"
+    }
+   ]
+  },
+  "242": {
+   "record": [
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/web && npm ci --no-audit --no-fund"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/web && npm test"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/scenarios && npm ci --no-audit --no-fund"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/scenarios && npx playwright install chromium"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/scenarios && npm test"
+    },
+    {
+     "from": "given",
+     "exit": 0,
+     "command": "python3 .claude/skills/manage/scripts/tasks.py lint"
+    }
+   ],
+   "reviewer_commands": [
+    {
+     "name": "c01",
+     "command": "cd examples/habit_tracker/web && npm ci --no-audit --no-fund && npx vitest run tests/habit-list.test.ts tests/edit-habit.test.ts tests/todays-habits.test.ts"
+    },
+    {
+     "name": "c02",
+     "command": "grep -qF '\"test\": \"vitest run\"' examples/habit_tracker/web/package.json && grep -qF 'include: [\"tests/**/*.test.ts\"]' examples/habit_tracker/web/vitest.config.ts"
+    },
+    {
+     "name": "c03",
+     "command": "cd examples/habit_tracker/scenarios && npm ci --no-audit --no-fund && npx playwright install chromium && npm test"
+    },
+    {
+     "name": "c04",
+     "command": "git diff --quiet re-create-from-scratch...HEAD -- examples/habit_tracker/scenarios examples/habit_tracker/features examples/habit_tracker/spec.md"
+    },
+    {
+     "name": "c05",
+     "command": "grep -q '^## Editing, archiving, deleting and ordering habits' examples/habit_tracker/test-handover.md && grep -qF 'named \"Edit habit\"' examples/habit_tracker/test-handover.md && grep -qF 'named `Move Read`' examples/habit_tracker/test-handover.md && grep -qF '`Restore Stretch?` opens' examples/habit_tracker/test-handover.md && grep -qF '`Delete Stretch and all its days? This cannot be undone.` opens' examples/habit_tracker/test-handover.md && grep -qF '.dragTo(' examples/habit_tracker/test-handover.md && grep -qF '`GET /api/habits/archived` answers' examples/habit_tracker/test-handover.md && grep -qF '`POST /api/habits/<id>/archive`' examples/habit_tracker/test-handover.md && grep -qF '`POST /api/habits/<id>/restore`' examples/habit_tracker/test-handover.md && grep -qF '`DELETE /api/habits/<id>`' examples/habit_tracker/test-handover.md && grep -qF '`PUT /api/habits/order`' examples/habit_tracker/test-handover.md"
+    },
+    {
+     "name": "c06",
+     "command": "python3 .claude/skills/manage/scripts/tasks.py lint"
+    }
+   ]
+  },
+  "245": {
+   "record": [
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/web && npm ci --no-audit --no-fund"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/web && npm test"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/scenarios && npm ci --no-audit --no-fund"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/scenarios && npx playwright install chromium"
+    },
+    {
+     "from": "examples/habit_tracker",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/scenarios && npm test"
+    },
+    {
+     "from": "given",
+     "exit": 0,
+     "command": "cd examples/habit_tracker/scenarios && npm test"
+    }
+   ],
+   "reviewer_commands": [
+    {
+     "name": "c01",
+     "command": "test -z \"$(git diff re-create-from-scratch...HEAD -- examples/habit_tracker/features/ | grep -E '^[-+][^-+]' | grep -vE '^[-+]  @(planned|active) @uc13$')\" && ! grep -q '@planned' examples/habit_tracker/features/13-categories.feature && test \"$(grep -c '^  @active @uc13$' examples/habit_tracker/features/13-categories.feature)\" -eq 5"
+    },
+    {
+     "name": "c02",
+     "command": "test -z \"$(git diff --name-only --diff-filter=DMRT re-create-from-scratch...HEAD -- examples/habit_tracker/scenarios/steps/thens/)\" && git diff --name-only --diff-filter=A re-create-from-scratch...HEAD -- examples/habit_tracker/scenarios/steps/thens/ | grep -qx 'examples/habit_tracker/scenarios/steps/thens/categories.ts' && ! grep -n 'Then(' examples/habit_tracker/scenarios/steps/categories.steps.ts"
+    },
+    {
+     "name": "c03",
+     "command": "cd examples/habit_tracker/web && npm ci --no-audit --no-fund && npm test"
+    },
+    {
+     "name": "c04",
+     "command": "cd examples/habit_tracker/scenarios && npm ci --no-audit --no-fund && npx playwright install chromium && npm test"
+    },
+    {
+     "name": "c05",
+     "command": "grep -qx '> node before-slice.mjs 4eadc344434c8e0e9d223bf5681b21d42eeb456c' examples/habit_tracker/scenarios/records/245-before-slice.txt && grep -qx 'Scenarios that pass there: none' examples/habit_tracker/scenarios/records/245-before-slice.txt"
+    },
+    {
+     "name": "c06",
+     "command": "test -z \"$(git diff --name-only re-create-from-scratch...HEAD -- examples/habit_tracker/web/)\" && test -z \"$(grep -oE 'web/[^ ,)]+' examples/habit_tracker/scenarios/records/245-files-read.txt | grep -v '^web/node_modules/')\""
+    },
+    {
+     "name": "c06b",
+     "command": "test -z \"$(git diff --name-only re-create-from-scratch...HEAD -- examples/habit_tracker/web/)\" && test -z \"$(grep -oE 'web/[^ ,)]*[^ ,).]' examples/habit_tracker/scenarios/records/245-files-read.txt | grep -v '^web/node_modules/')\""
+    },
+    {
+     "name": "c07",
+     "command": "! grep -nE \"name: ['\\\"]|getBy(Text|Label|Placeholder|Title|AltText)\\(['\\\"]\" examples/habit_tracker/scenarios/steps/categories.steps.ts examples/habit_tracker/scenarios/steps/thens/categories.ts"
+    },
+    {
+     "name": "c08",
+     "command": "python3 .claude/skills/manage/scripts/tasks.py lint"
+    }
+   ]
+  }
+ }
+}
