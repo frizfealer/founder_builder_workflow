@@ -1,4 +1,4 @@
-"""Task 211's check: exit 0 when every point of its done_means that a program can test holds.
+"""Task 211's check, with task 253's two pictures per version: exit 0 when every point below holds.
 
 Run from the repo root:
     uv run --no-project --with playwright python examples/habit_tracker/prototype/check.py
@@ -12,8 +12,8 @@ Run from the repo root:
    days, and a check-in made in one version shows in the others.
 4. The three differ in structure: each has its own layout elements and its own first heading.
 5. The reference app's name is in no tracked file outside tasks/, and the prototype folder holds no
-   picture but the three screenshots and loads nothing from outside the file.
-6. The three screenshots exist, are PNGs and differ.
+   picture but the screenshots and loads nothing from outside the file.
+6. The screenshots exist under shoot.py's names, two per version, are PNGs and differ.
 7. tasks.py lint and checks.py glossary exit 0.
 """
 import hashlib
@@ -151,14 +151,15 @@ here = HERE.relative_to(ROOT).as_posix()
 expect({f"{here}/{p.name}" for p in HERE.iterdir() if p.is_file()} <= set(tracked),
        "every file of the prototype folder is tracked by git")
 pictures = sorted(p.name for p in HERE.iterdir() if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico"})
-expect(pictures == ["version-a.png", "version-b.png", "version-c.png"],
-       "the prototype folder holds no picture but the three screenshots")
+# shoot.py's names
+SHOTS = sorted(f"version-{k}{suffix}.png" for k in "abc" for suffix in ("-360", ""))
+expect(pictures == SHOTS, "the prototype folder holds no picture but the six screenshots")
 html = (HERE / "main-screen.html").read_text()
 expect(not re.search(r"https?://|<img|url\(|<link|@import|src=", html), "main-screen.html loads nothing from outside itself")
 
 # 6. the screenshots
-shots = [(HERE / f"version-{k}.png").read_bytes() for k in "abc"]
-expect(all(s.startswith(b"\x89PNG") for s in shots) and len(set(shots)) == 3, "three different PNG screenshots")
+shots = [(HERE / name).read_bytes() for name in SHOTS]
+expect(all(s.startswith(b"\x89PNG") for s in shots) and len(set(shots)) == len(SHOTS), "six different PNG screenshots")
 
 print(f"\n{'FAIL' if fails else 'pass'}: {len(fails)} failed")
 sys.exit(1 if fails else 0)

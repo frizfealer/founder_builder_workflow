@@ -13,7 +13,11 @@ const testDir = defineBddConfig({
 });
 
 export default defineConfig({
-  testDir,
+  projects: [
+    { name: 'scenarios', testDir },
+    // Every page at a phone's width and a desktop's, beside the scenarios and on the same build (README.md).
+    { name: 'pages', testDir: './pages' },
+  ],
   // Builds the local product once for the run: `buildLocalProduct` in steps/product.ts.
   globalSetup: './global-setup.ts',
   // One scenario at a time. Several products may run from one build at once (test-handover.md), but several workers

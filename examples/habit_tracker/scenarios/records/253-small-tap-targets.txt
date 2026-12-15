@@ -1,0 +1,25 @@
+Tap targets under 44px wide or high at 360px wide, per page (scenarios/pages/fit.spec.ts).
+sign-in (/): 3
+  button 177x36 px, 1: "Sign in with Google"
+  email 190x40 px, 1: "Email address"
+  button 196x36 px, 1: "Email me a sign-in link"
+today (/): 12
+  link 48x21 px, 1: "History"
+  link 108x21 px, 1: "Archived habits"
+  button 108x36 px, 1: "New habit"
+  radio 44x32 px, 1: "All"
+  radio 92x32 px, 1: "health"
+  button 16x36 px, 2: "Move Read 10 pages", "Move Walk 20 minutes"
+  button 44x27 px, 2: "Edit Read 10 pages", "Edit Walk 20 minutes"
+  button 81x27 px, 1: "Sign out"
+  select 273x31 px, 1: "Time zone"
+  button 125x27 px, 1: "Save time zone"
+history (/history): 183
+  link 42x21 px, 1: "Today"
+  button 141x36 px, 1: "Earlier 90 days"
+  button 131x36 px, 1: "Later 90 days"
+  button 9x44 px, 180: "Read 10 pages, Wednesday 16 September 2026", "Read 10 pages, Thursday 17 September 2026", "Read 10 pages, Friday 18 September 2026" and 177 more
+archived (/archived): 3
+  link 42x21 px, 1: "Today"
+  button 89x36 px, 1: "Restore Old habit"
+  button 83x36 px, 1: "Delete Old habit"

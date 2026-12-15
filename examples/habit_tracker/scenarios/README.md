@@ -2,7 +2,8 @@
 
 The step code that runs the `@active` scenarios of `../features/` in a browser, with playwright-bdd (AD-2). It is
 written by a test builder who did not write the product and does not read its source: it knows the product only from
-`../test-handover.md` and from what the page shows (task 217). It sits beside `../web/` and not in it, so it never
+`../test-handover.md` and from what the page shows (task 217), except that `pages/fit.spec.ts` reads the list of
+pages from the build's own files (task 253). It sits beside `../web/` and not in it, so it never
 changes product code, and `../web/`'s own tests stay the product builder's.
 
 Run from this folder, once `npm ci` has run here and in `../web/`, and `npx playwright install chromium` once:
@@ -26,6 +27,16 @@ Run from this folder, once `npm ci` has run here and in `../web/`, and `npx play
   passes, and 2 when it cannot tell: a bad commit, a slice with no scenario, a failed install, or a scenario of the
   slice that did not run. It builds that copy of the product once, as `npm test` does; a copy from before
   `npm run start:local:built` existed (task 250) is built at each scenario's start, with `npm run start:local`.
+
+**Every page at a phone's width.** Beside the scenarios, `npm test` runs `pages/fit.spec.ts` on the same build, with one
+start of the product of its own (spec.md, section (b), row "Platform": every screen fits the width it is shown on, and
+every control is big enough to tap). It opens every page of the product at a phone's width and fails when one scrolls
+sideways, and it fails when its list of pages and the pages of the build differ. The same visit writes a list of the tap
+targets too small to tap, with their sizes, which fails nothing. The file holds the widths, the tap size, the list of
+pages and the account it signs in with. Each run writes, into `build/pages/habit_tracker/` at the root of the worktree
+the run is in (git ignores it; the folder is emptied at each run), a picture of the whole of each page at each width,
+`<page>-<width>.png`, and the list, `small-tap-targets.txt`. Both tests are left out under `LIVE_URL`, and
+`npm run before-slice` does not run them.
 
 A scenario's screenshot after each tap, `after-tap-<n>.png`, and a failed scenario's screenshots and trace stay in
 `test-results/` until the next run of `npm test` or `npm run before-slice` (`npx playwright show-trace <trace.zip>`).
@@ -52,6 +63,7 @@ Where things are:
   account in its state through the HTTP API of `test-handover.md`; a When acts on the page as the user would.
 - `steps/product.ts`: starting the product or reaching the live one, its test switches and stand-ins, and the HTTP API
   that Givens and the checks of Then steps use, which acts for whoever the browser is signed in as.
+- `pages/fit.spec.ts`: every page at a phone's width, above.
 - `steps/tracker.ts`: the browser a scenario's visitor or user has open, its tabs and its sign-in;
   `steps/fixtures.ts`: the fixtures every step gets; `steps/parameters.ts`: days, times, cities, colours, icons and lists of habit names in
   sentences.

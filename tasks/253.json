@@ -18,7 +18,7 @@
     "examples",
     "implementation"
   ],
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-14",
   "summary": {
     "why": "The history view reached your phone about 1,180px wide on a 390px screen, and only your own look found it: no spec line, prototype picture or test used a phone's width. If this is not done, the UI round's new screens are again built and checked at desktop width only.",
@@ -39,16 +39,28 @@
   },
   "draft_note": "Drafted by Claude in chat on 2026-12-14 on the owner's word ('Yes', thread 'Explain history view layout on phone'), with no /manage run active. Proposed: every field is a draft until the owner sets Ready. Pictures of every page added the same day on his word ('yes'), for task 255. The rule is in spec.md without a number and the check's small-phone width is 360px, on his word of 2026-12-14. Set Ready by Claude in chat on 2026-12-14 on the owner's word ('set ready'), with no /manage run active. Parked in the run of 2026-12-14 on line (5); line (5) amended and Ready again by Claude in chat on the owner's word ('yes') the same evening. The retry brings over branch task/253.",
   "tokens": {
-    "agents": 172680,
+    "agents": 650554,
     "main_session": "not recorded"
   },
-  "finished": "",
+  "finished": "2026-12-14",
   "decided_for_you": [
     {
       "chosen": "Bring the builder's Proposed task 256 onto the working branch in the park commit, under id 256",
       "rejected": "Leave it only on branch task/253",
       "why": "Step 8 adds the task run's Proposed task in the park commit, so it shows in the report whichever answer you give.",
       "would_change": "If you amend line (5), task 256 is dropped."
+    },
+    {
+      "chosen": "RECHECK: COMMAND (tasks/reviews/253-recheck-1.md): the reviewer's line (7) command, which counted `pages/fit.spec.ts` twice in scenarios/README.md, exited 1 after the fix pass; the corrected command, counting `small-tap-targets.txt`, `scrolls` and `too small to tap` once each, exited 0",
+      "rejected": "RECHECK: WORK",
+      "why": "The fix pass added a pointer to fit.spec.ts at README.md:5 on a review finding, which describes no part of the check again.",
+      "would_change": "If line (7) meant the file's name may appear only in the one paragraph."
+    },
+    {
+      "chosen": "Line (6) judged on the verify runs of the final code: 180.2 s after the fix pass, inside 196 s; the first verify run took 225.6 s at load average 21-25",
+      "rejected": "Fail line (6) on the first run",
+      "why": "The branch adds about 2 s of tests, and the reviewer (tasks/reviews/253-1.md) ruled the bound holds on balance under the machine's load.",
+      "would_change": "A scenario run on an idle machine above 196 s."
     }
   ]
 }
