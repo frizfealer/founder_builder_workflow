@@ -41,6 +41,14 @@
                                            as <path>:<line>: <text>, the comment review's list;
                                            exit 0 when there is one, 1 when there is none (no
                                            comment review), 2 when <branch> names no commit
+  checks.py decisions [<since>]            each line the working branch added or changed since
+                                           <since> in a page that decision-pages.txt lists, <since>
+                                           by default the last commit with a line of its message
+                                           starting "manage: run report", one per line as
+                                           <path>:<line>: <text>, the advisor's input for job (f);
+                                           exit 0 when there is one, 1 when there is none (no
+                                           advisor for it), 2 when it cannot run (no such commit,
+                                           no run report commit, no decision-pages.txt)
   checks.py superseded <branch>            exit 0 when the branch is superseded, so the manager may
                                            delete it with git branch -D: named task/<id> or
                                            task/<id>-<n>, task <id> Done and merged on the working
@@ -723,6 +731,63 @@ def check_comments(repo, branch, base=WORKING_BRANCH):
     return True, "\n".join([f"{p}:{n}: {t}" for p, n, t in found] +
                            [f"{len(found)} comment line(s) in {files} code file(s) added or changed on "
                             f"{branch} since it left {base}"])
+
+
+# --- the owner's decisions added since the last run, for the advisor's job (f) ------------------
+
+DECISION_PAGES = f"{SKILL_DIR}/decision-pages.txt"
+RUN_REPORT_COMMIT = "^manage: run report"  # step 9's commit; git log --grep anchors ^ to any line of a message
+
+
+def decision_page_patterns(repo, base=WORKING_BRANCH):
+    """The patterns of DECISION_PAGES as base holds it, [] when it holds none. Raises ValueError when
+    base holds no DECISION_PAGES file."""
+    text = show(repo, base, DECISION_PAGES)
+    if text is None:
+        raise ValueError(f"{base} holds no {DECISION_PAGES}")
+    return [l.strip() for l in text.splitlines() if l.strip() and not l.strip().startswith("#")]
+
+
+def last_report_commit(repo, base=WORKING_BRANCH):
+    """The newest commit on base with a line of its message starting 'manage: run report', its
+    subject or a line of its body, as git log --grep matches. Raises ValueError when base has none."""
+    commit = git(repo, "log", "-1", "--format=%H", f"--grep={RUN_REPORT_COMMIT}", base).stdout.strip()
+    if not commit:
+        raise ValueError(f"no run report commit on {base}; give the commit to read from")
+    return commit
+
+
+def decision_lines(repo, since, base=WORKING_BRANCH):
+    """[(path, line, text)] for each non-blank line that base holds and since did not, in a page of
+    DECISION_PAGES: a line added or changed, in path and line order. A page new since then, a renamed
+    one included, gives all its lines. Raises ValueError when since names no commit or base holds no
+    DECISION_PAGES file."""
+    start = git(repo, "rev-parse", "-q", "--verify", f"{since}^{{commit}}", check=False).stdout.strip()
+    if not start:
+        raise ValueError(f"{since} is not a commit")
+    patterns = decision_page_patterns(repo, base)
+    paths = git(repo, "diff", "--name-only", "--no-renames", "--diff-filter=d", start, base).stdout.split("\n")
+    out = []
+    for path in sorted(p for p in paths if p and any(matches(pat, p) for pat in patterns)):
+        text = show(repo, base, path).splitlines()
+        added = sorted({n for s, count in diff_hunks(repo, start, base, path) for n in range(s, s + count)})
+        out += [(path, n, text[n - 1].strip()) for n in added if text[n - 1].strip()]
+    return out
+
+
+def check_decisions(repo, since=None, base=WORKING_BRANCH):
+    """(found, message): found when a page of DECISION_PAGES gained a line on base since the commit
+    since, the last run report's commit by default; the message lists each as <path>:<line>: <text>,
+    then a count. Raises ValueError like last_report_commit and decision_lines."""
+    since = since or last_report_commit(repo, base)
+    found = decision_lines(repo, since, base)
+    short = git(repo, "rev-parse", "--short", since).stdout.strip()
+    if not found:
+        return False, f"no line added to a page of {DECISION_PAGES} on {base} since {short}"
+    pages = len({p for p, _, _ in found})
+    return True, "\n".join([f"{p}:{n}: {t}" for p, n, t in found] +
+                           [f"{len(found)} line(s) added to {pages} page(s) of {DECISION_PAGES} on {base} "
+                            f"since {short}"])
 
 
 # --- leftover task branches ------------------------------------------------------------------
@@ -2317,6 +2382,12 @@ def main(argv):
     elif cmd == "comments" and len(argv) == 2:
         try:
             ok, msg = check_comments(".", argv[1], base)
+        except (ValueError, RuntimeError) as e:
+            print(f"FAIL {e}")
+            return 2
+    elif cmd == "decisions" and len(argv) in (1, 2):
+        try:
+            ok, msg = check_decisions(".", argv[1] if len(argv) == 2 else None, base)
         except (ValueError, RuntimeError) as e:
             print(f"FAIL {e}")
             return 2

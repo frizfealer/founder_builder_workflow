@@ -32,12 +32,29 @@
   "tags": [
     "manager"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 793174,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-14",
-  "finished": "",
+  "finished": "2026-12-14",
   "token_guess": {
     "low": 223742,
     "high": 691939
-  }
+  },
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/254-1.md), job (c) on line (5): the builder changed job (f)'s text once after trials 1-3 (first text) gave no history-view line, and line (5) is judged on trials 4-6",
+      "rejected": "RULING: FAILS",
+      "why": "The trial is of the text that merges, and the change names a class of comparison (how people use products of that kind), not the answer.",
+      "would_change": "A trial brief that held more than the record says, a further change of text after seeing results, a run report giving only one set's counts, or the owner judging line (5) on the first text only."
+    },
+    {
+      "chosen": "Left out of the fix pass the review's minor problem 2 (tasks/reviews/254-1.md): decision lines merged during a run fall between two runs' windows and are never read",
+      "rejected": "Send it to the fix pass, reading from the previous run's start instead",
+      "why": "The task's notes fix the window as since the last run report's commit, so the fix would change the outcome of a Ready task; it is put to the owner in the run report.",
+      "would_change": "The owner asking for decisions merged mid-run to be read."
+    }
+  ]
 }

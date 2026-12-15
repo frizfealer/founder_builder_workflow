@@ -24,9 +24,9 @@ After each agent returns, `checks.py tokens <id> <n>` with its tokens: `subagent
 result, or `total_tokens` in a background agent's notice. A builder's report lists each helper it
 started with its tokens: count each on the task with `checks.py tokens <id> <n>` too. For a helper
 whose tokens the report does not give, `checks.py tokens` cannot see them: the task's Tokens line in
-the run report says the count leaves that helper out. The one dispatch that belongs to no task
-is step 9's advisor (job e): its description starts `run report:`, and step 9 says where its
-tokens go. After each agent that can write
+the run report says the count leaves that helper out. The two dispatches that belong to no task
+are the advisor's job (f) of step 1 and job (e) of step 9: each description starts `run report:`,
+and step 9 says where their tokens go. After each agent that can write
 returns (a builder, or an agent of an iterate task with Edit, Write or Bash), run
 `checks.py main-folder`. Never run it while step 7's merge is open in the main folder, from its
 `git merge --no-commit` until that merge is committed or aborted, nor while step 7 or 8 holds a
@@ -88,6 +88,14 @@ records the working branch's commit, removes each worktree an earlier run left u
 worktree that holds one, left as it is, and for each task left In progress, with a
 recommendation. Each of those lines goes
 under Needs you in the run report as it is, in the five parts of step 9.
+
+Then `checks.py decisions`: it prints the lines added, since the last run report's commit, to the
+pages that state the owner's decisions, which `decision-pages.txt` lists. On exit 0 dispatch a
+fresh `manager-advisor` for job (f), described `run report: advisor (job f)`, in the background,
+with the script's output quoted as its whole input; tell it to open no file and to start its reply
+with `LINES: <k>`, then `JOB: f`. Go on to step 2 at once: its reply parks no task, blocks no merge
+and holds up no builder, and step 9 puts it in the report. On exit 1 no decision line was added:
+dispatch none. On exit 2 dispatch none, and keep the output for step 9.
 
 ## 2. Take
 
@@ -549,7 +557,12 @@ then, so commit nothing and give the report, with that output, in your final mes
 second refusal below. They are a report (SKILL.md, What reaches the owner), never an item under
 Needs you. So are the flags of step 4: under `### Slower commands` goes each `slower:` line, but
 `slower: none`, of the last `checks.py verify` of each task merged or parked in this run, as it is;
-with none, that section holds `- none.`. Then list the items you would put under Needs you, each
+with none, that section holds `- none.`. So are the lines of the advisor's job (f) from step 1:
+under `### Your decisions and common practice` goes each line of its reply after `JOB: f`, as it
+is, never an item under Needs you and never put to job (e); the section holds `- none.` when step 1
+dispatched none or the reply holds no line, and the output of `checks.py decisions` as it is when
+that exited 2. Wait for the reply before you write the report. Its tokens, `subagent_tokens` in its
+result, go on their own line under Tokens, outside the total, as job (e)'s do. Then list the items you would put under Needs you, each
 in its five parts (below the template), and put the list to a second reader before you write the
 report. With an empty list, dispatch no advisor. Otherwise dispatch a fresh `manager-advisor` for
 job (e), described `run report: advisor (job e)`, with the list quoted and SKILL.md's sections
@@ -574,18 +587,19 @@ Prepend this run to `tasks/RUNS.md`, with Needs you as it stands after the rulin
 `checks.py report-form tasks/RUNS.md`: fix each item and each fallback line it names. When you
 dispatched the advisor, save the reply word for word as `tasks/advice/run-<date>-<time>.md`, with
 the date and time of the
-run's heading and the colon left out (`run-2026-11-21-1612.md`); it read no branch, so it gets no
+run's heading and the colon left out (`run-2026-11-21-1612.md`), and job (f)'s reply as
+`tasks/advice/run-<date>-<time>-decisions.md`; neither read a branch, so neither gets a
 `read.json` entry. Then, on the working branch and while the run is still active, `git add` the
-reply and each task file a `TASK` ruling drafted, and commit only those and the report: `git commit
--m 'manage: run report <date>' -- tasks/RUNS.md tasks/advice/run-<date>-<time>.md`, each drafted
-task file after it, and no reply path when no advisor ran. Naming the files leaves out any other
+replies and each task file a `TASK` ruling drafted, and commit only those and the report: `git commit
+-m 'manage: run report <date>' -- tasks/RUNS.md tasks/advice/run-<date>-<time>.md`, then job (f)'s
+reply and each drafted task file after it, and no reply path for an advisor that did not run. Naming the files leaves out any other
 change in the main folder, a file an agent changed included.
 
 The hook reads that commit: it refuses it when `checks.py report-form` fails on `tasks/RUNS.md`, or
 when Needs you holds an item of the five-part form and the commit holds no advisor reply of this
 run, and its message names which. On a first refusal, fix what its message names and commit again.
 On a second refusal, commit nothing and give the report, with the hook's message, in your final
-message, as when the main-folder check fails. Leave `tasks/RUNS.md`, the reply and each drafted
+message, as when the main-folder check fails. Leave `tasks/RUNS.md`, the replies and each drafted
 task file as they are, uncommitted, and name them in that message: the next run's step 1 stops
 until they are committed or discarded. Then `checks.py run-end`. When the run ended on a
 failed main-folder check with the main folder on another branch, commit nothing and give the
@@ -608,12 +622,16 @@ A deleted branch is restored with `git branch <name> <id>` while git still holds
 - task <id>: <n>, leaves out helper <job>: its tokens were not reported
 - total: <n>
 - run report advisor (job e): <n>, not in the total
+- run report advisor (job f): <n>, not in the total
 
 ### Slower commands
 - <a slower: line of a task's last checks.py verify, as it is>
 
 ### Fallback row
 - <checks.py fallback's line, as it is, one per product spec a merged task changed>
+
+### Your decisions and common practice
+- <a line of the advisor's reply (job f), as it is>
 
 ### Decided for you
 - task <id>: chose <x> over <y>, because <why>; would change if <z>
@@ -722,6 +740,6 @@ judges and trials inside an iterate task.
 Report in one message, the closing message to the owner, with the same split as the report:
 tasks merged; tasks parked; Needs you as it stands after the advisor's rulings, each Proposed task
 by its summary, Why first, then What as a list, and each other item for which a reason holds,
-with the reason named, in its five parts; Decided for you, the items the advisor settled included; and the
-path of `tasks/RUNS.md`. Call nothing his call that sits under Decided for you: you made that
+with the reason named, in its five parts; Decided for you, the items the advisor settled included; the lines of
+job (f) under their own heading; and the path of `tasks/RUNS.md`. Call nothing his call that sits under Decided for you: you made that
 choice, and he can reverse it.

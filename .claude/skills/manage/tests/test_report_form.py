@@ -391,12 +391,13 @@ def test_step_9_applies_each_ruling_saves_the_reply_and_commits_it_with_the_repo
 def test_step_9_names_job_e_dispatch_its_tokens_and_the_files_a_second_refusal_leaves():
     """Should have the job (e) dispatch, which belongs to no task, start its description `run report:` and put its tokens on their own line, and have a second refusal leave the report's files uncommitted and named."""
     agents = step("commands/manage.md", "**Agents and tokens.**", "**The commit a reply read.**")
-    assert "The one dispatch that belongs to no task is step 9's advisor (job e): its description starts `run report:`" in agents
+    assert ("The two dispatches that belong to no task are the advisor's job (f) of step 1 and job (e) of step 9: "
+            "each description starts `run report:`") in agents
     s = step("commands/manage.md", "## 9. End", "```markdown")
     assert "described `run report: advisor (job e)`" in s
     assert "go on their own line under Tokens, outside the total" in s
     assert s.index("described `run report: advisor (job e)`") > s.index("`checks.py tokens` for the Tokens lines")
-    assert ("Leave `tasks/RUNS.md`, the reply and each drafted task file as they are, uncommitted, and name them in "
+    assert ("Leave `tasks/RUNS.md`, the replies and each drafted task file as they are, uncommitted, and name them in "
             "that message: the next run's step 1 stops until they are committed or discarded.") in s
     assert "- run report advisor (job e): <n>, not in the total" in report_template()
     assert "or in job (e) one per item" in text("agents/advisor.md")
@@ -410,7 +411,7 @@ def test_closing_message_shows_needs_you_after_the_rulings():
 
 
 def test_advisor_has_job_e_with_its_rulings_first_lines_and_items_it_never_settles():
-    """Should give agents/advisor.md job (e) with its three rulings, the first lines of its reply, the items it never rules SETTLE on, and SKILL.md rule 7 five jobs."""
+    """Should give agents/advisor.md job (e) with its three rulings, the first lines of its reply, the items it never rules SETTLE on, and SKILL.md rule 7 six jobs."""
     e = step("agents/advisor.md", "## (e)", "## Never")
     for ruling in ["`REACHES HIM`", "`SETTLE: <option>`", "`TASK`"]:
         assert ruling in e, ruling
@@ -420,9 +421,9 @@ def test_advisor_has_job_e_with_its_rulings_first_lines_and_items_it_never_settl
             "removed): rule `REACHES HIM`, and they reach him as they are.") in e
     a = text("agents/advisor.md")
     assert "first line `RULINGS: <k>`, k the number of items (job e)" in a and "`JOB: e`" in a
-    assert "The brief names one job, (a) to (e)" in a
+    assert "The brief names one job, (a) to (f)" in a
     rule7 = step("SKILL.md", "7. The advisor", "8. Tasks run side by side")
-    assert "has five jobs" in rule7 and "(e) before the run report is written" in rule7
+    assert "has six jobs" in rule7 and "(e) before the run report is written" in rule7
     assert "`tasks/advice/run-<date>-<time>.md`" in rule7
 
 
