@@ -1,5 +1,40 @@
 # Manager runs
 
+## Run 2026-12-14 22:17
+
+Stopped because: no task to take.
+
+### Done
+- task 257: Manager: a reviewer's command that the verify script already ran on the same commit is not run a second time, and verify keeps each command's whole output; merge 5b160ae; tokens 1047422 (task total 1047422; main session: not recorded)
+- branch task/257 deleted, last commit dcf4247645839d8b2e0d517041b8370d9573ad76
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 257: the first review failed it (tasks/reviews/257-1.md): a command of several steps that the verify record held as failed was reported as passed when each step had passed on its own. The one retry fixed it, and the second review passed. The fix pass then fixed 18 minor findings. Two wording points stay open in tasks/reviews/257-3.md; neither changes what the script does. The replay of tasks 240, 241, 242 and 245 skips exactly the 7 repeated commands of 31. The new rule was not used in this run, since it was merged at its end: the next run is its first real use, so the minutes saved are still an estimate. One run fewer per commit also means one chance fewer to see a test that fails only sometimes. Its tokens ended above its guess of 230125 to 744303.
+
+### Tokens
+- task 257: 1047422
+- total: 1047422
+
+### Slower commands
+- slower: task 257: [manage] uv run --isolated --with pytest --with pytest-xdist pytest -q -n 4 .claude/skills/manage/tests took 147.4 s, over 25% longer than the 89.2 s it took for task 255
+
+### Fallback row
+- none.
+
+### Your decisions and common practice
+- none.
+
+### Decided for you
+- task 257: chose the builder's broader fix, where a verify record that holds any failed command lets no reviewer's command be skipped, over the review's narrower one, which runs again only a command equal to a failed one, because the narrower one misses a failure written another way, and the broader one costs nothing in a normal run; would change if a run ever sent a reviewer out on a failed verify
+- task 257: chose no Proposed task for the verify script running the builder's check a second time when it equals a listed command, over a task that drops the repeat, because only task 245 of the four replayed tasks had an exact repeat and a task costs at least 200,000 tokens; would change if builders' checks often equal a listed command that takes minutes
+
+### Parked
+- none.
+
+### Needs you
+- none.
+
 ## Run 2026-12-14 21:16
 
 Stopped because: no task to take.
