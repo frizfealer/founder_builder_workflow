@@ -1,5 +1,51 @@
 # Manager runs
 
+## Run 2026-12-14 19:42
+
+Stopped because: no task to take.
+
+### Done
+- task 254: Manager: the advisor reads the owner's new decisions at the start of a run and says where one differs from common practice; merge 6c6f2f2; tokens 793174 (task total 793174; main session: not recorded)
+- branch task/254 deleted, last commit d8e3161d257c40f1779aeca7ae9ccd7b37c5b415
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 254's trial, both sets (tasks/advice/254-1.md asks for both): on the job's first text, 0 of 3 replies had a line on the history view not fitting a phone, with 2, 1 and 1 lines; the builder then changed the text once (a table row may hold several decisions; weigh each against how people use products of that kind), and on that text, the one merged, 3 of 3 had it, with 5, 5 and 4 lines. The change that won the history-view line also added about three lines per reply. Record: .claude/skills/manage/measurements/decision-lines-2026-12-14.md.
+
+### Tokens
+- task 253: 172680
+- task 254: 793174, of which 153246 are the six trial helpers
+- total: 965854
+- run report advisor (job e): 60915, not in the total
+
+### Slower commands
+- none.
+
+### Fallback row
+- none.
+
+### Your decisions and common practice
+- none.
+
+### Decided for you
+- task 254: chose RULING: HOLDS (tasks/advice/254-1.md) over FAILS on judging line (5) on trials 4 to 6, after the builder changed job (f)'s text once when trials 1 to 3 had no history-view line, because the trial is of the text that merges and the change names a kind of comparison, not the answer; would change if you want line (5) judged on the first text only, which would fail the line
+- task 254: left the review's minor problem 2 (tasks/reviews/254-1.md) out of the fix pass: a decision line a task merges during a run falls between two runs' windows and no job (f) reads it; settled on the advisor's ruling (tasks/advice/run-2026-12-14-1942.md): the window stays as the task's notes fix it, since the last run report's commit, because the fix would be a new task, and rule 2 bars an agent from creating it for lines task 254's own branch added; would change if you ask for decisions merged mid-run to be read, then a task drafted by you or Claude in chat, which must store the run's start commit past run-end
+- task 254: chose to leave the fix-pass re-check's minor finding (advisor.md:101 unwrapped, about 130 characters) in tasks/reviews/254-2.md, because one fix pass is the limit and nothing breaks
+- task 253: brought the builder's Proposed task 256 onto the working branch in the park commit, so it shows here whatever you answer on task 253
+
+### Parked
+- task 253 (permission): checks.py consult: always park, as permission: the builder stopped because done_means (5) and (8) cannot both hold. Its new check finds the history page 1199px wide at 360px (record scenarios/records/253-npm-test.txt on branch task/253, run A): a hidden screen-reader span in each sheet row sits outside the sheet's scroll box. Passing verify.txt needs one line in web/app/look.css, `.sheet-wrap { position: relative; }`, which line (5) forbids. Will you amend line (5) of task 253 to allow that one line in examples/habit_tracker/web/app/look.css? Recommended: Yes. Change line (5) to 'No file under web/app changes but the one rule `.sheet-wrap { position: relative; }` in look.css', and set the task Ready again; the retry brings over branch task/253's work and adds that line. Run B of the record shows all 52 tests pass with it, in 151 s, inside line (6)'s limit. Then drop task 256, which proposes the same line as a task of its own. Leaves open: It drops task 256, so nothing else carries that fix. Its notes also correct a claim in task 253's notes: the history view does not pass the check today. Should the notes' sentence 'the history view passes it today' be corrected when you amend line (5)? Recommended: yes, since the reviewer reads the notes. If you veto: Set task 256 Ready instead; once it merges, set task 253 Ready again and it is verified with no further change. That costs one more builder run and review, about 400,000 agent tokens.
+
+### Needs you
+- task 256 (Proposed): Habit tracker: the history view's page no longer scrolls sideways on a phone. Ready, change or drop.
+  - Why: On a phone the history view's page scrolls sideways, to empty space, because text kept for screen readers sits past the right edge of the sheet. The builder of task 253 saw it: its new check found the page 1199px wide at a 360px screen. If not done, task 253's check fails every run and cannot merge, and the page keeps scrolling sideways on your phone.
+  - What:
+    - The history view's sheet holds its hidden screen-reader text inside its own scrolling box, so the page is no wider than a phone's screen.
+  - Outcome: At a phone's width the history view's page does not scroll sideways, and task 253's check passes on it.
+  - Scope: One rule of the product's style sheet for the history view. Nothing seen changes; the sheet still scrolls inside its box, and its small day marks stay for the UI round.
+  - Risk: Low. The worst case is a change to how the sheet looks, which the pictures before and after and the scenario tests would show, and reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 403,820 to 722,668 agent tokens, the middle half of the 38 finished tasks tagged implementation from id 150 on (median 572,634).
+
 ## Run 2026-12-14 11:16
 
 Stopped because: no task to take.
