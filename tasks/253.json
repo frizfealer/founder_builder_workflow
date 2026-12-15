@@ -18,7 +18,7 @@
     "examples",
     "implementation"
   ],
-  "status": "Ready",
+  "status": "In progress",
   "added": "2026-12-14",
   "summary": {
     "why": "The history view reached your phone about 1,180px wide on a 390px screen, and only your own look found it: no spec line, prototype picture or test used a phone's width. If this is not done, the UI round's new screens are again built and checked at desktop width only.",
