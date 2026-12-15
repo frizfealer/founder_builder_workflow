@@ -1,5 +1,169 @@
 # Manager runs
 
+## Run 2026-12-15 08:25
+
+Stopped because: no task to take.
+
+### Done
+- task 258: Habit tracker: cut build step 4 (payment with Stripe in test mode, and the free limit) into slices with to-tickets; merge eff60d7; tokens 854834 (task total 854834; main session: not recorded)
+- branch task/258 deleted, last commit 1290260b0bb939726cc4e9d5b10d63ec6eb66c74
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Task 258: the first review failed it (tasks/reviews/258-1.md): task 270 had you verify lines that a command or a reviewer can check. The one retry fixed it, and the second review passed. The fix pass then fixed five minor findings, and the re-check found nothing open. Its tokens ended above its guess of 403820 to 722668. Step 4 is now 11 Proposed tasks, 261 to 271, in 4 slices; 11 of the 14 planned scenarios of feature 07 are turned on, and 3 wait for later build steps. The facts about Stripe come from its public pages, read by the builder; no reviewer could open those pages.
+
+### Tokens
+- task 258: 854834
+- total: 854834
+
+### Slower commands
+- none.
+
+### Fallback row
+- none.
+
+### Your decisions and common practice
+- none.
+
+### Decided for you
+- task 258: chose: Slice 2 stores the state of a failed, lapsed or cancelled subscription, and slice 3 acts on that stored state; over: Slice 3 reads the current state from Stripe; because Review 258-2 found that an event arriving before slice 3 exists would be lost, and architecture decision AD-7 has the payment status changed only by the provider's events; would change if AD-7 changed to let the product ask Stripe for the current state
+- task 258: chose: The two tasks that run as you carry no token_guess; over: A guess on every new task, as the words 'each slice has token_guess' could be read; because No builder runs them, tasks.py lint asks for none, and the owner tasks of step 3 had none either; would change if you want the review of your own steps guessed too
+- task 258: chose: No Proposed task for the stale or missing points the builder found in spec.md, the architecture notes and a comment in web/render.yaml; over: A Proposed task that corrects them; because this task's notes leave those points to you, they are listed with the slices in the run report, and a task costs at least 200,000 agent tokens for a few sentences; would change if one of them made a builder of step 4 stop or build the wrong thing
+
+### Parked
+- none.
+
+### Needs you
+- task 261 (Proposed): Habit tracker step 4, slice 1 of 4, product code: the free limit of three active habits, the offer to pay, and a settings page with the two prices. Ready, change or drop.
+  - Why: The spec gives three active habits for free and asks for payment beyond that, but today anyone can add as many as they like. It is missing, not broken. If dropped, payment has nothing to unlock and the rest of step 4 cannot be built.
+  - What:
+    - A fourth active habit, new or restored, is refused and brings an offer with the two prices.
+    - An account that already has more than three keeps them all working until slice 3; from then on, unless it has paid, three work and the others can only be read, as for anyone on the free version.
+    - Someone who restores a habit and does not pay picks which three habits stay active; the rest are archived with their history.
+    - A new page, Settings, shows the full version and its two prices.
+    - Each habit's creation date is stored from now on, because the rule for a lapsed payment needs it.
+    - A handover page tells the test builder how to reach each of these.
+  - Outcome: On a local run, a free user has at most three active habits and sees what the full version costs.
+  - Scope: Changes the product's code, one list of pages in a test, and the handover page. No payment, no scenario and no spec page change; one question for you is in the notes: whether a settings page is built now.
+  - Risk: Medium. A mistake in the choice of three could archive the wrong habit, though never delete one; the product's tests check that every check-in stays. Nothing reaches your live data before your own deploy, and reverting one merge undoes the code.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 405,552 to 682,701 agent tokens, the middle half of the 39 finished tasks tagged implementation from 150 on (median 573,638).
+  - Slicing: the builder cut 4 slices: the free limit first, since five scenarios need no Stripe and a payment has nothing to unlock without it; payment second, the uncertain part; your Stripe task right after it, so the stand-in leads the real Stripe by one slice; lapsed payments third; deleting an account last, so it can be dropped alone.
+    - Product questions, each answered on the spec page before its task is set Ready; the places looked at are in the task's notes:
+      - Q1 (261): Is a Settings page built now? Recommended: yes, a page of its own opened by a link beside "History". It changes your word of 2026-12-13, which put a settings page off.
+      - Q2 (263): Is the payment page Stripe's own? Recommended: yes, so no card number reaches our server.
+      - Q3 (266): Does a payment count as lapsed only when Stripe has stopped trying the card? Recommended: yes; for a new account that is up to 8 tries in 2 weeks.
+      - Q4 (266): Does a user cancel through a "Manage payment" button in Settings that opens Stripe's own page? Recommended: yes. Q3 and Q4 decide two settings you make in 265, so answer them before 265.
+    - Quiz: is the size right (slice 4's step code turns on one scenario), are the edges right (slice 3 waits for your Stripe task), should a task be merged or split? The builder recommends the cut as it is.
+    - Scenarios left planned: "After a lapsed payment nothing is deleted, ..." needs the export file of step 7; "Until the user has chosen, ..." and "Deleting an account removes its data at once, ..." need the reminder emails of step 8.
+    - Run against a stand-in for Stripe: the 2 scenarios of slice 2 and the 3 of slice 3. The check with Stripe itself is yours: the payment with a test card in 265.
+    - Slices that need new judge cases: none.
+    - Spec findings, nothing changed: the build order names no step for deleting an account; rule 8 does not say what happens when a lapsed user with more than three active habits restores one (266 refuses the restore and changes nothing else); the architecture notes' R10 and a comment in web/render.yaml still say strangers are invited at step 4; R2 lacks how long backups are kept; R4 does not say whose payment page it is or when a payment counts as lapsed; "Next thin tracer: not selected yet" is stale.
+    - Order with other tasks: 260 also changes the main screen, so do not run it beside 261. 259, which cuts step 6, waited only for 258 and can now run.
+- task 262 (Proposed): Habit tracker step 4, slice 1 of 4, step code: a fresh builder makes the scenarios of the free limit and of the prices in settings run in a browser. Ready, change or drop.
+  - Why: You ruled on 2026-12-07 that the builder of the product never writes its test code, and the free limit's product task turns no scenario on by itself. It is a risk, not a failure seen: without this task the limit is proven only by its own builder's tests.
+  - What:
+    - Test code that runs five scenarios of the free limit and the prices in a real browser, with their sentences unchanged.
+    - A record that these scenarios failed before the slice, but for one that holds with no limit at all and is shown to fail another way.
+    - A list of the files the builder read.
+  - Outcome: The free limit is proven by scenarios whose checks were written by someone who did not write the product.
+  - Scope: Adds test code beside the product and turns five scenarios on. No product code, no sentence, and no check an earlier slice wrote change.
+  - Risk: Low. If the product does not do what a scenario says, the task stops with a report; a check that passes because something is simply missing is what the review looks for, and reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 370,177 to 990,916 agent tokens, the middle half of the 27 finished tasks tagged bdd from 150 on (median 730,023).
+- task 263 (Proposed): Habit tracker step 4, slice 2 of 4, product code: a user pays for the full version through Stripe, in test mode, and the limit goes away. Ready, change or drop.
+  - Why: After slice 1 a free user is offered the full version and cannot buy it. You named trying out a payment system as one of your two highest priorities on 2026-12-14. Missing, not broken; if dropped, the limit has no way past it and step 4 stops half built.
+  - What:
+    - The offer and the Settings page lead to a payment page for the monthly or the yearly price.
+    - Stripe tells the product who has paid, and the product checks that each message really comes from Stripe.
+    - Whoever has paid can have any number of active habits; a payment that fails or is cancelled is recorded, and takes nothing away until slice 3.
+    - The product refuses any Stripe key that is not a test key, so it cannot take real money.
+    - Local and test runs use a stand-in for Stripe, so no test calls Stripe.
+    - The deploy guide gets your Stripe and Render steps, and the test builder gets a handover page.
+  - Outcome: On a local run a user pays on the stand-in's payment page and can then add a fourth habit; the product is ready for your Stripe test account.
+  - Scope: Changes the product's code, the deploy guide and the handover page. No scenario and no spec page change, and nothing is deployed; one question for you is in the notes: whose page the payment page is.
+  - Risk: Medium. A wrong check could give the full version to someone who did not pay or lose the record of someone who did; the product's tests cover forged, repeated and late messages, only test money is involved, and reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 405,552 to 682,701 agent tokens, the middle half of the 39 finished tasks tagged implementation from 150 on (median 573,638); expect the top, since it is the first task that reaches a payment provider.
+- task 264 (Proposed): Habit tracker step 4, slice 2 of 4, step code: a fresh builder makes the scenarios of the offer to pay and of paying run in a browser. Ready, change or drop.
+  - Why: You ruled on 2026-12-07 that the builder of the product never writes its test code, and the payment's product task turns no scenario on by itself. It is a risk, not a failure seen: without this task paying is proven only by its own builder's tests.
+  - What:
+    - Test code that runs two scenarios in a real browser, with their sentences unchanged: a fourth habit brings the offer that leads to the payment page, and a user pays at each of the two prices.
+    - A record that these scenarios failed on the product before payment, and a list of the files the builder read.
+  - Outcome: The offer and the payment are proven, against a stand-in for Stripe, by someone who did not write the product.
+  - Scope: Adds test code beside the product and turns two scenarios on. No product code, no sentence, and no check an earlier slice wrote change, and Stripe itself is not called; your own payment with a test card covers that.
+  - Risk: Low. If the product does not do what a scenario says, the task stops with a report and the fix goes back to a product builder; reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 370,177 to 990,916 agent tokens, the middle half of the 27 finished tasks tagged bdd from 150 on (median 730,023).
+- task 265 (Proposed): Habit tracker step 4, yours: set up Stripe in test mode, enter its four values in Render, deploy slices 1 and 2, and pay with a test card. Ready, change or drop.
+  - Why: Payment is built against a stand-in, so nobody has yet seen it work with Stripe itself, and only you can make the Stripe account and its keys. It is a check, not a fix of anything seen. If dropped, the payment stays off the live site and slice 3 is built on a guess.
+  - What:
+    - You make a Stripe account and set up two prices, a key and a few settings, all in test mode.
+    - You enter four values in Render and deploy the first two slices.
+    - You pay on the live site with Stripe's test card and add a habit past three.
+  - Outcome: The live habit tracker takes a test payment through Stripe and gives the full version for it.
+  - Scope: No code change. Your own Stripe and Render accounts, and a few lines in the deploy guide naming the live commit and the date.
+  - Risk: Low. No real money can move: only test keys are used and the product refuses any other. A wrong value makes a payment fail while the rest of the site works; the fix is to correct it in Render and deploy again.
+  - Cost: No builder runs: about 45 minutes of your own time, by the steps of the deploy guide, then a script checks that the live site is up and refuses unsigned events, and a reviewer reads the lines added to the deploy guide. No money beyond the 14.50 US dollars a month already paid.
+- task 266 (Proposed): Habit tracker step 4, slice 3 of 4, product code: after a lapsed or cancelled payment three habits keep working, the others are read-only, and paying again brings all back. Ready, change or drop.
+  - Why: Slice 2 gives the full version and nothing ever takes it away: a user who stops paying would keep it. The spec's rule on lapsed payments says what should happen, and none of it exists. Missing, not broken; if dropped, one month's payment buys the full version for good.
+  - What:
+    - When a payment lapses, or a cancelled subscription reaches its end, the user is back on the free version and nothing is deleted, also when that happened before this slice was live.
+    - Three habits keep working, the oldest unless the user picks others, and the rest can be read but not changed.
+    - A warning offers to pay or to choose the three.
+    - Archiving a working habit frees the next oldest, and paying again brings all back.
+    - A paying user can cancel from the Settings page.
+    - A handover page tells the test builder how to reach each of these.
+  - Outcome: On a local run, a user who stops paying keeps all their history and three working habits, and gets everything back by paying.
+  - Scope: Changes the product's code and its handover page, and the deploy guide if Stripe needs another setting. No scenario and no spec page change; two questions for you are in the notes: when a payment counts as lapsed, and where a user cancels.
+  - Risk: Medium. A mistake could lock habits of someone who has paid, or leave them open to someone who has not; it deletes nothing, the product's tests cover both sides, and reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 405,552 to 682,701 agent tokens, the middle half of the 39 finished tasks tagged implementation from 150 on (median 573,638); likely near the top, with the most rules of the four slices.
+- task 267 (Proposed): Habit tracker step 4, slice 3 of 4, step code: a fresh builder makes the scenarios of a cancelled and a lapsed payment run in a browser. Ready, change or drop.
+  - Why: You ruled on 2026-12-07 that the builder of the product never writes its test code, and slice 3's product task turns no scenario on by itself. It is a risk, not a failure seen: without this task, what happens when a payment stops is proven only by its own builder's tests.
+  - What:
+    - Test code that runs three scenarios in a real browser, with their sentences unchanged: a cancelled subscription, archiving after a lapse, and paying again.
+    - The choice of which three habits keep working is made on the page in one of them.
+    - A record that these scenarios failed on the product before the slice, and a list of the files the builder read.
+  - Outcome: Slice 3 is proven by someone who did not write the product, but for two scenarios that wait for the export file and the reminder emails of later steps.
+  - Scope: Adds test code beside the product and turns three scenarios on. No product code, no sentence, and no check an earlier slice wrote change.
+  - Risk: Low. If the product does not do what a scenario says, the task stops with a report and the fix goes back to a product builder; reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 370,177 to 990,916 agent tokens, the middle half of the 27 finished tasks tagged bdd from 150 on (median 730,023).
+- task 268 (Proposed): Habit tracker step 4, slice 4 of 4, product code: a user deletes their account, with all its data and its subscription, after a confirmation. Ready, change or drop.
+  - Why: Nobody can delete their account today, though the spec promises it, and from slice 2 an account can hold a subscription too. Found while cutting step 4: no step of the build order names it. If dropped, a person who wants to leave has to ask you to remove their data by hand.
+  - What:
+    - A user deletes their account from the Settings page after confirming, with no undo.
+    - The subscription is cancelled with Stripe first; if that fails, nothing is deleted and the user is told to try again.
+    - Every trace of the account goes from the database, the email address included.
+    - A handover page tells the test builder how to do this.
+  - Outcome: On a local run a user can leave: their data is gone, they are not charged again, and signing in later starts an empty account.
+  - Scope: Changes the product's code and its handover page. No scenario and no spec page change; reminders do not exist yet, so step 8 adds them to what is removed.
+  - Risk: Medium. Deleting has no undo, and a mistake could remove another person's data or leave a subscription running; the confirmation, the order of the two steps and a test with a second account guard that. Until your deploy it touches no live data, and reverting one merge undoes the code.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 405,552 to 682,701 agent tokens, the middle half of the 39 finished tasks tagged implementation from 150 on (median 573,638).
+- task 269 (Proposed): Habit tracker step 4, slice 4 of 4, step code: a fresh builder makes the scenario of confirming before an account is deleted run in a browser. Ready, change or drop.
+  - Why: You ruled on 2026-12-07 that the builder of the product never writes its test code, and deleting an account cannot be undone. It is a risk, not a failure seen: without this task, only the product's own builder has checked that nothing goes without a confirmation.
+  - What:
+    - Test code that runs one scenario in a real browser, with its sentences unchanged: the user starts to delete the account, does not confirm, and everything is still there.
+    - A record that the scenario failed on the product before the slice, and a list of the files the builder read.
+  - Outcome: That an account is not deleted by one click is proven by someone who did not write the product; the scenario of the deletion itself waits for the reminder emails of step 8.
+  - Scope: Adds test code beside the product and turns one scenario on. No product code, no sentence, and no check an earlier slice wrote change.
+  - Risk: Low. If the product does not do what the scenario says, the task stops with a report and the fix goes back to a product builder; reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 370,177 to 990,916 agent tokens, the middle half of the 27 finished tasks tagged bdd from 150 on (median 730,023); with one scenario, likely nearer the bottom.
+- task 270 (Proposed): Habit tracker step 4, yours: deploy slices 3 and 4, so all of step 4 is live in test mode. Ready, change or drop.
+  - Why: When slices 3 and 4 merge they are still not live, and only you can deploy. Sign-in once sat merged and not live because no task named its deploy. If dropped, the live site goes on giving the full version to someone who stopped paying.
+  - What:
+    - You push the working branch and deploy it on Render with one click.
+    - You note which commit is live, for the check that follows.
+  - Outcome: All of step 4 is live in Stripe's test mode.
+  - Scope: No code change. One deploy from your own account, and two facts written in the next task's notes.
+  - Risk: Low. If the deploy fails, the version before goes on serving, and no money is involved.
+  - Cost: No builder runs: about 10 minutes of your own time, then a script checks that the live site is up and a reviewer checks that the next task's notes name the live address and commit. No money beyond the 14.50 US dollars a month already paid.
+- task 271 (Proposed): Habit tracker step 4, live: after your deploy of all of step 4, a builder checks that the live address refuses forged payment events and visitors who are not signed in. Ready, change or drop.
+  - Why: The live site now has an address that gives the full version and one that deletes an account, both open to the internet. Local tests show they refuse strangers; nobody has checked it live. It is a risk, not a fault seen; if dropped, a wrong setting on the live site could go unnoticed.
+  - What:
+    - A builder checks that the live site is up and refuses forged payment messages and anyone not signed in.
+    - It checks that no test switch and no stand-in for Stripe answers on the live site.
+    - The deploy guide records which commit is live with step 4 and what you did.
+  - Outcome: Build step 4 is live in test mode, and its open addresses are shown to refuse strangers.
+  - Scope: Adds records of the live run and a few lines to the deploy guide. No product code, no test code and no scenario change; nothing on Render or in Stripe is changed.
+  - Risk: Low. The builder sends only reads and requests the site must refuse, about no real account; nothing live is changed, and reverting one merge removes the records.
+  - Cost: One builder run and one review, no Claude API calls, and no money beyond the 14.50 US dollars a month the hosting already costs. A guess of 232,840 to 531,979 agent tokens, the middle half of the 4 finished tasks tagged deployment from 150 on (median 276,486).
+
 ## Run 2026-12-14 22:17
 
 Stopped because: no task to take.
