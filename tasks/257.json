@@ -19,10 +19,13 @@
   "tags": [
     "manager"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 1047422,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-14",
-  "finished": "",
+  "finished": "2026-12-14",
   "summary": {
     "why": "In each task the manager runs the full test suite again as part of the reviewer's command list, minutes after the verify script ran the same command on the same commit. It was found on 2026-12-14 by timing tasks 240 to 245 from their commit and file times: one such round took 4.0 to 8.4 minutes and a task with a fix pass has two. If this is not done, every task keeps paying 6 to 16 minutes for a result it already has.",
     "what": [
@@ -42,5 +45,19 @@
     "low": 230125,
     "high": 744303
   },
-  "draft_note": "Drafted by Claude in chat on 2026-12-14 on the owner's word ('Lets have a high-priority task for the step 4 change', thread 'Find what slows manage runs') and written into tasks/ after the run of tasks 253 to 255 ended. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-14 on the owner's choice ('Commit data and set 257 Ready'), with the replay data committed first."
+  "draft_note": "Drafted by Claude in chat on 2026-12-14 on the owner's word ('Lets have a high-priority task for the step 4 change', thread 'Find what slows manage runs') and written into tasks/ after the run of tasks 253 to 255 ended. Proposed: every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-14 on the owner's choice ('Commit data and set 257 Ready'), with the replay data committed first.",
+  "decided_for_you": [
+    {
+      "chosen": "The builder's broader fix of review 257-1's blocking problem: when the verify record holds any command that failed or has no exit code, no reviewer's command is skipped",
+      "rejected": "The review's narrower fix, which runs again only a command whose parts equal a failed one's",
+      "why": "The narrower fix would still miss a recorded failure written another way, such as with a pipe or inside a longer command, and the broader one costs nothing in a normal run, since no reviewer is sent out after a failed verify.",
+      "would_change": "If a run ever sent a reviewer out on a failed verify: then commands that passed would run again too."
+    },
+    {
+      "chosen": "No Proposed task for the verify script running the builder's check a second time when it equals a command of a verify.txt list",
+      "rejected": "A Proposed task that drops the repeat",
+      "why": "Only task 245 of the four replayed tasks had an exact repeat, and a task costs at least 200,000 agent tokens.",
+      "would_change": "If builders' checks often equal a listed command that takes minutes."
+    }
+  ]
 }
