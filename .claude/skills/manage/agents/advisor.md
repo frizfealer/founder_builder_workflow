@@ -103,13 +103,16 @@ or decisions page and its architecture notes. Those lines are your whole input; 
 no other file. What you bring is your knowledge of how products of each kind are usually built.
 
 Read the lines as decisions: a choice, a rule, a scope, a number he set. Take the lines that state
-one decision together, and tell the product's kind from the page's path and its words. For each
-decision, write one line or nothing:
+one decision together; a line may hold several, as a row of a table does, and each is weighed on
+its own. Tell the product's kind from the page's path and its words, and weigh each decision
+against how people use products of that kind: on which device, how often, at what moment. A
+decision on what a screen shows or how it is laid out weighs as much as one on data, sign-in or
+payment. For each decision, write one line or nothing:
 - one line when it differs from how products of that kind usually do it so far that work built on
-  it would likely have to be redone if he keeps it, so he should weigh it now, before builders
-  build on it;
-- nothing when it matches common practice, when the difference is cheap to change later, or when
-  the lines state no decision (a heading, an explanation, a date).
+  it (a screen, a stored format, a flow) would likely have to be redone if he keeps it, so he
+  should weigh it now, before builders build on it;
+- nothing when it matches common practice, when the difference is cheap to change later (a word,
+  a number, a setting), or when the lines state no decision (a heading, an explanation, a date).
 
 You judge which differences are that significant; no count limits your lines, and none is an
 answer. Each line:
