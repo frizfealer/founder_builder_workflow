@@ -23,8 +23,11 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 854834,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-14",
   "adds_tasks": true,
   "summary": {
@@ -44,5 +47,25 @@
     "high": 722668
   },
   "draft_note": "Written by Claude in chat on 2026-12-14 on the owner's word (payment and count habits are the highest priority on the product side; Stripe; step 6 before step 5). Proposed until the owner says Ready. Set Ready on the owner's word in chat on 2026-12-15 ('258 ready').",
-  "finished": ""
+  "finished": "2026-12-15",
+  "decided_for_you": [
+    {
+      "chosen": "Slice 2 stores the state of a failed, lapsed or cancelled subscription, and slice 3 acts on that stored state",
+      "rejected": "Slice 3 reads the current state from Stripe",
+      "why": "Review 258-2 found that an event arriving before slice 3 exists would be lost, and architecture decision AD-7 has the payment status changed only by the provider's events.",
+      "would_change": "If AD-7 changed to let the product ask Stripe for the current state."
+    },
+    {
+      "chosen": "The two tasks that run as you carry no token_guess",
+      "rejected": "A guess on every new task, as the words 'each slice has token_guess' could be read",
+      "why": "No builder runs them, tasks.py lint asks for none, and the owner tasks of step 3 had none either.",
+      "would_change": "If you want the review of your own steps guessed too."
+    },
+    {
+      "chosen": "No Proposed task for the stale or missing points the builder found in spec.md, the architecture notes and a comment in web/render.yaml",
+      "rejected": "A Proposed task that corrects them",
+      "why": "This task's notes leave those points to you, they are listed with the slices in the run report, and a task costs at least 200,000 agent tokens for a few sentences.",
+      "would_change": "If one of them made a builder of step 4 stop or build the wrong thing."
+    }
+  ]
 }

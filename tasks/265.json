@@ -1,0 +1,33 @@
+{
+  "id": 265,
+  "title": "Habit tracker step 4, yours: set up Stripe in test mode, enter its four values in Render, deploy slices 1 and 2, and pay with a test card",
+  "item": "The owner, in his own browser and accounts, follows the payment step of examples/habit_tracker/DEPLOY.md: makes a Stripe account and, in its test mode, the monthly and the yearly price, the test key, the address for events with its signing secret, the customer portal and the setting for failed payments; enters four values in Render; deploys the working branch; and pays on the live address with Stripe's test card.",
+  "motivation": "Slices 1 and 2 are proven only against a stand-in for Stripe. Only the owner can make the account and the keys, and only a payment on the live address shows that Stripe and the product understand each other, before slice 3 builds lapsed and cancelled payments on the same path.",
+  "notes": "Cut by task 258 from build step 4 of examples/habit_tracker/spec.md and examples/habit_tracker/architecture-notes.md (R4). This task holds all of the owner's Stripe steps. ORDER: after slice 2's step code task; before slice 3's product code task, which waits for it. WHY NO BUILDER: the account and the keys are the owner's and go to no agent; a builder creates no account, has no Render tool and deploys nothing. COST: nothing. Stripe's test mode moves no money, and hosting stays at 14.50 US dollars a month. TEST MODE: Stripe now calls it a sandbox and advises a sandbox of its own for a new product, because the older test mode shares some settings with live mode (docs.stripe.com/testing-use-cases, read 2026-12-15); either way the keys start with sk_test_. Recommended: a sandbox. YOUR STEPS, about 45 minutes; DEPLOY.md has each in full, and Stripe's screens may have moved since it was written. First, at https://stripe.com, sign up, and open a sandbox. Second, make one product, 'Habit tracker, full version', with two recurring prices: 3 US dollars a month and 20 US dollars a year; note the id of each price, which starts with price_. Third, copy the sandbox's secret key, which starts with sk_test_; never a live one. Fourth, add the address for events that DEPLOY.md names, with the events it lists, and copy its signing secret, which starts with whsec_. Fifth, for slice 3, so you need not come back: in the customer portal's settings let customers cancel at the end of the period already paid and change their card, and save; and in the settings for failed payments choose that the subscription is cancelled once the retries end. Both follow the answers recommended for slice 3's Q3 and Q4; if you answer those otherwise, set them to match. Sixth, in the Render Dashboard, on the service's page under Environment, add STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_MONTHLY and STRIPE_PRICE_YEARLY, and save. Seventh, push the working branch and click Manual Deploy > Deploy latest commit. Eighth, the check: sign in on https://habit-tracker-lxog.onrender.com, try to add a habit past three, follow the offer, read the price on Stripe's page, and pay with the card 4242 4242 4242 4242, any future date and any three digits; it is Stripe's test card and no bank is asked. Back in the habit tracker, the habit can be added. A session of your own writes the lines of DEPLOY.md; paste no key into it. If a step fails, bring the service's log to Claude, with no key. WHAT YOU WILL SEE FIRST: with slice 1 live, your own account is on the free version until this payment.",
+  "depends_on": [{"id": 264, "soft": false}],
+  "source_chat": "",
+  "done_means": "(1) In Stripe's test mode, the owner's account has the product with the prices 3 US dollars a month and 20 US dollars a year, the address for events with the events DEPLOY.md lists, the customer portal, and the setting for failed payments. (2) The four values STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_MONTHLY and STRIPE_PRICE_YEARLY are entered in Render by the owner, the key is a test key, and no value went to an agent, into the repo or into a chat. (3) The commit that holds slices 1 and 2 of step 4 is deployed: on the live address /api/health shows {\"ok\":true}, and the address for events refuses a request with no signature. (4) Signed in on the live address, the owner follows the offer to pay, sees the price he chose on the payment page, pays with Stripe's test card, and then adds a habit past three. (5) examples/habit_tracker/DEPLOY.md, section 'The live tracer', names the commit that is live, the date payment went live in test mode and the steps that needed the owner, and holds no key. (6) tasks.py lint passes.",
+  "verified_by": ["script", "reviewer"],
+  "verifier_of_line": {"1": "you", "2": "you", "3": "script", "4": "you", "5": "reviewer", "6": "script"},
+  "may_edit": [],
+  "runs_as": "you",
+  "priority": "high",
+  "tags": ["examples", "deployment"],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-15",
+  "finished": "",
+  "summary": {
+    "why": "Payment is built against a stand-in, so nobody has yet seen it work with Stripe itself, and only you can make the Stripe account and its keys. It is a check, not a fix of anything seen. If dropped, the payment stays off the live site and slice 3 is built on a guess.",
+    "what": [
+      "You make a Stripe account and set up two prices, a key and a few settings, all in test mode.",
+      "You enter four values in Render and deploy the first two slices.",
+      "You pay on the live site with Stripe's test card and add a habit past three."
+    ],
+    "outcome": "The live habit tracker takes a test payment through Stripe and gives the full version for it.",
+    "scope": "No code change. Your own Stripe and Render accounts, and a few lines in the deploy guide naming the live commit and the date.",
+    "risk": "Low. No real money can move: only test keys are used and the product refuses any other. A wrong value makes a payment fail while the rest of the site works; the fix is to correct it in Render and deploy again.",
+    "cost": "No builder runs: about 45 minutes of your own time, by the steps of the deploy guide, then a script checks that the live site is up and refuses unsigned events, and a reviewer reads the lines added to the deploy guide. No money beyond the 14.50 US dollars a month already paid."
+  },
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed until the owner says Ready or reports the steps done. It runs as you, so it has no token guess."
+}

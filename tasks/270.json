@@ -1,0 +1,32 @@
+{
+  "id": 270,
+  "title": "Habit tracker step 4, yours: deploy slices 3 and 4, so all of step 4 is live in test mode",
+  "item": "The owner pushes the working branch with every slice of build step 4 merged and deploys it on Render from his own account, as step 6 of examples/habit_tracker/DEPLOY.md says, so that lapsed and cancelled payments and deleting an account are live in Stripe's test mode.",
+  "motivation": "A change is done when it is live (DECISIONS.md, 2026-12-12), and only the owner can deploy. The first deploy of step 4, in the owner's Stripe task, holds slices 1 and 2 only.",
+  "notes": "Cut by task 258 from build step 4 of examples/habit_tracker/spec.md and examples/habit_tracker/architecture-notes.md. ORDER: after slice 4's step code task; before the live check, the last task of step 4. WHY NO BUILDER: a builder has no Render tool and deploys nothing. COST: nothing beyond the 14.50 US dollars a month already paid. YOUR STEPS, about 10 minutes: first, if slice 3's builder added a Stripe setting to the payment step of DEPLOY.md, make it in Stripe's test mode; second, push the working branch; third, on the service's page in the Render Dashboard click Manual Deploy > Deploy latest commit, or have your own Claude Code session with Render's plugin do it; its pre-deploy command runs the new migrations; fourth, open the address followed by /api/health; fifth, write the commit Render shows as live and the live address in the notes of the live check task, and set that task Ready. If a step fails, the version before goes on serving: bring the service's log to Claude. Do not try 'Delete account' on your own live account: it has no undo.",
+  "depends_on": [{"id": 269, "soft": false}],
+  "source_chat": "",
+  "done_means": "(1) The commit of the working branch that holds all four slices of build step 4 is live on Render, deployed by the owner from his own account. (2) The live address followed by /api/health shows {\"ok\":true}. (3) The notes of the live check task of build step 4 give the live address and the commit that is live.",
+  "verified_by": ["script", "reviewer"],
+  "verifier_of_line": {"1": "you", "2": "script", "3": "reviewer"},
+  "may_edit": [],
+  "runs_as": "you",
+  "priority": "high",
+  "tags": ["examples", "deployment"],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-15",
+  "finished": "",
+  "summary": {
+    "why": "When slices 3 and 4 merge they are still not live, and only you can deploy. Sign-in once sat merged and not live because no task named its deploy. If dropped, the live site goes on giving the full version to someone who stopped paying.",
+    "what": [
+      "You push the working branch and deploy it on Render with one click.",
+      "You note which commit is live, for the check that follows."
+    ],
+    "outcome": "All of step 4 is live in Stripe's test mode.",
+    "scope": "No code change. One deploy from your own account, and two facts written in the next task's notes.",
+    "risk": "Low. If the deploy fails, the version before goes on serving, and no money is involved.",
+    "cost": "No builder runs: about 10 minutes of your own time, then a script checks that the live site is up and a reviewer checks that the next task's notes name the live address and commit. No money beyond the 14.50 US dollars a month already paid."
+  },
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed until the owner says Ready or reports the steps done. It runs as you, so it has no token guess."
+}
