@@ -277,12 +277,13 @@ round; or a second product or a paid plan makes the run cost money.
   - **Learn by:** research, then ask the user.
   - **Next evidence:** a library that does Google sign-in and an email link in Next.js on Render; an email service whose sign-in links arrive.
 
-- **R4 — The payment provider is not chosen.** The draft of task 208 recommended Stripe.
+- **R4 — The payment provider is Stripe, in test mode (owner, 2026-12-14).** What stood before: the
+  provider is not chosen; the draft of task 208 recommended Stripe.
   - **Why safe to defer:** AD-7 fixes where the payment state lives and who checks it, so only the
     payment slice chooses the provider.
   - **Resolve before:** the payment slice (build step 4).
   - **Learn by:** ask the user.
-  - **Next evidence:** the owner's choice; the provider's events for a lapsed and a cancelled subscription.
+  - **Next evidence:** Stripe's events for a lapsed and a cancelled subscription, in test mode.
 
 - **R5 — The form of the iOS app is open, and so are the App Store's payment rules for it.**
   - **Why safe to defer:** version 1 is a website only, and AD-2 keeps every rule behind the HTTP
