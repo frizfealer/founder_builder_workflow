@@ -1,0 +1,50 @@
+{
+  "id": 256,
+  "title": "Habit tracker: the history view's page no longer scrolls sideways on a phone",
+  "item": "Make the history view's sheet hold its own screen-reader text, so that at 360px wide the page is no wider than the screen: today each row's hidden text \" of these days done\" sits outside the sheet's scroll box and widens the page to 1199px.",
+  "motivation": "Found by the builder of task 253: its check (scenarios/pages/fit.spec.ts) opens /history at 360 by 800 and reads document.documentElement.scrollWidth 1199 (scenarios/records/253-npm-test.txt, run A). The share cell of each sheet row (app/history-sheet.tsx:98) holds a `.sr-only` span, which look.css (`.sr-only`) places with position absolute; no ancestor inside `.sheet-wrap` (overflow-x auto, look.css) is positioned, so the span's containing block is the page, it sits past the sheet's right edge, outside the box that scrolls, and the page itself scrolls sideways to empty space. One added rule, `.sheet-wrap { position: relative; }`, makes the scroll box the span's containing block: on a copy of the product with only that line added, task 253's run passed all 52 tests (run B of that record).",
+  "notes": "Proposed by the builder of task 253 on 2026-12-14. A product builder's task: it changes web/app (look.css, or the sheet's markup), which task 253 may not. Nothing seen changes: the span is 1px and clipped; the change only moves it inside the box that scrolls. It does not touch the sheet's layout on a phone, its day marks under 44px or any other look; those are the UI round's. Task 253's check is the test that shows it, so this task merges before task 253 is verified again, or its builder records the same measurement with a browser run of its own. No paid call.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) At 360px wide, the page of the history view, with two habits, is no wider than the screen: its document's scroll width is 360, shown by the builder's record of a browser run before and after the change. (2) Nothing the eye sees changes: the builder's record holds pictures of the history view at 360px and at 1280px before and after, and the reviewer finds them alike. (3) tasks.py lint passes and the commands of examples/habit_tracker/verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-14",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": "examples/habit_tracker/web/app/look.css",
+      "problem": "`.sheet-wrap` scrolls sideways (overflow-x auto) but is not positioned, so the `.sr-only` text of each sheet row (position absolute) takes the page as its containing block and sits outside the scroll box, 1199px from the page's left edge: at 360px wide the history view's page scrolls sideways."
+    },
+    {
+      "file": "examples/habit_tracker/web/app/history-sheet.tsx",
+      "problem": "Each row's share cell holds the `.sr-only` span \" of these days done\" (line 98) that widens the page to 1199px at 360px wide, because no element between it and the sheet's scroll box is positioned."
+    }
+  ],
+  "summary": {
+    "why": "On a phone the history view's page scrolls sideways, to empty space, because text kept for screen readers sits past the right edge of the sheet. The builder of task 253 saw it: its new check found the page 1199px wide at a 360px screen. If not done, task 253's check fails every run and cannot merge, and the page keeps scrolling sideways on your phone.",
+    "what": [
+      "The history view's sheet holds its hidden screen-reader text inside its own scrolling box, so the page is no wider than a phone's screen."
+    ],
+    "outcome": "At a phone's width the history view's page does not scroll sideways, and task 253's check passes on it.",
+    "scope": "One rule of the product's style sheet for the history view. Nothing seen changes; the sheet still scrolls inside its box, and its small day marks stay for the UI round.",
+    "risk": "Low. The worst case is a change to how the sheet looks, which the pictures before and after and the scenario tests would show, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 403,820 to 722,668 agent tokens, the middle half of the 38 finished tasks tagged implementation from id 150 on (median 572,634)."
+  },
+  "token_guess": {
+    "low": 403820,
+    "high": 722668
+  },
+  "draft_note": "Drafted by the builder of task 253 on 2026-12-14, with the fix tried on a copy of the product (scenarios/records/253-npm-test.txt, run B). Proposed: every field is a draft until the owner sets Ready."
+}

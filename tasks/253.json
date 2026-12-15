@@ -18,7 +18,7 @@
     "examples",
     "implementation"
   ],
-  "status": "In progress",
+  "status": "Needs you",
   "added": "2026-12-14",
   "summary": {
     "why": "The history view reached your phone about 1,180px wide on a 390px screen, and only your own look found it: no spec line, prototype picture or test used a phone's width. If this is not done, the UI round's new screens are again built and checked at desktop width only.",
@@ -38,6 +38,23 @@
     "high": 722668
   },
   "draft_note": "Drafted by Claude in chat on 2026-12-14 on the owner's word ('Yes', thread 'Explain history view layout on phone'), with no /manage run active. Proposed: every field is a draft until the owner sets Ready. Pictures of every page added the same day on his word ('yes'), for task 255. The rule is in spec.md without a number and the check's small-phone width is 360px, on his word of 2026-12-14. Set Ready by Claude in chat on 2026-12-14 on the owner's word ('set ready'), with no /manage run active.",
-  "tokens": null,
-  "finished": ""
+  "tokens": {
+    "agents": 172680,
+    "main_session": "not recorded"
+  },
+  "finished": "",
+  "needs_you": {
+    "question": "checks.py consult: always park, as permission: the builder stopped because done_means (5) and (8) cannot both hold. Its new check finds the history page 1199px wide at 360px (record scenarios/records/253-npm-test.txt on branch task/253, run A): a hidden screen-reader span in each sheet row sits outside the sheet's scroll box. Passing verify.txt needs one line in web/app/look.css, `.sheet-wrap { position: relative; }`, which line (5) forbids. Will you amend line (5) of task 253 to allow that one line in examples/habit_tracker/web/app/look.css?",
+    "recommendation": "Yes. Change line (5) to 'No file under web/app changes but the one rule `.sheet-wrap { position: relative; }` in look.css', and set the task Ready again; the retry brings over branch task/253's work and adds that line. Run B of the record shows all 52 tests pass with it, in 151 s, inside line (6)'s limit. Then drop task 256, which proposes the same line as a task of its own.",
+    "leaves_open": "It drops task 256, so nothing else carries that fix. Its notes also correct a claim in task 253's notes: the history view does not pass the check today. Should the notes' sentence 'the history view passes it today' be corrected when you amend line (5)? Recommended: yes, since the reviewer reads the notes.",
+    "if_vetoed": "Set task 256 Ready instead; once it merges, set task 253 Ready again and it is verified with no further change. That costs one more builder run and review, about 400,000 agent tokens."
+  },
+  "decided_for_you": [
+    {
+      "chosen": "Bring the builder's Proposed task 256 onto the working branch in the park commit, under id 256",
+      "rejected": "Leave it only on branch task/253",
+      "why": "Step 8 adds the task run's Proposed task in the park commit, so it shows in the report whichever answer you give.",
+      "would_change": "If you amend line (5), task 256 is dropped."
+    }
+  ]
 }
