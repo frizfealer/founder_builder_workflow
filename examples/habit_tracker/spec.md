@@ -77,6 +77,11 @@ at step 4 whether a stranger is invited to pay then or after step 6.
 7. Export and import.
 8. Email reminders.
 
+Order changed (owner, 2026-12-14): step 6 is built before step 5, so the steps are built in the
+order 4, 6, 5, 7, 8. The steps keep their numbers, because other pages name them. Step 4 is built
+with the payment provider in test mode, so it takes money from no one, and no stranger is invited
+at step 4.
+
 ### Build step 3, slice 1: creating habits and the main screen
 
 Owner, 2026-12-12, in answer to task 234's six questions.
