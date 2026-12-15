@@ -1,0 +1,46 @@
+{
+  "id": 260,
+  "title": "Habit tracker: on a phone, a habit's name on the main screen breaks inside its words",
+  "item": "At a small phone's width the main screen's row leaves so little room for a habit's name that the name breaks inside words.",
+  "motivation": "Seen by the builder of task 255 on 2026-12-14 in the pictures task 253's scenario run saves: build/pages/habit_tracker/today-360.png shows 'Read 10 pages' as 'Rea / d 10 / pag / es' and 'Walk 20 minutes' as 'Wal / k 20 / min / utes'. At 1280px the same names sit on one line. The page does not scroll sideways, so task 253's check passes; the fault is the room the row gives the name.",
+  "notes": "Proposed by the builder of task 255 on 2026-12-14. A product builder's task: it changes web/app (look.css, or the row's markup). WHAT THE PICTURE SHOWS: at 360px the row of the main screen is the drag handle, the round check, the name with its icon and streak line, the 13 weekly bars with their dates under them ('21 Sept' and 'this week', kept on one line), and the Edit button; the name's column is the one that shrinks, and `.habit-name` lets a word break anywhere, so the name breaks inside words. WHAT IS THE OWNER'S CHOICE: how the row makes room (the bars under the name, fewer bars, the Edit button elsewhere, or another layout) is a choice of look, which may belong to the UI round the notes of task 253 name; the task leaves it to the owner or to that round, and a builder does not choose it alone. Every part of the main screen the checks under examples/habit_tracker/scenarios/steps/thens/ read is kept. No paid call.",
+  "done_means": "(1) At 360px wide, with the two habits task 253's scenario run creates ('Read 10 pages' and 'Walk 20 minutes'), no word of a habit's name on the main screen is broken across two lines, shown by the picture today-360.png that run saves, kept in the builder's record. (2) Every @active scenario passes with no change to a file under examples/habit_tracker/scenarios/ or to a sentence. (3) tasks.py lint passes and the commands of examples/habit_tracker/verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "depends_on": [],
+  "source_chat": "",
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-14",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": "examples/habit_tracker/web/app/look.css",
+      "problem": "At max-width 520px the main screen's row (`.habit`, line 105: 16px 48px 1fr auto auto, gap 10px) gives the name's 1fr column what the bars with their one-line dates (`.week-dates`, white-space nowrap) and the Edit button leave, about 70px at 360px, and `.habit-name` (line 55) lets words break anywhere: 'Read 10 pages' shows as 'Rea / d 10 / pag / es' in build/pages/habit_tracker/today-360.png."
+    }
+  ],
+  "summary": {
+    "why": "On a phone the main screen shows a habit's name broken inside its words, as 'Rea d 10 pag es' for 'Read 10 pages'. The builder of task 255 saw it in the pictures of the main screen at 360px that task 253's check now saves. If not done, every habit name longer than a short word looks broken on your phone's main screen.",
+    "what": [
+      "The main screen's row gives a habit's name enough room on a small phone that no word of it breaks."
+    ],
+    "outcome": "At a small phone's width each habit's name on the main screen breaks only between words.",
+    "scope": "How the main screen's row is laid out on a phone. Which layout makes room is your choice or the UI round's; the desktop look and every other page stay as they are.",
+    "risk": "Medium. It changes how the main screen looks on a phone, a product's look you decide; a layout you did not choose could pass review, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 405,552 to 682,701 agent tokens, the middle half of the 39 finished tasks tagged implementation from id 150 on (median 573,638)."
+  },
+  "token_guess": {
+    "low": 405552,
+    "high": 682701
+  },
+  "draft_note": "Drafted by the builder of task 255 on 2026-12-14: every field is a draft until the owner sets Ready."
+}
