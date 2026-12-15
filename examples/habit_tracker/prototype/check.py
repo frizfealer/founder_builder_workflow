@@ -1,4 +1,4 @@
-"""Task 211's check: exit 0 when every point of its done_means that a program can test holds.
+"""Task 211's check, with task 253's two pictures per version: exit 0 when every point below holds.
 
 Run from the repo root:
     uv run --no-project --with playwright python examples/habit_tracker/prototype/check.py
@@ -13,7 +13,7 @@ Run from the repo root:
 4. The three differ in structure: each has its own layout elements and its own first heading.
 5. The reference app's name is in no tracked file outside tasks/, and the prototype folder holds no
    picture but the screenshots and loads nothing from outside the file.
-6. The screenshots exist, one per version at 360px and at 1280px wide (task 253), are PNGs and differ.
+6. The screenshots exist under shoot.py's names, two per version, are PNGs and differ.
 7. tasks.py lint and checks.py glossary exit 0.
 """
 import hashlib
@@ -151,7 +151,7 @@ here = HERE.relative_to(ROOT).as_posix()
 expect({f"{here}/{p.name}" for p in HERE.iterdir() if p.is_file()} <= set(tracked),
        "every file of the prototype folder is tracked by git")
 pictures = sorted(p.name for p in HERE.iterdir() if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico"})
-# shoot.py's names: version-<x>-360.png at 360px wide, version-<x>.png at 1280px
+# shoot.py's names
 SHOTS = sorted(f"version-{k}{suffix}.png" for k in "abc" for suffix in ("-360", ""))
 expect(pictures == SHOTS, "the prototype folder holds no picture but the six screenshots")
 html = (HERE / "main-screen.html").read_text()

@@ -2,7 +2,8 @@
 
 The step code that runs the `@active` scenarios of `../features/` in a browser, with playwright-bdd (AD-2). It is
 written by a test builder who did not write the product and does not read its source: it knows the product only from
-`../test-handover.md` and from what the page shows (task 217). It sits beside `../web/` and not in it, so it never
+`../test-handover.md` and from what the page shows (task 217), except that `pages/fit.spec.ts` reads the list of
+pages from the build's own files (task 253). It sits beside `../web/` and not in it, so it never
 changes product code, and `../web/`'s own tests stay the product builder's.
 
 Run from this folder, once `npm ci` has run here and in `../web/`, and `npx playwright install chromium` once:
@@ -29,17 +30,12 @@ Run from this folder, once `npm ci` has run here and in `../web/`, and `npx play
 
 **Every page at a phone's width.** Beside the scenarios, `npm test` runs `pages/fit.spec.ts` on the same build, with one
 start of the product of its own (spec.md, section (b), row "Platform": every screen fits the width it is shown on, and
-every control is big enough to tap). The spec names no width, so the numbers are the check's, written once in that
-file: 360px wide is a small phone, 1280px a desktop, 44px big enough to tap. Its list `PAGES` names every page of the
-product once, the sign-in page and each page a signed-in user can open; the test "The list names every page of the
-build" fails when the build `npm test` made has a page the list lacks, or the list a page the build lacks. The other
-test signs in, gives the account two habits with some days done and one archived habit, and opens each page at 360 by
-800: it fails when the page scrolls sideways, that is when the document is wider than the viewport. The same visit
-writes, into `build/pages/habit_tracker/` at the root of the worktree the run is in (git ignores it; the folder is
-emptied at each run), a picture of the whole page at 360px and at 1280px, `<page>-360.png` and `<page>-1280.png`, and
-`small-tap-targets.txt`: per page at 360px, every button, link and form control whose box is under 44px wide or high,
-with its size, a control with a label measured by the bigger of its box and its label's. The list fails nothing yet:
-the UI round makes it empty and then turns it into a failing check. Both tests are left out under `LIVE_URL`, and
+every control is big enough to tap). It opens every page of the product at a phone's width and fails when one scrolls
+sideways, and it fails when its list of pages and the pages of the build differ. The same visit writes a list of the tap
+targets too small to tap, with their sizes, which fails nothing. The file holds the widths, the tap size, the list of
+pages and the account it signs in with. Each run writes, into `build/pages/habit_tracker/` at the root of the worktree
+the run is in (git ignores it; the folder is emptied at each run), a picture of the whole of each page at each width,
+`<page>-<width>.png`, and the list, `small-tap-targets.txt`. Both tests are left out under `LIVE_URL`, and
 `npm run before-slice` does not run them.
 
 A scenario's screenshot after each tap, `after-tap-<n>.png`, and a failed scenario's screenshots and trace stay in

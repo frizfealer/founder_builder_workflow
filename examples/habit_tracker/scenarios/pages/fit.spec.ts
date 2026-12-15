@@ -1,8 +1,6 @@
 // Every page of the habit tracker at a small phone's width and at a desktop's (spec.md, section (b), row "Platform";
 // task 253). The spec names no width, so the numbers are this check's: 360px is the narrowest common phone and so the
-// hardest case, 1280px is a desktop, and 44px is big enough to tap. A page that scrolls sideways at 360px fails the
-// run; a tap target under 44px is listed, not failed, until the UI round has made the list empty. README.md says where
-// the pictures and the list go.
+// hardest case, 1280px is a desktop, and 44px is big enough to tap.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,7 +14,7 @@ const PHONE = { width: 360, height: 800 };
 const DESKTOP = { width: 1280, height: 800 };
 const TAP_MIN = 44;
 
-/** Where a run puts its pictures and its list: build/pages/habit_tracker/ at the root of the worktree it runs in. */
+/** Where a run puts its pictures and its list. */
 const OUT = join(
   execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: import.meta.dirname, encoding: 'utf8' }).trim(),
   'build',
@@ -33,7 +31,7 @@ type ProductPage = {
   open: (page: Page) => Promise<void>;
 };
 
-/** Every page of the product, once. A page of the build missing here fails "The list names every page of the build". */
+/** Every page of the product, once. "The list names every page of the build" compares it with the build both ways. */
 const PAGES: ProductPage[] = [
   { name: 'sign-in', path: TodayScreen.path, signedIn: false, open: async (page) => void (await new SignInScreen(page).open()) },
   { name: 'today', path: TodayScreen.path, signedIn: true, open: async (page) => void (await new TodayScreen(page).open()) },
@@ -120,7 +118,11 @@ function smallTapTargets(page: Page, min: number): Promise<TapTarget[]> {
   }, min);
 }
 
-/** The page's targets as lines, those of one kind and one size together, with their count and their first names. */
+/**
+ * The page's targets as lines, those of one kind and one size together, with their count and the names of the first
+ * three. A group's later names are left out on purpose: the history view's 180 day marks would fill one line, and every
+ * control is still counted with its size.
+ */
 function linesOf(targets: TapTarget[]): string[] {
   const groups = new Map<string, TapTarget[]>();
   for (const t of targets) {

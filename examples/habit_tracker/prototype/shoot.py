@@ -1,5 +1,5 @@
 """Save a screenshot of each version of main-screen.html beside it, at a phone's width and at a desktop's, for the
-owner (tasks 211 and 253): version-<x>-360.png at 360px wide, then version-<x>.png at 1280px.
+owner (tasks 211 and 253).
 
 Run from the repo root:
     uv run --no-project --with playwright python examples/habit_tracker/prototype/shoot.py
@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
 PAGE = (HERE / "main-screen.html").as_uri()
-# phone first; the 1280px picture keeps the name task 211 gave it
+# the 1280px picture keeps the name task 211 gave it
 WIDTHS = {360: "-360", 1280: ""}
 HEIGHT = 900
 
