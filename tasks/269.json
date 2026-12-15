@@ -1,0 +1,32 @@
+{
+  "id": 269,
+  "title": "Habit tracker step 4, slice 4 of 4, step code: a fresh builder makes the scenario of confirming before an account is deleted run in a browser",
+  "item": "A builder that did not write the product writes the playwright-bdd step code for the 1 scenario of slice 4, from the feature files, the spec page, test-handover.md and the running product, without reading the product's source, and turns it from @planned to @active, in features/07-sign-in-payment-free-limit.feature: 'Deleting an account asks for a confirmation first'.",
+  "motivation": "The owner's rule of 2026-12-07: the builder of the product never writes its test code. This is that step for slice 4 of build step 4.",
+  "notes": "Cut by task 258 from build step 4 of examples/habit_tracker/spec.md, examples/habit_tracker/architecture-notes.md and the @planned scenarios of examples/habit_tracker/features/07-sign-in-payment-free-limit.feature. The builder follows the architecture notes, the coding-principles skill and examples/habit_tracker/scenarios/README.md. ORDER: after this slice's product code task; the owner's deploy follows. SAME GUARDS AS STEP 3'S STEP CODE (tasks 235 to 245): the brief forbids the product's source; the review answers for each new Then step whether its check would fail if its sentence were false; `npm run before-slice` shows the slice's scenario failing on the product before the slice. LEFT @planned: 'Deleting an account removes its data at once, with no undo, and cancels the subscription', which turns on a reminder and waits for its email (build step 8). 'The account and its habits are still there' is read after the page is opened again, so that it is what the server holds, and it checks every habit the Given made. NO STAND-IN FOR STRIPE is needed: the user of this scenario has no subscription. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): everything runs locally with the stand-ins and the movable clock, with no key, account or money; new files under steps/thens/ are allowed by the append-only rule, so no protected path is named. If the handover section lacks a part, the builder stops and says so. THE LIVE RUN: the scenario needs a sign-in and is left out live. YOUR STEPS: none in this task.",
+  "depends_on": [{"id": 268, "soft": false}],
+  "source_chat": "",
+  "done_means": "(1) playwright-bdd step code carries out every sentence of the scenario named in the item; no sentence is changed, and the scenario carries @active in place of @planned. The scenario the notes leave @planned stays so. (2) No file under examples/habit_tracker/scenarios/steps/thens/ that the working branch holds is changed or removed, and every new Then step, and every check a new Then step calls, is in a new file there. (3) `npm test` in examples/habit_tracker/scenarios passes every @active scenario locally; a scenario that fails because the product does not do what its sentence says is left failing and reported with its screenshot, and the builder has changed neither the product nor the sentence. (4) The step code this task adds finds each control by its visible name, label or role, and the names of each new screen are in one place in the test code. (5) `npm run before-slice` against the commit before the merge of this slice's product code names no scenario of this slice as passing there, and its output is saved under examples/habit_tracker/scenarios/records/. (6) The change touches no product code, and a file under examples/habit_tracker/scenarios/records/ lists the files the builder read; none is product source. (7) The review has one line for each new Then step saying whether its check would fail if its sentence were false, and none says no. (8) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": ["script", "reviewer"],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": ["bdd", "examples", "implementation"],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-15",
+  "finished": "",
+  "summary": {
+    "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code, and deleting an account cannot be undone. It is a risk, not a failure seen: without this task, only the product's own builder has checked that nothing goes without a confirmation.",
+    "what": [
+      "Test code that runs one scenario in a real browser, with its sentences unchanged: the user starts to delete the account, does not confirm, and everything is still there.",
+      "A record that the scenario failed on the product before the slice, and a list of the files the builder read."
+    ],
+    "outcome": "That an account is not deleted by one click is proven by someone who did not write the product; the scenario of the deletion itself waits for the reminder emails of step 8.",
+    "scope": "Adds test code beside the product and turns one scenario on. No product code, no sentence, and no check an earlier slice wrote change.",
+    "risk": "Low. If the product does not do what the scenario says, the task stops with a report and the fix goes back to a product builder; reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 370,177 to 990,916 agent tokens, the middle half of the 27 finished tasks tagged bdd from 150 on (median 730,023); with one scenario, likely nearer the bottom."
+  },
+  "token_guess": {"low": 370177, "high": 990916},
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready."
+}
