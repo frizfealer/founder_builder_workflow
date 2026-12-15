@@ -41,9 +41,10 @@
                                            as <path>:<line>: <text>, the comment review's list;
                                            exit 0 when there is one, 1 when there is none (no
                                            comment review), 2 when <branch> names no commit
-  checks.py decisions [<since>]            each line the working branch added to a page that
-                                           decision-pages.txt lists since <since>, by default the
-                                           last "manage: run report" commit, one per line as
+  checks.py decisions [<since>]            each line the working branch added or changed since
+                                           <since> in a page that decision-pages.txt lists, <since>
+                                           by default the last commit with a line of its message
+                                           starting "manage: run report", one per line as
                                            <path>:<line>: <text>, the advisor's input for job (f);
                                            exit 0 when there is one, 1 when there is none (no
                                            advisor for it), 2 when it cannot run (no such commit,
@@ -734,12 +735,13 @@ def check_comments(repo, branch, base=WORKING_BRANCH):
 
 # --- the owner's decisions added since the last run, for the advisor's job (f) ------------------
 
-DECISION_PAGES = f"{SKILL_DIR}/decision-pages.txt"  # the pages that state the owner's decisions
-RUN_REPORT_COMMIT = "^manage: run report"  # the subject of step 9's commit, as git log --grep reads it
+DECISION_PAGES = f"{SKILL_DIR}/decision-pages.txt"
+RUN_REPORT_COMMIT = "^manage: run report"  # step 9's commit; git log --grep anchors ^ to any line of a message
 
 
 def decision_page_patterns(repo, base=WORKING_BRANCH):
-    """The patterns of DECISION_PAGES as base holds it. Raises ValueError when base holds none."""
+    """The patterns of DECISION_PAGES as base holds it, [] when it holds none. Raises ValueError when
+    base holds no DECISION_PAGES file."""
     text = show(repo, base, DECISION_PAGES)
     if text is None:
         raise ValueError(f"{base} holds no {DECISION_PAGES}")
@@ -747,8 +749,8 @@ def decision_page_patterns(repo, base=WORKING_BRANCH):
 
 
 def last_report_commit(repo, base=WORKING_BRANCH):
-    """The newest commit on base whose subject starts 'manage: run report'. Raises ValueError when
-    base has none."""
+    """The newest commit on base with a line of its message starting 'manage: run report', its
+    subject or a line of its body, as git log --grep matches. Raises ValueError when base has none."""
     commit = git(repo, "log", "-1", "--format=%H", f"--grep={RUN_REPORT_COMMIT}", base).stdout.strip()
     if not commit:
         raise ValueError(f"no run report commit on {base}; give the commit to read from")
@@ -758,7 +760,8 @@ def last_report_commit(repo, base=WORKING_BRANCH):
 def decision_lines(repo, since, base=WORKING_BRANCH):
     """[(path, line, text)] for each non-blank line that base holds and since did not, in a page of
     DECISION_PAGES: a line added or changed, in path and line order. A page new since then, a renamed
-    one included, gives all its lines. Raises ValueError when since names no commit."""
+    one included, gives all its lines. Raises ValueError when since names no commit or base holds no
+    DECISION_PAGES file."""
     start = git(repo, "rev-parse", "-q", "--verify", f"{since}^{{commit}}", check=False).stdout.strip()
     if not start:
         raise ValueError(f"{since} is not a commit")

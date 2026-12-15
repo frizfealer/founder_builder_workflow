@@ -1,7 +1,8 @@
 """Task 254: the advisor's job (f). checks.py decisions gives the lines added to the pages that state
 the owner's decisions since the last run report's commit, from the one list of those pages; the run
 report holds the advisor's lines in a section of their own, outside Needs you; and the record of the
-trial on the habit tracker's page of 2026-12-06 holds three replies in the job's form."""
+trials on the habit tracker's page of 2026-12-06 holds six replies in the job's form, of which at least
+two of the three of the job as it stands carry a line on the history sheet."""
 import re
 import shutil
 
@@ -20,8 +21,9 @@ VERDICT_WORDS = ("unusual", "risky", "wrong", "bad")
 
 @pytest.fixture
 def pages(repo):
-    """The repo with the real list of decision pages, and one page of each kind on BASE, then a run
-    report's commit after them."""
+    """The repo with the real list of decision pages, four pages it lists (DECISIONS.md, a product's
+    spec.md and architecture-notes.md, the café's rules.md) and examples/shop/notes.md, which it does
+    not list, on BASE; then a run report's commit after them."""
     shutil.copy(SKILL / PAGES, repo.path / ".claude/skills/manage" / PAGES)
     repo.write("DECISIONS.md", "# Decisions\n\nAn old rule.\n")
     repo.write("examples/shop/spec.md", "# Shop\n\nThe first decision.\n")
@@ -35,7 +37,7 @@ def pages(repo):
 
 
 def add_after_report(repo):
-    """One line added, one changed and one deleted in pages of the list, a blank line added, and
+    """Two lines added, one changed and one deleted in pages of the list, a blank line added, and
     lines added to files outside the list, all after the run report's commit."""
     repo.write("DECISIONS.md", "# Decisions\n\nAn old rule, changed.\n\nA new rule (owner, 2026-12-14).\n")
     repo.write("examples/shop/spec.md", "# Shop\n")
@@ -100,7 +102,7 @@ def test_decisions_exit_code_tells_added_lines_from_none_and_from_a_run_it_canno
 
 
 def test_the_list_of_decision_pages_is_in_one_place():
-    """Should name the list once in checks.py, and have SKILL.md and commands/manage.md point to the command rather than list the pages."""
+    """Should have checks.py read the list from decision-pages.txt, which names DECISIONS.md, each spec and each architecture notes page, and SKILL.md, commands/manage.md and agents/advisor.md hold no copy of its architecture notes pattern."""
     assert checks.DECISION_PAGES == f"{checks.SKILL_DIR}/{PAGES}"
     listed = [l for l in (SKILL / PAGES).read_text().splitlines() if l and not l.startswith("#")]
     assert "DECISIONS.md" in listed and "examples/*/spec.md" in listed and "examples/*/architecture-notes.md" in listed

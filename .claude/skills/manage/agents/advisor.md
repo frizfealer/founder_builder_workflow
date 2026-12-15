@@ -98,8 +98,7 @@ branch not deleted, a worktree not removed): rule `REACHES HIM`, and they reach 
 ## (f) The owner's new decisions
 
 Input: the lines `checks.py decisions` printed, each `<page>:<line>: <text>`: the lines added since
-the last run to the pages that state the owner's decisions, `DECISIONS.md` and each product's spec
-or decisions page and its architecture notes. Those lines are your whole input; open no page and
+the last run to the pages that `.claude/skills/manage/decision-pages.txt` lists. Those lines are your whole input; open no page and
 no other file. What you bring is your knowledge of how products of each kind are usually built.
 
 Read the lines as decisions: a choice, a rule, a scope, a number he set. Take the lines that state

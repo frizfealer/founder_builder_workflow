@@ -68,9 +68,14 @@ read, so trials 4 to 6 show the text as it stands meets the mark on this one pag
 does on a page it was not changed for.
 
 Trial 5's line gives "a phone's width of 360px"; the page names no width. The same number is in
-the subject of a commit on the working branch made on 2026-12-14 (`2b88759`), which a session can
-show in its git status. Trial 5 made no tool call and cites no file, so it is not void; 360 is also
-a common width of a phone's screen, and trial 4 gives "360 to 430 points" by itself.
+the subject of a commit on the working branch made on 2026-12-14 (`2b88759`), "tasks 228, 253, 254,
+255: the spec names no width and the check names 360px; the advisor's lines have no count limit".
+Each trial's context held that subject: an agent dispatched in this session is given the main
+folder's recent commit subjects, and at trial time they included `2b88759` and `1ace5b4`, "task 254:
+in progress". Neither subject names the history view or a phone, and trials 1 to 3 had the same
+context and gave no line on the history view, so the method (the page's text in the brief, no file
+opened) still keeps the answer out. Trial 5 made no tool call and cites no file, so it is not void;
+360 is also a common width of a phone's screen, and trial 4 gives "360 to 430 points" by itself.
 
 ## The page
 
