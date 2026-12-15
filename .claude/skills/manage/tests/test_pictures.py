@@ -98,3 +98,25 @@ def test_the_reviewer_reads_the_pictures_judges_them_and_blocks_a_page_that_does
     assert "Cite the picture and what it shows" in step
     assert "every picture step 4 has you read is judged" in t
     assert re.search(r"^tools: Read, Grep, Glob$", raw, re.M)
+
+
+# --- the trial's record ----------------------------------------------------------------------------
+
+RECORD = SKILL / "measurements/page-pictures-2026-12-14.md"
+
+
+def test_the_record_holds_each_reply_whole_and_the_tokens_with_and_without_pictures():
+    """Should keep every trial's reply whole under its own heading, each starting with its verdict line, and give the tokens of task 237's reviews with and without pictures and their difference."""
+    t = RECORD.read_text()
+    replies = dict(re.findall(r"^### (\w\d)\n\n````\n(.*?)````\n", t, re.M | re.S))
+    assert sorted(replies) == ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3"]
+    for name, reply in replies.items():
+        assert re.match(r"VERDICT: (PASS|FAIL)\n", reply), name
+        assert "**Problems:**" in reply and "**Commands:**" in reply, name
+    rows = dict(re.findall(r"^\| (\w\d) \|.*?\| ([\d,]+) \| \d+ \|$", t, re.M))
+    tokens = {name: int(n.replace(",", "")) for name, n in rows.items()}
+    assert sorted(tokens) == sorted(replies)
+    with_pictures = sum(tokens[n] for n in ["A1", "A2", "A3"]) / 3
+    without = sum(tokens[n] for n in ["B1", "B2", "B3"]) / 3
+    assert f"| Mean | {round(with_pictures):,} | {round(without):,} |" in t
+    assert f"**{round(without - with_pictures):,} tokens fewer**" in t
