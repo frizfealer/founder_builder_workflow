@@ -121,7 +121,9 @@ main.history { max-width: 1240px; padding: 48px 32px 80px; }
 .history-head .views { margin: 0 0 0 auto; }
 .steps { display: flex; gap: 10px; margin-top: 20px; }
 .history-empty { margin-top: 24px; color: var(--muted); }
-.sheet-wrap { overflow-x: auto; margin-top: 16px; background: var(--sheet); border: 1px solid var(--line);
+/* position: relative holds each row's screen-reader text (.sr-only, position absolute) inside the scroll box, so it
+   does not widen the page on a phone (task 253) */
+.sheet-wrap { position: relative; overflow-x: auto; margin-top: 16px; background: var(--sheet); border: 1px solid var(--line);
               border-radius: 6px; }
 .sheet { padding: 16px 16px 20px 0; min-width: max-content; }
 .sheet-row { display: grid; grid-template-columns: 200px repeat(var(--days), 9px) 64px; column-gap: 1px; }
