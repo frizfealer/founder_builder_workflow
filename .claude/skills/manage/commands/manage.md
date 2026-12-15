@@ -171,9 +171,9 @@ finds the skill folders, `eval/<name>/` folders and product folders that `git di
 branch>...<branch>` touches, in the folder or at a path its `reads.txt` lists (SKILL.md, the `verify`
 bullet), reads each one's `verify.txt` from the working branch, never the branch's copy, runs
 every command of those lists in the worktree, once however many lists hold it, and then the
-builder's check, and prints each command with its exit code and the end of its output, and each
-existing test file the diff changes. It prints each command's wall time in seconds, and a `slower:`
-line for each command that took over half of `VERIFY_TIMEOUT` (600 s), or 10 s or more and over
+builder's check, and prints each command with its exit code, the end of its output and the file
+that holds its whole output, and each existing test file the diff changes. It prints each
+command's wall time in seconds, and a `slower:` line for each command that took over half of `VERIFY_TIMEOUT` (600 s), or 10 s or more and over
 25% longer than the same command, by folder and text, in the passed record of the other task
 merged last that holds it, kept across runs (SKILL.md, the `verify` bullet); else `slower: none`.
 A flag fails nothing: the exit code and the record follow the commands' exit codes alone. Last, it writes
@@ -240,10 +240,20 @@ same way, or check the builder's against that standard.
   that failed, add that failed output instead, quoted. When the output of `checks.py verify` has
   a `pictures:` line, a product's commands saved pictures of its pages: for each such line, name
   the folder it gives, under `<worktree>`, as the folder of pictures of that product's pages; with
-  no such line the brief names no folder. Not the builder's report. Tell it to look for what is wrong. For `script`, it
-  names the commands that prove its lines; run exactly those yourself in the worktree (`cd
-  <worktree> && <command>`), and every one must exit 0. One that exits non-zero gets its command
-  recheck (below) before it counts.
+  no such line the brief names no folder. Not the builder's report. Tell it to look for what is
+  wrong. Tell it too that the file each `whole output:` line of `checks.py verify` names holds all
+  that command printed, to Read when the end shown does not settle a line; and that a command that
+  output lists is not run again on this commit, so it may name one under **Commands** and the
+  record answers for it. For `script`, it names the commands that prove its lines. Write exactly
+  those, word for word, one per line, with the Write tool to `build/commands-<id>.txt` in the main
+  folder (git-ignored), and run `checks.py reviewer-commands <id> <branch> <worktree>
+  build/commands-<id>.txt` there. It runs each in the worktree, but for one that only repeats
+  commands of the task's verify record on the branch's last commit (SKILL.md, the
+  `reviewer-commands` bullet): for that one it prints the record's command, exit code and commit.
+  Its output is the result of each command, whatever the reply says of one; every one must exit 0.
+  One that exits non-zero gets its command recheck (below) before it counts; run a corrected
+  command the same way, alone in the file. On exit 2 it cannot run: park (reason `failed`) with
+  its output.
 - **advisor:** for each line the advisor verifies, dispatch a fresh `manager-advisor` for job
   (a) with the line's number and text quoted and only the paths the line names, in the task's
   worktree: not the task file, not the diff, not another reply. When the line names its inputs
@@ -362,9 +372,9 @@ Otherwise run one fix pass, with its three limits:
   list is quoted as the comment review wrote it, and nothing else of its reply. Tell it to fix
   those, change nothing else, and commit.
 - The re-check looks only at those fixes. Once its builder has committed, run `checks.py verify`
-  as in step 4, and the `script` commands of step 5 again in the worktree, a corrected command
-  in place of the one it corrects; each must exit 0, after its command recheck (step 5) when
-  it has not had one.
+  as in step 4, and then the `script` commands of step 5 again, as that step runs them, a
+  corrected command in place of the one it corrects; each must exit 0, after its command recheck
+  (step 5) when it has not had one.
   Then dispatch a fresh `manager-reviewer` with the task file's path, the fix list, `git diff
   <before> <branch>` and `<worktree>`, told to judge only whether each finding is fixed and
   whether a fix broke something, and to start its reply `VERDICT: PASS` or `VERDICT: FAIL`.
@@ -396,9 +406,9 @@ with the task's check commands: every command `checks.py verify` ran in step 4, 
 and the builder's check, and the ones step 5 ran for `script`, a corrected command in place of
 the one it corrects. It
 merges the updated working branch into the worktree without committing, gives the task files
-the branch adds the ids `checks.py new-tasks` will give them below, runs each command there, and
-undoes the merge. On exit 1 the task goes back to its builder once: cut
-`task/<id>-<n>` from the working branch in a new worktree (step 3's names), dispatch a fresh
+the branch adds the ids `checks.py new-tasks` will give them below, runs each command there once,
+with any command of the task's verify record you left out, and undoes the merge. On exit 1 the
+task goes back to its builder once: cut `task/<id>-<n>` from the working branch in a new worktree (step 3's names), dispatch a fresh
 `manager-builder` with the failed branch as the earlier branch whose work it brings over and
 the script's output quoted as the fault to fix, then steps 4 to 7 for it again. On exit 3, or
 2, park (reason `failed`) with its output.

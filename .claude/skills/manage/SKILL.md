@@ -461,7 +461,9 @@ All from the repo root, all with `python3`:
   only files under `tasks/`. It does not see a new untracked file.
 - `scripts/checks.py try-merge <id> <worktree> [<command>...]`: in the task's worktree, merges
   the working branch with `--no-commit`, gives the task files the branch adds their ids as
-  `new-tasks` does, runs each command there, and undoes the merge. Exit 0
+  `new-tasks` does, runs each command there, and undoes the merge. It runs every command of the
+  task's verify record on the branch's last commit, given or not, and then each given one that
+  repeats none of them, compared as `reviewer-commands` does, so each runs once. Exit 0
   when it merges and every command passes. On a conflict or a failing command: exit 1 the first
   time for the task in the run (rebuild once) and 3 after that (park); exit 2 when it cannot run.
 - `scripts/checks.py new-tasks <branch>`: in step 7, in the main folder's open merge of the
@@ -494,7 +496,9 @@ All from the repo root, all with `python3`:
   the working branch, one line naming every such path, that list then adding no path to watch. It runs every
   command of those lists in the worktree, once however many lists hold it, then each command
   given (the builder's check), and
-  prints each with its exit code and the end of its output, a `pictures:` line for each product
+  prints each with its exit code, the end of its output and a `whole output:` line naming the file
+  that holds all of it, `build/verify/<nn>.txt` of the worktree, which the next `verify` there
+  replaces; a `pictures:` line for each product
   whose folder `build/pages/<product>/` of the worktree holds files after its commands ran, which
   the reviewer's brief names (step 5 of `commands/manage.md`), one line for a touched folder with
   no `verify.txt` on the working branch, which does not fail, and each file the diff changes or
@@ -505,8 +509,8 @@ All from the repo root, all with `python3`:
   verify record in the run's state, the branch's last commit and passed or failed, replacing the
   task's earlier record and leaving every other task's, also when it had no command to run; the
   merge hook reads it. Only the script writes it, and a new run starts with none.
-  It also prints each command's wall time in seconds, and the record holds the same times; every
-  record is kept, too, in `.git/manage-verify-history`, which no run clears. A `slower:` line flags
+  It also prints each command's wall time in seconds, and the record holds the same times and each
+  command's exit code; every record is kept, too, in `.git/manage-verify-history`, which no run clears. A `slower:` line flags
   each command that took over half of `VERIFY_TIMEOUT` (600 s), whatever its earlier time, or 10 s
   or more and over 25% longer than its earlier time: the same command, by its folder and its text,
   in the kept, passed record of the other task merged last that holds it, so each command may
@@ -514,6 +518,19 @@ All from the repo root, all with `python3`:
   command with no earlier time is flagged only for the timeout; with no flag the line is `slower:
   none`. A flag is a report for the owner, under `### Slower commands` in the run report: it
   changes neither the exit code, nor the record's passed or failed, nor the merge hook's decision.
+- `scripts/checks.py reviewer-commands <id> <branch> <worktree> <file>`: in steps 5 and 5a, runs
+  in the worktree the commands a reviewer named for `script`, one per line of `<file>`, but for
+  each one that repeats the task's verify record: the record is on the branch's last commit, and
+  every part of the command is a command the record holds with exit 0, run in the same folder. For
+  that one it prints the recorded commands, exit codes and commit, read from the record and never
+  from the reviewer's reply. Parts are what `&&` joins, each `cd` followed as the folder of the
+  parts after it, a closing `>/dev/null` or `2>&1` left out. A command that holds a pipe, a `;`, a
+  bracket, a `$` or another character that makes the shell do more than run its parts in turn is
+  compared whole, since its exit code is not its parts'; so is a recorded command of several
+  parts, which stands for all of them together and for no single one. A command with one part the
+  record does not hold runs whole, and so does one the record holds with another exit code. A command the hook above refuses is not run and counts as failed. Exit 0 when every
+  command passes, run or recorded, 1 when one fails, 2 when it cannot run: no active run, no
+  command in the file, no such branch, or the worktree not at its last commit.
 - `scripts/checks.py stale <skill> <branch>`: exits 1 when the working branch changed, since the
   branch left it, what a result of `eval/<skill>/` watches: that folder, and of the skill its
   `grading.json` names (else `<skill>`) the paths its `reads.txt` lists, relative to that skill's

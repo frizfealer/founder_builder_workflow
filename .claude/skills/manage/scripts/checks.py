@@ -131,8 +131,10 @@
                                            during a run: merge the working branch into the task's
                                            worktree without committing, give the task files the
                                            branch adds their ids as new-tasks does, run each command
-                                           there, undo the merge. Exit 0 when it merges and every
-                                           command passes;
+                                           there, undo the merge. It runs every command of the
+                                           task's verify record on the branch's last commit too,
+                                           and each command once, as reviewer-commands compares
+                                           them. Exit 0 when it merges and every command passes;
                                            on a conflict or a failing command, exit 1 the first time
                                            in this run (rebuild once) and 3 after that (park); exit 2
                                            when it cannot run (no active run, uncommitted changes)
@@ -151,22 +153,34 @@
                                            or at a path its reads.txt lists, the
                                            commands of its verify.txt as the working branch holds
                                            it, each once, then each command given, all run
-                                           in the worktree; prints each with its exit code and the
-                                           end of its output, a "pictures:" line for each product
-                                           whose folder build/pages/<product>/ in the worktree
-                                           holds files after its commands ran, each
+                                           in the worktree; prints each with its exit code, the
+                                           end of its output and the file under build/verify/ in
+                                           the worktree that holds all of it, a "pictures:" line
+                                           for each product whose folder build/pages/<product>/ in
+                                           the worktree holds files after its commands ran, each
                                            existing test file the diff changes, each
                                            command's wall time, and a "slower:" line
                                            for each command it flags as slow (when: SKILL.md, the
                                            verify bullet), a report that changes no exit code.
                                            During a run it then records, in the run's state and in
                                            the history kept beside it, the branch's last commit,
-                                           passed or failed and the times, replacing the task's
-                                           earlier record in the run's state. Exit 0 when every
-                                           command exits
+                                           passed or failed, and each command's time and exit
+                                           code, replacing the task's earlier record in the run's
+                                           state. Exit 0 when every command exits
                                            0, 1 when one fails, 2 when it cannot run (no task file on
                                            the working branch, no such branch, the worktree not at the
                                            branch's last commit or holding uncommitted changes)
+  checks.py reviewer-commands <task-id> <branch> <worktree> <file>
+                                           during a run: the commands a reviewer named, one per line
+                                           of <file> (a blank or # line is skipped), run in the
+                                           worktree, but for each one that repeats commands the task's
+                                           verify record holds with exit 0 on the branch's last
+                                           commit, alone or joined with &&, each in the same folder:
+                                           for that one it prints the recorded commands, exit codes
+                                           and commit. A command push-hook refuses is not run and
+                                           fails. Exit 0 when every command passes or is in the
+                                           record, 1 when one fails, 2 when it cannot run (no active
+                                           run, no command in <file>, or as verify)
   checks.py stale <skill> <branch>         exit 1 when the working branch changed, since <branch>
                                            left it, what a result of eval/<skill>/ watches: that
                                            folder, and of the skill its grading.json names (else
@@ -206,7 +220,10 @@ import fnmatch
 import io
 import json
 import os
+import posixpath
 import re
+import shlex
+import shutil
 import signal
 import subprocess
 import sys
@@ -1711,10 +1728,18 @@ def check_main_folder(repo, base=WORKING_BRANCH):
 
 def check_try_merge(repo, task_id, worktree, commands, base=WORKING_BRANCH):
     """(code, message): merge base into the task's worktree with --no-commit, run each command there
-    (a shell command, from the worktree), then undo the merge. 0 when it merges and every command
+    (a shell command, from the worktree), then undo the merge. The commands are those of the task's
+    verify record, when it is on the worktree's commit, and then those of commands that repeat none
+    of them (repeated), so each runs once. 0 when it merges and every command
     exits 0. On a conflict or a failing command: 1 the first time for the task in this run, so the
     task goes back to its builder once, on the updated working branch; 3 after that, and it parks."""
     state = run_state(repo)
+    commit, runs = recorded_runs(repo, task_id)
+    on_head = commit == git(worktree, "rev-parse", "HEAD").stdout.strip()
+    todo = list(dict.fromkeys(cmd for _, cmd, _ in runs)) if on_head else []
+    for cmd in commands:
+        if not repeated(cmd, todo):
+            todo.append(cmd)
     if git(worktree, "status", "--porcelain", "--untracked-files=no").stdout.strip():
         raise ValueError(f"{worktree} has uncommitted changes to tracked files; its builder commits everything")
     fail = None
@@ -1727,7 +1752,7 @@ def check_try_merge(repo, task_id, worktree, commands, base=WORKING_BRANCH):
         if files or (r.returncode != 0 and not merging):
             fail = f"merging {base} conflicts in {', '.join(files) or '(git: ' + r.stderr.strip() + ')'}"
         else:
-            for cmd in commands:
+            for cmd in todo:
                 c = subprocess.run(cmd, shell=True, cwd=worktree, capture_output=True, text=True)
                 if c.returncode != 0:
                     tail = "\n".join((c.stdout + c.stderr).strip().splitlines()[-20:])
@@ -1737,7 +1762,7 @@ def check_try_merge(repo, task_id, worktree, commands, base=WORKING_BRANCH):
         if merging:
             git(worktree, "merge", "--abort")
     if fail is None:
-        return 0, f"task {task_id}: merges with {base} and every check passes ({len(commands)} command(s))"
+        return 0, f"task {task_id}: merges with {base} and every check passes ({len(todo)} command(s))"
     first = ("merge-failed", str(task_id)) not in state
     add_state(repo, "merge-failed", task_id)
     if first:
@@ -1760,6 +1785,9 @@ READS_LIST = "reads.txt"
 # reviewer reads them (task 255). The product's code holds the same path, and nothing checks the two
 # agree: the habit tracker's is OUT in examples/habit_tracker/scenarios/pages/fit.spec.ts.
 PAGES_DIR = "build/pages"
+# Where check_verify saves the whole output of each command it ran, <worktree>/build/verify/<nn>.txt
+# in the order they ran, for the reviewer, whose brief quotes the paths; each run replaces the last.
+OUTPUTS_DIR = "build/verify"
 VERIFY_TIMEOUT = 600  # seconds per command; one that has not exited by then fails
 OUTPUT_TAIL = 20  # lines of each command's output printed
 
@@ -1897,24 +1925,9 @@ def pictures_lines(worktree, commands):
     return lines
 
 
-def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
-    """(code, message). For each folder verify_plan finds, a skill, eval or product folder that the
-    branch's diff against its fork point from base touches, or one of whose reads.txt's paths it
-    touches, the commands of its verify.txt as base holds it, never the branch's or the worktree's
-    copy, each command once however many lists hold it; then each command of extra. Each runs as a
-    shell command from the worktree, all of them, whatever an earlier one gave. The message has
-    verify_plan's lines, one line per command with its exit code and the end of its output,
-    pictures_lines' lines, each
-    test file the diff changes or deletes that base held at the fork point, each command's wall
-    time, and slower_flags' lines, or "slower: none". A flag is a report and changes nothing else.
-    Code 0 when every command exits 0, 1 when one does not; either way it writes, last, the task's
-    verify record for the branch's last commit, with the times (write_verify_record). Raises
-    ValueError when it cannot run: no task file on base, no such branch, or the worktree not at the
-    branch's last commit or holding uncommitted changes to tracked files, so the commands would not
-    run on the branch's work. Untracked files
-    are not checked, as in try-merge: a leftover the branch does not hold is there for the commands.
-    A command still running after VERIFY_TIMEOUT is killed with every process it started."""
-    task_on(repo, task_id, base)
+def tip_in_worktree(repo, branch, worktree):
+    """The full id of branch's last commit; raises ValueError when there is no such branch or the
+    worktree is not at that commit."""
     tip = git(repo, "rev-parse", "-q", "--verify", f"refs/heads/{branch}^{{commit}}", check=False).stdout.strip()
     if not tip:
         raise ValueError(f"{branch} is not a branch")
@@ -1923,41 +1936,87 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
         raise ValueError(f"{worktree} is not a git worktree: {head.stderr.strip()}")
     if head.stdout.strip() != tip:
         raise ValueError(f"{worktree} is at {head.stdout.strip()[:7]}, not at {branch}'s last commit {tip[:7]}")
+    return tip
+
+
+def run_command(cmd, worktree):
+    """(exit code, whole output) of a shell command run from the worktree; the exit code is None when
+    it was still running after VERIFY_TIMEOUT and was killed with every process it started."""
+    # its own session, so a timeout kills the shell's children (uv, pytest) with it
+    p = subprocess.Popen(cmd, shell=True, cwd=worktree, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                         start_new_session=True)
+    try:
+        said, _ = p.communicate(timeout=VERIFY_TIMEOUT)
+        return p.returncode, said
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError:  # every process of the group exited after the timeout
+            pass
+        said, _ = p.communicate()
+        return None, said
+
+
+def result_line(label, cmd, code):
+    return f"[{label}] exit {f'none, no exit within {VERIFY_TIMEOUT} s' if code is None else code}: {cmd}"
+
+
+def indented(said, last=None):
+    """The last lines of an output, or all of them, as the message of a check shows them."""
+    return [f"    {line}" for line in said.strip().splitlines()[-last if last else 0:]]
+
+
+def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
+    """(code, message). For each folder verify_plan finds, a skill, eval or product folder that the
+    branch's diff against its fork point from base touches, or one of whose reads.txt's paths it
+    touches, the commands of its verify.txt as base holds it, never the branch's or the worktree's
+    copy, each command once however many lists hold it; then each command of extra. Each runs as a
+    shell command from the worktree, all of them, whatever an earlier one gave. The message has
+    verify_plan's lines, one line per command with its exit code, the end of its output and the file
+    under OUTPUTS_DIR that holds all of it, pictures_lines' lines, each
+    test file the diff changes or deletes that base held at the fork point, each command's wall
+    time, and slower_flags' lines, or "slower: none". A flag is a report and changes nothing else.
+    Code 0 when every command exits 0, 1 when one does not; either way it writes, last, the task's
+    verify record for the branch's last commit, with each command's time and exit code
+    (write_verify_record). Raises
+    ValueError when it cannot run: no task file on base, no such branch, or the worktree not at the
+    branch's last commit or holding uncommitted changes to tracked files, so the commands would not
+    run on the branch's work. Untracked files
+    are not checked, as in try-merge: a leftover the branch does not hold is there for the commands.
+    A command still running after VERIFY_TIMEOUT is killed with every process it started."""
+    task_on(repo, task_id, base)
+    tip = tip_in_worktree(repo, branch, worktree)
     if git(worktree, "status", "--porcelain", "--untracked-files=no").stdout.strip():
         raise ValueError(f"{worktree} has uncommitted changes to tracked files; its builder commits everything")
     changes, found, commands = verify_plan(repo, branch, base)
     lines = [f"task {task_id}: the commands for {branch}, run in {worktree}", *found]
     commands += [("given", c) for c in extra]
-    failed, times = [], []
-    for label, cmd in commands:
+    outputs = Path(worktree).absolute() / OUTPUTS_DIR
+    if outputs.exists():
+        shutil.rmtree(outputs)
+    failed, runs, whole = [], [], {}
+    for n, (label, cmd) in enumerate(commands, 1):
         started = time.monotonic()
-        # its own session, so a timeout kills the shell's children (uv, pytest) with it
-        p = subprocess.Popen(cmd, shell=True, cwd=worktree, stdin=subprocess.DEVNULL,
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                             start_new_session=True)
-        try:
-            said, _ = p.communicate(timeout=VERIFY_TIMEOUT)
-            code = p.returncode
-        except subprocess.TimeoutExpired:
-            try:
-                os.killpg(p.pid, signal.SIGKILL)
-            except ProcessLookupError:  # every process of the group exited after the timeout
-                pass
-            said, _ = p.communicate()
-            code = f"none, no exit within {VERIFY_TIMEOUT} s"
-        times.append((label, cmd, round(time.monotonic() - started, 1)))
+        code, said = run_command(cmd, worktree)
+        runs.append((label, cmd, round(time.monotonic() - started, 1), code))
         if code != 0:
             failed.append(cmd)
-        lines.append(f"[{label}] exit {code}: {cmd}")
-        lines += [f"    {line}" for line in said.strip().splitlines()[-OUTPUT_TAIL:]]
+        whole[outputs / f"{n:02d}.txt"] = said
+        lines += [result_line(label, cmd, code), *indented(said, OUTPUT_TAIL),
+                  f"    whole output: {outputs / f'{n:02d}.txt'}"]
+    if whole:  # written once every command has run, so none of them reads or removes one
+        outputs.mkdir(parents=True, exist_ok=True)
+        for file, said in whole.items():
+            file.write_text(said)
     lines += pictures_lines(worktree, commands)
     tests = [f"{p} ({'deleted' if s == 'D' else 'changed'})" for s, p in changes if s != "A" and is_test(p)]
     lines.append(f"existing test files the diff changes: {len(tests)}")
     lines += [f"    {t}" for t in tests]
     lines.append("wall time of each command, in seconds:")
-    lines += [f"    {seconds} [{label}] {cmd}" for label, cmd, seconds in times]
-    lines += [f"slower: {f}" for f in slower_flags(repo, task_id, times, base)] or ["slower: none"]
-    lines.append(write_verify_record(repo, task_id, tip, not failed, times))
+    lines += [f"    {seconds} [{label}] {cmd}" for label, cmd, seconds, _ in runs]
+    lines += [f"slower: {f}" for f in slower_flags(repo, task_id, [r[:3] for r in runs], base)] or ["slower: none"]
+    lines.append(write_verify_record(repo, task_id, tip, not failed, runs))
     if failed:
         lines.append(f"verify: FAIL, {len(failed)} of {len(commands)} command(s) exit non-zero: "
                      f"{'; '.join(repr(c) for c in failed)}")
@@ -1966,49 +2025,69 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
     return 0, "\n".join(lines)
 
 
-# The task's verify record: the last "verify <id> <commit> passed|failed <times>" line of the run's
-# state, times a JSON list of [folder, command, seconds]. Only check_verify writes one, so the merge
-# hook knows the commands passed on what it merges without running them again. A new run starts with
-# none. Each record is also appended to VERIFY_HISTORY, beside the marker in the git common dir,
-# which no run clears: the earlier times slower_flags compares with.
+# The task's verify record: the last "verify <id> <commit> passed|failed <runs>" line of the run's
+# state, runs a JSON list of [folder, command, seconds, exit code], the exit code null for a command
+# that timed out and absent in a record written before task 257. Only check_verify writes one, so the
+# merge hook knows the commands passed on what it merges, and reviewer-commands which of a reviewer's
+# commands repeat one, without running them again. A new run starts with none. Each record is also
+# appended to VERIFY_HISTORY, beside the marker in the git common dir, which no run clears: the
+# earlier times slower_flags compares with.
 VERIFY_STATE = "verify"
 VERIFY_HISTORY = "manage-verify-history"
 GROWTH = 1.25  # a command over 25% longer than its earlier time is flagged
 GROWTH_FLOOR = 10  # seconds; a shorter time varies by more than 25% from run to run, so is not flagged for growth
 
 
-def write_verify_record(repo, task_id, commit, passed, times=()):
-    """Record in the run's state that the commands ran on commit, whether all passed, and times,
-    (folder, command, seconds) of each, replacing the task's earlier record there and leaving every
-    other task's; and append the same record to the history, which keeps every record. One line for
-    the output. Outside a run nothing is written: no merge hook reads a record then."""
+def write_verify_record(repo, task_id, commit, passed, runs=()):
+    """Record in the run's state that the commands ran on commit, whether all passed, and runs,
+    (folder, command, seconds, exit code) of each, replacing the task's earlier record there and
+    leaving every other task's; and append the same record to the history, which keeps every record.
+    One line for the output. Outside a run nothing is written: no merge hook reads a record then."""
     m = marker_path(repo)
     if m is None or not m.exists():
         return "verify record: none written, no manager run is active"
     result = "passed" if passed else "failed"
-    value = f"{task_id} {commit} {result} {json.dumps([list(t) for t in times])}"
+    value = f"{task_id} {commit} {result} {json.dumps([list(r) for r in runs])}"
     add_state(repo, VERIFY_STATE, value)
     with (m.parent / VERIFY_HISTORY).open("a") as f:  # one small append, as add_state's
         f.write(f"{value}\n")
     return f"verify record: task {task_id} {result} on {commit}"
 
 
-def parse_record(value):
-    """(task id, commit, "passed" or "failed", times) of a verify record; times is empty in a record
+def record_fields(value):
+    """(task id, commit, "passed" or "failed", runs) of a verify record; runs is empty in a record
     written before task 252, which held none, as a run started before it does."""
-    task_id, commit, result, *times = value.split(" ", 3)
-    return int(task_id), commit, result, json.loads(times[0]) if times else []
+    task_id, commit, result, *runs = value.split(" ", 3)
+    return int(task_id), commit, result, json.loads(runs[0]) if runs else []
+
+
+def parse_record(value):
+    """record_fields with times, [folder, command, seconds] of each command, in place of runs."""
+    *fields, runs = record_fields(value)
+    return *fields, [r[:3] for r in runs]
+
+
+def last_record(repo, task_id):
+    """record_fields of the task's record in this run, or None when it has none."""
+    records = [record_fields(value) for key, value in run_state(repo) if key == VERIFY_STATE]
+    return next((r for r in reversed(records) if r[0] == task_id), None)
 
 
 def verify_record(repo, task_id):
     """(commit, "passed" or "failed") of the task's record in this run, or None when it has none."""
-    record = None
-    for key, value in run_state(repo):
-        if key == VERIFY_STATE:
-            rec_id, commit, result, _ = parse_record(value)
-            if rec_id == task_id:
-                record = (commit, result)
-    return record
+    record = last_record(repo, task_id)
+    return record and record[1:3]
+
+
+def recorded_runs(repo, task_id):
+    """(commit, [(folder, command, exit code)]) of the task's record in this run, (None, []) when it
+    has none. The exit code is None where the record holds none: a command that timed out, or a
+    record written before task 257."""
+    record = last_record(repo, task_id)
+    if record is None:
+        return None, []
+    _, commit, _, runs = record
+    return commit, [(r[0], r[1], r[3] if len(r) > 3 else None) for r in runs]
 
 
 def merged_at(repo, commit, base, line):
@@ -2074,6 +2153,112 @@ def check_verify_record(repo, task_id, branch):
     if result != "passed":
         return False, f"task {task_id}'s verify record says failed, on {branch}'s last commit {tip}"
     return True, f"task {task_id}'s verify record says passed, on {branch}'s last commit {tip}"
+
+
+# --- the commands a reviewer names -------------------------------------------------------------
+
+# What makes the shell run a command otherwise than as its &&-joined parts, one after the other, so
+# that its exit code is not theirs: a pipe, a ;, a bracket, a $ or backtick, a lone &, an escape, a
+# second line.
+NOT_SPLIT = re.compile(r"[|;()\[\]{}$`&\\\n]")
+# Ends a command without changing its exit code or writing a file: >/dev/null, 2>&1 and the like.
+QUIET = re.compile(r"(?:\s+(?:[12&]?>\s*/dev/null|2>&1))+$")
+PLAIN_FOLDER = re.compile(r"[\w./][\w./@+ -]*")  # no ~, no -, no pattern: cd goes where the text says
+
+
+def command_parts(command):
+    """The (folder, command) pairs a shell command runs, for comparing it with another: split at &&,
+    each cd followed, from the worktree's root, as the folder of the parts after it, QUIET's
+    redirects left out. One that cannot be told apart so, by NOT_SPLIT, a quote open across an &&, a
+    last cd or a cd that is not to a PLAIN_FOLDER, is one pair: the root and its whole text."""
+    whole = ((".", command.strip()),)
+    folder, parts, last_is_cd = ".", [], False
+    for piece in command.split("&&"):
+        piece = QUIET.sub("", piece.strip())
+        try:
+            words = shlex.split(piece)
+        except ValueError:
+            return whole
+        if not words or NOT_SPLIT.search(piece):
+            return whole
+        last_is_cd = words[0] == "cd"
+        if not last_is_cd:
+            parts.append((folder, piece))
+        elif len(words) == 2 and PLAIN_FOLDER.fullmatch(words[1]):
+            folder = posixpath.normpath(posixpath.join(folder, words[1]))
+        else:
+            return whole
+    return whole if last_is_cd else tuple(parts)
+
+
+def repeated(command, commands):
+    """The ones of commands that command repeats, or [] when it runs anything they do not: one with
+    the same command_parts, or for each part of command one that runs that part alone. One of
+    commands that has several parts stands for all of them together and for no single one, since an
+    earlier part (an export, say) can change what a later one tests."""
+    held = {}
+    for c in commands:
+        held.setdefault(command_parts(c), c)
+    parts = command_parts(command)
+    if parts in held:
+        return [held[parts]]
+    found = [held.get((part,)) for part in parts]
+    return found if all(found) else []
+
+
+def passed_runs(repo, task_id, tip, worktree):
+    """({command: (its folder, its exit code) in the record}, a line on what the record covers): the commands of the
+    task's verify record that exited 0, when the record speaks for what the worktree holds: it is on
+    tip and no tracked file has changed since. A command the record also holds with another exit
+    code is left out."""
+    commit, runs = recorded_runs(repo, task_id)
+    if commit is None:
+        return {}, "no verify record in this run, so every command is run"
+    if commit != tip:
+        return {}, f"the verify record is on another commit, {commit}, so every command is run"
+    if git(worktree, "status", "--porcelain", "--untracked-files=no").stdout.strip():
+        return {}, "the worktree has uncommitted changes to tracked files, so every command is run"
+    failed = {command_parts(c) for _, c, code in runs if code != 0}
+    return ({c: (f, code) for f, c, code in runs if code == 0 and command_parts(c) not in failed},
+            f"a command the verify record on {commit} holds with exit 0 is not run again")
+
+
+def check_reviewer_commands(repo, task_id, branch, worktree, commands, base=WORKING_BRANCH):
+    """(code, message): run each command a reviewer named, as a shell command from the worktree, but
+    for each that repeats commands of the task's verify record (passed_runs, repeated): the message
+    gives those with the exit code and the commit the record holds. A command push_hook refuses is
+    not run and counts as failed: the hook reads the manager's own command, which names only the
+    file the commands are in. Code 0 when every command exits 0, run or recorded, 1 when one does
+    not. Raises ValueError when it cannot run: no active run, no command, no task file on base, no
+    such branch, or the worktree not at its last commit."""
+    task_on(repo, task_id, base)
+    tip = tip_in_worktree(repo, branch, worktree)
+    if not commands:
+        raise ValueError(f"the reviewer of task {task_id} named no command")
+    held, note = passed_runs(repo, task_id, tip, worktree)
+    lines, failed, skipped = [f"task {task_id}: the reviewer's commands for {branch}, in {worktree}", note], [], 0
+    stands = {cmd: repeated(cmd, held) for cmd in commands}  # before any runs: one may change a tracked file
+    for cmd in commands:
+        if stands[cmd]:
+            skipped += 1
+            lines.append(f"[reviewer] not run again, the verify record on {tip} stands for it: {cmd}")
+            lines += [f"    recorded: {result_line(held[c][0], c, held[c][1])}" for c in stands[cmd]]
+            continue
+        refused, why = push_hook({"cwd": str(worktree), "tool_input": {"command": f"cd {worktree} && {cmd}"}}, base)
+        if refused:
+            failed.append(cmd)
+            lines += [f"[reviewer] not run, the hook refuses it: {cmd}", *indented(why)]
+            continue
+        code, said = run_command(cmd, worktree)
+        if code != 0:
+            failed.append(cmd)
+        lines += [result_line("reviewer", cmd, code), *indented(said, OUTPUT_TAIL if code == 0 else None)]
+    counts = f"{len(commands)} command(s), {skipped} of them from the verify record"
+    if failed:
+        lines.append(f"reviewer-commands: FAIL, {len(failed)} of {counts}: {'; '.join(repr(c) for c in failed)}")
+        return 1, "\n".join(lines)
+    lines.append(f"reviewer-commands: pass, every command exits 0 ({counts})")
+    return 0, "\n".join(lines)
 
 
 def check_stale(repo, name, branch, base=WORKING_BRANCH):
@@ -2487,7 +2672,8 @@ def main(argv):
             return 2
     elif cmd == "run-start":
         ok, msg = run_start(".", base)
-    elif cmd in {"main-folder", "try-merge", "new-tasks", "verify", "stale", "tokens"}:
+    elif cmd in {"main-folder", "try-merge", "new-tasks", "verify", "reviewer-commands", "stale",
+                 "tokens"}:
         try:
             if cmd == "main-folder" and len(argv) == 1:
                 ok, msg = check_main_folder(".", base)
@@ -2497,6 +2683,11 @@ def main(argv):
                 return code
             elif cmd == "verify" and len(argv) >= 4:
                 code, msg = check_verify(".", int(argv[1]), argv[2], argv[3], argv[4:], base)
+                print(msg)
+                return code
+            elif cmd == "reviewer-commands" and len(argv) == 5:
+                commands = verify_commands(Path(argv[4]).read_text())
+                code, msg = check_reviewer_commands(".", int(argv[1]), argv[2], argv[3], commands, base)
                 print(msg)
                 return code
             elif cmd == "try-merge" and len(argv) >= 3:
