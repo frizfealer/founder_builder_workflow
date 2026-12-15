@@ -1,6 +1,7 @@
 """Task 257: checks.py reviewer-commands runs the commands a reviewer named, but for one that only
-repeats commands the task's verify record holds with exit 0 on the branch's last commit; try-merge
-runs every recorded command once; and checks.py verify saves each command's whole output."""
+repeats commands of the task's verify record on the branch's last commit, when every command of that
+record exited 0; try-merge runs every recorded command once; and checks.py verify saves each
+command's whole output."""
 import json
 import re
 
@@ -46,7 +47,7 @@ def ran(path):
 # --- (2) a command equal to a recorded one ---------------------------------------------------------
 
 def test_a_command_equal_to_a_recorded_one_is_not_run(run, tree):
-    """Should not run a reviewer's command the record holds, and name the recorded command, its folder, exit code and commit in its place."""
+    """Should not run a reviewer's command the record holds, and name the recorded command, its label, exit code and commit in its place."""
     name, path = tree
     cmd = TOUCH.format("once", "")
     assert verify(run, name, path, cmd)[0] == 0 and ran(path) == ["once"]
@@ -78,7 +79,6 @@ def test_a_joined_command_of_recorded_parts_is_not_run(run, tree):
     ("echo new >> ran.txt && cd web && echo one >> ../ran.txt", ["new", "one"]),
 ], ids=["last part new", "first part new"])
 def test_a_joined_command_with_one_unrecorded_part_is_run_whole(run, tree, command, left):
-    """Should run the whole command, its recorded part included, when the record does not hold one part."""
     name, path = tree
     verify(run, name, path, ONE, TWO)
     ran(path)
@@ -94,16 +94,16 @@ def test_a_joined_command_with_one_unrecorded_part_is_run_whole(run, tree, comma
     ("npm test | tail -1", "npm test"),
     ("(cd web && npm test)", "cd web && npm test"),
     ("npm test && cd nowhere", "npm test"),
-    ("cd web", "npm test"),
+    ("cd web", "npm test"),  # a lone cd has no part, so it is compared by its whole text
     ("cd $WEB && npm test", "cd web && npm test"),
-    ("npm test > out.txt", "npm test"),
+    ("npm test > out.txt", "npm test"),  # writes a file, so not a quiet redirect
     ("npm test &", "npm test"),
-    ("grep -q 'x >/dev/null' a.txt", "grep -q 'x' a.txt"),
-    ("echo 'a >/dev/null && b'", "echo 'a && b'"),
-    ("npm test -- one", "npm test"),
+    ("grep -q 'x >/dev/null' a.txt", "grep -q 'x' a.txt"),  # quoted text, not a redirect
+    ("echo 'a >/dev/null && b'", "echo 'a && b'"),  # quoted too, with the quote open across the &&
+    ("npm test -- one", "npm test"),  # other arguments
 ])
 def test_what_a_recorded_command_does_not_stand_for(command, recorded):
-    """Should compare no part run in another folder, after another part that may change it, or taken out of a command whose exit code is not its parts'."""
+    """Should compare no part run in another folder, after another part that may change it, or taken out of a command whose exit code is not its parts', nor one that differs as its row says."""
     assert checks.repeated(command, [recorded]) == []
 
 
@@ -182,7 +182,6 @@ def test_no_spelling_of_a_recorded_failure_is_taken_as_a_pass(run, tree, failed,
 @pytest.mark.parametrize("entry", [("given", "true", 0.1), ("given", "true", 600.0, None)],
                          ids=["a record of before task 257", "timed out"])
 def test_a_recorded_command_with_no_exit_code_is_run(run, tree, entry):
-    """Should run a command whose recorded entry holds no exit code."""
     name, path = tree
     checks.write_verify_record(run.path, 1, tip(run, name), True, [entry])
     code, msg = reviewer(run, name, path, "true")
@@ -243,7 +242,6 @@ def test_try_merge_runs_every_recorded_command_once(run, tree):
 
 
 def test_try_merge_leaves_out_a_record_of_another_commit(run, tree):
-    """Should run only the given commands when the record is on an earlier commit."""
     name, path = tree
     verify(run, name, path, TOUCH.format("old", ""))
     ran(path)
@@ -276,12 +274,14 @@ def test_a_reply_that_states_a_pass_changes_nothing(run, tree, monkeypatch, caps
     assert f"the verify record on {tip(run, name)} stands for it: true" in out and "1234567" not in out
 
 
-@pytest.mark.parametrize("case", ["no command", "no branch", "not at the branch", "no active run"])
+@pytest.mark.parametrize("case", ["no file", "no command", "no branch", "not at the branch", "no active run"])
 def test_reviewer_commands_cannot_run_exits_2(run, tree, monkeypatch, capsys, case):
-    """Should exit 2, running nothing, with no command in the file, no such branch, the worktree not at its last commit, or no active run."""
+    """Should exit 2, running nothing, with no such file, no command in it, no such branch, the worktree not at its last commit, or no active run."""
     name, path = tree
     run.write("build/commands-1.txt", "# none\n" if case == "no command" else TOUCH.format("ran", "") + "\n")
-    if case == "no branch":
+    if case == "no file":
+        (run.path / "build/commands-1.txt").unlink()
+    elif case == "no branch":
         name = "task/404"
     elif case == "not at the branch":
         checks.git(path, "checkout", "-q", "--detach", "HEAD~1")
@@ -342,7 +342,7 @@ def test_the_replay_data_holds_31_commands_of_which_7_are_skipped():
 # --- (1) and (7) the skill text ----------------------------------------------------------------------
 
 def test_the_rule_is_described_once_in_each_page_and_not_in_the_reviewers():
-    """Should have step 5's reviewer bullet tell the reviewer of the whole-output files and the recorded commands and run its commands with checks.py reviewer-commands, SKILL.md state the comparison in that script's bullet, and the reviewer's page name neither."""
+    """Should have step 5's reviewer bullet tell the reviewer of the whole-output files and the recorded commands and run its commands with checks.py reviewer-commands, SKILL.md state the comparison in that script's bullet, and the reviewer's page not name reviewer-commands."""
     bullet = step("commands/manage.md", "- **reviewer**, **script:**", "- **advisor:**")
     assert "the file each `whole output:` line of `checks.py verify` names holds all that command printed" in bullet
     assert "a command that output lists is not run again on this commit" in bullet
@@ -358,7 +358,7 @@ def test_the_rule_is_described_once_in_each_page_and_not_in_the_reviewers():
 
 
 def test_the_fix_pass_and_try_merge_use_the_same_comparison():
-    """Should have step 5a run the reviewer's commands after the new commit's verify, as step 5 runs them, and step 7 hand try-merge every command verify ran and say each runs once."""
+    """Should have step 5a run the reviewer's commands after the new commit's verify, as step 5 runs them, and step 7 say try-merge runs each command once, with the recorded ones left out added."""
     fix = step("commands/manage.md", "## 5a. One fix pass", "## 6. Protected paths")
     assert ("run `checks.py verify` as in step 4, and then the `script` commands of step 5 again, as that step runs "
             "them") in fix

@@ -173,14 +173,15 @@
   checks.py reviewer-commands <task-id> <branch> <worktree> <file>
                                            during a run: the commands a reviewer named, one per line
                                            of <file> (a blank or # line is skipped), run in the
-                                           worktree, but for each one that repeats commands the task's
-                                           verify record holds with exit 0 on the branch's last
-                                           commit, alone or joined with &&, each in the same folder:
+                                           worktree, but for each one that repeats the task's verify
+                                           record (when: SKILL.md, the reviewer-commands bullet):
                                            for that one it prints the recorded commands, exit codes
                                            and commit. A command push-hook refuses is not run and
-                                           fails. Exit 0 when every command passes or is in the
-                                           record, 1 when one fails, 2 when it cannot run (no active
-                                           run, no command in <file>, or as verify)
+                                           fails. Exit 0 when every command passes, run or recorded,
+                                           1 when one fails, 2 when it cannot run (no active run, no
+                                           such <file> or no command in it, no task file on the
+                                           working branch, no such branch, or the worktree not at
+                                           the branch's last commit)
   checks.py stale <skill> <branch>         exit 1 when the working branch changed, since <branch>
                                            left it, what a result of eval/<skill>/ watches: that
                                            folder, and of the skill its grading.json names (else
@@ -1963,7 +1964,7 @@ def result_line(label, cmd, code):
 
 
 def indented(said, last=None):
-    """The last lines of an output, or all of them, as the message of a check shows them."""
+    """last is a number of lines, counted from the end; None keeps every line."""
     return [f"    {line}" for line in said.strip().splitlines()[-last if last else 0:]]
 
 
@@ -1978,8 +1979,7 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
     test file the diff changes or deletes that base held at the fork point, each command's wall
     time, and slower_flags' lines, or "slower: none". A flag is a report and changes nothing else.
     Code 0 when every command exits 0, 1 when one does not; either way it writes, last, the task's
-    verify record for the branch's last commit, with each command's time and exit code
-    (write_verify_record). Raises
+    verify record for the branch's last commit (write_verify_record). Raises
     ValueError when it cannot run: no task file on base, no such branch, or the worktree not at the
     branch's last commit or holding uncommitted changes to tracked files, so the commands would not
     run on the branch's work. Untracked files
@@ -2026,10 +2026,12 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
 
 
 # The task's verify record: the last "verify <id> <commit> passed|failed <runs>" line of the run's
-# state, runs a JSON list of [folder, command, seconds, exit code], the exit code null for a command
-# that timed out and absent in a record written before task 257. Only check_verify writes one, so the
-# merge hook knows the commands passed on what it merges, and reviewer-commands which of a reviewer's
-# commands repeat one, without running them again. A new run starts with none. Each record is also
+# state, runs a JSON list of [label, command, seconds, exit code]. The label names the list the
+# command came from: a skill's name, eval/<name>, examples/<name>, or "given" for the builder's check.
+# The exit code is null for a command that timed out and absent in a record written before task 257.
+# Only check_verify writes one, so the merge hook knows the commands passed on what it merges,
+# reviewer-commands which of a reviewer's commands repeat one, without running them again, and
+# try-merge which commands to run on the merged tree. A new run starts with none. Each record is also
 # appended to VERIFY_HISTORY, beside the marker in the git common dir, which no run clears: the
 # earlier times slower_flags compares with.
 VERIFY_STATE = "verify"
@@ -2040,7 +2042,7 @@ GROWTH_FLOOR = 10  # seconds; a shorter time varies by more than 25% from run to
 
 def write_verify_record(repo, task_id, commit, passed, runs=()):
     """Record in the run's state that the commands ran on commit, whether all passed, and runs,
-    (folder, command, seconds, exit code) of each, replacing the task's earlier record there and
+    (label, command, seconds, exit code) of each, replacing the task's earlier record there and
     leaving every other task's; and append the same record to the history, which keeps every record.
     One line for the output. Outside a run nothing is written: no merge hook reads a record then."""
     m = marker_path(repo)
@@ -2062,7 +2064,7 @@ def record_fields(value):
 
 
 def parse_record(value):
-    """record_fields with times, [folder, command, seconds] of each command, in place of runs."""
+    """record_fields with times, [label, command, seconds] of each command, in place of runs."""
     *fields, runs = record_fields(value)
     return *fields, [r[:3] for r in runs]
 
@@ -2080,9 +2082,8 @@ def verify_record(repo, task_id):
 
 
 def recorded_runs(repo, task_id):
-    """(commit, [(folder, command, exit code)]) of the task's record in this run, (None, []) when it
-    has none. The exit code is None where the record holds none: a command that timed out, or a
-    record written before task 257."""
+    """(commit, [(label, command, exit code)]) of the task's record in this run, (None, []) when it
+    has none. The exit code is None where the record holds no exit code."""
     record = last_record(repo, task_id)
     if record is None:
         return None, []
@@ -2207,7 +2208,7 @@ def repeated(command, commands):
 
 
 def passed_runs(repo, task_id, tip, worktree):
-    """({command: (its folder, its exit code) in the record}, a line on what the record covers): the
+    """({command: (its label, its exit code) in the record}, a line on what the record covers): the
     commands of the task's verify record, when every one of them exited 0 and the record speaks for
     what the worktree holds: it is on tip and no tracked file has changed since. One that failed, or
     has no exit code, empties it: a failed command can be written in more ways than command_parts
@@ -2222,7 +2223,7 @@ def passed_runs(repo, task_id, tip, worktree):
         return {}, "the worktree has uncommitted changes to tracked files, so every command is run"
     if any(code != 0 for _, _, code in runs):
         return {}, f"the verify record on {commit} holds a command that did not exit 0, so every command is run"
-    return ({c: (f, code) for f, c, code in runs},
+    return ({c: (label, code) for label, c, code in runs},
             f"a command the verify record on {commit} holds with exit 0 is not run again")
 
 
@@ -2238,9 +2239,10 @@ def check_reviewer_commands(repo, task_id, branch, worktree, commands, base=WORK
     tip = tip_in_worktree(repo, branch, worktree)
     if not commands:
         raise ValueError(f"the reviewer of task {task_id} named no command")
+    # Before any command runs: one may change a tracked file, and passed_runs reads git status.
     held, note = passed_runs(repo, task_id, tip, worktree)
     lines, failed, skipped = [f"task {task_id}: the reviewer's commands for {branch}, in {worktree}", note], [], 0
-    stands = {cmd: repeated(cmd, held) for cmd in commands}  # before any runs: one may change a tracked file
+    stands = {cmd: repeated(cmd, held) for cmd in commands}
     for cmd in commands:
         if stands[cmd]:
             skipped += 1
@@ -2689,7 +2691,10 @@ def main(argv):
                 print(msg)
                 return code
             elif cmd == "reviewer-commands" and len(argv) == 5:
-                commands = verify_commands(Path(argv[4]).read_text())
+                try:
+                    commands = verify_commands(Path(argv[4]).read_text())
+                except OSError as e:
+                    raise ValueError(f"reviewer-commands cannot read {argv[4]}: {e}") from e
                 code, msg = check_reviewer_commands(".", int(argv[1]), argv[2], argv[3], commands, base)
                 print(msg)
                 return code

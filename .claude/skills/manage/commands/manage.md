@@ -177,7 +177,7 @@ command's wall time in seconds, and a `slower:` line for each command that took 
 25% longer than the same command, by folder and text, in the passed record of the other task
 merged last that holds it, kept across runs (SKILL.md, the `verify` bullet); else `slower: none`.
 A flag fails nothing: the exit code and the record follow the commands' exit codes alone. Last, it writes
-the task's record in the run's state: the branch's last commit, passed or failed, and the times.
+the task's record in the run's state: the branch's last commit, passed or failed, and each command's time and exit code.
 The merge hook reads that record (step 7); only the script writes it, never you. On exit 1
 dispatch no advisor and no reviewer: it is a failed step 5. When the task has not had its one fresh retry, that retry
 (step 5, On a fail) gets the output quoted as the fault to fix; when it has, park (reason
