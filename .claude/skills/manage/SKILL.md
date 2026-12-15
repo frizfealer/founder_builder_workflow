@@ -495,7 +495,7 @@ All from the repo root, all with `python3`:
   command of those lists in the worktree, once however many lists hold it, then each command
   given (the builder's check), and
   prints each with its exit code and the end of its output, a `pictures:` line for each product
-  whose commands saved pictures of its pages in `build/pages/<product>/` of the worktree, which
+  whose folder `build/pages/<product>/` of the worktree holds files after its commands ran, which
   the reviewer's brief names (step 5 of `commands/manage.md`), one line for a touched folder with
   no `verify.txt` on the working branch, which does not fail, and each file the diff changes or
   deletes that the working branch held and that is a test (under a `tests/` folder, or named

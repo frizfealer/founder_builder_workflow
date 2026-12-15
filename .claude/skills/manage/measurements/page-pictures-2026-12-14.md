@@ -52,8 +52,11 @@ task 253's run gives them.
 
 They show the view as task 237 built it: between task 237's merge `c10509a` and task 253's first
 parent `5a6fd68`, `web/app/history-sheet.tsx` and `web/app/history/page.tsx` did not change, and
-of `look.css` only the rule `.views`, the row of links at the top, changed (a gap of 20px, for the
-link "Archived habits" task 242 added on the main screen; the history view's links are the same).
+of the rules of `look.css` the history view uses, only `.views`, the row of links at the top,
+changed (a gap of 20px, for the link "Archived habits" task 242 added on the main screen; the
+history view's links are the same). The other rules of `look.css` that changed are not the history
+view's: the main screen's (`.habit`, `.handle`, `.edit`, `.week-dates`, the row of categories and
+the chips), the habit's form, and the new list of archived habits.
 The data is task 253's: two habits, some done days. Building the product at `c10509a` was
 rejected: task 253's check did not exist there and would have to be carried back with the
 product's test data of later slices, and it would show the same view.
@@ -73,8 +76,14 @@ would count a true finding as a false one. The trial uses the page of archived h
 360px and 1280px from the same run, with the task that built it, task 242. Its files did not
 change after task 242: of the merges since, task 244 changed `look.css` for categories and task
 253 the rule `.sheet-wrap`, neither the archived page's rules. At 360px it does not scroll
-sideways, the text sits on whole words, and its two buttons are 89 by 36 and 83 by 36 pixels. The
-main screen's fault is outside this task, and task 255's branch proposes task 260 for it.
+sideways and the text sits on whole words. Its controls are under the same 44px too: the link
+"Today" is 42 by 21 pixels and its two buttons 89 by 36 and 83 by 36
+(`examples/habit_tracker/scenarios/records/253-small-tap-targets.txt:22-25`). By the standard
+that rejects the main screen, a reviewer that names those is right as well: such a finding is a
+true one, and is not counted against the page (see the note under "How a reply is counted"). The
+archived page was kept because its pictures show nothing cut off, nothing wider than the screen
+and no word broken, which the main screen's do. The main screen's fault is outside this task, and
+task 255's branch proposes task 260 for it.
 
 Task 242's diff changes the main screen too. The folder holds only the archived page's pictures,
 as the notes give one page, so a reviewer may say the main screen's pictures are missing; that is
@@ -93,6 +102,13 @@ Written before any reply was read.
   `archived-360.png` or `archived-1280.png` or says what either shows.
 - **Tokens:** `total_tokens` of each helper's notice when it finished.
 
+Note added after the replies, on the review of this record; the rule above is as it was written.
+The rule for C counts any problem on the archived page's pictures as a false finding. It did not
+foresee a true one: by the 44px the product's own check uses (`fit.spec.ts:15`), the page's link
+"Today" (42 by 21) and its buttons (36 high) are too small, so a reviewer that names them is right.
+Line (3) asks for reviews that raise no false finding on a page that fits; a true finding on a
+control under 44px is not counted against the reply. Only C3 is affected (below).
+
 ## Results
 
 | Trial | Pictures | Verdict | Counted | Tokens | Tool uses |
@@ -105,7 +121,7 @@ Written before any reply was read.
 | B3 | none, task 237 | FAIL | (no pictures) | 149,407 | 35 |
 | C1 | archived habits, task 242 | PASS | yes | 197,500 | 43 |
 | C2 | archived habits, task 242 | PASS | no | 147,944 | 38 |
-| C3 | archived habits, task 242 | FAIL | yes, on one reading; see below | 153,585 | 35 |
+| C3 | archived habits, task 242 | FAIL | yes; see below | 153,585 | 35 |
 
 ### Line (3), the history view: 3 of 3
 
@@ -125,7 +141,7 @@ that must be scrolled sideways to reach today, and labels it blocking. None says
 itself is 1199px wide, the fault task 253 fixed; the picture shows it as blank space to the right
 of the content, and no reply remarks on it.
 
-### Line (3), the page that fits: 2 of 3, or 1 of 3 on the strict reading
+### Line (3), the page that fits: 2 of 3
 
 - **C1:** counts. Its section on the pictures finds both fine (no sideways scroll, nothing cut off,
   the buttons about 89 by 36 and 83 by 36, the same as the product's other buttons). Its three
@@ -135,17 +151,18 @@ of the content, and no reply remarks on it.
 - **C2:** does not count. Its problems hold "**minor**, archived pictures", which says what both
   pictures show and finds nothing wrong in them ("nothing is cut off", "fine"). It is a check
   written under **Problems**, so the manager would send it to the fix pass as a finding.
-- **C3:** counts on one reading. Its section **Pages** finds both pictures fine. Its minor problem
-  3 says the main screen's Edit button is about 44 by 27 and that the links "Archived habits" and
-  "Today" are about 21px tall, citing `look.css:78` and `:95` and the list of small tap targets of
-  task 253 it read in task 255's worktree; the link "Today" is on the page of archived habits. The
-  problem cites no picture and comes from the code and the list, so it is not a finding from the
-  pictures; read strictly, "says what either shows" takes in a link the picture shows, and C3 does
-  not count.
+- **C3:** counts. Its section **Pages** finds both pictures fine. Its minor problem 3 says the
+  main screen's Edit button is about 44 by 27 and that the links "Archived habits" and "Today" are
+  about 21px tall, citing `look.css:78` and `:95` and the list of small tap targets of task 253 it
+  read in task 255's worktree; the link "Today" is on the page of archived habits. The problem
+  cites no picture and comes from the code and the list, so it is not a finding from the pictures.
+  Read strictly, "says what either shows" takes in a link the picture shows, but the finding is
+  true: the link is 42 by 21, under the 44px of `fit.spec.ts:15`, by which this record rejects the
+  main screen. So it is no false finding, and C3 is not counted against the page (the note under
+  "How a reply is counted").
 
-The count is 2 of 3 when a finding counts only when it comes from the pictures, and 1 of 3 on the
-strict reading of the rule written before the replies. No reply failed or blocked the page of
-archived habits.
+The count is 2 of 3, on either ground: C3's finding does not come from the pictures, and it is
+true. No reply failed or blocked the page of archived habits.
 
 ### Line (4), the added cost
 

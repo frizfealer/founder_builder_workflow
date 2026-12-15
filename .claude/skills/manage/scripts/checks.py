@@ -153,8 +153,8 @@
                                            it, each once, then each command given, all run
                                            in the worktree; prints each with its exit code and the
                                            end of its output, a "pictures:" line for each product
-                                           whose commands saved pictures of its pages under
-                                           build/pages/<product>/ in the worktree, each
+                                           whose folder build/pages/<product>/ in the worktree
+                                           holds files after its commands ran, each
                                            existing test file the diff changes, each
                                            command's wall time, and a "slower:" line
                                            for each command it flags as slow (when: SKILL.md, the
@@ -1756,8 +1756,9 @@ VERIFY_LIST = "verify.txt"  # in a skill, eval or product folder: one command pe
 # one per line, relative to the repo's root, a path ending in / covering the folder (task 157). An
 # eval folder's reads.txt is tasks.TRIAL_READS: its paths are relative to its skill's folder.
 READS_LIST = "reads.txt"
-# Where a product's commands save pictures of its pages, <worktree>/build/pages/<product>/, by
-# convention and named in no product file (task 253 writes there); the reviewer reads them (task 255).
+# Where a product's commands save pictures of its pages, <worktree>/build/pages/<product>/; the
+# reviewer reads them (task 255). The product's code holds the same path, and nothing checks the two
+# agree: the habit tracker's is OUT in examples/habit_tracker/scenarios/pages/fit.spec.ts.
 PAGES_DIR = "build/pages"
 VERIFY_TIMEOUT = 600  # seconds per command; one that has not exited by then fails
 OUTPUT_TAIL = 20  # lines of each command's output printed
@@ -1884,8 +1885,8 @@ def verify_plan(repo, branch, base=WORKING_BRANCH):
 
 def pictures_lines(worktree, commands):
     """One "pictures:" line for each product folder of commands (label, command) whose folder under
-    PAGES_DIR in the worktree holds files, naming the folder and its files; none for a product that
-    saved no picture, so its output is as it was before pictures."""
+    PAGES_DIR in the worktree holds files, naming the folder and every file in it, whichever run
+    saved it; no line for a product whose folder holds no file."""
     lines = []
     for label in dict.fromkeys(label for label, _ in commands if label.startswith(f"{PRODUCTS_DIR}/")):
         product = label.removeprefix(f"{PRODUCTS_DIR}/")

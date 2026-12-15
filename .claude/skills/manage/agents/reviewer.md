@@ -20,7 +20,8 @@ reply form decide.
 
 Input: the task file's path, the diff of the task's branch against the working branch, the
 output of `checks.py verify`, the existing test files the diff changes, the task's worktree,
-where the branch's files are, and the lines of `done_means` that another verifier has instead
+where the branch's files are, the folder of pictures of the product's pages, when the brief
+names one (step 4, **Pages**), and the lines of `done_means` that another verifier has instead
 of you, when the brief names any. Those lines are not yours: give them no verdict, and read
 nothing to check them. After a retry, the brief also quotes the **Problems** section of the
 review before yours, or, when no review came before because the retry followed a failed
