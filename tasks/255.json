@@ -37,12 +37,23 @@
   "tags": [
     "manager"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 2054443,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-14",
-  "finished": "",
+  "finished": "2026-12-14",
   "token_guess": {
     "low": 223742,
     "high": 691939
-  }
+  },
+  "decided_for_you": [
+    {
+      "chosen": "RULING: HOLDS (tasks/advice/255-1.md), job (c) on line (3): the trial used task 253's before pictures of the history view, the archived page as the page that fits in place of the main screen, and today's spec; 3 of 3 history reviews blocking, 2 of 3 reviews of the page that fits with no finding from its pictures",
+      "rejected": "RULING: FAILS",
+      "why": "The pictures show the history view as task 237 built it, the main screen does not fit a phone today, and tap size is part of fitting in the spec's row Platform.",
+      "would_change": "If you mean by 'not fitting 360px' only a page wider than the screen (then 0 of 3), or the builder's strict counting rule is held (then 1 of 3 for the page that fits)."
+    }
+  ]
 }
