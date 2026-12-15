@@ -1,0 +1,48 @@
+{
+  "id": 258,
+  "title": "Habit tracker: cut build step 4 (payment with Stripe in test mode, and the free limit) into slices with to-tickets",
+  "item": "A builder runs to-tickets on step 4 of the build order in examples/habit_tracker/spec.md, the architecture notes and the @planned scenarios of features/07-sign-in-payment-free-limit.feature, and adds the slices of step 4 as Proposed tasks",
+  "motivation": "Build step 3 is live since 2026-12-14 (task 246). On 2026-12-14 the owner named two directions as the highest priority on the product side: testing a payment system to gain experience with one, and more of the reference app's functions. Step 4 is the next step of the build order and is the first that reaches a payment provider. Step 3 was cut by a slicing task (226) and its 13 slices ran with two parks; the tracer, cut in chat, was recut three times.",
+  "notes": "Written by Claude in chat on 2026-12-14. Proposed: every field is a draft until the owner sets Ready. A slicing task: a builder starts to-tickets and may add several Proposed task files (adds_tasks is true). WHAT EACH SLICE MUST CARRY is the list (a) to (h) in the notes of task 226, which cut step 3, less its point (f); read it there. ALSO, from the runs of step 3: every slice carries token_guess from `python3 .claude/skills/manage/scripts/tasks.py guess <tag>`; a done_means line that removes a file of its own comes with may_delete (task 237 parked without it); a done_means line is worded over the code the task adds, never over the whole code, where a fix could lie in a protected or append-only path (task 239 parked on that); a question goes to the owner only where spec.md and reference-flows.md are both silent or section (b) of the spec differs on purpose (the gap rule at the end of spec.md), with a recommended answer; every screen a slice adds fits the width of the screen it is shown on (spec.md (b), row Platform). The builder corrects nothing in spec.md or the architecture notes: where they are stale or silent for this step, the report says so and the owner decides. No paid calls in this task. FOR STEP 4. (1) THE PROVIDER is Stripe in test mode (architecture notes R4; owner, 2026-12-14): no slice takes real money, and spec.md's build order says no stranger is invited at step 4. (2) THE OWNER'S STEPS are a task of their own that runs as you, as task 247 was for sign-in: the Stripe account, the monthly and the yearly price in test mode (spec.md (a) point 3: 3 US dollars a month, 20 a year), the test keys and the secret that signs Stripe's events, entered in Render, and the deploy; the slice names each value by the name the product code reads, and DEPLOY.md gets the steps. No key goes to an agent, into the repo or into a chat. (3) HOW THE SCENARIOS RUN WITHOUT STRIPE: the report says which scenarios run against a stand-in for the provider behind the payment adapter (architecture notes, AD-7) and what the stand-in must answer; that a payment with one of Stripe's test cards works on the live address is the owner's line. (4) THE 14 @planned SCENARIOS of feature 07 cover the free limit, the offer to pay, the prices in settings, paying, a lapsed and a cancelled payment, and deleting an account; the product has no settings page yet (spec.md, step 3 slice 4, point on Edit and Archive), so where the prices' second place is built is a question for the owner unless the reference decides it; deleting an account was put after sign-in (spec.md rule 9), and the report says whether it belongs to this step or is left out with the reason. (5) THE FREE LIMIT can be cut before the payment itself (three active habits, the offer to pay with no working button to a payment page), if that makes a thinner first slice; the builder decides and gives the reason. (6) LOGGING: architecture notes R10 puts task 232 (proper logging) before strangers are invited at step 4; with no stranger invited at step 4, the report says whether any slice needs a log line of its own for a payment event that failed.",
+  "depends_on": [
+    {
+      "id": 246,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) The branch adds the slices of build step 4 as Proposed task files that together pass tasks.py lint; the builder's report gives the reason for their number and order from spec.md and the architecture notes. (2) Between them the slices turn on every @planned scenario of features/07-sign-in-payment-free-limit.feature, each scenario named by exactly one slice, and the report lists any left out with the reason. (3) One task that runs as you holds the owner's Stripe steps in test mode, and no slice takes real money. (4) The report names the scenarios that run against a stand-in for Stripe and the one check on the live address that is the owner's. Product code and step code are separate tasks in every slice. No slice has a builder use an MCP server, spend money, create an account or deploy; every step only the owner can do is a task of its own that runs as you, with its place in the order. A line is verified by you only where it needs the owner's taste, his accounts or money, or a product choice, and verifier_of_line names you on those lines alone. Each slice has the five-part summary with a risk level and token_guess, and none is set Ready. No file but task files is changed, and the task makes no paid call. tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-14",
+  "adds_tasks": true,
+  "summary": {
+    "why": "You named payment as one of the two highest priorities on the product side on 2026-12-14, to gain experience with a payment system. Step 4 is next in the build order. If dropped, step 4 is cut in chat, as the tracer was, whose cut changed three times.",
+    "what": [
+      "A builder cuts build step 4 into slices, as Proposed tasks for you to set Ready.",
+      "Your own Stripe steps, all in test mode, become one task that runs as you.",
+      "Questions for you are listed in each slice before it is built."
+    ],
+    "outcome": "Step 4 becomes a short ordered list of tasks the manager can run, and you see the whole cut, and your own steps, before any of it is built.",
+    "scope": "Adds task files only. Builds nothing, deploys nothing and reaches no payment provider.",
+    "risk": "Low. The worst case is a badly cut slice, which you see in its summary before you set it Ready.",
+    "cost": "One builder run and one review, no Claude API calls. Guess 403,820 to 722,668 agent tokens, from 38 finished tasks with the tag implementation; task 226, the same kind of task for step 3, used 589,821."
+  },
+  "token_guess": {
+    "low": 403820,
+    "high": 722668
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-14 on the owner's word (payment and count habits are the highest priority on the product side; Stripe; step 6 before step 5). Proposed until the owner says Ready.",
+  "finished": null
+}

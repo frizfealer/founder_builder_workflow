@@ -1,0 +1,48 @@
+{
+  "id": 259,
+  "title": "Habit tracker: cut build step 6 (tracking by count and by measure) into slices with to-tickets",
+  "item": "A builder runs to-tickets on step 6 of the build order in examples/habit_tracker/spec.md, the architecture notes and the @planned scenarios of features/11-track-by-count.feature and features/12-track-by-measure.feature, and adds the slices of step 6 as Proposed tasks",
+  "motivation": "On 2026-12-14 the owner said the product does not really replicate the reference app while every habit is yes or no, named count habits, and moved step 6 before step 5 in the build order (spec.md, 'Order changed'). Step 3 was cut by a slicing task (226) and its 13 slices ran with two parks.",
+  "notes": "Written by Claude in chat on 2026-12-14. Proposed: every field is a draft until the owner sets Ready. A slicing task: a builder starts to-tickets and may add several Proposed task files (adds_tasks is true). WHAT EACH SLICE MUST CARRY is the list (a) to (h) in the notes of task 226, which cut step 3, less its point (f); read it there. ALSO, from the runs of step 3: every slice carries token_guess from `python3 .claude/skills/manage/scripts/tasks.py guess <tag>`; a done_means line that removes a file of its own comes with may_delete (task 237 parked without it); a done_means line is worded over the code the task adds, never over the whole code, where a fix could lie in a protected or append-only path (task 239 parked on that); a question goes to the owner only where spec.md and reference-flows.md are both silent or section (b) of the spec differs on purpose (the gap rule at the end of spec.md), with a recommended answer; every screen a slice adds fits the width of the screen it is shown on (spec.md (b), row Platform). The builder corrects nothing in spec.md or the architecture notes: where they are stale or silent for this step, the report says so and the owner decides. No paid calls in this task. FOR STEP 6. (1) ORDER: step 6 is built before step 5 (owner, 2026-12-14), so no slice may need a habit that is due on chosen days or a number per week or per month; a scenario of features 11 or 12 that needs one is listed in the report as waiting for step 5. (2) COUNT FIRST: the owner named count habits; the first slice is a count habit end to end (created with a daily goal, added to by a tap, shown on the main screen, counted as done in the streak by spec.md rule 5a), and measure follows. (3) THE RULES are spec.md section (a) point 11 on and rules 5a, 5b and 6 (a done day, a tap, a changed goal); test-handover.md says the HTTP API names no tracking mode until this step. (4) THE HISTORY VIEW and past days: the report says how a past day of a count habit is changed, from reference-flows.md, or puts it to the owner where that is silent. (5) THE FREE LIMIT of step 4 counts active habits of every kind; no slice changes it. WHY THIS TASK WAITS FOR THE ONE THAT CUTS STEP 4: two slicing tasks at once would both take the next free task ids.",
+  "depends_on": [
+    {
+      "id": 258,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) The branch adds the slices of build step 6 as Proposed task files that together pass tasks.py lint; the builder's report gives the reason for their number and order from spec.md and the architecture notes. (2) Between them the slices turn on every @planned scenario of features/11-track-by-count.feature and features/12-track-by-measure.feature that needs nothing of build step 5, each scenario named by exactly one slice, and the report lists any left out or waiting for step 5 with the reason. (3) The first slice in the order is a count habit from creating it to its streak, and it ends with a deploy by the owner's session. Product code and step code are separate tasks in every slice. No slice has a builder use an MCP server, spend money, create an account or deploy; every step only the owner can do is a task of its own that runs as you, with its place in the order. A line is verified by you only where it needs the owner's taste, his accounts or money, or a product choice, and verifier_of_line names you on those lines alone. Each slice has the five-part summary with a risk level and token_guess, and none is set Ready. No file but task files is changed, and the task makes no paid call. tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-14",
+  "adds_tasks": true,
+  "summary": {
+    "why": "You said on 2026-12-14 that without count habits the reference app is not really replicated, and moved step 6 before step 5. If dropped, step 6 is cut in chat, as the tracer was, whose cut changed three times.",
+    "what": [
+      "A builder cuts build step 6 into slices, as Proposed tasks for you to set Ready.",
+      "Count habits come first, measure after.",
+      "Questions for you are listed in each slice before it is built."
+    ],
+    "outcome": "Step 6 becomes a short ordered list of tasks the manager can run, and you see the whole cut before any of it is built.",
+    "scope": "Adds task files only. Builds nothing and deploys nothing.",
+    "risk": "Low. The worst case is a badly cut slice, which you see in its summary before you set it Ready.",
+    "cost": "One builder run and one review, no Claude API calls. Guess 403,820 to 722,668 agent tokens, from 38 finished tasks with the tag implementation; task 226, the same kind of task for step 3, used 589,821."
+  },
+  "token_guess": {
+    "low": 403820,
+    "high": 722668
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-14 on the owner's word (payment and count habits are the highest priority on the product side; Stripe; step 6 before step 5). Proposed until the owner says Ready.",
+  "finished": null
+}
