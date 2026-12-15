@@ -67,12 +67,6 @@ set of slices, beside to-tickets' own rules.
 7. **A set of slices ends live.** Every step only the owner can do (an account, a secret, a
    deploy) is its own ticket with `runs_as` `you`, and the set ends with his deploy and a live
    check. Sign-in (tasks 224, 225) merged with no ticket for its deploy and was not live.
-8. **A slice that adds a check may fix what the check finds.** Its done lines say what must not
-   change for a user, never which files must not change, and its report names each fix. This
-   covers a ticket whose main job is a new check on things already built; within a slice the
-   product code and the step code stay separate tickets, so the tests are written by a builder
-   who did not write the code. Task 253 forbade any change to the product's screens and parked
-   on a one-line fix its own check called for (owner, 2026-12-14).
 
 ## Triage labels
 
