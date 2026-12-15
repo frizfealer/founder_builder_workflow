@@ -152,8 +152,11 @@
                                            commands of its verify.txt as the working branch holds
                                            it, each once, then each command given, all run
                                            in the worktree; prints each with its exit code and the
-                                           end of its output, each existing test file the diff
-                                           changes, each command's wall time, and a "slower:" line
+                                           end of its output, a "pictures:" line for each product
+                                           whose commands saved pictures of its pages under
+                                           build/pages/<product>/ in the worktree, each
+                                           existing test file the diff changes, each
+                                           command's wall time, and a "slower:" line
                                            for each command it flags as slow (when: SKILL.md, the
                                            verify bullet), a report that changes no exit code.
                                            During a run it then records, in the run's state and in
@@ -1753,6 +1756,9 @@ VERIFY_LIST = "verify.txt"  # in a skill, eval or product folder: one command pe
 # one per line, relative to the repo's root, a path ending in / covering the folder (task 157). An
 # eval folder's reads.txt is tasks.TRIAL_READS: its paths are relative to its skill's folder.
 READS_LIST = "reads.txt"
+# Where a product's commands save pictures of its pages, <worktree>/build/pages/<product>/, by
+# convention and named in no product file (task 253 writes there); the reviewer reads them (task 255).
+PAGES_DIR = "build/pages"
 VERIFY_TIMEOUT = 600  # seconds per command; one that has not exited by then fails
 OUTPUT_TAIL = 20  # lines of each command's output printed
 
@@ -1876,13 +1882,28 @@ def verify_plan(repo, branch, base=WORKING_BRANCH):
     return changes, lines, commands
 
 
+def pictures_lines(worktree, commands):
+    """One "pictures:" line for each product folder of commands (label, command) whose folder under
+    PAGES_DIR in the worktree holds files, naming the folder and its files; none for a product that
+    saved no picture, so its output is as it was before pictures."""
+    lines = []
+    for label in dict.fromkeys(label for label, _ in commands if label.startswith(f"{PRODUCTS_DIR}/")):
+        product = label.removeprefix(f"{PRODUCTS_DIR}/")
+        folder = Path(worktree) / PAGES_DIR / product
+        files = sorted(p.name for p in folder.iterdir() if p.is_file()) if folder.is_dir() else []
+        if files:
+            lines.append(f"pictures: {PAGES_DIR}/{product}/ ({label}): {', '.join(files)}")
+    return lines
+
+
 def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
     """(code, message). For each folder verify_plan finds, a skill, eval or product folder that the
     branch's diff against its fork point from base touches, or one of whose reads.txt's paths it
     touches, the commands of its verify.txt as base holds it, never the branch's or the worktree's
     copy, each command once however many lists hold it; then each command of extra. Each runs as a
     shell command from the worktree, all of them, whatever an earlier one gave. The message has
-    verify_plan's lines, one line per command with its exit code and the end of its output, each
+    verify_plan's lines, one line per command with its exit code and the end of its output,
+    pictures_lines' lines, each
     test file the diff changes or deletes that base held at the fork point, each command's wall
     time, and slower_flags' lines, or "slower: none". A flag is a report and changes nothing else.
     Code 0 when every command exits 0, 1 when one does not; either way it writes, last, the task's
@@ -1928,6 +1949,7 @@ def check_verify(repo, task_id, branch, worktree, extra, base=WORKING_BRANCH):
             failed.append(cmd)
         lines.append(f"[{label}] exit {code}: {cmd}")
         lines += [f"    {line}" for line in said.strip().splitlines()[-OUTPUT_TAIL:]]
+    lines += pictures_lines(worktree, commands)
     tests = [f"{p} ({'deleted' if s == 'D' else 'changed'})" for s, p in changes if s != "A" and is_test(p)]
     lines.append(f"existing test files the diff changes: {len(tests)}")
     lines += [f"    {t}" for t in tests]

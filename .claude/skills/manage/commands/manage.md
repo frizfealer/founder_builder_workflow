@@ -237,7 +237,10 @@ same way, or check the builder's against that standard.
   the numbers of the lines that are neither the reviewer's nor the script's, as lines it does
   not judge. For the reviewer after a retry, add the **Problems** section of the review before
   it, quoted. When no review came before it, because the retry followed a `checks.py verify`
-  that failed, add that failed output instead, quoted. Not the builder's report. Tell it to look for what is wrong. For `script`, it
+  that failed, add that failed output instead, quoted. When the output of `checks.py verify` has
+  a `pictures:` line, a product's commands saved pictures of its pages: for each such line, name
+  the folder it gives, under `<worktree>`, as the folder of pictures of that product's pages; with
+  no such line the brief names no folder. Not the builder's report. Tell it to look for what is wrong. For `script`, it
   names the commands that prove its lines; run exactly those yourself in the worktree (`cd
   <worktree> && <command>`), and every one must exit 0. One that exits non-zero gets its command
   recheck (below) before it counts.

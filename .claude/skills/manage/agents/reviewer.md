@@ -75,6 +75,15 @@ fixes cause as below. Its first line is `VERDICT: PASS` unless a problem is bloc
    change causes it; it goes to the fix pass and never to a Proposed task. A problem counts as
    earlier only when it was a problem before the branch.
    Only a blocking problem makes the verdict FAIL.
+   **Pages.** When the brief names a folder of pictures of the product's pages, look at the
+   pages: Read the pictures of each page whose files the diff changes, at every width the folder
+   holds, and all of them when the diff does not tell you which pages those are. Judge each
+   picture: is anything cut off, or wider than the width it was taken at; does the page open on
+   what the user came for; is each control big enough to tap at a phone's width; is the text
+   readable. The standard is still the task's `done_means` and the product's spec, which names
+   the widths a page must fit: a page that does not fit a width the spec names, or cannot be used
+   at it, fails in a case that occurs with today's data, so on a page the diff changes it is
+   blocking. A matter of taste is no problem. Cite the picture and what it shows, as you cite a file and line.
 5. If `verified_by` includes `script`: name the commands that prove `done_means`, run from the
    root of the task's worktree, each one that exits 0 only when its part holds. The manager
    runs them, not you, so check each one by reading before you name it:
@@ -86,8 +95,8 @@ fixes cause as below. Its first line is `VERDICT: PASS` unless a problem is bloc
      list of allowed modules stood in for it, and failed when a fix pass added `import re`,
      which calls none.
 
-Done when every part of `done_means` that is yours has a verdict with a citation, and every
-command you name has the file and line it will match.
+Done when every part of `done_means` that is yours has a verdict with a citation, every picture
+step 4 has you read is judged, and every command you name has the file and line it will match.
 
 A command recheck comes after a command a reviewer named exited non-zero. It gets the task file's
 path, the command, its output, the line of `done_means` it stands for, the diff and the worktree,

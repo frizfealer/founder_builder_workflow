@@ -494,7 +494,9 @@ All from the repo root, all with `python3`:
   the working branch, one line naming every such path, that list then adding no path to watch. It runs every
   command of those lists in the worktree, once however many lists hold it, then each command
   given (the builder's check), and
-  prints each with its exit code and the end of its output, one line for a touched folder with
+  prints each with its exit code and the end of its output, a `pictures:` line for each product
+  whose commands saved pictures of its pages in `build/pages/<product>/` of the worktree, which
+  the reviewer's brief names (step 5 of `commands/manage.md`), one line for a touched folder with
   no `verify.txt` on the working branch, which does not fail, and each file the diff changes or
   deletes that the working branch held and that is a test (under a `tests/` folder, or named
   `test_*.py`). Exit 0 when every command exits 0, 1 when one fails, 2 when it cannot run: no
