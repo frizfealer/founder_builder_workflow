@@ -520,7 +520,8 @@ All from the repo root, all with `python3`:
   changes neither the exit code, nor the record's passed or failed, nor the merge hook's decision.
 - `scripts/checks.py reviewer-commands <id> <branch> <worktree> <file>`: in steps 5 and 5a, runs
   in the worktree the commands a reviewer named for `script`, one per line of `<file>`, but for
-  each one that repeats the task's verify record: the record is on the branch's last commit, and
+  each one that repeats the task's verify record: the record is on the branch's last commit, every
+  command in it exited 0, and
   every part of the command is a command the record holds with exit 0, run in the same folder. For
   that one it prints the recorded commands, exit codes and commit, read from the record and never
   from the reviewer's reply. Parts are what `&&` joins, each `cd` followed as the folder of the
@@ -528,7 +529,8 @@ All from the repo root, all with `python3`:
   bracket, a `$` or another character that makes the shell do more than run its parts in turn is
   compared whole, since its exit code is not its parts'; so is a recorded command of several
   parts, which stands for all of them together and for no single one. A command with one part the
-  record does not hold runs whole, and so does one the record holds with another exit code. A command the hook above refuses is not run and counts as failed. Exit 0 when every
+  record does not hold runs whole, and every command runs when one in the record failed or timed
+  out. A command the hook above refuses is not run and counts as failed. Exit 0 when every
   command passes, run or recorded, 1 when one fails, 2 when it cannot run: no active run, no
   command in the file, no such branch, or the worktree not at its last commit.
 - `scripts/checks.py stale <skill> <branch>`: exits 1 when the working branch changed, since the

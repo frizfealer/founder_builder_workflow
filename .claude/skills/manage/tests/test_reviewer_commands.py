@@ -147,6 +147,38 @@ def test_a_recorded_failure_is_never_taken_as_a_pass(run, tree):
     assert "stands for it" not in reviewer(run, name, path, "true")[1]
 
 
+def test_a_joined_command_that_failed_runs_though_each_part_passed_alone(run, tree):
+    """Should run the builder's check again, and fail on its own exit code, when it failed in a verify where each of its parts passed as a command of its own."""
+    name, path = tree
+    joined = "cd web && ls && mkdir made"  # mkdir passes the first time only, as a flaky test may
+    assert verify(run, name, path, "cd web && ls", "cd web && mkdir made", joined)[0] == 1
+    assert [code for _, _, code in checks.recorded_runs(run.path, 1)[1]] == [0, 0, 1]
+    code, msg = reviewer(run, name, path, joined)
+    assert code == 1 and "stands for it" not in msg and f"[reviewer] exit 1: {joined}" in msg, msg
+
+
+@pytest.mark.parametrize("failed, code, command", [
+    ("ls && true", 1, "ls && true"),
+    ("ls && true", None, "ls && true"),
+    ("ls >/dev/null && true 2>&1", 1, "ls && true >/dev/null 2>&1"),
+    ("ls && true>/dev/null", 1, "ls && true"),
+    ("ls && true", 1, "pwd && ls && true"),
+    ("ls && true", 1, "ls && pwd && true"),
+    ("ls; true", 1, "ls && true"),
+    ("ls && true | cat", 1, "ls && true"),
+], ids=["same text", "timed out", "other quiet redirects", "redirect with no space", "inside a longer command",
+        "parts apart in a longer command", "joined with ;", "with a pipe"])
+def test_no_spelling_of_a_recorded_failure_is_taken_as_a_pass(run, tree, failed, code, command):
+    """Should run a command whose every part passed alone when the record also holds a failure of those parts together, however either is written."""
+    name, path = tree
+    passed = [("a", c, 0.1, 0) for c in ("pwd", "ls", "true")]
+    checks.write_verify_record(run.path, 1, tip(run, name), True, passed)
+    assert "stands for it" in reviewer(run, name, path, command)[1]
+    checks.write_verify_record(run.path, 1, tip(run, name), False, [*passed, ("given", failed, 0.1, code)])
+    msg = reviewer(run, name, path, command)[1]
+    assert "stands for it" not in msg and f"[reviewer] exit 0: {command}" in msg, msg
+
+
 @pytest.mark.parametrize("entry", [("given", "true", 0.1), ("given", "true", 600.0, None)],
                          ids=["a record of before task 257", "timed out"])
 def test_a_recorded_command_with_no_exit_code_is_run(run, tree, entry):
@@ -223,7 +255,7 @@ def test_try_merge_leaves_out_a_record_of_another_commit(run, tree):
 # --- (8) the result comes from the record ------------------------------------------------------------
 
 def test_a_reply_that_states_a_pass_changes_nothing(run, tree, monkeypatch, capsys):
-    """Should give, for a reply that states a pass for a command the record holds as failed and for one it does not hold, each command's own exit code, and print the record's commit, not the reply's."""
+    """Should give, for a reply that states a pass for a command the record holds as failed and for one it does not hold, each command's own exit code, and print for a recorded pass the record's commit, not the reply's."""
     name, path = tree
     assert verify(run, name, path, "test -f no.txt", "true")[0] == 1
     run.write("tasks/reviews/001-1.md",
@@ -233,6 +265,11 @@ def test_a_reply_that_states_a_pass_changes_nothing(run, tree, monkeypatch, caps
     named = re.findall(r"^`(.*?)`", (run.path / "tasks/reviews/001-1.md").read_text(), re.M)
     run.write("build/commands-1.txt", "\n".join(["# exit 0 on 1234567", *named]) + "\n")
     monkeypatch.chdir(run.path)
+    assert checks.main(["reviewer-commands", "1", name, str(path), "build/commands-1.txt", "--base", BASE]) == 1
+    out = capsys.readouterr().out
+    assert "[reviewer] exit 1: test -f no.txt" in out and "[reviewer] exit 1: test -f other.txt" in out
+    assert "stands for it" not in out and "1234567" not in out
+    assert verify(run, name, path, "true")[0] == 0
     assert checks.main(["reviewer-commands", "1", name, str(path), "build/commands-1.txt", "--base", BASE]) == 1
     out = capsys.readouterr().out
     assert "[reviewer] exit 1: test -f no.txt" in out and "[reviewer] exit 1: test -f other.txt" in out

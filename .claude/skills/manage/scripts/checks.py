@@ -2207,10 +2207,12 @@ def repeated(command, commands):
 
 
 def passed_runs(repo, task_id, tip, worktree):
-    """({command: (its folder, its exit code) in the record}, a line on what the record covers): the commands of the
-    task's verify record that exited 0, when the record speaks for what the worktree holds: it is on
-    tip and no tracked file has changed since. A command the record also holds with another exit
-    code is left out."""
+    """({command: (its folder, its exit code) in the record}, a line on what the record covers): the
+    commands of the task's verify record, when every one of them exited 0 and the record speaks for
+    what the worktree holds: it is on tip and no tracked file has changed since. One that failed, or
+    has no exit code, empties it: a failed command can be written in more ways than command_parts
+    can match, and its parts may each have passed alone. That costs no run in a manager's run, where
+    no reviewer is dispatched after a verify that failed."""
     commit, runs = recorded_runs(repo, task_id)
     if commit is None:
         return {}, "no verify record in this run, so every command is run"
@@ -2218,8 +2220,9 @@ def passed_runs(repo, task_id, tip, worktree):
         return {}, f"the verify record is on another commit, {commit}, so every command is run"
     if git(worktree, "status", "--porcelain", "--untracked-files=no").stdout.strip():
         return {}, "the worktree has uncommitted changes to tracked files, so every command is run"
-    failed = {command_parts(c) for _, c, code in runs if code != 0}
-    return ({c: (f, code) for f, c, code in runs if code == 0 and command_parts(c) not in failed},
+    if any(code != 0 for _, _, code in runs):
+        return {}, f"the verify record on {commit} holds a command that did not exit 0, so every command is run"
+    return ({c: (f, code) for f, c, code in runs},
             f"a command the verify record on {commit} holds with exit 0 is not run again")
 
 
