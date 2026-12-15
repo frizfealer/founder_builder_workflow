@@ -27,6 +27,21 @@ Run from this folder, once `npm ci` has run here and in `../web/`, and `npx play
   slice that did not run. It builds that copy of the product once, as `npm test` does; a copy from before
   `npm run start:local:built` existed (task 250) is built at each scenario's start, with `npm run start:local`.
 
+**Every page at a phone's width.** Beside the scenarios, `npm test` runs `pages/fit.spec.ts` on the same build, with one
+start of the product of its own (spec.md, section (b), row "Platform": every screen fits the width it is shown on, and
+every control is big enough to tap). The spec names no width, so the numbers are the check's, written once in that
+file: 360px wide is a small phone, 1280px a desktop, 44px big enough to tap. Its list `PAGES` names every page of the
+product once, the sign-in page and each page a signed-in user can open; the test "The list names every page of the
+build" fails when the build `npm test` made has a page the list lacks, or the list a page the build lacks. The other
+test signs in, gives the account two habits with some days done and one archived habit, and opens each page at 360 by
+800: it fails when the page scrolls sideways, that is when the document is wider than the viewport. The same visit
+writes, into `build/pages/habit_tracker/` at the root of the worktree the run is in (git ignores it; the folder is
+emptied at each run), a picture of the whole page at 360px and at 1280px, `<page>-360.png` and `<page>-1280.png`, and
+`small-tap-targets.txt`: per page at 360px, every button, link and form control whose box is under 44px wide or high,
+with its size, a control with a label measured by the bigger of its box and its label's. The list fails nothing yet:
+the UI round makes it empty and then turns it into a failing check. Both tests are left out under `LIVE_URL`, and
+`npm run before-slice` does not run them.
+
 A scenario's screenshot after each tap, `after-tap-<n>.png`, and a failed scenario's screenshots and trace stay in
 `test-results/` until the next run of `npm test` or `npm run before-slice` (`npx playwright show-trace <trace.zip>`).
 `records/` keeps screenshots and run outputs committed as a task's records.
@@ -52,6 +67,7 @@ Where things are:
   account in its state through the HTTP API of `test-handover.md`; a When acts on the page as the user would.
 - `steps/product.ts`: starting the product or reaching the live one, its test switches and stand-ins, and the HTTP API
   that Givens and the checks of Then steps use, which acts for whoever the browser is signed in as.
+- `pages/fit.spec.ts`: every page at a phone's width, above.
 - `steps/tracker.ts`: the browser a scenario's visitor or user has open, its tabs and its sign-in;
   `steps/fixtures.ts`: the fixtures every step gets; `steps/parameters.ts`: days, times, cities, colours, icons and lists of habit names in
   sentences.

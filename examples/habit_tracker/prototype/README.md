@@ -10,7 +10,9 @@ It picks the look and nothing more; the slice that builds the chosen look remove
 or the left and right arrow keys. Check-ins for today can be ticked in every version; they live in
 memory only, and a reload starts over.
 
-**Screenshots:** `version-a.png`, `version-b.png`, `version-c.png`, made by
+**Screenshots:** each version at a phone's width, `version-a-360.png`, `version-b-360.png`,
+`version-c-360.png` (360px), and at a desktop's, `version-a.png`, `version-b.png`, `version-c.png`
+(1280px), made by
 `uv run --no-project --with playwright python examples/habit_tracker/prototype/shoot.py`.
 
 **Check:** `uv run --no-project --with playwright python examples/habit_tracker/prototype/check.py`
