@@ -86,7 +86,7 @@ Feature: 7. A visitor signs in, and a user pays for the full version on the webs
     When the user changes the account's time zone to the time zone of New York
     Then the account's time zone is the time zone of New York
 
-  @planned @uc7 @rule8 @rule8a
+  @active @uc7 @rule8 @rule8a
   Scenario: The free version allows three active habits, and a fourth brings the offer to pay
     Given a signed-in free user with three active habits
     When the user tries to add a fourth active habit
@@ -137,7 +137,7 @@ Feature: 7. A visitor signs in, and a user pays for the full version on the webs
     Then the prices are shown in settings
     And no price is shown in the list of today's habits, the history view or the list of archived habits
 
-  @planned @uc7 @rule8
+  @active @uc7 @rule8
   Scenario Outline: A user pays for the full version on the website
     Given a signed-in free user with three active habits
     And the payment provider accepts the user's payment

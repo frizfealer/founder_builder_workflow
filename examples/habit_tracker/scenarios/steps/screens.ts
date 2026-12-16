@@ -124,11 +124,30 @@ export const chooseActiveNames = {
   keep: 'Keep these 3',
 };
 
-/** The names of the page "Settings" that step code uses, as test-handover.md ("Settings") gives them. */
+/**
+ * The names of the page "Settings" that step code uses, as test-handover.md ("Settings", and "The full version on the
+ * page" for a user who has paid) gives them.
+ */
 export const settingsNames = {
   heading: 'Settings',
   fullVersion: 'Full version',
   prices: offerNames.prices,
+  hasFullVersion: 'You have the full version: you can have any number of active habits.',
+};
+
+/** The two prices, by the period each pays for: the button that leads to its payment page, in the offer and in Settings. */
+export const payButtons = { month: 'Pay monthly', year: 'Pay yearly' };
+export type Period = keyof typeof payButtons;
+
+/** A price as every screen shows it (test-handover.md, "Where a price is shown"). */
+export function priceText(usDollars: number, period: Period): string {
+  return `${usDollars} US dollars a ${period}`;
+}
+
+/** The names of the stand-in's payment page, as test-handover.md ("The payment page") gives them. */
+export const paymentPageNames = {
+  heading: 'Payment page',
+  pay: 'Pay',
 };
 
 /**
@@ -675,8 +694,29 @@ export class SettingsScreen {
     return screen;
   }
 
+  /** Clicks the button of the price for `period`, which takes this tab to the payment page. */
+  async openPaymentPage(period: Period): Promise<PaymentPage> {
+    await this.page.getByRole('button', { name: payButtons[period], exact: true }).click();
+    return new PaymentPage(this.page);
+  }
+
   get heading() {
     return this.page.getByRole('heading', { level: 1, name: settingsNames.heading, exact: true });
+  }
+}
+
+/** The payment page of the product's stand-in for Stripe. Checks of what it shows are in `thens/`. */
+export class PaymentPage {
+  constructor(readonly page: Page) {}
+
+  /**
+   * Clicks "Pay" and waits for the answer: Settings once the payment is accepted, or this page with an alert when it is
+   * refused, which does not fail here: whether the user has the full version is left to the Then steps.
+   */
+  async pay(): Promise<void> {
+    await this.page.getByRole('button', { name: paymentPageNames.pay, exact: true }).click();
+    const refusal = this.page.getByRole('alert').filter({ hasText: /\S/ });
+    await expect(new SettingsScreen(this.page).heading.or(refusal)).toBeVisible();
   }
 }
 
