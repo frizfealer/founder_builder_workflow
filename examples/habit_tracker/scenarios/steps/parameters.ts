@@ -96,6 +96,14 @@ defineParameterType({
   transformer: (words: string): string[] => [...words.matchAll(/"([^"]+)"/g)].map((m) => m[1]),
 });
 
+const COUNTS = ['one', 'two', 'three', 'four', 'five'];
+
+defineParameterType({
+  name: 'count',
+  regexp: new RegExp(COUNTS.join('|')),
+  transformer: (word: string): number => COUNTS.indexOf(word) + 1,
+});
+
 defineParameterType({
   name: 'doneness',
   regexp: /not done|done/,

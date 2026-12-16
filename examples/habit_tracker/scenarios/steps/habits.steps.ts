@@ -21,7 +21,7 @@ async function tryToCreate(tracker: HabitTracker, visitor: Visitor, name: string
   await (await tracker.screen()).tryToCreateHabit(name);
 }
 
-/** The user creates a habit through the page; the step fails, saying why, when the product does not create it. */
+/** The user creates a habit through the page; the step fails, saying why, when the dialog says it was refused. */
 async function create(
   tracker: HabitTracker,
   visitor: Visitor,
@@ -29,8 +29,8 @@ async function create(
   look: { colour?: HabitColour; icon?: HabitIcon } = {},
 ): Promise<void> {
   visitor.habitName = name;
-  const outcome = await (await tracker.screen()).tryToCreateHabit(name, look);
-  if (!outcome.created) throw new Error(`The habit "${name}" was not created: ${outcome.alert}`);
+  const alert = await (await tracker.screen()).tryToCreateHabit(name, look);
+  if (alert !== undefined) throw new Error(`The habit "${name}" was not created: ${alert}`);
 }
 
 async function expectNoHabit(tracker: HabitTracker): Promise<void> {

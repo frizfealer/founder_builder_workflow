@@ -26,8 +26,7 @@ Given('the user has a yes-or-no habit {string} that is not archived', async ({ t
 });
 
 Given('the user has an archived habit {string}', async ({ tracker }, habit: string) => {
-  await tracker.api.createHabit(habit);
-  await tracker.api.archive(habit);
+  await tracker.api.createArchivedHabit(habit);
 });
 
 When(
@@ -48,9 +47,9 @@ When('the user archives {string}', async ({ tracker }, habit: string) => {
 
 When('the user restores {string}', async ({ tracker }, habit: string) => {
   const archived = await archivedList(tracker);
-  await archived.restore(habit);
-  // Back to the main screen, where the habit is used: a Then of today's habits reads the screen the user looks at.
-  await archived.openToday();
+  // An offer to pay is left open, for the steps after this one to read and answer. Otherwise, back to the main screen,
+  // where the habit is used: a Then of today's habits reads the screen the user looks at.
+  if ((await archived.restore(habit)) === 'restored') await archived.openToday();
 });
 
 When("the user drags {string} to the top of the list of today's habits", async ({ tracker }, habit: string) => {

@@ -1,0 +1,58 @@
+Task 262: the files its builder read, on 2026-12-15, on branch task/262. It read no file under
+examples/habit_tracker/web/, no diff of task 261's branch or merge (only the titles of its commits, which
+`git log --oneline` printed), and no file of tasks/reviews/. The product was only installed (`npm ci`), run through its
+own `npm test` (its summary lines read), and built and started by the scenarios' own runs (steps/product.ts) and by the
+before-slice run, which copied the product at the commit before task 261's merge into a folder of its own with
+`git archive`, which nothing read. It was driven only through the page and the HTTP API that test-handover.md gives. The
+TypeScript compiler in web/node_modules/.bin/tsc, and the Node type definitions beside it, were run to type-check the
+step code. The check pages/fit.spec.ts reads the list of pages from the build by itself, as it did before this task.
+
+Task and direction
+- tasks/262.json
+- DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- .claude/skills/manage/protected-paths.txt
+
+The product's pages, not its source
+- examples/habit_tracker/test-handover.md: lines 1 to 160, 206 to 360, 467 to 603 and 700 to 840, and its headings
+- examples/habit_tracker/spec.md: lines 140 to 206 and 258 to 285, and the lines a search for "price", "rule 8" and
+  "Build step 4" printed
+- examples/habit_tracker/architecture-notes.md: lines 85 to 110 and 180 to 195, and the lines a search for "price",
+  "free limit", "AD-2" and "scenario" printed
+- examples/habit_tracker/features/07-sign-in-payment-free-limit.feature: lines 1 to 45 and 89 to 140, and the titles and
+  tags of its other scenarios
+- examples/habit_tracker/features/coverage.md: lines 1 to 30, and the lines a search for "07", "uc7", "free limit" and
+  "active" printed
+- examples/habit_tracker/verify.txt
+
+The test code and its records
+- examples/habit_tracker/scenarios/README.md, package.json, playwright.config.ts, global-setup.ts, before-slice.mjs,
+  .gitignore and pages/fit.spec.ts
+- every file of examples/habit_tracker/scenarios/steps/ and steps/thens/
+- examples/habit_tracker/scenarios/records/245-files-read.txt, 245-false-thens.txt, and the heads of
+  245-before-slice.txt and 245-npm-test.txt, to follow their form
+- the output of this task's runs: `npm test` (262-npm-test.txt), `npm run before-slice` (262-before-slice.txt), the run
+  with three active habits (262-three-active-habits.txt, its screenshot and its page snapshot) and the mutant run
+  (262-false-thens.txt)
+
+The fix after review 262-1, by a second builder on the same day, read no product source either, and none of the files
+named above as not read. It read
+- build/retry-262.md, the review's blocking problem, which git ignores
+- tasks/262.json, DECISIONS.md, CLAUDE.md and the skill coding-principles
+- scenarios/README.md, package.json, playwright.config.ts, .gitignore, and in steps/: thens/free-limit.ts,
+  free-limit.steps.ts, fixtures.ts, parameters.ts, tracker.ts and parts of screens.ts
+- features/07-sign-in-payment-free-limit.feature: lines 85 to 140; the lines a search for "price", "dollar", "euro" and
+  "currency" printed of spec.md, test-handover.md and architecture-notes.md
+- this task's records, and the output of its own runs: the trials (262-false-thens.txt) and `npm test` (262-npm-test.txt)
+
+The fix pass after the review, by a third builder on the same day, read no product source either, and none of the files
+named above as not read. It changed comments only. It read
+- build/fix-262.md, the minor findings of the review and of the comment review, which git ignores
+- tasks/262.json, DECISIONS.md, CLAUDE.md and the skill coding-principles
+- in steps/: thens/free-limit.ts, free-limit.steps.ts, and parts of parameters.ts, product.ts, screens.ts,
+  thens/categories.ts and thens/edit-archive.ts; parts of scenarios/README.md, and package.json
+- test-handover.md: lines 700 to 840; spec.md: lines 175 to 206 and 255 to 285
+- of this task's records, this file and the first 60 lines of 262-false-thens.txt
+
+The manager's checks, run and not read
+- .claude/skills/manage/scripts/tasks.py lint

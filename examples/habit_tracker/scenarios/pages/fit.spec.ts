@@ -8,7 +8,7 @@ import { expect, type Page } from '@playwright/test';
 import { test } from '../steps/fixtures';
 import { daysAfter, dayOf } from '../steps/parameters';
 import { PRODUCT_DIR, UserApi, type Product } from '../steps/product';
-import { ArchivedScreen, HistoryScreen, SignInScreen, TodayScreen } from '../steps/screens';
+import { ArchivedScreen, HistoryScreen, SettingsScreen, SignInScreen, TodayScreen } from '../steps/screens';
 
 const PHONE = { width: 360, height: 800 };
 const DESKTOP = { width: 1280, height: 800 };
@@ -57,11 +57,11 @@ const PAGES: ProductPage[] = [
   },
   {
     name: 'settings',
-    path: '/settings',
+    path: SettingsScreen.path,
     signedIn: true,
     open: async (page) => {
-      await page.goto('/settings');
-      await expect(page.getByRole('heading', { level: 1, name: 'Settings', exact: true })).toBeVisible();
+      await page.goto(SettingsScreen.path);
+      await expect(new SettingsScreen(page).heading).toBeVisible();
     },
   },
 ];

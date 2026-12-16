@@ -1,0 +1,127 @@
+Task 262, line (5): the steps of 'Archived habits do not count towards the free limit' with three active habits in place
+of two, on the finished product, run by its builder on 2026-12-15 with the step code of commit b021bea. Its first Then
+step, '"Read" is in the list of today's habits', fails: the product refuses a fourth active habit and opens the offer to
+pay (262-three-active-habits.png, the failed scenario's screenshot). It is a trial and not a scenario: it was put in
+features/ as 98-trial.feature for this run and then removed. That file:
+
+  @active
+  Feature: Trial with three active habits in place of two
+
+    Scenario: Archived habits do not count towards the free limit
+      Given a signed-in free user with three active habits and five archived habits
+      When the user adds a habit "Read"
+      Then "Read" is in the list of today's habits
+      And the user has three active habits
+
+Command, in examples/habit_tracker/scenarios:
+npx bddgen && npx playwright test --grep "Trial with three" --reporter=list
+Its output, unchanged, and the exit code after it:
+
+Building the product once for this run: npm run build in /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-262/examples/habit_tracker/web
+
+> build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config took 15ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 133ms
+  Running TypeScript ...
+  Finished TypeScript in 1448ms ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/22) ...
+  Generating static pages using 7 workers (5/22) 
+  Generating static pages using 7 workers (10/22) 
+  Generating static pages using 7 workers (16/22) 
+✓ Generating static pages using 7 workers (22/22) in 105ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/account
+├ ƒ /api/auth/[...all]
+├ ƒ /api/categories
+├ ƒ /api/habits
+├ ƒ /api/habits/[habitId]
+├ ƒ /api/habits/[habitId]/archive
+├ ƒ /api/habits/[habitId]/categories
+├ ƒ /api/habits/[habitId]/days/[date]
+├ ƒ /api/habits/[habitId]/restore
+├ ƒ /api/habits/active
+├ ƒ /api/habits/archived
+├ ƒ /api/habits/order
+├ ƒ /api/health
+├ ƒ /api/history
+├ ƒ /api/test/clock
+├ ƒ /api/test/emails
+├ ƒ /api/test/failing-check-ins
+├ ƒ /api/test/fixed-user
+├ ƒ /api/test/google
+├ ƒ /api/test/google/authorize
+├ ƒ /api/test/google/token
+├ ƒ /api/today
+├ ○ /archived
+├ ○ /history
+└ ○ /settings
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+Built the product once for this run in 2.8s.
+
+Running 1 test using 1 worker
+
+  ✘  1 [scenarios] › .features-gen/98-trial.feature.spec.js:6:3 › Trial with three active habits in place of two › Archived habits do not count towards the free limit @active (6.1s)
+
+
+  1) [scenarios] › .features-gen/98-trial.feature.spec.js:6:3 › Trial with three active habits in place of two › Archived habits do not count towards the free limit @active › Then "Read" is in the list of today's habits 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) })
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) }) with timeout 5000ms
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Read', exact: true }) })
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+       at steps/thens/habits.ts:18
+
+      16 |
+      17 | async function expectInList(screen: TodayScreen, habit: string): Promise<void> {
+    > 18 |   await expect(screen.habitItem(habit)).toHaveCount(1);
+         |                                         ^
+      19 | }
+      20 |
+      21 | /** The habit's round button is drawn in its colour, and its list item shows its icon, named by the icon's label. */
+        at expectInList (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-262/examples/habit_tracker/scenarios/steps/thens/habits.ts:18:41)
+        at check (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-262/examples/habit_tracker/scenarios/steps/thens/habits.ts:52:48)
+        at onScreenAndAfresh (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-262/examples/habit_tracker/scenarios/steps/thens/habits.ts:13:9)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-262/examples/habit_tracker/scenarios/steps/thens/habits.ts:52:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-262/examples/habit_tracker/scenarios/.features-gen/98-trial.feature.spec.js:9:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/98-trial.feature-Trial-wit-bd7c4-ount-towards-the-free-limit-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/98-trial.feature-Trial-wit-bd7c4-ount-towards-the-free-limit-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/98-trial.feature-Trial-wit-bd7c4-ount-towards-the-free-limit-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/98-trial.feature-Trial-wit-bd7c4-ount-towards-the-free-limit-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [scenarios] › .features-gen/98-trial.feature.spec.js:6:3 › Trial with three active habits in place of two › Archived habits do not count towards the free limit @active 
+exit 1

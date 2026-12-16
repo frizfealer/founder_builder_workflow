@@ -95,14 +95,14 @@ Feature: 7. A visitor signs in, and a user pays for the full version on the webs
     And the offer leads to the payment page
     And the offer shows no lifetime price
 
-  @planned @uc7 @rule8
+  @active @uc7 @rule8
   Scenario: Archived habits do not count towards the free limit
     Given a signed-in free user with two active habits and five archived habits
     When the user adds a habit "Read"
     Then "Read" is in the list of today's habits
     And the user has three active habits
 
-  @planned @uc7 @uc6 @rule8 @rule8a
+  @active @uc7 @uc6 @rule8 @rule8a
   Scenario: Restoring an archived habit past three active habits brings the offer to pay
     Given a signed-in free user with the active habits "Read", "Walk" and "Water"
     And the user has an archived habit "Stretch"
@@ -110,7 +110,7 @@ Feature: 7. A visitor signs in, and a user pays for the full version on the webs
     Then the offer to pay appears
     And the user still has three active habits
 
-  @planned @uc7 @uc6 @rule8
+  @active @uc7 @uc6 @rule8
   Scenario: A free user who does not pay chooses which three habits stay active
     Given a signed-in free user with the active habits "Read", "Walk" and "Water"
     And the user has an archived habit "Stretch" with check-ins
@@ -122,7 +122,7 @@ Feature: 7. A visitor signs in, and a user pays for the full version on the webs
     And "Water" is in the list of archived habits
     And nothing is lost: "Water" and "Stretch" keep their check-ins
 
-  @planned @uc7 @rule8a
+  @active @uc7 @rule8a
   Scenario: The prices are shown in settings, where the full version is offered
     Given a signed-in free user
     When the user opens settings
@@ -130,7 +130,7 @@ Feature: 7. A visitor signs in, and a user pays for the full version on the webs
     And these are the only two prices shown
     And no lifetime price is shown
 
-  @planned @uc7 @rule8a
+  @active @uc7 @rule8a
   Scenario: Besides the offer to pay, the prices are shown in one other place only, settings
     Given a signed-in free user with an active habit and an archived habit
     When the user opens the list of today's habits, the history view, the list of archived habits and settings

@@ -23,7 +23,7 @@ async function googleConfirms(product: Product, account: GoogleAccount): Promise
 }
 
 /** Signs the scenario's browser in with Google, in a tab of its own, as a new account or the one Google's address has. */
-async function signedInWithGoogle(product: Product, tracker: HabitTracker): Promise<void> {
+export async function signedInWithGoogle(product: Product, tracker: HabitTracker): Promise<void> {
   needsTestSwitches(product, 'a sign-in needs the stand-in for Google');
   await notSignedIn(product);
   await googleConfirms(product, GOOGLE_ACCOUNT);

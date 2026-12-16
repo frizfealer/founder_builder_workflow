@@ -4,18 +4,33 @@
   "item": "A builder that did not write the product writes the playwright-bdd step code for the 5 scenarios of slice 1, from the feature files, the spec page, test-handover.md and the running product, without reading the product's source, and turns them from @planned to @active, all in features/07-sign-in-payment-free-limit.feature: 'Archived habits do not count towards the free limit', 'Restoring an archived habit past three active habits brings the offer to pay', 'A free user who does not pay chooses which three habits stay active', 'The prices are shown in settings, where the full version is offered', 'Besides the offer to pay, the prices are shown in one other place only, settings'.",
   "motivation": "The owner's rule of 2026-12-07: the builder of the product never writes its test code. This is that step for slice 1 of build step 4.",
   "notes": "Cut by task 258 from build step 4 of examples/habit_tracker/spec.md, examples/habit_tracker/architecture-notes.md and the @planned scenarios of examples/habit_tracker/features/07-sign-in-payment-free-limit.feature. The builder follows the architecture notes, the coding-principles skill and examples/habit_tracker/scenarios/README.md. ORDER: after this slice's product code task. SAME GUARDS AS STEP 3'S STEP CODE (tasks 235 to 245): the brief forbids the product's source; the review answers for each new Then step whether its check would fail if its sentence were false; `npm run before-slice` shows the slice's scenarios failing on the product before the slice. ONE SCENARIO PASSES BEFORE THE SLICE, and must: 'Archived habits do not count towards the free limit' holds on a product with no limit at all, so before-slice names it and exits 1. done_means allows that one alone, and asks for a run that shows its check can fail: the same steps with three active habits in place of two, where the product refuses 'Read'. That run is a trial of the builder's, not a new scenario. THENS THAT COULD PASS BY ABSENCE: 'no lifetime price is shown', 'no price is shown in ...' and 'these are the only two prices shown'; each waits until its page is shown and looks for any price, not for one wording. The wait is in the new file under steps/thens/, not in screens.ts, which a later slice may change (review 243-1, problem 1). LEFT TO SLICE 2: 'The free version allows three active habits, and a fourth brings the offer to pay', which ends on the payment page. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): everything runs locally with the stand-ins and the movable clock, with no key, account or money; new files under steps/thens/ are allowed by the append-only rule, so no protected path is named. If the handover section lacks a part, the builder stops and says so. NO STAND-IN FOR STRIPE is needed by this slice. THE LIVE RUN: every scenario here needs a sign-in and is left out live. YOUR STEPS: none; do not deploy yet, for the reason the product code task gives.",
-  "depends_on": [{"id": 261, "soft": false}],
+  "depends_on": [
+    {
+      "id": 261,
+      "soft": false
+    }
+  ],
   "source_chat": "",
   "done_means": "(1) playwright-bdd step code carries out every sentence of the 5 scenarios named in the item; no sentence is changed, and those scenarios carry @active in place of @planned. (2) No file under examples/habit_tracker/scenarios/steps/thens/ that the working branch holds is changed or removed, and every new Then step, and every check a new Then step calls, is in a new file there. (3) `npm test` in examples/habit_tracker/scenarios passes every @active scenario locally; a scenario that fails because the product does not do what its sentence says is left failing and reported with its screenshot, and the builder has changed neither the product nor the sentence. (4) The step code this task adds finds each control by its visible name, label or role, and the names of each new screen are in one place in the test code. (5) `npm run before-slice` against the commit before the merge of this slice's product code names, of this slice's scenarios, only 'Archived habits do not count towards the free limit' as passing there. Its output is saved under examples/habit_tracker/scenarios/records/, beside the output of a run on the finished product of that scenario's steps with three active habits in place of two, in which its first Then step fails. (6) The change touches no product code, and a file under examples/habit_tracker/scenarios/records/ lists the files the builder read; none is product source. (7) The review has one line for each new Then step saying whether its check would fail if its sentence were false, and none says no. (8) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
-  "verified_by": ["script", "reviewer"],
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
   "may_edit": [],
   "runs_as": "build",
   "priority": "high",
-  "tags": ["bdd", "examples", "implementation"],
-  "tokens": null,
-  "status": "In progress",
+  "tags": [
+    "bdd",
+    "examples",
+    "implementation"
+  ],
+  "tokens": {
+    "agents": 1233783,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-15",
-  "finished": "",
+  "finished": "2026-12-15",
   "summary": {
     "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code, and the free limit's product task turns no scenario on by itself. It is a risk, not a failure seen: without this task the limit is proven only by its own builder's tests.",
     "what": [
@@ -28,6 +43,41 @@
     "risk": "Low. If the product does not do what a scenario says, the task stops with a report; a check that passes because something is simply missing is what the review looks for, and reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 370,177 to 990,916 agent tokens, the middle half of the 27 finished tasks tagged bdd from 150 on (median 730,023)."
   },
-  "token_guess": {"low": 370177, "high": 990916},
-  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-15 ('set tasks 261 to 264 to ready')."
+  "token_guess": {
+    "low": 370177,
+    "high": 990916
+  },
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-15 ('set tasks 261 to 264 to ready').",
+  "decided_for_you": [
+    {
+      "chosen": "The step that makes three active habits also marks three past check-in days for each, different for each habit",
+      "rejected": "Check only that Stretch keeps its check-ins",
+      "why": "No sentence gives Water any check-ins, so 'Water keeps its check-ins' would prove nothing without them.",
+      "would_change": "A scenario sentence that names Water's check-ins."
+    },
+    {
+      "chosen": "An archived habit's check-ins are read by restoring it for a moment and looking at the history view, then putting it back",
+      "rejected": "Read the database",
+      "why": "The product shows an archived habit's days nowhere, and the step code reads only what a user or the HTTP API can reach.",
+      "would_change": "A page or an answer that shows an archived habit's days."
+    },
+    {
+      "chosen": "'These are the only two prices shown' counts different prices, so one price written twice is one price",
+      "rejected": "Count every mention",
+      "why": "A later payment button may repeat a price without breaking what the sentence says.",
+      "would_change": "If a price may appear only once on the page."
+    },
+    {
+      "chosen": "The price check knows common currencies and the wordings its comment lists, and that comment says what escapes it",
+      "rejected": "Widen the pattern further",
+      "why": "The product prices in US dollars only, and the review accepted the stated limits.",
+      "would_change": "If the product starts writing prices with no currency, or in another one."
+    },
+    {
+      "chosen": "The outdated comment in examples/habit_tracker/scenarios/steps/habits.steps.ts, lines 40 and 41, stays and gets no task",
+      "rejected": "A Proposed task for it",
+      "why": "It is one untrue comment from before this task, too small for a builder and a review of its own.",
+      "would_change": "The next task that changes that file can correct it."
+    }
+  ]
 }

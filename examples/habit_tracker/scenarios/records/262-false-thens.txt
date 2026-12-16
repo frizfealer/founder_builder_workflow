@@ -1,0 +1,122 @@
+Task 262: each new Then step of slice 1 of build step 4 (the free limit, the offer to pay, the prices in settings), run
+where its sentence is false, by its builder on 2026-12-15, with the step code of commit b021bea. A check that passes
+where its sentence is false checks nothing; each of these must fail, and each did, at its Then step, for the reason given.
+
+The Then steps that read prices were run again on the same day with the step code of commit 9eecd62, after review 262-1
+found that a price in another currency was taken for the same price. Run again: M5, M6, M16 to M27, C2 and C3, with the
+results below unchanged; new in that run: M28 to M33 and C4. The trial files had been removed, so they were written again
+from this record. The other trials read no price and are those of the first run; so are M14 and M15, which look for the
+exact words of one price.
+
+How: the scenarios below were put in features/ as 99-mutants.feature, with a step file steps/mutants.steps.ts, for runs of
+`npx bddgen && npx playwright test --grep "Free limit mutants" --timeout 30000 --reporter=list` in scenarios/, on a fresh
+local product per scenario, and then both were removed. They change no step code and no sentence of the feature files.
+M2 was run a second time, alone: its first form hid every habit, and failed in the opening of the main screen, before the
+check. The form and the result below are the second's.
+
+The mutant steps change what the browser shows, or the account's data through the HTTP API of test-handover.md; the
+product's code is not changed:
+
+  the mutant adds "<text>" / adds the tooltip "<text>" to the page "<path>"
+  the mutant adds "<text>" beside the two prices
+  the mutant shows "<text>" as "<other text>"
+  the mutant hides "<CSS selector>" on the page "<path>"
+    a script, in the user's tab and in every page opened after (Playwright's page.evaluate and context.addInitScript),
+    that makes the change again whenever the page draws.
+  the mutant archives "<habit>" / swaps "<habit>" for the archived "<habit>"
+    POST /api/habits/<id>/archive, then POST /api/habits/<id>/restore for the other.
+  the mutant clears the oldest check-in of "<habit>"
+    PUT /api/habits/<id>/days/<date> with {"done": false}.
+
+C1, C2, C3 and C4 are controls: the same steps where the sentence stays true. They must pass.
+
+"RWW" below is: Given a signed-in free user with the active habits "Read", "Walk" and "Water"
+"+S" is:        And the user has an archived habit "Stretch"
+"+Sc" is:       And the user has an archived habit "Stretch" with check-ins
+"1+1" is:       Given a signed-in free user with an active habit and an archived habit
+"free" is:      Given a signed-in free user
+
+Then the user has three active habits
+  x M1   two active habits and five archived habits: the active habits, expected 3, received 2
+  x M2   three active habits, the page hiding the first: the habits of the list of today's habits, expected 3, received 2
+
+Then the user still has three active habits
+  x M3   RWW +S, Read swapped for Stretch, so three active habits but not the same: expected "Read", received "Stretch"
+  x M4   RWW, Read archived: the active habits, expected 3, received 2
+
+Then the offer to pay appears
+  x M5   two active habits, so the restore is done and no offer opens: the offer to pay, not found
+  x M6   RWW +S, the user restores "Stretch", the offer showing "Yearly" in place of "20 US dollars a year": the prices
+         the offer shows, expected one a month and one a year, received ["3 a month"]
+  x M28  RWW +S, the user restores "Stretch", "3 euros a month" added beside the two prices of the offer: expected 2
+         prices, received ["20 a year", "3 a month", "3 euros a month"]
+
+Then the user is shown a list of ... to choose which three stay active
+  x M7   RWW +S, the user restores "Stretch" and the offer is still open: the dialog "Choose which 3 habits stay active",
+         not found
+  x M8   the offer closed, the sentence naming "Read", "Walk" and "Stretch": the habits to choose from, expected 3,
+         received 4
+  x M9   the offer closed, the sentence naming "Swim" in place of "Stretch": the checkbox of "Swim", not found
+
+Then the list of today's habits shows "Read", "Walk" and "Stretch"
+  x M10  RWW +S, nothing chosen: "Stretch" in the list of today's habits, expected 1, received 0
+  x M11  RWW, the sentence naming "Read" and "Walk" alone: the habits of the list, expected 2, received 3
+
+Then nothing is lost: "Water" and "Stretch" keep their check-ins
+  x M12  RWW +Sc, the oldest check-in of Water cleared, Water swapped for Stretch: "Water" done on Tuesday 3 November 2026,
+         expected 1, received 0
+  x M13  RWW +Sc, Water swapped for Stretch, the oldest check-in of Stretch cleared: "Stretch" done on Monday 2 November
+         2026, expected 1, received 0
+  v C1   RWW +Sc, Water swapped for Stretch, no check-in cleared
+
+Then the user sees the full version offered at 3 US dollars a month and 20 a year   (free, When the user opens settings)
+  x M14  "3 US dollars a month" shown as "4 US dollars a month": the monthly price, not found
+  x M15  the sentence saying 25 a year: the yearly price, not found
+
+Then these are the only two prices shown                                            (free, When the user opens settings)
+  x M16  "Teams: $9 per month" added: expected 2 prices, received ["20 a year", "3 a month", "9 a month"]
+  x M17  "Students pay 10 a year" added: expected 2 prices, received ["10 a year", "20 a year", "3 a month"]
+  x M18  "20 US dollars a year" shown as "Yearly": expected 2 prices, received ["3 a month"]
+  x M29  "3 euros a month" added: expected 2 prices, received ["20 a year", "3 a month", "3 euros a month"]
+  x M30  "€3 per month" added: expected 2 prices, received ["20 a year", "3 a month", "3 € a month"]
+  x M31  "CA$20 a year" added: expected 2 prices, received ["20 a year", "20 ca$ a year", "3 a month"]
+  v C2   "That is $3 per month, or 20 dollars yearly" added: the same two prices in other words; "no lifetime price is
+         shown" passes too
+  v C4   "US$3/month, 3 USD a month, 3 a month; $20 annually, 20 a year" added beside the two prices: the same two prices
+         again; "no lifetime price is shown" and "the prices are shown in settings" pass too
+
+Then no lifetime price is shown                                                     (free, When the user opens settings)
+  x M19  "Or keep it: 60 US dollars" added: a price that is not for a month or a year, expected none, received one
+  x M20  "Lifetime access, ask us" added: the words of settings match the pattern for a lifetime offer
+  x M21  the user not in settings: the page the user is looking at, expected "/settings", received "/"
+
+Then the prices are shown in settings                                               (1+1, When the user opens settings)
+  x M22  "20 US dollars a year" shown as "Yearly": expected one price a month and one a year, received ["3 a month"]
+  x M32  "€20 a year" added beside the two prices: expected 2 prices, received ["20 a year", "20 € a year", "3 a month"]
+  x M33  "20 US dollars a year" shown as "20 euros a year": expected one price a month and one a year, received
+         ["20 euros a year", "3 a month"]
+
+Then no price is shown in the list of today's habits, the history view or the list of archived habits              (1+1)
+  x M23  "Upgrade for €2 monthly" added to "/": the prices the list of today's habits shows, expected none, received one
+  x M24  the tooltip "20 a year" added to "/history": the prices the history view shows, expected none, received one
+  x M25  "Only a few dollars" added to "/archived": the prices the list of archived habits shows, expected none, received
+         one
+  x M26  the rows of "/history" hidden: the history view's first habit row, not found, so a page that is not shown fails
+  x M27  the items of "/archived" hidden: a habit in the list of archived habits, not found, the same
+  v C3   "Nothing to see" added to every page
+
+The first run, with the step code of commit b021bea (M1 to M27, C1 to C3):
+
+  27 failed
+  3 passed (2.8m)
+
+The run with the step code of commit 9eecd62 (M5, M6, M16 to M33, C2 to C4):
+
+  20 failed
+  3 passed (1.7m)
+
+M28 to M33 were also run with the step code before that commit (e6f6374): all six passed there, which is the fault the
+review found.
+
+The run with three active habits in place of two, 262-three-active-habits.txt, shows the first Then of 'Archived habits do
+not count towards the free limit', which an earlier slice wrote, failing as well.

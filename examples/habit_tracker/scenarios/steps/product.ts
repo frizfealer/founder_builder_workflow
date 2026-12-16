@@ -36,6 +36,9 @@ export type Today = {
  */
 export const CLOCK_MAY_MOVE_ON_DAYS = 28;
 
+/** The most active habits an account on the free version can have (spec.md, rule 8). */
+const FREE_ACTIVE_HABITS = 3;
+
 /** A Google account the stand-in for Google confirms (test-handover.md, "Signing in with Google"). */
 export type GoogleAccount = { email: string; name: string };
 
@@ -168,6 +171,30 @@ export class UserApi {
   /** Archives the habit of the list of today's habits named `name`. */
   async archive(name: string): Promise<void> {
     await this.call('POST', `/api/habits/${await this.habitId(name)}/archive`);
+  }
+
+  /** Restores the archived habit `name`; fails when the user has as many active habits as the free version allows. */
+  async restore(name: string): Promise<void> {
+    const { habits } = await this.call<{ habits: { id: string; name: string }[] }>('GET', '/api/habits/archived');
+    const habit = habits.find((h) => h.name === name);
+    if (!habit) throw new Error(`The user has no archived habit named "${name}"`);
+    await this.call('POST', `/api/habits/${habit.id}/restore`);
+  }
+
+  /**
+   * Creates a habit, marks it done on the dates `doneOn`, `YYYY-MM-DD`, and archives it. A habit is created active, so
+   * when the user has as many active habits as the free version allows, one of them is archived meanwhile and then
+   * restored, which puts it back in its place in the list (test-handover.md, "Editing, archiving, deleting and ordering
+   * habits").
+   */
+  async createArchivedHabit(name: string, doneOn: string[] = []): Promise<void> {
+    const active = (await this.today()).habits;
+    const aside = active.length >= FREE_ACTIVE_HABITS ? active[0].name : undefined;
+    if (aside !== undefined) await this.archive(aside);
+    await this.createHabit(name);
+    for (const date of doneOn) await this.setDoneOn(name, date, true);
+    await this.archive(name);
+    if (aside !== undefined) await this.restore(aside);
   }
 
   /**
