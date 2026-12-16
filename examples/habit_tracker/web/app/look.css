@@ -195,6 +195,8 @@ dialog.habit-dialog::backdrop, dialog.confirm::backdrop { background: rgba(31, 4
 .habit-choices label { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; cursor: pointer; }
 .habit-choices input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ink); }
 .habit-choices span { min-width: 0; overflow-wrap: anywhere; }
+/* Big enough to tap on a phone (spec.md, section (b), row "Platform"). */
+.offer button, .habit-choices ~ .actions button { min-height: 44px; }
 
 /* ---------- the list of archived habits ---------- */
 .archived-list { list-style: none; margin: 40px 0 0; padding: 0; }
