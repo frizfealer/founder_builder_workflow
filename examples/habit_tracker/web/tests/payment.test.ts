@@ -573,7 +573,11 @@ describe("started as live", () => {
   });
 });
 
-/** Pays without Stripe's event being sent, and gives Stripe's id of the subscription, which no one at the product has. */
+/**
+ * Pays, and gives Stripe's id of a subscription that Stripe answers as the one paid for. The id is made up here, as a
+ * test cannot read the one the stand-in gave before its event is sent. Call it only after stripeWill has held the events
+ * back: otherwise the payment's own event gives the account the full version first.
+ */
 async function subscribeWithoutEvent(user: Visitor): Promise<string> {
   const back = await payOn(user, await openPaymentPage(user));
   const ours = new URL(back).searchParams.get("subscription");

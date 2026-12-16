@@ -13,7 +13,8 @@ export type FullVersionPrice = (typeof FULL_VERSION_PRICES)[number];
 export type PricePeriod = FullVersionPrice["period"];
 
 /**
- * The version an account is on: "confirming" when the user has paid and Stripe's event has not arrived, which allows
- * what "free" allows and offers no payment.
+ * The version an account is on: "confirming" from when the product learns that the user has paid, by their return from
+ * the payment page or from Stripe when they start another payment, until Stripe's event arrives. An account that has
+ * paid without the product knowing is still "free". "confirming" allows what "free" allows and offers no payment.
  */
 export type AccountVersion = "free" | "confirming" | "full";

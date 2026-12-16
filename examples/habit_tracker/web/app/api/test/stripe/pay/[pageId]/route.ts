@@ -4,8 +4,7 @@ import { testSwitchesAreOn } from "../../../../../../lib/test-switches";
 
 // The stand-in for Stripe's payment page, where the product sends the browser (lib/stripe-stand-in.ts). GET shows the
 // price and a button "Pay", which POSTs to the same address: an accepted payment sends the browser back to the product,
-// and a refused one shows the page again, saying so. A page that is paid or has expired has no button, and refuses a
-// payment. 404 without the test switches.
+// and a refused one shows the page again, saying so. 404 without the test switches.
 
 type PageParams = { params: Promise<{ pageId: string }> };
 

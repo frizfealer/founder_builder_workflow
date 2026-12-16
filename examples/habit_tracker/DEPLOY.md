@@ -265,8 +265,8 @@ buttons are those of its documentation on 2026-12-15, and Stripe may have moved 
    when both are on already.
 6. **Failed payments,** for slice 3 too. Under Billing > Revenue recovery > Retries
    (https://dashboard.stripe.com/revenue_recovery/retries), leave the retries on, choose that the subscription is
-   cancelled when they all fail, and save. Points 5 and 6 follow the answers recommended for questions 3 and 4 of task
-   266; if you answer those otherwise, set them to match.
+   cancelled when they all fail, and save. Points 5 and 6 follow your answers in spec.md, "Build step 4", points 4
+   and 3.
 7. **Enter the four values in Render.** On the service's page in the Render Dashboard, open Environment and click Add
    Environment Variable, once for each of `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY` and
    `STRIPE_PRICE_YEARLY`, pasting its value; then save. A value that is missing stops payments only, and the log names

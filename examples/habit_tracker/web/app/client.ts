@@ -38,7 +38,10 @@ export function overFreeLimit(error: unknown): boolean {
   return error instanceof Refused && error.status === 402;
 }
 
-/** Whether one more active habit was refused only until the user's payment is confirmed. */
+/**
+ * Whether creating or restoring a habit was refused only until the user's payment is confirmed. Only for the answer to
+ * one of those two: the API refuses other requests with the same status for other reasons.
+ */
 export function awaitsPayment(error: unknown): error is Refused {
   return error instanceof Refused && error.status === 409;
 }

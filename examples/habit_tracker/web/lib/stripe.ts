@@ -89,7 +89,10 @@ export async function closePaymentPage(id: string): Promise<"expired" | "complet
   throw new Error(`Stripe refused to close the earlier payment page, whose status is ${status}`);
 }
 
-/** An event Stripe sent, and Stripe's id of the subscription it is about, or null when it is about none. */
+/**
+ * An event Stripe sent. `stripeSubscriptionId` is Stripe's id of the subscription it is about, or null for an event of a
+ * type that subscriptionOf does not read, even one about a subscription.
+ */
 export type PaymentEvent = { id: string; type: string; stripeSubscriptionId: string | null };
 
 /**

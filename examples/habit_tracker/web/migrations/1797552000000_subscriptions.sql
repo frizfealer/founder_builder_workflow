@@ -9,7 +9,7 @@ CREATE TABLE subscriptions (
   -- Stripe's id of the payment page, a Checkout Session.
   payment_page_id text NOT NULL UNIQUE,
   -- What the product last knew of the page, in Stripe's words: "complete" once the user is back with the payment made, or
-  -- Stripe has said so, which gives no full version; "expired" once it can never be paid.
+  -- Stripe has said so; "expired" once it can never be paid.
   page_status text NOT NULL DEFAULT 'open' CHECK (page_status IN ('open', 'complete', 'expired')),
   stripe_subscription_id text UNIQUE,
   stripe_customer_id text,
@@ -26,7 +26,7 @@ CREATE TABLE subscriptions (
   end_reason text
 );
 CREATE INDEX subscriptions_account_id ON subscriptions (account_id);
--- An account that could pay on two pages could be charged twice.
+-- Why one: startPayment in lib/payment.ts.
 CREATE UNIQUE INDEX subscriptions_one_open_page ON subscriptions (account_id) WHERE page_status = 'open';
 
 -- Down Migration

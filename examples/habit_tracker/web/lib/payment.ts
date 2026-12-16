@@ -13,6 +13,7 @@ import { closePaymentPage, openPaymentPage, paymentEventFrom, subscriptionAtStri
 // Stripe may send an event twice, and events out of order, and says not to order them by their time
 // (https://docs.stripe.com/webhooks, "Event ordering"). So an event is taken as word that a subscription has changed, and
 // what is stored is the subscription as Stripe answers it is now: whichever event comes last, what it leaves is right.
+// Only the end of the period paid is kept when Stripe's answer gives none or an earlier one, as after a failed charge.
 
 /** The version the account is on. A subscription paid for once gives the full version, whatever became of it since. */
 export async function accountVersion(accountId: string, client: Pool | PoolClient = db()): Promise<AccountVersion> {
@@ -65,7 +66,6 @@ export async function startPayment(account: Account, period: PricePeriod): Promi
   }
 }
 
-/** Closes the account's open payment page, if it has one, and stores what became of it. */
 async function closeOpenPage(client: PoolClient, account: Account): Promise<void> {
   const { rows } = await client.query(
     "SELECT id, payment_page_id FROM subscriptions WHERE account_id = $1 AND page_status = 'open'", [account.id]);

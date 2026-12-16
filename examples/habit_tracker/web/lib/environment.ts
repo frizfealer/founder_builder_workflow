@@ -8,7 +8,10 @@ export function fromEnvironment(name: string): string {
   return value;
 }
 
-/** The product's own address. RENDER_EXTERNAL_URL is the one Render gives the service; a local run sets BETTER_AUTH_URL. */
+/**
+ * The product's own address. BETTER_AUTH_URL is set by a local run, and by a live service that answers at another address
+ * than the one Render gives it (DEPLOY.md, step 8).
+ */
 export function productAddress(): string {
   return process.env.BETTER_AUTH_URL || fromEnvironment("RENDER_EXTERNAL_URL");
 }

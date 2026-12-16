@@ -416,7 +416,7 @@ export function isHabitId(text: string): boolean {
  * Why a change to one habit was refused: the account has no such habit (or it was deleted); the habit is archived, so it
  * cannot be checked in or edited until it is restored (spec.md, "Build step 3, slice 4", point 5); it is not archived,
  * so it cannot be deleted (rule 14); or the change would make one more habit active than the free version allows (rule 8),
- * "payment-confirming" when the user has already paid for the full version and it is not confirmed yet.
+ * "payment-confirming" when the account's version is "confirming" (lib/full-version.ts).
  */
 export type HabitRefusal = "no-such-habit" | "archived" | "not-archived" | "free-limit" | "payment-confirming";
 export type HabitChange = { ok: true } | { ok: false; reason: HabitRefusal };

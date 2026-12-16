@@ -25,10 +25,9 @@ export async function newUser(emailPrefix: string, now: string, habits: string[]
 }
 
 /**
- * A person who has just signed up on the live-like product, started as it runs live with the test switches setting
- * off, and so with no stand-in for the email service. The link the email would carry is stored as Better Auth's
- * magic-link plugin stores one (better-auth 1.7.30, tokens kept plain) and opened, so the product itself signs the
- * person in and makes their account at the next request, as live.
+ * A person who has just signed up on the live-like product (tests/start-product.ts), where a test cannot read an email.
+ * The link the email would carry is stored as Better Auth's magic-link plugin stores one (better-auth 1.7.30, tokens
+ * kept plain) and opened, so the product itself signs the person in and makes their account at the next request, as live.
  */
 export async function newLiveLikeUser(liveLikeDatabase: Pool, email: string): Promise<Visitor> {
   const user = new Visitor("UTC", inject("liveLikeUrl"));

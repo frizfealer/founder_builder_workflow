@@ -46,18 +46,17 @@ services:
         sync: false
       # Payment, in Stripe's test mode (lib/stripe.ts). Each value is the owner's to enter in the same way (../DEPLOY.md,
       # step 9).
-      - key: STRIPE_SECRET_KEY  # the test key, which starts with sk_test_ or rk_test_; the product refuses any other
+      - key: STRIPE_SECRET_KEY  # the test key
         sync: false
-      - key: STRIPE_WEBHOOK_SECRET  # the secret that signs Stripe's events, which starts with whsec_
+      - key: STRIPE_WEBHOOK_SECRET  # the secret that signs Stripe's events
         sync: false
-      - key: STRIPE_PRICE_MONTHLY  # the id of the monthly price, which starts with price_
+      - key: STRIPE_PRICE_MONTHLY  # the id of the monthly price
         sync: false
       - key: STRIPE_PRICE_YEARLY  # the id of the yearly price
         sync: false
       # Never add HABIT_TRACKER_TEST_SWITCHES here: the live clock never moves (AD-5), the live product acts for no fixed
-      # user, a new account starts with no habit, and it reaches Google, Resend and Stripe, not their stand-ins. Were it
-      # added, the server would still refuse every test switch, as Render sets RENDER in every service
-      # (lib/test-switches.ts).
+      # user, a new account starts with no habit, and no stand-in takes a real system's place. Were it added, the server
+      # would still refuse every test switch (lib/test-switches.ts).
 
 databases:
   # PostgreSQL 18, Render's default major version, which a database cannot change once made

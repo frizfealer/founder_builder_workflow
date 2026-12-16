@@ -21,7 +21,7 @@ export const CLOSINGS = ["works", "refused", "failed"] as const;
  */
 export type StandInSettings = { accepts: boolean; sendsEvents: boolean; closing: (typeof CLOSINGS)[number] };
 
-/** A payment page opened for one price, as the product asked for it. Only an open one takes a payment. */
+/** A payment page opened for one price, as the product asked for it. */
 export type PaymentPage = {
   id: string;
   /** In Stripe's words. */
@@ -73,13 +73,12 @@ export function openPage(asked: URLSearchParams): PaymentPage | null {
   return page;
 }
 
-/** The page as Stripe's library reads one. */
 export function inStripesForm({ id, status }: PaymentPage): object {
   const url = status === "open" ? `${productAddress()}${STAND_IN_PATH}/pay/${id}` : null;
   return { id, object: "checkout.session", status, url };
 }
 
-/** Closes an open page, unless a test has said that closing is refused or fails. A page not open is refused, as by Stripe. */
+/** Closes an open page, unless a test has said that closing is refused or fails. */
 export function closePage(page: PaymentPage): StandInSettings["closing"] {
   assertTestSwitchesAreOn();
   if (page.status !== "open") return "refused";
@@ -131,7 +130,6 @@ async function sendHeld(): Promise<void> {
   for (const invoice of standIn.held.splice(0)) await sendEvent("invoice.paid", invoice);
 }
 
-/** Sends an event to the product's own address for events, signed as Stripe signs. */
 async function sendEvent(type: string, object: object): Promise<void> {
   const sent = seconds(now());
   const body = JSON.stringify({ id: `evt_${randomUUID()}`, object: "event", type, created: sent, data: { object } });
@@ -143,7 +141,6 @@ async function sendEvent(type: string, object: object): Promise<void> {
   });
 }
 
-/** Sets what the stand-in answers from now on when it is asked for the subscription, in Stripe's own form. */
 export function setSubscription(id: string, subscription: object): void {
   assertTestSwitchesAreOn();
   standIn.subscriptions.set(id, subscription);

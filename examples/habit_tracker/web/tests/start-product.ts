@@ -1,8 +1,8 @@
 // Vitest's global setup: the product started for the test run, each on a fresh database thrown away when the run ends
 // (AD-4). The first is started as `npm run start:local` starts it, with every test switch on. The second is started as
-// it runs live, with the test switches setting off and so with the real adapters for Google, the email service
-// and Stripe, whose settings here are made up: no test asks it to reach any of them, and it refuses its Stripe key, which
-// is no test key, before it would. So nothing leaves this machine.
+// it runs live, with the test switches setting off and so with no stand-in (lib/test-switches.ts); the settings of the
+// real adapters are made up here. Nothing leaves this machine: no test asks it to reach Google or the email service, and
+// where a test makes it turn to Stripe, it refuses its key, which is no test key, before it sends anything.
 import { mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
