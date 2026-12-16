@@ -35,5 +35,15 @@ The test code and its records
   with three active habits (262-three-active-habits.txt, its screenshot and its page snapshot) and the mutant run
   (262-false-thens.txt)
 
+The fix after review 262-1, by a second builder on the same day, read no product source either, and none of the files
+named above as not read. It read
+- build/retry-262.md, the review's blocking problem, which git ignores
+- tasks/262.json, DECISIONS.md, CLAUDE.md and the skill coding-principles
+- scenarios/README.md, package.json, playwright.config.ts, .gitignore, and in steps/: thens/free-limit.ts,
+  free-limit.steps.ts, fixtures.ts, parameters.ts, tracker.ts and parts of screens.ts
+- features/07-sign-in-payment-free-limit.feature: lines 85 to 140; the lines a search for "price", "dollar", "euro" and
+  "currency" printed of spec.md, test-handover.md and architecture-notes.md
+- this task's records, and the output of its own runs: the trials (262-false-thens.txt) and `npm test` (262-npm-test.txt)
+
 The manager's checks, run and not read
 - .claude/skills/manage/scripts/tasks.py lint
