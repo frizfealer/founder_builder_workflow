@@ -152,7 +152,7 @@ def test_a_joined_command_that_failed_runs_though_each_part_passed_alone(run, tr
     name, path = tree
     joined = "cd web && ls && mkdir made"  # mkdir passes the first time only, as a flaky test may
     assert verify(run, name, path, "cd web && ls", "cd web && mkdir made", joined)[0] == 1
-    assert [code for _, _, code in checks.recorded_runs(run.path, 1)[1]] == [0, 0, 1]
+    assert [code for _, _, code in checks.recorded_runs(run.path, 1)[1]] == [0, 0, 0, 1]  # the task lint first
     code, msg = reviewer(run, name, path, joined)
     assert code == 1 and "stands for it" not in msg and f"[reviewer] exit 1: {joined}" in msg, msg
 
@@ -234,10 +234,11 @@ def test_try_merge_runs_every_recorded_command_once(run, tree):
     check = f"{ONE} && echo check >> ../ran.txt"
     assert verify(run, name, path, ONE, TWO, check, TWO)[0] == 0
     ran(path)
+    run.change_work()
     given = [ONE, check, "cd web && echo one >> ../ran.txt && cd sub && echo two >> ../../ran.txt",
              TOUCH.format("extra", "")]
     code, msg = checks.check_try_merge(run.path, 1, path, given, base=BASE)
-    assert code == 0 and "(4 command(s))" in msg, msg
+    assert code == 0 and "(5 command(s))" in msg, msg  # one is the task lint
     assert ran(path) == ["one", "two", "one", "check", "extra"]
 
 
@@ -246,6 +247,7 @@ def test_try_merge_leaves_out_a_record_of_another_commit(run, tree):
     verify(run, name, path, TOUCH.format("old", ""))
     ran(path)
     commit_in(path, "web/a.txt", "fixed\n")
+    run.change_work()
     assert checks.check_try_merge(run.path, 1, path, [TOUCH.format("given", "")], base=BASE)[0] == 0
     assert ran(path) == ["given"]
 
@@ -302,12 +304,12 @@ def test_the_whole_output_of_each_command_is_in_the_file_verify_names(run, tree)
     """Should save all a command printed, a line far above the end shown included, to a file under the worktree that git does not list, passed or failed, and replace the files of the run before."""
     name, path = tree
     code, msg = verify(run, name, path, "echo only-at-the-top; seq 1 500", "echo broke; exit 1")
-    long, short = output_files(msg)
+    _, long, short = output_files(msg)  # the first is the task lint's
     assert code == 1 and "only-at-the-top" not in msg.replace("echo only-at-the-top", "")
     assert long.read_text().splitlines() == ["only-at-the-top", *map(str, range(1, 501))]
     assert short.read_text() == "broke\n"
     assert long.is_relative_to(path) and checks.git(path, "status", "--porcelain").stdout == ""
-    assert output_files(verify(run, name, path, "echo again")[1]) == [long]
+    assert output_files(verify(run, name, path, "echo again")[1])[1:] == [long]
     assert long.read_text() == "again\n" and not short.exists()
 
 

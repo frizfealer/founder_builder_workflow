@@ -180,6 +180,7 @@ def test_conflict_with_first_merge_rebuilt_once_on_updated_branch(run):
     rebuild = worktree(run, "task/002-2")  # cut from the updated working branch
     assert (rebuild / "shared.txt").read_text() == "line by task 1\n"
     commit_in(rebuild, {"shared.txt": "line by task 1\nline by task 2\n"}, "task 2: work, on the updated branch")
+    run.change_work()
     code, msg = checks.check_try_merge(run.path, 2, rebuild, ["grep -q 'task 2' shared.txt"], base=BASE)
     assert code == 0, msg
     merge(run, 2, "task/002-2")
@@ -192,6 +193,7 @@ def test_conflict_second_failure_parks(run, monkeypatch, capsys):
     assert checks.check_try_merge(run.path, 2, trees[2], [], base=BASE)[0] == 1
     rebuild = worktree(run, "task/002-2")
     commit_in(rebuild, {"shared.txt": "line by task 1\nline by task 2\n"}, "task 2: work, on the updated branch")
+    run.change_work()
     monkeypatch.chdir(run.path)
     assert checks.main(["try-merge", "2", str(rebuild), "grep -q 'task 3' shared.txt", "--base", BASE]) == 3
     out = capsys.readouterr().out

@@ -59,8 +59,8 @@ def test_output_and_record_hold_the_same_time_for_each_command(run, tmp_path):
     code, msg = verify(run, 1, name, path, "sleep 0.3", "true")
     assert code == 0, msg
     shown = printed_times(msg)
-    assert [(f, c) for f, c, _ in shown] == [("given", "sleep 0.3"), ("given", "true")]
-    assert shown[0][2] >= 0.3 and shown[1][2] < 0.3
+    assert [(f, c) for f, c, _ in shown] == [(checks.EVERY_PASS, checks.TASK_LINT), ("given", "sleep 0.3"), ("given", "true")]
+    assert shown[1][2] >= 0.3 and shown[2][2] < 0.3
     task_id, commit, result, times = last_record(run)
     assert (task_id, commit, result) == (1, run.git("rev-parse", name).strip(), "passed")
     assert [tuple(t) for t in times] == shown
@@ -167,7 +167,7 @@ def test_a_flag_changes_nothing_the_merge_hook_decides(grown, tmp_path):
     """Should let the merge hook allow the merge of a task whose verify passed with a flagged command."""
     name, path = branch(grown, tmp_path, {"notes.txt": "n\n"}, name="task/001")
     code, msg = verify(grown, 1, name, path, "sleep 0.2")
-    seconds = printed_times(msg)[0][2]
+    seconds = printed_times(msg)[1][2]  # the first is the task lint
     assert code == 0 and flags(msg) == [f"slower: task 1: [given] sleep 0.2 took {seconds} s, over 25% "
                                         f"longer than the 0.1 s it took for task 2"], msg
     grown.write("tasks/reviews/001-1.md", "VERDICT: PASS\n- **Parts:** ...\n")

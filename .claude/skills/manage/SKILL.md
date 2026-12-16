@@ -68,9 +68,10 @@ alone.
    labels each problem blocking, minor or pre-existing; `agents/reviewer.md` defines the
    labels. The manager runs the commands the reviewer names and never edits one: when one fails,
    a fresh reviewer is asked once whether the command or the work is at fault, and a corrected
-   command it gives runs once in its place, while a failed command of a skill's `verify.txt` is
-   the work's (step 5 of `commands/manage.md`). Only a blocking problem fails the review. A fail
-   gets one fresh retry, whose builder fixes the blocking problems and changes nothing else.
+   command it gives runs once in its place, while a failed command of a skill's, eval folder's or
+   product folder's `verify.txt` is the work's (step 5 of `commands/manage.md`). Only a blocking
+   problem fails the review. A fail gets one fresh retry, whose builder fixes the blocking problems
+   and changes nothing else.
    If the retry fails too, the park that follows consults the advisor (rule 7, job b), and one
    `RULING: NO PARK` from it per task run can send one more fresh builder briefed with its reply.
    Fix it here: the minor problems on lines the task's own branch added or changed
@@ -145,7 +146,8 @@ alone.
    `checks.py main-folder` checks that after every agent that can write returns. Merges stay
    one at a time.
    Before each merge after the first of a run, `checks.py try-merge` runs the task's checks on
-   its branch merged with the updated working branch; a conflict or a failing check sends the
+   its branch merged with the updated working branch, unless that branch changed only files under
+   `tasks/` since the task's branch was cut; a conflict or a failing check sends the
    task back to its builder once, on a branch cut from the updated working branch, and a second
    failure parks it. An iterate result parks when a task that merged meanwhile changed what it
    was measured on (`checks.py stale`), since it was measured on an older version. An iterate
@@ -257,8 +259,10 @@ outside `build/worktrees/`.
 
 All from the repo root, all with `python3`:
 
-- `scripts/tasks.py lint | list | next`: field validity; the task to take (Ready, every hard
-  dependency Done; then priority, then most open dependents, then lowest id).
+- `scripts/tasks.py lint | list | next`: field validity, and no Proposed, Backlog or Ready task
+  whose `done_means` holds one of the two wordings `references/task-fields.md` lists (**The commands
+  a done line names.**); the task to take (Ready, every hard dependency Done; then priority, then
+  most open dependents, then lowest id).
 - `scripts/tasks.py batch [<n>]`: the batch, in `next`'s order: a task joins when it is
   independent (rule 8) of every task already taken, up to `n`, which defaults to `tasks_at_once`
   in `limits.json`. An iterate task's skill is the one folder of `.claude/skills/` its title or
@@ -463,9 +467,11 @@ All from the repo root, all with `python3`:
   the working branch with `--no-commit`, gives the task files the branch adds their ids as
   `new-tasks` does, runs each command there, and undoes the merge. It runs every command of the
   task's verify record on the branch's last commit, given or not, and then each given one that
-  repeats none of them, compared as `reviewer-commands` does, so each runs once. Exit 0
-  when it merges and every command passes. On a conflict or a failing command: exit 1 the first
-  time for the task in the run (rebuild once) and 3 after that (park); exit 2 when it cannot run.
+  repeats none of them, compared as `reviewer-commands` does, so each runs once. When `git diff
+  --name-only` shows that the working branch changed only files under `tasks/` since the branch was
+  cut, or nothing, it makes no trial merge and runs no command, says so and exits 0; the merge hook
+  still wants the task's verify record. Otherwise exit 0 when it merges and every command passes.
+  On a conflict or a failing command: exit 1 the first time for the task in the run (rebuild once) and 3 after that (park); exit 2 when it cannot run.
 - `scripts/checks.py new-tasks <branch>`: in step 7, in the main folder's open merge of the
   branch: each task file the branch adds takes the next free id on the working branch, in the
   order of their ids, with each `depends_on` among them rewritten to match; a path it leaves
@@ -494,10 +500,12 @@ All from the repo root, all with `python3`:
   The script prints one line for each path of a skill's or a product's list the branch does not
   hold as written, and, for an eval's list that names a path its skill's folder does not hold on
   the working branch, one line naming every such path, that list then adding no path to watch. It runs every
-  command of those lists in the worktree, once however many lists hold it, then each command
-  given (the builder's check), and
-  prints each with its exit code, the end of its output and a `whole output:` line naming the file
-  that holds all of it, `build/verify/<nn>.txt` of the worktree, which the next `verify` there
+  command of those lists in the worktree, once however many lists hold it, `tasks.py lint` in every
+  pass, also when no list holds it, then each command given (the builder's check) but one whose
+  every part is one of those commands, compared as `reviewer-commands` does: for that one the output
+  has a `not run again` line and the record an entry, both naming the listed commands that stand for
+  it. It prints each with its exit code, the end of its output and a `whole output:` line naming
+  the file that holds all of it, `build/verify/<nn>.txt` of the worktree, which the next `verify` there
   replaces; a `pictures:` line for each product
   whose folder `build/pages/<product>/` of the worktree holds files after its commands ran, which
   the reviewer's brief names (step 5 of `commands/manage.md`), one line for a touched folder with
@@ -507,7 +515,7 @@ All from the repo root, all with `python3`:
   task file on the working branch, no such branch, or the worktree not at the branch's last
   commit or holding uncommitted changes. On exit 0 or 1, during a run, it last writes the task's
   verify record in the run's state, the branch's last commit and passed or failed, replacing the
-  task's earlier record and leaving every other task's, also when it had no command to run; the
+  task's earlier record and leaving every other task's; the
   merge hook reads it. Only the script writes it, and a new run starts with none.
   It also prints each command's wall time in seconds, and the record holds the same times and each
   command's exit code; every record is kept, too, in `.git/manage-verify-history`, which no run clears. A `slower:` line flags

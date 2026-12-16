@@ -17,6 +17,10 @@ ends: never switch it to another branch. You commit there only the commits this 
 Each task is built, verified and fixed in its own worktree, `build/worktrees/<branch>` with each
 `/` as `-`, on its own branch; `<worktree>` below is its absolute path. Every brief to an agent
 that works on a task names that path as the only folder it works in.
+Your own Bash stays in the main folder too: never `cd` into a worktree, since the folder stays in
+effect for your later commands. From the main folder, give a script the worktree's path, use
+`git -C <worktree>`, and run a command that must start in the worktree, such as a corrected command
+or `grade.py`, with `checks.py reviewer-commands <id> <branch> <worktree> <file>` (step 5).
 
 **Agents and tokens.** Every agent dispatch's description starts `task <id>:` (`task 58:
 builder`), so each result, and each notice of a background agent finishing, belongs to one task.
@@ -170,9 +174,11 @@ iterate task, run it once its work above ends with a result to keep. When there 
 finds the skill folders, `eval/<name>/` folders and product folders that `git diff <working
 branch>...<branch>` touches, in the folder or at a path its `reads.txt` lists (SKILL.md, the `verify`
 bullet), reads each one's `verify.txt` from the working branch, never the branch's copy, runs
-every command of those lists in the worktree, once however many lists hold it, and then the
-builder's check, and prints each command with its exit code, the end of its output and the file
-that holds its whole output, and each existing test file the diff changes. It prints each
+every command of those lists in the worktree, once however many lists hold it, `tasks.py lint` in
+every pass, and then the builder's check, unless every part of it is one of those commands in the
+same folder: a `not run again` line then names the ones that stand for it. It prints each command
+with its exit code, the end of its output and the file that holds its whole output, and each
+existing test file the diff changes. It prints each
 command's wall time in seconds, and a `slower:` line for each command that took over half of `VERIFY_TIMEOUT` (600 s), or 10 s or more and over
 25% longer than the same command, by folder and text, in the passed record of the other task
 merged last that holds it, kept across runs (SKILL.md, the `verify` bullet); else `slower: none`.
@@ -269,7 +275,8 @@ same way, or check the builder's against that standard.
   `RULING: HOLDS` when it labelled every item and `RULING: FAILS` when it could not. Write the
   object as it stands to `<worktree>/build/labels/<id>-<line>.json` with the Write tool (`build/`
   is git-ignored, so the branch stays as its builder left it), and run the command in the
-  worktree with that file as its labels: `cd <worktree> && <command>`. The line holds only when
+  worktree with that file as its labels, alone in `build/commands-<id>.txt`, with
+  `checks.py reviewer-commands` as the reviewer bullet says. The line holds only when
   the reply starts `RULING: HOLDS` and the command exits 0; anything else is a failed advisor
   line. Add the command to the task's check commands for step 7's `try-merge`.
 - **metrics:** `python3 .claude/skills/skill-iterate/scripts/grade.py eval/<skill> --set <set>
@@ -321,7 +328,7 @@ that show why, or `RECHECK: WORK`, and any other reply counts as `WORK`.
   step 7's `try-merge`. Any other exit is a failed step 5, and so is `WORK`.
 - One command recheck per command: a corrected command, or a command already rechecked, that
   fails later is a failed step 5 with no recheck.
-- A command of a skill's or eval folder's `verify.txt` is not the reviewer's: `checks.py verify`
+- A command of a skill's, eval folder's or product folder's `verify.txt` is not the reviewer's: `checks.py verify`
   runs it, it gets no recheck, and its failure is the work's, as step 4 says.
 - Step 7 or 8 saves the reply word for word to `tasks/reviews/<id>-recheck-<k>.md` (`k` counts
   on from the task's highest existing recheck number, from 1), a name `checks.py review`, `read`
@@ -407,7 +414,9 @@ and the builder's check, and the ones step 5 ran for `script`, a corrected comma
 the one it corrects. It
 merges the updated working branch into the worktree without committing, gives the task files
 the branch adds the ids `checks.py new-tasks` will give them below, runs each command there once,
-with any command of the task's verify record you left out, and undoes the merge. On exit 1 the
+with any command of the task's verify record you left out, and undoes the merge. When the working
+branch changed only files under `tasks/` since the branch was cut, it makes no trial merge and runs
+no command, says so and exits 0: go on to the merge. On exit 1 the
 task goes back to its builder once: cut `task/<id>-<n>` from the working branch in a new worktree (step 3's names), dispatch a fresh
 `manager-builder` with the failed branch as the earlier branch whose work it brings over and
 the script's output quoted as the fault to fix, then steps 4 to 7 for it again. On exit 3, or

@@ -835,8 +835,8 @@ def test_manage_step_5_rechecks_a_failed_reviewer_command_once():
     assert "Any other exit is a failed step 5, and so is `WORK`." in s
     assert ("One command recheck per command: a corrected command, or a command already rechecked, that fails later is "
             "a failed step 5 with no recheck.") in s
-    assert ("A command of a skill's or eval folder's `verify.txt` is not the reviewer's: `checks.py verify` runs it, it "
-            "gets no recheck, and its failure is the work's") in s
+    assert ("A command of a skill's, eval folder's or product folder's `verify.txt` is not the reviewer's: "
+            "`checks.py verify` runs it, it gets no recheck, and its failure is the work's") in s
     assert "here or in step 5a" in s
     assert "gets its command recheck (below) before it counts" in step("commands/manage.md", "- **reviewer**, **script:**", "- **advisor:**")
     assert "after its command recheck (step 5) when it has not had one" in step("commands/manage.md", "## 5a. One fix pass", "## 6.")
@@ -860,5 +860,6 @@ def test_skill_rule_3_says_who_runs_the_reviewers_commands():
     rule3 = step("SKILL.md", "3. The builder never verifies", "4. One merge commit per task.")
     assert ("The manager runs the commands the reviewer names and never edits one: when one fails, a fresh reviewer is "
             "asked once whether the command or the work is at fault, and a corrected command it gives runs once in its "
-            "place, while a failed command of a skill's `verify.txt` is the work's (step 5 of `commands/manage.md`).") in rule3
+            "place, while a failed command of a skill's, eval folder's or product folder's "
+            "`verify.txt` is the work's (step 5 of `commands/manage.md`).") in rule3
     assert "`tasks/reviews/<id>-recheck-<k>.md`" in text("SKILL.md").split("## Records", 1)[1]

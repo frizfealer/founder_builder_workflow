@@ -20,12 +20,12 @@
     "manager"
   ],
   "tokens": {
-    "agents": 1057771,
+    "agents": 1668600,
     "main_session": "not recorded"
   },
-  "status": "In progress",
+  "status": "Done",
   "added": "2026-12-16",
-  "finished": "",
+  "finished": "2026-12-16",
   "summary": {
     "why": "Three stops or delays in one run came from the manager deciding by reading text what to run and where.",
     "what": [
@@ -69,25 +69,30 @@
       "rejected": "Skip only when at least one file under tasks/ changed",
       "why": "With no change there is nothing new to try, and a moved file is a change outside tasks/.",
       "would_change": "Nothing known."
+    },
+    {
+      "chosen": "A line break or tab between the words counts as a space when lint looks for the two wordings",
+      "rejected": "The space character only",
+      "why": "A wording wrapped over two lines is the same wording.",
+      "would_change": "If line (3) means literal spaces only."
+    },
+    {
+      "chosen": "Lint refuses a line that holds one of the two wordings even when the line only describes what the script runs",
+      "rejected": "An exemption for text about the script",
+      "why": "Line (3) names two fixed wordings and no exemption.",
+      "would_change": "A real task refused for such a text."
+    },
+    {
+      "chosen": "When the trial merge is skipped, a command that reads tasks/ may still give another result after the real merge; the script's comment says this is accepted",
+      "rejected": "Run the task lint all the same",
+      "why": "Line (5) says that no command runs then.",
+      "would_change": "A merge that breaks the lint or a manager test in this way."
+    },
+    {
+      "chosen": "agents/advisor.md, lines 48 and 49, keeps its incomplete description of what checks.py verify runs, and gets no task",
+      "rejected": "A Proposed task for it",
+      "why": "The review found that it changes no ruling, and it was incomplete before this task.",
+      "would_change": "The next task that changes that file can correct it."
     }
-  ],
-  "for_retry": [
-    "tasks/reviews/273-2.md, problem 1. **blocking**: M/scripts/tasks.py:181 (with 184-185). The lint still refuses a line that names one folder's list.\n   - Part (3) says \"a line naming one folder's list or one command passes\".\n   - \"Every verify.txt command for the habit tracker passes.\" is refused. The third alternative matches \"Every verify.txt\", and its lookahead excuses only \"command(s) of/in/from\", not \"for\". `RUN_AFTER` then matches \" command\".\n   - \"For examples/habit_tracker, every verify.txt command passes.\" is refused the same way.\n   - Effect: a correct Proposed or Ready task fails `tasks.py lint`. That ends a run at step 1 and, by part (2), fails every `checks.py verify` pass.\n   - The must-pass cases (test_routing.py:211-232) include only the \"of\" form (line 230).\n   - Fix: pass a `verify.txt command(s)` line whose sentence names a folder, with \"for\" or before the quantifier. Add both sentences as must-pass cases.",
-    "tasks/reviews/273-2.md, problem 2. **blocking**: M/scripts/tasks.py:178-179 and 183-185. The lint still passes lines that tell an agent to run every folder's list.\n   - Part (3) says lint \"fails for a task … whose done_means tells an agent to run the commands of folders' verify.txt lists in general\".\n   - \"The verify.txt of each skill, eval folder and product folder passes.\" passes lint. This is the old sentence reordered. The second alternative stops after \"each skill\", so `RUN_AFTER` sees \", eval folder …\" and finds no \"passes\". The branch's own tests already treat the equivalent \"Every folder's verify.txt passes.\" as a must-fail (test_routing.py:194).\n   - \"The builder runs all the folders' verify.txt lists.\" passes lint. The match starts at \"the folders'\", and `RUN_BEFORE` does not allow \"all\" between \"runs\" and it.\n   - \"The commands of the verify.txt files pass.\" passes lint, because no alternative matches it.\n   - Fix: let the second alternative take the `AND` list of folder words, let `RUN_BEFORE` end in an optional \"all/all of/every one of\", and cover plural \"verify.txt files/lists\" with no folder named. Add the three sentences as must-fail cases.\n   - On the label: the two wordings the line quotes in brackets are refused, and so is the standard line of every past task I read. If those brackets are the whole list and not examples, this problem is minor. Problem 1 has no such second reading.",
-    "tasks/reviews/273-2.md, problem 3. **minor** (problem 3 of the earlier review, still open): M/SKILL.md:469, M/commands/manage.md:418 and M/scripts/checks.py:142 say try-merge \"merges and runs nothing\". That reads as \"it merges, and runs nothing\", but no trial merge is made (checks.py:1763-1765). Say \"it makes no trial merge and runs no command\".",
-    "tasks/reviews/273-2.md, problem 4. **minor**: M/tests/test_verify_record.py:63. The name `test_verify_records_passed_with_no_command_to_run` is now false, caused by this change: the lint always runs, and the docstring and assertion at 64-67 say so. Rename it, for example `..._with_the_task_lint_alone`.",
-    "tasks/reviews/273-comments-2.md: .claude/skills/manage/scripts/checks.py:1751-1752: \"0 with no merge and no command: the code its commands passed on is the code the real merge gives.\": the reason leaves out a case this branch creates. Every verify record now holds `tasks.py lint`, which reads `tasks/`, the one folder that did change. So a recorded command can give another result on the merged tree, for example when the branch tightens a lint rule and the working branch gained a task that breaks it. Say that this case is accepted, or the reader will think nothing can differ. The same reason is also written at .claude/skills/manage/SKILL.md:469-470 (\"the commands passed on the same code\"). Fails \"Document What Code Cannot Say\" and \"Put Knowledge in One Place\".",
-    "tasks/reviews/273-comments-2.md: .claude/skills/manage/scripts/checks.py:2066-2067: \"EVERY_PASS for TASK_LINT when no list held it\": this repeats lines 1814-1815, above the constants (\"the label it has when no list that runs holds it\"), and line 1878 in `verify_plan` states it a third time. The constant's comment is the owner; naming EVERY_PASS here is enough. Fails \"Put Knowledge in One Place\".",
-    "tasks/reviews/273-comments-2.md: .claude/skills/manage/scripts/checks.py:2101-2102: \"empty in a record written before task 252, which held none, as a run started before it does.\": the last clause is hard to parse, and its case is over. Task 252 has been Done since 2026-12-14, and that task also introduced the history file, so only the state of a run begun before it could hold such a record. tests/test_verify_times.py:81 states the same fact more clearly (\"the form a run that started before task 252 holds\"). The wording is older than this branch, which only rewrapped it. Fails \"Document What Code Cannot Say\".",
-    "tasks/reviews/273-comments-2.md: .claude/skills/manage/scripts/tasks.py:159-161 and .claude/skills/manage/tests/test_routing.py:162: \"the agent then picks the folders itself, and in task 261 it ran 13 commands of folders the task did not touch, about 16 minutes. checks.py verify picks them from the diff.\" and \"which made task 261 run 13 commands too many.\": the same history and reason are also at .claude/skills/manage/references/task-fields.md:137-138 and in the motivation of tasks/273.json. Keep the reason in one place and cite task 273 from the others. Fails \"Put Knowledge in One Place\".",
-    "tasks/reviews/273-comments-2.md: .claude/skills/manage/scripts/tasks.py:160-161: \"Any status in which nobody works on the task yet fails.\": this restates the constant `NOT_STARTED = {\"Proposed\", \"Backlog\", \"Ready\"}` at line 167. Delete it and a reader loses nothing. Fails \"Document What Code Cannot Say\".",
-    "tasks/reviews/273-comments-2.md: .claude/skills/manage/scripts/tasks.py:164-165: \"Only those folder words may stand between \"every\" and verify.txt\": this is not true of the patterns. \"Those folder words\" are skill, eval, product and folder, but `WHICH` (line 169) also lets any word ending in -ed, \"other\", \"relevant\" or \"single\" stand there, and line 176 allows \"own\". \"Every touched folder's verify.txt\" matches. Someone tracing a false alarm would rule out the wrong words. Fails \"Document What Code Cannot Say\" (the comment does not match the code).",
-    "tasks/reviews/273-comments-2.md: .claude/skills/manage/tests/test_adds_tasks.py:222, .claude/skills/manage/tests/test_parallel.py:183, .claude/skills/manage/tests/test_parallel.py:197 and .claude/skills/manage/tests/test_reviewer_commands.py:232: \"else try-merge runs nothing (task 273)\" and \"A commit on the working branch outside tasks/, without which try-merge runs nothing (task 273).\": the same fact is written four times, each beside its own copy of the same setup (write a file outside tasks/, commit). One shared helper with the sentence on it, as `change_work` already is, would hold it once. Fails \"Put Knowledge in One Place\".",
-    "tasks/reviews/273-comments-2.md: .claude/skills/manage/tests/test_reviewer_commands.py:247 and .claude/skills/manage/tests/test_verify.py:67: \"the fifth: the task lint\" and \"the fourth: the task lint\": both read as a position, and both are wrong. `check_verify` puts the lint after the lists and before the given commands. It is therefore first in test_reviewer_commands.py, as line 155 of that file says, and third of four in test_verify.py. \"One of them is the task lint\" would be true. Fails \"Document What Code Cannot Say\".",
-    "tasks/reviews/273-comments-2.md: .claude/skills/manage/tests/test_routing.py:73: \"Should run the whole given check after the lists when any part of it is not a listed command in the same folder.\": this repeats the test's name, `test_a_given_check_that_differs_in_any_part_runs_whole`; the ids and the first assertion show the rest. Fails \"Document What Code Cannot Say\" (a test docstring that repeats the test's name).",
-    "tasks/reviews/273-comments-2.md: .claude/skills/manage/tests/test_routing.py:155: \"Should match a command of the manager's real verify.txt, so a pass that runs that list runs the lint once.\": the first half repeats the name `test_the_lint_is_spelled_as_the_managers_list_spells_it` and its one-line body. The second half is the reason already given above the constant at scripts/checks.py:1815 (\"so a pass that runs that list runs it once\"). Fails \"Document What Code Cannot Say\" and \"Put Knowledge in One Place\".",
-    "tasks/reviews/273-comments-2.md: .claude/skills/manage/tests/test_routing.py:224: \"\"all\" or \"every\" belongs to something else than the folders\": the group it heads ends with line 231, \"The verify.txt commands of the skills agent-spec and manage pass.\", which has neither word. That case passes because the skills are named. Move it above the comment or give it its own reason. Fails \"Document What Code Cannot Say\" (the comment does not match what it describes).",
-    "tasks/reviews/273-comments-2.md: .claude/skills/manage/tests/test_routing.py:234: \"Should pass a line that names one folder's list or one command, names the lists without running them, or says what checks.py verify itself runs.\": this is the name `test_lint_passes_a_line_that_names_one_list_or_tells_no_agent_to_run_them` in other words, and the parameters above show each kind. Fails \"Document What Code Cannot Say\" (a test docstring that repeats the test's name).",
-    "tasks/reviews/273-comments-2.md: .claude/skills/manage/tests/test_routing.py:267: \"Should merge and run the commands when the working branch changed one file outside tasks/ besides one under it.\": this repeats the name `test_try_merge_runs_as_before_when_any_other_file_changed` and the two `change` calls in its body. Fails \"Document What Code Cannot Say\" (a test docstring that repeats the test's name)."
   ]
 }

@@ -130,6 +130,18 @@ of text; whoever drafts a task or advises Ready still reads it against what a bu
 (root `DECISIONS.md`, **A task is checked against what a builder can do before it is set
 Ready.**).
 
+**The commands a done line names.** A line that wants the checks to pass says "the commands
+`checks.py verify` runs for the task's branch pass", or names one folder's list or one command.
+`tasks.py lint` rejects a Proposed, Backlog or Ready task whose `done_means` holds one of two
+wordings, compared without backticks, in any case and with each run of spaces as one space:
+
+- "the commands of each skill's, eval folder's and product folder's verify.txt"
+- "every command of every verify.txt"
+
+An agent that reads one runs the lists of folders the task does not touch (13 commands in task 261,
+about 16 minutes), while `checks.py verify` picks the lists from the diff. Lint passes every other
+line; a wording joins the two only after a run shows it did harm (owner, 2026-12-16).
+
 `tokens.agents` is the sum of what Claude Code reports for each agent run on the task, a builder's
 helpers included as its report gives them (`subagent_tokens` in the Agent result, or `total_tokens`
 in a background agent's notice). During

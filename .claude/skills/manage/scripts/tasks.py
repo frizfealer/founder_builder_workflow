@@ -3,7 +3,8 @@
 
 Usage, from the repo root:
   tasks.py lint    every field valid, every dependency exists, Ready tasks complete and passing the Ready
-                   check (ready_problems); exit 1 on a problem
+                   check (ready_problems), and no task not yet started holding one of
+                   EVERY_LIST_WORDINGS in its done_means; exit 1 on a problem
   tasks.py list    all tasks as one table
   tasks.py guess <tag>   the count, middle half and median of the agent tokens of the finished tasks
                    from id 150 on that carry the tag, and the token_guess they give; it reads the
@@ -154,6 +155,14 @@ RUNS_TO_TICKETS = re.compile(r"(?<!\bcan )(?<!\bto )\b(?:runs?|running|starts?|s
                              r"using)\s+(?:the\s+)?(?:skill\s+)?`?to-tickets\b"
                              r"|(?<!\bcan )\bcut(?:s|ting)?\s+(?:\S+\s+){0,8}?into\s+slices\b", re.I)
 
+# The wordings lint refuses in the done_means of a task not yet started; references/task-fields.md, "The
+# commands a done line names", has the reason and the rule for adding a wording.
+EVERY_LIST_WORDINGS = (
+    "the commands of each skill's, eval folder's and product folder's verify.txt",
+    "every command of every verify.txt",
+)
+NOT_STARTED = ("Proposed", "Backlog", "Ready")
+
 
 def task_path(root, task_id):
     return Path(root) / TASKS_DIR / f"{task_id:03d}.json"
@@ -233,6 +242,13 @@ def ready_problems(t):
                     "and adds_tasks is not true, so checks.py protected would refuse the branch (task 189): set "
                     "adds_tasks to true, or have the builder add one task")
     return errs
+
+
+def every_list_wording(done_means):
+    """The first of EVERY_LIST_WORDINGS that done_means holds, compared without backticks, in any case and
+    with each run of spaces as one space, or None."""
+    text = " ".join(done_means.replace("`", "").lower().split())
+    return next((w for w in EVERY_LIST_WORDINGS if w in text), None)
 
 
 def lint_task(name, t, allowed_tags):
@@ -324,6 +340,11 @@ def lint_task(name, t, allowed_tags):
         if all(isinstance(t[k], str) for k in ["title", "item", "notes", "done_means"]):
             for problem in ready_problems(t):
                 e(f"{name}: a Ready task a builder cannot do: {problem}")
+    if status in NOT_STARTED and isinstance(t["done_means"], str):
+        wording = every_list_wording(t["done_means"])
+        if wording:
+            e(f"{name}: done_means holds {wording!r}, which has an agent run the lists of folders the task does not "
+              f"touch: name the commands `checks.py verify` runs for the task's branch instead")
     ny = t.get("needs_you")
     keys = set(NEEDS_YOU_KEYS)
     if (isinstance(ny, dict) and "leaves_open" not in ny
