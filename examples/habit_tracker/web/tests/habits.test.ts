@@ -176,7 +176,10 @@ describe("creating a habit", () => {
 
     const offered = [];
     for (const [i, icon] of icons.entries()) {
-      offered.push((await create(user, { name: icon, colour: colours[i % colours.length], icon })).status);
+      const answer = await create(user, { name: icon, colour: colours[i % colours.length], icon });
+      offered.push(answer.status);
+      // Archived at once, so that the twelve fit the free limit of active habits (rule 8).
+      await user.call("POST", `/api/habits/${answer.body.habits[0].id}/archive`);
     }
     const refused = [
       await create(user, { name: "A", icon: "book" }),
@@ -193,7 +196,8 @@ describe("creating a habit", () => {
     expect(refused[1].body.error).toBe("the colour is one of green, blue, teal, yellow, red, purple");
     expect(refused[3].body.error).toBe(
       "the icon is one of book, shoe, glass, bed, dumbbell, apple, pen, music, leaf, sun, heart, pill, or one emoji");
-    expect(namesIn(await user.today())).toEqual([...icons].reverse());
+    expect(namesIn((await user.call("GET", "/api/habits/archived")).body)).toEqual([...icons].reverse());
+    expect(namesIn(await user.today())).toEqual([]);
   });
 
   test("test_done_habit_stays_in_its_place", async () => {

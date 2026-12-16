@@ -1,0 +1,46 @@
+{
+  "id": 272,
+  "title": "Habit tracker: a test of two categories created at once fails at random",
+  "item": "The test test_two_creations_of_one_name_at_once_make_one_category in examples/habit_tracker/web/tests/categories.test.ts expects the first of two requests sent at once to win, and either can.",
+  "motivation": "Seen by the fix pass builder of task 261 on 2026-12-15: the test failed in one of its three full runs, with no change to categories on the branch. The test is in the product's verify.txt, so each random failure fails a task's checks and costs a retry or a park.",
+  "notes": "Proposed by the manager from what task 261's fix pass builder noticed. The test sends createCategory(user, 'Languages') and createCategory(user, 'LANGUAGES') with Promise.all, then expects ownCategories(user) to equal ['Languages']. The server takes the two in either order, so the stored name can be 'LANGUAGES'. spec.md, 'Build step 3, slice 5', point 3, says a name the user already has, in any case, picks that category instead of making a second; it names no winner for two requests sent at once, so the product is right and the test asks too much. Only the test changes. No paid call.",
+  "depends_on": [],
+  "source_chat": "",
+  "done_means": "(1) test_two_creations_of_one_name_at_once_make_one_category still sends the two requests at once, and still fails when both are answered 201, when two categories are stored, or when the one stored has neither of the two names sent. (2) It passes whichever of the two requests the server takes first, shown by a case or a run for each order that the builder's report names. (3) The change touches no product code and no other test. (4) tasks.py lint passes and the commands checks.py verify picks for the task's branch pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-15",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": "examples/habit_tracker/web/tests/categories.test.ts",
+      "problem": "Line 188 expects 'Languages' to be the category stored after 'Languages' and 'LANGUAGES' are sent at once, but the server may take either first, so the test fails at random."
+    }
+  ],
+  "summary": {
+    "why": "One of the habit tracker's tests fails by chance: it sends two requests at the same moment and expects the first to win, though either can. It was seen failing once in three runs during task 261. If not done, any habit tracker task can fail its checks for no fault of its own, which costs a retry or stops the task.",
+    "what": [
+      "The test accepts either of the two names as the one stored, and still fails if two categories are stored."
+    ],
+    "outcome": "The test fails only when the product is wrong.",
+    "scope": "One test of the habit tracker. The product itself does not change.",
+    "risk": "Low. Only a test changes; the review checks that it still catches a second category being stored.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 349,303 to 851,768 agent tokens, the middle half of the 56 finished tasks tagged examples from 150 on (median 582,200); expect the bottom, since it changes one test."
+  },
+  "token_guess": {
+    "low": 349303,
+    "high": 851768
+  },
+  "draft_note": "Drafted by the manager on 2026-12-15 from task 261's run. Every field is a draft until the owner sets Ready."
+}

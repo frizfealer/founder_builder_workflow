@@ -2,18 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
-import type { ArchivedView } from "../../lib/habits";
-import { Refused, send, useMessage } from "../client";
+import type { ActiveChoice, ArchivedView, HabitLook, TodayView } from "../../lib/habits";
+import { ChooseHabitsDialog } from "../choose-habits";
+import { overFreeLimit, Refused, send, useMessage } from "../client";
 import { ConfirmDialog } from "../confirm";
+import { OfferDialog } from "../full-version";
 import { COLOUR_HEX, HabitIcon } from "../looks";
 import { SignInScreen } from "../sign-in";
 
 // The list of archived habits (use case 6; spec.md, "Build step 3, slice 4", points 1 and 2), a page of its own that the
 // link "Archived habits" on the main screen opens and the link "Today" leaves. Each habit has "Restore" and "Delete",
-// and each asks the user to confirm first; deleting says it cannot be undone (rule 14). It shows only what the server
-// answered and holds no rule: the server alone decides what can be deleted.
+// and each asks the user to confirm first; deleting says it cannot be undone (rule 14). When the server refuses a
+// restore because of the free limit, the offer to pay opens, and, once the user closes it without paying, the list in
+// which they choose which habits stay active (rules 8 and 8a). It shows only what the server answered and holds no
+// rule: the server alone decides what can be deleted or restored.
 
-type Asked = { action: "restore" | "delete"; habit: ArchivedView["habits"][number] };
+type Asked = { action: "restore" | "delete"; habit: HabitLook };
 
 const QUESTIONS = {
   restore: (name: string) => `Restore ${name}?`,
@@ -30,6 +34,9 @@ export default function ArchivedPage() {
   const [signedOut, setSignedOut] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [asked, setAsked] = useState<Asked | null>(null);
+  // The habit whose restore the free limit refused, while the offer to pay is open.
+  const [overLimit, setOverLimit] = useState<HabitLook | null>(null);
+  const [choosingFrom, setChoosingFrom] = useState<HabitLook[] | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useMessage();
 
@@ -44,6 +51,11 @@ export default function ArchivedPage() {
   if (loadFailed) return <main><p>The archived habits could not be loaded. Reload the page to try again.</p></main>;
   if (!view) return <main><p>Loading…</p></main>;
 
+  function leaveSignedOut() {
+    setView(null);
+    setSignedOut(true);
+  }
+
   async function confirmed({ action, habit }: Asked) {
     setSaving(true);
     try {
@@ -51,16 +63,43 @@ export default function ArchivedPage() {
       setView(await send<ArchivedView>(action === "restore" ? "POST" : "DELETE", path));
       setMessage(null);
     } catch (error) {
-      if (error instanceof Refused && error.status === 401) {
-        setView(null);
-        setSignedOut(true);
-      } else {
-        setMessage(FAILURES[action](habit.name));
-      }
+      if (error instanceof Refused && error.status === 401) leaveSignedOut();
+      else if (overFreeLimit(error)) setOverLimit(habit);
+      else setMessage(FAILURES[action](habit.name));
     } finally {
       setSaving(false);
       setAsked(null);
     }
+  }
+
+  /** Opens the list to choose from: the active habits as they are now, then the habit being restored. */
+  async function chooseInsteadOfPaying(restoring: HabitLook) {
+    setOverLimit(null);
+    setSaving(true);
+    try {
+      const { habits } = await send<TodayView>("GET", "/api/today");
+      setChoosingFrom([...habits.filter((habit) => habit.id !== restoring.id), restoring]);
+    } catch (error) {
+      if (error instanceof Refused && error.status === 401) leaveSignedOut();
+      else setMessage(FAILURES.restore(restoring.name));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  /** Answers as a FormAction does (app/new-habit.tsx). */
+  async function saveChoice(choice: ActiveChoice): Promise<string | null> {
+    try {
+      setView(await send<ArchivedView>("PUT", "/api/habits/active", choice));
+      setMessage(null);
+    } catch (error) {
+      if (error instanceof Refused && error.status === 401) leaveSignedOut();
+      else if (error instanceof Refused && error.status === 409) {
+        setMessage("Your habits have changed since the list was shown, so nothing was changed. Please restore the habit again.");
+      } else return "Your choice was not saved. Please try again.";
+    }
+    setChoosingFrom(null);
+    return null;
   }
 
   return (
@@ -89,6 +128,8 @@ export default function ArchivedPage() {
       <ConfirmDialog question={asked && QUESTIONS[asked.action](asked.habit.name)}
         confirmLabel={asked?.action === "delete" ? "Delete" : "Restore"} busy={saving}
         confirm={() => confirmed(asked!)} cancel={() => setAsked(null)} />
+      <OfferDialog open={overLimit !== null} onClose={() => chooseInsteadOfPaying(overLimit!)} />
+      <ChooseHabitsDialog habits={choosingFrom} save={saveChoice} onClose={() => setChoosingFrom(null)} />
     </main>
   );
 }

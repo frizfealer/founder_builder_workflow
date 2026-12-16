@@ -7,15 +7,24 @@
   "depends_on": [],
   "source_chat": "",
   "done_means": "(1) The server refuses, through the HTTP API and whatever the page sends, to create or restore a habit when the account already has three or more active habits, and stores nothing; archived habits do not count (rule 8), and two requests sent at once cannot both pass the limit. An account that already had more than three active habits when this change arrives keeps all of them working until slice 3, which, for an account that has not paid, leaves three working and makes the others read-only, since slice 3 treats every account on the free version alike (rules 7 and 8). (2) A refused creation or restore brings the offer to pay: a sheet with 3 US dollars a month and 20 US dollars a year, no other price and no lifetime price, which the user can close without paying. It has no button to a payment page yet. (3) When the user closes the offer a restore brought, a list of the active habits and the habit being restored lets them choose which three stay active; the server makes the three chosen active and the others archived in one step, all or nothing, and every habit keeps its check-ins. Leaving the list without choosing changes nothing. (4) A page 'Settings', built as the owner answered Q1 of the notes, shows the full version offered at the same two prices. The list of today's habits, the history view and the list of archived habits show no price. (5) Each habit created or already stored has the moment and the order of its creation stored, and two habits created at the same instant of the product's clock keep their order; editing, moving, archiving and restoring do not change it. (6) Every part of the screens that the Then steps and checks under examples/habit_tracker/scenarios/steps/thens/ read is kept, so every @active scenario passes. The only file under examples/habit_tracker/scenarios/ the task changes is pages/fit.spec.ts, and there only to add the new page to its list; that test passes. The builder's report names a picture, at 360px wide, of the offer and of the list to choose from, and neither scrolls sideways. (7) The product's own tests show the limit, the choice of three, the creation order and that a check-in survives each of them, through the HTTP API on a real Postgres (AD-4). A test of the product that gave a user more than three active habits is changed to fit the limit, and none is removed. (8) examples/habit_tracker/test-handover.md gains a section for the free limit, the offer and Settings: how a scenario reaches each through the page and through the HTTP API, what the HTTP API answers when the limit refuses, and the visible name, label or role of every control. (9) The change touches no file under examples/habit_tracker/features/, and not spec.md or architecture-notes.md. (10) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
-  "verified_by": ["script", "reviewer"],
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
   "may_edit": [],
   "runs_as": "build",
   "priority": "high",
-  "tags": ["examples", "implementation"],
-  "tokens": null,
-  "status": "In progress",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": {
+    "agents": 863684,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-15",
-  "finished": "",
+  "finished": "2026-12-15",
   "summary": {
     "why": "The spec gives three active habits for free and asks for payment beyond that, but today anyone can add as many as they like. It is missing, not broken. If dropped, payment has nothing to unlock and the rest of step 4 cannot be built.",
     "what": [
@@ -31,6 +40,53 @@
     "risk": "Medium. A mistake in the choice of three could archive the wrong habit, though never delete one; the product's tests check that every check-in stays. Nothing reaches your live data before your own deploy, and reverting one merge undoes the code.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 405,552 to 682,701 agent tokens, the middle half of the 39 finished tasks tagged implementation from 150 on (median 573,638)."
   },
-  "token_guess": {"low": 405552, "high": 682701},
-  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready, after he answers Q1 on the spec page. Q1 is answered in spec.md, 'Build step 4', point 1. Set Ready on the owner's word in chat on 2026-12-15 ('set tasks 261 to 264 to ready')."
+  "token_guess": {
+    "low": 405552,
+    "high": 682701
+  },
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready, after he answers Q1 on the spec page. Q1 is answered in spec.md, 'Build step 4', point 1. Set Ready on the owner's word in chat on 2026-12-15 ('set tasks 261 to 264 to ready').",
+  "decided_for_you": [
+    {
+      "chosen": "Finish the task after its builder stopped on the words 'ignore my previous prompt', typed in the builder's window",
+      "rejected": "Leave the task unfinished",
+      "why": "The words followed a second paste of the brief, so they were read as cancelling that paste; the owner later said 'go back and merge'.",
+      "would_change": "If you meant to stop the task."
+    },
+    {
+      "chosen": "The HTTP API answers 402 when the free limit refuses a habit",
+      "rejected": "409",
+      "why": "The page can then tell this refusal from others by its status alone.",
+      "would_change": "Another convention for the API's answers."
+    },
+    {
+      "chosen": "The 'New habit' form closes when the offer to pay opens, so what was typed is lost",
+      "rejected": "Keep the form open under the offer",
+      "why": "It avoids two dialogs on top of each other.",
+      "would_change": "If you want the typed habit kept for after payment."
+    },
+    {
+      "chosen": "No habit is ticked when the list to choose three from opens",
+      "rejected": "Tick the three active habits beforehand",
+      "why": "No habit is archived without the user leaving it out on purpose.",
+      "would_change": "If you want the present three suggested."
+    },
+    {
+      "chosen": "A choice of three is refused, changing nothing, when it does not name every active habit",
+      "rejected": "Archive whatever the choice does not name",
+      "why": "A habit made in another tab is never archived unseen.",
+      "would_change": "If unnamed habits should be archived all the same."
+    },
+    {
+      "chosen": "Habits made before this change take the account's sign-up as their moment of creation, and the list's order, last habit first, as their order; the fixed user's habit takes the migration's moment",
+      "rejected": "The first check-in as the date of creation",
+      "why": "The true date was never stored, and a day before a habit existed can be marked, so a check-in proves no date.",
+      "would_change": "A better source for the dates of old habits."
+    },
+    {
+      "chosen": "The four links at the top of the pages are all at least 44px to tap",
+      "rejected": "Only the two links this task added",
+      "why": "They share one style rule, and links of unequal size would sit side by side.",
+      "would_change": "If the older links should stay as they were."
+    }
+  ]
 }

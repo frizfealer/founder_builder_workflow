@@ -1,11 +1,12 @@
 import type { PoolClient } from "pg";
 import type { Account } from "./account";
-import { today } from "./clock";
+import { now, today } from "./clock";
 import { addDays, mondayOf, sameDateAYearBefore, type Day } from "./days";
 import { db, transaction } from "./db";
 import {
   CATEGORY_NAME_MAX_CHARACTERS, READY_MADE_CATEGORIES, habitsIn, nameKey, readyMadeNamed, type Category,
 } from "./categories";
+import { FREE_ACTIVE_HABITS } from "./full-version";
 import { COLOURS, DRAWN_ICONS, isColour, isIcon, type Colour, type Icon } from "./habit-looks";
 import { streaksOf, type Streaks } from "./streaks";
 
@@ -14,6 +15,10 @@ import { streaksOf, type Streaks } from "./streaks";
 // habit is tracked as yes or no. An archived habit is in the list of archived habits only, not in the list of today's
 // habits nor in the history view (use case 6; spec.md, "Build step 3, slice 4"). A habit is in any number of categories,
 // ready-made or the account's own (use case 13; spec.md, "Build step 3, slice 5"); an archived habit keeps them.
+//
+// The free limit (rule 8): creating or restoring a habit is refused while the account has FREE_ACTIVE_HABITS active
+// habits or more. Every account is on the free version until payment is built. An account that had more when the limit
+// arrived keeps them all working.
 
 const SHOWN_DAYS = 7;
 /** The week bars of the list of today's habits, one per week, weeks starting on Monday (rule 2). */
@@ -22,7 +27,7 @@ const SHOWN_WEEKS = 13;
 const HISTORY_PAGE_DAYS = 90;
 const NAME_MAX_CHARACTERS = 50;
 
-type HabitLook = { id: string; name: string; colour: Colour; icon: Icon };
+export type HabitLook = { id: string; name: string; colour: Colour; icon: Icon };
 
 /**
  * One habit as the page shows it: its last SHOWN_DAYS days, oldest first and ending today; its last SHOWN_WEEKS
@@ -296,21 +301,37 @@ async function putInCategories(client: PoolClient, habitId: string, refs: Catego
 }
 
 /**
+ * Locks the account's row until the transaction ends. A change that depends on the account's other habits, on how many
+ * are active or on the places they hold, takes this lock first, so two of them at once run one after the other.
+ */
+async function lockHabitList(client: PoolClient, account: Account): Promise<void> {
+  await client.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [account.id]);
+}
+
+/** Whether one more active habit would pass the free limit. Sure only while lockHabitList's lock is held. */
+async function freeLimitReached(client: PoolClient, account: Account): Promise<boolean> {
+  const { rows } = await client.query(
+    "SELECT count(*)::int AS active FROM habits WHERE account_id = $1 AND NOT archived", [account.id]);
+  return rows[0].active >= FREE_ACTIVE_HABITS;
+}
+
+/**
  * Creates a habit for the account, first in its list of today's habits (use case 1), archived habits counted, so a new
  * habit also comes before any habit restored later, and in the categories it names. Two habits may have the same name.
- * The account's row is locked while the habit takes its place, so two creations at once take two places. A name that
- * means no category of the account's refuses the habit, and nothing is created.
+ * Refused, creating nothing, when the free limit is reached, and for a name that means no category of the account's.
  */
-export async function createHabit(account: Account, habit: NewHabit): Promise<{ ok: true } | { refused: string }> {
+export async function createHabit(account: Account, habit: NewHabit): Promise<HabitChange | NoSuchCategory> {
   return transaction(async (client) => {
-    await client.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [account.id]);
+    await lockHabitList(client, account);
+    if (await freeLimitReached(client, account)) return { ok: false, reason: "free-limit" };
     const refs = await categoryRefs(client, account, habit.categories);
-    if ("refused" in refs) return refs;
+    if ("refused" in refs) return { ok: false, reason: "no-such-category", refused: refs.refused };
     const { rows } = await client.query(
-      `INSERT INTO habits (account_id, name, colour, icon, position)
-       SELECT $1, $2, $3, $4, COALESCE(MIN(position), 1) - 1 FROM habits WHERE account_id = $1
+      `INSERT INTO habits (account_id, name, colour, icon, position, created_at, creation_order)
+       SELECT $1, $2, $3, $4, COALESCE(MIN(position), 1) - 1, $5::timestamptz, COALESCE(MAX(creation_order), 0) + 1
+         FROM habits WHERE account_id = $1
        RETURNING id`,
-      [account.id, habit.name, habit.colour, habit.icon]);
+      [account.id, habit.name, habit.colour, habit.icon, now()]);
     await putInCategories(client, rows[0].id, refs);
     return { ok: true };
   });
@@ -362,7 +383,7 @@ export async function createCategory(
  */
 export async function setCategories(
   account: Account, habitId: string, names: string[],
-): Promise<HabitChange | { ok: false; reason: "no-such-category"; refused: string }> {
+): Promise<HabitChange | NoSuchCategory> {
   return transaction(async (client) => {
     const { rows } = await client.query(
       "SELECT archived FROM habits WHERE id = $1 AND account_id = $2 FOR UPDATE", [habitId, account.id]);
@@ -383,11 +404,13 @@ export function isHabitId(text: string): boolean {
 
 /**
  * Why a change to one habit was refused: the account has no such habit (or it was deleted); the habit is archived, so it
- * cannot be checked in or edited until it is restored (spec.md, "Build step 3, slice 4", point 5); or it is not
- * archived, so it cannot be deleted (rule 14).
+ * cannot be checked in or edited until it is restored (spec.md, "Build step 3, slice 4", point 5); it is not archived,
+ * so it cannot be deleted (rule 14); or the change would make one more habit active than the free version allows (rule 8).
  */
-export type HabitRefusal = "no-such-habit" | "archived" | "not-archived";
+export type HabitRefusal = "no-such-habit" | "archived" | "not-archived" | "free-limit";
 export type HabitChange = { ok: true } | { ok: false; reason: HabitRefusal };
+/** A change refused because it names a category the account does not have; `refused` is the message saying which. */
+export type NoSuchCategory = { ok: false; reason: "no-such-category"; refused: string };
 
 /** Whether the account's habit is archived, or null when the account has no such habit. */
 async function isArchived(account: Account, habitId: string): Promise<boolean | null> {
@@ -411,14 +434,72 @@ export async function editHabit(account: Account, habitId: string, choices: Habi
   return rowCount === 1 ? { ok: true } : refusalOf(account, habitId);
 }
 
-/**
- * Archives a habit, or restores it with `archived` false; either is done once, and asked again changes nothing more. The
- * habit keeps its days and its position, so restored it is back where it was among the habits around it.
- */
-export async function setArchived(account: Account, habitId: string, archived: boolean): Promise<HabitChange> {
+/** Archives a habit, which keeps its days and its position. Archiving an archived habit changes nothing. */
+export async function archiveHabit(account: Account, habitId: string): Promise<HabitChange> {
   const { rowCount } = await db().query(
-    "UPDATE habits SET archived = $3 WHERE id = $1 AND account_id = $2", [habitId, account.id, archived]);
+    "UPDATE habits SET archived = true WHERE id = $1 AND account_id = $2", [habitId, account.id]);
   return rowCount === 1 ? { ok: true } : { ok: false, reason: "no-such-habit" };
+}
+
+/**
+ * Restores an archived habit, with its days, where it was among the habits around it. Refused, changing nothing, when
+ * the free limit is reached (rule 8). Restoring a habit that is not archived changes nothing and is never refused.
+ */
+export async function restoreHabit(account: Account, habitId: string): Promise<HabitChange> {
+  return transaction(async (client) => {
+    await lockHabitList(client, account);
+    const { rows } = await client.query(
+      "SELECT archived FROM habits WHERE id = $1 AND account_id = $2 FOR UPDATE", [habitId, account.id]);
+    if (rows.length === 0) return { ok: false, reason: "no-such-habit" };
+    if (!rows[0].archived) return { ok: true };
+    if (await freeLimitReached(client, account)) return { ok: false, reason: "free-limit" };
+    await client.query("UPDATE habits SET archived = false WHERE id = $1", [habitId]);
+    return { ok: true };
+  });
+}
+
+/** The habits a user was shown to choose from, by their ids: those chosen to be active, and the others. */
+export type ActiveChoice = { chosen: string[]; others: string[] };
+
+/** Checks a request's choice of active habits: FREE_ACTIVE_HABITS chosen, and no habit named twice. */
+export function activeChoiceFrom(body: Record<string, unknown> | undefined): ActiveChoice | { refused: string } {
+  const isIdList = (value: unknown): value is string[] =>
+    Array.isArray(value) && value.every((id) => typeof id === "string");
+  const { chosen, others } = body ?? {};
+  if (!isIdList(chosen) || !isIdList(others)) {
+    return { refused: 'the body must be { "chosen": ["<id>", ...], "others": ["<id>", ...] }' };
+  }
+  if (new Set([...chosen, ...others]).size !== chosen.length + others.length) {
+    return { refused: "each habit is named once" };
+  }
+  if (chosen.length !== FREE_ACTIVE_HABITS) return { refused: `choose ${FREE_ACTIVE_HABITS} habits` };
+  return { chosen, others };
+}
+
+/**
+ * Makes the habits chosen active and archives the others, all or nothing (rule 8); each keeps its days and its position.
+ * Every active habit of the account must be named, and every habit named must be the account's: otherwise the habits
+ * have changed since the user was shown them, as after one was created in another tab, and nothing changes
+ * ("list-changed"), so that no habit the user was not shown is archived.
+ */
+export async function chooseActiveHabits(
+  account: Account, { chosen, others }: ActiveChoice,
+): Promise<{ ok: true } | { ok: false; reason: "list-changed" }> {
+  return transaction(async (client) => {
+    await lockHabitList(client, account);
+    const { rows } = await client.query(
+      "SELECT id, archived FROM habits WHERE account_id = $1 FOR UPDATE", [account.id]);
+    const named = [...chosen, ...others];
+    const stored = new Set<string>(rows.map((row) => row.id));
+    const active: string[] = rows.filter((row) => !row.archived).map((row) => row.id);
+    if (!named.every((id) => stored.has(id)) || !active.every((id) => named.includes(id))) {
+      return { ok: false, reason: "list-changed" };
+    }
+    await client.query(
+      "UPDATE habits SET archived = NOT (id = ANY($2::uuid[])) WHERE account_id = $1 AND id = ANY($3::uuid[])",
+      [account.id, chosen, named]);
+    return { ok: true };
+  });
 }
 
 /** Deletes an archived habit with all its days, for good (rule 14): the database removes its day records with it. */
@@ -445,7 +526,7 @@ export async function reorderHabits(
   account: Account, habitIds: string[],
 ): Promise<{ ok: true } | { ok: false; reason: "list-changed" }> {
   return transaction(async (client) => {
-    await client.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [account.id]);
+    await lockHabitList(client, account);
     const { rows } = await client.query(
       "SELECT id, position FROM habits WHERE account_id = $1 AND NOT archived ORDER BY position", [account.id]);
     const listed = new Set<string>(rows.map((row) => row.id));
