@@ -20,7 +20,7 @@
     "manager"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-16",
   "finished": "",
   "summary": {
@@ -41,5 +41,5 @@
     "low": 283618,
     "high": 863718
   },
-  "draft_note": "Drafted by Claude in chat on 2026-12-16 from the owner's words of 2026-12-15 ('this routing should be script not determine by agent') and written into tasks/ on his word ('write 273 in I think we should do it now', 2026-12-16). Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by Claude in chat on 2026-12-16 from the owner's words of 2026-12-15 ('this routing should be script not determine by agent') and written into tasks/ on his word ('write 273 in I think we should do it now', 2026-12-16). Set Ready by Claude in chat on 2026-12-16 on the owner's word ('set 273 ready')."
 }
