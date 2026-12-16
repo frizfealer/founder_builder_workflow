@@ -2,13 +2,14 @@
 // archived habits open when the server refuses one more active habit (rules 8 and 8a). Each page's own code runs against
 // the product, whose HTTP API it asks as a signed-in user. There is no browser here, so OpenPage below plays React for
 // the page component alone, keeping its state and running its effects; what the page holds is rendered by React itself.
+// The buttons to the payment page, which the settings and the offer share, are played the same way, by themselves.
 import { isValidElement, type ComponentType, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import ArchivedPage from "../app/archived/page";
 import { ChooseHabitsDialog } from "../app/choose-habits";
 import { ConfirmDialog } from "../app/confirm";
-import { OfferDialog } from "../app/full-version";
+import { OfferDialog, PayButtons } from "../app/full-version";
 import { NewHabitDialog, type HabitAsked } from "../app/new-habit";
 import TodayPage from "../app/page";
 import SettingsPage from "../app/settings/page";
@@ -87,8 +88,8 @@ class OpenPage {
   }
 }
 
-/** Opens a page of the product as `user`, and waits until its heading is shown. */
-async function open(page: () => ReactNode, user: Visitor): Promise<OpenPage> {
+/** Makes every request a page sends by its path go to the product as `user`'s. */
+function actAs(user: Visitor) {
   const overNetwork = fetch;
   vi.stubGlobal("fetch", async (asked: string | URL, init?: RequestInit) => {
     // The page asks by path; the visitor, which then asks the product, by whole address.
@@ -97,6 +98,11 @@ async function open(page: () => ReactNode, user: Visitor): Promise<OpenPage> {
     const answer = await user.call(init?.method ?? "GET", asked, body);
     return Response.json(answer.body, { status: answer.status });
   });
+}
+
+/** Opens a page of the product as `user`, and waits until its heading is shown. */
+async function open(page: () => ReactNode, user: Visitor): Promise<OpenPage> {
+  actAs(user);
   const opened = new OpenPage(page);
   await vi.waitFor(() => expect(opened.html()).toContain("<h1>"));
   return opened;
@@ -108,6 +114,15 @@ const NOW = "2026-03-05T12:00:00Z";
 const PRICES = ["3 US dollars a month", "20 US dollars a year"];
 const pricesOn = (page: OpenPage) => page.html().match(/\d+ US dollars[^<]*/g);
 const namesOn = async (user: Visitor) => (await user.today()).habits.map((habit) => habit.name);
+
+/** A user whose payment is made and whose event Stripe has not sent. */
+async function payingUser(habits: string[]): Promise<Visitor> {
+  const user = await newUser("offer-on-pages", NOW, habits);
+  await user.call("PUT", "/api/test/stripe", { accepts: true, sendsEvents: false });
+  const { paymentPage } = (await user.call("POST", "/api/payment", { period: "month" })).body;
+  await user.open((await user.call("POST", paymentPage)).location!);
+  return user;
+}
 
 const COOK: HabitAsked = { name: "Cook", colour: "green", icon: "book", categories: [] };
 
@@ -162,5 +177,70 @@ describe("the pages that show the full version's prices", () => {
       .toEqual(["Read", "Walk", "Water", "Stretch"]));
     expect(pricesOn(page)).toBeNull();
     expect(await namesOn(user)).toEqual(["Read", "Walk", "Water"]);
+  });
+});
+
+describe("paying from the pages", () => {
+  test.each([
+    { button: "Pay monthly", price: "3 US dollars a month" },
+    { button: "Pay yearly", price: "20 US dollars a year" },
+  ])("test_the_button_leads_to_the_payment_page_for_its_price: $button", async ({ button, price }) => {
+    const user = await newUser("offer-on-pages", NOW, []);
+    actAs(user);
+    const assign = vi.fn<(address: string) => void>();
+    vi.stubGlobal("window", { location: { assign } });
+    const buttons = new OpenPage(PayButtons);
+
+    buttons.find<{ onClick: () => void }>("button", { children: button }).onClick();
+
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledOnce());
+    expect((await user.open(assign.mock.calls[0][0])).body).toContain(price);
+    await vi.waitFor(() => expect(buttons.find("button", { children: button })).toHaveProperty("disabled", false));
+  });
+
+  test("test_a_payment_refused_says_why_and_leads_nowhere", async () => {
+    actAs(await payingUser([]));
+    const assign = vi.fn();
+    vi.stubGlobal("window", { location: { assign } });
+    const buttons = new OpenPage(PayButtons);
+
+    buttons.find<{ onClick: () => void }>("button", { children: "Pay yearly" }).onClick();
+
+    await vi.waitFor(() => expect(buttons.html()).toContain(
+      "The payment page was not opened: your payment is being confirmed, so there is no need to pay again."));
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  test("test_settings_say_the_payment_is_being_confirmed_then_that_the_account_has_the_full_version", async () => {
+    const user = await payingUser([]);
+    const page = await open(SettingsPage, user);
+    expect(page.html()).toContain("Your payment is being confirmed.");
+    expect(pricesOn(page)).toBeNull();
+    expect(page.html()).not.toContain("<button");
+
+    await user.call("PUT", "/api/test/stripe", { accepts: true });
+
+    await vi.waitFor(() => expect(page.html()).toContain("You have the full version"), { timeout: 5000 });
+    expect(pricesOn(page)).toBeNull();
+    expect(page.html()).not.toContain("<button");
+  });
+
+  test("test_one_more_habit_while_the_payment_is_being_confirmed_opens_no_offer", async () => {
+    const user = await payingUser(["Read", "Walk", "Water"]);
+    const today = await open(TodayPage, user);
+
+    expect(await today.find(NewHabitDialog).create(COOK))
+      .toBe("The habit was not created: your payment is being confirmed, so try again in a moment.");
+    expect(pricesOn(today)).toBeNull();
+
+    const [habit] = (await user.today()).habits;
+    await user.call("POST", `/api/habits/${habit.id}/archive`);
+    await user.call("POST", "/api/habits", COOK);
+    const archived = await open(ArchivedPage, user);
+    archived.find<{ onClick: () => void }>("button", { "aria-label": "Restore Read" }).onClick();
+    archived.find(ConfirmDialog).confirm();
+    await vi.waitFor(() => expect(archived.html())
+      .toContain("Read was not restored: your payment is being confirmed, so try again in a moment."));
+    expect(pricesOn(archived)).toBeNull();
   });
 });

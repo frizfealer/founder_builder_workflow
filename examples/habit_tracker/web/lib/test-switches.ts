@@ -4,8 +4,9 @@
 // failure, moves the clock or stands for a signed-in user; it never replaces a rule.
 //
 // They work only while the setting SETTING is "on", which `npm run start:local` and the tests turn on. Should the
-// setting be on in a Render service, where Render sets RENDER, every use of a switch throws. The stand-ins for Google
-// and the email service (lib/google.ts, lib/email.ts) take the place of the real ones under the same setting.
+// setting be on in a Render service, where Render sets RENDER, every use of a switch throws. The stand-ins for Google,
+// the email service and Stripe (lib/google.ts, lib/email.ts, lib/stripe.ts) take the place of the real ones under the
+// same setting.
 
 const SETTING = "HABIT_TRACKER_TEST_SWITCHES";
 

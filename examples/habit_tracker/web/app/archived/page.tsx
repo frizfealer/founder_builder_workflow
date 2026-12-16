@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import type { ActiveChoice, ArchivedView, HabitLook, TodayView } from "../../lib/habits";
 import { ChooseHabitsDialog } from "../choose-habits";
-import { overFreeLimit, Refused, send, useMessage } from "../client";
+import { awaitsPayment, overFreeLimit, Refused, send, useMessage } from "../client";
 import { ConfirmDialog } from "../confirm";
 import { OfferDialog } from "../full-version";
 import { COLOUR_HEX, HabitIcon } from "../looks";
@@ -65,6 +65,9 @@ export default function ArchivedPage() {
     } catch (error) {
       if (error instanceof Refused && error.status === 401) leaveSignedOut();
       else if (overFreeLimit(error)) setOverLimit(habit);
+      else if (action === "restore" && awaitsPayment(error)) {
+        setMessage(`${habit.name} was not restored: ${error.reason}.`);
+      }
       else setMessage(FAILURES[action](habit.name));
     } finally {
       setSaving(false);

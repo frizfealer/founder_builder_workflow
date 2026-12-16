@@ -35,5 +35,7 @@ export function refuseChange(reason: HabitRefusal): Response {
       return refuse(409, "only an archived habit can be deleted");
     case "free-limit":
       return refuse(402, `the free version allows ${FREE_ACTIVE_HABITS} active habits`);
+    case "payment-confirming":
+      return refuse(409, "your payment is being confirmed, so try again in a moment");
   }
 }

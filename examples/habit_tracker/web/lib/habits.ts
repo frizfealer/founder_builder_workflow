@@ -8,6 +8,7 @@ import {
 } from "./categories";
 import { FREE_ACTIVE_HABITS } from "./full-version";
 import { COLOURS, DRAWN_ICONS, isColour, isIcon, type Colour, type Icon } from "./habit-looks";
+import { accountVersion } from "./payment";
 import { streaksOf, type Streaks } from "./streaks";
 
 // The Habit rules (architecture notes): what the page sees of an account's habits; creating, editing, archiving,
@@ -17,8 +18,8 @@ import { streaksOf, type Streaks } from "./streaks";
 // ready-made or the account's own (use case 13; spec.md, "Build step 3, slice 5"); an archived habit keeps them.
 //
 // The free limit (rule 8): creating or restoring a habit is refused while the account has FREE_ACTIVE_HABITS active
-// habits or more. Every account is on the free version until payment is built. An account that had more when the limit
-// arrived keeps them all working.
+// habits or more, unless it has the full version (lib/payment.ts). An account that had more when the limit arrived keeps
+// them all working.
 
 const SHOWN_DAYS = 7;
 /** The week bars of the list of today's habits, one per week, weeks starting on Monday (rule 2). */
@@ -308,11 +309,19 @@ async function lockHabitList(client: PoolClient, account: Account): Promise<void
   await client.query("SELECT 1 FROM accounts WHERE id = $1 FOR UPDATE", [account.id]);
 }
 
-/** Whether one more active habit would pass the free limit. Sure only while lockHabitList's lock is held. */
-async function freeLimitReached(client: PoolClient, account: Account): Promise<boolean> {
+/**
+ * Why the account may not have one more active habit (rule 8), or null when it may. Sure only while lockHabitList's lock
+ * is held.
+ */
+async function oneMoreRefused(
+  client: PoolClient, account: Account,
+): Promise<"free-limit" | "payment-confirming" | null> {
   const { rows } = await client.query(
     "SELECT count(*)::int AS active FROM habits WHERE account_id = $1 AND NOT archived", [account.id]);
-  return rows[0].active >= FREE_ACTIVE_HABITS;
+  if (rows[0].active < FREE_ACTIVE_HABITS) return null;
+  const version = await accountVersion(account.id, client);
+  if (version === "full") return null;
+  return version === "confirming" ? "payment-confirming" : "free-limit";
 }
 
 /**
@@ -323,7 +332,8 @@ async function freeLimitReached(client: PoolClient, account: Account): Promise<b
 export async function createHabit(account: Account, habit: NewHabit): Promise<HabitChange | NoSuchCategory> {
   return transaction(async (client) => {
     await lockHabitList(client, account);
-    if (await freeLimitReached(client, account)) return { ok: false, reason: "free-limit" };
+    const refused = await oneMoreRefused(client, account);
+    if (refused) return { ok: false, reason: refused };
     const refs = await categoryRefs(client, account, habit.categories);
     if ("refused" in refs) return { ok: false, reason: "no-such-category", refused: refs.refused };
     const { rows } = await client.query(
@@ -405,9 +415,10 @@ export function isHabitId(text: string): boolean {
 /**
  * Why a change to one habit was refused: the account has no such habit (or it was deleted); the habit is archived, so it
  * cannot be checked in or edited until it is restored (spec.md, "Build step 3, slice 4", point 5); it is not archived,
- * so it cannot be deleted (rule 14); or the change would make one more habit active than the free version allows (rule 8).
+ * so it cannot be deleted (rule 14); or the change would make one more habit active than the free version allows (rule 8),
+ * "payment-confirming" when the user has already paid for the full version and it is not confirmed yet.
  */
-export type HabitRefusal = "no-such-habit" | "archived" | "not-archived" | "free-limit";
+export type HabitRefusal = "no-such-habit" | "archived" | "not-archived" | "free-limit" | "payment-confirming";
 export type HabitChange = { ok: true } | { ok: false; reason: HabitRefusal };
 /** A change refused because it names a category the account does not have; `refused` is the message saying which. */
 export type NoSuchCategory = { ok: false; reason: "no-such-category"; refused: string };
@@ -452,7 +463,8 @@ export async function restoreHabit(account: Account, habitId: string): Promise<H
       "SELECT archived FROM habits WHERE id = $1 AND account_id = $2 FOR UPDATE", [habitId, account.id]);
     if (rows.length === 0) return { ok: false, reason: "no-such-habit" };
     if (!rows[0].archived) return { ok: true };
-    if (await freeLimitReached(client, account)) return { ok: false, reason: "free-limit" };
+    const refused = await oneMoreRefused(client, account);
+    if (refused) return { ok: false, reason: refused };
     await client.query("UPDATE habits SET archived = false WHERE id = $1", [habitId]);
     return { ok: true };
   });

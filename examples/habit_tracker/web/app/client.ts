@@ -38,6 +38,11 @@ export function overFreeLimit(error: unknown): boolean {
   return error instanceof Refused && error.status === 402;
 }
 
+/** Whether one more active habit was refused only until the user's payment is confirmed. */
+export function awaitsPayment(error: unknown): error is Refused {
+  return error instanceof Refused && error.status === 409;
+}
+
 /** A status message that goes away MESSAGE_SECONDS after it was last set; the same text set again restarts its time. */
 export function useMessage(): [string | null, (text: string | null) => void] {
   // An object, not the bare text, so that the same message set twice is a new state and restarts its timer.

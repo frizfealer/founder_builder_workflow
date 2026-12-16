@@ -7,3 +7,8 @@ export function fromEnvironment(name: string): string {
   if (!value) throw new Error(`${name} is not set: the product takes it from its environment (render.yaml, DEPLOY.md)`);
   return value;
 }
+
+/** The product's own address. RENDER_EXTERNAL_URL is the one Render gives the service; a local run sets BETTER_AUTH_URL. */
+export function productAddress(): string {
+  return process.env.BETTER_AUTH_URL || fromEnvironment("RENDER_EXTERNAL_URL");
+}

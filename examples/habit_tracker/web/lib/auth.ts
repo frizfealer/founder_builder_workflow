@@ -3,7 +3,7 @@ import { genericOAuth } from "better-auth/plugins/generic-oauth";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { db } from "./db";
 import { sendEmail } from "./email";
-import { fromEnvironment } from "./environment";
+import { fromEnvironment, productAddress } from "./environment";
 import { GOOGLE, googleSignIn } from "./google";
 import { log } from "./log";
 
@@ -20,8 +20,7 @@ const SIGN_IN_DAYS = 30;
 const BASE_PATH = "/api/auth";
 
 function createAuth() {
-  // RENDER_EXTERNAL_URL is the address Render gives the service; a local run sets BETTER_AUTH_URL.
-  const baseURL = process.env.BETTER_AUTH_URL || fromEnvironment("RENDER_EXTERNAL_URL");
+  const baseURL = productAddress();
   return betterAuth({
     appName: "Habit tracker",
     baseURL,
