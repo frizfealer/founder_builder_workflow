@@ -16,6 +16,8 @@ write a ticket.
   `{"id": <id>, "soft": false}`. A ticket with no blockers has `[]`.
 - **Acceptance criteria:** go in `done_means` as numbered lines, `(1) ... (2) ...`, each an
   end state a script or a reviewer can check.
+  No line asks for `tasks.py lint` or for a folder's `verify.txt` commands in general:
+  `checks.py verify` runs both for every task.
 - **Title and what to build:** the title goes in `title`; "what to build" goes in `item`, one
   sentence of the behaviour the ticket makes work.
 - **Summary:** it carries the six-part `summary` (why, what, outcome, scope, risk, cost) to the
