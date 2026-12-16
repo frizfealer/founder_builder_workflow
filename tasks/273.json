@@ -1,0 +1,45 @@
+{
+  "id": 273,
+  "title": "Manager: the verify script, not the manager's reading, decides which commands run: no repeated check, no other folders' lists, no trial merge on an unchanged working branch",
+  "item": "Move five choices the manager made by reading prose in the run of tasks 261 to 264 into `checks.py`, `tasks.py lint` and one sentence each of the manager's pages, so a later run cannot make them differently.",
+  "motivation": "In the run of 2026-12-15 (tasks 261 to 264) the manager's own reading cost time three times: 16 minutes of 13 commands of folders task 261 did not touch, because a done line named every folder's verify.txt; about 3 minutes in task 262 because the builder's check equalled a listed command and the scenarios ran twice (also seen in the records of 240, 243, 245, 251, 261); and a stop that needed the owner because the manager's `cd` into a work folder stayed in effect. The owner's direction (2026-12-15): routing is decided by code, not by an agent.",
+  "notes": "From the thread 'Find what slows manage runs'. The done line was reworded in the 11 tasks not yet started (commit 8913531); this task makes the rule hold for tasks written later. The manager already skipped the trial merge in that run on the owner's word, with the condition written in line (5). Line (4)'s sentence in commands/manage.md is held word for word by tests/test_skill_text.py; change both together. agents/reviewer.md is not touched (eval/manage-reviewer watches it). Matching in line (1) uses the same rule as task 257's `reviewer-commands` (same folder, split at `&&`, a command with a pipe, `;`, brackets or `$` counts only whole).",
+  "depends_on": [],
+  "source_chat": "Claude project thread 'Find what slows manage runs', 2026-12-15",
+  "done_means": "(1) `checks.py verify` does not run a given check a second time when every part of it is a command of the lists it already runs, in the same folder; the record says which listed command stands for it. A check that differs in any part runs whole. (2) `checks.py verify` runs `tasks.py lint` once in every pass and records it like any command. (3) `tasks.py lint` fails for a task with status Proposed, Ready or Backlog whose done_means tells an agent to run the commands of folders' verify.txt lists in general (the old sentence and 'every command of every verify.txt'), and says to name the commands `checks.py verify` runs; a line naming one folder's list or one command passes. If an open task fails the new rule, the builder reports it and does not edit it. (4) commands/manage.md's sentence that a skill's or eval folder's verify.txt command is not the reviewer's also names a product folder's, and says the manager never changes folder with `cd` into a work folder but passes its path or uses `git -C`. (5) `checks.py try-merge` exits 0 without running any command, and prints why, when `git diff --name-only` from the branch's cut point to the working branch names only files under tasks/; with any other file it runs as today. The merge hook's demand for a verify pass on the branch's last commit is unchanged. (6) New tests cover each of (1), (2), (3) and (5), with a case that must still run or still fail for each; the replay test of task 257 still gives 7 of 31; no existing manager test is removed, and each altered one is named in the report. (7) tasks.py lint passes and the commands `checks.py verify` runs for the task's branch pass.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [
+    ".claude/skills/manage/"
+  ],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "manager"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-16",
+  "finished": "",
+  "summary": {
+    "why": "Three stops or delays in one run came from the manager deciding by reading text what to run and where.",
+    "what": [
+      "The verify script skips a builder's check that repeats a listed command.",
+      "The verify script always runs the task lint.",
+      "Lint refuses an open task that tells agents to run every folder's test list.",
+      "The manager's page names product folders and forbids `cd` into a work folder.",
+      "The trial merge is skipped when only tasks/ files changed on the working branch."
+    ],
+    "outcome": "About 3 to 7 minutes less per habit tracker task, and no 16 minute detour or folder stop.",
+    "scope": "The manager's scripts, tests and pages only. No product code, no reviewer page.",
+    "risk": "Medium. A wrong match in (1) or (5) would skip a check that was needed; each has a must-still-run test.",
+    "cost": "Guess 283,618 to 863,718 agent tokens, from the manager tasks so far; 257 used 1,047,422."
+  },
+  "token_guess": {
+    "low": 283618,
+    "high": 863718
+  },
+  "draft_note": "Drafted by Claude in chat on 2026-12-16 from the owner's words of 2026-12-15 ('this routing should be script not determine by agent') and written into tasks/ on his word ('write 273 in I think we should do it now', 2026-12-16). Proposed: every field is a draft until the owner sets Ready."
+}
