@@ -82,6 +82,9 @@ order 4, 6, 5, 7, 8. The steps keep their numbers, because other pages name them
 with the payment provider in test mode, so it takes money from no one, and no stranger is invited
 at step 4.
 
+Deleting an account, rule 9, is put off (owner, 2026-12-16): it is not built with step 4, and is
+built before a stranger is invited.
+
 ### Build step 3, slice 1: creating habits and the main screen
 
 Owner, 2026-12-12, in answer to task 234's six questions.
