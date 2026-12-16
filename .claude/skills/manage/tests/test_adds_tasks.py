@@ -219,10 +219,11 @@ def test_try_merge_settles_the_clash_of_ids_and_leaves_the_worktree_clean(sliced
     tree = sliced.path / checks.WORKTREES / "task-001"
     sliced.git("worktree", "add", "-q", str(tree), "task/001")
     gain_task_3(sliced)
+    sliced.change_work()
     lint = f"{sys.executable} {SKILL / 'scripts/tasks.py'} lint"
     seen = "grep -q 'Another branch' tasks/003.json && grep -q '\"Slice 5\"' tasks/006.json"
     code, msg = checks.check_try_merge(sliced.path, 1, tree, [lint, seen], base=BASE)
-    assert code == 0, msg
+    assert code == 0 and "(2 command(s))" in msg, msg
     assert checks.git(tree, "status", "--porcelain", "--untracked-files=all").stdout == ""
     assert not (tree / "tasks/006.json").exists()
 

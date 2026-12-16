@@ -64,7 +64,7 @@ def test_verify_prints_end_of_output_and_passes(skills, tmp_path):
     assert "alpha's commands" not in msg
     given = msg.split("[given] exit 0: seq 1 50")[1]
     assert "    50" in given and "    31" in given and "    30\n" not in given
-    assert msg.splitlines()[-1] == "verify: pass, every command exits 0 (3 command(s))"
+    assert msg.splitlines()[-1] == "verify: pass, every command exits 0 (4 command(s))"  # one is the task lint
 
 
 @pytest.mark.parametrize("how", ["changed", "deleted"])
@@ -149,7 +149,7 @@ def test_verify_runs_the_eval_folders_list_when_only_eval_changes(skills, tmp_pa
     assert code == 0, msg
     assert f"skill folders the diff touches: {'beta' if also_skill else 'none'}" in msg
     assert "eval folders the diff touches: agent-spec" in msg
-    assert re.findall(r"^\[.*\] exit 0: (.*)$", msg, re.M) == [GRADER_TESTS]
+    assert re.findall(r"^\[.*\] exit 0: (.*)$", msg, re.M) == [GRADER_TESTS, checks.TASK_LINT]
     assert "1 passed" in msg
 
 
@@ -166,7 +166,8 @@ def test_verify_runs_the_reviewer_evals_suite_when_its_folder_changes(skills, tm
     code, msg = verify(skills, name, path)
     assert code == 0, msg
     assert "eval folders the diff touches: manage-reviewer" in msg
-    assert re.findall(r"^\[(.*)\] exit 0: (.*)$", msg, re.M) == [("eval/manage-reviewer", REVIEWER_EVAL_TESTS)]
+    assert re.findall(r"^\[(.*)\] exit 0: (.*)$", msg, re.M) == [
+        ("eval/manage-reviewer", REVIEWER_EVAL_TESTS), (checks.EVERY_PASS, checks.TASK_LINT)]
     assert "1 passed" in msg
 
 

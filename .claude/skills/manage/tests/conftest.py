@@ -11,6 +11,9 @@ sys.path.insert(0, str(SKILL / "scripts"))
 
 BASE = "work"
 TAGS = ["manager", "repo"]
+# The tasks.py of the throwaway repo, for the lint checks.py verify runs in every pass; a test that
+# needs the real lint copies the real script over it.
+TASK_LINT_STAND_IN = "print('lint stand-in')\n"
 
 
 def task(task_id, status="Ready", may_edit=(), depends_on=(), priority="medium"):
@@ -45,6 +48,11 @@ class Repo:
         self.git("add", "-A")
         self.git("commit", "-q", "-m", message)
 
+    def change_work(self):
+        """A commit on the working branch outside tasks/, without which try-merge runs nothing (task 273)."""
+        self.write("other.txt", "another task's work\n")
+        self.commit("work outside tasks/")
+
     def merge_task(self, task_id):
         """One task branch with one commit, merged into BASE the way the manager merges."""
         branch = f"task/{task_id}"
@@ -75,6 +83,7 @@ def repo(tmp_path, monkeypatch):
     dst.mkdir(parents=True)
     shutil.copy(SKILL / "protected-paths.txt", dst)
     (dst / "limits.json").write_text(json.dumps({"task_merges_per_review": 10, "tasks_at_once": 2}))
+    r.write(".claude/skills/manage/scripts/tasks.py", TASK_LINT_STAND_IN)
     r.write("DECISIONS.md", "# Decisions\n")
     r.write("eval/agent-spec/results/run-1/trial.json", '{"score": 1}\n')
     r.write("eval/agent-spec/EXPERIMENTS.md", "# Experiments\n")

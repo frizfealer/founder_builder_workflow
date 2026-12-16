@@ -17,8 +17,8 @@ CAFE = "examples/cafe_reservation_agent"
 
 
 def ran(msg):
-    """(label, command) of each command the message shows run."""
-    return re.findall(r"^\[(.*)\] exit \S+: (.*)$", msg, re.M)
+    """(label, command) of each command the message shows run, but for the task lint of every pass."""
+    return [r for r in re.findall(r"^\[(.*)\] exit \S+: (.*)$", msg, re.M) if r[0] != checks.EVERY_PASS]
 
 
 @pytest.fixture

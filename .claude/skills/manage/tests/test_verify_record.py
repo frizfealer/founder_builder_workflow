@@ -60,11 +60,11 @@ def test_verify_records_failed_when_a_command_fails(run, tmp_path):
     assert checks.verify_record(run.path, 1) == (tip(run, name), "failed")
 
 
-def test_verify_records_passed_with_no_command_to_run(run, tmp_path):
-    """Should record passed when the diff touches no skill folder and no command is given, so verify ran with nothing to run."""
+def test_verify_records_passed_with_the_task_lint_alone(run, tmp_path):
+    """Should record passed when the diff touches no skill folder and no command is given."""
     name, path = branch(run, tmp_path, {"notes.txt": "n\n"})
     code, msg = verify(run, 1, name, path)
-    assert code == 0 and "(0 command(s))" in msg, msg
+    assert code == 0 and "(1 command(s))" in msg and checks.TASK_LINT in msg, msg
     assert checks.verify_record(run.path, 1) == (tip(run, name), "passed")
 
 
