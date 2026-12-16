@@ -151,7 +151,8 @@ to him (the gap rule, section (e)).
 1. An "Edit" control on each row of the main screen opens the habit form, which has a button
    "Archive". A link "Archived habits" beside "History" opens a page that lists the archived
    habits, each with "Restore" and "Delete". The reference app's screen per habit and its
-   settings page are not built now; they are a matter for the look round after step 3.
+   settings page are not built now; they are a matter for the look round after step 3. The
+   settings page is now built at step 4 (owner, 2026-12-15; "Build step 4" below, point 1).
 2. Restoring asks for a confirmation, as the reference app does. Deleting asks for one too and
    says it cannot be undone (rule 14).
 3. A restored habit comes back in the place it had in the list.
@@ -172,6 +173,23 @@ point 3.
 3. A category's name is required and has up to 30 characters. A name the user already has, or
    one of the twelve, in any case, picks that category instead of making a second.
 4. Choosing a category does not narrow the history view.
+
+### Build step 4: payment and the free limit
+
+Owner, 2026-12-15, in answer to the questions of tasks 261 (point 1), 263 (point 2) and 266
+(points 3 and 4). He said yes to all four.
+
+1. A page "Settings" of its own is built now, opened by a link "Settings" beside "History" and
+   "Archived habits". It holds the "full version" row with the two prices (rule 8a), then "Manage
+   payment" (point 4) and "Delete account" (rule 9), each with the slice that builds it. The time
+   zone and "Sign out" stay at the foot of the main screen.
+2. The payment page is Stripe's own: the user goes to Stripe, pays and comes back, so no card
+   number reaches our page or our server.
+3. A payment counts as lapsed (rule 7) when Stripe has stopped trying the card, not at the first
+   failed charge. Until then the user keeps the full version.
+4. A paying user cancels, or changes their card, through a button "Manage payment" in Settings,
+   which opens Stripe's own page for it. A cancellation takes effect at the end of the period
+   already paid (rule 7).
 
 ## (b) Differences on purpose from the reference app
 
