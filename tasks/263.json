@@ -13,7 +13,7 @@
   "priority": "high",
   "tags": ["examples", "implementation"],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-15",
   "finished": "",
   "summary": {
@@ -32,5 +32,5 @@
     "cost": "One builder run and one review, no Claude API calls. A guess of 405,552 to 682,701 agent tokens, the middle half of the 39 finished tasks tagged implementation from 150 on (median 573,638); expect the top, since it is the first task that reaches a payment provider."
   },
   "token_guess": {"low": 405552, "high": 682701},
-  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready, after he answers Q2 on the spec page."
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready, after he answers Q2 on the spec page. Q2 is answered in spec.md, 'Build step 4', point 2. Set Ready on the owner's word in chat on 2026-12-15 ('set tasks 261 to 264 to ready')."
 }

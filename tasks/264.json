@@ -13,7 +13,7 @@
   "priority": "high",
   "tags": ["bdd", "examples", "implementation"],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-15",
   "finished": "",
   "summary": {
@@ -28,5 +28,5 @@
     "cost": "One builder run and one review, no Claude API calls. A guess of 370,177 to 990,916 agent tokens, the middle half of the 27 finished tasks tagged bdd from 150 on (median 730,023)."
   },
   "token_guess": {"low": 370177, "high": 990916},
-  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-15 ('set tasks 261 to 264 to ready')."
 }
