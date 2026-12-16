@@ -156,8 +156,7 @@ RUNS_TO_TICKETS = re.compile(r"(?<!\bcan )(?<!\bto )\b(?:runs?|running|starts?|s
                              r"|(?<!\bcan )\bcut(?:s|ting)?\s+(?:\S+\s+){0,8}?into\s+slices\b", re.I)
 
 # The wordings lint refuses in the done_means of a task not yet started; references/task-fields.md, "The
-# commands a done line names", has the reason. The list is closed: a line in any other words passes, and
-# a wording joins it only after a run shows it did harm (owner, 2026-12-16).
+# commands a done line names", has the reason and the rule for adding a wording.
 EVERY_LIST_WORDINGS = (
     "the commands of each skill's, eval folder's and product folder's verify.txt",
     "every command of every verify.txt",

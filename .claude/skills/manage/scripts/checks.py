@@ -1751,7 +1751,8 @@ def check_try_merge(repo, task_id, worktree, commands, base=WORKING_BRANCH):
     When base changed only files under TASKS_DIR since the branch was cut (changed_since_cut), 0 with
     no trial merge and no command: outside TASKS_DIR the real merge gives the files the commands passed
     on. A command that reads TASKS_DIR, as TASK_LINT does, may still give another result after the real
-    merge; that is accepted (task 273), and the lint that opens the next run shows it."""
+    merge; that is accepted (task 273). A lint problem shows in the lint that opens the next run; nothing
+    in that step shows another command's failure."""
     state = run_state(repo)
     commit, runs = recorded_runs(repo, task_id)
     on_head = commit == git(worktree, "rev-parse", "HEAD").stdout.strip()
