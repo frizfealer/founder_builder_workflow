@@ -141,7 +141,16 @@ export type Period = keyof typeof payButtons;
 
 /** A price as every screen shows it (test-handover.md, "Where a price is shown"). */
 export function priceText(usDollars: number, period: Period): string {
-  return `${usDollars} US dollars a ${period}`;
+  return priceWith(String(usDollars), period);
+}
+
+/** Matches a text that is `priceText` of any amount for `period`, and nothing else. */
+export function anyPriceText(period: Period): RegExp {
+  return new RegExp(`^${priceWith(String.raw`\S+`, period)}$`);
+}
+
+function priceWith(amount: string, period: Period): string {
+  return `${amount} US dollars a ${period}`;
 }
 
 /** The names of the stand-in's payment page, as test-handover.md ("The payment page") gives them. */
@@ -694,7 +703,7 @@ export class SettingsScreen {
     return screen;
   }
 
-  /** Clicks the button of the price for `period`, which takes this tab to the payment page. */
+  /** Does not wait for the payment page to be shown in this tab: the caller does, before it uses what this gives back. */
   async openPaymentPage(period: Period): Promise<PaymentPage> {
     await this.page.getByRole('button', { name: payButtons[period], exact: true }).click();
     return new PaymentPage(this.page);

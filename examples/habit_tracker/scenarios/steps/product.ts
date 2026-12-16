@@ -39,7 +39,10 @@ export const CLOCK_MAY_MOVE_ON_DAYS = 28;
 /** The most active habits an account on the free version can have (spec.md, rule 8). */
 const FREE_ACTIVE_HABITS = 3;
 
-/** What a user has, as `GET /api/payment` answers it; `confirming` is paid, with Stripe's event not arrived yet. */
+/**
+ * What a user has, as `GET /api/payment` answers it. A user who has just paid can still be `free`: test-handover.md,
+ * "The payment being confirmed", says from when they are `confirming`.
+ */
 export type Version = 'free' | 'confirming' | 'full';
 
 /** A Google account the stand-in for Google confirms (test-handover.md, "Signing in with Google"). */
@@ -51,8 +54,9 @@ export type Email = { to: string; subject: string; text: string };
 /**
  * The product under test, with its test switches and its stand-ins for Google, the email service and Stripe, reached
  * over the HTTP API test-handover.md gives. They act for no one, so they need no sign-in. `live` is true for the
- * deployed product, whose clock cannot move and which has no test switch and no stand-in (AD-5): those requests answer
- * 404 there, so step code leaves them out on the live product. What a user reads and changes goes through `UserApi`.
+ * deployed product, whose clock cannot move and which has no test switch and no stand-in (test-handover.md, "The live
+ * product"): those requests answer 404 there, so step code leaves them out on the live product. What a user reads and
+ * changes goes through `UserApi`.
  */
 export class Product {
   constructor(

@@ -1,4 +1,4 @@
-// Givens and Whens of paying for the full version ("Build step 4", point 2), in
+// Givens and Whens of paying for the full version (spec.md, "Build step 4", point 2), in
 // features/07-sign-in-payment-free-limit.feature. The Thens are in thens/payment.ts.
 import { Given, When, needsTestSwitches } from './fixtures';
 import type { Price } from './parameters';

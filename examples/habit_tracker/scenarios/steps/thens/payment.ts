@@ -6,6 +6,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { Then, type Visitor } from '../fixtures';
 import {
   SettingsScreen,
+  anyPriceText,
   newHabitNames,
   offerNames,
   payButtons,
@@ -19,13 +20,53 @@ import type { HabitTracker } from '../tracker';
 
 const PERIODS = Object.keys(payButtons) as Period[];
 
-/** Words that offer the full version for one payment, whether or not they name an amount. */
-const LIFETIME = /life[ -]?time|for life|for ?ever|one[ -](?:time|off)|\bonce\b|(?:single|one) payment/i;
+/**
+ * Words that offer the full version for one payment, whether or not they name an amount. "Once" counts only as how often
+ * the user pays ("pay once", "buy it once"), not as "at once", "once you pay" or "pay once a month". The words for a
+ * lifetime count wherever they stand, so "your habits are kept for ever" is taken for an offer too.
+ */
+const LIFETIME = new RegExp(
+  [
+    'life[ -]?time|for life|for ?ever|one[ -](?:time|off)|once and for all',
+    String.raw`\b(?:pay|paid|payment|buy|bought|purchased?|charged?) (?:(?:it|for it|just|only) )?once\b(?! (?:a|per|each|every|you|we|it|the|your)\b)`,
+    String.raw`\b(?:single|one) payment\b(?! (?:a|per|each|every|page)\b)`,
+  ].join('|'),
+  'i',
+);
+
+/** Where a number of its own starts: not inside a longer number, and not after a currency sign, as the "5" of "€5". */
+const NUMBER_START = String.raw`(?<![\d.,\p{Sc}]|\p{Sc} )`;
+const MONTH =
+  '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
+const DAY_OF_MONTH = String.raw`(?:0?[1-9]|[12]\d|3[01])(?:st|nd|rd|th)?`;
+/** "5 March 2027", "March 5, 2027", each with or without its year, "March 2027" and "2027-03-05". */
+const DATE = new RegExp(
+  [
+    String.raw`${NUMBER_START}${DAY_OF_MONTH} ${MONTH}\b(?:,? \d{4}\b)?`,
+    String.raw`\b${MONTH} (?:\d{4}|${DAY_OF_MONTH}(?:,? \d{4})?)\b`,
+    String.raw`\b\d{4}-\d{2}-\d{2}\b`,
+  ].join('|'),
+  'gu',
+);
+/** A number of something that is not money: "3 active habits", "14 days", "a 30-day trial", "44%". */
+const COUNT = new RegExp(
+  String.raw`${NUMBER_START}\d+(?:[.,]\d+)*(?: ?%|(?:[ -](?:active|archived|more|free|full|whole))?[ -](?:habits?|categor(?:y|ies)|check-ins?|minutes?|hours?|days?|weeks?|months?|years?)\b)`,
+  'giu',
+);
+
+/** An amount in figures, with or without a currency, or in words with a common currency ("sixty US dollars"). */
+const AMOUNT =
+  /\d+(?:[.,]\d+)*|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[a-z]+teen|[a-z]+ty|hundred|thousand|few)(?: US)? (?:dollars?|euros?|pounds?|USD|EUR|GBP)\b/giu;
+
+/** Matches an amount paid each `period`: "3 US dollars a month", "$3/month", "3 US dollars monthly". */
+function amountEach(period: Period): RegExp {
+  return new RegExp(String.raw`\d[^\d|\n.]{0,25}?(?:(?:\b(?:a|per|each|every) |/ ?)${period}\b|\b${period}ly\b)`, 'i');
+}
 
 /**
- * What the area shows in words, with what a screen reader or a tooltip adds to it, each run of spaces as one. Content
- * drawn by a style sheet or in a picture escapes it. A copy of `wordsShown` in free-limit.ts, which is not exported
- * there.
+ * A copy of `wordsShown` in free-limit.ts, which says what it gives and what escapes it; this folder is append-only, so
+ * that file cannot be changed to export it. Here each run of spaces is one space, and a new line or a tab stays, so
+ * that a number at the end of a line does not count what the next line begins with.
  */
 async function wordsShown(area: Locator): Promise<string> {
   const words = await area.evaluate((root) => {
@@ -34,19 +75,28 @@ async function wordsShown(area: Locator): Promise<string> {
     const added = shown.flatMap((el) => attributes.map((name) => el.getAttribute(name) ?? '')).filter((text) => text !== '');
     return [(root as HTMLElement).innerText, ...added].join(' | ');
   });
-  return words.replace(/\s+/g, ' ');
+  return words.replace(/[^\S\n\t]+/g, ' ');
+}
+
+function withoutDatesAndCounts(words: string): string {
+  return words.replace(DATE, ' | ').replace(COUNT, ' | ');
 }
 
 /**
- * What could be a price in the area besides `prices`: every number that does not count habits, in any currency or none,
- * and every currency sign or common currency word. An amount in words with no such currency word ("sixty zloty")
- * escapes it.
+ * The amounts in the area besides `prices`: every number that is no date and counts nothing COUNT names, in any currency
+ * or none, since a currency may be one this file does not know. So a number of anything else ("2 devices") is taken for
+ * a price. An amount in words with no currency AMOUNT names ("sixty zloty") escapes it.
  */
 async function otherPrices(area: Locator, prices: string[]): Promise<string[]> {
   let words = await wordsShown(area);
-  for (const price of prices) words = words.replaceAll(price, ' ');
-  words = words.replace(/\b\d+ (?:active )?habits?\b/g, ' ');
-  return words.match(/\d+(?:[.,]\d+)*|\p{Sc}|\b(?:dollars?|euros?|pounds?|USD|EUR|GBP)\b/giu) ?? [];
+  for (const price of prices) words = words.replaceAll(price, ' | ');
+  return withoutDatesAndCounts(words).match(AMOUNT) ?? [];
+}
+
+/** The periods for which the area shows a price, whatever its amount and currency. */
+async function periodsWithPrice(area: Locator): Promise<Period[]> {
+  const words = withoutDatesAndCounts(await wordsShown(area));
+  return PERIODS.filter((period) => amountEach(period).test(words));
 }
 
 function offerIn(page: Page): Locator {
@@ -57,7 +107,7 @@ function offerIn(page: Page): Locator {
 async function offeredPrice(offer: Locator, period: Period): Promise<string> {
   const price = offer
     .getByRole('list', { name: offerNames.prices, exact: true })
-    .getByText(new RegExp(`^\\S+ US dollars a ${period}$`));
+    .getByText(anyPriceText(period));
   await expect(price, `the offer's price a ${period}`).toBeVisible();
   return (await price.innerText()).trim();
 }
@@ -143,9 +193,14 @@ Then('the user has the full version', async ({ tracker }) => {
   await tracker.inNewTab(async (page) => {
     await page.goto(SettingsScreen.path);
     const fullVersion = page.getByRole('region', { name: settingsNames.fullVersion, exact: true });
-    await expect(fullVersion.getByText(settingsNames.hasFullVersion, { exact: true })).toBeVisible();
-    expect(await otherPrices(fullVersion, []), 'the prices still shown to a user who has paid').toEqual([]);
-    await expect(fullVersion.getByRole('button'), 'the buttons still shown to a user who has paid').toHaveCount(0);
+    // Not exact, so that the same paragraph may say more, such as until when the user has paid.
+    await expect(fullVersion.getByText(settingsNames.hasFullVersion)).toBeVisible();
+    // Only what offers the full version is refused: a paying user may be shown other buttons, dates and the price they pay.
+    for (const period of PERIODS) {
+      const payButton = page.getByRole('button', { name: payButtons[period], exact: true });
+      await expect(payButton, `"${payButtons[period]}", still shown to a user who has paid`).toHaveCount(0);
+    }
+    expect(await periodsWithPrice(fullVersion), 'both prices, still shown to a user who has paid').not.toEqual(PERIODS);
   });
 });
 
