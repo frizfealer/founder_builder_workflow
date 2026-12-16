@@ -20,11 +20,9 @@ describe("the offer to pay", () => {
     expect(page).not.toMatch(/lifetime|once|for ever/i);
   });
 
-  test("test_can_be_closed_and_leads_to_no_payment_page_yet", () => {
-    const page = offer(true);
-
-    expect(page.match(/<button.*?<\/button>/g)).toEqual(["<button>Not now</button>"]);
-    expect(page).not.toContain("<a ");
+  test("test_has_a_button_for_each_price_and_one_to_close_it", () => {
+    expect([...offer(true).matchAll(/<button[^>]*>(.*?)<\/button>/g)].map((match) => match[1]))
+      .toEqual(["Pay monthly", "Pay yearly", "Not now"]);
   });
 
   test("test_no_price_is_on_the_page_while_the_offer_is_closed", () => {

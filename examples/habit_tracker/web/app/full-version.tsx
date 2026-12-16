@@ -1,12 +1,19 @@
 "use client";
 
-import { FREE_ACTIVE_HABITS, FULL_VERSION_PRICES } from "../lib/full-version";
+import { useEffect, useState } from "react";
+import { FREE_ACTIVE_HABITS, FULL_VERSION_PRICES, type PricePeriod } from "../lib/full-version";
+import { Refused, send } from "./client";
 import { ModalDialog } from "./new-habit";
 
-// The full version and its two prices, shown in two places only: the offer to pay, here, and the settings
-// (app/settings/page.tsx; rule 8a).
+// The full version, its two prices and the buttons to the payment page, shown in two places only: the offer to pay,
+// here, and the settings (app/settings/page.tsx; rule 8a).
 
-export function FullVersion() {
+type Paying = {
+  /** Called when the server opens no payment page because the user has paid already, as in another tab. */
+  onAlreadyPaid?: () => void;
+};
+
+export function FullVersion({ onAlreadyPaid }: Paying) {
   return (
     <>
       <p>
@@ -18,6 +25,49 @@ export function FullVersion() {
           <li key={period}>{`${dollars} US dollars a ${period}`}</li>
         ))}
       </ul>
+      <PayButtons onAlreadyPaid={onAlreadyPaid} />
+    </>
+  );
+}
+
+export function PayButtons({ onAlreadyPaid }: Paying) {
+  const [opening, setOpening] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  // On "Back" from the payment page the browser may show this page as it kept it, its buttons still disabled.
+  useEffect(() => {
+    const shown = ({ persisted }: PageTransitionEvent) => {
+      if (persisted) setOpening(false);
+    };
+    window.addEventListener("pageshow", shown);
+    return () => window.removeEventListener("pageshow", shown);
+  }, []);
+
+  async function pay(period: PricePeriod) {
+    setProblem(null);
+    setOpening(true);
+    try {
+      const { paymentPage } = await send<{ paymentPage: string }>("POST", "/api/payment", { period });
+      // The buttons stay disabled while the payment page loads: a second click would close it.
+      window.location.assign(paymentPage);
+    } catch (error) {
+      const reason = error instanceof Refused && [401, 409].includes(error.status) ? error.reason : null;
+      setProblem(`The payment page was not opened${reason ? `: ${reason}.` : ". Please try again."}`);
+      setOpening(false);
+      if (error instanceof Refused && error.status === 409) onAlreadyPaid?.();
+    }
+  }
+
+  return (
+    <>
+      <div className="pay">
+        {FULL_VERSION_PRICES.map(({ period }) => (
+          <button key={period} type="button" className="primary" disabled={opening} onClick={() => pay(period)}>
+            {`Pay ${period}ly`}
+          </button>
+        ))}
+      </div>
+      <p className="problem" role="alert">{problem}</p>
     </>
   );
 }

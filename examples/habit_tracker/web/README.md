@@ -10,8 +10,8 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
   `app/categories.tsx`, the categories' icons, the row that shows one category's habits, and the form's categories;
   `app/history/page.tsx` and `app/history-sheet.tsx`, the history view in the look of version B;
   `app/archived/page.tsx`, the list of archived habits, which restores and deletes them after `app/confirm.tsx`'s
-  question; `app/full-version.tsx`, the full version's prices and the offer to pay; `app/choose-habits.tsx`, the list to
-  choose which habits stay active from; `app/settings/page.tsx`, the settings; `app/sign-in.tsx` the sign-in screen; `app/client.ts`, how the pages ask the API. They hold no rule and
+  question; `app/full-version.tsx`, the full version's prices, the buttons to the payment page and the offer to pay;
+  `app/choose-habits.tsx`, the list to choose which habits stay active from; `app/settings/page.tsx`, the settings; `app/sign-in.tsx` the sign-in screen; `app/client.ts`, how the pages ask the API. They hold no rule and
   show only what the API answered.
 - `app/api/`: the HTTP API, the only way to the rules, for the page now and an iOS app later; `app/api/auth/` is
   Better Auth's, and `app/api/test/` holds the switches and stand-ins only a local or test run has;
@@ -20,6 +20,8 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
   only through `withAccount`, which answers 401 with no one signed in.
 - `lib/auth.ts`: sign-in with Better Auth, and its rules (a link's 15 minutes, a sign-in's 30 days); its log lines.
 - `lib/google.ts`, `lib/email.ts`: the adapters for Google sign-in and the email service (Resend), each with its stand-in.
+- `lib/payment.ts`: paying for the full version, on one payment page at a time, and whether an account has it, which only
+  Stripe's events change (AD-7); its log lines. `lib/stripe.ts`: the adapter for Stripe; `lib/stripe-stand-in.ts`: its stand-in.
 - `lib/environment.ts`: the secrets, taken from the environment only; `lib/log.ts`: a log line.
 - `lib/habits.ts`: the habit rules: creating, editing, archiving, restoring, deleting and ordering a habit and its place
   in the list, the free limit (rule 8), the week bars, the pages of the history view, which days can be changed (rule 4), and every write of a
@@ -27,8 +29,8 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
   current and best streak (rules 3 and 13), which `lib/habits.ts` gives with each habit; `lib/habit-looks.ts`: the colours and icons a habit may take, which the page loads too;
   `lib/categories.ts`: the twelve ready-made categories, when two names are one, and the habits of one category, which
   the page loads too; `lib/habits.ts` stores a user's own categories and a habit's.
-- `lib/full-version.ts`: how many active habits the free version allows, and the full version's two prices, which the
-  page loads too.
+- `lib/full-version.ts`: how many active habits the free version allows, the full version's two prices, and the versions
+  an account may be on, which the page loads too.
 - `lib/clock.ts`: the one clock (AD-5); `lib/days.ts`: a day as `YYYY-MM-DD`; `lib/db.ts`: the database, and a
   transaction on it.
 - `lib/test-switches.ts`: what only a local or test run has: the clock's guard, a check-in forced to fail, acting

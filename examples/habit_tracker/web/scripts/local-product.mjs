@@ -1,7 +1,7 @@
 // The product started locally, as `npm run start:local` and the tests start it: a production build, a fresh database
 // (AD-4), the tables made by the same migration command Render runs before each deploy, and the server on the given
-// port with every test switch on and the stand-ins for Google and the email service in place of the real ones
-// (lib/test-switches.ts). Each start signs sessions with a new random secret, so no secret is kept anywhere.
+// port with every test switch on and the stand-ins in place of the real systems (lib/test-switches.ts). Each start
+// signs sessions with a new random secret, so no secret is kept anywhere.
 //
 //     const product = await startProduct({ port: 3000 });   // { baseUrl, databaseUrl, stop }
 //     await product.stop();                                  // stops the server and throws the database away
@@ -25,6 +25,14 @@ import { startFreshDatabase } from "./fresh-database.mjs";
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BIN = join(WEB, "node_modules", ".bin");
 const STARTUP_SECONDS = 60;
+
+/** What the product takes from its environment to reach Stripe, as the stand-in for Stripe has it. None is a key. */
+export const STRIPE_STAND_IN_ENV = {
+  STRIPE_SECRET_KEY: "sk_test_stand_in",
+  STRIPE_WEBHOOK_SECRET: "stand-in",
+  STRIPE_PRICE_MONTHLY: "price_stand_in_monthly",
+  STRIPE_PRICE_YEARLY: "price_stand_in_yearly",
+};
 
 function npmRun(script, env) {
   const result = spawnSync("npm", ["run", script], { cwd: WEB, env, encoding: "utf8" });
@@ -60,6 +68,7 @@ export async function startProduct({ port, testSwitches = true, build = true, en
   const baseUrl = `http://localhost:${port}`;
   const env = {
     ...process.env,
+    ...(testSwitches ? STRIPE_STAND_IN_ENV : {}),
     ...extraEnv,
     DATABASE_URL: database.url,
     BETTER_AUTH_URL: baseUrl,
@@ -67,6 +76,9 @@ export async function startProduct({ port, testSwitches = true, build = true, en
   };
   if (testSwitches) env.HABIT_TRACKER_TEST_SWITCHES = "on";
   else delete env.HABIT_TRACKER_TEST_SWITCHES;
+  // Under either, Stripe's library writes a line for Claude Code to the server's output (stripe 23.3.0).
+  delete env.CLAUDECODE;
+  delete env.CLAUDE_CODE_CHILD_SESSION;
   let server;
   const stop = async () => {
     if (server && server.exitCode === null) {

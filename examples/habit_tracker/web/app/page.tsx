@@ -6,7 +6,7 @@ import { categoriesInUse, habitsIn, type Category } from "../lib/categories";
 import type { HabitDays, TodayView } from "../lib/habits";
 import { CategoryFilter, orderOfAll } from "./categories";
 import { checkInToday, DayEnded } from "./check-in";
-import { overFreeLimit, Refused, send, useMessage } from "./client";
+import { awaitsPayment, overFreeLimit, Refused, send, useMessage } from "./client";
 import { EditHabitDialog } from "./edit-habit";
 import { OfferDialog } from "./full-version";
 import { NewHabitDialog, type CategoryChoices, type HabitAsked } from "./new-habit";
@@ -115,10 +115,13 @@ export default function TodayPage() {
 
   async function create(habit: HabitAsked): Promise<string | null> {
     let overLimit = false;
+    let awaited: string | null = null;
     const problem = await fromForm(() => send<TodayView>("POST", "/api/habits", habit).catch((error) => {
       overLimit = overFreeLimit(error);
+      if (awaitsPayment(error)) awaited = `The habit was not created: ${error.reason}.`;
       throw error;
     }), "The habit was not created");
+    if (awaited) return awaited;
     if (overLimit) {
       setCreating(false);
       setOffering(true);

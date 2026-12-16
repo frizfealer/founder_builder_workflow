@@ -104,7 +104,8 @@ Letting anyone else sign in, by publishing the Google client or sending from a d
 
 A product with sign-in (task 224) needs five secrets, which `web/render.yaml` names with `sync: false` and which only
 you enter, in the Render Dashboard (step 8). A new service made from the Blueprint in step 3 asks for them there; until
-they are in, the page loads but every sign-in fails.
+they are in, the page loads but every sign-in fails. Payment (task 263) needs four more in the same way (step 9); until
+they are in, no payment can be started, and everything else works.
 
 ## Your steps
 
@@ -124,7 +125,8 @@ files).
    `re-create-from-scratch`.
 2. In Blueprint Path, enter `examples/habit_tracker/web/render.yaml`.
 3. Render shows the database `habit-tracker-db` and the service `habit-tracker`. The service takes the database's
-   address from the Blueprint. Render asks for the five secrets of sign-in: make and enter them as step 8 says.
+   address from the Blueprint. Render asks for the five secrets of sign-in and the four values of payment: make and
+   enter them as steps 8 and 9 say.
 4. Click Deploy Blueprint.
 
 Render creates the database, then builds the service, makes the tables with the migration (its pre-deploy command,
@@ -221,3 +223,72 @@ The tracer's fixed user, its habit and its check-ins stay in the database, and n
 Should the service ever answer at another address of yours, add `BETTER_AUTH_URL` with that address in the Dashboard,
 and the same address followed by `/api/auth/callback/google` in Google's client: by default Better Auth takes the address
 Render gives the service.
+
+### 9. Payment in Stripe's test mode, and the deploy that turns it on
+
+Paying for the full version (task 263) goes through Stripe (architecture notes, R4), in a test environment only: no real
+card is charged and no money moves. The service needs four values from Stripe. Each is yours to make and to enter; none
+goes into the repo, into a chat or to an agent. Do it in this order, in your own browser. The names of Stripe's pages and
+buttons are those of its documentation on 2026-12-15, and Stripe may have moved some since.
+
+1. **A test environment.** Sign up at https://stripe.com. On the Sandboxes page (https://dashboard.stripe.com/sandboxes)
+   click Create, then open the new sandbox. Do every step below inside it: prices, keys and events made outside it are not
+   seen there.
+2. **The two prices** (`STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`). Under More > Product catalog, click Add product
+   and name it `Habit tracker, full version`. Give it two prices, both Flat-rate and Recurring, in US dollars: 3.00 with
+   the billing period Monthly, and 20.00 with the billing period Yearly. Copy the id of each price, which starts with
+   `price_`; the id of the product, which starts with `prod_`, is not one of them. The habit tracker shows 3 and 20 US
+   dollars from its own code and does not read the amounts from Stripe, so they must be the same there.
+3. **The key** (`STRIPE_SECRET_KEY`). On the API keys page (https://dashboard.stripe.com/apikeys), still in the sandbox,
+   copy the secret key, or click Create secret key and give it full access. It starts with `sk_test_` or `rk_test_`. The
+   product refuses any other key, so a live one would start no payment. Stay with this sandbox: before the product opens
+   a payment page it closes the one the same user opened before, and with a key of another sandbox it cannot, so that
+   user could start no payment.
+4. **The address for events** (`STRIPE_WEBHOOK_SECRET`). Stripe reports each payment by sending an event to the product;
+   only that gives an account the full version. On the Webhooks page (https://dashboard.stripe.com/webhooks) click Create
+   an event destination, choose Your account, the payload format Snapshot, and the newest API version. Select these
+   four events:
+
+   | Event | What it reports |
+   | --- | --- |
+   | `invoice.paid` | a payment made, the first one or a renewal |
+   | `invoice.payment_failed` | a charge that failed |
+   | `customer.subscription.updated` | a subscription that changed: cancelled for the end of the period paid, or waiting for a failed charge to be tried again |
+   | `customer.subscription.deleted` | a subscription that has ended: cancelled, or lapsed after its failed charges |
+
+   Choose Webhook endpoint, and as the Endpoint URL enter
+   `https://habit-tracker-lxog.onrender.com/api/payment/events`. Once it is made, click Reveal secret and copy the
+   secret, which starts with `whsec_`.
+5. **The customer portal,** for build step 4, slice 3, which uses it. Under Settings > Billing > Customer portal
+   (https://dashboard.stripe.com/settings/billing/portal), let customers cancel their subscriptions, with the
+   cancellation at the end of the billing period, and let them update their payment methods. Click Save changes, also
+   when both are on already.
+6. **Failed payments,** for slice 3 too. Under Billing > Revenue recovery > Retries
+   (https://dashboard.stripe.com/revenue_recovery/retries), leave the retries on, choose that the subscription is
+   cancelled when they all fail, and save. Points 5 and 6 follow your answers in spec.md, "Build step 4", points 4
+   and 3.
+7. **Enter the four values in Render.** On the service's page in the Render Dashboard, open Environment and click Add
+   Environment Variable, once for each of `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY` and
+   `STRIPE_PRICE_YEARLY`, pasting its value; then save. A value that is missing stops payments only, and the log names
+   it.
+8. **Deploy.** Push the branch (step 2) and click Manual Deploy > Deploy latest commit (step 6). The pre-deploy command
+   makes the table of subscriptions first.
+9. **Check it.**
+   - The service's address followed by `/api/health` shows `{"ok":true}`. In Terminal,
+     `curl -X POST https://habit-tracker-lxog.onrender.com/api/payment/events` answers
+     `{"error":"the signature is not valid"}`: without Stripe's signature nothing is taken.
+   - Sign in and add habits until you have three active ones, then one more. The offer opens. Click "Pay monthly" or
+     "Pay yearly": Stripe's page opens and names the price you chose.
+   - Pay with Stripe's test card `4242 4242 4242 4242`, any date in the future and any three digits. Never enter a real
+     card there.
+   - You come back to the settings. They may say for a moment that your payment is being confirmed, and then that you have
+     the full version. Back on the main screen, add a fourth habit.
+   - On the service's Logs page there is a line `full version gained, account <its id>`, with no email address, card or
+     key.
+
+If the settings go on saying that the payment is being confirmed, Stripe's event has not been taken. The service's log
+says why: `payment event refused: its signature is not valid` means that `STRIPE_WEBHOOK_SECRET` is not the secret of
+this address, and `payment event not stored, ...` names the cause. Put that right, then on Stripe's Webhooks page open the
+event and click Resend, which works for 15 days; do not pay again. In a sandbox Stripe itself sends a failed event again
+only three times within a few hours. If the payment page does not open, the log has a line `payment not started: ...`
+with the cause. Bring the log to Claude, with no key.

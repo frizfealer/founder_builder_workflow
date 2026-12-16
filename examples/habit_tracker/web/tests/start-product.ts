@@ -1,7 +1,8 @@
 // Vitest's global setup: the product started for the test run, each on a fresh database thrown away when the run ends
 // (AD-4). The first is started as `npm run start:local` starts it, with every test switch on. The second is started as
-// it runs live, with the test switches setting off and so with the real adapters for Google and the email service,
-// whose settings here are made up: no test asks it to reach either, so nothing leaves this machine.
+// it runs live, with the test switches setting off and so with no stand-in (lib/test-switches.ts); the settings of the
+// real adapters are made up here. Nothing leaves this machine: no test asks it to reach Google or the email service, and
+// where a test makes it turn to Stripe, it refuses its key, which is no test key, before it sends anything.
 import { mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -12,6 +13,9 @@ import { startProduct } from "../scripts/local-product.mjs";
 /** The Google client id the live-like product is given; a test finds it in the address Google sign-in starts at. */
 const LIVE_LIKE_GOOGLE_CLIENT_ID = "client-id-made-up-for-this-test";
 
+/** The secret the live-like product checks Stripe's signature with; a test signs an event with it. */
+const LIVE_LIKE_WEBHOOK_SECRET = "webhook-secret-made-up-for-this-test";
+
 declare module "vitest" {
   export interface ProvidedContext {
     baseUrl: string;
@@ -21,6 +25,7 @@ declare module "vitest" {
     liveLikeDatabaseUrl: string;
     liveLikeServerLog: string;
     liveLikeGoogleClientId: string;
+    liveLikeWebhookSecret: string;
   }
 }
 
@@ -53,6 +58,10 @@ export default async function setup(project: TestProject) {
         GOOGLE_CLIENT_SECRET: "made-up",
         RESEND_API_KEY: "made-up",
         EMAIL_FROM: "made-up",
+        STRIPE_SECRET_KEY: "made-up",
+        STRIPE_WEBHOOK_SECRET: LIVE_LIKE_WEBHOOK_SECRET,
+        STRIPE_PRICE_MONTHLY: "made-up",
+        STRIPE_PRICE_YEARLY: "made-up",
       },
     });
   } catch (error) {
@@ -66,6 +75,7 @@ export default async function setup(project: TestProject) {
   project.provide("liveLikeDatabaseUrl", liveLike.databaseUrl);
   project.provide("liveLikeServerLog", liveLikeServerLog);
   project.provide("liveLikeGoogleClientId", LIVE_LIKE_GOOGLE_CLIENT_ID);
+  project.provide("liveLikeWebhookSecret", LIVE_LIKE_WEBHOOK_SECRET);
   return async () => {
     try {
       await liveLike.stop();

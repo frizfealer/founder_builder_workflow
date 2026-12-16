@@ -186,7 +186,9 @@ dialog.habit-dialog::backdrop, dialog.confirm::backdrop { background: rgba(31, 4
 .prices { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line); }
 .prices li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 1.15rem; font-weight: 600; }
 .offer p, .setting p { margin: 0; line-height: 1.4; }
-.offer .actions { margin-top: 20px; }
+.pay { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.pay button { flex: 1; }
+.offer .problem, .setting .problem { margin-top: 12px; }
 .setting { margin-top: 40px; }
 .setting h2 { margin: 0 0 8px; font-size: 1.3rem; font-weight: 600; }
 /* On a phone the offer is a sheet at the foot of the screen. */
@@ -202,7 +204,7 @@ dialog.habit-dialog::backdrop, dialog.confirm::backdrop { background: rgba(31, 4
 .habit-choices input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ink); }
 .habit-choices span { min-width: 0; overflow-wrap: anywhere; }
 /* Big enough to tap on a phone (spec.md, section (b), row "Platform"). */
-.offer button, .habit-choices ~ .actions button { min-height: 44px; }
+.offer button, .setting button, .habit-choices ~ .actions button { min-height: 44px; }
 
 /* ---------- the list of archived habits ---------- */
 .archived-list { list-style: none; margin: 40px 0 0; padding: 0; }

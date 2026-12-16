@@ -9,7 +9,7 @@ import { refuseChange } from "./one-habit";
 // its DRAWN_ICONS, or one emoji. Answers 201 with the TodayView after the change, 400 with why, creating nothing, for a
 // missing name, a name longer than lib/habits.ts allows, a colour or an icon not offered, a "categories" that is not a
 // list of names, or a category the account does not have, 402, creating nothing, when the free limit is reached (rule 8),
-// and 401 with no one signed in.
+// 409 instead of 402 while the user's payment is being confirmed, and 401 with no one signed in.
 export async function POST(request: Request) {
   return withAccount(request, "/api/habits", async (account) => {
     const habit = newHabitFrom(await jsonObject(request));
