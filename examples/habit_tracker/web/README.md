@@ -10,8 +10,8 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
   `app/categories.tsx`, the categories' icons, the row that shows one category's habits, and the form's categories;
   `app/history/page.tsx` and `app/history-sheet.tsx`, the history view in the look of version B;
   `app/archived/page.tsx`, the list of archived habits, which restores and deletes them after `app/confirm.tsx`'s
-  question; `app/full-version.tsx`, the full version's prices, the buttons to the payment page and the offer to pay; `app/choose-habits.tsx`, the list to
-  choose which habits stay active from; `app/settings/page.tsx`, the settings; `app/sign-in.tsx` the sign-in screen; `app/client.ts`, how the pages ask the API. They hold no rule and
+  question; `app/full-version.tsx`, the full version's prices, the buttons to the payment page and the offer to pay;
+  `app/choose-habits.tsx`, the list to choose which habits stay active from; `app/settings/page.tsx`, the settings; `app/sign-in.tsx` the sign-in screen; `app/client.ts`, how the pages ask the API. They hold no rule and
   show only what the API answered.
 - `app/api/`: the HTTP API, the only way to the rules, for the page now and an iOS app later; `app/api/auth/` is
   Better Auth's, and `app/api/test/` holds the switches and stand-ins only a local or test run has;

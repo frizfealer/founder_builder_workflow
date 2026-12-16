@@ -42,7 +42,7 @@ scenario can only be a visitor who is not signed in (see "Sign-in").
 
 Every `npm run start:local` and every `npm run start:local:built` makes a new, empty database on a Postgres server of its own, holding the fixed user and its
 one habit with no check-in, and no one who has signed in. Its stand-ins have sent no email, Google confirms no
-account, and every test switch is as a fresh start has it. Stopping the command throws the server and the database away. So a fresh database is a
+account, Stripe accepts no payment, and every test switch is as a fresh start has it. Stopping the command throws the server and the database away. So a fresh database is a
 fresh start: stop the product and start it again. There is no way to empty the database of a running product.
 
 ## Moving the clock
@@ -707,14 +707,15 @@ So a Given "the user has created the category Languages" is `POST /api/categorie
 
 **What must be true first:** the product is up; the user is signed in (or, under `npm run start:local`, is the fixed
 user, whose "Read" counts as one active habit); and the habits are as the Givens say, made through the HTTP API below.
-Every account is on the free version: nothing can be paid yet.
+This section says what a user on the free version meets, as every user is who has not paid (see "Paying for the full
+version").
 
 **What the product does,** as spec.md says:
 
 - **The limit.** An account has at most three active habits. A fourth, created or restored, is refused by the server,
   which stores nothing. Archived habits do not count, however many there are.
-- **The offer to pay** opens on the page when the server has refused a habit for that reason, with the two prices. It is
-  closed without paying; there is no button to a payment page yet.
+- **The offer to pay** opens on the page when the server has refused a habit for that reason, with the two prices, a
+  button to the payment page for each, and a button to close it without paying.
 - **The choice of three.** When the refused habit was one to restore, closing the offer opens a list of the active
   habits and that habit. The three the user chooses are active and the others archived, in one step. Every habit keeps
   its days and its place. Leaving the list changes nothing.
@@ -743,7 +744,9 @@ on a wider one. It holds:
 - the text `The free version allows 3 active habits. The full version has no such limit. Archived habits do not count.`;
 - the list (role `list`) "Prices of the full version", of two items (role `listitem`): `3 US dollars a month` and
   `20 US dollars a year`. No other price is in the dialog, and no word of a lifetime price;
-- the button "Not now", its only control.
+- the buttons "Pay monthly" and "Pay yearly", which lead to the payment page ("Paying for the full version" says how);
+- an alert (role `alert`), empty until the payment page could not be opened;
+- the button "Not now".
 
 "The user does not pay" is a click on "Not now", or the Escape key: the dialog closes. After a creation nothing more
 opens. After a restore the list to choose from opens, once the page has asked the server for the active habits; if that
@@ -776,8 +779,9 @@ there. It is shown once its heading is there. From top to bottom it shows:
 
 - the link "Today", at the top right, which leads back to the main screen at `/`;
 - the heading (level 1) "Settings";
-- the region (role `region`) "Full version", named by its heading (level 2), holding the same text and the same list
-  "Prices of the full version" as the offer. It has no button.
+- the region (role `region`) "Full version", named by its heading (level 2), holding the same text, the same list "Prices
+  of the full version", the same buttons "Pay monthly" and "Pay yearly" and the same alert as the offer. Once the user
+  has paid it holds another text alone, without prices or buttons ("Paying for the full version" says which).
 
 The time zone and "Sign out" are not here but at the foot of the main screen.
 
@@ -804,9 +808,72 @@ is closed.
 - "Water and Stretch keep their check-ins": an active habit's days are in `GET /api/today` and `GET /api/history`. An
   archived habit's days are in no answer; archive one of the three active habits and restore it to read them.
 
-**Not built yet:** the offer's button to the payment page, so "The free version allows three active habits, and a fourth
-brings the offer to pay" cannot run to its end yet; paying, and what follows a lapsed payment (rule 7). When and in what
-order each habit was created is stored for that rule, and neither the page nor the HTTP API shows it yet.
+**Not built yet:** what follows a lapsed payment (rule 7). When and in what order each habit was created is stored for
+that rule, and neither the page nor the HTTP API shows it yet.
+
+## Paying for the full version (use case 7; rule 8a; spec.md, "Build step 4", point 2)
+
+**What must be true first:** the product is up and the user is signed in (or, under `npm run start:local`, is the fixed
+user). Under `npm run start:local`, Stripe is a stand-in inside the product: no card is asked for, no money moves and
+nothing leaves the machine. Its addresses answer 404 on the live product.
+
+**Making the payment provider accept payments.** On a fresh start the stand-in accepts no payment.
+`PUT /api/test/stripe` with `{"accepts": true}` makes it accept every payment, by any user, from then on;
+`{"accepts": false}` makes it refuse them again. It answers 200, or 400 for any other body. It needs no sign-in.
+
+**Reaching the payment page.** In the offer, or in the region "Full version" of the settings, click the button "Pay
+monthly" for the price of 3 US dollars a month, or "Pay yearly" for 20 US dollars a year. The browser leaves the habit
+tracker for the payment page. When it cannot be opened, the page stays and the alert beside the buttons says `The payment
+page was not opened. Please try again.`, or why it was refused.
+
+**The payment page** is the stand-in's, at `/api/test/stripe/pay/<an id>`. It holds:
+
+- the heading (level 1) "Payment page";
+- the price chosen and no other: `3 US dollars a month` or `20 US dollars a year`, a text of its own in the line
+  `Full version: 3 US dollars a month`;
+- the button "Pay";
+- an alert (role `alert`), empty until a payment is refused;
+- the link "Back to the habit tracker", which leads to the settings without paying.
+
+It is not the page a user meets live, which is Stripe's own, with Stripe's controls.
+
+**Paying.** "The user pays at the monthly price on the payment page" is the click on "Pay monthly", then, on the payment
+page, on "Pay". When the stand-in accepts, it reports the payment to the product first, as Stripe does with a signed
+event, and then sends the browser to `/settings`, so by then the user has the full version. When it does not accept, the
+payment page is shown again with the alert `The payment was refused.`, and the user stays on the free version.
+
+**The full version on the page.** The region "Full version" of the settings then holds the text `You have the full
+version: you can have any number of active habits.`, and no price, button or alert. A fourth habit, and any further one,
+is created or restored on the page like one of the first three, and no offer opens.
+
+**The payment being confirmed.** Live, the user can be back before Stripe's event is. `PUT /api/test/stripe` with
+`{"accepts": true, "sendsEvents": false}` makes the stand-in accept payments and hold their events back;
+`{"accepts": true}` sends those held, before it answers, and every later one at once. A user who has paid and come back
+meanwhile:
+
+- sees in the region "Full version" of the settings, with no price and no button, the status (role `status`) `Your
+  payment is being confirmed. This page shows the full version as soon as it is. There is no need to pay again.` The page
+  asks the server every 2 seconds, so it shows the full version within a few seconds of the event, with no reload;
+- has the free limit still, but meets no offer. "Create" for a fourth habit leaves the dialog "New habit" open with the
+  alert `The habit was not created: your payment is being confirmed, so try again in a moment.`; restoring one shows the
+  status line `Stretch was not restored: your payment is being confirmed, so try again in a moment.`
+
+**Through the HTTP API,** acting for the signed-in user as in "Through the HTTP API" of "Sign-in":
+
+- "The user has the full version", as a Given, is four requests: `PUT /api/test/stripe` with `{"accepts": true}`;
+  `POST /api/payment` with `{"period": "month"}` or `{"period": "year"}`, which answers 201 with
+  `{"paymentPage": "<address>"}`; `POST` to that address, with no body, which pays and answers 303, or, for a client that follows redirects as
+  Playwright's does, 200 from the settings; and `GET /api/payment`, to see that it worked.
+- `GET /api/payment` answers `{"version": "<version>"}`: `free`; `confirming` while the payment is being confirmed; or
+  `full`. A Then that says the user has the full version can read it here, or on the settings.
+- `POST /api/payment` answers 409, starting nothing, when the user has the full version or a payment being confirmed; 400
+  for any other body; and 503 when the payment page could not be opened.
+- Both answer 401 with no one signed in.
+
+The payment is made by the product's clock: move the clock before paying when a scenario says on which day the user paid.
+
+**Not built yet:** a failed, lapsed or cancelled payment. The product stores what Stripe reports of one, and the account
+keeps the full version; the stand-in has no control to make one happen.
 
 ## Rules for a test run
 

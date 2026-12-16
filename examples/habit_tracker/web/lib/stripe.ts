@@ -90,7 +90,6 @@ export function paymentEventFrom(body: string, signature: string | null): Paymen
 
 function subscriptionOf(event: Stripe.Event): string | null {
   switch (event.type) {
-    case "customer.subscription.created":
     case "customer.subscription.updated":
     case "customer.subscription.deleted":
       return event.data.object.id;

@@ -324,6 +324,27 @@ describe("Stripe's events", () => {
     expect(await stored(user)).toEqual(expected);
   });
 
+  test("test_an_event_waits_for_one_being_stored_and_then_stores_what_stripe_answers_by_then", async () => {
+    const { user, subscriptionId } = await paidUser();
+    // Stands for the other event: it holds the lock storeSubscription in lib/payment.ts takes.
+    const other = await database.connect();
+    try {
+      await other.query("BEGIN");
+      await other.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [subscriptionId]);
+      const sent = send(subscriptionEvent("customer.subscription.updated", subscriptionId));
+      // Long enough for an event that does not wait to be stored.
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await atStripe(subscriptionId, { status: "past_due" });
+      await other.query("COMMIT");
+
+      expect(await sent).toBe(200);
+    } finally {
+      other.release();
+    }
+
+    expect((await stored(user))[0].status).toBe("past_due");
+  });
+
   test("test_an_event_that_cannot_be_stored_is_logged_and_stored_when_sent_again", async () => {
     const { user, subscriptionId } = await paidUser();
     const unknown = `sub_${randomUUID()}`;

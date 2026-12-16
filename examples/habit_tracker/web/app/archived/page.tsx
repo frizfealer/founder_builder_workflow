@@ -67,8 +67,7 @@ export default function ArchivedPage() {
       else if (overFreeLimit(error)) setOverLimit(habit);
       else if (action === "restore" && awaitsPayment(error)) {
         setMessage(`${habit.name} was not restored: ${error.reason}.`);
-      }
-      else setMessage(FAILURES[action](habit.name));
+      } else setMessage(FAILURES[action](habit.name));
     } finally {
       setSaving(false);
       setAsked(null);
