@@ -1,0 +1,86 @@
+Task 264: each new Then step of slice 2 of build step 4 (the offer that a fourth habit brings, and paying for the full
+version), run where its sentence is false, by its builder on 2026-12-15, with the step code of commit eda19e5. A check that
+passes where its sentence is false checks nothing; each of these must fail, and each did, at its Then step (M28 at its
+When step), for the reason given.
+
+How: the scenarios below were put in features/ as 99-mutants.feature, with a step file steps/mutants.steps.ts, for one run
+of `npx bddgen && npx playwright test --grep "Payment mutants" --timeout 30000 --reporter=list` in scenarios/, on a fresh
+local product per scenario, and then both were removed. They change no step code and no sentence of the feature files.
+
+The mutant steps change what the browser shows or sends, the account's data through the HTTP API of test-handover.md, or
+the stand-in for Stripe through its switch; the product's code is not changed:
+
+  shows "<text>" as "<other text>" / adds "<text>" or a button after the list or the text named
+    a script in every open and later page of the browser (Playwright's page.evaluate and context.addInitScript), that
+    makes the change again whenever the page draws.
+  archives / creates / creates archived "<habit>"
+    through the same requests as the Givens, steps/product.ts.
+  the page alone lists a habit
+    the answer to the page's GET /api/today gets one habit more (context.route); the checks' own requests do not.
+  the payment page does not open
+    the page's POST /api/payment is answered 503 (context.route).
+  the page of the other price
+    the page's POST /api/payment goes out with the other period (context.route).
+  the event held back
+    PUT /api/test/stripe with {"accepts": true, "sendsEvents": false}.
+
+C1 is a control: the same steps where the sentence stays true. It must pass.
+
+"AAA" below is:  Given a signed-in free user with three active habits
+"+4" is:         When the user tries to add a fourth active habit
+"+P" is:         And the payment provider accepts the user's payment
+                 When the user pays for the full version at the monthly price, 3 US dollars a month on the payment page
+
+Then the fourth habit is not added
+  x M1   two active habits +4, so the habit is added: the active habits, one too many, "Fourth habit"
+  x M2   AAA +4, "Fourth habit" then made active in place of another, so still three: the active habits, "Fourth habit" in
+         place of "Active habit 1"
+  x M3   AAA +4, "Fourth habit" then stored as an archived habit: the archived habits, expected not "Fourth habit"
+  x M4   AAA +4, the page alone listing "Fourth habit" too: the habits of the list, expected 3, received 4
+
+Then the offer to pay appears, with the monthly and the yearly price: 3 US dollars a month and 20 a year
+  x M5   two active habits +4, so no offer opens: the offer to pay, not found
+  x M6   AAA +4, "3 US dollars a month" shown as "4 US dollars a month": "3 US dollars a month" in the offer, not found
+  x M7   AAA +4, "3 US dollars a month" shown as "3 euros a month": "3 US dollars a month" in the offer, not found
+  x M8   AAA +4, "20 US dollars a year" shown as "Yearly": "20 US dollars a year" in the offer, not found
+  x M9   AAA +4, "€3 a month" added beside the two prices: besides them, expected nothing, received "€", "3"
+  x M10  AAA +4, "3 euros a month" added beside them: expected nothing, received "3", "euros"
+  x M11  AAA +4, "5 US dollars a month" added beside them: expected nothing, received "5", "dollars"
+
+Then the offer leads to the payment page                                                                       (AAA +4)
+  x M12  the payment page does not open: the heading "Payment page", not found
+  x M13  "Pay monthly" opens the page of the yearly price: "3 US dollars a month" on the payment page, not found
+  x M14  "Pay yearly" opens the page of the monthly price: "20 US dollars a year" on the payment page, not found
+  x M15  "or 60 euros" added to the payment page: besides its price, expected nothing, received "60", "euros"
+  x M16  the button "Pay" shown as "This payment page has expired.": the button "Pay", not found
+
+Then the offer shows no lifetime price                                                                         (AAA +4)
+  x M17  "60 US dollars, yours to keep" added to the offer: expected nothing, received "60", "dollars"
+  x M18  "60 zloty, yours to keep" added: expected nothing, received "60"
+  x M19  "Lifetime access: ask us" added: the words of the offer match the pattern for a lifetime offer
+  x M20  "Or a single payment" added: the same
+  x M21  the offer closed with "Not now", so it shows no price of any kind: the offer's price a month, not found
+  v C1   "Cancel whenever you like" added
+
+Then the user has the full version
+  x M22  AAA, paid, the event held back: the version, expected "full", received "confirming"
+  x M23  AAA, the payment refused: the version, expected "full", received "free"
+  x M24  AAA, not paid: the version, expected "full", received "free"
+  x M25  AAA +P, the settings showing "You are on the free version.": the text of the full version, not found
+  x M26  AAA +P, "3 US dollars a month" added to the row "Full version": the prices still shown, expected none, received "3",
+         "dollars"
+  x M27  AAA +P, a button "Pay monthly" added to that row: the buttons still shown, expected 0, received 1
+
+Then the user can add a fourth active habit
+  x M29  AAA, not paid: "Fourth habit" in the list, not found
+  x M30  AAA, paid, the event held back: "Fourth habit" in the list, not found
+  x M31  AAA +P, "Active habit 1" then archived, so the fourth is only the third: the active habits, "Active habit 1" missing
+
+When the user pays for the full version at the monthly price, 3 US dollars a month on the payment page
+  x M28  AAA, payments accepted, the page of the yearly price opening: "3 US dollars a month" on the payment page, not
+         found, so a payment at the other price does not pass as this one
+
+The end of the run:
+
+  31 failed
+  1 passed (2.9m)
