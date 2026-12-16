@@ -9,12 +9,22 @@ import { SettingsScreen, archivedNames, chooseActiveNames, historyNames, offerNa
 import type { HabitTracker } from '../tracker';
 
 const AMOUNT = String.raw`\d+(?:[.,]\d+)*`;
-const MONEY = String.raw`(?:\bUS\s*)?(?:[$€£¥₹]|\b(?:dollars?|USD|euros?|EUR|pounds?|GBP|cents?)\b)`;
+const US_DOLLARS = String.raw`(?:(?<![a-z])U\.?S\.?\s*)?(?:\$|(?<![a-z])(?:dollars?|USD)(?![a-z]))`;
+/** Any other currency sign, a dollar sign with another country's letters ("CA$"), or a currency's name or code. */
+const OTHER_MONEY = [
+  String.raw`(?<![a-z])[a-z]{1,2}\$`,
+  String.raw`\p{Sc}`,
+  String.raw`(?<![a-z])(?:Canadian|Australian|New Zealand|Hong Kong|Singapore)\s+dollars?(?![a-z])`,
+  String.raw`(?<![a-z])(?:euros?|pounds?|cents?|pence|francs?|yen|yuan|rupees?|pesos?|kron(?:a|or|e|er))(?![a-z])`,
+  String.raw`(?<![a-z])(?:EUR|GBP|CAD|AUD|NZD|HKD|SGD|CHF|JPY|CNY|INR|MXN|BRL|SEK|NOK|DKK|PLN|KRW|ZAR)(?![a-z])`,
+].join('|');
+const MONEY = `(?:${US_DOLLARS}|${OTHER_MONEY})`;
 const PERIOD = String.raw`\s*(?:(?:/|\b(?:a|an|per|each|every)\b)\s*(?:month|year|week|day)\b|\b(?:monthly|yearly|annually|weekly|daily)\b)`;
 /**
  * Any price, whatever its wording: an amount of money with or without a period, a number per period with no currency
  * ("20 a year"), or a word or sign for money alone ("a few dollars"). A price written all in words and with no currency
- * ("twenty a year") escapes it.
+ * ("twenty a year") escapes it. One in a currency that OTHER_MONEY lacks escapes it too, or is read without its
+ * currency.
  */
 const PRICE = new RegExp(
   [
@@ -23,7 +33,7 @@ const PRICE = new RegExp(
     `${AMOUNT}${PERIOD}`,
     MONEY,
   ].join('|'),
-  'gi',
+  'giu',
 );
 
 /** Words that offer the full version for one payment. */
@@ -44,20 +54,25 @@ async function wordsShown(area: Locator): Promise<string> {
 
 /**
  * The different prices the area shows, each as "<amount> a <period>", "<amount> once" for one with no period, or the
- * words themselves for money with no amount. One price shown twice, or in two wordings, is one price here.
+ * words themselves for money with no amount. The amount is a number alone for US dollars or no currency, and a number
+ * with its currency as shown for any other ("3 euros a month"). So one price in US dollars shown twice, or in two
+ * wordings, is one price here, and the same number in another currency is a different price.
  */
 async function pricesShown(area: Locator): Promise<string[]> {
   const prices = [...(await wordsShown(area)).matchAll(PRICE)].map(([words]) => {
-    const amount = new RegExp(AMOUNT).exec(words)?.[0];
-    if (amount === undefined) return words;
+    const number = new RegExp(AMOUNT).exec(words)?.[0];
+    if (number === undefined) return words;
+    const currency = new RegExp(MONEY, 'iu').exec(words)?.[0] ?? '';
+    const inUsDollars = currency === '' || new RegExp(`^${US_DOLLARS}$`, 'iu').test(currency);
+    const amount = `${Number(number.replaceAll(',', ''))}${inUsDollars ? '' : ` ${currency.toLowerCase()}`}`;
     const period = /month|year|annual|week|da[yi]/i.exec(words)?.[0].toLowerCase();
-    if (period === undefined) return `${Number(amount.replaceAll(',', ''))} once`;
-    return `${Number(amount.replaceAll(',', ''))} a ${{ annual: 'year', dai: 'day' }[period] ?? period}`;
+    if (period === undefined) return `${amount} once`;
+    return `${amount} a ${{ annual: 'year', dai: 'day' }[period] ?? period}`;
   });
   return [...new Set(prices)].sort();
 }
 
-/** The area shows one price a month, one price a year and no other. */
+/** The area shows one price a month and one price a year, both in US dollars, and no other. */
 async function expectMonthlyAndYearlyPrice(area: Locator, where: string): Promise<void> {
   await expect
     .poll(() => pricesShown(area), { message: `the prices ${where} shows: one a month and one a year` })
