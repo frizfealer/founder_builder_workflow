@@ -1,5 +1,95 @@
 # Manager runs
 
+## Run 2026-12-15 19:08
+
+Stopped because: no task to take.
+
+### Done
+- task 261: Habit tracker step 4, slice 1 of 4, product code: the free limit of three active habits, the offer to pay, and a settings page with the two prices; merge 087df42; tokens 863684 (task total 863684; main session: not recorded)
+- task 262: Habit tracker step 4, slice 1 of 4, step code: a fresh builder makes the scenarios of the free limit and of the prices in settings run in a browser; merge 4a7be80; tokens 1233783 (task total 1233783; main session: not recorded)
+- task 263: Habit tracker step 4, slice 2 of 4, product code: a user pays for the full version through Stripe, in test mode, and the limit goes away; merge 1d89276; tokens 1448116 (task total 1448116; main session: not recorded)
+- task 264: Habit tracker step 4, slice 2 of 4, step code: a fresh builder makes the scenarios of the offer to pay and of paying run in a browser; merge 4bf41af; tokens 789859 (task total 789859; main session: not recorded)
+
+No branch was deleted. You asked to keep the worktree and branch of task 261, and those of 262, 263 and 264 were kept in the same way. The next run removes each of the four worktrees that holds no uncommitted change; the branches stay.
+
+Tasks 262 and 263 each failed their first review and passed after their one retry. 262: the check of the two prices ignored the currency. 263: one account could have two payment pages open and be charged on both. The fix closes the first page before a second opens, and its review found no way left to be charged twice, nor to get the full version without paying. No agent called Stripe: all of this ran against the stand-in, and the first payment with Stripe itself is yours, in task 265.
+
+Cost against the guesses: 261, 262 and 263 ended above the top of theirs (682701, 990916 and 682701), and 264 inside its own (370177 to 990916).
+
+### Tokens
+- task 261: 863684
+- task 262: 1233783
+- task 263: 1448116
+- task 264: 789859
+- total: 4335442
+- run report advisor (job f): 17333, not in the total
+
+### Slower commands
+- slower: task 261: [examples/habit_tracker] cd examples/habit_tracker/web && npm ci --no-audit --no-fund took 14.7 s, over 25% longer than the 4.9 s it took for task 253
+- slower: task 261: [examples/habit_tracker] cd examples/habit_tracker/web && npm test took 47.6 s, over 25% longer than the 22.0 s it took for task 253
+
+### Fallback row
+- none.
+
+### Your decisions and common practice
+- examples/habit_tracker/spec.md:184: "The time zone and 'Sign out' stay at the foot of the main screen" while Settings holds payment and "Delete account". Usually: once a habit tracker has a Settings page, its account controls (time zone, sign out, delete account, payment) sit together there, and the main screen, opened daily on a phone, holds only the day's habits and navigation links. Redone if kept: if the two controls later move into Settings, the foot of the main screen, the layout of the Settings page built in step 4, and the scenarios and tests that find the time zone and "Sign out" on the main screen. From general knowledge, not checked against a source.
+
+### Decided for you
+- task 261: chose: Finish the task after its builder stopped on the words 'ignore my previous prompt', typed in the builder's window; over: Leave the task unfinished; because The words followed a second paste of the brief, so they were read as cancelling that paste; the owner later said 'go back and merge'. Would change: If you meant to stop the task.
+- task 261: chose: The HTTP API answers 402 when the free limit refuses a habit; over: 409; because The page can then tell this refusal from others by its status alone. Would change: Another convention for the API's answers.
+- task 261: chose: The 'New habit' form closes when the offer to pay opens, so what was typed is lost; over: Keep the form open under the offer; because It avoids two dialogs on top of each other. Would change: If you want the typed habit kept for after payment.
+- task 261: chose: No habit is ticked when the list to choose three from opens; over: Tick the three active habits beforehand; because No habit is archived without the user leaving it out on purpose. Would change: If you want the present three suggested.
+- task 261: chose: A choice of three is refused, changing nothing, when it does not name every active habit; over: Archive whatever the choice does not name; because A habit made in another tab is never archived unseen. Would change: If unnamed habits should be archived all the same.
+- task 261: chose: Habits made before this change take the account's sign-up as their moment of creation, and the list's order, last habit first, as their order; the fixed user's habit takes the migration's moment; over: The first check-in as the date of creation; because The true date was never stored, and a day before a habit existed can be marked, so a check-in proves no date. Would change: A better source for the dates of old habits.
+- task 261: chose: The four links at the top of the pages are all at least 44px to tap; over: Only the two links this task added; because They share one style rule, and links of unequal size would sit side by side. Would change: If the older links should stay as they were.
+- task 262: chose: The step that makes three active habits also marks three past check-in days for each, different for each habit; over: Check only that Stretch keeps its check-ins; because No sentence gives Water any check-ins, so 'Water keeps its check-ins' would prove nothing without them. Would change: A scenario sentence that names Water's check-ins.
+- task 262: chose: An archived habit's check-ins are read by restoring it for a moment and looking at the history view, then putting it back; over: Read the database; because The product shows an archived habit's days nowhere, and the step code reads only what a user or the HTTP API can reach. Would change: A page or an answer that shows an archived habit's days.
+- task 262: chose: 'These are the only two prices shown' counts different prices, so one price written twice is one price; over: Count every mention; because A later payment button may repeat a price without breaking what the sentence says. Would change: If a price may appear only once on the page.
+- task 262: chose: The price check knows common currencies and the wordings its comment lists, and that comment says what escapes it; over: Widen the pattern further; because The product prices in US dollars only, and the review accepted the stated limits. Would change: If the product starts writing prices with no currency, or in another one.
+- task 262: chose: The outdated comment in examples/habit_tracker/scenarios/steps/habits.steps.ts, lines 40 and 41, stays and gets no task; over: A Proposed task for it; because It is one untrue comment from before this task, too small for a builder and a review of its own. Would change: The next task that changes that file can correct it.
+- task 263: chose: At each event the product asks Stripe for the subscription as it is now and stores that; over: Work out the state from what the events carry and when they were sent; because Events can come twice and in any order, and Stripe's answer is always the present state. Would change: If Stripe's limits or delays make the extra request a problem.
+- task 263: chose: The full version counts as paid until the end of the latest paid invoice; over: The subscription's current period; because The current period moves on at a renewal before the card is charged. Would change: If Stripe changes when it moves the period.
+- task 263: chose: The payment page takes cards only; over: Every way to pay that Stripe offers; because Other ways can fail days after the payment seemed made. Would change: If you want other ways to pay.
+- task 263: chose: Starting a payment closes the account's earlier payment page first, and opens none when that page is paid or cannot be closed; over: Stripe's own setting that limits a customer to one subscription; because Two open pages could charge one user twice, and Stripe's setting goes by email and acts only once a subscription runs. Would change: Nothing known.
+- task 263: chose: A payment page Stripe does not know counts as one that could not be closed, and DEPLOY.md says to stay with one sandbox; over: Count an unknown page as expired; because No second page may open while it is unsure that the first cannot be paid. Would change: The later move to live keys, which has to handle pages opened under the test key.
+- task 263: chose: 'Your payment is being confirmed' has no time limit, and the free limit holds meanwhile; over: Offer to pay again after a while; because A user who has paid could pay twice; DEPLOY.md says how to send an event again. Would change: If events are often lost.
+- task 263: chose: The user's email address is not sent to Stripe, whose page asks for it; over: Fill it in from the account; because It sends Stripe no more than the payment needs. Would change: If you want the address filled in.
+- task 263: chose: The local product hides Claude Code's two environment markers from its server; over: Loosen the log test; because Under them the stripe package prints an advertising line into the log, which the log test refuses. Would change: A version of the package that no longer prints it.
+- task 263: chose: The two minor findings of the last re-check stay open in tasks/reviews/263-3.md: the pay buttons stay disabled until a reload when the user stops the browser while the payment page loads, and one comment in web/lib/stripe.ts leaves out a case; over: A second fix pass; because A task gets one fix pass; nothing is charged, and a reload cures the first. Would change: If a user reports it.
+- task 264: chose: The scenario of paying starts from Settings; over: Start it from the offer; because The sentence names no route, and the first scenario already shows that the offer leads to the payment page. Would change: A sentence that names the offer.
+- task 264: chose: The step that pays checks the price on the payment page first; over: Check only that the user has the full version; because Paying at the wrong price gives the full version too, so no later step would notice. Would change: Nothing known.
+- task 264: chose: A number in the offer counts as a price unless it is a date, a percentage, or counts habits, categories, check-ins or a length of time; over: A list of known currencies; because A lifetime price in an unlisted currency would pass such a list. The cost: '2 devices' in the offer would fail a correct page. Would change: Text in the offer that counts something else.
+- task 264: chose: 'Lifetime', 'for life' and 'for ever' fail wherever they stand in the offer; over: Guess which uses are harmless; because A guess could let a real lifetime offer through. The cost: 'your habits are kept for ever' would fail a correct page. Would change: Such a text in the offer.
+- task 264: chose: A paying user may be shown the one price they pay; both prices together, or a pay button, fail the check of the full version; over: Refuse every price in Settings; because 'You pay 3 US dollars a month' leaves the sentence true. Would change: A rule that Settings shows a paying user no price.
+- task 264: chose: The minor finding of the last re-check stays open in tasks/reviews/264-2.md: the checks on the offer fail a correct page if a price is ever split over two lines; over: A second fix pass; because A task gets one fix pass, and no page has that layout today. steps/thens/payment.ts can now be changed only by you. Would change: A page that splits a price over two lines.
+- task 264: chose: No task for scenarios/README.md:19-20 and the skip message in steps/fixtures.ts, which name AD-5 as the source for something test-handover.md says; over: A Proposed task; because The facts are right and only the source named is wrong. Would change: The next task that changes those files can correct them.
+- the last done_means line of tasks 261 to 264: your ruling in chat, not a choice of the manager: "For the last done_means line, the commands checks.py verify picks for the task's branch are enough. Do not run other folders' lists."
+- the trial merge before each merge: left out for 262, 263 and 264 on your word in chat, for this run only, since nothing outside tasks/ had changed on the working branch after each branch was cut.
+
+### Parked
+- none.
+
+### Needs you
+- task 265 (Proposed): Habit tracker step 4, yours: set up Stripe in test mode, enter its four values in Render, deploy slices 1 and 2, and pay with a test card. Ready, change or drop.
+  - Why: Payment is built against a stand-in, so nobody has yet seen it work with Stripe itself, and only you can make the Stripe account and its keys. It is a check, not a fix of anything seen. If dropped, the payment stays off the live site and slice 3 is built on a guess.
+  - What:
+    - You make a Stripe account and set up two prices, a key and a few settings, all in test mode.
+    - You enter four values in Render and deploy the first two slices.
+    - You pay on the live site with Stripe's test card and add a habit past three.
+  - Outcome: The live habit tracker takes a test payment through Stripe and gives the full version for it.
+  - Scope: No code change. Your own Stripe and Render accounts, and a few lines in the deploy guide naming the live commit and the date.
+  - Risk: Low. No real money can move: only test keys are used and the product refuses any other. A wrong value makes a payment fail while the rest of the site works; the fix is to correct it in Render and deploy again.
+  - Cost: No builder runs: about 45 minutes of your own time, by the steps of the deploy guide, then a script checks that the live site is up and refuses unsigned events, and a reviewer reads the lines added to the deploy guide. No money beyond the 14.50 US dollars a month already paid.
+  - Found in this run: use one Stripe sandbox and stay with it. A payment page opened under another key is unknown to Stripe, and the product then refuses that user a new one (DEPLOY.md, step 9).
+- task 272 (Proposed): Habit tracker: a test of two categories created at once fails at random. Ready, change or drop.
+  - Why: One of the habit tracker's tests fails by chance: it sends two requests at the same moment and expects the first to win, though either can. It was seen failing once in three runs during task 261. If not done, any habit tracker task can fail its checks for no fault of its own, which costs a retry or stops the task.
+  - What:
+    - The test accepts either of the two names as the one stored, and still fails if two categories are stored.
+  - Outcome: The test fails only when the product is wrong.
+  - Scope: One test of the habit tracker. The product itself does not change.
+  - Risk: Low. Only a test changes; the review checks that it still catches a second category being stored.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 349,303 to 851,768 agent tokens, the middle half of the 56 finished tasks tagged examples from 150 on (median 582,200); expect the bottom, since it changes one test.
+
 ## Run 2026-12-15 08:25
 
 Stopped because: no task to take.
