@@ -98,7 +98,6 @@ defineParameterType({
 
 const COUNTS = ['one', 'two', 'three', 'four', 'five'];
 
-/** A number of habits as a sentence writes it, "three", given as a number. */
 defineParameterType({
   name: 'count',
   regexp: new RegExp(COUNTS.join('|')),

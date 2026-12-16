@@ -1,8 +1,8 @@
 // The Then steps of slice 1 of build step 4: the free limit, the offer to pay and the prices in Settings
 // (features/07-sign-in-payment-free-limit.feature), and the checks they call. '"<habit>" is in the list of today's
 // habits' is habits.ts's, and '"<habit>" is in the list of archived habits' edit-archive.ts's. Each check builds its
-// locators here from the names in screens.ts, and waits here until the page it reads is shown: screens.ts is not
-// append-only, so a later slice could weaken a locator or a wait there, under a Then this slice made.
+// locators here from the names in screens.ts, and waits here until the page it reads is shown, for the reasons
+// the top of categories.ts (locators) and `historyAfresh` in edit-archive.ts (waits) give.
 import { expect, type Locator, type Page } from '@playwright/test';
 import { Then, type Visitor } from '../fixtures';
 import { SettingsScreen, archivedNames, chooseActiveNames, historyNames, offerNames, settingsNames, todayNames } from '../screens';
@@ -21,10 +21,10 @@ const OTHER_MONEY = [
 const MONEY = `(?:${US_DOLLARS}|${OTHER_MONEY})`;
 const PERIOD = String.raw`\s*(?:(?:/|\b(?:a|an|per|each|every)\b)\s*(?:month|year|week|day)\b|\b(?:monthly|yearly|annually|weekly|daily)\b)`;
 /**
- * Any price, whatever its wording: an amount of money with or without a period, a number per period with no currency
- * ("20 a year"), or a word or sign for money alone ("a few dollars"). A price written all in words and with no currency
- * ("twenty a year") escapes it. One in a currency that OTHER_MONEY lacks escapes it too, or is read without its
- * currency.
+ * A price in any of these wordings: an amount of money with or without a period, a number with no currency and its
+ * period right after it ("20 a year", "20/year"), or a word or sign for money alone ("a few dollars"). With no
+ * currency, any other wording escapes it, such as "twenty a year", "Yearly: 20" or "20 for a year". A price in a
+ * currency that MONEY lacks escapes it too, or is read without its currency.
  */
 const PRICE = new RegExp(
   [
@@ -72,7 +72,7 @@ async function pricesShown(area: Locator): Promise<string[]> {
   return [...new Set(prices)].sort();
 }
 
-/** The area shows one price a month and one price a year, both in US dollars, and no other. */
+/** The area shows one price a month and one a year, each in US dollars or with no currency, and no other. */
 async function expectMonthlyAndYearlyPrice(area: Locator, where: string): Promise<void> {
   await expect
     .poll(() => pricesShown(area), { message: `the prices ${where} shows: one a month and one a year` })
@@ -81,7 +81,7 @@ async function expectMonthlyAndYearlyPrice(area: Locator, where: string): Promis
 }
 
 function itemsOfTodaysList(page: Page): Locator {
-  // A habit's item is told from those of the lists inside it by its round button, as `TodayScreen.habitItems` does.
+  // A copy of `TodayScreen.habitItems` in screens.ts, which says how it tells a habit's item.
   return page
     .getByRole('list', { name: todayNames.habitsList, exact: true })
     .getByRole('listitem')
@@ -173,7 +173,10 @@ async function expectCheckInsKept(tracker: HabitTracker, visitor: Visitor, habit
   );
 }
 
-/** Opens the three pages in a tab of its own, each by its link, and looks for a price once its habit is shown. */
+/**
+ * Neither the list of today's habits, nor the history view, nor the list of archived habits shows a price. Each is read
+ * once it shows a habit, since a page still loading shows no price either.
+ */
 async function expectNoPriceOutsideSettings(tracker: HabitTracker): Promise<void> {
   await tracker.lookAfresh(async ({ page }) => {
     const expectNoPrice = async (where: string) =>
@@ -248,7 +251,8 @@ Then('these are the only two prices shown', async ({ tracker }) => {
 
 Then('no lifetime price is shown', async ({ tracker }) => {
   const { page } = await settingsOnScreen(tracker);
-  // A price that is not for a month or a year is paid once, whatever the page calls it.
+  // Whatever the page calls a lifetime price, it is not for a month or a year. So any price that is not is refused, one
+  // for a week or a day and money with no amount among them.
   const others = (await pricesShown(page)).filter((price) => !/ a (?:month|year)$/.test(price));
   expect(others, 'the prices settings shows that are not for a month or a year').toEqual([]);
   expect(await wordsShown(page), 'the words of settings').not.toMatch(LIFETIME);

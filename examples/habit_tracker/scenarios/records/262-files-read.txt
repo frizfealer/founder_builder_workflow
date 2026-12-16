@@ -45,5 +45,14 @@ named above as not read. It read
   "currency" printed of spec.md, test-handover.md and architecture-notes.md
 - this task's records, and the output of its own runs: the trials (262-false-thens.txt) and `npm test` (262-npm-test.txt)
 
+The fix pass after the review, by a third builder on the same day, read no product source either, and none of the files
+named above as not read. It changed comments only. It read
+- build/fix-262.md, the minor findings of the review and of the comment review, which git ignores
+- tasks/262.json, DECISIONS.md, CLAUDE.md and the skill coding-principles
+- in steps/: thens/free-limit.ts, free-limit.steps.ts, and parts of parameters.ts, product.ts, screens.ts,
+  thens/categories.ts and thens/edit-archive.ts; parts of scenarios/README.md, and package.json
+- test-handover.md: lines 700 to 840; spec.md: lines 175 to 206 and 255 to 285
+- of this task's records, this file and the first 60 lines of 262-false-thens.txt
+
 The manager's checks, run and not read
 - .claude/skills/manage/scripts/tasks.py lint

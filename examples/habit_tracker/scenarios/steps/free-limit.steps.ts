@@ -1,5 +1,6 @@
-// Givens and Whens of slice 1 of build step 4 (spec.md, "Build step 4", point 1): the free limit, the offer to pay and
-// the prices in Settings, in features/07-sign-in-payment-free-limit.feature. The Thens are in thens/free-limit.ts.
+// Givens and Whens of slice 1 of build step 4: the free limit (spec.md, rule 8), the offer to pay (rule 8a) and the
+// prices in Settings ("Build step 4", point 1), in features/07-sign-in-payment-free-limit.feature. The Thens are in
+// thens/free-limit.ts.
 import { Given, When, type Visitor } from './fixtures';
 import { dayOf, daysAfter, type Day } from './parameters';
 import { ArchivedScreen, ChooseActiveHabits, HistoryScreen, OfferToPay, SettingsScreen } from './screens';
@@ -14,7 +15,7 @@ function unnamedHabits(count: number, kind: 'Active' | 'Archived'): string[] {
   return Array.from({ length: count }, (_, n) => `${kind} habit ${n + 1}`);
 }
 
-/** Creates the habits, archived ones first, since an archived habit is created active and may find no room later. */
+/** Creates the archived habits first, so `createArchivedHabit` sets none of the active ones aside to make room. */
 async function createHabits(tracker: HabitTracker, visitor: Visitor, active: string[], archived: string[]): Promise<void> {
   for (const habit of archived) await tracker.api.createArchivedHabit(habit);
   await tracker.api.createHabitsInOrder(active);
@@ -23,8 +24,8 @@ async function createHabits(tracker: HabitTracker, visitor: Visitor, active: str
 
 /**
  * Three past days to mark the habit done on, remembered for "keep their check-ins". No two habits get the same day, so
- * days moved from one habit to another are seen; one day is older than the main screen's last 7, and all are among the
- * 90 days the history view opens with.
+ * days moved from one habit to another are seen; two of the days are older than the main screen's last 7, and all are
+ * among the 90 days the history view opens with.
  */
 async function chooseCheckIns(tracker: HabitTracker, visitor: Visitor, habit: string): Promise<Day[]> {
   const checkIns = (visitor.checkIns ??= new Map());

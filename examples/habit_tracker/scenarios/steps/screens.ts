@@ -187,7 +187,9 @@ export async function openHabitTracker(page: Page, url = TodayScreen.path): Prom
 /**
  * Clicks the button `button` of a habit's dialog and waits for the server's answer: the dialog closes once the server
  * has done what was asked, and stays open with an alert in it saying why when it was refused (test-handover.md,
- * "Creating a habit through the page" and "Editing a habit through the page"). Gives back that alert, or undefined.
+ * "Creating a habit through the page" and "Editing a habit through the page"). Gives back that alert, or undefined
+ * once the dialog has closed. Some refusals close the dialog too and are shown elsewhere on the page: a method that can
+ * meet one says so.
  */
 async function answerOfDialog(dialog: Locator, button: string): Promise<string | undefined> {
   await dialog.getByRole('button', { name: button, exact: true }).click();
@@ -224,8 +226,9 @@ export class TodayScreen {
   /**
    * Tries to create a habit through the dialog "New habit", choosing a colour and an icon only when given, and waits for
    * the server's answer. Gives back the alert saying why the habit was refused, or undefined once the dialog has closed:
-   * the habit is then created, or, when the user had three active habits already, it is not and the offer to pay opens
-   * (test-handover.md, "Creating a habit through the page"). Telling those two apart is left to the Then steps.
+   * the habit is then created, or, when the user had as many active habits as the free version allows, it is not and
+   * the offer to pay opens (test-handover.md, "Creating a habit through the page"). Telling those two apart is left to
+   * the Then steps.
    */
   async tryToCreateHabit(name: string, look: { colour?: HabitColour; icon?: HabitIcon } = {}): Promise<string | undefined> {
     await this.newHabitButton.click();
@@ -560,8 +563,8 @@ export class ArchivedScreen {
 
   /**
    * Clicks the habit's "Restore", then "Restore" in the dialog that asks, and waits for the server's answer: the dialog
-   * closes, and either the habit leaves the list, or the offer to pay opens because the user has three active habits
-   * already, or the status line says the habit was not restored, in which case this fails.
+   * closes, and either the habit leaves the list, or the offer to pay opens because the user has as many active
+   * habits as the free version allows, or the status line says the habit was not restored, in which case this fails.
    */
   async restore(habit: string): Promise<'restored' | 'offer to pay'> {
     await this.restoreButton(habit).click();
@@ -644,7 +647,12 @@ export class OfferToPay {
 export class ChooseActiveHabits {
   constructor(readonly page: Page) {}
 
-  /** Checks the habits and clicks "Keep these 3"; fails, saying why, when the server does not store the choice. */
+  /**
+   * Checks the habits and clicks "Keep these 3"; fails, saying why, when the dialog stays open because the choice was
+   * not saved. It does not fail when the habits have changed since the list was shown: nothing is stored then either,
+   * but the dialog closes and only the page's status line says so (test-handover.md, "The free limit, the offer to pay
+   * and Settings"). Seeing that nothing was stored is left to the Then steps.
+   */
   async choose(habits: string[]): Promise<void> {
     const dialog = this.page.getByRole('dialog', { name: chooseActiveNames.dialog, exact: true });
     for (const habit of habits) await dialog.getByRole('checkbox', { name: habit, exact: true }).check();

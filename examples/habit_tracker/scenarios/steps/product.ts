@@ -173,7 +173,7 @@ export class UserApi {
     await this.call('POST', `/api/habits/${await this.habitId(name)}/archive`);
   }
 
-  /** Restores the archived habit named `name`; fails when the user has three active habits already. */
+  /** Restores the archived habit `name`; fails when the user has as many active habits as the free version allows. */
   async restore(name: string): Promise<void> {
     const { habits } = await this.call<{ habits: { id: string; name: string }[] }>('GET', '/api/habits/archived');
     const habit = habits.find((h) => h.name === name);
@@ -182,9 +182,10 @@ export class UserApi {
   }
 
   /**
-   * Creates a habit, marks it done on the dates `doneOn`, `YYYY-MM-DD`, and archives it. A habit is created active, and a
-   * free user has at most three active habits, so with three, one of them is archived meanwhile and then restored, which
-   * puts it back in its place in the list (test-handover.md, "Editing, archiving, deleting and ordering habits").
+   * Creates a habit, marks it done on the dates `doneOn`, `YYYY-MM-DD`, and archives it. A habit is created active, so
+   * when the user has as many active habits as the free version allows, one of them is archived meanwhile and then
+   * restored, which puts it back in its place in the list (test-handover.md, "Editing, archiving, deleting and ordering
+   * habits").
    */
   async createArchivedHabit(name: string, doneOn: string[] = []): Promise<void> {
     const active = (await this.today()).habits;
