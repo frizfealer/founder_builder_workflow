@@ -4,18 +4,33 @@
   "item": "A builder that did not write the product writes the playwright-bdd step code for the 2 scenarios of slice 2, from the feature files, the spec page, test-handover.md and the running product, without reading the product's source, and turns them from @planned to @active, both in features/07-sign-in-payment-free-limit.feature: 'The free version allows three active habits, and a fourth brings the offer to pay', 'A user pays for the full version on the website'.",
   "motivation": "The owner's rule of 2026-12-07: the builder of the product never writes its test code. This is that step for slice 2 of build step 4.",
   "notes": "Cut by task 258 from build step 4 of examples/habit_tracker/spec.md, examples/habit_tracker/architecture-notes.md and the @planned scenarios of examples/habit_tracker/features/07-sign-in-payment-free-limit.feature. The builder follows the architecture notes, the coding-principles skill and examples/habit_tracker/scenarios/README.md. ORDER: after this slice's product code task; the owner's Stripe task follows. SAME GUARDS AS STEP 3'S STEP CODE (tasks 235 to 245): the brief forbids the product's source; the review answers for each new Then step whether its check would fail if its sentence were false; `npm run before-slice` shows the slice's scenarios failing on the product before the slice. BOTH SCENARIOS RUN AGAINST THE STAND-IN FOR STRIPE that the product code task built. 'A user pays for the full version on the website' is an outline with two examples, the monthly and the yearly price, so it runs twice; the step code checks that the payment page is the one for the price named. 'The user has the full version' is read from the product after its event has arrived, not from the way back from the payment page. 'The offer shows no lifetime price' can pass by absence: its check waits until the offer is shown. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): everything runs locally with the stand-ins and the movable clock, with no key, account or money; new files under steps/thens/ are allowed by the append-only rule, so no protected path is named. If the handover section lacks a part, the builder stops and says so. THE LIVE RUN: both scenarios need a sign-in and are left out live; that a payment works on the live address is the owner's line in his Stripe task. YOUR STEPS: none in this task.",
-  "depends_on": [{"id": 263, "soft": false}],
+  "depends_on": [
+    {
+      "id": 263,
+      "soft": false
+    }
+  ],
   "source_chat": "",
   "done_means": "(1) playwright-bdd step code carries out every sentence of the 2 scenarios named in the item, the second for both its prices; no sentence is changed, and those scenarios carry @active in place of @planned. (2) No file under examples/habit_tracker/scenarios/steps/thens/ that the working branch holds is changed or removed, and every new Then step, and every check a new Then step calls, is in a new file there. (3) `npm test` in examples/habit_tracker/scenarios passes every @active scenario locally; a scenario that fails because the product does not do what its sentence says is left failing and reported with its screenshot, and the builder has changed neither the product nor the sentence. (4) The step code this task adds finds each control by its visible name, label or role, and the names of each new screen are in one place in the test code. (5) `npm run before-slice` against the commit before the merge of this slice's product code names no scenario of this slice as passing there, and its output is saved under examples/habit_tracker/scenarios/records/. (6) The change touches no product code, and a file under examples/habit_tracker/scenarios/records/ lists the files the builder read; none is product source. (7) The review has one line for each new Then step saying whether its check would fail if its sentence were false, and none says no. (8) tasks.py lint passes and the commands of each skill's, eval folder's and product folder's verify.txt pass.",
-  "verified_by": ["script", "reviewer"],
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
   "may_edit": [],
   "runs_as": "build",
   "priority": "high",
-  "tags": ["bdd", "examples", "implementation"],
-  "tokens": null,
-  "status": "In progress",
+  "tags": [
+    "bdd",
+    "examples",
+    "implementation"
+  ],
+  "tokens": {
+    "agents": 789859,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-15",
-  "finished": "",
+  "finished": "2026-12-15",
   "summary": {
     "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code, and the payment's product task turns no scenario on by itself. It is a risk, not a failure seen: without this task paying is proven only by its own builder's tests.",
     "what": [
@@ -27,6 +42,53 @@
     "risk": "Low. If the product does not do what a scenario says, the task stops with a report and the fix goes back to a product builder; reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 370,177 to 990,916 agent tokens, the middle half of the 27 finished tasks tagged bdd from 150 on (median 730,023)."
   },
-  "token_guess": {"low": 370177, "high": 990916},
-  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-15 ('set tasks 261 to 264 to ready')."
+  "token_guess": {
+    "low": 370177,
+    "high": 990916
+  },
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-15 ('set tasks 261 to 264 to ready').",
+  "decided_for_you": [
+    {
+      "chosen": "The scenario of paying starts from Settings",
+      "rejected": "Start it from the offer",
+      "why": "The sentence names no route, and the first scenario already shows that the offer leads to the payment page.",
+      "would_change": "A sentence that names the offer."
+    },
+    {
+      "chosen": "The step that pays checks the price on the payment page first",
+      "rejected": "Check only that the user has the full version",
+      "why": "Paying at the wrong price gives the full version too, so no later step would notice.",
+      "would_change": "Nothing known."
+    },
+    {
+      "chosen": "A number in the offer counts as a price unless it is a date, a percentage, or counts habits, categories, check-ins or a length of time",
+      "rejected": "A list of known currencies",
+      "why": "A lifetime price in an unlisted currency would pass such a list. The cost: '2 devices' in the offer would fail a correct page.",
+      "would_change": "Text in the offer that counts something else."
+    },
+    {
+      "chosen": "'Lifetime', 'for life' and 'for ever' fail wherever they stand in the offer",
+      "rejected": "Guess which uses are harmless",
+      "why": "A guess could let a real lifetime offer through. The cost: 'your habits are kept for ever' would fail a correct page.",
+      "would_change": "Such a text in the offer."
+    },
+    {
+      "chosen": "A paying user may be shown the one price they pay; both prices together, or a pay button, fail the check of the full version",
+      "rejected": "Refuse every price in Settings",
+      "why": "'You pay 3 US dollars a month' leaves the sentence true.",
+      "would_change": "A rule that Settings shows a paying user no price."
+    },
+    {
+      "chosen": "The minor finding of the last re-check stays open in tasks/reviews/264-2.md: the checks on the offer fail a correct page if a price is ever split over two lines",
+      "rejected": "A second fix pass",
+      "why": "A task gets one fix pass, and no page has that layout today. steps/thens/payment.ts can now be changed only by you.",
+      "would_change": "A page that splits a price over two lines."
+    },
+    {
+      "chosen": "No task for scenarios/README.md:19-20 and the skip message in steps/fixtures.ts, which name AD-5 as the source for something test-handover.md says",
+      "rejected": "A Proposed task",
+      "why": "The facts are right and only the source named is wrong.",
+      "would_change": "The next task that changes those files can correct them."
+    }
+  ]
 }

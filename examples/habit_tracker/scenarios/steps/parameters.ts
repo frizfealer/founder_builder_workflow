@@ -1,5 +1,5 @@
 import { defineParameterType } from 'playwright-bdd';
-import { habitColours, habitIcons, type HabitColour, type HabitIcon } from './screens';
+import { habitColours, habitIcons, priceText, type HabitColour, type HabitIcon, type Period } from './screens';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = [
@@ -94,6 +94,22 @@ defineParameterType({
   name: 'habits',
   regexp: /"[^"]+"(?:, "[^"]+")* and "[^"]+"/,
   transformer: (words: string): string[] => [...words.matchAll(/"([^"]+)"/g)].map((m) => m[1]),
+});
+
+/**
+ * The price a sentence says the user pays at, as "monthly price, 3 US dollars a month" or "yearly price, 20 a year":
+ * the period it pays for and the price as the screens show it. An amount with no currency is in US dollars (spec.md,
+ * section (b), row "Price").
+ */
+export type Price = { period: Period; text: string };
+
+defineParameterType({
+  name: 'price',
+  regexp: /monthly price, \d+ (?:US dollars )?a month|yearly price, \d+ (?:US dollars )?a year/,
+  transformer: (words: string): Price => {
+    const period = words.startsWith('monthly') ? 'month' : 'year';
+    return { period, text: priceText(Number(/\d+/.exec(words)![0]), period) };
+  },
 });
 
 const COUNTS = ['one', 'two', 'three', 'four', 'five'];

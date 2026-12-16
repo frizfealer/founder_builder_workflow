@@ -1,14 +1,14 @@
-// Givens and Whens of slice 1 of build step 4: the free limit (spec.md, rule 8), the offer to pay (rule 8a) and the
-// prices in Settings ("Build step 4", point 1), in features/07-sign-in-payment-free-limit.feature. The Thens are in
-// thens/free-limit.ts.
+// Givens and Whens of the free limit (spec.md, rule 8), the offer to pay (rule 8a) and the prices in Settings ("Build
+// step 4", point 1), in features/07-sign-in-payment-free-limit.feature. The Thens are in thens/free-limit.ts, and in
+// thens/payment.ts for the offer that a fourth habit brings.
 import { Given, When, type Visitor } from './fixtures';
 import { dayOf, daysAfter, type Day } from './parameters';
 import { ArchivedScreen, ChooseActiveHabits, HistoryScreen, OfferToPay, SettingsScreen } from './screens';
 import { signedInWithGoogle } from './sign-in.steps';
 import type { HabitTracker } from './tracker';
 
-// "A signed-in free user" is any signed-in user: every account is on the free version (test-handover.md, "The free
-// limit, the offer to pay and Settings").
+// "A signed-in free user" is any signed-in user who has not paid (test-handover.md, "The free limit, the offer to pay
+// and Settings").
 
 /** Names that no sentence uses, so "the user adds a habit "Read"" adds a name the user does not have yet. */
 function unnamedHabits(count: number, kind: 'Active' | 'Archived'): string[] {
@@ -37,6 +37,11 @@ async function chooseCheckIns(tracker: HabitTracker, visitor: Visitor, habit: st
 
 Given('a signed-in free user', async ({ product, tracker }) => {
   await signedInWithGoogle(product, tracker);
+});
+
+Given('a signed-in free user with {count} active habits', async ({ product, tracker, visitor }, active: number) => {
+  await signedInWithGoogle(product, tracker);
+  await createHabits(tracker, visitor, unnamedHabits(active, 'Active'), []);
 });
 
 Given(
@@ -72,6 +77,11 @@ Given('the user has an archived habit {string} with check-ins', async ({ tracker
 When('the user adds a habit {string}', async ({ tracker }, habit: string) => {
   // A refusal does not fail this step: whether the habit was added is for the Then steps to check.
   await (await tracker.mainScreen()).tryToCreateHabit(habit);
+});
+
+When('the user tries to add a fourth active habit', async ({ tracker, visitor }) => {
+  visitor.habitName = 'Fourth habit';
+  await (await tracker.mainScreen()).tryToCreateHabit(visitor.habitName);
 });
 
 When('the user does not pay', async ({ tracker }) => {

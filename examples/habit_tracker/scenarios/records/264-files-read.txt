@@ -1,0 +1,53 @@
+Task 264: the files its builder read, on 2026-12-15, on branch task/264. It opened no file under examples/habit_tracker/web/,
+no diff of task 261's or task 263's branch or merge (only commit titles, and the names of changed files under scenarios/
+and features/, which `git log` printed), and no file of tasks/reviews/. The product was only installed (`npm ci`), and
+built and started by the scenarios' own runs (steps/product.ts) and by the before-slice run, which copied the product at
+the commit before task 263's merge into a folder of its own with `git archive`, which nothing read. It was driven only
+through the page and the HTTP API that test-handover.md gives.
+
+Three things came near the product's folder without opening its source. `ls` printed the names at the top of web/. One
+search for "07-sign-in-payment" and "262" went through the .py, .txt and .md files under examples/habit_tracker/, web/
+included, and printed names only, none of them in web/; of the files git holds there, only web/README.md is of those
+kinds. The before-slice run printed the page the older product answers for an address it does not have: Next.js's own
+404 page, as any browser gets it. The TypeScript compiler in web/node_modules/.bin/tsc, and the Node type definitions
+beside it, were run to type-check the step code.
+
+Task and direction
+- tasks/264.json
+- DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- .claude/skills/manage/protected-paths.txt
+
+The product's pages, not its source
+- examples/habit_tracker/test-handover.md: lines 1 to 315 and 700 to 935, and its headings
+- examples/habit_tracker/spec.md: lines 177 to 206 and 262 to 276, and the lines a search for "pay", "price", "stripe"
+  and "offer" printed
+- examples/habit_tracker/architecture-notes.md: lines 180 to 200, and the lines the same search printed
+- examples/habit_tracker/features/07-sign-in-payment-free-limit.feature
+- examples/habit_tracker/features/coverage.md: lines 1 to 30, 50 to 60 and 104 to 135, and the lines a search for "free
+  limit", "@planned" and "slice" printed
+- examples/habit_tracker/verify.txt
+
+The test code and its records
+- examples/habit_tracker/scenarios/README.md, package.json, playwright.config.ts, before-slice.mjs and .gitignore
+- in steps/: free-limit.steps.ts, sign-in.steps.ts, product.ts, screens.ts, tracker.ts, fixtures.ts, parameters.ts,
+  thens/free-limit.ts, thens/tracer-checks.ts and the first half of thens/habits.ts; in habits.steps.ts, the lines that
+  name `habitName`
+- examples/habit_tracker/scenarios/records/: 262-files-read.txt, 262-false-thens.txt, 262-three-active-habits.txt, and
+  the heads and ends of 262-before-slice.txt and 262-npm-test.txt, to follow their form
+- the output of this task's runs: `npm test` (264-npm-test.txt), `npm run before-slice` (264-before-slice.txt) and the
+  trials (264-false-thens.txt)
+
+The manager's checks, run and not read
+- .claude/skills/manage/scripts/tasks.py lint
+
+The fix pass, the same day, by a builder of its own, under the same rule: no product source opened. It read, of the files
+above, tasks/264.json, DECISIONS.md, CLAUDE.md, the coding-principles skill, the step files it changed and those they use,
+thens/free-limit.ts, README.md, this record, 264-npm-test.txt, 264-false-thens.txt, verify.txt and the two scenarios in the
+feature file, and besides:
+- build/fix-264.md, the findings to fix, which git ignores. One names a file of web/lib/ as saying the same as
+  test-handover.md; that file was not opened
+- examples/habit_tracker/test-handover.md: lines 25 to 60 and 700 to 960
+- examples/habit_tracker/spec.md: lines 172 to 235
+- examples/habit_tracker/architecture-notes.md: lines 148 to 166
+- examples/habit_tracker/scenarios/global-setup.ts, and lines 45 to 64 of steps/thens/edit-archive.ts

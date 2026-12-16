@@ -39,6 +39,12 @@ export const CLOCK_MAY_MOVE_ON_DAYS = 28;
 /** The most active habits an account on the free version can have (spec.md, rule 8). */
 const FREE_ACTIVE_HABITS = 3;
 
+/**
+ * What a user has, as `GET /api/payment` answers it. A user who has just paid can still be `free`: test-handover.md,
+ * "The payment being confirmed", says from when they are `confirming`.
+ */
+export type Version = 'free' | 'confirming' | 'full';
+
 /** A Google account the stand-in for Google confirms (test-handover.md, "Signing in with Google"). */
 export type GoogleAccount = { email: string; name: string };
 
@@ -46,10 +52,11 @@ export type GoogleAccount = { email: string; name: string };
 export type Email = { to: string; subject: string; text: string };
 
 /**
- * The product under test, with its test switches and its stand-ins for Google and the email service, reached over
- * the HTTP API test-handover.md gives. They act for no one, so they need no sign-in. `live` is true for the deployed
- * product, whose clock cannot move and which has no test switch and no stand-in (AD-5): those requests answer 404
- * there, so step code leaves them out on the live product. What a user reads and changes goes through `UserApi`.
+ * The product under test, with its test switches and its stand-ins for Google, the email service and Stripe, reached
+ * over the HTTP API test-handover.md gives. They act for no one, so they need no sign-in. `live` is true for the
+ * deployed product, whose clock cannot move and which has no test switch and no stand-in (test-handover.md, "The live
+ * product"): those requests answer 404 there, so step code leaves them out on the live product. What a user reads and
+ * changes goes through `UserApi`.
  */
 export class Product {
   constructor(
@@ -87,6 +94,11 @@ export class Product {
   /** Makes every sign-in with Google from now on confirm `account`, or, with null, confirm none. Local runs only. */
   async confirmGoogleAccount(account: GoogleAccount | null): Promise<void> {
     await this.call('PUT', '/api/test/google', { account });
+  }
+
+  /** Makes the stand-in for Stripe accept every payment from now on; on a fresh start it refuses them. Local runs only. */
+  async acceptPayments(): Promise<void> {
+    await this.call('PUT', '/api/test/stripe', { accepts: true });
   }
 
   /** Every email sent since the product started, oldest first. Local runs only. */
@@ -173,10 +185,13 @@ export class UserApi {
     await this.call('POST', `/api/habits/${await this.habitId(name)}/archive`);
   }
 
+  async archivedHabits(): Promise<{ id: string; name: string }[]> {
+    return (await this.call<{ habits: { id: string; name: string }[] }>('GET', '/api/habits/archived')).habits;
+  }
+
   /** Restores the archived habit `name`; fails when the user has as many active habits as the free version allows. */
   async restore(name: string): Promise<void> {
-    const { habits } = await this.call<{ habits: { id: string; name: string }[] }>('GET', '/api/habits/archived');
-    const habit = habits.find((h) => h.name === name);
+    const habit = (await this.archivedHabits()).find((h) => h.name === name);
     if (!habit) throw new Error(`The user has no archived habit named "${name}"`);
     await this.call('POST', `/api/habits/${habit.id}/restore`);
   }
@@ -235,6 +250,10 @@ export class UserApi {
   /** Puts the habit in exactly these categories, by their names, and takes it out of any other. */
   async setCategories(habitId: string, categories: string[]): Promise<void> {
     await this.call('PUT', `/api/habits/${habitId}/categories`, { categories });
+  }
+
+  async version(): Promise<Version> {
+    return (await this.call<{ version: Version }>('GET', '/api/payment')).version;
   }
 
   async setTimeZone(timeZone: string): Promise<void> {
