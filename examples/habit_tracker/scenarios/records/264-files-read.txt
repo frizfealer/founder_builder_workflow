@@ -40,3 +40,14 @@ The test code and its records
 
 The manager's checks, run and not read
 - .claude/skills/manage/scripts/tasks.py lint
+
+The fix pass, the same day, by a builder of its own, under the same rule: no product source opened. It read, of the files
+above, tasks/264.json, DECISIONS.md, CLAUDE.md, the coding-principles skill, the step files it changed and those they use,
+thens/free-limit.ts, README.md, this record, 264-npm-test.txt, 264-false-thens.txt, verify.txt and the two scenarios in the
+feature file, and besides:
+- build/fix-264.md, the findings to fix, which git ignores. One names a file of web/lib/ as saying the same as
+  test-handover.md; that file was not opened
+- examples/habit_tracker/test-handover.md: lines 25 to 60 and 700 to 960
+- examples/habit_tracker/spec.md: lines 172 to 235
+- examples/habit_tracker/architecture-notes.md: lines 148 to 166
+- examples/habit_tracker/scenarios/global-setup.ts, and lines 45 to 64 of steps/thens/edit-archive.ts
