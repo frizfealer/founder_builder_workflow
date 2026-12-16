@@ -20,8 +20,8 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
   only through `withAccount`, which answers 401 with no one signed in.
 - `lib/auth.ts`: sign-in with Better Auth, and its rules (a link's 15 minutes, a sign-in's 30 days); its log lines.
 - `lib/google.ts`, `lib/email.ts`: the adapters for Google sign-in and the email service (Resend), each with its stand-in.
-- `lib/payment.ts`: paying for the full version, and whether an account has it, which only Stripe's events change (AD-7);
-  its log lines. `lib/stripe.ts`: the adapter for Stripe; `lib/stripe-stand-in.ts`: its stand-in.
+- `lib/payment.ts`: paying for the full version, on one payment page at a time, and whether an account has it, which only
+  Stripe's events change (AD-7); its log lines. `lib/stripe.ts`: the adapter for Stripe; `lib/stripe-stand-in.ts`: its stand-in.
 - `lib/environment.ts`: the secrets, taken from the environment only; `lib/log.ts`: a log line.
 - `lib/habits.ts`: the habit rules: creating, editing, archiving, restoring, deleting and ordering a habit and its place
   in the list, the free limit (rule 8), the week bars, the pages of the history view, which days can be changed (rule 4), and every write of a

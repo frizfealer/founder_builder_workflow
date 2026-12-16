@@ -12,15 +12,20 @@ import { assertTestSwitchesAreOn } from "./test-switches";
 
 export const STAND_IN_PATH = "/api/test/stripe";
 
-/**
- * What a test has set: whether a payment is accepted, and whether its event is then sent before the user is back at the
- * product. While events are not sent they are held, as when Stripe's are late.
- */
-export type StandInSettings = { accepts: boolean; sendsEvents: boolean };
+/** What becomes of a request to close an open payment page; "refused" and "failed" leave it open. */
+export const CLOSINGS = ["works", "refused", "failed"] as const;
 
-/** A payment page opened for one price, as the product asked for it. */
+/**
+ * What a test has set: whether a payment is accepted, whether its event is then sent before the user is back at the
+ * product, and whether a payment page can be closed. While events are not sent they are held, as when Stripe's are late.
+ */
+export type StandInSettings = { accepts: boolean; sendsEvents: boolean; closing: (typeof CLOSINGS)[number] };
+
+/** A payment page opened for one price, as the product asked for it. Only an open one takes a payment. */
 export type PaymentPage = {
   id: string;
+  /** In Stripe's words. */
+  status: "open" | "complete" | "expired";
   price: FullVersionPrice;
   metadata: Record<string, string>;
   paidUrl: string;
@@ -37,19 +42,20 @@ type StandIn = StandInSettings & {
 // Kept on globalThis because Next.js may load this module once per route, and every route must see one stand-in.
 const shared = globalThis as typeof globalThis & { habitTrackerStripe?: StandIn };
 const standIn = (shared.habitTrackerStripe ??= {
-  accepts: false, sendsEvents: true, pages: new Map(), subscriptions: new Map(), held: [],
+  accepts: false, sendsEvents: true, closing: "works", pages: new Map(), subscriptions: new Map(), held: [],
 });
 
 /** Once events are sent again, those held are sent before this ends. */
-export async function setStandIn({ accepts, sendsEvents }: StandInSettings): Promise<void> {
+export async function setStandIn({ accepts, sendsEvents, closing }: StandInSettings): Promise<void> {
   assertTestSwitchesAreOn();
   standIn.accepts = accepts;
   standIn.sendsEvents = sendsEvents;
+  standIn.closing = closing;
   await sendHeld();
 }
 
-/** Opens a page from the form Stripe's library sends, and gives its address; null when it names no price of ours. */
-export function openPage(asked: URLSearchParams): { id: string; url: string } | null {
+/** Opens a page from the form Stripe's library sends; null when it names no price of ours. */
+export function openPage(asked: URLSearchParams): PaymentPage | null {
   assertTestSwitchesAreOn();
   const price = priceNamed(asked.get("line_items[0][price]"));
   if (!price) return null;
@@ -59,10 +65,26 @@ export function openPage(asked: URLSearchParams): { id: string; url: string } | 
     const key = /^subscription_data\[metadata\]\[(\w+)\]$/.exec(name)?.[1];
     if (key) metadata[key] = value;
   }
-  standIn.pages.set(id, {
-    id, price, metadata, paidUrl: asked.get("success_url") ?? "", unpaidUrl: asked.get("cancel_url") ?? "",
-  });
-  return { id, url: `${productAddress()}${STAND_IN_PATH}/pay/${id}` };
+  const page: PaymentPage = {
+    id, status: "open", price, metadata,
+    paidUrl: asked.get("success_url") ?? "", unpaidUrl: asked.get("cancel_url") ?? "",
+  };
+  standIn.pages.set(id, page);
+  return page;
+}
+
+/** The page as Stripe's library reads one. */
+export function inStripesForm({ id, status }: PaymentPage): object {
+  const url = status === "open" ? `${productAddress()}${STAND_IN_PATH}/pay/${id}` : null;
+  return { id, object: "checkout.session", status, url };
+}
+
+/** Closes an open page, unless a test has said that closing is refused or fails. A page not open is refused, as by Stripe. */
+export function closePage(page: PaymentPage): StandInSettings["closing"] {
+  assertTestSwitchesAreOn();
+  if (page.status !== "open") return "refused";
+  if (standIn.closing === "works") page.status = "expired";
+  return standIn.closing;
 }
 
 function priceNamed(stripePriceId: string | null): FullVersionPrice | undefined {
@@ -76,12 +98,13 @@ export function pageOf(id: string): PaymentPage | undefined {
 }
 
 /**
- * Pays on the page for one period of its price from now, by the product's clock. False when the payment is refused,
- * which starts no subscription.
+ * Pays on the page for one period of its price from now, by the product's clock. False when the payment is refused, as
+ * on a page that is not open, which starts no subscription.
  */
 export async function pay(page: PaymentPage): Promise<boolean> {
   assertTestSwitchesAreOn();
-  if (!standIn.accepts) return false;
+  if (!standIn.accepts || page.status !== "open") return false;
+  page.status = "complete";
   const start = now();
   const end = new Date(start);
   if (page.price.period === "month") end.setUTCMonth(end.getUTCMonth() + 1);

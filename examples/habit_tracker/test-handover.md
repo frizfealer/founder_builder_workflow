@@ -820,6 +820,8 @@ nothing leaves the machine. Its addresses answer 404 on the live product.
 **Making the payment provider accept payments.** On a fresh start the stand-in accepts no payment.
 `PUT /api/test/stripe` with `{"accepts": true}` makes it accept every payment, by any user, from then on;
 `{"accepts": false}` makes it refuse them again. It answers 200, or 400 for any other body. It needs no sign-in.
+`"closing": "failed"` or `"closing": "refused"` beside `"accepts"` makes it fail or refuse to close a payment page, until
+the next such request without it: a user who has opened one page then cannot open another.
 
 **Reaching the payment page.** In the offer, or in the region "Full version" of the settings, click the button "Pay
 monthly" for the price of 3 US dollars a month, or "Pay yearly" for 20 US dollars a year. The browser leaves the habit
@@ -834,6 +836,11 @@ page was not opened. Please try again.`, or why it was refused.
 - the button "Pay";
 - an alert (role `alert`), empty until a payment is refused;
 - the link "Back to the habit tracker", which leads to the settings without paying.
+
+**One page at a time.** Opening a payment page closes the one the same user opened before, so of all the pages a user has
+opened only the last can be paid, and it only once. A page closed holds the text `This payment page has expired.` in place
+of the button "Pay", and a page paid `This payment page has been paid.` A user who has left a page without paying can
+always open another.
 
 It is not the page a user meets live, which is Stripe's own, with Stripe's controls.
 
@@ -858,6 +865,11 @@ meanwhile:
   alert `The habit was not created: your payment is being confirmed, so try again in a moment.`; restoring one shows the
   status line `Stretch was not restored: your payment is being confirmed, so try again in a moment.`
 
+A user who has paid but not come back, say in another tab, is still offered to pay until the event arrives. A click on
+"Pay monthly" or "Pay yearly" then opens no page: the alert beside the buttons says `The payment page was not opened:
+your payment is being confirmed, so there is no need to pay again.`, and from then on the user meets what the two points
+above say.
+
 **Through the HTTP API,** acting for the signed-in user as in "Through the HTTP API" of "Sign-in":
 
 - "The user has the full version", as a Given, is four requests: `PUT /api/test/stripe` with `{"accepts": true}`;
@@ -866,8 +878,9 @@ meanwhile:
   Playwright's does, 200 from the settings; and `GET /api/payment`, to see that it worked.
 - `GET /api/payment` answers `{"version": "<version>"}`: `free`; `confirming` while the payment is being confirmed; or
   `full`. A Then that says the user has the full version can read it here, or on the settings.
-- `POST /api/payment` answers 409, starting nothing, when the user has the full version or a payment being confirmed; 400
-  for any other body; and 503 when the payment page could not be opened.
+- `POST /api/payment` answers 409, starting nothing, when the user has the full version or a payment being confirmed, or
+  has paid and not come back yet; 400 for any other body; and 503 when the payment page could not be opened, or the one
+  opened before it not closed.
 - Both answer 401 with no one signed in.
 
 The payment is made by the product's clock: move the clock before paying when a scenario says on which day the user paid.

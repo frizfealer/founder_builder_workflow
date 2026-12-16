@@ -241,7 +241,9 @@ buttons are those of its documentation on 2026-12-15, and Stripe may have moved 
    dollars from its own code and does not read the amounts from Stripe, so they must be the same there.
 3. **The key** (`STRIPE_SECRET_KEY`). On the API keys page (https://dashboard.stripe.com/apikeys), still in the sandbox,
    copy the secret key, or click Create secret key and give it full access. It starts with `sk_test_` or `rk_test_`. The
-   product refuses any other key, so a live one would start no payment.
+   product refuses any other key, so a live one would start no payment. Stay with this sandbox: before the product opens
+   a payment page it closes the one the same user opened before, and with a key of another sandbox it cannot, so that
+   user could start no payment.
 4. **The address for events** (`STRIPE_WEBHOOK_SECRET`). Stripe reports each payment by sending an event to the product;
    only that gives an account the full version. On the Webhooks page (https://dashboard.stripe.com/webhooks) click Create
    an event destination, choose Your account, the payload format Snapshot, and the newest API version. Select these

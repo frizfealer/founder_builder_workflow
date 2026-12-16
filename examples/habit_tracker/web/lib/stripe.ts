@@ -46,16 +46,16 @@ async function answerOf<T>(asked: Promise<T>): Promise<T> {
 }
 
 /**
- * Opens a page of Stripe's on which the price of `period` is paid by card, and gives its address. `subscriptionId` is
- * our own id for the subscription it starts, which SubscriptionAtStripe gives back. Stripe sends the user to `paidUrl`
- * once the payment is made, and to `unpaidUrl` when they leave without paying.
+ * Opens a page of Stripe's on which the price of `period` is paid by card, and gives its address and Stripe's id of it.
+ * `subscriptionId` is our own id for the subscription it starts, which SubscriptionAtStripe gives back. Stripe sends the
+ * user to `paidUrl` once the payment is made, and to `unpaidUrl` when they leave without paying.
  */
 export async function openPaymentPage({ period, subscriptionId, paidUrl, unpaidUrl }: {
   period: PricePeriod;
   subscriptionId: string;
   paidUrl: string;
   unpaidUrl: string;
-}): Promise<string> {
+}): Promise<{ id: string; address: string }> {
   const page = await answerOf(stripe().checkout.sessions.create({
     mode: "subscription",
     line_items: [{ price: fromEnvironment(PRICE_SETTINGS[period]), quantity: 1 }],
@@ -66,7 +66,27 @@ export async function openPaymentPage({ period, subscriptionId, paidUrl, unpaidU
     cancel_url: unpaidUrl,
   }));
   if (!page.url) throw new Error("Stripe gave a payment page no address");
-  return page.url;
+  return { id: page.id, address: page.url };
+}
+
+/**
+ * Makes sure that a payment page can no longer be paid: "expired" when it never was, "complete" when it has been. Throws
+ * when that is not sure, as when Stripe cannot be reached.
+ */
+export async function closePaymentPage(id: string): Promise<"expired" | "complete"> {
+  // Closed first and read only when Stripe refuses, as it does for a page that is not open
+  // (https://docs.stripe.com/api/checkout/sessions/expire): read first, it could still be paid before it is closed.
+  const { status } = await answerOf(stripe().checkout.sessions.expire(id).catch((error) => {
+    if (error instanceof Stripe.errors.StripeInvalidRequestError) return stripe().checkout.sessions.retrieve(id);
+    throw error;
+  }));
+  switch (status) {
+    case "expired":
+      return "expired";
+    case "complete":
+      return "complete";
+  }
+  throw new Error(`Stripe refused to close the earlier payment page, whose status is ${status}`);
 }
 
 /** An event Stripe sent, and Stripe's id of the subscription it is about, or null when it is about none. */

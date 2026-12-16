@@ -24,7 +24,7 @@ const THREE = ["Read", "Walk", "Water"];
 
 const seconds = (instant: string) => Date.parse(instant) / 1000;
 
-async function stripeWill(settings: { accepts: boolean; sendsEvents?: boolean }) {
+async function stripeWill(settings: { accepts: boolean; sendsEvents?: boolean; closing?: "refused" | "failed" }) {
   expect((await new Visitor().call("PUT", "/api/test/stripe", settings)).status).toBe(200);
 }
 
@@ -56,6 +56,13 @@ async function paidUser(): Promise<{ user: Visitor; subscriptionId: string }> {
   await user.open(await payOn(user, await openPaymentPage(user)));
   expect(await version(user)).toBe("full");
   return { user, subscriptionId: (await stored(user))[0].stripe_subscription_id };
+}
+
+/** Tries to pay on each page in turn, and gives which of them took a payment. */
+async function payableOf(user: Visitor, paymentPages: string[]): Promise<boolean[]> {
+  const payable: boolean[] = [];
+  for (const page of paymentPages) payable.push((await user.call("POST", page)).status === 303);
+  return payable;
 }
 
 async function version(user: Visitor): Promise<string> {
@@ -168,6 +175,100 @@ describe("starting a payment", () => {
     expect(lines).toEqual([
       "payment not started: STRIPE_SECRET_KEY is not one of Stripe's test keys, which start with sk_test_ or rk_test_"]);
     expect((await liveLikeDatabase.query("SELECT 1 FROM subscriptions WHERE account_id = $1", [id])).rows).toEqual([]);
+  });
+});
+
+describe("one payment page at a time", () => {
+  const CONFIRMING = [409, "your payment is being confirmed, so there is no need to pay again"];
+
+  test("test_of_two_pages_opened_only_the_later_one_can_be_paid", async () => {
+    const user = await newUser("payment", NOW, []);
+    const monthly = await openPaymentPage(user, "month");
+    const yearly = await openPaymentPage(user, "year");
+
+    expect((await user.open(monthly)).body).toContain("This payment page has expired.");
+    expect(await payableOf(user, [monthly, yearly, yearly])).toEqual([false, true, false]);
+
+    expect(await version(user)).toBe("full");
+    const paid = (await stored(user)).filter((row) => row.stripe_subscription_id !== null);
+    expect(paid).toEqual([expect.objectContaining({ paid_until: new Date(IN_A_YEAR) })]);
+  });
+
+  test("test_of_starts_sent_at_once_only_one_page_can_be_paid", async () => {
+    const user = await newUser("payment", NOW, []);
+
+    const started = await Promise.all([start(user, "month"), start(user, "year"), start(user, "month")]);
+
+    expect(started.map(({ status }) => status)).toEqual([201, 201, 201]);
+    const payable = await payableOf(user, started.map(({ body }) => body.paymentPage));
+    expect(payable.filter(Boolean)).toHaveLength(1);
+  });
+
+  test("test_one_user_s_start_leaves_another_s_page_open", async () => {
+    const user = await newUser("payment", NOW, []);
+    const other = await newUser("payment", NOW, []);
+    const page = await openPaymentPage(user);
+
+    await openPaymentPage(other);
+
+    expect(await payableOf(user, [page])).toEqual([true]);
+  });
+
+  test("test_a_page_paid_before_the_user_is_back_is_being_confirmed_and_no_other_opens", async () => {
+    await stripeWill({ accepts: true, sendsEvents: false });
+    const user = await newUser("payment", NOW, THREE);
+    await payOn(user, await openPaymentPage(user));
+
+    expect(about(await start(user, "year"))).toEqual(CONFIRMING);
+
+    expect(await version(user)).toBe("confirming");
+    expect((await addHabit(user)).status).toBe(409);
+    expect(about(await start(user))).toEqual(CONFIRMING);
+    expect(await stored(user)).toEqual([expect.objectContaining({ paid_until: null })]);
+    await stripeWill({ accepts: true });
+    expect(await version(user)).toBe("full");
+  });
+
+  test("test_a_page_that_expired_by_itself_keeps_no_one_from_paying", async () => {
+    const user = await newUser("payment", NOW, []);
+    const old = await openPaymentPage(user);
+    const atStripe = `/api/test/stripe/v1/checkout/sessions/${old.split("/").at(-1)}`;
+    expect((await new Visitor().call("POST", `${atStripe}/expire`)).body.status).toBe("expired");
+
+    const page = await openPaymentPage(user);
+
+    expect(await payableOf(user, [old, page])).toEqual([false, true]);
+    expect(await version(user)).toBe("full");
+  });
+
+  test.each([
+    { closing: "failed", cause: "the request to Stripe failed: StripeAPIError" },
+    { closing: "refused", cause: "Stripe refused to close the earlier payment page, whose status is open" },
+  ] as const)("test_no_second_page_opens_when_closing_the_first_is_$closing", async ({ closing, cause }) => {
+    const user = await newUser("payment", NOW, []);
+    const first = await openPaymentPage(user);
+    const before = await stored(user);
+    await stripeWill({ accepts: true, closing });
+    let answer: Answer;
+
+    const lines = await loggedDuring(async () => (answer = await start(user, "year")));
+
+    expect(about(answer!)).toEqual([503, "the payment page could not be opened"]);
+    expect(lines).toEqual([`payment not started: ${cause}`]);
+    expect(await stored(user)).toEqual(before);
+    await stripeWill({ accepts: true });
+    const second = await openPaymentPage(user, "year");
+    expect(await payableOf(user, [first, second])).toEqual([false, true]);
+  });
+
+  test("test_a_start_after_a_first_payment_that_came_to_nothing_opens_a_page", async () => {
+    await stripeWill({ accepts: true, sendsEvents: false });
+    const user = await newUser("payment", NOW, []);
+    const id = await subscribeWithoutEvent(user);
+    await atStripe(id, { status: "incomplete_expired", latest_invoice: invoiceFor("open", IN_A_MONTH) });
+    expect(await send(subscriptionEvent("customer.subscription.updated", id))).toBe(200);
+
+    expect(await payableOf(user, [await openPaymentPage(user)])).toEqual([true]);
   });
 });
 

@@ -11,8 +11,9 @@ export async function GET(request: Request) {
 }
 
 // POST /api/payment with { "period": "month" } or { "period": "year" } opens a payment page for that price. Answers 201
-// with { "paymentPage": <its address>, for the browser to go to }; 400 for any other body; 409 when the account has the
-// full version or its payment is being confirmed; 503 when no page could be opened; 401 with no one signed in.
+// with { "paymentPage": <its address>, for the browser to go to }, and the page opened before it can no longer be paid;
+// 400 for any other body; 409 when the account has the full version or its payment is being confirmed; 503 when no page
+// could be opened, or the one before it not closed; 401 with no one signed in.
 export async function POST(request: Request) {
   return withAccount(request, "/api/payment", async (account) => {
     const asked = (await jsonObject(request))?.period;

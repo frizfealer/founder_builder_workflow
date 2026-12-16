@@ -66,13 +66,15 @@ describe("a request with no signed-in account, as on the live product", () => {
       await visitor.call("PUT", "/api/test/clock", { now: "2026-03-02T12:00:00Z" }),
       await visitor.call("PUT", "/api/test/stripe", { accepts: true }),
       await visitor.call("POST", "/api/test/stripe/v1/checkout/sessions"),
+      await visitor.call("GET", "/api/test/stripe/v1/checkout/sessions/cs_test_1"),
+      await visitor.call("POST", "/api/test/stripe/v1/checkout/sessions/cs_test_1/expire"),
       await visitor.call("GET", "/api/test/stripe/pay/cs_test_1"),
       await visitor.call("POST", "/api/test/stripe/pay/cs_test_1"),
       await visitor.call("GET", "/api/test/stripe/v1/subscriptions/sub_1"),
       await visitor.call("PUT", "/api/test/stripe/v1/subscriptions/sub_1", {}),
     ];
 
-    expect(answers.map((answer) => answer.status)).toEqual(Array(12).fill(404));
+    expect(answers.map((answer) => answer.status)).toEqual(Array(14).fill(404));
     expect(isRefused(await visitor.call("GET", "/api/today"))).toBe(true);
   });
 

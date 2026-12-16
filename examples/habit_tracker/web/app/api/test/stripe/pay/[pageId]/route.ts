@@ -4,7 +4,8 @@ import { testSwitchesAreOn } from "../../../../../../lib/test-switches";
 
 // The stand-in for Stripe's payment page, where the product sends the browser (lib/stripe-stand-in.ts). GET shows the
 // price and a button "Pay", which POSTs to the same address: an accepted payment sends the browser back to the product,
-// and a refused one shows the page again, saying so. 404 without the test switches.
+// and a refused one shows the page again, saying so. A page that is paid or has expired has no button, and refuses a
+// payment. 404 without the test switches.
 
 type PageParams = { params: Promise<{ pageId: string }> };
 
@@ -27,7 +28,13 @@ async function withPage(
   return page ? act(page) : refuse(404, "no such payment page");
 }
 
-function shown({ price, unpaidUrl }: PaymentPage, problem = ""): Response {
+const ACTION: Record<PaymentPage["status"], string> = {
+  open: '<form method="post"><button>Pay</button></form>',
+  complete: "<p>This payment page has been paid.</p>",
+  expired: "<p>This payment page has expired.</p>",
+};
+
+function shown({ price, status, unpaidUrl }: PaymentPage, problem = ""): Response {
   const html = `<!doctype html>
 <html lang="en">
 <meta name="viewport" content="width=device-width">
@@ -37,7 +44,7 @@ function shown({ price, unpaidUrl }: PaymentPage, problem = ""): Response {
   <p>This page stands in for Stripe&#39;s. No card is asked for and no money moves.</p>
   <p>Full version: <strong>${price.dollars} US dollars a ${price.period}</strong></p>
   <p role="alert">${problem}</p>
-  <form method="post"><button>Pay</button></form>
+  ${ACTION[status]}
   <p><a href="${unpaidUrl}">Back to the habit tracker</a></p>
 </main>
 </html>`;
