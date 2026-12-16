@@ -1,5 +1,45 @@
 # Manager runs
 
+## Run 2026-12-16 08:22
+
+Stopped because: no task to take.
+
+### Done
+- task 273: Manager: the verify script, not the manager's reading, decides which commands run: no repeated check, no other folders' lists, no trial merge on an unchanged working branch; merge 6406ced; tokens 610829 (task total 1668600; main session: not recorded)
+- branch task/273 deleted, last commit edcbb57f2064fd0434f5913c43952af87860bba0, kept as tag kept/task-273
+- branch task/273-2 deleted, last commit 3d0a33d12607d663df67c0f9500fa960b323f34a
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Cost against the guess: 1668600 agent tokens over two runs, above the guess of 283618 to 863718.
+
+### Tokens
+- task 273: 610829
+- total: 610829
+
+### Slower commands
+- slower: task 273: [manage] uv run --isolated --with pytest --with pytest-xdist pytest -q -n 4 .claude/skills/manage/tests took 226.8 s, over 25% longer than the 147.4 s it took for task 257
+
+The same suite took 99 to 164 s in its other runs on this branch today, so the branch alone does not explain the 226.8 s.
+
+### Fallback row
+- none.
+
+### Your decisions and common practice
+- none.
+
+### Decided for you
+- task 273: chose: A line break or tab between the words counts as a space when lint looks for the two wordings; over: The space character only; because A wording wrapped over two lines is the same wording. Would change: If line (3) means literal spaces only.
+- task 273: chose: Lint refuses a line that holds one of the two wordings even when the line only describes what the script runs; over: An exemption for text about the script; because Line (3) names two fixed wordings and no exemption. Would change: A real task refused for such a text.
+- task 273: chose: When the trial merge is skipped, a command that reads tasks/ may still give another result after the real merge; the script's comment says this is accepted; over: Run the task lint all the same; because Line (5) says that no command runs then. Would change: A merge that breaks the lint or a manager test in this way.
+- task 273: chose: agents/advisor.md, lines 48 and 49, keeps its incomplete description of what checks.py verify runs, and gets no task; over: A Proposed task for it; because The review found that it changes no ruling, and it was incomplete before this task. Would change: The next task that changes that file can correct it.
+
+### Parked
+- none.
+
+### Needs you
+- none.
+
 ## Run 2026-12-16 07:26
 
 Stopped because: no task to take.
