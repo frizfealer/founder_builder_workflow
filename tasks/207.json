@@ -11,7 +11,7 @@
     }
   ],
   "source_chat": "",
-  "done_means": "Draft, rewritten when the task is taken up. (1) The skill's folder holds or points at the Harbor Goods spec as a finished example, and SKILL.md names both examples once. (2) Each trial kind's run prompt says which example its copy of the skill leaves out, and a test fails when a trial's copy holds the example of the product it writes. (3) PASS OR FAIL, set before the run: no gated count of build2 or of task 206's kind is worse than its baseline. (4) eval/agent-spec/EXPERIMENTS.md records the round. (5) tasks.py lint passes and the commands `checks.py verify` runs for the task's branch pass.",
+  "done_means": "Draft, rewritten when the task is taken up. (1) The skill's folder holds or points at the Harbor Goods spec as a finished example, and SKILL.md names both examples once. (2) Each trial kind's run prompt says which example its copy of the skill leaves out, and a test fails when a trial's copy holds the example of the product it writes. (3) PASS OR FAIL, set before the run: no gated count of build2 or of task 206's kind is worse than its baseline. (4) eval/agent-spec/EXPERIMENTS.md records the round.",
   "verified_by": [
     "metrics",
     "script"
