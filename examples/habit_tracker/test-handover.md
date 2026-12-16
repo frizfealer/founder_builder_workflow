@@ -216,7 +216,8 @@ up (opening `/` once signed in, or `GET /api/today`). There is no test switch fo
 **The main screen,** the page at `/` for someone signed in, from top to bottom:
 
 - the link (role `link`) "History", at the top right, which opens the history view (see "The history view and past
-  days"), and beside it the link "Archived habits" (see "Editing, archiving, deleting and ordering habits");
+  days"), and beside it the links "Archived habits" (see "Editing, archiving, deleting and ordering habits") and
+  "Settings" (see "The free limit, the offer to pay and Settings");
 - the heading (level 1), today's date, as `Thursday 5 March`;
 - when the account has a habit that is not archived: the text `2 of 3 done today` (how many habits are done today, of
   how many), and the button "New habit";
@@ -294,14 +295,18 @@ and the list shows the habit first. When the server refuses it, the dialog stays
 says why: `The habit was not created: a name is required.`, `The habit was not created: a name has up to 50
 characters.`, or, when the server cannot be reached, `The habit was not created. Please try again.` The page itself
 limits nothing: it sends the name as typed, so a name of 51 characters reaches the server, which refuses it. "Cancel"
-or the Escape key closes the dialog and creates nothing.
+or the Escape key closes the dialog and creates nothing. With three active habits already, "Create" closes the dialog,
+creates nothing and opens the offer to pay (see "The free limit, the offer to pay and Settings"), so this dialog closing
+does not alone show that the habit was created.
 
 **Creating a habit through the HTTP API,** for a Given, acting for the signed-in user as in "Through the HTTP API":
 `POST /api/habits` with `{"name": "Read", "colour": "green", "icon": "book"}`, the colour and the icon by the HTTP
 API's names above, or `"icon": "🏃"`. All three are required. It answers 201 with the same body as `GET /api/today`,
 the new habit first. It answers 400, creating nothing, with `{"error": "a name is required"}` for a missing or empty
 name or one of spaces only, `{"error": "a name has up to 50 characters"}` for a longer one (spaces at either end do
-not count), and an error naming the choices for a colour or an icon not offered; and 401 with no one signed in. A name
+not count), and an error naming the choices for a colour or an icon not offered; 402, creating nothing, when the
+account has three active habits or more (see "The free limit, the offer to pay and Settings"); and 401 with no one
+signed in. A name
 counts its characters as Unicode code points: `"😀"` is one. Two habits may have the same name. To give a user the
 habits "Walk" and "Stretch", in that order, create "Stretch" first, then "Walk".
 
@@ -522,7 +527,8 @@ the page shows the text for no archived habit. Two archived habits of the same n
 **Restoring through the page.** In the list of archived habits, click `Restore Stretch`. A dialog (role `dialog`) named
 `Restore Stretch?` opens, with the buttons "Cancel", which has the focus, and "Restore". Click "Restore": once the server
 has restored it, the dialog closes and the habit is gone from the list. "Cancel", or the Escape key, closes the dialog and
-restores nothing.
+restores nothing. With three active habits already, "Restore" restores nothing and opens the offer to pay (see "The free
+limit, the offer to pay and Settings").
 
 **Deleting through the page.** In the list of archived habits, click `Delete Stretch`. A dialog (role `dialog`) named
 `Delete Stretch and all its days? This cannot be undone.` opens, with the buttons "Cancel", which has the focus, and
@@ -575,7 +581,8 @@ habit's `id` from `GET /api/today`, or, for an archived habit, from `GET /api/ha
   `GET /api/today`, now without it. Archiving an archived habit changes nothing and answers the same.
 - `POST /api/habits/<id>/restore`, with no body, restores the habit and answers 200 with the same body as
   `GET /api/habits/archived`, now without it. Restoring a habit that is not archived changes nothing and answers the
-  same.
+  same. It answers 402, restoring nothing, when the account has three active habits or more (see "The free limit, the
+  offer to pay and Settings").
 - `DELETE /api/habits/<id>` deletes an archived habit with all its days, for good, and answers 200 with the same body as
   `GET /api/habits/archived`, now without it. For a habit that is not archived it answers 409 with
   `{"error": "only an archived habit can be deleted"}` and deletes nothing, whatever the request holds.
@@ -592,7 +599,7 @@ habit's `id` from `GET /api/today`, or, for an archived habit, from `GET /api/ha
 **Not built yet:** downloading a file of the user's history, which is build step 7, so the last Then of "An archived
 habit is deleted after a confirmation, with its check-ins" cannot run yet: through the HTTP API, a deleted habit's
 days are gone with it, and the product's own tests read the database to show it. Rule 14's reminders arrive at build
-step 8, and the free limit on restoring (rule 8) at build step 4.
+step 8.
 
 ## Categories (use case 13; spec.md, "Build step 3, slice 5")
 
@@ -695,6 +702,111 @@ its name, in any case. Each answers 401 with `{"error": "sign in first"}`, and c
 So a Given "the user has created the category Languages" is `POST /api/categories` with `{"name": "Languages"}`, and
 "only Read is in the category Languages" is `PUT /api/habits/<id of Read>/categories` with
 `{"categories": ["Languages"]}`.
+
+## The free limit, the offer to pay and Settings (use case 7; rules 8 and 8a; spec.md, "Build step 4", point 1)
+
+**What must be true first:** the product is up; the user is signed in (or, under `npm run start:local`, is the fixed
+user, whose "Read" counts as one active habit); and the habits are as the Givens say, made through the HTTP API below.
+Every account is on the free version: nothing can be paid yet.
+
+**What the product does,** as spec.md says:
+
+- **The limit.** An account has at most three active habits. A fourth, created or restored, is refused by the server,
+  which stores nothing. Archived habits do not count, however many there are.
+- **The offer to pay** opens on the page when the server has refused a habit for that reason, with the two prices. It is
+  closed without paying; there is no button to a payment page yet.
+- **The choice of three.** When the refused habit was one to restore, closing the offer opens a list of the active
+  habits and that habit. The three the user chooses are active and the others archived, in one step. Every habit keeps
+  its days and its place. Leaving the list changes nothing.
+- **An account that had more than three active habits before the limit existed** keeps them all working, and is refused a
+  further one. A test cannot reach this state through the page or the HTTP API.
+
+**Giving a user the habits a Given names,** through the HTTP API: a habit can be archived only once it is created, and
+created only while fewer than three are active. So create and archive the archived habits first, one after the other
+(marking its days before archiving a habit that "has check-ins"), then create the active ones, the last named first. "Two
+active habits and five archived habits" is five times `POST /api/habits` then `POST /api/habits/<id>/archive`, then two
+`POST /api/habits`.
+
+**Reaching the offer by creating a habit.** With three active habits, on the main screen, click "New habit", fill the
+dialog "New habit" as in "Creating a habit through the page", and click "Create". The dialog closes and the offer opens
+over the main screen. The habit is not created, and what was typed is not kept. A name refused for itself, such as an
+empty one, shows its alert in the dialog instead, and no offer.
+
+**Reaching the offer by restoring a habit.** With three active habits, at `/archived`, click `Restore Stretch`, then
+"Restore" in the dialog `Restore Stretch?` (see "Restoring through the page"). That dialog closes and the offer opens.
+The habit stays in the list of archived habits.
+
+**The offer** is a dialog (role `dialog`) named "The full version", at the foot of the screen on a phone and in its middle
+on a wider one. It holds:
+
+- the heading (level 2) "The full version";
+- the text `The free version allows 3 active habits. The full version has no such limit. Archived habits do not count.`;
+- the list (role `list`) "Prices of the full version", of two items (role `listitem`): `3 US dollars a month` and
+  `20 US dollars a year`. No other price is in the dialog, and no word of a lifetime price;
+- the button "Not now", its only control.
+
+"The user does not pay" is a click on "Not now", or the Escape key: the dialog closes. After a creation nothing more
+opens. After a restore the list to choose from opens, once the page has asked the server for the active habits; if that
+fails, the status line says `Stretch was not restored. Please try again.` While the offer is closed, its text and prices
+are not in the page at all.
+
+**The list to choose from** is a dialog (role `dialog`) named "Choose which 3 habits stay active". It holds:
+
+- the heading (level 2) of that name, and the text `The others are archived. Every habit keeps its days.`;
+- the list (role `list`) "Habits to choose from", one item (role `listitem`) per habit: the active habits in the order of
+  the list of today's habits, then the habit being restored. Each item holds a checkbox (role `checkbox`) named exactly
+  by the habit's name. None is checked when the list opens;
+- the text `0 of 3 chosen`, which counts the checkboxes checked;
+- an alert (role `alert`), empty until a message below;
+- the buttons "Cancel" and "Keep these 3". "Keep these 3" is disabled unless exactly three checkboxes are checked.
+
+"The user chooses Read, Walk and Stretch" is `check()` on those three checkboxes and a click on "Keep these 3". Once the
+server has stored the choice, the dialog closes, and the list of archived habits behind it holds the habit left out and
+no longer the one restored. The main screen then shows the three chosen, each in the place it had in the list. "Cancel"
+or the Escape key closes the dialog and changes nothing: the three active habits stay, and the habit to restore stays
+archived. While the server has not answered, the checkboxes and "Keep these 3" are disabled. When the choice cannot be
+saved, the dialog stays open and the alert says `Your choice was not saved. Please try again.` When the habits have
+changed since the list was shown, as after one was created in another tab, nothing is changed, the dialog closes and the
+status line of the page says `Your habits have changed since the list was shown, so nothing was changed. Please restore
+the habit again.` for 5 seconds.
+
+**Settings.** On the main screen, click the link (role `link`) "Settings", beside "Archived habits". It opens as a page of
+its own at `/settings`; going to `/settings` opens it too, and a visitor who is not signed in sees the sign-in screen
+there. It is shown once its heading is there. From top to bottom it shows:
+
+- the link "Today", at the top right, which leads back to the main screen at `/`;
+- the heading (level 1) "Settings";
+- the region (role `region`) "Full version", named by its heading (level 2), holding the same text and the same list
+  "Prices of the full version" as the offer. It has no button.
+
+The time zone and "Sign out" are not here but at the foot of the main screen.
+
+**Where a price is shown.** A price is written `<number> US dollars a <month or year>`. The offer and Settings are the
+only places with one: the main screen, the history view and the list of archived habits have none, as long as the offer
+is closed.
+
+**Through the HTTP API,** acting for the signed-in user as in "Through the HTTP API" of "Sign-in":
+
+- `POST /api/habits`, for a habit that would be a fourth active one, and `POST /api/habits/<id>/restore`, for an archived
+  habit that would be, answer 402 with `{"error": "the free version allows 3 active habits"}` and store nothing. No
+  other refusal answers 402. A name, colour or icon that is refused answers 400 first. Of two such requests sent at once
+  with two active habits, one is done and the other answers 402.
+- "The user has three active habits" is three habits in `GET /api/today`; the archived ones are in
+  `GET /api/habits/archived`.
+- `PUT /api/habits/active` with `{"chosen": ["<id of Read>", "<id of Walk>", "<id of Stretch>"], "others":
+  ["<id of Water>"]}` makes the three chosen active and archives the others, all or nothing. The two lists together must
+  name every active habit; they may name archived ones too. It answers 200 with the same body as
+  `GET /api/habits/archived`, after the change. It answers 400, changing nothing, with `{"error": "choose 3 habits"}` for
+  a number of chosen habits other than three, with `{"error": "each habit is named once"}` for a habit named twice, and
+  with an error giving the form for a body without the two lists; 409, changing nothing, with
+  `{"error": "the list of habits has changed: reload it"}` when an active habit is named in neither list, or a habit
+  named is not the account's; and 401 with no one signed in.
+- "Water and Stretch keep their check-ins": an active habit's days are in `GET /api/today` and `GET /api/history`. An
+  archived habit's days are in no answer; archive one of the three active habits and restore it to read them.
+
+**Not built yet:** the offer's button to the payment page, so "The free version allows three active habits, and a fourth
+brings the offer to pay" cannot run to its end yet; paying, and what follows a lapsed payment (rule 7). When and in what
+order each habit was created is stored for that rule, and neither the page nor the HTTP API shows it yet.
 
 ## Rules for a test run
 

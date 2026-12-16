@@ -181,16 +181,16 @@ describe("archiving and restoring a habit (use case 6)", () => {
   });
 
   test("test_restored_habit_keeps_its_place_among_the_others_after_they_were_reordered", async () => {
-    const user = await userWith(["Read", "Stretch", "Walk", "Water"]);
+    const user = await userWith(["Read", "Stretch", "Walk"]);
     const stretch = await idOf(user, "Stretch");
     await archive(user, stretch);
-    const [read, walk, water] = (await user.today()).habits.map((habit) => habit.id);
-    expect((await order(user, [water, read, walk])).status).toBe(200);
+    const [read, walk] = (await user.today()).habits.map((habit) => habit.id);
+    expect((await order(user, [walk, read])).status).toBe(200);
 
     await restore(user, stretch);
 
-    // Stretch was after the first habit and before the last two; it is again.
-    expect(namesIn(await user.today())).toEqual(["Water", "Stretch", "Read", "Walk"]);
+    // Stretch was after the first habit and before the last; it is again.
+    expect(namesIn(await user.today())).toEqual(["Walk", "Stretch", "Read"]);
   });
 
   test("test_archiving_or_restoring_twice_changes_nothing_more", async () => {

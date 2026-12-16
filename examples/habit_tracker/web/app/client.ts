@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { BROWSER_TIME_ZONE } from "../lib/http";
 
-// What the pages at / and /history share: how they ask the HTTP API, and how long a status message stays.
+// What the pages share: how they ask the HTTP API, and how long a status message stays.
 
 const MESSAGE_SECONDS = 5;
 
@@ -31,6 +31,11 @@ export async function send<T>(method: string, path: string, body?: unknown): Pro
     throw new Refused(response.status, reason, method, path);
   }
   return response.json();
+}
+
+/** Whether a request was refused because one more active habit would pass the free limit (rule 8). */
+export function overFreeLimit(error: unknown): boolean {
+  return error instanceof Refused && error.status === 402;
 }
 
 /** A status message that goes away MESSAGE_SECONDS after it was last set; the same text set again restarts its time. */

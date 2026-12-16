@@ -55,6 +55,15 @@ const PAGES: ProductPage[] = [
       await expect(screen.list).toBeVisible();
     },
   },
+  {
+    name: 'settings',
+    path: '/settings',
+    signedIn: true,
+    open: async (page) => {
+      await page.goto('/settings');
+      await expect(page.getByRole('heading', { level: 1, name: 'Settings', exact: true })).toBeVisible();
+    },
+  },
 ];
 
 /**

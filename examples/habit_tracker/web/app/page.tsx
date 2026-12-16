@@ -6,8 +6,9 @@ import { categoriesInUse, habitsIn, type Category } from "../lib/categories";
 import type { HabitDays, TodayView } from "../lib/habits";
 import { CategoryFilter, orderOfAll } from "./categories";
 import { checkInToday, DayEnded } from "./check-in";
-import { Refused, send, useMessage } from "./client";
+import { overFreeLimit, Refused, send, useMessage } from "./client";
 import { EditHabitDialog } from "./edit-habit";
+import { OfferDialog } from "./full-version";
 import { NewHabitDialog, type CategoryChoices, type HabitAsked } from "./new-habit";
 import { SignInScreen } from "./sign-in";
 import { dayText, doneToday, TodaysHabits } from "./todays-habits";
@@ -18,11 +19,12 @@ import { dayText, doneToday, TodaysHabits } from "./todays-habits";
 // chose (prototype/version-a.png; spec.md, "Build step 3, slice 1", answers 3 and 4). Every control is named by its
 // visible text or its label, which is how a test finds it. What version A does not show, a habit's "Done today" and
 // its last 7 days, is on the page for screen readers only, where the earlier scenarios read it. The link "History"
-// opens the history view (app/history/page.tsx), and the link "Archived habits" the list of archived habits
-// (app/archived/page.tsx). A row's "Edit" opens the habit's form, which also archives it; a move of a row by its handle
-// is shown at once and sent at once, and taken back if the server does not store it. Above the list, a row chooses a
-// category to show only its habits, or "All"; it opens on "All" each time, and it does not narrow the history view
-// (spec.md, "Build step 3, slice 5", points 2 and 4).
+// opens the history view (app/history/page.tsx), the link "Archived habits" the list of archived habits
+// (app/archived/page.tsx), and the link "Settings" the settings (app/settings/page.tsx). When the server refuses a new
+// habit because of the free limit, the offer to pay opens in place of the habit's form (rule 8a). A row's "Edit" opens
+// the habit's form, which also archives it; a move of a row by its handle is shown at once and sent at once, and taken
+// back if the server does not store it. Above the list, a row chooses a category to show only its habits, or "All"; it
+// opens on "All" each time, and it does not narrow the history view (spec.md, "Build step 3, slice 5", points 2 and 4).
 
 export default function TodayPage() {
   const [view, setView] = useState<TodayView | null>(null);
@@ -30,6 +32,7 @@ export default function TodayPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [offering, setOffering] = useState(false);
   const [editing, setEditing] = useState<HabitDays | null>(null);
   // The name of the category chosen above the list, or null for "All".
   const [chosenCategory, setChosenCategory] = useState<string | null>(null);
@@ -113,7 +116,16 @@ export default function TodayPage() {
   }
 
   async function create(habit: HabitAsked): Promise<string | null> {
-    const problem = await fromForm(() => send<TodayView>("POST", "/api/habits", habit), "The habit was not created");
+    let overLimit = false;
+    const problem = await fromForm(() => send<TodayView>("POST", "/api/habits", habit).catch((error) => {
+      overLimit = overFreeLimit(error);
+      throw error;
+    }), "The habit was not created");
+    if (overLimit) {
+      setCreating(false);
+      setOffering(true);
+      return null;
+    }
     if (problem === null) {
       setCreating(false);
       // So that the new habit is shown, whatever its categories.
@@ -203,6 +215,7 @@ export default function TodayPage() {
         <nav className="views">
           <Link href="/history">History</Link>
           <Link href="/archived">Archived habits</Link>
+          <Link href="/settings">Settings</Link>
         </nav>
         <h1>{dayText(view.today, { withYear: false })}</h1>
         {view.habits.length > 0 && (
@@ -234,6 +247,7 @@ export default function TodayPage() {
       <NewHabitDialog open={creating} choices={choices} create={create} onClose={() => setCreating(false)} />
       <EditHabitDialog habit={editing} choices={choices} save={saveEdit} archive={archive}
         onClose={() => setEditing(null)} />
+      <OfferDialog open={offering} onClose={() => setOffering(false)} />
     </main>
   );
 }

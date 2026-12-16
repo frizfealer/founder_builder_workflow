@@ -34,7 +34,7 @@ input, select { font: inherit; color: var(--ink); background: #fff; border: 1px 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
            clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
-/* The links between the main screen, the history view and the archived habits, at the top right of each. */
+/* The links between the main screen, the history view, the archived habits and the settings, at the top right of each. */
 .views { display: flex; justify-content: flex-end; gap: 20px; margin-bottom: 8px; font-size: .95rem; }
 .views a { color: var(--ink); text-underline-offset: 3px; }
 
@@ -175,6 +175,26 @@ dialog.habit-dialog::backdrop, dialog.confirm::backdrop { background: rgba(31, 4
 .new-category input { flex: 1; min-width: 0; }
 .problem { min-height: 1.4em; margin: 16px 0 0; color: #A9473A; }
 .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+
+/* ---------- the full version: the offer to pay and its row in the settings ---------- */
+.prices { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--line); }
+.prices li { padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 1.15rem; font-weight: 600; }
+.offer p, .setting p { margin: 0; line-height: 1.4; }
+.offer .actions { margin-top: 20px; }
+.setting { margin-top: 40px; }
+.setting h2 { margin: 0 0 8px; font-size: 1.3rem; font-weight: 600; }
+/* On a phone the offer is a sheet at the foot of the screen. */
+@media (max-width: 520px) {
+  dialog.habit-dialog:has(.offer) { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: 18px 18px 0 0; }
+}
+
+/* ---------- the list to choose which habits stay active from ---------- */
+.habit-choices { list-style: none; margin: 16px 0; padding: 0; }
+.habit-choices li { border-top: 1px solid var(--line); }
+.habit-choices li:last-child { border-bottom: 1px solid var(--line); }
+.habit-choices label { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 600; cursor: pointer; }
+.habit-choices input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ink); }
+.habit-choices span { min-width: 0; overflow-wrap: anywhere; }
 
 /* ---------- the list of archived habits ---------- */
 .archived-list { list-style: none; margin: 40px 0 0; padding: 0; }

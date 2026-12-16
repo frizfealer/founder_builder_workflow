@@ -1,9 +1,10 @@
 import { withAccount, type Account } from "../../../lib/account";
+import { FREE_ACTIVE_HABITS } from "../../../lib/full-version";
 import { isHabitId, type HabitRefusal } from "../../../lib/habits";
 import { refuse } from "../../../lib/http";
 
 // What the endpoints under /api/habits/{habitId} share: the account and the habit a request names, and how a change the
-// Habit rules refused is answered.
+// Habit rules refused is answered, the creation of a habit included.
 
 export type HabitParams = { params: Promise<{ habitId: string }> };
 
@@ -32,5 +33,7 @@ export function refuseChange(reason: HabitRefusal): Response {
       return refuse(409, "the habit is archived: restore it first");
     case "not-archived":
       return refuse(409, "only an archived habit can be deleted");
+    case "free-limit":
+      return refuse(402, `the free version allows ${FREE_ACTIVE_HABITS} active habits`);
   }
 }
