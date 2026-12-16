@@ -7,7 +7,7 @@ import { Refused, send } from "../client";
 import { FullVersion } from "../full-version";
 import { SignInScreen } from "../sign-in";
 
-// The settings (spec.md, "Build step 4", point 1). The payment page sends the user back here.
+// The settings (spec.md, "Build step 4", point 1).
 
 const ASK_AGAIN_SECONDS = 2;
 
@@ -46,7 +46,7 @@ export default function SettingsPage() {
       </header>
       <section className="setting" aria-labelledby="full-version-title">
         <h2 id="full-version-title">Full version</h2>
-        {account.version === "free" && <FullVersion />}
+        {account.version === "free" && <FullVersion onAlreadyPaid={load} />}
         {account.version === "confirming" && (
           <p role="status">
             Your payment is being confirmed. This page shows the full version as soon as it is. There is no need to pay

@@ -825,8 +825,9 @@ the next such request without it: a user who has opened one page then cannot ope
 
 **Reaching the payment page.** In the offer, or in the region "Full version" of the settings, click the button "Pay
 monthly" for the price of 3 US dollars a month, or "Pay yearly" for 20 US dollars a year. The browser leaves the habit
-tracker for the payment page. When it cannot be opened, the page stays and the alert beside the buttons says `The payment
-page was not opened. Please try again.`, or why it was refused.
+tracker for the payment page. From the click on, both buttons are disabled; they can be clicked again when the browser's
+"Back" shows the page again. When the payment page cannot be opened, the page stays, the buttons can be clicked again at
+once, and the alert beside them says `The payment page was not opened. Please try again.`, or why it was refused.
 
 **The payment page** is the stand-in's, at `/api/test/stripe/pay/<an id>`. It holds:
 
@@ -866,9 +867,16 @@ meanwhile:
   status line `Stretch was not restored: your payment is being confirmed, so try again in a moment.`
 
 A user who has paid but not come back, say in another tab, is still offered to pay until the event arrives. A click on
-"Pay monthly" or "Pay yearly" then opens no page: the alert beside the buttons says `The payment page was not opened:
-your payment is being confirmed, so there is no need to pay again.`, and from then on the user meets what the two points
-above say.
+"Pay monthly" or "Pay yearly" then opens no page, and from then on the user meets what the two points above say:
+
+- in the settings the region "Full version" changes by itself, with no reload, to the status of the first point; the
+  prices, the buttons and their alert go away;
+- in the offer, which stays open with its prices, the alert beside the buttons says `The payment page was not opened:
+  your payment is being confirmed, so there is no need to pay again.`
+
+A page opened before the event arrived still offers to pay after it, too. The same click then opens no page either: the
+settings change to the text of the full version, and the offer's alert says `The payment page was not opened: you have the
+full version already.`
 
 **Through the HTTP API,** acting for the signed-in user as in "Through the HTTP API" of "Sign-in":
 

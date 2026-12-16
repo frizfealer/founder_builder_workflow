@@ -9,7 +9,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import ArchivedPage from "../app/archived/page";
 import { ChooseHabitsDialog } from "../app/choose-habits";
 import { ConfirmDialog } from "../app/confirm";
-import { OfferDialog, PayButtons } from "../app/full-version";
+import { FullVersion, OfferDialog, PayButtons } from "../app/full-version";
 import { NewHabitDialog, type HabitAsked } from "../app/new-habit";
 import TodayPage from "../app/page";
 import SettingsPage from "../app/settings/page";
@@ -100,7 +100,6 @@ function actAs(user: Visitor) {
   });
 }
 
-/** Opens a page of the product as `user`, and waits until its heading is shown. */
 async function open(page: () => ReactNode, user: Visitor): Promise<OpenPage> {
   actAs(user);
   const opened = new OpenPage(page);
@@ -180,6 +179,21 @@ describe("the pages that show the full version's prices", () => {
   });
 });
 
+/** A browser's window, as far as the buttons to the payment page use it; `show` tells them the page is shown. */
+function stubWindow() {
+  const assign = vi.fn<(address: string) => void>();
+  const browser = Object.assign(new EventTarget(), { location: { assign } });
+  vi.stubGlobal("window", browser);
+  const show = ({ persisted }: { persisted: boolean }) =>
+    browser.dispatchEvent(Object.assign(new Event("pageshow"), { persisted }));
+  return { assign, show };
+}
+
+const click = (buttons: OpenPage, button: string) =>
+  buttons.find<{ onClick: () => void }>("button", { children: button }).onClick();
+const disabledOn = (buttons: OpenPage) => ["Pay monthly", "Pay yearly"].map(
+  (button) => buttons.find<{ disabled: boolean }>("button", { children: button }).disabled);
+
 describe("paying from the pages", () => {
   test.each([
     { button: "Pay monthly", price: "3 US dollars a month" },
@@ -187,27 +201,64 @@ describe("paying from the pages", () => {
   ])("test_the_button_leads_to_the_payment_page_for_its_price: $button", async ({ button, price }) => {
     const user = await newUser("offer-on-pages", NOW, []);
     actAs(user);
-    const assign = vi.fn<(address: string) => void>();
-    vi.stubGlobal("window", { location: { assign } });
-    const buttons = new OpenPage(PayButtons);
+    const { assign } = stubWindow();
+    const buttons = new OpenPage(() => PayButtons({}));
 
-    buttons.find<{ onClick: () => void }>("button", { children: button }).onClick();
+    click(buttons, button);
 
     await vi.waitFor(() => expect(assign).toHaveBeenCalledOnce());
     expect((await user.open(assign.mock.calls[0][0])).body).toContain(price);
-    await vi.waitFor(() => expect(buttons.find("button", { children: button })).toHaveProperty("disabled", false));
+  });
+
+  test("test_the_buttons_stay_disabled_on_the_way_to_the_payment_page_until_the_browser_shows_the_page_again", async () => {
+    actAs(await newUser("offer-on-pages", NOW, []));
+    const { assign, show } = stubWindow();
+    const buttons = new OpenPage(() => PayButtons({}));
+    expect(disabledOn(buttons)).toEqual([false, false]);
+
+    click(buttons, "Pay monthly");
+
+    expect(disabledOn(buttons)).toEqual([true, true]);
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledOnce());
+    expect(disabledOn(buttons)).toEqual([true, true]);
+    show({ persisted: false });
+    expect(disabledOn(buttons)).toEqual([true, true]);
+    show({ persisted: true });
+    expect(disabledOn(buttons)).toEqual([false, false]);
   });
 
   test("test_a_payment_refused_says_why_and_leads_nowhere", async () => {
     actAs(await payingUser([]));
-    const assign = vi.fn();
-    vi.stubGlobal("window", { location: { assign } });
-    const buttons = new OpenPage(PayButtons);
+    const { assign } = stubWindow();
+    const buttons = new OpenPage(() => PayButtons({}));
 
-    buttons.find<{ onClick: () => void }>("button", { children: "Pay yearly" }).onClick();
+    click(buttons, "Pay yearly");
 
     await vi.waitFor(() => expect(buttons.html()).toContain(
       "The payment page was not opened: your payment is being confirmed, so there is no need to pay again."));
+    expect(assign).not.toHaveBeenCalled();
+    expect(disabledOn(buttons)).toEqual([false, false]);
+  });
+
+  test.each([
+    { sendsEvents: false, says: "Your payment is being confirmed." },
+    { sendsEvents: true, says: "You have the full version" },
+  ])("test_settings_stop_offering_to_pay_when_the_user_has_paid_in_another_tab: $says", async ({ sendsEvents, says }) => {
+    const user = await newUser("offer-on-pages", NOW, []);
+    const page = await open(SettingsPage, user);
+    await user.call("PUT", "/api/test/stripe", { accepts: true, sendsEvents });
+    const { paymentPage } = (await user.call("POST", "/api/payment", { period: "month" })).body;
+    await user.call("POST", paymentPage);
+    expect(pricesOn(page)).toEqual(PRICES);
+    const { assign } = stubWindow();
+    const shown = page.find(FullVersion);
+    const { onAlreadyPaid } = new OpenPage(() => FullVersion(shown)).find(PayButtons);
+
+    click(new OpenPage(() => PayButtons({ onAlreadyPaid })), "Pay yearly");
+
+    await vi.waitFor(() => expect(page.html()).toContain(says));
+    expect(pricesOn(page)).toBeNull();
+    expect(page.html()).not.toContain("<button");
     expect(assign).not.toHaveBeenCalled();
   });
 
