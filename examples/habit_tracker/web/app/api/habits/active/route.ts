@@ -4,8 +4,8 @@ import { jsonObject, refuse } from "../../../../lib/http";
 
 // PUT /api/habits/active with { "chosen": ["<id>", "<id>", "<id>"], "others": ["<id>", ...] }: makes the habits chosen
 // active and archives the others, all or nothing, by the rule of chooseActiveHabits (rule 8). Answers 200 with the
-// ArchivedView after the change; 400 with why for a body activeChoiceFrom refuses; 409, changing nothing, when the two
-// lists do not name every active habit, or name one the account does not have; 401 with no one signed in.
+// ArchivedView after the change; 400 with why for a body activeChoiceFrom refuses; 409, changing nothing, when
+// chooseActiveHabits refuses the two lists; 401 with no one signed in.
 export async function PUT(request: Request) {
   return withAccount(request, "/api/habits/active", async (account) => {
     const choice = activeChoiceFrom(await jsonObject(request));

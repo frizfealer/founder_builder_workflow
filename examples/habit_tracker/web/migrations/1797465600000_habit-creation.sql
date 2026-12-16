@@ -1,8 +1,9 @@
 -- Up Migration
 
 -- Build step 4, slice 1: when each habit was created, by the product's clock, and its place in the order its account's
--- habits were created in, 1 being the first. A habit's age (rule 7) is read from creation_order: the clock can stand
--- still, or be moved back, in a local or test run, so created_at alone cannot tell which of two habits is older.
+-- habits were created in, 1 being the first. They are kept for a habit's age (rule 7), and the order as well as the
+-- moment because the clock can stand still, or be moved back, in a local or test run, so created_at alone cannot tell
+-- which of two habits is older.
 -- Nothing changes either once the habit is stored (lib/habits.ts).
 ALTER TABLE habits
   ADD COLUMN created_at timestamptz,

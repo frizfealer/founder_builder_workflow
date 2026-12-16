@@ -19,12 +19,10 @@ import { dayText, doneToday, TodaysHabits } from "./todays-habits";
 // chose (prototype/version-a.png; spec.md, "Build step 3, slice 1", answers 3 and 4). Every control is named by its
 // visible text or its label, which is how a test finds it. What version A does not show, a habit's "Done today" and
 // its last 7 days, is on the page for screen readers only, where the earlier scenarios read it. The link "History"
-// opens the history view (app/history/page.tsx), the link "Archived habits" the list of archived habits
-// (app/archived/page.tsx), and the link "Settings" the settings (app/settings/page.tsx). When the server refuses a new
-// habit because of the free limit, the offer to pay opens in place of the habit's form (rule 8a). A row's "Edit" opens
-// the habit's form, which also archives it; a move of a row by its handle is shown at once and sent at once, and taken
-// back if the server does not store it. Above the list, a row chooses a category to show only its habits, or "All"; it
-// opens on "All" each time, and it does not narrow the history view (spec.md, "Build step 3, slice 5", points 2 and 4).
+// opens the history view (app/history/page.tsx), and the link "Archived habits" the list of archived habits
+// (app/archived/page.tsx). A row's "Edit" opens the habit's form, which also archives it; a move of a row by its handle
+// is shown at once and sent at once, and taken back if the server does not store it. Above the list, a row chooses a
+// category to show only its habits, or "All" (spec.md, "Build step 3, slice 5", points 2 and 4).
 
 export default function TodayPage() {
   const [view, setView] = useState<TodayView | null>(null);

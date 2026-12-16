@@ -1,10 +1,11 @@
 // The offer to pay (app/full-version.tsx; rule 8a; spec.md, section (b), row "Price") and the list to choose which
-// habits stay active from (app/choose-habits.tsx; rule 8), rendered as the browser gets them once they are open.
+// habits stay active from (app/choose-habits.tsx; rule 8), rendered by themselves. The pages that show them are in
+// tests/offer-on-pages.test.ts.
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { ChooseHabitsDialog } from "../app/choose-habits";
-import { FullVersion, OfferDialog } from "../app/full-version";
+import { OfferDialog } from "../app/full-version";
 import type { HabitLook } from "../lib/habits";
 
 const offer = (open: boolean) => renderToStaticMarkup(createElement(OfferDialog, { open, onClose: () => {} }));
@@ -28,10 +29,6 @@ describe("the offer to pay", () => {
 
   test("test_no_price_is_on_the_page_while_the_offer_is_closed", () => {
     expect(pricesIn(offer(false))).toBeNull();
-  });
-
-  test("test_settings_show_the_same_two_prices", () => {
-    expect(pricesIn(renderToStaticMarkup(createElement(FullVersion)))).toEqual(pricesIn(offer(true)));
   });
 });
 

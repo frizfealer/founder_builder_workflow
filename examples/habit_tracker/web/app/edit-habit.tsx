@@ -1,6 +1,6 @@
 "use client";
 
-import { HabitDialog, HabitForm, type CategoryChoices, type FormAction, type HabitAsked } from "./new-habit";
+import { HabitForm, ModalDialog, type CategoryChoices, type FormAction, type HabitAsked } from "./new-habit";
 
 // The dialog "Edit habit" that the button "Edit" of a habit's row opens (use case 6; spec.md, "Build step 3, slice 4",
 // point 1): the habit's name, colour, icon and categories, and no choice of how it is tracked; "Save", "Cancel", and
@@ -18,11 +18,11 @@ export function EditHabitDialog({ habit, choices, save, archive, onClose }: {
   onClose: () => void;
 }) {
   return (
-    <HabitDialog open={habit !== null} titleId="edit-habit-title" onClose={onClose}>
+    <ModalDialog open={habit !== null} titleId="edit-habit-title" onClose={onClose}>
       {habit && (
         <HabitForm title="Edit habit" titleId="edit-habit-title" start={habit} choices={choices} submitLabel="Save"
           submit={save} cancel={onClose} more={{ label: "Archive", act: archive }} />
       )}
-    </HabitDialog>
+    </ModalDialog>
   );
 }

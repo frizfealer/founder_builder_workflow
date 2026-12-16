@@ -318,8 +318,7 @@ async function freeLimitReached(client: PoolClient, account: Account): Promise<b
 /**
  * Creates a habit for the account, first in its list of today's habits (use case 1), archived habits counted, so a new
  * habit also comes before any habit restored later, and in the categories it names. Two habits may have the same name.
- * The habit's moment and place in the order of creation are stored with it, for its age (rule 7). Refused, creating
- * nothing, when the free limit is reached, and for a name that means no category of the account's.
+ * Refused, creating nothing, when the free limit is reached, and for a name that means no category of the account's.
  */
 export async function createHabit(account: Account, habit: NewHabit): Promise<HabitChange | NoSuchCategory> {
   return transaction(async (client) => {
@@ -410,7 +409,7 @@ export function isHabitId(text: string): boolean {
  */
 export type HabitRefusal = "no-such-habit" | "archived" | "not-archived" | "free-limit";
 export type HabitChange = { ok: true } | { ok: false; reason: HabitRefusal };
-/** A change refused because it names a category the account does not have; `refused` names it. */
+/** A change refused because it names a category the account does not have; `refused` is the message saying which. */
 export type NoSuchCategory = { ok: false; reason: "no-such-category"; refused: string };
 
 /** Whether the account's habit is archived, or null when the account has no such habit. */

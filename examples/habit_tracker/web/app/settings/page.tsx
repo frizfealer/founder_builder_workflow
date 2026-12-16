@@ -6,9 +6,7 @@ import { Refused, send } from "../client";
 import { FullVersion } from "../full-version";
 import { SignInScreen } from "../sign-in";
 
-// The settings (spec.md, "Build step 4", point 1), a page of its own that the link "Settings" on the main screen opens
-// and the link "Today" leaves. It holds the "full version" row with the two prices (rule 8a). The time zone and "Sign
-// out" are at the foot of the main screen.
+// The settings (spec.md, "Build step 4", point 1).
 
 export default function SettingsPage() {
   const [shown, setShown] = useState<"loading" | "settings" | "sign-in" | "failed">("loading");

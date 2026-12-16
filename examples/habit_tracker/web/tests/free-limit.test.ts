@@ -67,7 +67,6 @@ async function doneOnMonday(ids: Record<string, string>): Promise<string[]> {
   return rows.map((row) => row.name);
 }
 
-/** Makes every habit of the user active, as on an account from before the limit existed. */
 async function asBeforeTheLimit(user: Visitor) {
   await database.query("UPDATE habits SET archived = false WHERE id = ANY($1::uuid[])", [Object.values(await idsOf(user))]);
 }

@@ -87,7 +87,7 @@ export default function ArchivedPage() {
     }
   }
 
-  /** Sends the choice of active habits. Answers as a FormAction does (app/new-habit.tsx). */
+  /** Answers as a FormAction does (app/new-habit.tsx). */
   async function saveChoice(choice: ActiveChoice): Promise<string | null> {
     try {
       setView(await send<ArchivedView>("PUT", "/api/habits/active", choice));

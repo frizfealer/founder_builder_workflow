@@ -22,11 +22,12 @@ const FIRST_ICON = Object.keys(DRAWN_ICONS)[0] as DrawnIcon;
 const capitalised = (word: string) => word[0].toUpperCase() + word.slice(1);
 
 /**
- * A modal dialog named by the heading whose id is `titleId`, shown while `open`. Its form is made anew at each opening,
- * so it starts from what it is given; showModal() puts the focus on its first field, the name. `onClose` is called each
- * time the dialog closes: when the user closes it, and also when `open` turns false, as after a habit is created.
+ * A modal dialog named by the heading whose id is `titleId`, shown while `open`. What it holds is made anew at each
+ * opening, so it starts from what it is given; showModal() puts the focus on its first control, as a form's first field.
+ * `onClose` is called each time the dialog closes: when the user closes it, and also when `open` turns false, as after a
+ * habit is created.
  */
-export function HabitDialog({ open, titleId, onClose, children }: {
+export function ModalDialog({ open, titleId, onClose, children }: {
   open: boolean;
   titleId: string;
   onClose: () => void;
@@ -152,10 +153,10 @@ export function NewHabitDialog({ open, choices, create, onClose }: {
   onClose: () => void;
 }) {
   return (
-    <HabitDialog open={open} titleId="new-habit-title" onClose={onClose}>
+    <ModalDialog open={open} titleId="new-habit-title" onClose={onClose}>
       <HabitForm title="New habit" titleId="new-habit-title"
         start={{ name: "", colour: COLOURS[0], icon: FIRST_ICON, categories: [] }} choices={choices}
         submitLabel="Create" submit={create} cancel={onClose} />
-    </HabitDialog>
+    </ModalDialog>
   );
 }
