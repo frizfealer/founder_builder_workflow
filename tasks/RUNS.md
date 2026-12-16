@@ -1,5 +1,39 @@
 # Manager runs
 
+## Run 2026-12-16 07:26
+
+Stopped because: no task to take.
+
+### Done
+- none.
+
+### Tokens
+- task 273: 1057771
+- total: 1057771
+
+### Slower commands
+- none.
+
+### Fallback row
+- none.
+
+### Your decisions and common practice
+- none.
+
+### Decided for you
+- task 273: chose: RULING: PARK on the failed review, job b (tasks/advice/273-1.md); over: RULING: NO PARK; because Line (3) can be read as two different rules, and the only one that ends changes a line that is the owner's. Would change: The owner's words that the two wordings in line (3)'s brackets are the whole list, or a line (3) that carries a fixed set of sentences to refuse and to pass.
+- task 273: chose: The verify record notes a given check that was not run in an entry of its own, which every other reader skips; over: A normal entry with the exit code copied from the listed command; because The trial merge would otherwise run the same check again. Would change: A reader that needs the checks left out.
+- task 273: chose: The rule against cd into a work folder stands in the manager page's paragraph on the main folder and the worktrees, and the one step that told the manager to cd now uses checks.py reviewer-commands; over: The rule beside the sentence on verify.txt, with an exception for that step; because The rule holds for every step of the run. Would change: If line (4) is meant to name the exact place.
+- task 273: chose: The trial merge is skipped too when the working branch has not changed at all, and runs when a file moved from outside tasks/ into it; over: Skip only when at least one file under tasks/ changed; because With no change there is nothing new to try, and a moved file is a change outside tasks/. Would change: Nothing known.
+
+### Parked
+- task 273 (failed): The review failed a second time, after the task's one retry, on line (3) only: the new lint rule still passes some lines that tell an agent to run every folder's verify.txt ("The verify.txt of each skill, eval folder and product folder passes.") and still refuses some that name one folder ("Every verify.txt command for the habit tracker passes."). The manager ran the five sentences the review names and each is judged wrongly. A text pattern cannot catch every wording, so each round finds new ones. Should line (3) have lint refuse only two fixed wordings, the old sentence and 'every command of every verify.txt', and pass every other line? Recommended: Yes. Replace line (3) with: "(3) `tasks.py lint` fails for a task with status Proposed, Ready or Backlog whose done_means holds one of exactly two wordings, compared without backticks, in any case and with each run of spaces as one space: 'the commands of each skill's, eval folder's and product folder's verify.txt' and 'every command of every verify.txt'; it says to name the commands `checks.py verify` runs. Every other line passes. If an open task fails the new rule, the builder reports it and does not edit it." Then set the task Ready again. The old sentence is the only general wording in tasks 230 to 279, in 26 of them, and a fixed list cannot refuse a correct task, which would stop a run at its first step. The reviews found that the other six lines hold, and the manager checked the one clause they left to it: the builder's report names each altered test. Leaves open: The branch's present rule refuses 19 general wordings in its tests; 17 of them would pass lint, such as "The commands of each skill's verify.txt pass." If nobody notices such a line, a builder may again run the commands of folders its task does not touch, about 16 minutes as in task 261. Should a wording be added to the list only after a run shows it did harm? Recommended: yes, as DECISIONS.md does for a rule broken twice. A yes also pays for a third build and review, which carry the open minor findings too, and the summary's third `what` line should then say that lint refuses the two wordings. If you veto: Line (3) stays as it is, and the next builder widens the pattern again, with no point at which a review is sure to find no further wording. Each such round cost about 400,000 agent tokens in this run.
+
+The work is kept on branch task/273, last commit edcbb57. Its two blocking and 15 minor open findings are in the task's `for_retry`.
+
+### Needs you
+- none.
+
 ## Run 2026-12-15 19:08
 
 Stopped because: no task to take.
