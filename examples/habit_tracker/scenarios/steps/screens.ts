@@ -2,13 +2,15 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * Every name the today screen shows, as test-handover.md ("Check-in for today", "Creating habits and the main screen",
- * "Editing, archiving, deleting and ordering habits", and "Sign-in" for the signed-in line) gives them and the page's
- * accessibility tree shows them: the one place step code takes them from, so a renamed control is one edit here.
+ * "Editing, archiving, deleting and ordering habits", "The free limit, the offer to pay and Settings" for the link
+ * "Settings", and "Sign-in" for the signed-in line) gives them and the page's accessibility tree shows them: the one
+ * place step code takes them from, so a renamed control is one edit here.
  */
 export const todayNames = {
   habitsList: "Today's habits",
   newHabit: 'New habit',
   archivedHabits: 'Archived habits',
+  settings: 'Settings',
   /** The button seen as "Edit" in the habit's list item, which opens the dialog "Edit habit". */
   edit: (habit: string) => `Edit ${habit}`,
   /** The handle at the left of the habit's list item, by which it is dragged or moved with the arrow keys. */
@@ -103,6 +105,33 @@ export const archivedNames = {
 };
 
 /**
+ * The names of the offer to pay that step code uses, as test-handover.md ("The free limit, the offer to pay and
+ * Settings", "The offer") gives them.
+ */
+export const offerNames = {
+  dialog: 'The full version',
+  prices: 'Prices of the full version',
+  notNow: 'Not now',
+};
+
+/**
+ * The names of the list from which a user who does not pay chooses the habits that stay active, as test-handover.md
+ * ("The list to choose from") gives them.
+ */
+export const chooseActiveNames = {
+  dialog: 'Choose which 3 habits stay active',
+  list: 'Habits to choose from',
+  keep: 'Keep these 3',
+};
+
+/** The names of the page "Settings" that step code uses, as test-handover.md ("Settings") gives them. */
+export const settingsNames = {
+  heading: 'Settings',
+  fullVersion: 'Full version',
+  prices: offerNames.prices,
+};
+
+/**
  * The colours of a habit, as a sentence names them: the name of the colour's radio button in the dialog "New
  * habit", and the computed `border-color` of the habit's round button, where the page shows the colour
  * (test-handover.md, "A habit's colour").
@@ -155,8 +184,6 @@ export async function openHabitTracker(page: Page, url = TodayScreen.path): Prom
   await expect(new TodayScreen(page).shown.or(new SignInScreen(page).heading)).toBeVisible();
 }
 
-export type CreateOutcome = { created: true } | { created: false; alert: string };
-
 /**
  * Clicks the button `button` of a habit's dialog and waits for the server's answer: the dialog closes once the server
  * has done what was asked, and stays open with an alert in it saying why when it was refused (test-handover.md,
@@ -195,11 +222,12 @@ export class TodayScreen {
   }
 
   /**
-   * Creates a habit through the dialog "New habit", choosing a colour and an icon only when given, and waits for the
-   * server's answer: the dialog closes once the habit is created, and stays open with an alert saying why when it is
-   * refused (test-handover.md, "Creating a habit through the page").
+   * Tries to create a habit through the dialog "New habit", choosing a colour and an icon only when given, and waits for
+   * the server's answer. Gives back the alert saying why the habit was refused, or undefined once the dialog has closed:
+   * the habit is then created, or, when the user had three active habits already, it is not and the offer to pay opens
+   * (test-handover.md, "Creating a habit through the page"). Telling those two apart is left to the Then steps.
    */
-  async tryToCreateHabit(name: string, look: { colour?: HabitColour; icon?: HabitIcon } = {}): Promise<CreateOutcome> {
+  async tryToCreateHabit(name: string, look: { colour?: HabitColour; icon?: HabitIcon } = {}): Promise<string | undefined> {
     await this.newHabitButton.click();
     const dialog = this.page.getByRole('dialog', { name: newHabitNames.dialog, exact: true });
     await dialog.getByRole('textbox', { name: newHabitNames.nameField, exact: true }).fill(name);
@@ -215,8 +243,7 @@ export class TodayScreen {
         .getByRole('radio', { name: habitIcons[look.icon], exact: true })
         .check();
     }
-    const alert = await answerOfDialog(dialog, newHabitNames.create);
-    return alert === undefined ? { created: true } : { created: false, alert };
+    return answerOfDialog(dialog, newHabitNames.create);
   }
 
   /** Clicks the habit's "Edit" and waits for its dialog "Edit habit", which it gives back, open. */
@@ -397,6 +424,10 @@ export class TodayScreen {
     return this.page.getByRole('link', { name: todayNames.archivedHabits, exact: true });
   }
 
+  get settingsLink() {
+    return this.page.getByRole('link', { name: todayNames.settings, exact: true });
+  }
+
   get status() {
     return this.page.getByRole('status');
   }
@@ -529,18 +560,22 @@ export class ArchivedScreen {
 
   /**
    * Clicks the habit's "Restore", then "Restore" in the dialog that asks, and waits for the server's answer: the dialog
-   * closes, and the habit leaves the list or the status line says it was not restored, in which case this fails.
+   * closes, and either the habit leaves the list, or the offer to pay opens because the user has three active habits
+   * already, or the status line says the habit was not restored, in which case this fails.
    */
-  async restore(habit: string): Promise<void> {
+  async restore(habit: string): Promise<'restored' | 'offer to pay'> {
     await this.restoreButton(habit).click();
     const dialog = this.page.getByRole('dialog', { name: archivedNames.restoreDialog(habit), exact: true });
     await dialog.getByRole('button', { name: archivedNames.confirmRestore, exact: true }).click();
     await expect(dialog).toBeHidden();
+    const offer = new OfferToPay(this.page).dialog;
     await expect(async () => {
       const gone = (await this.item(habit).count()) === 0;
-      expect(gone || (await this.message.count()) > 0, 'the restore was answered').toBe(true);
+      const answered = gone || (await offer.isVisible()) || (await this.message.count()) > 0;
+      expect(answered, 'the restore was answered').toBe(true);
     }).toPass();
     if ((await this.message.count()) > 0) throw new Error(`"${habit}" was not restored: ${await this.message.innerText()}`);
+    return (await offer.isVisible()) ? 'offer to pay' : 'restored';
   }
 
   /** Clicks the habit's "Delete" and gives back the dialog that asks for a confirmation, open. */
@@ -586,6 +621,54 @@ export class ArchivedScreen {
   /** The status line once it holds a message; empty, it matches nothing. */
   private get message() {
     return this.page.getByRole('status').filter({ hasText: /\S/ });
+  }
+}
+
+/** The offer to pay, a dialog that opens once the server has refused a fourth active habit. */
+export class OfferToPay {
+  constructor(readonly page: Page) {}
+
+  /** Clicks "Not now" in the offer, which must be open, and waits for it to close. */
+  async decline(): Promise<void> {
+    await expect(this.dialog, 'the offer to pay').toBeVisible();
+    await this.dialog.getByRole('button', { name: offerNames.notNow, exact: true }).click();
+    await expect(this.dialog).toBeHidden();
+  }
+
+  get dialog() {
+    return this.page.getByRole('dialog', { name: offerNames.dialog, exact: true });
+  }
+}
+
+/** The list to choose from, a dialog that opens once the user has closed the offer that a restore brought. */
+export class ChooseActiveHabits {
+  constructor(readonly page: Page) {}
+
+  /** Checks the habits and clicks "Keep these 3"; fails, saying why, when the server does not store the choice. */
+  async choose(habits: string[]): Promise<void> {
+    const dialog = this.page.getByRole('dialog', { name: chooseActiveNames.dialog, exact: true });
+    for (const habit of habits) await dialog.getByRole('checkbox', { name: habit, exact: true }).check();
+    const alert = await answerOfDialog(dialog, chooseActiveNames.keep);
+    if (alert !== undefined) throw new Error(`The choice of ${habits.join(', ')} was not stored: ${alert}`);
+  }
+}
+
+/** The page "Settings" at `/settings`, where the full version is offered. Checks of what it shows are in `thens/`. */
+export class SettingsScreen {
+  static readonly path = '/settings';
+
+  constructor(readonly page: Page) {}
+
+  /** Clicks the link "Settings" on the main screen open in `page` and waits for the page "Settings". */
+  static async openFrom(page: Page): Promise<SettingsScreen> {
+    await new TodayScreen(page).settingsLink.click();
+    const screen = new SettingsScreen(page);
+    await expect(screen.heading).toBeVisible();
+    return screen;
+  }
+
+  get heading() {
+    return this.page.getByRole('heading', { level: 1, name: settingsNames.heading, exact: true });
   }
 }
 
