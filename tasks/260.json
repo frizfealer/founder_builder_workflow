@@ -22,9 +22,9 @@
   "depends_on": [],
   "source_chat": "",
   "tokens": null,
-  "status": "Proposed",
+  "status": "Dropped",
   "added": "2026-12-14",
-  "finished": "",
+  "finished": "2026-12-19",
   "outside_problems": [
     {
       "file": "examples/habit_tracker/web/app/look.css",
@@ -46,5 +46,5 @@
     "low": 405552,
     "high": 682701
   },
-  "draft_note": "Drafted by the builder of task 255 on 2026-12-14: every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by the builder of task 255 on 2026-12-14: every field is a draft until the owner sets Ready. Dropped by the owner on 2026-12-19 ('drop 260'): task 280 covers it."
 }
