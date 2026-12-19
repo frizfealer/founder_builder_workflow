@@ -36,7 +36,7 @@ describe("the list to choose which habits stay active from", () => {
       { id: String(i), name, colour: "green", icon: "book" }));
 
     const page = renderToStaticMarkup(
-      createElement(ChooseHabitsDialog, { habits, save: async () => null, onClose: () => {} }));
+      createElement(ChooseHabitsDialog, { toBe: "active", habits, save: async () => null, onClose: () => {} }));
 
     expect([...page.matchAll(/<label><input type="checkbox"\/>.*?<span>(.*?)<\/span><\/label>/g)].map((match) => match[1]))
       .toEqual(["Read", "Walk", "Water", "Stretch"]);

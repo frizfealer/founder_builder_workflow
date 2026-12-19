@@ -9,7 +9,8 @@ import { COLOUR_HEX, HabitIcon } from "./looks";
 // version A, or, with no habit, the invitation to create one (use case 3). Kept apart from the page so that the
 // product's tests can render it without a browser (tests/todays-habits.test.ts). Each row also has a handle that moves
 // the habit in the list, by dragging or by the arrow keys, and a button "Edit" (spec.md, "Build step 3, slice 4",
-// points 1 and 4).
+// points 1 and 4). A read-only habit's row says so, its button does not take a tap, and it has "Archive" in place of
+// "Edit" (rule 7).
 
 /** The headline, "Monday 2 March" for "2026-03-02", or with its year, "Monday 2 March 2026". */
 export function dayText(day: string, { withYear }: { withYear: boolean }): string {
@@ -58,17 +59,18 @@ const sameOrder = (a: string[], b: string[]) => a.join() === b.join();
 
 /**
  * The list of today's habits, each row's button calling `tap` with the habit and whether it is now done, its "Edit"
- * calling `edit` with the habit, and its handle calling `reorder` with every habit's id in the new order when a drag
- * ends in an order other than the one it began in, or when an arrow key moves the habit one place, which it does not
- * past the top or the bottom of the list; or, when `habits` is empty, the invitation to create one, with
+ * calling `edit` with the habit, or its "Archive", which only a read-only habit has, `archive`, and its handle
+ * calling `reorder` with every habit's id in the new order when a drag ends in an order other than the one it began in,
+ * or when an arrow key moves the habit one place, which it does not past the top or the bottom of the list; or, when `habits` is empty, the invitation to create one, with
  * `newHabitButton` as the way to create it. While `saving`, a row's buttons and its handle do nothing; the handle is
  * marked disabled (aria-disabled) and not made so, so that it keeps the focus.
  */
-export function TodaysHabits({ habits, saving, tap, edit, reorder, newHabitButton }: {
+export function TodaysHabits({ habits, saving, tap, edit, archive, reorder, newHabitButton }: {
   habits: HabitDays[];
   saving: boolean;
   tap: (habitId: string, done: boolean) => void;
   edit: (habit: HabitDays) => void;
+  archive: (habit: HabitDays) => void;
   reorder: (habitIds: string[]) => void;
   newHabitButton: ReactNode;
 }) {
@@ -162,7 +164,7 @@ export function TodaysHabits({ habits, saving, tap, edit, reorder, newHabitButto
         {shown.map((habit) => (
           <HabitRow key={habit.id} habit={habit} done={doneToday(habit)} saving={saving}
             dragged={drag?.habitId === habit.id} tap={() => tap(habit.id, !doneToday(habit))}
-            edit={() => edit(habit)} startDrag={(event) => startDrag(habit.id, event)}
+            edit={() => edit(habit)} archive={() => archive(habit)} startDrag={(event) => startDrag(habit.id, event)}
             moveByKey={(event) => moveByKey(habit.id, event)} />
         ))}
       </ul>
@@ -173,18 +175,20 @@ export function TodaysHabits({ habits, saving, tap, edit, reorder, newHabitButto
   );
 }
 
-function HabitRow({ habit, done, saving, dragged, tap, edit, startDrag, moveByKey }: {
+function HabitRow({ habit, done, saving, dragged, tap, edit, archive, startDrag, moveByKey }: {
   habit: HabitDays;
   done: boolean;
   saving: boolean;
   dragged: boolean;
   tap: () => void;
   edit: () => void;
+  archive: () => void;
   startDrag: (event: PointerEvent<HTMLButtonElement>) => void;
   moveByKey: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }) {
+  const look = ["habit", habit.readOnly && "read-only", dragged && "dragged"].filter(Boolean).join(" ");
   return (
-    <li className={dragged ? "habit dragged" : "habit"} data-habit={habit.id}
+    <li className={look} data-habit={habit.id}
       style={{ "--c": COLOUR_HEX[habit.colour] } as CSSProperties}>
       <button type="button" className="handle" aria-label={`Move ${habit.name}`} aria-describedby="move-hint"
         aria-disabled={saving} data-handle={habit.id} onPointerDown={startDrag} onKeyDown={moveByKey}>
@@ -192,7 +196,8 @@ function HabitRow({ habit, done, saving, dragged, tap, edit, startDrag, moveByKe
           {[4, 10, 16].map((y) => [3, 9].map((x) => <circle key={`${x},${y}`} cx={x} cy={y} r="1.6" />))}
         </svg>
       </button>
-      <button type="button" className="check" aria-pressed={done} aria-label={habit.name} disabled={saving}
+      <button type="button" className="check" aria-pressed={done} aria-label={habit.name}
+        aria-describedby={habit.readOnly ? `read-only-${habit.id}` : undefined} disabled={saving || habit.readOnly}
         onClick={tap} />
       <div className="habit-text">
         <div className="habit-name">
@@ -201,6 +206,7 @@ function HabitRow({ habit, done, saving, dragged, tap, edit, startDrag, moveByKe
           <span className="sr-only">{done ? "Done today" : "Not done today"}</span>
         </div>
         <StreakLine streak={habit.streak} />
+        {habit.readOnly && <p id={`read-only-${habit.id}`} className="read-only-mark">Read-only</p>}
       </div>
       <div className="weeks-column">
         <div className="weeks" role="img" aria-label={
@@ -216,9 +222,15 @@ function HabitRow({ habit, done, saving, dragged, tap, edit, startDrag, moveByKe
           <span>this week</span>
         </div>
       </div>
-      <button type="button" className="edit" aria-label={`Edit ${habit.name}`} disabled={saving} onClick={edit}>
-        Edit
-      </button>
+      {habit.readOnly ? (
+        <button type="button" className="edit" aria-label={`Archive ${habit.name}`} disabled={saving} onClick={archive}>
+          Archive
+        </button>
+      ) : (
+        <button type="button" className="edit" aria-label={`Edit ${habit.name}`} disabled={saving} onClick={edit}>
+          Edit
+        </button>
+      )}
       <ul className="sr-only" aria-label={`${habit.name}, the last ${habit.days.length} days`}>
         {habit.days.map((day) => (
           <li key={day.date}>{dayText(day.date, { withYear: true })}: {day.done ? "done" : "not done"}</li>

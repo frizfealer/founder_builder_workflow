@@ -2,17 +2,20 @@
 // archived habits open when the server refuses one more active habit (rules 8 and 8a). Each page's own code runs against
 // the product, whose HTTP API it asks as a signed-in user. There is no browser here, so OpenPage below plays React for
 // the page component alone, keeping its state and running its effects; what the page holds is rendered by React itself.
-// The buttons to the payment page, which the settings and the offer share, are played the same way, by themselves.
+// The buttons to the payment page, which the settings and the offer share, are played the same way, by themselves. So is
+// what the same pages show once a payment has ended: the warning, the choice of three and the settings (rule 7).
 import { isValidElement, type ComponentType, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import ArchivedPage from "../app/archived/page";
 import { ChooseHabitsDialog } from "../app/choose-habits";
 import { ConfirmDialog } from "../app/confirm";
-import { FullVersion, OfferDialog, PayButtons } from "../app/full-version";
+import { FullVersion, ManagePayment, OfferDialog, PayButtons } from "../app/full-version";
 import { NewHabitDialog, type HabitAsked } from "../app/new-habit";
 import TodayPage from "../app/page";
+import { ReadOnlyWarning } from "../app/read-only-warning";
 import SettingsPage from "../app/settings/page";
+import { TodaysHabits } from "../app/todays-habits";
 import { newUser } from "./users";
 import type { Visitor } from "./visitor";
 
@@ -258,7 +261,7 @@ describe("paying from the pages", () => {
 
     await vi.waitFor(() => expect(page.html()).toContain(says));
     expect(pricesOn(page)).toBeNull();
-    expect(page.html()).not.toContain("<button");
+    expect(page.html()).not.toContain(">Pay ");
     expect(assign).not.toHaveBeenCalled();
   });
 
@@ -273,7 +276,7 @@ describe("paying from the pages", () => {
 
     await vi.waitFor(() => expect(page.html()).toContain("You have the full version"), { timeout: 5000 });
     expect(pricesOn(page)).toBeNull();
-    expect(page.html()).not.toContain("<button");
+    expect(page.html()).not.toContain(">Pay ");
   });
 
   test("test_one_more_habit_while_the_payment_is_being_confirmed_opens_no_offer", async () => {
@@ -293,5 +296,133 @@ describe("paying from the pages", () => {
     await vi.waitFor(() => expect(archived.html())
       .toContain("Read was not restored: your payment is being confirmed, so try again in a moment."));
     expect(pricesOn(archived)).toBeNull();
+  });
+});
+
+/** A user with five active habits, Read the oldest, whose payment then ended as Stripe reports it. */
+async function userWhosePayment(ended: "lapsed" | "cancelled"): Promise<Visitor> {
+  const user = await newUser("offer-on-pages", NOW, []);
+  await user.call("PUT", "/api/test/stripe", { accepts: true });
+  const { paymentPage } = (await user.call("POST", "/api/payment", { period: "month" })).body;
+  await user.call("POST", paymentPage);
+  for (const name of ["Read", "Walk", "Water", "Swim", "Stretch"]) await user.call("POST", "/api/habits", { ...COOK, name });
+  expect((await user.call("POST", "/api/test/stripe/report", { subscription: ended })).status).toBe(200);
+  return user;
+}
+
+const WARNING = "Some of your habits are read-only";
+const readOnlyOn = async (user: Visitor) =>
+  (await user.today()).habits.filter((habit) => habit.readOnly).map((habit) => habit.name).sort();
+
+describe("the pages once a payment has ended", () => {
+  test("test_the_warning_says_nothing_was_deleted_shows_no_price_and_its_way_to_pay_opens_the_offer", async () => {
+    const page = await open(TodayPage, await userWhosePayment("lapsed"));
+    expect(page.html()).toContain(WARNING);
+    expect(page.html()).toContain("Nothing was deleted.");
+    expect(pricesOn(page)).toBeNull();
+
+    page.find(ReadOnlyWarning).pay();
+
+    expect(pricesOn(page)).toEqual(PRICES);
+  });
+
+  test("test_the_three_chosen_from_all_active_habits_keep_working_and_the_warning_goes", async () => {
+    const user = await userWhosePayment("lapsed");
+    const page = await open(TodayPage, user);
+    page.find(ReadOnlyWarning).choose();
+    const { habits, save } = page.find(ChooseHabitsDialog);
+    expect(page.html()).toContain("Choose which 3 habits keep working");
+    expect(habits!.map((habit) => habit.name)).toEqual(["Stretch", "Swim", "Water", "Walk", "Read"]);
+
+    const ids = habits!.map((habit) => habit.id);
+    expect(await save({ chosen: [ids[0], ids[1], ids[4]], others: [ids[2], ids[3]] })).toBeNull();
+
+    expect(page.find(ChooseHabitsDialog).habits).toBeNull();
+    expect(page.html()).not.toContain(WARNING);
+    expect(await readOnlyOn(user)).toEqual(["Walk", "Water"]);
+    expect((await open(TodayPage, user)).html()).not.toContain(WARNING);
+  });
+
+  test("test_a_choice_made_meanwhile_in_another_tab_is_kept_and_shown", async () => {
+    const user = await userWhosePayment("lapsed");
+    const page = await open(TodayPage, user);
+    page.find(ReadOnlyWarning).choose();
+    const { habits, save } = page.find(ChooseHabitsDialog);
+    const ids = habits!.map((habit) => habit.id);
+    await user.call("PUT", "/api/habits/working", { chosen: ids.slice(0, 3) });
+
+    expect(await save({ chosen: ids.slice(2), others: ids.slice(0, 2) })).toBeNull();
+
+    expect(page.html()).toContain("Your habits have changed since the list was shown, so your choice was not saved.");
+    expect(page.html()).not.toContain(WARNING);
+    expect(await readOnlyOn(user)).toEqual(["Read", "Walk"]);
+  });
+
+  test("test_a_tap_on_a_page_opened_before_the_lapse_says_why_it_was_not_saved_and_shows_the_habit_read_only", async () => {
+    const user = await userWhosePayment("cancelled");
+    const page = await open(TodayPage, user);
+    expect(page.html()).not.toContain("Read-only");
+    await user.call("POST", "/api/test/stripe/report", { subscription: "lapsed" });
+
+    const { habits, tap } = page.find(TodaysHabits);
+    tap(habits[0].id, true);
+
+    await vi.waitFor(() => expect(page.html())
+      .toContain("The check-in was not saved: the habit is read-only on the free version."));
+    expect(page.html()).toContain("Read-only");
+  });
+
+  test("test_a_read_only_habit_is_archived_after_a_question", async () => {
+    const user = await userWhosePayment("lapsed");
+    const page = await open(TodayPage, user);
+    const { habits, archive } = page.find(TodaysHabits);
+
+    archive(habits[0]);
+    expect(page.find(ConfirmDialog).question).toMatch(/^Archive Stretch\? It keeps its days\./);
+    expect(await namesOn(user)).toContain("Stretch");
+    page.find(ConfirmDialog).confirm();
+
+    await vi.waitFor(() => expect(page.find(ConfirmDialog).question).toBeNull());
+    expect(page.find(TodaysHabits).habits.map((habit) => habit.name)).toEqual(["Swim", "Water", "Walk", "Read"]);
+  });
+
+  test("test_restoring_a_habit_past_the_limit_brings_the_offer_and_no_list_that_archives_the_read_only_ones", async () => {
+    const user = await userWhosePayment("lapsed");
+    await user.call("POST", `/api/habits/${(await user.today()).habits[0].id}/archive`);
+    const page = await open(ArchivedPage, user);
+    page.find<{ onClick: () => void }>("button", { "aria-label": "Restore Stretch" }).onClick();
+    page.find(ConfirmDialog).confirm();
+    await vi.waitFor(() => expect(pricesOn(page)).toEqual(PRICES));
+
+    page.find(OfferDialog).onClose();
+
+    await vi.waitFor(() => expect(page.html())
+      .toContain("Stretch was not restored: the free version allows 3 active habits."));
+    expect(page.find(ChooseHabitsDialog).habits).toBeNull();
+    expect(await namesOn(user)).toEqual(["Swim", "Water", "Walk", "Read"]);
+  });
+
+  test("test_settings_say_until_which_day_a_cancelled_full_version_lasts_and_then_offer_it_again", async () => {
+    const user = await userWhosePayment("cancelled");
+    const page = await open(SettingsPage, user);
+
+    expect(page.html()).toContain("You have the full version: you can have any number of active habits.");
+    expect(page.html()).toContain("The full version lasts until Sunday 5 April 2026.");
+    expect(pricesOn(page)).toBeNull();
+
+    await user.call("POST", "/api/test/stripe/report", { subscription: "lapsed" });
+    expect(pricesOn(await open(SettingsPage, user))).toEqual(PRICES);
+  });
+
+  test("test_manage_payment_leads_to_stripe_s_page_for_it", async () => {
+    const user = await userWhosePayment("cancelled");
+    const page = await open(SettingsPage, user);
+    const { assign } = stubWindow();
+    const shown = page.find(ManagePayment);
+
+    click(new OpenPage(() => ManagePayment(shown)), "Manage payment");
+
+    await vi.waitFor(() => expect(assign).toHaveBeenCalledOnce());
+    expect((await user.open(assign.mock.calls[0][0])).body).toContain("<h1>Manage payment</h1>");
   });
 });

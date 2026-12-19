@@ -11,7 +11,9 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
   `app/history/page.tsx` and `app/history-sheet.tsx`, the history view in the look of version B;
   `app/archived/page.tsx`, the list of archived habits, which restores and deletes them after `app/confirm.tsx`'s
   question; `app/full-version.tsx`, the full version's prices, the buttons to the payment page and the offer to pay;
-  `app/choose-habits.tsx`, the list to choose which habits stay active from; `app/settings/page.tsx`, the settings; `app/sign-in.tsx` the sign-in screen; `app/client.ts`, how the pages ask the API. They hold no rule and
+  `app/choose-habits.tsx`, the list to choose which habits stay active, or keep working, from;
+  `app/read-only-warning.tsx`, the warning that habits are read-only; `app/settings/page.tsx`, the settings;
+  `app/sign-in.tsx` the sign-in screen; `app/client.ts`, how the pages ask the API. They hold no rule and
   show only what the API answered.
 - `app/api/`: the HTTP API, the only way to the rules, for the page now and an iOS app later; `app/api/auth/` is
   Better Auth's, and `app/api/test/` holds the switches and stand-ins only a local or test run has;
@@ -20,11 +22,13 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
   only through `withAccount`, which answers 401 with no one signed in.
 - `lib/auth.ts`: sign-in with Better Auth, and its rules (a link's 15 minutes, a sign-in's 30 days); its log lines.
 - `lib/google.ts`, `lib/email.ts`: the adapters for Google sign-in and the email service (Resend), each with its stand-in.
-- `lib/payment.ts`: paying for the full version, on one payment page at a time, and whether an account has it, which only
-  Stripe's events change (AD-7); its log lines. `lib/stripe.ts`: the adapter for Stripe; `lib/stripe-stand-in.ts`: its stand-in.
+- `lib/payment.ts`: paying for the full version, on one payment page at a time, managing that payment, and storing what
+  Stripe's events report (AD-7); its log lines. `lib/account-version.ts`: which version an account is on, told from what is
+  stored and the clock, and when a subscription ends. `lib/stripe.ts`: the adapter for Stripe; `lib/stripe-stand-in.ts`:
+  its stand-in.
 - `lib/environment.ts`: the secrets, taken from the environment only; `lib/log.ts`: a log line.
 - `lib/habits.ts`: the habit rules: creating, editing, archiving, restoring, deleting and ordering a habit and its place
-  in the list, the free limit (rule 8), the week bars, the pages of the history view, which days can be changed (rule 4), and every write of a
+  in the list, the free limit (rule 8), which habits are read-only (rule 7), the week bars, the pages of the history view, which days can be changed (rule 4), and every write of a
   day (AD-6); `lib/streaks.ts`: a habit's
   current and best streak (rules 3 and 13), which `lib/habits.ts` gives with each habit; `lib/habit-looks.ts`: the colours and icons a habit may take, which the page loads too;
   `lib/categories.ts`: the twelve ready-made categories, when two names are one, and the habits of one category, which
@@ -41,7 +45,7 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
 - `scripts/`: `npm run start:local`, which builds and starts the product, and `npm run start:local:built`, which
   starts the build `npm run build` made; and the fresh database they and the tests run on (AD-4).
 - `tests/`: the builder's own tests, through the HTTP API on a fresh database (`npm test`), with `tests/visitor.ts`
-  playing a browser; the guard of the test switches; and each migration that changes stored data, on a database of
+  playing a browser and `tests/stripe.ts` playing Stripe; the guard of the test switches; and each migration that changes stored data, on a database of
   its own.
 
 Conventions set by the tracer: endpoints refuse with a status and `{"error": "..."}` (`lib/http.ts`); a test starts the

@@ -8,14 +8,14 @@ export async function POST(_request: Request, { params }: { params: Promise<{ pa
   if (!testSwitchesAreOn()) return refuse(404, "not found");
   const page = pageOf((await params).pageId);
   if (!page) {
-    return Response.json({ error: { type: "invalid_request_error", code: "resource_missing" } }, { status: 404 });
+    return Response.json({ error: { type: "invalid_request_error", code: "resource_missing", message: "No such checkout.session" } }, { status: 404 });
   }
   switch (closePage(page)) {
     case "works":
       return Response.json(inStripesForm(page));
     case "refused":
-      return Response.json({ error: { type: "invalid_request_error" } }, { status: 400 });
+      return Response.json({ error: { type: "invalid_request_error", message: "The session cannot be expired" } }, { status: 400 });
     case "failed":
-      return Response.json({ error: { type: "api_error" } }, { status: 500 });
+      return Response.json({ error: { type: "api_error", message: "Something went wrong at Stripe" } }, { status: 500 });
   }
 }

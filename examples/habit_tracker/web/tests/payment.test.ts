@@ -1,13 +1,21 @@
 // Paying for the full version (use case 7; rule 8a; AD-7), through the HTTP API (AD-2) on this run's fresh database
 // (AD-4), with the stand-in in Stripe's place (lib/stripe-stand-in.ts). No request here goes to Stripe. Each test signs
-// up users of its own. The database is read for what the API does not show: what is stored of a subscription, for the
-// later slices. The pages are in tests/offer-on-pages.test.ts.
+// up users of its own. The database is read for what the API does not show: what is stored of a subscription. How a
+// payment ends is in tests/ended-payment.test.ts, and the pages are in tests/offer-on-pages.test.ts.
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import pg from "pg";
 import Stripe from "stripe";
-import { afterAll, beforeAll, beforeEach, describe, expect, inject, test, vi } from "vitest";
-import { STRIPE_STAND_IN_ENV } from "../scripts/local-product.mjs";
+import { afterAll, beforeAll, beforeEach, describe, expect, inject, test } from "vitest";
+import { startProduct } from "../scripts/local-product.mjs";
+import { whyItFailed } from "../lib/stripe";
+import { freePort } from "./start-product";
+import {
+  NOW, TEST_PRODUCT, accountIdIn, atStripe, invoiceEvent, invoiceFor, loggedDuring, openPaymentPage, payOn, seconds, send,
+  signed, startPayment as start, stripeWill, subscriptionEvent, version,
+} from "./stripe";
 import { newLiveLikeUser, newUser } from "./users";
 import { Visitor, type Answer } from "./visitor";
 
@@ -15,18 +23,11 @@ const database = new pg.Pool({ connectionString: inject("databaseUrl") });
 const liveLikeDatabase = new pg.Pool({ connectionString: inject("liveLikeDatabaseUrl") });
 afterAll(() => Promise.all([database.end(), liveLikeDatabase.end()]));
 
-const NOW = "2026-03-05T12:00:00Z";
 const IN_A_MONTH = "2026-04-05T12:00:00Z";
 const IN_A_YEAR = "2027-03-05T12:00:00Z";
 const IN_TWO_MONTHS = "2026-05-05T12:00:00Z";
 
 const THREE = ["Read", "Walk", "Water"];
-
-const seconds = (instant: string) => Date.parse(instant) / 1000;
-
-async function stripeWill(settings: { accepts: boolean; sendsEvents?: boolean; closing?: "refused" | "failed" }) {
-  expect((await new Visitor().call("PUT", "/api/test/stripe", settings)).status).toBe(200);
-}
 
 beforeEach(() => stripeWill({ accepts: true }));
 
@@ -34,21 +35,6 @@ beforeEach(() => stripeWill({ accepts: true }));
 const actForFixedUser = (on: boolean) => new Visitor().call("PUT", "/api/test/fixed-user", { on });
 beforeAll(() => actForFixedUser(false));
 afterAll(() => actForFixedUser(true));
-
-const start = (user: Visitor, period: unknown = "month") => user.call("POST", "/api/payment", { period });
-
-async function openPaymentPage(user: Visitor, period?: string): Promise<string> {
-  const started = await start(user, period);
-  expect(started.status, JSON.stringify(started.body)).toBe(201);
-  return started.body.paymentPage;
-}
-
-/** Pays on the payment page, and gives the address at the product that the page sends the browser back to. */
-async function payOn(user: Visitor, paymentPage: string): Promise<string> {
-  const paid = await user.call("POST", paymentPage);
-  expect(paid.status).toBe(303);
-  return paid.location!;
-}
 
 /** A user with three active habits who has paid, and Stripe's id of the subscription. */
 async function paidUser(): Promise<{ user: Visitor; subscriptionId: string }> {
@@ -65,69 +51,16 @@ async function payableOf(user: Visitor, paymentPages: string[]): Promise<boolean
   return payable;
 }
 
-async function version(user: Visitor): Promise<string> {
-  const answer = await user.call("GET", "/api/payment");
-  expect(answer.status).toBe(200);
-  return answer.body.version;
-}
-
 const addHabit = (user: Visitor, name = "Stretch") =>
   user.call("POST", "/api/habits", { name, colour: "green", icon: "book" });
 
-async function accountId(user: Visitor, from = database): Promise<string> {
-  const { rows } = await from.query(
-    "SELECT a.id FROM accounts a JOIN auth_users u ON u.id = a.user_id WHERE u.email = $1", [(await user.today()).email]);
-  return rows[0].id;
-}
+const accountId = (user: Visitor, from = database) => accountIdIn(from, user);
 
 async function stored(user: Visitor) {
   return (await database.query("SELECT * FROM subscriptions WHERE account_id = $1", [await accountId(user)])).rows;
 }
 
-/** Makes Stripe, asked for the subscription from now on, answer it as it was, if it had one, with `changes`. */
-async function atStripe(subscriptionId: string, changes: Record<string, unknown>) {
-  const path = `/api/test/stripe/v1/subscriptions/${subscriptionId}`;
-  const { status, body } = await new Visitor().call("GET", path);
-  const before = status === 200 ? body : {};
-  expect((await new Visitor().call("PUT", path, { ...before, ...changes })).status).toBe(200);
-}
-
-const invoiceFor = (status: "paid" | "open", periodEnd: string) => ({
-  id: `in_${randomUUID()}`, object: "invoice", status, lines: { data: [{ period: { end: seconds(periodEnd) } }] },
-});
-
-const subscriptionEvent = (type: string, subscriptionId: string) => JSON.stringify(
-  { id: `evt_${randomUUID()}`, object: "event", type, data: { object: { id: subscriptionId, object: "subscription" } } });
-
-const invoiceEvent = (type: string, subscriptionId: string) => JSON.stringify({
-  id: `evt_${randomUUID()}`, object: "event", type,
-  data: { object: { object: "invoice", parent: { subscription_details: { subscription: subscriptionId } } } },
-});
-
-const signed = (event: string, { secret = STRIPE_STAND_IN_ENV.STRIPE_WEBHOOK_SECRET, at = seconds(NOW) } = {}) =>
-  Stripe.webhooks.generateTestHeaderString({ payload: event, secret, timestamp: at });
-
-async function send(event: string, signature: string | null = signed(event), product = inject("baseUrl")): Promise<number> {
-  const headers: Record<string, string> = signature === null ? {} : { "stripe-signature": signature };
-  return (await fetch(`${product}/api/payment/events`, { method: "POST", headers, body: event })).status;
-}
-
-const TEST_PRODUCT = { url: inject("baseUrl"), log: inject("serverLog") };
 const LIVE_LIKE_PRODUCT = { url: inject("liveLikeUrl"), log: inject("liveLikeServerLog") };
-
-/** The lines the product logs while `act` runs, without their time. */
-async function loggedDuring(act: () => Promise<unknown>, product = TEST_PRODUCT): Promise<string[]> {
-  const before = readFileSync(product.log).length;
-  await act();
-  // A line may reach the file after the answer reaches the test, so a request that logs a line of its own marks the end.
-  await new Visitor("UTC", product.url).open("/api/auth/magic-link/verify?token=none");
-  return vi.waitFor(() => {
-    const lines = readFileSync(product.log).subarray(before).toString("utf8").split("\n").filter(Boolean)
-      .map((line) => line.replace(/^\S+Z /, ""));
-    expect(lines.at(-1)).toBe("sign-in failed, by a link sent by email: INVALID_TOKEN");
-    return lines.slice(0, -1);
-  });
-}
 
 const about = (answer: Answer) => [answer.status, answer.body.error];
 
@@ -242,7 +175,7 @@ describe("one payment page at a time", () => {
   });
 
   test.each([
-    { closing: "failed", cause: "the request to Stripe failed: StripeAPIError" },
+    { closing: "failed", cause: "the request to Stripe failed: StripeAPIError: Something went wrong at Stripe" },
     { closing: "refused", cause: "Stripe refused to close the earlier payment page, whose status is open" },
   ] as const)("test_no_second_page_opens_when_closing_the_first_is_$closing", async ({ closing, cause }) => {
     const user = await newUser("payment", NOW, []);
@@ -454,7 +387,7 @@ describe("Stripe's events", () => {
     const lines = await loggedDuring(async () => expect(await send(event)).toBe(500));
 
     expect(lines).toEqual([`payment event not stored, customer.subscription.updated ${JSON.parse(event).id}: `
-      + "the request to Stripe failed: StripeInvalidRequestError, resource_missing"]);
+      + `the request to Stripe failed: StripeInvalidRequestError, resource_missing: No such subscription: '${unknown}'`]);
 
     const [{ id }] = await stored(user);
     const found = (await new Visitor().call("GET", `/api/test/stripe/v1/subscriptions/${subscriptionId}`)).body;
@@ -521,14 +454,6 @@ describe("what becomes of a subscription", () => {
         end_reason: "cancellation_requested",
       },
     },
-    {
-      what: "a lapse after failed charges", type: "customer.subscription.deleted",
-      changes: {
-        status: "canceled", ended_at: seconds(IN_A_MONTH), latest_invoice: invoiceFor("open", IN_TWO_MONTHS),
-        cancellation_details: { reason: "payment_failed" },
-      },
-      columns: { status: "canceled", cancel_at: null, ended_at: new Date(IN_A_MONTH), end_reason: "payment_failed" },
-    },
   ])("test_the_full_version_stays_and_what_is_stored_tells_of: $what", async ({ type, changes, columns }) => {
     const { user, subscriptionId } = await paidUser();
     await atStripe(subscriptionId, changes);
@@ -552,6 +477,56 @@ describe("what becomes of a subscription", () => {
 
     expect((await stored(user))[0].cancel_at).toBeNull();
   });
+});
+
+describe("why a request to Stripe failed, as the log tells it", () => {
+  const failed = (message: string, code?: string) =>
+    whyItFailed(Stripe.errors.StripeError.generate({ type: "invalid_request_error", code, message } as never));
+
+  test("test_stripe_s_own_message_is_given_with_the_parameters_and_ids_it_names", () => {
+    // Should have shown the owner, on 2026-12-18, that an amount stood in the place of a price's id.
+    const amount = "The `price` parameter should be the ID of a price object, rather than the literal numerical price.";
+    const noPrice = "No such price: 'price_1MoBy5LkdIwHu7ix'; can't be used here, so check the sandbox's prices";
+
+    expect(failed(amount)).toContain(amount);
+    expect(failed(noPrice, "resource_missing")).toContain(`resource_missing: ${noPrice}`);
+  });
+
+  test.each([
+    { what: "a key", message: "Invalid API Key provided: sk_test_51Mo*********************4eC3", secret: /sk_test|4eC3/ },
+    { what: "the secret of the events", message: "No match for 'whsec_5f3a9c' here", secret: /whsec|5f3a9c/ },
+    { what: "an email address", message: "Invalid email address: ana.lopez@example.com", secret: /ana|example/ },
+    { what: "a name", message: "The customer 'Ana Lopez' or \"Ana\" cannot be charged", secret: /Ana|Lopez/ },
+    { what: "a card's number", message: "The card 4242 4242 4242 4242, or 4000-0000-0000-0341, ending in 0341", secret: /4242|0341/ },
+  ])("test_the_message_is_given_without: $what", ({ message, secret }) => {
+    expect(failed(message)).not.toMatch(secret);
+    expect(failed(message)).toContain("[left out]");
+  });
+});
+
+describe("a price's setting that is not the id of a price", () => {
+  test.each(["STRIPE_PRICE_MONTHLY", "STRIPE_PRICE_YEARLY"])(
+    "test_no_payment_starts_and_the_log_names_the_setting: %s", async (setting) => {
+      const folder = mkdtempSync(join(tmpdir(), "habit-tracker-price-"));
+      const logFile = join(folder, "product.log");
+      const product = await startProduct({ port: await freePort(), build: false, logFile, env: { [setting]: "3.00" } });
+      try {
+        // The fixed user of a product started with the test switches on.
+        const user = new Visitor("UTC", product.baseUrl);
+        const answers: Answer[] = [];
+
+        const lines = await loggedDuring(async () => {
+          for (const period of ["month", "year"]) answers.push(await start(user, period));
+        }, { url: product.baseUrl, log: logFile });
+
+        expect(answers.map(about)).toEqual(Array(2).fill([503, "the payment page could not be opened"]));
+        expect(lines).toEqual(Array(2).fill(
+          `payment not started: ${setting} is not the id of a price at Stripe, which starts with price_`));
+      } finally {
+        await product.stop();
+        rmSync(folder, { recursive: true, force: true });
+      }
+    }, 60_000);
 });
 
 describe("started as live", () => {

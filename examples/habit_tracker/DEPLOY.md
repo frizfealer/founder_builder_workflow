@@ -240,15 +240,18 @@ Render gives the service.
 Paying for the full version (task 263) goes through Stripe (architecture notes, R4), in a test environment only: no real
 card is charged and no money moves. The service needs four values from Stripe. Each is yours to make and to enter; none
 goes into the repo, into a chat or to an agent. Do it in this order, in your own browser. The names of Stripe's pages and
-buttons are those of its documentation on 2026-12-15, and Stripe may have moved some since.
+buttons are those you met on 2026-12-18 where they differ from its documentation, and the documentation's elsewhere.
 
 1. **A test environment.** Sign up at https://stripe.com. On the Sandboxes page (https://dashboard.stripe.com/sandboxes)
    click Create, then open the new sandbox. Do every step below inside it: prices, keys and events made outside it are not
    seen there.
 2. **The two prices** (`STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`). Under More > Product catalog, click Add product
    and name it `Habit tracker, full version`. Give it two prices, both Flat-rate and Recurring, in US dollars: 3.00 with
-   the billing period Monthly, and 20.00 with the billing period Yearly. Copy the id of each price, which starts with
-   `price_`; the id of the product, which starts with `prod_`, is not one of them. The habit tracker shows 3 and 20 US
+   the billing period Monthly, and 20.00 with the billing period Yearly. Then copy the **id** of each price, not its
+   amount: open the product from the Product catalog, find the price under Pricing on the product's page, and take its id
+   from the menu (⋯) beside that price, or from the price's own page. It starts with `price_`. The amount, such as `3.00`, and the id of the product, which starts with `prod_`, are not it: the product then
+   starts no payment, and its log says `payment not started: STRIPE_PRICE_MONTHLY is not the id of a price at Stripe,
+   which starts with price_`, or the same of `STRIPE_PRICE_YEARLY`. The habit tracker shows 3 and 20 US
    dollars from its own code and does not read the amounts from Stripe, so they must be the same there.
 3. **The key** (`STRIPE_SECRET_KEY`). On the API keys page (https://dashboard.stripe.com/apikeys), still in the sandbox,
    copy the secret key, or click Create secret key and give it full access. It starts with `sk_test_` or `rk_test_`. The
@@ -256,8 +259,8 @@ buttons are those of its documentation on 2026-12-15, and Stripe may have moved 
    a payment page it closes the one the same user opened before, and with a key of another sandbox it cannot, so that
    user could start no payment.
 4. **The address for events** (`STRIPE_WEBHOOK_SECRET`). Stripe reports each payment by sending an event to the product;
-   only that gives an account the full version. On the Webhooks page (https://dashboard.stripe.com/webhooks) click Create
-   an event destination, choose Your account, the payload format Snapshot, and the newest API version. Select these
+   only that gives an account the full version. On the Webhooks page (https://dashboard.stripe.com/webhooks) click Add
+   receiver (Stripe's documentation still calls it Create an event destination), choose Your account, the payload format Snapshot, and the newest API version. Select these
    four events:
 
    | Event | What it reports |
@@ -267,17 +270,24 @@ buttons are those of its documentation on 2026-12-15, and Stripe may have moved 
    | `customer.subscription.updated` | a subscription that changed: cancelled for the end of the period paid, or waiting for a failed charge to be tried again |
    | `customer.subscription.deleted` | a subscription that has ended: cancelled, or lapsed after its failed charges |
 
+   Stripe also has `customer.subscription.active` and `invoice_payment.paid`. The product does not need them, so leave them
+   out.
+
    Choose Webhook endpoint, and as the Endpoint URL enter
    `https://habit-tracker-lxog.onrender.com/api/payment/events`. Once it is made, click Reveal secret and copy the
    secret, which starts with `whsec_`.
-5. **The customer portal,** for build step 4, slice 3, which uses it. Under Settings > Billing > Customer portal
+5. **The customer portal,** the page the button "Manage payment" in Settings opens. Under Settings > Billing > Customer portal
    (https://dashboard.stripe.com/settings/billing/portal), let customers cancel their subscriptions, with the
    cancellation at the end of the billing period, and let them update their payment methods. Click Save changes, also
    when both are on already.
-6. **Failed payments,** for slice 3 too. Under Billing > Revenue recovery > Retries
-   (https://dashboard.stripe.com/revenue_recovery/retries), leave the retries on, choose that the subscription is
-   cancelled when they all fail, and save. Points 5 and 6 follow your answers in spec.md, "Build step 4", points 4
-   and 3.
+6. **Failed payments.** Under Settings > Payment retries, where the retry settings for charges made without the customer
+   there have moved (Stripe's documentation still has them under Billing > Revenue recovery > Retries), leave the retries
+   on, choose that the subscription is cancelled when they all fail, and save. The habit tracker relies on this choice: only
+   that cancellation ends the full version of a user whose card fails. With any other, such as leaving the subscription
+   past due or unpaid, they would keep it without paying. You saw it work in this sandbox on 2026-12-18. Points 5 and 6
+   follow your answers in spec.md, "Build step 4", points 4 and 3.
+
+   **Live mode has settings of its own.** Before any real payment, points 5 and 6 must be set there in the same way.
 7. **Enter the four values in Render.** On the service's page in the Render Dashboard, open Environment and click Add
    Environment Variable, once for each of `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY` and
    `STRIPE_PRICE_YEARLY`, pasting its value; then save. A value that is missing stops payments only, and the log names
@@ -296,10 +306,24 @@ buttons are those of its documentation on 2026-12-15, and Stripe may have moved 
      the full version. Back on the main screen, add a fourth habit.
    - On the service's Logs page there is a line `full version gained, account <its id>`, with no email address, card or
      key.
+   - From build step 4, slice 3, on: in Settings click "Manage payment". Stripe's page opens. Cancel the subscription there
+     and go back: Settings says until which day the full version lasts, and the log has a line `subscription cancelled,
+     account <its id>`. On Stripe's page you can take the cancellation back.
+
+Slice 3 (task 266) needs no setting in Stripe and no value in Render beyond the ones above, which you made in task 265.
+Its deploy is step 6 alone; the pre-deploy command adds a column to the table of accounts. From then on an account with
+more than three active habits, as yours had four before the limit, sees a warning on the main screen unless it has the
+full version: its three oldest habits work, and the others are read-only until you pay or choose which three work.
+Nothing is deleted.
 
 If the settings go on saying that the payment is being confirmed, Stripe's event has not been taken. The service's log
 says why: `payment event refused: its signature is not valid` means that `STRIPE_WEBHOOK_SECRET` is not the secret of
 this address, and `payment event not stored, ...` names the cause. Put that right, then on Stripe's Webhooks page open the
 event and click Resend, which works for 15 days; do not pay again. In a sandbox Stripe itself sends a failed event again
 only three times within a few hours. If the payment page does not open, the log has a line `payment not started: ...`
-with the cause. Bring the log to Claude, with no key.
+with the cause, and if "Manage payment" opens no page, a line `page to manage the payment not opened: ...`. When Stripe
+refused the request, the line ends with Stripe's own message, in which `[left out]` stands for what may be a key, an
+email address, a name or a card's number. Bring the log to Claude, with no key.
+
+A payment that ends has a line too: `payment lapsed, account <its id>` once Stripe has stopped trying the card, and
+`subscription cancelled, account <its id>` when the user cancels.

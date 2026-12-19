@@ -11,7 +11,7 @@ const NEW_HABIT_BUTTON = createElement("button", { type: "button" }, "New habit"
 function render(habits: HabitDays[]): string {
   return renderToStaticMarkup(
     createElement(TodaysHabits, {
-      habits, saving: false, tap: () => {}, edit: () => {}, reorder: () => {}, newHabitButton: NEW_HABIT_BUTTON,
+      habits, saving: false, tap: () => {}, edit: () => {}, archive: () => {}, reorder: () => {}, newHabitButton: NEW_HABIT_BUTTON,
     }));
 }
 
@@ -20,6 +20,7 @@ const READ: HabitDays = {
   name: "Read",
   colour: "green",
   icon: "book",
+  readOnly: false,
   days: [{ date: "2026-03-05", done: false }],
   weeks: [{ start: "2025-12-08", done: 0 }, { start: "2025-12-15", done: 7 }, { start: "2026-03-02", done: 3 }],
   streak: { current: 4, best: 5 },
@@ -53,6 +54,22 @@ describe("the page once the server has answered", () => {
     expect(page).toContain('<ul class="habits" aria-label="Today&#x27;s habits">');
     expect(page).toContain('aria-label="Read"');
     expect(page).not.toContain("Start your first habit");
+  });
+});
+
+describe("a read-only habit's row (rule 7)", () => {
+  test("test_it_is_marked_its_button_takes_no_tap_and_it_can_be_archived_and_not_edited", () => {
+    const [working, readOnly] = [render([READ]), render([{ ...READ, readOnly: true }])];
+    const button = /<button type="button" class="check"[^>]*>/;
+
+    expect(working.match(button)![0]).not.toContain("disabled");
+    expect(working).not.toContain("Read-only");
+    expect(working).toContain('aria-label="Edit Read"');
+    expect(readOnly.match(button)![0]).toContain('disabled=""');
+    expect(readOnly).toContain(">Read-only</p>");
+    expect(readOnly).toContain('aria-label="Archive Read"');
+    expect(readOnly).not.toContain('aria-label="Edit Read"');
+    expect(readOnly).toContain("4 days in a row, best run 5");
   });
 });
 
@@ -116,7 +133,7 @@ function handleKeys(habits: HabitDays[], saving: boolean, reorder: (habitIds: st
     walk(props.children);
   }
   function Probe() {
-    walk(TodaysHabits({ habits, saving, tap: () => {}, edit: () => {}, reorder, newHabitButton: NEW_HABIT_BUTTON }));
+    walk(TodaysHabits({ habits, saving, tap: () => {}, edit: () => {}, archive: () => {}, reorder, newHabitButton: NEW_HABIT_BUTTON }));
     return null;
   }
   renderToStaticMarkup(createElement(Probe));

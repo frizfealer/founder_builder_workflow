@@ -33,6 +33,8 @@ export function refuseChange(reason: HabitRefusal): Response {
       return refuse(409, "the habit is archived: restore it first");
     case "not-archived":
       return refuse(409, "only an archived habit can be deleted");
+    case "read-only":
+      return refuse(403, "the habit is read-only on the free version");
     case "free-limit":
       return refuse(402, `the free version allows ${FREE_ACTIVE_HABITS} active habits`);
     case "payment-confirming":

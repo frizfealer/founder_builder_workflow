@@ -8,7 +8,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ pag
   if (!testSwitchesAreOn()) return refuse(404, "not found");
   const page = pageOf((await params).pageId);
   if (!page) {
-    return Response.json({ error: { type: "invalid_request_error", code: "resource_missing" } }, { status: 404 });
+    return Response.json({ error: { type: "invalid_request_error", code: "resource_missing", message: "No such checkout.session" } }, { status: 404 });
   }
   return Response.json(inStripesForm(page));
 }

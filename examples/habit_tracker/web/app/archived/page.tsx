@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
+import { FREE_ACTIVE_HABITS } from "../../lib/full-version";
 import type { ActiveChoice, ArchivedView, HabitLook, TodayView } from "../../lib/habits";
 import { ChooseHabitsDialog } from "../choose-habits";
 import { awaitsPayment, overFreeLimit, Refused, send, useMessage } from "../client";
@@ -14,7 +15,8 @@ import { SignInScreen } from "../sign-in";
 // link "Archived habits" on the main screen opens and the link "Today" leaves. Each habit has "Restore" and "Delete",
 // and each asks the user to confirm first; deleting says it cannot be undone (rule 14). When the server refuses a
 // restore because of the free limit, the offer to pay opens, and, once the user closes it without paying, the list in
-// which they choose which habits stay active (rules 8 and 8a). It shows only what the server answered and holds no
+// which they choose which habits stay active (rules 8 and 8a), but for a user with more active habits than the free
+// version allows: the list would archive the habits rule 7 keeps readable, so nothing else happens. It shows only what the server answered and holds no
 // rule: the server alone decides what can be deleted or restored.
 
 type Asked = { action: "restore" | "delete"; habit: HabitLook };
@@ -80,6 +82,10 @@ export default function ArchivedPage() {
     setSaving(true);
     try {
       const { habits } = await send<TodayView>("GET", "/api/today");
+      if (habits.length > FREE_ACTIVE_HABITS) {
+        setMessage(`${restoring.name} was not restored: the free version allows ${FREE_ACTIVE_HABITS} active habits.`);
+        return;
+      }
       setChoosingFrom([...habits.filter((habit) => habit.id !== restoring.id), restoring]);
     } catch (error) {
       if (error instanceof Refused && error.status === 401) leaveSignedOut();
@@ -131,7 +137,7 @@ export default function ArchivedPage() {
         confirmLabel={asked?.action === "delete" ? "Delete" : "Restore"} busy={saving}
         confirm={() => confirmed(asked!)} cancel={() => setAsked(null)} />
       <OfferDialog open={overLimit !== null} onClose={() => chooseInsteadOfPaying(overLimit!)} />
-      <ChooseHabitsDialog habits={choosingFrom} save={saveChoice} onClose={() => setChoosingFrom(null)} />
+      <ChooseHabitsDialog toBe="active" habits={choosingFrom} save={saveChoice} onClose={() => setChoosingFrom(null)} />
     </main>
   );
 }

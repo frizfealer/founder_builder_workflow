@@ -9,7 +9,7 @@ import { refuseChange } from "../../../one-habit";
 // day, any day from one year before today to today (spec.md, rule 4). With "forToday": true, as the list of today's
 // habits sends a tap, the day must still be today. Answers 200 with the TodayView after the change, 400 for a body
 // without a boolean "done" or with a "forToday" that is not a boolean, 401 with no one signed in, 404 for a habit the
-// account does not have, 409 for an archived habit and, with "forToday", for a day that is no longer today, 422 for a
+// account does not have, 403 for a read-only habit (rule 7), 409 for an archived habit and, with "forToday", for a day that is no longer today, 422 for a
 // day before one year before today or after today, and 503, storing nothing, while a test has made check-ins fail
 // (app/api/test/failing-check-ins).
 export async function PUT(request: Request, { params }: { params: Promise<{ habitId: string; date: string }> }) {
@@ -28,6 +28,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ habi
       switch (change.reason) {
         case "no-such-habit":
         case "archived":
+        case "read-only":
           return refuseChange(change.reason);
         case "no-longer-today":
           return refuse(409, "that day is no longer today");

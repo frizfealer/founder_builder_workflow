@@ -1,13 +1,18 @@
 import { withAccount } from "../../../lib/account";
+import { accountStanding } from "../../../lib/account-version";
+import { dayAt } from "../../../lib/days";
 import { FULL_VERSION_PRICES } from "../../../lib/full-version";
 import { jsonObject, refuse } from "../../../lib/http";
-import { accountVersion, startPayment } from "../../../lib/payment";
+import { startPayment } from "../../../lib/payment";
 
-// GET /api/payment answers { "version": "free" | "confirming" | "full" }, the version the account is on
-// (lib/full-version.ts), and 401 with no one signed in.
+// GET /api/payment answers { "version": "free" | "confirming" | "full", "fullUntil": "2026-03-31" or null }: the version
+// the account is on (lib/full-version.ts), and the day, in its time zone, on which the full version ends once its
+// subscription is cancelled. 401 with no one signed in.
 export async function GET(request: Request) {
-  return withAccount(request, "/api/payment", async (account) =>
-    Response.json({ version: await accountVersion(account.id) }));
+  return withAccount(request, "/api/payment", async (account) => {
+    const { version, fullUntil } = await accountStanding(account.id);
+    return Response.json({ version, fullUntil: fullUntil && dayAt(fullUntil, account.timeZone) });
+  });
 }
 
 // POST /api/payment with { "period": "month" } or { "period": "year" } opens a payment page for that price. Answers 201

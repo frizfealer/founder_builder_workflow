@@ -46,6 +46,11 @@ export function awaitsPayment(error: unknown): error is Refused {
   return error instanceof Refused && error.status === 409;
 }
 
+/** Whether a check-in or an edit was refused because the habit is read-only (rule 7), as on a page opened before it was. */
+export function habitIsReadOnly(error: unknown): boolean {
+  return error instanceof Refused && error.status === 403;
+}
+
 /** A status message that goes away MESSAGE_SECONDS after it was last set; the same text set again restarts its time. */
 export function useMessage(): [string | null, (text: string | null) => void] {
   // An object, not the bare text, so that the same message set twice is a new state and restarts its timer.

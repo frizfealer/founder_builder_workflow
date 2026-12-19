@@ -186,7 +186,7 @@ done today as the scenario's Given says. A fresh start has no check-in, so "Read
 The same through the HTTP API, for a Given that need not go through the page:
 
 - `GET /api/today` answers
-  `{"email": "ana@example.com", "today": "2026-03-02", "timeZone": "Asia/Tokyo", "habits": [{"id": "<id>", "name": "Read", "colour": "green", "icon": "book", "days": [{"date": "2026-02-24", "done": false}, ..., {"date": "2026-03-02", "done": true}], "weeks": [{"start": "2025-12-08", "done": 0}, ..., {"start": "2026-03-02", "done": 1}], "streak": {"current": 1, "best": 1}, "categories": ["study"]}], "categories": [{"name": "fitness", "readyMade": true}, ..., {"name": "evening", "readyMade": true}]}`,
+  `{"email": "ana@example.com", "today": "2026-03-02", "timeZone": "Asia/Tokyo", "habits": [{"id": "<id>", "name": "Read", "colour": "green", "icon": "book", "days": [{"date": "2026-02-24", "done": false}, ..., {"date": "2026-03-02", "done": true}], "weeks": [{"start": "2025-12-08", "done": 0}, ..., {"start": "2026-03-02", "done": 1}], "streak": {"current": 1, "best": 1}, "categories": ["study"], "readOnly": false}], "categories": [{"name": "fitness", "readyMade": true}, ..., {"name": "evening", "readyMade": true}], "readOnlyWarning": false}`,
   the habits in the order of the list of today's habits; for each, the last 7 days, oldest first, ending today, the
   13 weeks of its bars (see "Creating habits and the main screen"), its streaks (see "Streaks"), and the categories
   it is in; and every category the user can choose (both in "Categories"). `email` is the signed-in user's address,
@@ -719,8 +719,8 @@ version").
 - **The choice of three.** When the refused habit was one to restore, closing the offer opens a list of the active
   habits and that habit. The three the user chooses are active and the others archived, in one step. Every habit keeps
   its days and its place. Leaving the list changes nothing.
-- **An account that had more than three active habits before the limit existed** keeps them all working, and is refused a
-  further one. A test cannot reach this state through the page or the HTTP API.
+- **An account with more than three active habits,** as after a payment that ended, keeps them all, three of them working
+  (see "Lapsed and cancelled payments"), and is refused a further one.
 
 **Giving a user the habits a Given names,** through the HTTP API: a habit can be archived only once it is created, and
 created only while fewer than three are active. So create and archive the archived habits first, one after the other
@@ -781,7 +781,8 @@ there. It is shown once its heading is there. From top to bottom it shows:
 - the heading (level 1) "Settings";
 - the region (role `region`) "Full version", named by its heading (level 2), holding the same text, the same list "Prices
   of the full version", the same buttons "Pay monthly" and "Pay yearly" and the same alert as the offer. Once the user
-  has paid it holds another text alone, without prices or buttons ("Paying for the full version" says which).
+  has paid it holds another text, without prices, and the button "Manage payment" ("Paying for the full version" and
+  "Lapsed and cancelled payments" say which).
 
 The time zone and "Sign out" are not here but at the foot of the main screen.
 
@@ -807,9 +808,6 @@ is closed.
   named is not the account's; and 401 with no one signed in.
 - "Water and Stretch keep their check-ins": an active habit's days are in `GET /api/today` and `GET /api/history`. An
   archived habit's days are in no answer; archive one of the three active habits and restore it to read them.
-
-**Not built yet:** what follows a lapsed payment (rule 7). When and in what order each habit was created is stored for
-that rule, and neither the page nor the HTTP API shows it yet.
 
 ## Paying for the full version (use case 7; rule 8a; spec.md, "Build step 4", point 2)
 
@@ -851,7 +849,8 @@ event, and then sends the browser to `/settings`, so by then the user has the fu
 payment page is shown again with the alert `The payment was refused.`, and the user stays on the free version.
 
 **The full version on the page.** The region "Full version" of the settings then holds the text `You have the full
-version: you can have any number of active habits.`, and no price, button or alert. A fourth habit, and any further one,
+version: you can have any number of active habits.` and the button "Manage payment" (see "Lapsed and cancelled
+payments"), and no price. A fourth habit, and any further one,
 is created or restored on the page like one of the first three, and no offer opens.
 
 **The payment being confirmed.** Live, the user can be back before Stripe's event is. `PUT /api/test/stripe` with
@@ -884,7 +883,7 @@ full version already.`
   `POST /api/payment` with `{"period": "month"}` or `{"period": "year"}`, which answers 201 with
   `{"paymentPage": "<address>"}`; `POST` to that address, with no body, which pays and answers 303, or, for a client that follows redirects as
   Playwright's does, 200 from the settings; and `GET /api/payment`, to see that it worked.
-- `GET /api/payment` answers `{"version": "<version>"}`: `free`; `confirming` while the payment is being confirmed; or
+- `GET /api/payment` answers `{"version": "<version>", "fullUntil": null}`, the version one of `free`; `confirming` while the payment is being confirmed; or
   `full`. A Then that says the user has the full version can read it here, or on the settings.
 - `POST /api/payment` answers 409, starting nothing, when the user has the full version or a payment being confirmed, or
   has paid and not come back yet; 400 for any other body; and 503 when the payment page could not be opened, or the one
@@ -893,8 +892,146 @@ full version already.`
 
 The payment is made by the product's clock: move the clock before paying when a scenario says on which day the user paid.
 
-**Not built yet:** a failed, lapsed or cancelled payment. The product stores what Stripe reports of one, and the account
-keeps the full version; the stand-in has no control to make one happen.
+## Lapsed and cancelled payments (use case 7; rules 7 and 8; spec.md, "Build step 4", points 3 and 4)
+
+**What must be true first:** the product is up; the user is signed in (or, under `npm run start:local`, is the fixed
+user, whose "Read" counts as an active habit and is older than any created after it); and that user has paid and has the
+habits the Givens name, made as below.
+
+**What the product does,** as spec.md says:
+
+- **A lapsed payment** ends the full version at once, when Stripe has stopped trying the card. A charge that failed and is
+  still being tried ends nothing. A **cancelled subscription** keeps the full version until the end of the period already
+  paid, by the product's clock, and then ends it, with no further event.
+- **Read-only habits.** A user on the free version with more than three active habits keeps three working. The others stay
+  in the list of today's habits and in the history view, with all their days, and can be moved in the list and archived.
+  A check-in, a past day and an edit of one are refused. Nothing is deleted or archived.
+- **Which three work.** Until the user has chosen, the three oldest. A habit's age is the order it was created in, whatever
+  its place in the list, and whether or not it was archived and restored since. Once the user has chosen, the three chosen.
+  When one that works is archived, the oldest read-only habit starts to work at once.
+- **The warning** is on the main screen each time it is opened, until the user has chosen, has paid, or has no read-only
+  habit left. A choice made is kept; another choice is refused until the user has paid again. When that later payment
+  ends too, the warning comes back and the user chooses anew.
+- **Paying again** makes every habit work and takes the warning away.
+- **An account that never paid** and had more than three active habits before the limit existed is treated the same. A test
+  cannot reach that state through the page or the HTTP API.
+
+**Giving a user a subscription that can end.** Each step acts for the signed-in user, but the stand-in's, which need no
+sign-in.
+
+1. Move the clock to the day the user pays.
+2. `PUT /api/test/stripe` with `{"accepts": true, "paidUntil": "2026-03-31T12:00:00Z"}`: a payment accepted from now on is
+   paid until that instant, which must give its offset or `Z`. Without `"paidUntil"` it is paid for one month, or one year,
+   from the clock's now.
+3. Pay, as in "The user has the full version" of "Paying for the full version".
+4. Create the habits with `POST /api/habits`, **the oldest first**. This is the reverse of the order in which the list
+   shows them, where a new habit comes first. When a scenario names both an age and a place in the list, create by age and
+   then put them in order with `PUT /api/habits/order`. Moving the clock between creations is not needed; a scenario that
+   names the days may do it.
+5. Mark the days the Givens name while the habits still work.
+
+**Making the provider report it.** Both act on the subscription of the last payment the stand-in accepted, whoever paid
+it, so with two paying users report the one's before the other pays. Each answers 200 once the product has taken the
+event, with `{"subscription": "<what was sent>", "paidUntil": "<the end of the period paid, in UTC>"}`; 400 for any other
+body; and 409 with `{"error": "no payment was accepted yet"}`.
+
+- "The payment lapses", "the provider reports a lapsed payment": move the clock to the day it lapses, then
+  `POST /api/test/stripe/report` with `{"subscription": "lapsed"}`. The user is on the free version from that answer on.
+- "The user cancelled, and has paid until 31 March": pay with `"paidUntil"` set to an instant on that day, then
+  `POST /api/test/stripe/report` with `{"subscription": "cancelled"}`. The user has the full version until that instant.
+  To end it, move the clock there or later. No report is needed.
+- A subscription first cancelled may be reported lapsed after.
+- While `PUT /api/test/stripe` has `"sendsEvents": false`, a report is held like any event of the stand-in's.
+- A sign-in ends 30 days after the user was last there. To move the clock further, open the product as the user on a day
+  in between, or sign in again.
+
+**Paying again** is the same payment once more: `POST /api/payment`, then `POST` to the page it names. It is refused with
+409 as long as the user has the full version, so also by a cancelled subscription whose period is not over.
+
+**The warning** is a region (role `region`) on the main screen, above the list of today's habits, named by its heading
+(level 2) "Some of your habits are read-only". It holds no price. It holds:
+
+- the text `Nothing was deleted. The free version allows 3 active habits, so your 3 oldest keep working. You can still see
+  every day of the others, but not check them in or edit them.`;
+- the text `Pay for the full version and every habit works again, or choose which 3 keep working.`;
+- the button "Pay for the full version", which opens the offer (see "The offer" of "The free limit, the offer to pay and
+  Settings"). Closing the offer leaves the warning there;
+- the button "Choose 3 habits", which opens the list below.
+
+"There is no warning" is no region of that name once the list of today's habits is there. A page open while the payment
+lapsed shows the warning when it is next opened or reloaded.
+
+**Choosing which three keep working** is a dialog (role `dialog`) named "Choose which 3 habits keep working". It holds that
+heading (level 2); the text `The others are read-only until you pay or archive some. Every habit keeps its days.`; the
+list (role `list`) "Habits to choose from", of every active habit in the order of the list of today's habits, each a
+checkbox (role `checkbox`) named exactly by the habit's name, none checked at first; the text `0 of 3 chosen`; an alert
+(role `alert`), empty until a message below; and the buttons "Cancel" and "Keep these 3", which is disabled unless exactly
+three are checked. "The user chooses Read, Swim and Stretch" is `check()` on those three and a click on "Keep these 3":
+once the server has stored it, the dialog closes and the warning is gone, then and each time the page is opened after.
+"Cancel" or the Escape key changes nothing, and the warning stays. When it cannot be saved, the alert says `Your choice
+was not saved. Please try again.` When a habit was archived, the choice made or the full version paid for meanwhile in
+another tab, nothing is changed, the dialog closes and the status line says `Your habits have changed since the list was
+shown, so your choice was not saved.`
+
+**Reading a habit as working or read-only.**
+
+- **On the main screen,** a read-only habit's list item holds the text `Read-only`; its round button, named by the habit as
+  ever, is disabled; and it has the button `Archive Swim` (seen as "Archive") in place of `Edit Swim`. Its week bars,
+  streak and handle are as any habit's. A working habit's item has no such text, its round button is enabled once no save
+  is under way, and it has `Edit Read`.
+- **In the history view,** a read-only habit's group (role `group`), named by the habit as ever, holds the text `Read-only`,
+  and all its days' buttons are disabled; whether a day is done is read from them as ever (`aria-pressed`). The first row
+  may be a read-only one, so do not wait for its buttons to be enabled before reading the page.
+- **Through the HTTP API,** `"readOnly"` is `true` or `false` on each habit of `GET /api/today` and `GET /api/history`.
+  "The check-in is refused", whatever the page sends, is `PUT /api/habits/<id>/days/<YYYY-MM-DD>` answering 403.
+
+**Archiving a read-only habit through the page.** Click `Archive Swim`. A dialog (role `dialog`) named `Archive Swim? It
+keeps its days. On the free version you can restore it once you have fewer than 3 active habits.` opens, with the buttons
+"Cancel", which has the focus, and "Archive". Click "Archive": the dialog closes and the habit is in the list of archived
+habits. A working habit is archived in its dialog "Edit habit", as before.
+
+**Restoring past the limit.** When a user on the free version has more than three active habits, "Restore" in the list of
+archived habits restores nothing and opens the offer, as with three. When the offer is closed no list to choose from
+opens, and the status line says `Stretch was not restored: the free version allows 3 active habits.`
+
+**A page opened before the payment lapsed** still shows every habit working. A tap there stores nothing. The page then
+shows the habits as they are, and the status line says `The check-in was not saved: the habit is read-only on the free
+version.` on the main screen, and `The day was not saved: the habit is read-only on the free version.` in the history
+view. "Save" in "Edit habit" leaves the dialog open with the alert `The habit was not saved: the habit is read-only on the
+free version.`
+
+**Cancelling through the page.** The region "Full version" of the settings holds, for a user with the full version, the
+button "Manage payment". It leads to Stripe's own page for that; under `npm run start:local`, to the stand-in's, at
+`/api/test/stripe/portal/<an id>`, with the heading (level 1) "Manage payment", the button "Cancel subscription" and the
+link "Back to the habit tracker", which leads to the settings. A click on "Cancel subscription" cancels for the end of the
+period paid, as the report above does, and the page then says `Your subscription is cancelled.` When Stripe's page cannot
+be opened, the settings stay and the alert says `The page to manage your payment was not opened. Please try again.`
+
+After a cancellation the region holds, beside the text of the full version, the text `Your subscription is cancelled. The
+full version lasts until Tuesday 31 March 2026.`, the day in the account's time zone. Once it is over, the region offers
+the two prices again.
+
+**Through the HTTP API,** acting for the signed-in user as in "Through the HTTP API" of "Sign-in". Each answers 401 with
+no one signed in.
+
+- `GET /api/today` gives, beside `habits`, `"readOnlyWarning"`: `true` while the warning is to be shown.
+- `GET /api/payment` gives, beside `"version"`, `"fullUntil"`: the day, as `"2026-03-31"`, until which a cancelled
+  subscription gives the full version, and `null` otherwise.
+- `PUT /api/habits/working` with `{"chosen": ["<id of Read>", "<id of Swim>", "<id of Stretch>"]}` is the user's choice of
+  three. It answers 200 with the same body as `GET /api/today`. It answers 400, changing nothing, for a body that does not
+  name three habits, each once; and 409, changing nothing, with `{"error": "no habit is read-only, so there is nothing to
+  choose"}`, with `{"error": "you have chosen which habits keep working already"}` when others were chosen before, or with
+  `{"error": "the list of habits has changed: reload it"}` when one is not an active habit of the account's.
+- For a read-only habit, `PUT /api/habits/<id>/days/<YYYY-MM-DD>`, `PUT /api/habits/<id>` and
+  `PUT /api/habits/<id>/categories` answer 403 with `{"error": "the habit is read-only on the free version"}` and store
+  nothing. `POST /api/habits/<id>/archive` answers 200.
+- `PUT /api/habits/active`, the choice of which habits stay active, answers 409 with `{"error": "more than 3 habits are
+  active: choose which of them keep working"}` when more than three are.
+- `POST /api/payment/manage`, with no body, answers 201 with `{"managePage": "<address>"}`, 409 without the full version,
+  and 503 when the page could not be opened. `POST` to that address, with no body, is the click on "Cancel subscription".
+
+**In the log** of the product: `payment lapsed, account <its id>`, `subscription cancelled, account <its id>`, and
+`payment event not stored, <the event's type> <its id>: <the cause>`.
 
 ## Rules for a test run
 
