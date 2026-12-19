@@ -1,0 +1,37 @@
+Task 267: the files its builder read, on 2026-12-18, on branch task/267. It opened no file under examples/habit_tracker/web/,
+no diff and no commit content of task 266 (branch or merge), neither tasks/266.json nor tasks/274.json, and no file of
+tasks/reviews/ or tasks/advice/. The product was only installed (`npm ci`), and built and started by the scenarios' own
+runs (steps/product.ts) and by the before-slice run, which copied the product at the commit before task 266's merge into a
+folder of its own with `git archive`, which nothing read. It was driven only through the page and the HTTP API that
+test-handover.md gives.
+
+Three things came near the product's folder without opening its source. The TypeScript compiler in
+web/node_modules/.bin/tsc, with the Node type definitions beside it, was run to type-check the step code. The output of
+the product's build, which every run prints, names the product's pages and the addresses of its HTTP API. The
+before-slice run printed the page the older product answers for an address it does not have, as any browser gets it.
+
+Task and direction
+- tasks/267.json
+- DECISIONS.md and CLAUDE.md
+- .claude/skills/coding-principles/SKILL.md (loaded as a skill)
+- .claude/skills/manage/protected-paths.txt
+
+The product's pages, not its source
+- examples/habit_tracker/test-handover.md: lines 1 to 160, 206 to 416 and 706 to 1065, its headings, and the lines a search for
+  "habits/order" printed
+- examples/habit_tracker/spec.md: lines 60 to 329
+- examples/habit_tracker/architecture-notes.md: the lines a search for "stripe", "lapse" and "read-only" printed
+- examples/habit_tracker/features/07-sign-in-payment-free-limit.feature, and in features/coverage.md the lines a search
+  for "lapse", "cancel", "uc7" and "@active" printed
+- examples/habit_tracker/verify.txt
+
+The test code and its records
+- examples/habit_tracker/scenarios/README.md, package.json, playwright.config.ts, global-setup.ts, before-slice.mjs and
+  .gitignore
+- in steps/: check-in.steps.ts, edit-archive.steps.ts, fixtures.ts, free-limit.steps.ts, history.steps.ts,
+  parameters.ts, payment.steps.ts, product.ts, screens.ts, sign-in.steps.ts, tracker.ts, and in thens/ edit-archive.ts,
+  free-limit.ts, history.ts, payment.ts, tracer.ts, tracer-checks.ts and the top of categories.ts
+- examples/habit_tracker/scenarios/records/: 264-false-thens.txt, 264-files-read.txt, and the heads of 262-files-read.txt,
+  264-before-slice.txt and 264-npm-test.txt, to follow their form
+- the output of this task's runs: `npm test` (267-npm-test.txt), `npm run before-slice` (267-before-slice.txt) and the
+  trials (267-false-thens.txt)
