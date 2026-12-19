@@ -28,7 +28,7 @@
     "bdd"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-18",
   "finished": "",
   "outside_problems": [
@@ -56,5 +56,5 @@
     "low": 356261,
     "high": 862592
   },
-  "draft_note": "Drafted by the manager on 2026-12-18 from task 266's run. Every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by the manager on 2026-12-18 from task 266's run. Every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-19, as agreed with the owner the same day (he said 'deployed' and set the review tag)."
 }

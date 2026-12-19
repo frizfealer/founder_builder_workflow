@@ -29,9 +29,9 @@
     "deployment"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Done",
   "added": "2026-12-15",
-  "finished": "",
+  "finished": "2026-12-19",
   "summary": {
     "why": "When slice 3 merges it is still not live, and only you can deploy. Sign-in once sat merged and not live because no task named its deploy. If dropped, the live site goes on giving the full version to someone who stopped paying.",
     "what": [
@@ -43,5 +43,5 @@
     "risk": "Low. If the deploy fails, the version before goes on serving, and no money is involved.",
     "cost": "No builder runs: about 10 minutes of your own time, then a script checks that the live site is up and a reviewer checks that the next task's notes name the live address and commit. No money beyond the 14.50 US dollars a month already paid."
   },
-  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed until the owner says Ready or reports the steps done. It runs as you, so it has no token guess."
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed until the owner says Ready or reports the steps done. It runs as you, so it has no token guess. Done: the owner pushed and deployed on 2026-12-19 and said in chat 'The new version is deployed'; the tip he pushed, 5b816d4, is taken as live. Line (2) was not run through a script here: task 271's builder checks /api/health on the live address."
 }

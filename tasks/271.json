@@ -3,7 +3,7 @@
   "title": "Habit tracker step 4, live: after your deploy of slices 1 to 3 of step 4, a builder checks that the live address refuses forged payment events and visitors who are not signed in",
   "item": "After the owner has deployed slices 1 to 3 of build step 4 on Render, a builder checks the live address with curl and the scenarios' live mode: the site is up, the address for Stripe's events refuses a request Stripe did not sign, every endpoint step 4 added refuses a visitor who is not signed in, and no stand-in or test switch answers. It records the deploy in DEPLOY.md.",
   "motivation": "A set of slices ends live (docs/agents/issue-tracker.md, slicing rule 7). The owner's payment with a test card shows that paying works; this shows that nobody can get the full version without it being theirs to get.",
-  "notes": "Cut by task 258 from build step 4 of examples/habit_tracker/spec.md and examples/habit_tracker/architecture-notes.md. ORDER: last task of build step 4, after the owner's deploy of slice 3; he writes the live address and the live commit in these notes before he sets this Ready. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): the builder has no Render tool, no Stripe account and no key, spends no money and deploys nothing; it only reads the live address with curl and runs `LIVE_URL=<address> npm test`, which signs no one in. Every request it sends is one the product must refuse, or a read. It sends none that could change something if the refusal were missing: no real account's id and no real email address. If the deploy has not happened when the task starts, the builder stops and says so. WHAT THE LIVE RUN CAN CHECK: no scenario can sign in on the live address, so what a signed-in user sees there is not checked here. The one check on the live address that is the owner's, a payment with a test card, is a line of his Stripe task and is not asked again. YOUR STEPS: none beyond the deploy. PUT OFF (owner, 2026-12-16): slice 4, deleting an account (tasks 268 and 269), is not built with step 4; step 4 ends live after slice 3. When slice 4 is built later, its own deploy and live check are cut with it.",
+  "notes": "Cut by task 258 from build step 4 of examples/habit_tracker/spec.md and examples/habit_tracker/architecture-notes.md. ORDER: last task of build step 4, after the owner's deploy of slice 3; he writes the live address and the live commit in these notes before he sets this Ready. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): the builder has no Render tool, no Stripe account and no key, spends no money and deploys nothing; it only reads the live address with curl and runs `LIVE_URL=<address> npm test`, which signs no one in. Every request it sends is one the product must refuse, or a read. It sends none that could change something if the refusal were missing: no real account's id and no real email address. If the deploy has not happened when the task starts, the builder stops and says so. WHAT THE LIVE RUN CAN CHECK: no scenario can sign in on the live address, so what a signed-in user sees there is not checked here. The one check on the live address that is the owner's, a payment with a test card, is a line of his Stripe task and is not asked again. YOUR STEPS: none beyond the deploy. PUT OFF (owner, 2026-12-16): slice 4, deleting an account (tasks 268 and 269), is not built with step 4; step 4 ends live after slice 3. When slice 4 is built later, its own deploy and live check are cut with it. THE DEPLOY (owner, 2026-12-19): the live address is https://habit-tracker-lxog.onrender.com and the commit that is live is 5b816d4, the tip of re-create-from-scratch the owner pushed for this deploy; it holds the merges of tasks 261 to 267 and 272. Nobody read the commit off Render's page.",
   "depends_on": [
     {
       "id": 270,
@@ -24,7 +24,7 @@
     "deployment"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-15",
   "finished": "",
   "summary": {
@@ -43,5 +43,5 @@
     "low": 232840,
     "high": 531979
   },
-  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready, after his deploy."
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready, after his deploy. Set Ready by Claude in chat on 2026-12-19 after the owner said 'The new version is deployed', as agreed with him the same day."
 }

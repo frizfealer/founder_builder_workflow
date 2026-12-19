@@ -24,7 +24,7 @@
     "implementation"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-14",
   "adds_tasks": true,
   "summary": {
@@ -43,6 +43,6 @@
     "low": 403820,
     "high": 722668
   },
-  "draft_note": "Written by Claude in chat on 2026-12-14 on the owner's word (payment and count habits are the highest priority on the product side; Stripe; step 6 before step 5). Proposed until the owner says Ready.",
+  "draft_note": "Written by Claude in chat on 2026-12-14 on the owner's word (payment and count habits are the highest priority on the product side; Stripe; step 6 before step 5). Proposed until the owner says Ready. Set Ready by Claude in chat on 2026-12-19, as agreed with the owner the same day (he said 'deployed' and set the review tag).",
   "finished": ""
 }
