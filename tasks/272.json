@@ -18,10 +18,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 191413,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-15",
-  "finished": "",
+  "finished": "2026-12-18",
   "outside_problems": [
     {
       "file": "examples/habit_tracker/web/tests/categories.test.ts",
@@ -42,5 +45,25 @@
     "low": 349303,
     "high": 851768
   },
-  "draft_note": "Drafted by the manager on 2026-12-15 from task 261's run. Every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-18 ('set 272 266, and 267 ready')."
+  "draft_note": "Drafted by the manager on 2026-12-15 from task 261's run. Every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-18 ('set 272 266, and 267 ready').",
+  "decided_for_you": [
+    {
+      "chosen": "The test expects the stored category to be the name sent in the request answered 201",
+      "rejected": "Accept either of the two names",
+      "why": "Accepting either would miss a server that answers 201 to one request and stores the other's name.",
+      "would_change": "A spec that names a winner for two requests sent at once."
+    },
+    {
+      "chosen": "Each order was shown by a temporary run that is not committed",
+      "rejected": "A committed case for each order",
+      "why": "A committed case needs a trigger or a switch in the shared test database only to fix the order, and line (2) accepts a run.",
+      "would_change": "A wish for a permanent check of each order."
+    },
+    {
+      "chosen": "The reviewer was given the two runs the builder's report names for line (2), as a claim to check",
+      "rejected": "Give it nothing of the builder's report",
+      "why": "Line (2) is shown by runs the builder's report names, so the reviewer could not judge it without them.",
+      "would_change": "If line (2) asked for a committed case."
+    }
+  ]
 }

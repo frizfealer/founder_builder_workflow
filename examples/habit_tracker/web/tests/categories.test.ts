@@ -180,12 +180,15 @@ describe("putting a habit in categories (use case 13; spec.md, \"Build step 3, s
   });
 
   test("test_two_creations_of_one_name_at_once_make_one_category", async () => {
+    // Should store the name of the request answered 201, whichever of the two the server takes first.
     const user = await userWith(["Read"]);
+    const sent = ["Languages", "LANGUAGES"];
 
-    const answers = await Promise.all([createCategory(user, "Languages"), createCategory(user, "LANGUAGES")]);
+    const answers = await Promise.all(sent.map((name) => createCategory(user, name)));
 
     expect(answers.map((answer) => answer.status).sort()).toEqual([200, 201]);
-    expect(await ownCategories(user)).toEqual(["Languages"]);
+    const created = sent[answers.findIndex((answer) => answer.status === 201)];
+    expect(await ownCategories(user)).toEqual([created]);
   });
 
   test("test_setting_categories_is_refused_for_no_such_category_habit_or_body_and_for_an_archived_habit", async () => {
