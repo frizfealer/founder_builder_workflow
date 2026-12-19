@@ -3,13 +3,16 @@ import {
 } from "react";
 import type { HabitDays } from "../lib/habits";
 import type { Streaks } from "../lib/streaks";
+import { isPartlyFilled, tapOpensEditor } from "../lib/tracking";
+import { dayAmountText, ofGoalText, percentOfGoal } from "./amount-text";
 import { COLOUR_HEX, HabitIcon } from "./looks";
 
 // The body of the page at / (app/page.tsx) once the server has answered: the list of today's habits in the look of
 // version A, or, with no habit, the invitation to create one (use case 3). Kept apart from the page so that the
 // product's tests can render it without a browser (tests/todays-habits.test.ts). Each row also has a handle that moves
 // the habit in the list, by dragging or by the arrow keys, and a button "Edit" (spec.md, "Build step 3, slice 4",
-// points 1 and 4). A read-only habit's row says so, and its button does not take a tap (rule 7).
+// points 1 and 4). The row of a habit tracked by count or by measure also shows today's amount, its round button's ring
+// fills with it, and a button opens the amount editor whatever a tap does (rules 5a and 5b). A read-only habit's row says so, and its button does not take a tap (rule 7).
 
 /** The headline, "Monday 2 March" for "2026-03-02", or with its year, "Monday 2 March 2026". */
 export function dayText(day: string, { withYear }: { withYear: boolean }): string {
@@ -26,7 +29,8 @@ const shortDate = (day: string) =>
   new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
     .format(new Date(`${day}T00:00:00Z`));
 
-export const doneToday = (habit: HabitDays) => habit.days[habit.days.length - 1].done;
+export const dayOfToday = (habit: HabitDays) => habit.days[habit.days.length - 1];
+export const doneToday = (habit: HabitDays) => dayOfToday(habit).done;
 
 /**
  * spec.md, "Build step 3, slice 3", points 1 and 2. The scenarios' step code reads both numbers from this line's text
@@ -57,17 +61,19 @@ function moved(order: string[], habitId: string, place: number): string[] {
 const sameOrder = (a: string[], b: string[]) => a.join() === b.join();
 
 /**
- * The list of today's habits, each row's button calling `tap` with the habit and whether it is now done, its "Edit"
+ * The list of today's habits, each row's button calling `tap` with the habit, or `enterAmount` when a tap opens the
+ * amount editor, as the button beside a habit's amount always does; its "Edit"
  * calling `edit` with the habit, or its "Archive", which only a read-only habit has, `archive`, and its handle
  * calling `reorder` with every habit's id in the new order when a drag ends in an order other than the one it began in,
  * or when an arrow key moves the habit one place, which it does not past the top or the bottom of the list; or, when `habits` is empty, the invitation to create one, with
  * `newHabitButton` as the way to create it. While `saving`, a row's buttons and its handle do nothing; the handle is
  * marked disabled (aria-disabled) and not made so, so that it keeps the focus.
  */
-export function TodaysHabits({ habits, saving, tap, edit, archive, reorder, newHabitButton }: {
+export function TodaysHabits({ habits, saving, tap, enterAmount, edit, archive, reorder, newHabitButton }: {
   habits: HabitDays[];
   saving: boolean;
-  tap: (habitId: string, done: boolean) => void;
+  tap: (habit: HabitDays) => void;
+  enterAmount: (habit: HabitDays) => void;
   edit: (habit: HabitDays) => void;
   archive: (habit: HabitDays) => void;
   reorder: (habitIds: string[]) => void;
@@ -161,8 +167,8 @@ export function TodaysHabits({ habits, saving, tap, edit, archive, reorder, newH
       </p>
       <ul className="habits" aria-label="Today's habits" ref={list}>
         {shown.map((habit) => (
-          <HabitRow key={habit.id} habit={habit} done={doneToday(habit)} saving={saving}
-            dragged={drag?.habitId === habit.id} tap={() => tap(habit.id, !doneToday(habit))}
+          <HabitRow key={habit.id} habit={habit} saving={saving} dragged={drag?.habitId === habit.id}
+            tap={() => tap(habit)} enterAmount={() => enterAmount(habit)}
             edit={() => edit(habit)} archive={() => archive(habit)} startDrag={(event) => startDrag(habit.id, event)}
             moveByKey={(event) => moveByKey(habit.id, event)} />
         ))}
@@ -174,17 +180,22 @@ export function TodaysHabits({ habits, saving, tap, edit, archive, reorder, newH
   );
 }
 
-function HabitRow({ habit, done, saving, dragged, tap, edit, archive, startDrag, moveByKey }: {
+function HabitRow({ habit, saving, dragged, tap, enterAmount, edit, archive, startDrag, moveByKey }: {
   habit: HabitDays;
-  done: boolean;
   saving: boolean;
   dragged: boolean;
   tap: () => void;
+  enterAmount: () => void;
   edit: () => void;
   archive: () => void;
   startDrag: (event: PointerEvent<HTMLButtonElement>) => void;
   moveByKey: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }) {
+  const { tracking } = habit;
+  const today = dayOfToday(habit);
+  const amountId = tracking.mode === "yes-or-no" ? null : `amount-${habit.id}`;
+  const described = [amountId, habit.readOnly && `read-only-${habit.id}`].filter(Boolean).join(" ");
+  const opensEditor = tapOpensEditor(tracking);
   const look = ["habit", habit.readOnly && "read-only", dragged && "dragged"].filter(Boolean).join(" ");
   return (
     <li className={look} data-habit={habit.id}
@@ -195,14 +206,17 @@ function HabitRow({ habit, done, saving, dragged, tap, edit, archive, startDrag,
           {[4, 10, 16].map((y) => [3, 9].map((x) => <circle key={`${x},${y}`} cx={x} cy={y} r="1.6" />))}
         </svg>
       </button>
-      <button type="button" className="check" aria-pressed={done} aria-label={habit.name}
-        aria-describedby={habit.readOnly ? `read-only-${habit.id}` : undefined} disabled={saving || habit.readOnly}
-        onClick={tap} />
+      <button type="button" className={tracking.mode === "yes-or-no" ? "check" : "check ring"} aria-pressed={today.done}
+        aria-label={habit.name} aria-describedby={described || undefined}
+        aria-haspopup={opensEditor ? "dialog" : undefined} disabled={saving || habit.readOnly}
+        style={tracking.mode === "yes-or-no" ? undefined
+          : { "--filled": `${Math.min(100, percentOfGoal(tracking, today.amount ?? 0))}%` } as CSSProperties}
+        onClick={opensEditor ? enterAmount : tap} />
       <div className="habit-text">
         <div className="habit-name">
           <HabitIcon icon={habit.icon} named />
           <span>{habit.name}</span>
-          <span className="sr-only">{done ? "Done today" : "Not done today"}</span>
+          <span className="sr-only">{today.done ? "Done today" : "Not done today"}</span>
         </div>
         <StreakLine streak={habit.streak} />
         {habit.readOnly && <p id={`read-only-${habit.id}`} className="read-only-mark">Read-only</p>}
@@ -230,9 +244,26 @@ function HabitRow({ habit, done, saving, dragged, tap, edit, archive, startDrag,
           Edit
         </button>
       )}
+      {tracking.mode !== "yes-or-no" && (
+        <div className="habit-amount">
+          <p id={amountId!}>
+            <span>{ofGoalText(tracking, today.amount ?? 0)}</span>
+            {isPartlyFilled(today) && <span className="sr-only">Partly filled today</span>}
+          </p>
+          {!habit.readOnly && (
+            <button type="button" aria-haspopup="dialog" disabled={saving} onClick={enterAmount}
+              aria-label={`${tracking.mode === "count" ? "Enter total" : "Enter amount"} of ${habit.name}`}>
+              {tracking.mode === "count" ? "Enter total" : "Enter amount"}
+            </button>
+          )}
+        </div>
+      )}
       <ul className="sr-only" aria-label={`${habit.name}, the last ${habit.days.length} days`}>
         {habit.days.map((day) => (
-          <li key={day.date}>{dayText(day.date, { withYear: true })}: {day.done ? "done" : "not done"}</li>
+          <li key={day.date}>
+            <span>{dayText(day.date, { withYear: true })}: {day.done ? "done" : "not done"}</span>
+            {tracking.mode !== "yes-or-no" && <span>{dayAmountText(tracking, day)}</span>}
+          </li>
         ))}
       </ul>
     </li>

@@ -181,7 +181,7 @@ describe("the check-in of one habit for today", () => {
     vi.stubGlobal("fetch", (path: string, init: RequestInit) => toProduct(`${baseUrl}${path}`, init));
     let ended: unknown;
     try {
-      ended = await checkInToday(habitId, "2026-04-11", true).then(() => null, (error: unknown) => error);
+      ended = await checkInToday(habitId, "2026-04-11", { done: true }).then(() => null, (error: unknown) => error);
     } finally {
       vi.unstubAllGlobals();
     }

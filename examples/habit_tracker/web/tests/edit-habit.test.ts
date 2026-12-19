@@ -13,7 +13,7 @@ const CATEGORIES = [
 
 function render(habit: { name: string; colour: "blue"; icon: string; categories?: string[] }): string {
   return renderToStaticMarkup(createElement(EditHabitDialog, {
-    habit: { categories: [], ...habit },
+    habit: { categories: [], tracking: { mode: "yes-or-no" }, ...habit },
     choices: { categories: CATEGORIES, add: async () => null },
     save: async () => null,
     archive: async () => null,

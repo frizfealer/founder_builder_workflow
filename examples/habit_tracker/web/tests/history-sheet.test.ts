@@ -10,7 +10,7 @@ import { daysFrom } from "./days";
 /** A page of the history view from `first` to `last`, with Read done on `readDone` and Walk on `walkDone`. */
 function page(first: string, last: string, today: string, readDone: string[], walkDone: string[]): HistoryView {
   const habit = (id: string, name: string, colour: "green" | "blue", done: string[]) => ({
-    id, name, colour, icon: "book" as const, readOnly: false,
+    id, name, colour, icon: "book" as const, readOnly: false, tracking: { mode: "yes-or-no" as const },
     days: daysFrom(first, last).map((date) => ({ date, done: done.includes(date) })),
   });
   return {
@@ -20,7 +20,7 @@ function page(first: string, last: string, today: string, readDone: string[], wa
 }
 
 const render = (view: HistoryView) =>
-  renderToStaticMarkup(createElement(HistorySheet, { view, saving: false, mark: () => {} }));
+  renderToStaticMarkup(createElement(HistorySheet, { view, saving: false, tap: () => {} }));
 
 /** The day buttons of a habit's row, by their name and whether they are pressed (done). */
 function dayButtons(html: string, habit: string): { name: string; pressed: boolean; classes: string }[] {

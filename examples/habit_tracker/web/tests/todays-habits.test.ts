@@ -11,7 +11,7 @@ const NEW_HABIT_BUTTON = createElement("button", { type: "button" }, "New habit"
 function render(habits: HabitDays[]): string {
   return renderToStaticMarkup(
     createElement(TodaysHabits, {
-      habits, saving: false, tap: () => {}, edit: () => {}, archive: () => {}, reorder: () => {}, newHabitButton: NEW_HABIT_BUTTON,
+      habits, saving: false, tap: () => {}, enterAmount: () => {}, edit: () => {}, archive: () => {}, reorder: () => {}, newHabitButton: NEW_HABIT_BUTTON,
     }));
 }
 
@@ -21,6 +21,7 @@ const READ: HabitDays = {
   colour: "green",
   icon: "book",
   readOnly: false,
+  tracking: { mode: "yes-or-no" },
   days: [{ date: "2026-03-05", done: false }],
   weeks: [{ start: "2025-12-08", done: 0 }, { start: "2025-12-15", done: 7 }, { start: "2026-03-02", done: 3 }],
   streak: { current: 4, best: 5 },
@@ -133,7 +134,7 @@ function handleKeys(habits: HabitDays[], saving: boolean, reorder: (habitIds: st
     walk(props.children);
   }
   function Probe() {
-    walk(TodaysHabits({ habits, saving, tap: () => {}, edit: () => {}, archive: () => {}, reorder, newHabitButton: NEW_HABIT_BUTTON }));
+    walk(TodaysHabits({ habits, saving, tap: () => {}, enterAmount: () => {}, edit: () => {}, archive: () => {}, reorder, newHabitButton: NEW_HABIT_BUTTON }));
     return null;
   }
   renderToStaticMarkup(createElement(Probe));
