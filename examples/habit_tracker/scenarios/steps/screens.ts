@@ -725,6 +725,7 @@ export class ReadOnlyWarning {
 
   /** Clicks "Choose 3 habits" and chooses the habits that keep working, as `keepHabits`. */
   async chooseHabits(habits: string[]): Promise<void> {
+    await expect(this.region, 'the warning that some habits are read-only').toBeVisible();
     await this.region.getByRole('button', { name: readOnlyWarningNames.choose, exact: true }).click();
     const dialog = this.page.getByRole('dialog', { name: chooseWorkingNames.dialog, exact: true });
     await keepHabits(dialog, habits, chooseWorkingNames.keep);

@@ -119,6 +119,7 @@ async function expectReadOnlyWarning(tracker: HabitTracker, visitor: Visitor): P
   await tracker.lookAfresh(async ({ page }) => {
     await warningOn(page).getByRole('button', { name: readOnlyWarningNames.pay, exact: true }).click();
     const offer = page.getByRole('dialog', { name: offerNames.dialog, exact: true });
+    await expect(offer, 'the offer to pay').toBeVisible();
     await offer.getByRole('button', { name: payButtons.month, exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: paymentPageNames.heading, exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: paymentPageNames.pay, exact: true })).toBeEnabled();
