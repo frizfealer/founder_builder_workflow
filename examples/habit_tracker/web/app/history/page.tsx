@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { HistoryView } from "../../lib/habits";
-import { Refused, send, useMessage } from "../client";
+import { habitIsReadOnly, Refused, send, useMessage } from "../client";
 import { HistorySheet } from "../history-sheet";
 import { SignInScreen } from "../sign-in";
 
@@ -12,9 +12,9 @@ import { SignInScreen } from "../sign-in";
 // of a page, how far it steps and which days can be changed come from GET /api/history (rule 4), and a tap on a day
 // shows its result only once the server has stored it (rule 12).
 
-/** Thrown by a tap on a day the server no longer lets change, with the page to show instead. */
-class OutOfReach extends Error {
-  constructor(readonly view: HistoryView) {
+/** Thrown by a tap on a day the server no longer lets change, with the page to show instead and what to say of it. */
+class NoLongerChanges extends Error {
+  constructor(readonly view: HistoryView, readonly told: string) {
     super("the day can no longer be changed");
   }
 }
@@ -52,9 +52,9 @@ export default function HistoryPage() {
       setView(await page());
       setMessage(null);
     } catch (error) {
-      if (error instanceof OutOfReach) {
+      if (error instanceof NoLongerChanges) {
         setView(error.view);
-        setMessage("That day can no longer be changed. The page now shows the days that can.");
+        setMessage(error.told);
       } else if (error instanceof Refused && error.status === 401) {
         setView(null);
         setSignedOut(true);
@@ -76,9 +76,16 @@ export default function HistoryPage() {
       try {
         await send("PUT", `/api/habits/${habitId}/days/${date}`, { done });
       } catch (error) {
-        // 422: the day is no longer one that can be changed, as on a page left open past midnight a year on. Nothing
-        // was stored, so the page shows the days as they are now.
-        if (error instanceof Refused && error.status === 422) throw new OutOfReach(await historyEnding(end));
+        // Nothing was stored, so the page shows the days as they are now. 422: the day is no longer one that can be
+        // changed, as on a page left open past midnight a year on.
+        if (error instanceof Refused && error.status === 422) {
+          throw new NoLongerChanges(
+            await historyEnding(end), "That day can no longer be changed. The page now shows the days that can.");
+        }
+        if (habitIsReadOnly(error)) {
+          throw new NoLongerChanges(
+            await historyEnding(end), "The day was not saved: the habit is read-only on the free version.");
+        }
         throw error;
       }
       return historyEnding(end);

@@ -1,0 +1,60 @@
+{
+  "id": 274,
+  "title": "Habit tracker: the tests can start the product on a port another program already uses",
+  "item": "The two freePort functions, in examples/habit_tracker/scenarios/steps/product.ts and examples/habit_tracker/web/tests/start-product.ts, can return a port another program on the machine already uses.",
+  "motivation": "Seen twice on 2026-12-18, both during task 266. Its builder's scenario run hung for 60 seconds and left a server running, since VS Code held the port on 127.0.0.1. Then the manager's checks failed the scenario 'The prices are shown in settings, where the full version is offered' with 'listen EADDRINUSE: address already in use :::57667'. The macOS kernel log showed why: Tailscale had used port 57667 for an outgoing connection since 18:32, freePort was given it at 22:20:59, and the product was refused it a second later.",
+  "notes": "Proposed by the manager from what task 266's builders found. THE CAUSE: on macOS, listening on port 0 can give out a port that another program's connection already uses, or one a program holds on 127.0.0.1 alone; asking for that same port by number is then refused, or a request to localhost reaches the other program. So it is not a race that a shorter wait would fix. THE FIX the retry builder tested on port 57667: after getting a port, listen on it once more by number, on all addresses and on 127.0.0.1, and take another when either is refused. Task 266 made the copy in web/tests/start-product.ts try 127.0.0.1 only; this task gives both copies both tries. The scenarios are a package of their own, whose builder reads no product source, so the function is written there and not imported from the product's tests. No paid call.",
+  "depends_on": [
+    {
+      "id": 266,
+      "soft": false
+    },
+    {
+      "id": 267,
+      "soft": true
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) freePort in examples/habit_tracker/scenarios/steps/product.ts and in examples/habit_tracker/web/tests/start-product.ts each return only a port that was listened on again by number, on all addresses and on 127.0.0.1, and take another port when either is refused. (2) A check the builder leaves shows, for each of the two functions, that a port refused on all addresses and a port held on 127.0.0.1 alone are both passed over, and it fails on the functions as they were. (3) The change touches no file under examples/habit_tracker/scenarios/steps/thens/ or examples/habit_tracker/features/, and no product code.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "bdd"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-18",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": "examples/habit_tracker/scenarios/steps/product.ts",
+      "problem": "freePort (line 399) listens on port 0 and returns what it got without asking for that port by number, so it can return one another program already uses; the product then fails to start, or cannot be reached."
+    },
+    {
+      "file": "examples/habit_tracker/web/tests/start-product.ts",
+      "problem": "freePort had the same gap before task 266, which closed it for 127.0.0.1 only; a port another program's outgoing connection uses is still returned."
+    }
+  ],
+  "summary": {
+    "why": "The habit tracker's tests pick a port for the product and can pick one that another program on your Mac already uses, such as Tailscale or VS Code. It was seen twice on 2026-12-18, both during task 266: one run hung for a minute, and one failed the task's checks and cost it its one retry. If not done, any habit tracker task can now and then fail its checks for no fault of its own.",
+    "what": [
+      "The browser tests pass over a port that another program uses.",
+      "The product's own tests do the same."
+    ],
+    "outcome": "The habit tracker's tests no longer fail because of another program on your Mac.",
+    "scope": "Two helper files of the tests. The product, the scenarios and their checks do not change.",
+    "risk": "Low. Only test code changes, and every scenario is run before the merge; reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 356,261 to 862,592 agent tokens, the middle half of the 61 finished tasks tagged examples from 150 on (median 589,821); expect the bottom, since it changes two helper files."
+  },
+  "token_guess": {
+    "low": 356261,
+    "high": 862592
+  },
+  "draft_note": "Drafted by the manager on 2026-12-18 from task 266's run. Every field is a draft until the owner sets Ready."
+}

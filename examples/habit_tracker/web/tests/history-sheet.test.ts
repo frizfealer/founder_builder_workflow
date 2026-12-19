@@ -10,7 +10,7 @@ import { daysFrom } from "./days";
 /** A page of the history view from `first` to `last`, with Read done on `readDone` and Walk on `walkDone`. */
 function page(first: string, last: string, today: string, readDone: string[], walkDone: string[]): HistoryView {
   const habit = (id: string, name: string, colour: "green" | "blue", done: string[]) => ({
-    id, name, colour, icon: "book" as const,
+    id, name, colour, icon: "book" as const, readOnly: false,
     days: daysFrom(first, last).map((date) => ({ date, done: done.includes(date) })),
   });
   return {
@@ -44,6 +44,17 @@ describe("the sheet of the history view", () => {
     expect(dayButtons(html, "Walk").filter((day) => day.pressed).map((day) => day.name))
       .toEqual(["Walk, Wednesday 4 March 2026"]);
     expect(html).toContain('title="Monday 2 March 2026"');
+  });
+
+  test("test_a_read_only_habit_is_marked_and_shows_its_days_which_take_no_tap", () => {
+    const [read, walk] = TODAYS_PAGE.habits;
+    const html = render({ ...TODAYS_PAGE, habits: [read, { ...walk, readOnly: true }] });
+    const rows = ["Read", "Walk"].map((name) => html.match(new RegExp(`role="group" aria-label="${name}".*?</div>`))![0]);
+
+    expect(rows.map((row) => row.includes("Read-only"))).toEqual([false, true]);
+    expect(rows.map((row) => row.match(/ disabled=""/g)?.length ?? 0)).toEqual([0, 90]);
+    expect(dayButtons(html, "Walk").filter((day) => day.pressed).map((day) => day.name))
+      .toEqual(["Walk, Wednesday 4 March 2026"]);
   });
 
   test("test_a_stroke_for_a_done_day_a_dot_for_a_day_not_done_and_today_shaded", () => {

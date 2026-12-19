@@ -38,7 +38,7 @@ function monthNames(dates: string[]): (string | null)[] {
 
 /**
  * The sheet of one page of the history view. A tap on a day calls `mark` with the habit, the day and whether it is now
- * done. With no habit, a line points to the main screen, where a habit is created.
+ * done. A read-only habit's row says so, and its days take no tap (rule 7). With no habit, a line points to the main screen, where a habit is created.
  */
 export function HistorySheet({ view, saving, mark }: {
   view: HistoryView;
@@ -80,9 +80,12 @@ export function HistorySheet({ view, saving, mark }: {
         {view.habits.map((habit) => {
           const done = habit.days.filter((day) => day.done).length;
           return (
-            <div key={habit.id} className="sheet-row habit-row" role="group" aria-label={habit.name}
+            <div key={habit.id} className={habit.readOnly ? "sheet-row habit-row read-only" : "sheet-row habit-row"} role="group" aria-label={habit.name}
               style={{ "--c": COLOUR_HEX[habit.colour] } as CSSProperties}>
-              <span className="sheet-name"><span className="swatch" />{habit.name}</span>
+              <span className="sheet-name">
+                <span className="swatch" />
+                <span>{habit.name}{habit.readOnly && <span className="read-only-mark">Read-only</span>}</span>
+              </span>
               {habit.days.map((day) => {
                 const date = dayText(day.date, { withYear: true });
                 const classes = ["day", day.done ? "done" : "not-done"];
@@ -90,7 +93,7 @@ export function HistorySheet({ view, saving, mark }: {
                 if (day.date === view.today) classes.push("today");
                 return (
                   <button key={day.date} type="button" className={classes.join(" ")} aria-pressed={day.done}
-                    aria-label={`${habit.name}, ${date}`} title={date} disabled={saving}
+                    aria-label={`${habit.name}, ${date}`} title={date} disabled={saving || habit.readOnly}
                     onClick={() => mark(habit.id, day.date, !day.done)} />
                 );
               })}

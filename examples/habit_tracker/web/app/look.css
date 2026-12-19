@@ -82,6 +82,21 @@ input, select { font: inherit; color: var(--ink); background: #fff; border: 1px 
 .habit.dragged .handle { cursor: grabbing; }
 .edit { padding: 3px 12px; font-size: .9rem; color: var(--muted); border-color: var(--line); }
 
+/* A read-only habit (rule 7): its button and its days are faint, and take no tap. */
+.read-only-mark { margin: 4px 0 0; color: var(--ink); font-size: .85rem; font-weight: 600; }
+.read-only .check { opacity: .4; }
+.read-only .check:disabled, .read-only .day:disabled { cursor: default; }
+.read-only .day { opacity: .55; }
+.read-only .sheet-name { padding-top: 4px; padding-bottom: 4px; }
+.sheet-name .read-only-mark { display: block; margin: 0; color: var(--muted); font-weight: 400; }
+
+/* ---------- the warning that habits are read-only, above the list ---------- */
+.warning { margin-top: 32px; padding: 20px; border: 1px solid var(--line); border-left: 4px solid var(--today);
+           border-radius: 6px; background: var(--sheet); }
+.warning h2 { margin: 0; font-size: 1.2rem; font-weight: 600; }
+.warning p { margin: 8px 0 0; line-height: 1.4; }
+.warning .ways { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
 /* ---------- categories: the row above the list that chooses one, and the chips of the habit's form ---------- */
 .category-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 32px 0 0; padding: 0; border: 0; }
 .category-filter ~ .habits { margin-top: 20px; }
@@ -110,6 +125,8 @@ input, select { font: inherit; color: var(--ink); background: #fff; border: 1px 
   .habit { grid-template-columns: 16px 48px 1fr auto auto; gap: 10px; }
   .handle { width: 16px; }
   .edit { padding: 3px 8px; }
+  /* "Archive", wider than "Edit", goes below the name, which would break within a word beside it. */
+  .read-only .edit { grid-column: 3 / -1; justify-self: start; padding: 3px 16px; }
   .check { width: 44px; height: 44px; }
   .check[aria-pressed="true"]::after { left: 13px; top: 8px; width: 11px; height: 19px; }
   .habit-name { font-size: 1.1rem; }
@@ -190,6 +207,8 @@ dialog.habit-dialog::backdrop, dialog.confirm::backdrop { background: rgba(31, 4
 .pay button { flex: 1; }
 .offer .problem, .setting .problem { margin-top: 12px; }
 .setting { margin-top: 40px; }
+.setting p + p { margin-top: 8px; }
+.manage { margin-top: 16px; }
 .setting h2 { margin: 0 0 8px; font-size: 1.3rem; font-weight: 600; }
 /* On a phone the offer is a sheet at the foot of the screen. */
 @media (max-width: 520px) {
@@ -204,7 +223,7 @@ dialog.habit-dialog::backdrop, dialog.confirm::backdrop { background: rgba(31, 4
 .habit-choices input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ink); }
 .habit-choices span { min-width: 0; overflow-wrap: anywhere; }
 /* Big enough to tap on a phone (spec.md, section (b), row "Platform"). */
-.offer button, .setting button, .habit-choices ~ .actions button { min-height: 44px; }
+.offer button, .setting button, .warning button, .read-only .edit, .habit-choices ~ .actions button { min-height: 44px; }
 
 /* ---------- the list of archived habits ---------- */
 .archived-list { list-style: none; margin: 40px 0 0; padding: 0; }

@@ -23,10 +23,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 1264369,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-15",
-  "finished": "",
+  "finished": "2026-12-18",
   "summary": {
     "why": "Slice 2 gives the full version and nothing ever takes it away: a user who stops paying would keep it. The spec's rule on lapsed payments says what should happen, and none of it exists. Missing, not broken; if dropped, one month's payment buys the full version for good.",
     "what": [
@@ -46,5 +49,85 @@
     "low": 405552,
     "high": 682701
   },
-  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready, after he answers Q3 and Q4 on the spec page. Set Ready on the owner's word in chat on 2026-12-18 ('set 272 266, and 267 ready')."
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready, after he answers Q3 and Q4 on the spec page. Set Ready on the owner's word in chat on 2026-12-18 ('set 272 266, and 267 ready').",
+  "decided_for_you": [
+    {
+      "chosen": "A user who cancels while Stripe still tries their card for a failed renewal cannot start a new payment until Stripe stops trying, about 14 days in your sandbox, or the cancellation takes effect; they can change the card through Manage payment meanwhile",
+      "rejected": "Cancel the old subscription at Stripe when the user starts to pay anew",
+      "why": "A charge that still succeeds beside a new payment would charge them twice, and the rejected way cannot be undone and happens before they have paid.",
+      "would_change": "If you want such a user to be able to pay anew at once."
+    },
+    {
+      "chosen": "When a user on the free version with more than three active habits restores an archived one, it is refused, the offer opens, and closing it changes nothing",
+      "rejected": "Open the list in which they choose which three stay active",
+      "why": "That list would archive the habits rule 7 keeps readable; the task notes ask for this by the gap rule.",
+      "would_change": "If you want such a restore to be possible."
+    },
+    {
+      "chosen": "A choice of which three habits keep working is final until the user pays again; paying clears it, so a later lapse warns again",
+      "rejected": "Let the user choose again at any time",
+      "why": "Rule 7 speaks of one choice, and free changes would let a user work on every habit in turn.",
+      "would_change": "A change of rule 7."
+    },
+    {
+      "chosen": "A read-only habit can still be moved in the list, and has Archive in place of Edit",
+      "rejected": "Refuse the move too, or show an edit form that can save nothing",
+      "why": "Line (2) lists what is refused, and moving is not on it.",
+      "would_change": "If read-only should also mean that its place is fixed."
+    },
+    {
+      "chosen": "The warning is not shown while a new payment is being confirmed",
+      "rejected": "Show it until the payment is confirmed",
+      "why": "Nobody is then asked to pay twice.",
+      "would_change": "If the confirmation can take long enough that users ask where the warning went."
+    },
+    {
+      "chosen": "When the full version ends is worked out at each read from the stored subscription and the clock",
+      "rejected": "Store a flag that it has ended",
+      "why": "A flag would miss subscriptions that ended before this slice.",
+      "would_change": "A need to list ended accounts without reading their subscriptions."
+    },
+    {
+      "chosen": "Both price settings are checked at every start of a payment, and the log names the setting and not its value",
+      "rejected": "Check only the price that was clicked",
+      "why": "The first payment tried then shows a mistake in either, and a key pasted in the wrong place stays out of the log.",
+      "would_change": "If a mistake in one setting should not stop payments at the other price."
+    },
+    {
+      "chosen": "Stripe's message goes to the log without keys, email addresses, numbers of four or more digits and quoted text that is not a Stripe id",
+      "rejected": "Log the message as it is",
+      "why": "Line (12) allows none of these in the log.",
+      "would_change": "A message whose cause is lost in what is left out."
+    },
+    {
+      "chosen": "RULING: HOLDS on line (12), saved in tasks/advice/266-1.md",
+      "rejected": "RULING: FAILS",
+      "why": "The log keeps the cause the line was written for, and the product sends Stripe no name or email address that a message could quote.",
+      "would_change": "A request to Stripe that carries a name or an email address."
+    },
+    {
+      "chosen": "RULING: HOLDS on lines (4) and (5), saved in tasks/advice/266-2.md",
+      "rejected": "RULING: FAILS",
+      "why": "The refusal of a new payment touches one narrow user for a bounded time, and the scenario behind line (5) speaks of a payment Stripe has stopped trying.",
+      "would_change": "If you want such a user to be able to pay anew at once."
+    },
+    {
+      "chosen": "The task's one retry was used on a failed check that the change did not cause, and the checks then passed on the same commit",
+      "rejected": "Count the two later passes of the same command and skip the retry",
+      "why": "A failed command of a product's verify.txt counts as a failed step; the retry found in the Mac's log that Tailscale already used port 57667, which the test helper had picked.",
+      "would_change": "Evidence that the branch holds the port."
+    },
+    {
+      "chosen": "The re-check after the retry read only the fixes, the commits since the first passing review",
+      "rejected": "A second full review",
+      "why": "The retry changed nothing, so everything else was as the first review had passed it.",
+      "would_change": "A retry that commits a change."
+    },
+    {
+      "chosen": "Three minor findings of the re-check stay open in tasks/reviews/266-2.md: an unclear test comment, a name that is now too narrow, and a repeated test step",
+      "rejected": "A second fix pass",
+      "why": "A task gets one fix pass.",
+      "would_change": "If one of them turns out to mislead."
+    }
+  ]
 }

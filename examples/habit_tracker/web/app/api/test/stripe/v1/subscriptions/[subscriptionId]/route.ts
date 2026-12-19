@@ -9,9 +9,11 @@ type SubscriptionParams = { params: Promise<{ subscriptionId: string }> };
 
 export async function GET(_request: Request, { params }: SubscriptionParams) {
   if (!testSwitchesAreOn()) return refuse(404, "not found");
-  const subscription = subscriptionNow((await params).subscriptionId);
+  const { subscriptionId } = await params;
+  const subscription = subscriptionNow(subscriptionId);
   if (!subscription) {
-    return Response.json({ error: { type: "invalid_request_error", code: "resource_missing" } }, { status: 404 });
+    const message = `No such subscription: '${subscriptionId}'`;
+    return Response.json({ error: { type: "invalid_request_error", code: "resource_missing", message } }, { status: 404 });
   }
   return Response.json(subscription);
 }

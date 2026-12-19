@@ -9,6 +9,11 @@ export async function setClock(now: string) {
   expect((await new Visitor().call("PUT", "/api/test/clock", { now })).status).toBe(200);
 }
 
+/** Whether a visitor without a sign-in acts for the fixed user, as on a fresh start, or is no one. */
+export async function actForFixedUser(on: boolean) {
+  expect((await new Visitor().call("PUT", "/api/test/fixed-user", { on })).status).toBe(200);
+}
+
 /**
  * A user who signs up at `now`, in `timeZone`, with these habits, the first named first in the list. `emailPrefix` is
  * the calling test file's own: each file loads this module afresh, so the count after it starts again in every file.

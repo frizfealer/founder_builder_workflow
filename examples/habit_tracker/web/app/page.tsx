@@ -3,13 +3,17 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { categoriesInUse, habitsIn, type Category } from "../lib/categories";
-import type { HabitDays, TodayView } from "../lib/habits";
+import { FREE_ACTIVE_HABITS } from "../lib/full-version";
+import type { ActiveChoice, HabitDays, TodayView } from "../lib/habits";
 import { CategoryFilter, orderOfAll } from "./categories";
-import { checkInToday, DayEnded } from "./check-in";
-import { awaitsPayment, overFreeLimit, Refused, send, useMessage } from "./client";
+import { checkInToday, DayEnded, NowReadOnly } from "./check-in";
+import { ChooseHabitsDialog } from "./choose-habits";
+import { awaitsPayment, habitIsReadOnly, overFreeLimit, Refused, send, useMessage } from "./client";
+import { ConfirmDialog } from "./confirm";
 import { EditHabitDialog } from "./edit-habit";
 import { OfferDialog } from "./full-version";
 import { NewHabitDialog, type CategoryChoices, type HabitAsked } from "./new-habit";
+import { ReadOnlyWarning } from "./read-only-warning";
 import { SignInScreen } from "./sign-in";
 import { dayText, doneToday, TodaysHabits } from "./todays-habits";
 
@@ -22,7 +26,8 @@ import { dayText, doneToday, TodaysHabits } from "./todays-habits";
 // opens the history view (app/history/page.tsx), and the link "Archived habits" the list of archived habits
 // (app/archived/page.tsx). A row's "Edit" opens the habit's form, which also archives it; a move of a row by its handle
 // is shown at once and sent at once, and taken back if the server does not store it. Above the list, a row chooses a
-// category to show only its habits, or "All" (spec.md, "Build step 3, slice 5", points 2 and 4).
+// category to show only its habits, or "All" (spec.md, "Build step 3, slice 5", points 2 and 4). The warning
+// about read-only habits is shown when the server says so (readOnlyWarning in lib/habits.ts).
 
 export default function TodayPage() {
   const [view, setView] = useState<TodayView | null>(null);
@@ -32,6 +37,9 @@ export default function TodayPage() {
   const [creating, setCreating] = useState(false);
   const [offering, setOffering] = useState(false);
   const [editing, setEditing] = useState<HabitDays | null>(null);
+  // The read-only habit the user is asked about before it is archived.
+  const [archiving, setArchiving] = useState<HabitDays | null>(null);
+  const [choosingWorking, setChoosingWorking] = useState(false);
   // The name of the category chosen above the list, or null for "All".
   const [chosenCategory, setChosenCategory] = useState<string | null>(null);
   const [message, setMessage] = useMessage();
@@ -52,6 +60,9 @@ export default function TodayPage() {
       if (error instanceof DayEnded) {
         setView(error.today);
         setMessage("A new day has begun, so the check-in was not saved. The page now shows today.");
+      } else if (error instanceof NowReadOnly) {
+        setView(error.today);
+        setMessage("The check-in was not saved: the habit is read-only on the free version.");
       } else if (error instanceof Refused && error.status === 401) {
         // The sign-in has ended, as after a sign-out in another tab: nothing was saved.
         setView(null);
@@ -108,7 +119,9 @@ export default function TodayPage() {
         setSignedOut(true);
         return null;
       }
-      if (error instanceof Refused && error.status === 400 && error.reason) return `${notDone}: ${error.reason}.`;
+      if (error instanceof Refused && error.reason && (error.status === 400 || habitIsReadOnly(error))) {
+        return `${notDone}: ${error.reason}.`;
+      }
       return `${notDone}. Please try again.`;
     }
   }
@@ -175,6 +188,31 @@ export default function TodayPage() {
     }
   }
 
+  async function archiveReadOnly({ id, name }: HabitDays) {
+    await save(() => send<TodayView>("POST", `/api/habits/${id}/archive`), `${name} was not archived. Please try again.`);
+    setArchiving(null);
+  }
+
+  /** Answers as a FormAction does. */
+  async function keepWorking({ chosen }: ActiveChoice): Promise<string | null> {
+    let changed = false;
+    const problem = await fromForm(async () => {
+      try {
+        return await send<TodayView>("PUT", "/api/habits/working", { chosen });
+      } catch (error) {
+        // 409: a habit was archived, the choice made or the full version paid for since the page was loaded.
+        if (!(error instanceof Refused && error.status === 409)) throw error;
+        changed = true;
+        return send<TodayView>("GET", "/api/today");
+      }
+    }, "Your choice was not saved");
+    if (problem === null) setChoosingWorking(false);
+    if (problem === null && changed) {
+      setMessage("Your habits have changed since the list was shown, so your choice was not saved.");
+    }
+    return problem;
+  }
+
   async function archive(): Promise<string | null> {
     const problem = await fromForm(
       () => send<TodayView>("POST", `/api/habits/${editing!.id}/archive`), "The habit was not archived");
@@ -226,9 +264,12 @@ export default function TodayPage() {
           </div>
         )}
       </header>
+      {view.readOnlyWarning && (
+        <ReadOnlyWarning pay={() => setOffering(true)} choose={() => setChoosingWorking(true)} />
+      )}
       {inUse.length > 0 && <CategoryFilter inUse={inUse} chosen={category} choose={setChosenCategory} />}
       <TodaysHabits habits={category === null ? view.habits : habitsIn(view.habits, category)} saving={saving} tap={tap}
-        edit={setEditing} reorder={reorder} newHabitButton={newHabitButton} />
+        edit={setEditing} archive={setArchiving} reorder={reorder} newHabitButton={newHabitButton} />
       <p className="status" role="status">{message}</p>
       <footer className="account">
         {view.email !== null && (
@@ -248,6 +289,12 @@ export default function TodayPage() {
       <NewHabitDialog open={creating} choices={choices} create={create} onClose={() => setCreating(false)} />
       <EditHabitDialog habit={editing} choices={choices} save={saveEdit} archive={archive}
         onClose={() => setEditing(null)} />
+      <ConfirmDialog question={archiving && `Archive ${archiving.name}? It keeps its days. On the free version you can `
+        + `restore it once you have fewer than ${FREE_ACTIVE_HABITS} active habits.`}
+        confirmLabel="Archive" busy={saving} confirm={() => archiveReadOnly(archiving!)}
+        cancel={() => setArchiving(null)} />
+      <ChooseHabitsDialog toBe="working" habits={choosingWorking ? view.habits : null} save={keepWorking}
+        onClose={() => setChoosingWorking(false)} />
       <OfferDialog open={offering} onClose={() => setOffering(false)} />
     </main>
   );

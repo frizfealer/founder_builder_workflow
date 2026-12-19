@@ -132,17 +132,12 @@ describe("the free limit (rule 8)", () => {
     expect((await create(bo, "Read")).status).toBe(201);
   });
 
-  test("test_account_that_had_more_than_three_keeps_them_working_and_gets_no_further_one", async () => {
+  test("test_account_that_had_more_than_three_gets_no_further_one_and_none_is_archived", async () => {
     const user = await userWith(["Read", "Walk", "Water"], ["Swim", "Run"]);
     await asBeforeTheLimit(user);
     const ids = await idsOf(user);
 
-    for (const id of Object.values(ids)) await markDone(user, id);
-    const edited = await user.call("PUT", `/api/habits/${ids.Swim}`, { name: "Swim", colour: "blue", icon: "glass" });
-
     expect(await activeNames(user)).toHaveLength(5);
-    expect(await doneOnMonday(ids)).toHaveLength(5);
-    expect(edited.status).toBe(200);
     expect(statusAndBody(await create(user, "Cook"))).toEqual(REFUSED);
     // Four are still more than the free version allows, so the one archived cannot come back.
     await archive(user, ids.Run);
@@ -169,15 +164,16 @@ describe("choosing which three habits stay active (rule 8)", () => {
     expect(await doneOnMonday(ids)).toEqual(["Read", "Stretch", "Walk", "Water"]);
   });
 
-  test("test_account_with_more_than_three_active_habits_can_choose_three", async () => {
+  test("test_account_with_more_than_three_active_habits_is_refused_so_none_is_archived", async () => {
     const user = await userWith(["Read", "Walk", "Water"], ["Swim", "Run"]);
     await asBeforeTheLimit(user);
     const { Read, Walk, Water, Swim, Run } = await idsOf(user);
 
-    expect((await choose(user, [Swim, Run, Read], [Walk, Water])).status).toBe(200);
+    expect(statusAndBody(await choose(user, [Swim, Run, Read], [Walk, Water]))).toEqual(
+      [409, { error: "more than 3 habits are active: choose which of them keep working" }]);
 
-    expect((await activeNames(user)).sort()).toEqual(["Read", "Run", "Swim"]);
-    expect((await archivedNames(user)).sort()).toEqual(["Walk", "Water"]);
+    expect(await activeNames(user)).toHaveLength(5);
+    expect(await archivedNames(user)).toEqual([]);
   });
 
   test("test_a_choice_of_any_number_but_three_is_refused_and_changes_nothing", async () => {

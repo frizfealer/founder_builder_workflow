@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   if (!testSwitchesAreOn()) return refuse(404, "not found");
   const page = openPage(new URLSearchParams(await request.text()));
   if (!page) {
-    return Response.json({ error: { type: "invalid_request_error", code: "resource_missing" } }, { status: 400 });
+    return Response.json({ error: { type: "invalid_request_error", code: "resource_missing", message: "No such price" } }, { status: 400 });
   }
   return Response.json(inStripesForm(page));
 }

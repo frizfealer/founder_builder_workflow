@@ -30,6 +30,14 @@ export function moveClockTo(instant: Date): void {
   if (globalThis.Date === state.RealDate) globalThis.Date = dateReadingTheClock(state.RealDate);
 }
 
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
+/** The instant a test asks for, in ISO 8601 with its offset or Z, or undefined for anything else. */
+export function instantFrom(text: unknown): Date | undefined {
+  const instant = typeof text === "string" && INSTANT.test(text) ? new state.RealDate(text) : undefined;
+  return instant === undefined || Number.isNaN(instant.getTime()) ? undefined : instant;
+}
+
 /** Today in a time zone: the day it is there now, a day ending at midnight there (spec.md, rule 1). */
 export function today(timeZone: string): Day {
   return dayAt(now(), timeZone);
