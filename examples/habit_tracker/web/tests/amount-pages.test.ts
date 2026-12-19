@@ -2,7 +2,7 @@
 // step 6"): the main screen and the history view, each page's own code run against the product as a signed-in user
 // (tests/open-page.ts); the amount editor and the habit's form, rendered as the browser gets them; and what the buttons
 // beside a number write.
-import { createElement } from "react";
+import { createElement, isValidElement, type ComponentType, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { open, type OpenPage } from "./open-page";
@@ -41,19 +41,31 @@ async function store(user: Visitor, id: string, amount: number, was: number, dat
 
 const storedToday = async (user: Visitor) => (await user.today()).habits[0].days.at(-1)!.amount;
 
-/** Taps the first habit's round button, as its row does. */
-function tapRound(page: OpenPage) {
-  const { habits, tap, enterAmount } = page.find(TodaysHabits);
-  const button = page.html().match(/<button type="button" class="check[^>]*>/)![0];
-  if (button.includes('aria-haspopup="dialog"')) enterAmount(habits[0]);
-  else tap(habits[0]);
+/**
+ * Clicks the one button named `name` that `part` of the page holds. With no DOM to click in, the part is rendered once,
+ * each component expanded into the elements it returns, and the handler is taken from the button's element.
+ */
+function click<Props extends object>(part: ComponentType<Props>, props: Props, name: string) {
+  const handlers: (() => void)[] = [];
+  function look(node: ReactNode): void {
+    if (Array.isArray(node)) return node.forEach(look);
+    if (!isValidElement<{ "aria-label"?: string; onClick?: () => void; children?: ReactNode }>(node)) return;
+    if (typeof node.type === "function") return look((node.type as (props: unknown) => ReactNode)(node.props));
+    if (node.type === "button" && node.props["aria-label"] === name) handlers.push(node.props.onClick!);
+    look(node.props.children);
+  }
+  function Probe() {
+    look(createElement(part, props));
+    return null;
+  }
+  renderToStaticMarkup(createElement(Probe));
+  expect(handlers, `buttons named ${name}`).toHaveLength(1);
+  handlers[0]();
 }
 
-/** Taps the first habit's day `date` in the history view. */
-function tapDay(page: OpenPage, date: string) {
-  const { view, tap } = page.find(HistorySheet);
-  tap(view.habits[0], view.habits[0].days.find((day) => day.date === date)!);
-}
+/** Clicks a button of the list of today's habits: by a habit's name, its round button. */
+const clickInList = (page: OpenPage, name: string) => click(TodaysHabits, page.find(TodaysHabits), name);
+const clickDay = (page: OpenPage, name: string) => click(HistorySheet, page.find(HistorySheet), name);
 
 describe("a tap on today's button on the main screen", () => {
   test("test_a_count_set_to_add_one_adds_one_to_what_the_server_holds_and_opens_nothing", async () => {
@@ -62,7 +74,7 @@ describe("a tap on today's button on the main screen", () => {
     // Another tab has entered 5 since this one was loaded.
     await store(user, id, 5, 3);
 
-    tapRound(page);
+    clickInList(page, "Water");
 
     await vi.waitFor(() => expect(page.html()).toContain("<span>6 of 8</span>"));
     expect(page.html()).not.toContain('class="amount-editor"');
@@ -72,11 +84,11 @@ describe("a tap on today's button on the main screen", () => {
   test.each([
     { tracking: ENTER_TOTAL, label: "Total" },
     { tracking: KM, label: "Amount" },
-  ])("test_$tracking.mode_opens_the_editor_for_today_and_stores_nothing_until_saved", async ({ tracking, label }) => {
+  ])("test_a_tap_opens_the_editor_for_today_and_stores_nothing_until_saved: $tracking.mode", async ({ tracking, label }) => {
     const { user } = await userWith(tracking, 3);
     const page = await open(TodayPage, user);
 
-    tapRound(page);
+    clickInList(page, "Water");
 
     const editor = page.html();
     expect(editor).toContain('aria-labelledby="amount-habit amount-day"');
@@ -91,13 +103,25 @@ describe("a tap on today's button on the main screen", () => {
     expect(await storedToday(user)).toBe(6);
   });
 
+  test("test_the_button_enter_total_opens_the_editor_of_a_count_set_to_add_one", async () => {
+    const { user } = await userWith(ADD_ONE, 8);
+    const page = await open(TodayPage, user);
+
+    clickInList(page, "Enter total of Water");
+
+    expect(page.html()).toContain("Today, Thursday 5 March 2026");
+    expect(await page.find(AmountForm).save("5", 8)).toBeNull();
+    expect(page.html()).toContain("<span>5 of 8</span>");
+    expect(await storedToday(user)).toBe(5);
+  });
+
   test("test_a_yes_or_no_habit_is_marked_done_and_undone_as_before", async () => {
     const user = await newUser("amount-pages", NOW, ["Read"]);
     const page = await open(TodayPage, user);
 
-    tapRound(page);
+    clickInList(page, "Read");
     await vi.waitFor(() => expect(page.html()).toContain("Done today"));
-    tapRound(page);
+    clickInList(page, "Read");
     await vi.waitFor(() => expect(page.html()).toContain("Not done today"));
 
     expect(page.html()).not.toContain("habit-amount");
@@ -108,7 +132,7 @@ describe("a save of the amount editor", () => {
   test("test_an_amount_not_accepted_keeps_the_editor_open_with_what_is_accepted", async () => {
     const { user } = await userWith(KM, 3);
     const page = await open(TodayPage, user);
-    tapRound(page);
+    clickInList(page, "Water");
 
     expect(await page.find(AmountForm).save("5.125", 3))
       .toMatchObject({ problem: "Not saved: an amount is a number, 0 or more, with up to two decimals." });
@@ -120,7 +144,7 @@ describe("a save of the amount editor", () => {
   test("test_an_amount_changed_in_another_tab_is_shown_and_kept_until_the_user_saves_again", async () => {
     const { user, id } = await userWith(KM, 3);
     const page = await open(TodayPage, user);
-    tapRound(page);
+    clickInList(page, "Water");
     await store(user, id, 7.5, 3);
 
     const refused = await page.find(AmountForm).save("4", 3);
@@ -138,7 +162,7 @@ describe("a save of the amount editor", () => {
   test("test_a_save_that_fails_says_so_and_stores_nothing", async () => {
     const { user } = await userWith(KM, 3);
     const page = await open(TodayPage, user);
-    tapRound(page);
+    clickInList(page, "Water");
     expect((await user.call("PUT", "/api/test/failing-check-ins", { on: true })).status).toBe(200);
     try {
       expect(await page.find(AmountForm).save("4", 3))
@@ -153,7 +177,7 @@ describe("a save of the amount editor", () => {
   test("test_an_editor_left_open_past_midnight_saves_the_day_it_names", async () => {
     const { user } = await userWith(KM, 3);
     const page = await open(TodayPage, user);
-    tapRound(page);
+    clickInList(page, "Water");
     await setClock("2026-03-06T00:10:00Z");
 
     expect(await page.find(AmountForm).save("4", 3)).toBeNull();
@@ -165,11 +189,11 @@ describe("a save of the amount editor", () => {
 
 describe("a tap on a day in the history view", () => {
   test.each([{ tracking: ADD_ONE }, { tracking: KM }])(
-    "test_$tracking.mode_opens_the_editor_for_that_day", async ({ tracking }) => {
+    "test_a_tap_opens_the_editor_for_that_day: $tracking.mode", async ({ tracking }) => {
       const { user } = await userWith(tracking, 3, MONDAY);
       const page = await open(HistoryPage, user);
 
-      tapDay(page, MONDAY);
+      clickDay(page, "Water, Monday 2 March 2026");
 
       expect(page.html()).toContain('<p id="amount-day" class="amount-day">Monday 2 March 2026</p>');
       expect(await page.find(AmountForm).save(String(tracking.goal), 3)).toBeNull();
@@ -194,7 +218,7 @@ describe("a tap on a day in the history view", () => {
     const user = await newUser("amount-pages", NOW, ["Read"]);
     const page = await open(HistoryPage, user);
 
-    tapDay(page, MONDAY);
+    clickDay(page, "Read, Monday 2 March 2026");
 
     await vi.waitFor(() => expect(page.html()).toContain('class="day done monday"'));
     expect(page.html()).not.toContain("amount-editor");
@@ -251,7 +275,7 @@ describe("the amount editor", () => {
     { amount: 0.29, goal: 0.29, percent: 100 },
     { amount: 9.99, goal: 10, percent: 99 },
     { amount: 9, goal: 8, percent: 112 },
-  ])("test_progress_of_$amount_towards_$goal_is_$percent_percent", ({ amount, goal, percent }) => {
+  ])("test_progress_is_a_percentage_rounded_down: $amount of $goal is $percent", ({ amount, goal, percent }) => {
     expect(render({ ...day, amount, habit: { ...day.habit, tracking: { ...KM, goal } } }))
       .toContain(`${percent}% of the goal of ${goal} km</p>`);
   });
@@ -284,7 +308,7 @@ describe("the habit's form", () => {
   test.each([
     { tracking: ENTER_TOTAL, fields: ["Daily goal", "On tap"] },
     { tracking: KM, fields: ["Unit", "Daily goal"] },
-  ])("test_editing_a_$tracking.mode_offers_its_settings_and_no_mode", ({ tracking, fields }) => {
+  ])("test_editing_a_habit_offers_its_settings_and_no_mode: $tracking.mode", ({ tracking, fields }) => {
     const html = renderToStaticMarkup(createElement(EditHabitDialog, {
       habit: { name: "Water", colour: "blue", icon: "glass", tracking: trackingToAsk(tracking), categories: [] }, choices,
       save: async () => null, archive: async () => null, onClose: () => {},
