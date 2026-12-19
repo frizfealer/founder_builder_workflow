@@ -6,8 +6,9 @@ each did.
 
 How: the scenarios below were put in features/ as 99-mutants.feature, with a step file steps/mutants.steps.ts, for one run
 of `npx bddgen && npx playwright test --project scenarios --grep "Amount mutants" --timeout 30000` in scenarios/, on a fresh
-local product per scenario, with the step code of commit 9ea9c3f8. Both files were removed after the run. They change no step
-code and no sentence of the feature files. The mutant steps change the account's data through the HTTP API of
+local product per scenario, with the step code of commit 9ea9c3f8; the Thens have not changed since, only a comment of
+screens.ts and an unused field of product.ts. Both files were removed after the run. They change no step code and no
+sentence of the feature files. The mutant steps change the account's data through the HTTP API of
 test-handover.md, the check-ins through its switch, or what the browser shows or sends; the product's code is not changed:
 
   the page shows ...        a script in every page of the browser makes the change again whenever the page draws.
