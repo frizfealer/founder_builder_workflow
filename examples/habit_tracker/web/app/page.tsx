@@ -20,8 +20,7 @@ import { dayOfToday, dayText, doneToday, TodaysHabits } from "./todays-habits";
 
 // The list of today's habits, or the choice to sign in when no one is signed in. It shows only what the server
 // answered and holds no rule: "today" and every day's state come from GET /api/today, and a tap shows its result only
-// once the server has stored it (spec.md, rule 12). A tap on a measure, or on a count set to "enter total", opens the
-// amount editor (app/amount-editor.tsx) instead. The look is version A of the prototype, the one the owner
+// once the server has stored it (spec.md, rule 12). The look is version A of the prototype, the one the owner
 // chose (prototype/version-a.png; spec.md, "Build step 3, slice 1", answers 3 and 4). Every control is named by its
 // visible text or its label, which is how a test finds it. What version A does not show, a habit's "Done today" and
 // its last 7 days, is on the page for screen readers only, where the earlier scenarios read it. The link "History"

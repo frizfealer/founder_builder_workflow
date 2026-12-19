@@ -4,7 +4,7 @@ import { amountText } from "./amount-text";
 import { habitIsReadOnly, Refused, send } from "./client";
 
 // A tap on the list of today's habits (app/page.tsx) and a save of the amount editor (app/amount-editor.tsx), apart from
-// the pages so that the product's tests can send them as the pages do (tests/check-in.test.ts, tests/amounts.test.ts).
+// the pages so that the product's tests can send a tap as the page does (tests/check-in.test.ts, tests/habit-list.test.ts).
 
 /** Thrown by a check-in for a day that is no longer today, with today's view to show instead. */
 export class DayEnded extends Error {
@@ -49,18 +49,23 @@ export async function checkInToday(habitId: string, today: string, tap: Tap): Pr
 type DaysView = { habits: { id: string; days: ShownDay[] }[] };
 
 /**
- * What became of an amount sent: stored, or not, with why in a short message; `now`, when given, is the amount the
- * server holds, changed since the user was shown it. `view` is the page's view after it, or null when it could not be
- * loaded.
+ * Why an amount sent was not stored, in a short message; `now`, when given, is the amount the server holds, changed since
+ * the user was shown it.
+ */
+export type NotStored = { problem: string; now?: number };
+
+/**
+ * What became of an amount sent. `view` is the page's view loaded after it, or null when that failed, or when no load was
+ * tried: after an amount the server does not accept, and after a save that failed or got no answer.
  */
 export type AmountAnswer<View> =
   | { stored: true; view: View | null }
-  | { stored: false; problem: string; now?: number; view: View | null };
+  | ({ stored: false; view: View | null } & NotStored);
 
 /**
  * Sends `amount`, as it was typed, as the habit's amount on `date`, where the user was shown `was`; `load` loads the
- * page's view again. The server judges the amount, and stores it only while the day still holds `was`, so a page that
- * is behind never replaces an amount the user has not seen. Throws Refused when the sign-in has ended.
+ * page's view again. The server judges the amount, and `was` by the rule of changeDay (lib/habits.ts), so a page that is
+ * behind never replaces an amount the user has not seen. Throws Refused when the sign-in has ended.
  */
 export async function saveAmount<View extends DaysView>(
   { habitId, tracking, date, amount, was }: {

@@ -88,7 +88,6 @@ async function habitsOf(account: Account, { archived = false } = {}): Promise<(H
 
 const TRACKING_COLUMNS = "tracking, goal, unit, on_tap";
 
-/** How a habit is tracked, from a row holding its TRACKING_COLUMNS. */
 function storedTracking(row: { tracking: Tracking["mode"]; goal: string; unit: string; on_tap: "add-one" | "enter-total" }): Tracking {
   switch (row.tracking) {
     case "yes-or-no":
@@ -101,8 +100,8 @@ function storedTracking(row: { tracking: Tracking["mode"]; goal: string; unit: s
 }
 
 /**
- * What `tracking` stores in TRACKING_COLUMNS, in their order. A yes-or-no habit's goal is 1, the amount its done days
- * hold, so that a day of any habit is done when its amount reaches the goal.
+ * What `tracking` stores in TRACKING_COLUMNS, in their order. Why a yes-or-no habit has the goal 1 is in
+ * migrations/1797724800000_tracking.sql.
  */
 function trackingValues(tracking: Tracking): [string, number, string | null, string | null] {
   switch (tracking.mode) {
@@ -355,10 +354,6 @@ export function categoryNamesFrom(value: unknown): string[] | { refused: string 
   return value.map((name) => name.trim());
 }
 
-/**
- * A habit as a request asks to create it: its name, colour and icon, how it is tracked, and the names of its
- * categories, maybe none.
- */
 export type NewHabit = HabitChoices & Tracked & { categories: string[] };
 
 /**

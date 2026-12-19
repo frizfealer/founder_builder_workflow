@@ -4,7 +4,7 @@ import { useState, type CSSProperties, type FormEvent, type ReactNode } from "re
 import type { HabitLook } from "../lib/habits";
 import type { AmountTracking, ShownDay } from "../lib/tracking";
 import { amountText, percentOfGoal } from "./amount-text";
-import { saveAmount } from "./check-in";
+import { saveAmount, type NotStored } from "./check-in";
 import { Refused } from "./client";
 import { COLOUR_HEX, HabitIcon } from "./looks";
 import { ModalDialog } from "./new-habit";
@@ -12,8 +12,9 @@ import { Stepper, stepped, typedNumber } from "./stepper";
 import { dayText } from "./todays-habits";
 
 // The amount editor (rule 5b; spec.md, "Build step 6", point 1; reference-flows.md, "The amount editor"): a dialog over
-// the main screen or the history view for one day of a habit tracked by count or by measure. It shows the habit, the day,
-// the amount, and the progress towards the goal. Nothing is stored until "Save", and the server judges what is sent.
+// the main screen or the history view for one day of a habit tracked by count or by measure. Nothing is stored until
+// "Save", and the server judges what is sent. A save on its way can no longer be cancelled, so until its answer comes the
+// editor stays open: the user is never left to think that an amount was cancelled which is then stored.
 
 /** The day the editor is opened for: a habit's, with its amount as the page shows it. */
 export type EditedDay = {
@@ -23,16 +24,15 @@ export type EditedDay = {
   isToday: boolean;
 };
 
-/** Why a save was not stored, to show beside the field, and the amount the server holds when it has changed. */
-type NotStored = { problem: string; now?: number };
-
 /**
  * The editor's form, starting from the day's amount. `save` sends the amount typed, with the amount the user was last
- * shown as the day's; it answers null once there is nothing more to show.
+ * shown as the day's; it answers null once there is nothing more to show. While `saving`, neither "Save" nor "Cancel" can
+ * be pressed.
  */
-export function AmountForm({ day, save, cancel }: {
+export function AmountForm({ day, save, saving, cancel }: {
   day: EditedDay;
   save: (amount: string, was: number) => Promise<NotStored | null>;
+  saving: boolean;
   cancel: () => void;
 }) {
   const { habit: { name, icon, colour, tracking }, date, isToday } = day;
@@ -40,7 +40,6 @@ export function AmountForm({ day, save, cancel }: {
   // What the user knows the day to hold: the amount the page showed, or a later one a refused save told them of.
   const [shown, setShown] = useState(day.amount);
   const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const percent = percentOfGoal(tracking, Math.max(0, typedNumber(text)));
 
   function change(next: string) {
@@ -50,11 +49,9 @@ export function AmountForm({ day, save, cancel }: {
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (saving) return;
     setProblem(null);
-    setBusy(true);
     const refused = await save(text, shown);
-    setBusy(false);
     if (refused === null) return;
     if (refused.now !== undefined) setShown(refused.now);
     setProblem(refused.problem);
@@ -85,8 +82,8 @@ export function AmountForm({ day, save, cancel }: {
         <button type="button" onClick={() => change("0")}>Return to 0</button>
       </div>
       <div className="actions">
-        <button type="button" onClick={cancel}>Cancel</button>
-        <button type="submit" className="primary" disabled={busy}>Save</button>
+        <button type="button" disabled={saving} onClick={cancel}>Cancel</button>
+        <button type="submit" className="primary" disabled={saving}>Save</button>
       </div>
     </form>
   );
@@ -106,14 +103,19 @@ export function useAmountEditor<View extends { today: string; habits: { id: stri
   },
 ): { open: (day: EditedDay) => void; editor: ReactNode } {
   const [day, setDay] = useState<EditedDay | null>(null);
+  const [saving, setSaving] = useState(false);
   const close = () => setDay(null);
 
-  async function save({ habit, date, isToday }: EditedDay, amount: string, was: number): Promise<NotStored | null> {
+  async function save(edited: EditedDay, amount: string, was: number): Promise<NotStored | null> {
+    const { habit, date, isToday } = edited;
+    // Only the editor this save came from: should it have been closed all the same, one opened since stays open.
+    const closeThis = () => setDay((open) => (open === edited ? null : open));
+    setSaving(true);
     try {
       const answer = await saveAmount({ habitId: habit.id, tracking: habit.tracking, date, amount, was }, load);
       if (answer.view) show(answer.view);
       if (!answer.stored) return answer;
-      close();
+      closeThis();
       if (!answer.view) say("The amount was saved, but this page could not be loaded again. Reload it to see the amount.");
       // Left open past midnight: the amount is on the day the editor named, and the page now shows another today.
       else if (isToday && answer.view.today !== date) {
@@ -122,17 +124,19 @@ export function useAmountEditor<View extends { today: string; habits: { id: stri
       return null;
     } catch (error) {
       if (!(error instanceof Refused && error.status === 401)) throw error;
-      close();
+      closeThis();
       signedOut();
       return null;
+    } finally {
+      setSaving(false);
     }
   }
 
   return {
     open: setDay,
     editor: (
-      <ModalDialog open={day !== null} titleId="amount-habit amount-day" onClose={close}>
-        {day && <AmountForm day={day} save={(amount, was) => save(day, amount, was)} cancel={close} />}
+      <ModalDialog open={day !== null} titleId="amount-habit amount-day" locked={saving} onClose={close}>
+        {day && <AmountForm day={day} save={(amount, was) => save(day, amount, was)} saving={saving} cancel={close} />}
       </ModalDialog>
     ),
   };

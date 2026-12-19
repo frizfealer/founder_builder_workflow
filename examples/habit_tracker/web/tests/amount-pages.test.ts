@@ -5,14 +5,14 @@
 import { createElement, isValidElement, type ComponentType, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { open, type OpenPage } from "./open-page";
+import { open, OpenPage } from "./open-page";
 import { AmountForm, type EditedDay } from "../app/amount-editor";
 import { EditHabitDialog } from "../app/edit-habit";
 import HistoryPage from "../app/history/page";
 import { HistorySheet } from "../app/history-sheet";
-import { NewHabitDialog, trackingToAsk } from "../app/new-habit";
+import { ModalDialog, NewHabitDialog, trackingToAsk } from "../app/new-habit";
 import TodayPage from "../app/page";
-import { stepped } from "../app/stepper";
+import { stepped, Stepper } from "../app/stepper";
 import { TodaysHabits } from "../app/todays-habits";
 import type { AmountTracking, Tracking } from "../lib/tracking";
 import { newUser, setClock } from "./users";
@@ -27,7 +27,6 @@ const ADD_ONE: AmountTracking = { mode: "count", goal: 8, onTap: "add-one" };
 const ENTER_TOTAL: AmountTracking = { mode: "count", goal: 8, onTap: "enter-total" };
 const KM: AmountTracking = { mode: "measure", goal: 10, unit: "km" };
 
-/** A user with one habit "Water", tracked so, and `amount` on `date`. */
 async function userWith(tracking: Tracking, amount = 0, date = TODAY): Promise<{ user: Visitor; id: string }> {
   const user = await newUser("amount-pages", NOW, []);
   const { id } = (await user.call("POST", "/api/habits", { name: "Water", colour: "blue", icon: "glass", tracking })).body.habits[0];
@@ -187,6 +186,37 @@ describe("a save of the amount editor", () => {
   });
 });
 
+describe("while a save of the amount editor is on its way", () => {
+  test("test_the_editor_cannot_be_cancelled_until_the_answer", async () => {
+    const { user } = await userWith(KM, 3);
+    const page = await open(TodayPage, user);
+    clickInList(page, "Water");
+    expect(page.find(ModalDialog).locked).toBe(false);
+
+    const answer = page.find(AmountForm).save("5.125", 3);
+
+    expect(page.find(ModalDialog).locked).toBe(true);
+    expect(page.html()).toContain('<button type="button" disabled="">Cancel</button>');
+    expect(await answer).not.toBeNull();
+    expect(page.find(ModalDialog).locked).toBe(false);
+    expect(page.html()).toContain('<button type="button">Cancel</button>');
+  });
+
+  test("test_its_answer_does_not_close_an_editor_opened_after_it", async () => {
+    const { user } = await userWith(KM, 3, MONDAY);
+    const page = await open(HistoryPage, user);
+    clickDay(page, "Water, Monday 2 March 2026");
+
+    const answer = page.find(AmountForm).save("6", 3);
+    page.find(ModalDialog).onClose();
+    clickDay(page, "Water, Tuesday 3 March 2026");
+    expect(await answer).toBeNull();
+
+    expect(page.html()).toContain("Monday 2 March 2026: 6 of 10 km");
+    expect(page.html()).toContain('<p id="amount-day" class="amount-day">Tuesday 3 March 2026</p>');
+  });
+});
+
 describe("a tap on a day in the history view", () => {
   test.each([{ tracking: ADD_ONE }, { tracking: KM }])(
     "test_a_tap_opens_the_editor_for_that_day: $tracking.mode", async ({ tracking }) => {
@@ -262,7 +292,6 @@ describe("a habit's row on the main screen", () => {
     expect(html).toContain(`style="--filled:${filled}%"`);
   });
 
-  // The scenarios' step code finds today's amount by its exact text (test-handover.md, "The main screen").
   test.each([0, 3, 8, 9])("test_todays_amount_is_the_only_element_with_its_exact_text: %d of 8", async (amount) => {
     const { user } = await userWith(ADD_ONE, amount);
 
@@ -277,7 +306,7 @@ describe("the amount editor", () => {
     habit: { id: "w", name: "Water", colour: "blue", icon: "glass", tracking: KM }, date: MONDAY, amount: 5.25, isToday: false,
   };
   const render = (edited: EditedDay) =>
-    renderToStaticMarkup(createElement(AmountForm, { day: edited, save: async () => null, cancel: () => {} }));
+    renderToStaticMarkup(createElement(AmountForm, { day: edited, save: async () => null, saving: false, cancel: () => {} }));
 
   test("test_it_shows_the_habit_the_day_the_amount_with_its_unit_and_the_progress", () => {
     const html = render(day);
@@ -302,12 +331,32 @@ describe("the amount editor", () => {
   });
 
   test("test_the_buttons_step_the_number_typed_and_never_below_0", () => {
-    expect([stepped("5", -1, 0), stepped("0", -1, 0), stepped("0.5", -1, 0), stepped("5.35", -1, 0)])
-      .toEqual(["4", "0", "0", "4.35"]);
+    expect([stepped("5", -1, 0), stepped("0", -1, 0), stepped("0.5", -1, 0), stepped("8.2", -1, 0)])
+      .toEqual(["4", "0", "0", "7.2"]);
     expect([stepped("5.25", 1, 0), stepped("3", 5, 0), stepped("", 1, 0), stepped("five", 1, 0)])
       .toEqual(["6.25", "8", "1", "1"]);
-    // A goal is not stepped down below 1, nor up to it from under it.
-    expect([stepped("2", -1, 1), stepped("1", -1, 1), stepped("0.5", -1, 1)]).toEqual(["1", "1", "0.5"]);
+    // A goal is not stepped down below 1, nor up to it from under it; an empty field becomes 1, as 0 is no goal.
+    expect([stepped("2", -1, 1), stepped("1", -1, 1), stepped("0.5", -1, 1), stepped("", -1, 1), stepped("0", -1, 1)])
+      .toEqual(["1", "1", "0.5", "1", "1"]);
+  });
+
+  test.each([
+    { name: "Minus one", sent: "4.25" },
+    { name: "Add one", sent: "6.25" },
+    { name: "Add five", sent: "10.25" },
+    { name: "Set to the goal", sent: "10" },
+    { name: "Return to 0", sent: "0" },
+  ])("test_a_button_writes_its_number_in_the_field_and_save_sends_it: $name", async ({ name, sent }) => {
+    const save = vi.fn(async () => null);
+    const editor = new OpenPage(() => AmountForm({ day, save, saving: false, cancel: () => {} }));
+
+    if (name.endsWith("one")) click(Stepper, editor.find(Stepper), name);
+    else editor.find<{ onClick: () => void }>("button", { children: name }).onClick();
+
+    expect(editor.find(Stepper).text).toBe(sent);
+    expect(save).not.toHaveBeenCalled();
+    editor.find<{ onSubmit: (event: object) => void }>("form").onSubmit({ preventDefault: () => {} });
+    expect(save).toHaveBeenCalledExactlyOnceWith(sent, 5.25);
   });
 });
 

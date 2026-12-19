@@ -33,7 +33,7 @@ export class OpenPage {
 
   constructor(private readonly page: () => ReactNode) {}
 
-  /** What the page holds now, after the effects that are due. */
+  /** What the page holds now. The effects then due run after it is rendered, so a state they set shows at the next call. */
   private tree(): ReactNode {
     const due: (() => void)[] = [];
     let stateCount = 0;

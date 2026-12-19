@@ -1159,7 +1159,7 @@ for today, `Water Monday 2 March 2026` for a past day. One is open at a time, so
 | adds five | `button` | `Add five` |
 | writes the goal in the field | `button` | `Set to the goal` |
 | writes 0 in the field | `button` | `Return to 0` |
-| closes the editor and stores nothing, as the Escape key does | `button` | `Cancel` |
+| closes the editor and stores nothing, as the Escape key does; after a click on "Save", disabled until the answer comes, and the Escape key then does nothing | `button` | `Cancel` |
 | stores the amount, as Enter in the field does | `button` | `Save` |
 
 A measure's unit is seen beside "Amount", as `in km`.

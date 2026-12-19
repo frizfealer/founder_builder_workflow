@@ -34,7 +34,6 @@ function ok(answer: Answer): Answer {
   return answer;
 }
 
-/** A user with one habit, tracked so, and its id. */
 async function userWith(name: string, tracking: unknown): Promise<{ user: Visitor; id: string }> {
   const user = await userNow();
   return { user, id: ok(await create(user, name, tracking)).body.habits[0].id };
@@ -165,7 +164,7 @@ const COUNT_SCENARIOS: Record<string, () => Promise<void>> = {
     expect(await stored(id)).toEqual([]);
   },
 
-  // What the two controls write in the field is in tests/amount-pages.test.ts; this is what saving it stores.
+  // That the two controls write these in the field is in tests/amount-pages.test.ts; this is what saving them stores.
   'In the editor the user can choose "minus one" or "return to 0"': async () => {
     const { user, id } = await userWith("Water", ADD_ONE);
     ok(await enter(user, id, 5));

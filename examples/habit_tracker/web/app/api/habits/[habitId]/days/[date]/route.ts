@@ -10,8 +10,8 @@ import { refuseChange } from "../../../one-habit";
 // which adds one to the total the server holds. A count and a measure take { "amount": 5.25, "was": 3 }: the day's new
 // amount, 0 to clear the day, and the amount the user was shown for it, 0 for none; each is a number, or the text of one,
 // so that the page sends what was typed. With "forToday": true, as the list of today's habits sends a tap, the day must
-// still be today. Answers 200 with the TodayView after the change; 412, storing nothing, when the day holds another
-// amount than "was", as when another tab has changed it since; 400 with why for a body that is none of these, one the
+// still be today. Answers 200 with the TodayView after the change; 412, storing nothing, when changeDay says
+// "amount-changed", as when another tab has changed it since; 400 with why for a body that is none of these, one the
 // habit's mode does not take, an amount not accepted, or a "forToday" that is not a boolean; 401 with no one signed in, 404 for a habit the
 // account does not have, 403 for a read-only habit (rule 7), 409 for an archived habit and, with "forToday", for a day that is no longer today, 422 for a
 // day before one year before today or after today, and 503, storing nothing, while a test has made check-ins fail

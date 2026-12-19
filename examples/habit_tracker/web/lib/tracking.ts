@@ -55,17 +55,13 @@ function numberFrom(value: unknown, takes: (n: number) => boolean, says: string)
   return Number(text);
 }
 
-/** Checks a daily goal: a count's is a whole number from 1, a measure's a number above 0 with up to two decimals. */
 function goalFrom(mode: AmountTracking["mode"], value: unknown): number | Refused {
   return mode === "count"
     ? numberFrom(value, (n) => Number.isInteger(n) && n >= 1, "a count's daily goal is a whole number, 1 or more")
     : numberFrom(value, (n) => n > 0, "a measure's daily goal is a number above 0, with up to two decimals");
 }
 
-/**
- * Checks a day's amount, given as a number or as the text a user typed: a count's is a whole number, a measure's has up
- * to two decimals, and each is 0 or more (rules 5b and 5d). Gives the amount, or a short message saying what is accepted.
- */
+/** The day's amount given as a number or as the text a user typed, or a short message saying what is accepted. */
 export function amountFrom({ mode }: AmountTracking, value: unknown): number | Refused {
   return mode === "count"
     ? numberFrom(value, Number.isInteger, "a total is a whole number, 0 or more")
@@ -73,9 +69,8 @@ export function amountFrom({ mode }: AmountTracking, value: unknown): number | R
 }
 
 /**
- * Checks how a request asks a habit to be tracked: `{ mode: "yes-or-no" }`, `{ mode: "count", goal, onTap }` or
- * `{ mode: "measure", goal, unit }`, a goal as goalFrom takes it. The unit is trimmed, and its characters are counted as
- * Unicode code points, as the database counts them.
+ * Checks how a request asks a habit to be tracked: a Tracking, whose goal may also be the text a user typed. The unit is
+ * trimmed, and its characters are counted as Unicode code points, as the database counts them.
  */
 export function trackingFrom(value: unknown): Tracking | Refused {
   const asked = typeof value === "object" && value !== null ? (value as Record<string, unknown>) : {};

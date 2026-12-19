@@ -8,18 +8,22 @@ export function typedNumber(text: string): number {
   return Number.isFinite(number) ? number : 0;
 }
 
-/** The text of the number typed, `by` more, and not stepped down below `least`. */
+/**
+ * The text of the number typed, `by` more, and not stepped down below `least`: a number above 0 that is already under it
+ * stays, and 0, or a text that is no number, gives `least`.
+ */
 export function stepped(text: string, by: number, least: number): string {
   const number = typedNumber(text);
-  // Rounded to the two decimals an amount may have: 5.35 - 1 is 4.35, not 4.3499999999999996.
+  // Rounded to the two decimals an amount may have: 8.2 - 1 is 7.2, not 7.199999999999999.
   const next = Math.round((number + by) * 100) / 100;
-  return String(next >= least ? next : Math.max(0, Math.min(number, least)));
+  if (next >= least) return String(next);
+  return String(number > 0 ? Math.min(number, least) : least);
 }
 
 /**
  * The field whose id is `id`, with a button on each side that takes one off and adds one, named `minusLabel` and
  * `plusLabel`. `first` gives the field the focus when the dialog holding it opens, its text selected, so that typing
- * replaces it. `describedBy` is the id of what more is said of the field.
+ * replaces it. `describedBy` is the id of what more is said of the field, or several, with spaces between.
  */
 export function Stepper({ id, text, setText, least, minusLabel, plusLabel, describedBy, first = false }: {
   id: string;

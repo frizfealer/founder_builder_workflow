@@ -11,7 +11,7 @@ import { Stepper } from "./stepper";
 // The form of a habit's name, how it is tracked, its colour and icon, one of ours or an emoji the user types, and its
 // categories, in a dialog: here it creates a habit (use case 1; spec.md, "Build step 3, slice 1", answer 5), and
 // app/edit-habit.tsx edits one with it (use case 6). The mode a habit is tracked in is chosen only when it is created
-// (rule 5c); its daily goal, its unit and its "on tap" setting also change later (spec.md, "Build step 6"). The same form
+// (rule 5c); the mode's settings also change later (spec.md, "Build step 6"). The same form
 // creates a category (use case 13; spec.md, "Build step 3, slice 5", point 1). It checks nothing itself: the server
 // judges the name and the choices, and the form shows why it refused.
 
@@ -64,10 +64,7 @@ function ChipChoice<Value extends string>({ legend, name, labels, chosen, choose
   );
 }
 
-/**
- * How the habit is tracked: with `chooseMode`, the choice of the mode; and, for a count, its daily goal and its "on tap"
- * setting, or, for a measure, its unit and its daily goal.
- */
+/** How the habit is tracked: the settings of its mode and, with `chooseMode`, the choice of the mode. */
 function TrackingChoice({ start, chooseMode, setTracking }: {
   start: TrackingAsked;
   chooseMode: boolean;
@@ -116,11 +113,12 @@ function TrackingChoice({ start, chooseMode, setTracking }: {
  * A modal dialog named by the heading whose id is `titleId`, or by several elements, their ids with spaces between, shown
  * while `open`. What it holds is made anew at each opening, so it starts from what it is given; showModal() puts the
  * focus on its first control, as a form's first field, or on the one with the attribute `autofocus`. `onClose` is called each time the dialog closes: when the user closes it, and also when `open` turns false, as after a
- * habit is created.
+ * habit is created. While `locked`, the Escape key and a phone's back gesture do not close it.
  */
-export function ModalDialog({ open, titleId, onClose, children }: {
+export function ModalDialog({ open, titleId, locked = false, onClose, children }: {
   open: boolean;
   titleId: string;
+  locked?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -132,8 +130,10 @@ export function ModalDialog({ open, titleId, onClose, children }: {
     else if (!open && shown.open) shown.close();
   }, [open]);
 
+  // `closedby` keeps it open in the browsers that know the attribute; where only `onCancel` is known, it does.
   return (
-    <dialog ref={dialog} className="habit-dialog" aria-labelledby={titleId} onClose={onClose}>
+    <dialog ref={dialog} className="habit-dialog" aria-labelledby={titleId} closedby={locked ? "none" : undefined}
+      onCancel={(event) => locked && event.preventDefault()} onClose={onClose}>
       {open && children}
     </dialog>
   );

@@ -15,7 +15,6 @@ const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MIGRATIONS_BEFORE_LOOKS = 2;
 /** How many come before the one that stores a habit's creation: those two, looks, archived habits and categories. */
 const MIGRATIONS_BEFORE_CREATION = 5;
-/** How many come before the one that stores how a habit is tracked. */
 const MIGRATIONS_BEFORE_TRACKING = 8;
 
 let fresh: Awaited<ReturnType<typeof startFreshDatabase>>;

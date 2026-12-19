@@ -36,7 +36,7 @@ export const doneToday = (habit: HabitDays) => dayOfToday(habit).done;
 /** The least of the ring, in percent, that a partly filled day fills: less is too short a stroke to see. */
 const LEAST_FILL = 8;
 
-/** How much of a round button's ring the day fills, in percent: its progress, but always a part that can be seen. */
+/** How much of a round button's ring the day fills, in percent. */
 function ringFill(tracking: AmountTracking, day: ShownDay): number {
   const percent = Math.min(100, percentOfGoal(tracking, day.amount ?? 0));
   return isPartlyFilled(day) ? Math.max(LEAST_FILL, percent) : percent;
@@ -273,7 +273,7 @@ function HabitRow({ habit, saving, dragged, tap, enterAmount, edit, archive, sta
           <li key={day.date}>
             <span>{dayText(day.date, { withYear: true })}: {day.done ? "done" : "not done"}</span>
             {/* The comma parts the two texts, and keeps today's amount above the only text that is the amount alone,
-                by which the scenarios' step code finds it (test-handover.md, "The main screen"). */}
+                as test-handover.md ("The main screen") promises. */}
             {tracking.mode !== "yes-or-no" && <span>{`, ${dayAmountText(tracking, day)}`}</span>}
           </li>
         ))}
