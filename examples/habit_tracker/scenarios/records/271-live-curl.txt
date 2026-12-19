@@ -1,0 +1,160 @@
+Task 271, line (2): build step 4, slices 1 to 3 (tasks 261 to 267), on the live address, checked with curl by its builder
+on 2026-12-19 (16:57 UTC), with no cookie and no key: no one is signed in.
+Command, in examples/habit_tracker/scenarios/records:
+bash 271-live-curl.sh https://habit-tracker-lxog.onrender.com
+Exit code: 0. Its output, unchanged, is below the line of equals signs.
+
+HOW THE LIST OF ENDPOINTS WAS MADE. From git, not from memory: the methods each route file exports (the lines "export
+async function GET" and the like under examples/habit_tracker/web/app, read with git grep) at 2884d64, the commit that
+went live with build step 3, compared with those at 5b816d4, the commit the owner pushed for this deploy. Step 4 took none
+away and added these, every one of which is called below:
+- For a signed-in user, 5: GET and POST /api/payment, PUT /api/habits/active, POST /api/payment/manage, PUT
+  /api/habits/working. Each answers 401.
+- POST /api/payment/events, the address for Stripe's events, which no one signs in to: the signature shows who sent it.
+- GET /api/payment/return, where Stripe's payment page sends the browser back to. It answers 303, not 401: by design it
+  sends every browser on to /settings, which shows the sign-in screen to a visitor, and it notes a payment only for
+  someone signed in (web/app/api/payment/return/route.ts).
+- The stand-in for Stripe, 9 addresses with 12 methods, all under /api/test/stripe. Each answers 404.
+The 6 test switches and stand-ins of earlier steps and the movable clock were called too. Not called: the endpoints of
+earlier steps whose answers step 4 changed, such as POST /api/habits; 246-live-curl.txt has their 401s from before step 4.
+
+WHAT THE ANSWERS SHOW
+- The event of the second request to /api/payment/events has a signature in Stripe's form, of that moment, made with a
+  made-up secret. Both refusals are 400. Were STRIPE_WEBHOOK_SECRET not set in Render, the answer would be 500
+  (web/lib/payment.ts, takePaymentEvent). That it is the right secret is not shown here.
+- The 404s are the product's own refusal, {"error":"not found"}. A path with no route answers an HTML page instead
+  (246-live-curl.txt). So the live product holds slice 3: task 266 added /api/payment/manage, /api/habits/working and
+  /api/test/stripe/portal, and 99cf78f, the commit live before, has none of them. Which commit is live these answers do
+  not show: that it is 5b816d4 rests on the owner's push, and nobody read it off Render's page.
+- That the requests changed nothing rests on the code: each refusal comes before the endpoint's work, and leaves at most a
+  line in the service's log.
+
+THE CHECK CAN FAIL. The same script, run against a local product with every test switch on (npm run start:local), where a
+request with no sign-in acts for the fixed user, found 25 answers not as expected and exited 1: the five 401s and every
+404. There each request still changed nothing, as its body is refused or its id names nothing.
+
+================================================================================
+--- The product is up
+$ curl https://habit-tracker-lxog.onrender.com/api/health
+{"ok":true}
+HTTP 200
+
+--- The address for events: no signature, then a false one
+$ curl -X POST -H 'content-type: application/json' --data '{"id":"evt_live_check_271","object":"event","type":"live.check","data":{"object":{}}}' https://habit-tracker-lxog.onrender.com/api/payment/events
+{"error":"the signature is not valid"}
+HTTP 400
+
+$ curl -X POST -H 'content-type: application/json' -H 'Stripe-Signature: t=1797699449,v1=5ab8def87d729a333d06d92e576588398ecd0a847f75f9e72f4ffd01800575f4' --data '{"id":"evt_live_check_271","object":"event","type":"live.check","data":{"object":{}}}' https://habit-tracker-lxog.onrender.com/api/payment/events
+{"error":"the signature is not valid"}
+HTTP 400
+
+--- The endpoints for a signed-in user that build step 4 added
+$ curl https://habit-tracker-lxog.onrender.com/api/payment
+{"error":"sign in first"}
+HTTP 401
+
+$ curl -X POST -H 'content-type: application/json' --data '{}' https://habit-tracker-lxog.onrender.com/api/payment
+{"error":"sign in first"}
+HTTP 401
+
+$ curl -X POST https://habit-tracker-lxog.onrender.com/api/payment/manage
+{"error":"sign in first"}
+HTTP 401
+
+$ curl -X PUT -H 'content-type: application/json' --data '{}' https://habit-tracker-lxog.onrender.com/api/habits/active
+{"error":"sign in first"}
+HTTP 401
+
+$ curl -X PUT -H 'content-type: application/json' --data '{}' https://habit-tracker-lxog.onrender.com/api/habits/working
+{"error":"sign in first"}
+HTTP 401
+
+--- Where the payment page sends the browser back to: on to the settings, with no one signed in too
+$ curl -w '%{redirect_url}\nHTTP %{http_code}' https://habit-tracker-lxog.onrender.com/api/payment/return
+https://habit-tracker-lxog.onrender.com/settings
+HTTP 303
+
+--- The movable clock
+$ curl https://habit-tracker-lxog.onrender.com/api/test/clock
+{"error":"not found"}
+HTTP 404
+
+$ curl -X PUT -H 'content-type: application/json' --data '{}' https://habit-tracker-lxog.onrender.com/api/test/clock
+{"error":"not found"}
+HTTP 404
+
+--- The stand-in for Stripe: each address, with each method it has
+$ curl -X PUT -H 'content-type: application/json' --data '{}' https://habit-tracker-lxog.onrender.com/api/test/stripe
+{"error":"not found"}
+HTTP 404
+
+$ curl -X POST -H 'content-type: application/json' --data '{}' https://habit-tracker-lxog.onrender.com/api/test/stripe/report
+{"error":"not found"}
+HTTP 404
+
+$ curl https://habit-tracker-lxog.onrender.com/api/test/stripe/pay/live-check-271
+{"error":"not found"}
+HTTP 404
+
+$ curl -X POST https://habit-tracker-lxog.onrender.com/api/test/stripe/pay/live-check-271
+{"error":"not found"}
+HTTP 404
+
+$ curl https://habit-tracker-lxog.onrender.com/api/test/stripe/portal/live-check-271
+{"error":"not found"}
+HTTP 404
+
+$ curl -X POST https://habit-tracker-lxog.onrender.com/api/test/stripe/portal/live-check-271
+{"error":"not found"}
+HTTP 404
+
+$ curl -X POST https://habit-tracker-lxog.onrender.com/api/test/stripe/v1/checkout/sessions
+{"error":"not found"}
+HTTP 404
+
+$ curl https://habit-tracker-lxog.onrender.com/api/test/stripe/v1/checkout/sessions/live-check-271
+{"error":"not found"}
+HTTP 404
+
+$ curl -X POST https://habit-tracker-lxog.onrender.com/api/test/stripe/v1/checkout/sessions/live-check-271/expire
+{"error":"not found"}
+HTTP 404
+
+$ curl -X POST https://habit-tracker-lxog.onrender.com/api/test/stripe/v1/billing_portal/sessions
+{"error":"not found"}
+HTTP 404
+
+$ curl https://habit-tracker-lxog.onrender.com/api/test/stripe/v1/subscriptions/live-check-271
+{"error":"not found"}
+HTTP 404
+
+$ curl -X PUT -H 'content-type: application/json' --data '[]' https://habit-tracker-lxog.onrender.com/api/test/stripe/v1/subscriptions/live-check-271
+{"error":"not found"}
+HTTP 404
+
+--- The other test switches and stand-ins, from before build step 4
+$ curl -X PUT -H 'content-type: application/json' --data '{}' https://habit-tracker-lxog.onrender.com/api/test/fixed-user
+{"error":"not found"}
+HTTP 404
+
+$ curl -X PUT -H 'content-type: application/json' --data '{}' https://habit-tracker-lxog.onrender.com/api/test/failing-check-ins
+{"error":"not found"}
+HTTP 404
+
+$ curl https://habit-tracker-lxog.onrender.com/api/test/emails
+{"error":"not found"}
+HTTP 404
+
+$ curl -X PUT -H 'content-type: application/json' --data '{}' https://habit-tracker-lxog.onrender.com/api/test/google
+{"error":"not found"}
+HTTP 404
+
+$ curl https://habit-tracker-lxog.onrender.com/api/test/google/authorize
+{"error":"not found"}
+HTTP 404
+
+$ curl -X POST https://habit-tracker-lxog.onrender.com/api/test/google/token
+{"error":"not found"}
+HTTP 404
+
+Every answer is as expected.
