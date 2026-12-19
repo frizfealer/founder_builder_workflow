@@ -427,13 +427,32 @@ function throwawayDatabases(): string[] {
     .map((name) => join('/tmp', name));
 }
 
-function freePort(): Promise<number> {
+/**
+ * A port the product can listen on and be reached at: free on all addresses and on 127.0.0.1. The one macOS picks for
+ * port 0 may not be: another program's connection may use it, and it is then refused when asked for by number, or a
+ * program, such as an editor, may hold it on 127.0.0.1 alone, where a request to localhost would reach that program.
+ * The product's own tests, a package that shares no code with this one, keep a copy (../../web/tests/start-product.ts).
+ */
+export async function freePort(): Promise<number> {
+  for (;;) {
+    const port = await listenOnce(0);
+    try {
+      await listenOnce(port);
+      return await listenOnce(port, '127.0.0.1');
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw error;
+    }
+  }
+}
+
+/** Listens for a moment on the port, one the system picks for 0, on `host` or else all addresses; gives its number. */
+function listenOnce(port: number, host?: string): Promise<number> {
   return new Promise((resolve, reject) => {
-    const server = createServer();
-    server.once('error', reject);
-    server.listen(0, () => {
-      const address = server.address();
-      server.close(() => (typeof address === 'object' && address ? resolve(address.port) : reject(new Error('no port'))));
+    const probe = createServer();
+    probe.once('error', reject);
+    probe.listen(port, host, () => {
+      const address = probe.address();
+      probe.close(() => (typeof address === 'object' && address ? resolve(address.port) : reject(new Error('no port'))));
     });
   });
 }

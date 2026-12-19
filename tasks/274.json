@@ -27,10 +27,13 @@
     "examples",
     "bdd"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 380193,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-18",
-  "finished": "",
+  "finished": "2026-12-19",
   "outside_problems": [
     {
       "file": "examples/habit_tracker/scenarios/steps/product.ts",
@@ -56,5 +59,31 @@
     "low": 356261,
     "high": 862592
   },
-  "draft_note": "Drafted by the manager on 2026-12-18 from task 266's run. Every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-19, as agreed with the owner the same day (he said 'deployed' and set the review tag)."
+  "draft_note": "Drafted by the manager on 2026-12-18 from task 266's run. Every field is a draft until the owner sets Ready. Set Ready by Claude in chat on 2026-12-19, as agreed with the owner the same day (he said 'deployed' and set the review tag).",
+  "decided_for_you": [
+    {
+      "chosen": "The third copy of the old port finder, in web/tests/start-from-one-build.test.ts, was replaced by the fixed one",
+      "rejected": "Leave it and only report it",
+      "why": "It had the same gap, and the summary promises that the product's own tests pass over such a port.",
+      "would_change": "A wish to fix only the two files done_means names; that file can be reverted alone."
+    },
+    {
+      "chosen": "The check holds a real port and plays only which port the system gives out first",
+      "rejected": "A parameter on the port finder for the test",
+      "why": "The old functions would ignore a parameter, so the check could not show them failing on the held port.",
+      "would_change": "A way to make the system give out a port in use at will."
+    },
+    {
+      "chosen": "The scenarios' check sits in a new folder, scenarios/tests/, run by npm test and left out under LIVE_URL",
+      "rejected": "The folders steps/ and pages/",
+      "why": "Every file in steps/ is loaded as step code, and pages/ is for the product's pages; on the live product the check would say nothing about the product.",
+      "would_change": "Nothing in this run."
+    },
+    {
+      "chosen": "The reason for the second look at a port is written once, beside the scenarios' function, and the web copy points to it",
+      "rejected": "The reason beside the web copy",
+      "why": "The scenarios' builder reads no product file, so a pointer into web/ would send that builder there.",
+      "would_change": "One package shared by both."
+    }
+  ]
 }

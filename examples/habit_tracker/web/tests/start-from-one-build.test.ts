@@ -4,28 +4,16 @@
 // these starts reuse that build.
 import { spawn, type ChildProcess } from "node:child_process";
 import { cpSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
-import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
+import { freePort } from "./start-product";
 import { Visitor } from "./visitor";
 
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const UP_LINE = "The habit tracker is up at";
 const START_LIMIT_MS = 30_000;
-
-function freePort(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const probe = createServer();
-    probe.once("error", reject);
-    probe.listen(0, () => {
-      const address = probe.address();
-      if (address === null || typeof address === "string") throw new Error("no TCP port given");
-      probe.close(() => resolve(address.port));
-    });
-  });
-}
 
 type Command = { process: ChildProcess; output: () => string; exited: Promise<number | null> };
 

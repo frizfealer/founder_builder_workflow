@@ -17,6 +17,7 @@ export default defineConfig({
     { name: 'scenarios', testDir },
     // Every page at a phone's width and a desktop's, beside the scenarios and on the same build (README.md).
     { name: 'pages', testDir: './pages' },
+    { name: 'step-code', testDir: './tests' },
   ],
   // Builds the local product once for the run: `buildLocalProduct` in steps/product.ts.
   globalSetup: './global-setup.ts',
