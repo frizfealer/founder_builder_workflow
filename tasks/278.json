@@ -22,6 +22,7 @@
   ],
   "may_edit": [],
   "runs_as": "build",
+  "deploys": "examples/habit_tracker",
   "priority": "high",
   "tags": [
     "examples",
