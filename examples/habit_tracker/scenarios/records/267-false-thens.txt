@@ -7,8 +7,10 @@ other pages where its sentence is true: each trial C must pass, and each did.
 How: the scenarios below were put in features/ as 99-mutants.feature, with a step file steps/mutants.steps.ts, for one run
 of `npx bddgen && npx playwright test --grep "Lapse mutants" --timeout 30000` in scenarios/, on a fresh local product per
 scenario, with the step code of commit d04c1d4. M7, M9 to M14, M32 to M35, C1, C7 and C9 were run again with that of commit
-a88b7d9, which makes M11 and M35 fail at once with their reason where they had run out of time. Both files were then
-removed. They change no step code and no sentence of the feature files.
+a88b7d9, which makes M11 and M35 fail at once with their reason where they had run out of time. M1 to M5, C2 and C3 were
+run again, and M36 for the first time, with that of commit 6073b4f, the fix pass, which gives "nothing is deleted" a check
+of its own in steps/thens/lapsed-payment.ts; what is written of these eight is from that run. Both files were removed
+after each run. They change no step code and no sentence of the feature files.
 
 The mutant steps change the account's data through the HTTP API of test-handover.md, the stand-in for Stripe through its
 switch, or what the browser shows or sends; the product's code is not changed:
@@ -26,11 +28,15 @@ In CANCEL and END the five habits are "Active habit 1", the oldest, to "Active h
 Where the sentence is false
 
 Then nothing is deleted                                                                                        (all END)
-  x M1   "Active habit 5" deleted: its list of the last 7 days, not found
-  x M2   a check-in of "Active habit 1" on Monday 2 March 2026 cleared: that day, done, not found in the history view
-  x M3   the check-in of "Active habit 1" that the scenario's own Then made on Monday 30 March 2026 cleared: that day, not done
-  x M4   the oldest check-in of "Active habit 3", on Tuesday 20 January 2026, cleared: that day, done, not found
-  x M5   the page alone loses a check-in of "Active habit 5", a read-only habit: that day, done, not found
+  x M1   "Active habit 5" deleted: "Active habit 5" in the list of today's habits, expected 1, received 0
+  x M2   a check-in of "Active habit 1" on Monday 2 March 2026 cleared: done on that day in the history view, expected 1,
+         received 0
+  x M3   the check-in of "Active habit 1" that the scenario's own Then made on Monday 30 March 2026 cleared: the same, for
+         that day
+  x M4   the oldest check-in of "Active habit 3", on Tuesday 20 January 2026, cleared: the same, for that day
+  x M5   the page alone loses a check-in of "Active habit 5", a read-only habit, on Wednesday 18 February 2026: the same, for
+         that day
+  x M36  the main screen alone loses "Active habit 5": "Active habit 5" in the list of today's habits, expected 1, received 0
 
 Then the user sees a warning that offers to pay, or to choose which three habits keep working
   x M6   CANCEL, so the period paid is not over: the warning, not found
@@ -90,4 +96,4 @@ Where the sentence stays true
   v C8   ARCH, "Swim" done today already: the user can check in "Read", "Water" and "Swim"
   v C9   LAPSED: the user sees a warning ..., for a payment that lapsed and not a cancelled one
 
-The ends of the two runs: 35 failed and 9 passed; 11 failed and 3 passed.
+The ends of the three runs: 35 failed and 9 passed; 11 failed and 3 passed; 6 failed and 2 passed.

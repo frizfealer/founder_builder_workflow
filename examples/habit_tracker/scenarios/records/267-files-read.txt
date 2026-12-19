@@ -15,10 +15,11 @@ Task and direction
 - DECISIONS.md and CLAUDE.md
 - .claude/skills/coding-principles/SKILL.md (loaded as a skill)
 - .claude/skills/manage/protected-paths.txt
+- in the fix pass, build/retry-267.md (the review's finding, not committed)
 
 The product's pages, not its source
 - examples/habit_tracker/test-handover.md: lines 1 to 160, 206 to 416 and 706 to 1065, its headings, and the lines a search for
-  "habits/order" printed
+  "habits/order" printed; in the fix pass, the lines a search for "DELETE" and "history" printed
 - examples/habit_tracker/spec.md: lines 60 to 329
 - examples/habit_tracker/architecture-notes.md: the lines a search for "stripe", "lapse" and "read-only" printed
 - examples/habit_tracker/features/07-sign-in-payment-free-limit.feature, and in features/coverage.md the lines a search
