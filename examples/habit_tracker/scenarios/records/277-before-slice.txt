@@ -1,7 +1,7 @@
 Task 277, line (5): the scenarios of features 11 and 12 against c042c6de, the commit before the merge of task 276, the
 product code of build step 6, run by its builder on 2026-12-19 with the step code of commit 48cced43. None of the 25 passes
 there (21 scenarios, the three outlines once per example). That product takes the request to create a count or a measure
-and makes a yes-or-no habit, so 14 stop at the first Given that gives a day an amount, which it has none of; 9 stop at the
+and makes a yes-or-no habit, so 15 stop at the first Given that gives a day an amount, which it has none of; 8 stop at the
 When whose control it lacks (the group "Tracking", "On tap", "Enter amount of ..."); and the two where a tap opens the
 editor fail at that Then, as no editor opens. The other Then steps are not reached there; 277-false-thens.txt shows each
 of them failing where its sentence is false.
