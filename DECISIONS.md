@@ -31,8 +31,9 @@ task 144 changed the café spec and no task existed to build it.)
 live check. The first deployment of a product is the owner's. Whatever must be created, paid for
 or entered as a secret is his whenever it comes, and is a task file with `runs_as: you`, never a
 note in a chat or in another task. A redeploy of an existing service and its live check are one
-task for the deploy builder, after the review. Until the manager has a deploy builder (task 275),
-that redeploy stays a task of the owner's. The tasks cut for a roadmap step end with the deploy
+task for the deploy builder, after the review. A product whose deploy guide is not yet ready for
+the deploy builder, the café today, keeps its redeploys as tasks of the owner's (owner,
+2026-12-19). The tasks cut for a roadmap step end with the deploy
 and the live check. (Owner, 2026-12-12: sign-in merged in tasks 224 and 225 and was not live,
 because no task named its deploy. Owner, 2026-12-19: the rule that every deploy and every step on
 his accounts is his was too broad; only what is created, paid for or entered as a secret is.)
