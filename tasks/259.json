@@ -24,7 +24,7 @@
     "implementation"
   ],
   "tokens": null,
-  "status": "Ready",
+  "status": "Proposed",
   "added": "2026-12-14",
   "adds_tasks": true,
   "summary": {
@@ -43,6 +43,6 @@
     "low": 403820,
     "high": 722668
   },
-  "draft_note": "Written by Claude in chat on 2026-12-14 on the owner's word (payment and count habits are the highest priority on the product side; Stripe; step 6 before step 5). Proposed until the owner says Ready. Set Ready by Claude in chat on 2026-12-19, as agreed with the owner the same day (he said 'deployed' and set the review tag).",
+  "draft_note": "Written by Claude in chat on 2026-12-14 on the owner's word (payment and count habits are the highest priority on the product side; Stripe; step 6 before step 5). Proposed until the owner says Ready. Set Ready by Claude in chat on 2026-12-19, as agreed with the owner the same day (he said 'deployed' and set the review tag). Back to Proposed on 2026-12-19, minutes after: the owner's yes or no is open on building step 6 as two large tasks in place of this slicing task (thread 'Discuss Addy Osmani's Claude Code app workflow', 2026-12-17), and Claude had set this Ready without having read that.",
   "finished": ""
 }
