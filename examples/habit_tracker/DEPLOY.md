@@ -79,6 +79,17 @@ The live product answering `POST /api/categories` with 401, where a path with no
 holds slice 5, the last of step 3. One finding of your look check is kept for the look round after step 3: on a phone
 the 90-day sheet is wider than the screen and scrolls sideways with no visible hint.
 
+Payment went live in Stripe's test mode on 2026-12-18 (task 265), with slices 1 and 2 of build step 4 (tasks 261 to
+264: the limit of three active habits, the offer to pay, Settings, and paying through Stripe). Commit `99cf78f` is live
+since then: the tip of the branch `re-create-from-scratch` you pushed for this deploy. Nobody read the commit off
+Render's page. No real card is charged and no money moves.
+
+The steps that needed you were all of step 9: the Stripe sandbox, the two prices, the key, the address for events, the
+customer portal and the retry setting, the four values in Render, the push and the Manual Deploy, and the check: signed
+in on the live address you paid the monthly price with Stripe's test card, Stripe sent `invoice.paid`, and Settings
+showed the full version. With Stripe's test clock you also saw a card that keeps failing: 9 attempts over about 14
+days, then Stripe cancelled the subscription. No agent held a key or reached Stripe or Render.
+
 ## What it costs each month
 
 The plans `web/render.yaml` names, at the prices the café's guide gives for the same plans (Render's pricing, read
