@@ -1,5 +1,133 @@
 # Manager runs
 
+## Run 2026-12-19 14:05
+
+Stopped because: no task to take.
+
+### Done
+- task 271: Habit tracker step 4, live: after your deploy of slices 1 to 3 of step 4, a builder checks that the live address refuses forged payment events and visitors who are not signed in; merge a7e27ac; tokens 631785 (task total 631785; main session: not recorded)
+- branch task/271 deleted, last commit fc11fd554610ebeec877e6b0189e3555f42146f5
+- task 275: Manager: after a step's code is reviewed and merged, a deploy builder redeploys the existing service and runs the live check; only what must be created, paid for or entered as a secret stays the owner's; merge 55219f3; tokens 1077541 (task total 1077541; main session: not recorded)
+- branch task/275 deleted, last commit 3fc4e4db544c37285bf75c75a73122149381d5f9
+- task 276: Habit tracker build step 6, product code, all of it in one task: a user tracks a habit by count and by measure; merge 711b0b1; tokens 1538927 (task total 1538927; main session: not recorded)
+- branch task/276 deleted, last commit 3fd38a08c0b1b085f8d6d7375ac87f63aaf2f7ca
+- task 274: Habit tracker: the tests can start the product on a port another program already uses; merge 205e198; tokens 380193 (task total 380193; main session: not recorded)
+- branch task/274 deleted, last commit c74e93ce0b246a0a89fd56c2fbe96a23de802dcd
+- task 277: Habit tracker build step 6, step code, all of it in one task: a fresh builder makes the 21 scenarios of count and measure run in a browser; merge 598d4b6; tokens 966282 (task total 966282; main session: not recorded)
+- branch task/277 deleted, last commit 9a0c806fcd47c9918f128657276826a6f94cbf02
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Cost against the guess: task 271 ended above its guess of 232840 to 531979, task 275 ended above its guess of 310364 to 962553, task 276 ended above its guess of 435303 to 863684, task 274 ended inside its guess of 356261 to 862592, task 277 ended inside its guess of 396708 to 1088150. Task 276 paid for one retry, and each of the five tasks for one fix pass. The task size test of tasks 276 and 277: 2505209 agent tokens for 21 scenarios, about 119000 for each, against about 762000 for each in build step 4; one of the two first reviews failed.
+
+### Tokens
+- task 271: 631785
+- task 275: 1077541
+- task 276: 1538927
+- task 274: 380193
+- task 277: 966282
+- total: 4594728
+- run report advisor (job e): 61479, not in the total
+- run report advisor (job f): 16754, not in the total
+
+### Slower commands
+- slower: task 271: [examples/habit_tracker] cd examples/habit_tracker/web && npm ci --no-audit --no-fund took 30.0 s, over 25% longer than the 4.1 s it took for task 267
+- slower: task 271: [examples/habit_tracker] cd examples/habit_tracker/web && npm test took 63.0 s, over 25% longer than the 29.7 s it took for task 267
+- slower: task 271: [examples/habit_tracker] cd examples/habit_tracker/scenarios && npm test took 361.6 s, over half of the 600 s limit on one command; it took 168.3 s for task 267
+- slower: task 274: [examples/habit_tracker] cd examples/habit_tracker/scenarios && npm test took 243.0 s, over 25% longer than the 190.0 s it took for task 276
+
+### Fallback row
+- none.
+
+### Your decisions and common practice
+- none.
+
+### Decided for you
+- task 271: chose: GET /api/payment/return is checked to answer 303 to the settings, and is named in the record and in DEPLOY.md as an endpoint that does not answer 401; over: Count it among the endpoints that answer 401; because It sends every browser on to the settings by design, and it notes a payment only for a signed-in user. Would change: A wish that this address answers 401, which is a change of the product.
+- task 271: chose: RULING: HOLDS on line (2), saved in tasks/advice/271-1.md; over: RULING: FAILS; because The endpoint does refuse a visitor who is not signed in, shows that refusal as a redirect, and cannot give anyone the full version. Would change: If the endpoint read or wrote anything outside the sign-in check, or if the record counted it among the 401s or left it out.
+- task 271: chose: The list of endpoints step 4 added is made from git, by comparing the route files at 2884d64 and at 5b816d4; over: The handover page or the commit messages; because The code that was deployed is the only complete list. Would change: A product whose addresses are not all in route files.
+- task 271: chose: The six older test switches and stand-ins are checked too; over: Check only the addresses line (2) names; because The summary says that no test switch may answer on the live site. Would change: A check that has to be kept to step 4 alone.
+- task 271: chose: No task for the line of DEPLOY.md that still calls commit 2884d64 live; over: A Proposed task for that one sentence; because The same section names the commit that is live now, and a task costs at least 200,000 tokens. Would change: If that sentence misleads someone.
+- task 275: chose: An owner's field deploys, holding the product folder, makes a task a deploy task; over: The tag deployment, or runs_as: deploy; because Tasks such as 271 and 275 carry that tag and deploy nothing, and the script must also know which product is deployed. Would change: A second hosting service.
+- task 275: chose: The deploy builder also holds Edit and Write; over: Reading and command tools only; because It records the live commit and the output of the live check. Would change: If another agent wrote those records.
+- task 275: chose: The variables that have their value in Render are read from one paragraph of the deploy guide that starts Entered in Render; it was added for the 11 existing variables; over: Count a variable named anywhere in the guide; because A name in a how-to step does not show that the value was entered. Would change: A way to read the names from Render.
+- task 275: chose: The migration check accepts only plain CREATE TABLE, CREATE INDEX and ADD COLUMN, and refuses every other statement, harmless ones included; over: Judge what a statement does to stored rows; because A needless stop costs a question, and a missed one can change live data. Would change: Needless stops that come often.
+- task 275: chose: The check before a deploy also refuses when the push carries a change to a render.yaml that Render would apply by itself; a guide whose line starts Blueprint sync: manual is let through for its own product; over: Only the two refusals of line (5); because Render applies such a change at the push, and it can cost money. Would change: If Render's sync setting could be read from a file.
+- task 275: chose: When the migration check refuses, you make that one deploy yourself and then set the task Ready; over: A field with which you approve the migration; because Such a field is new scope. Would change: If such refusals come more than once.
+- task 275: chose: The deploy builder waits up to 60 minutes, tries the check and the push up to three times, and starts no second deploy on a retry unless the finding is about the deploy; over: No limits; because A deploy that hangs would otherwise hold the run. Would change: A deploy that needs longer.
+- task 275: chose: That a builder never starts the deploy builder and calls no tool of Render's is a rule in its page, which a test holds in place; over: A hook that refuses Render's deploy tool; because The hook would need .claude/settings.json, which may_edit does not name. Would change: The first time an agent breaks the rule.
+- task 275: chose: RECHECK: COMMAND, saved in tasks/reviews/275-recheck-1.md: the reviewer's command for line (4), refused by the push hook and counted as failed, was corrected, and the corrected one exited 0; over: RECHECK: WORK; because The command only searched a page for the sentence about the push, and the hook reads the text of a command. Would change: If line (4) asked for more than the sentences the command looks for.
+- task 275: chose: RECHECK: COMMAND, saved in tasks/reviews/275-recheck-2.md: the reviewer's command for line (2), exit 1 after the fix pass, was corrected to read the frontmatter only, and the corrected one exited 0; over: RECHECK: WORK; because The command searched the whole page and met the new sentence that forbids Render's tools, which gives the builder none. Would change: If line (2) meant that the page may not name such a tool at all.
+- task 275: chose: The re-check of the fixes was dispatched beside the second command recheck, and not after it; over: Wait for the command recheck; because The manager read the command's exit code only after dispatching; the recheck then found the work right, so the re-check stands. Would change: If the recheck had said WORK, the re-check would have been run again.
+- task 276: chose: Entering an amount sends the amount the user was shown; when the day has changed since, nothing is stored, the editor shows the new amount, and a second Save replaces it; over: The last write wins; because The last write could lower an amount the user never saw. Would change: A rule in the spec for two open tabs.
+- task 276: chose: RULING: HOLDS on line (6), saved in tasks/advice/276-2.md; over: RULING: FAILS; because A tab that is behind is refused, every change of a day runs under a lock, and the second Save replaces an amount the user has been shown. Would change: A way to write a day that does not pass the same check.
+- task 276: chose: Goals and amounts go up to 1,000,000,000,000, and decimals are written with a point: 5,25 is refused with a message; over: No upper limit, and a guess at what a comma means; because The spec and the reference are silent, and both choices keep an amount from being stored as another than the one typed. Would change: A limit of yours, or a wish for decimal commas.
+- task 276: chose: RULING: HOLDS on line (3), saved in tasks/advice/276-1.md; over: RULING: FAILS; because Both choices follow the product's gap rule, and an amount that is not accepted is not stored and brings a message. Would change: A line in the spec on number formats or on the countries the product is for.
+- task 276: chose: Every count and measure habit has a button Enter total or Enter amount on the main screen; over: A long press on the round button; because The editor must always be reachable, and a long press is hard to find. Would change: If the button crowds the row.
+- task 276: chose: In the form a new habit's goal starts empty and the tap setting starts at Add one; over: A starting goal made up by the product; because Any number would be a guess at what the user wants. Would change: A default of yours.
+- task 276: chose: An editor left open past midnight saves to the day it names, and the page says so; over: Refuse the save; because The user meant the day the editor showed. Would change: If such a save should go to the new day.
+- task 276: chose: Any partly filled day fills at least 8% of the ring; over: 4%, or the exact share; because At 4% the fill was only a faint mark in the picture at 360px, and an amount under 1% showed nothing. Would change: If small amounts should look different from each other on the ring.
+- task 276: chose: While an amount is being saved, the editor is locked: Cancel and Escape do nothing until the answer comes; over: Let the editor close and say afterwards that the amount was saved; because The user would have pressed Cancel on something that was then stored. Would change: If answers are so slow that the lock annoys.
+- task 276: chose: The first review failed on two problems, and the one retry fixed them; the second review read the whole change again; over: A review of the retry's lines only; because The first review had not passed the work, so nothing of it was settled. Would change: Nothing in this run.
+- task 274: chose: The third copy of the old port finder, in web/tests/start-from-one-build.test.ts, was replaced by the fixed one; over: Leave it and only report it; because It had the same gap, and the summary promises that the product's own tests pass over such a port. Would change: A wish to fix only the two files done_means names; that file can be reverted alone.
+- task 274: chose: The check holds a real port and plays only which port the system gives out first; over: A parameter on the port finder for the test; because The old functions would ignore a parameter, so the check could not show them failing on the held port. Would change: A way to make the system give out a port in use at will.
+- task 274: chose: The scenarios' check sits in a new folder, scenarios/tests/, run by npm test and left out under LIVE_URL; over: The folders steps/ and pages/; because Every file in steps/ is loaded as step code, and pages/ is for the product's pages; on the live product the check would say nothing about the product. Would change: Nothing in this run.
+- task 274: chose: The reason for the second look at a port is written once, beside the scenarios' function, and the web copy points to it; over: The reason beside the web copy; because The scenarios' builder reads no product file, so a pointer into web/ would send that builder there. Would change: One package shared by both.
+- task 277: chose: "Is done / is not done today" stays the check an earlier slice wrote, which reads only the mark; the amount is read by the sentence beside it; over: A check of its own for count and measure; because That check is in the append-only folder, and all 10 uses in these scenarios have an amount sentence beside them. Would change: A scenario that says only that a count or a measure is done.
+- task 277: chose: "Partly filled" is read from the text for screen readers, the amount against the goal and the button; the drawn ring is not checked; over: Check the drawing of the ring; because The ring has no name on the page, and the test handover names the text as the way to read the state. Would change: A ring with a name or a value on the page.
+- task 277: chose: RULING: HOLDS on line (7), saved in tasks/advice/277-1.md; over: RULING: FAILS; because Neither of the two choices above lets a new sentence pass where it is false. Would change: A trial in which an amount or the partly filled check passes on a day that is empty, done, or of a yes-or-no habit.
+- task 277: chose: A short message has at most 120 characters, stands at most 40 pixels from the field, and says number, 0 or more, and up to two decimals; over: Match the product's exact text; because The sentence asks for short, beside and what is accepted, and the spec gives no numbers. Would change: A length or a wording in the spec.
+- task 277: chose: Amounts and partly filled are read twice, on the user's screen and on a page opened afresh; over: Read the user's screen only; because The fresh page shows what the server holds. Would change: Nothing in this run.
+- task 277: chose: A refused total or amount must also leave today's done and partly filled marks as the server had them before the save; over: Check the amount only, or compare with the page's own earlier mark; because The review found that a wrong mark would pass, and a page that was already wrong would pass the second way. Would change: A scenario that refuses a save on a tab that is already out of date.
+- task 277: chose: The reviewer's second minor finding, the unchecked ring, stays open; over: A check of the ring in the fix pass; because The reviewer asked for no change, and the advisor's ruling covers it. Would change: A ring with a name on the page.
+- task 277: chose: The review and the advisor's check of the two choices ran at the same time; over: Wait for the ruling before the review; because Both only read, and you had asked for shorter waits. Would change: A ruling of FAILS, which would have cost a second review.
+- task 278: the field `deploys` was added to the Proposed task, so the deploy builder takes it; without it an ordinary builder, which cannot deploy, would have.
+- task 279: drafted at your word in chat during the run. A second task, shorter checks in a retry, was not drafted, as you asked for the first only. For the rest of this run the builders of small fixes were told to run only the tests they needed, and the full checks ran after each of them.
+- task 276, not checked: whether a phone set to a region with a decimal comma offers a point on its number keypad. The product refuses 5,25 with a message, so there it could not take a decimal.
+- task 276, left open: when the answer to a tap that adds one is lost on the way, tapping again can add one too many.
+- task 275, not tested: the deploy builder has never run. Its Render deploy call, the permission prompt it may raise, and the name Claude Code gives it in the push check are first tried by task 278.
+
+### Parked
+- none.
+
+### Needs you
+- task 278 (Proposed): Habit tracker build step 6, live: the deploy builder puts count and measure live and checks the live address. Ready, change or drop.
+  - Why: When count and measure merge they are still not live. By your rule of 2026-12-19 a builder redeploys after the review. If dropped, the step waits for a deploy of yours, as payment's did.
+  - What:
+    - The deploy builder puts the merged step live on the existing service and reads which commit is live.
+    - It checks that the live site is up and refuses anyone not signed in.
+    - The deploy guide records the deploy.
+  - Outcome: Count and measure are live, and you try them on your phone when you like.
+  - Scope: One redeploy of the existing service, records of the live run and a few lines in the deploy guide. No product code, no test code and no scenario change; nothing is created on Render and no secret is touched.
+  - Risk: Medium. It is the first deploy made by an agent after a review. If the new version is broken, Render keeps the previous deploy, which you can restore in its Dashboard; the migrations of this step only add, so stored data is not changed.
+  - Cost: One builder run and one review, no Claude API calls, no money beyond the 14.50 US dollars a month the hosting already costs. A guess of 232,840 to 531,979 agent tokens, the middle half of the finished tasks tagged deployment.
+- task 279 (Proposed): Habit tracker: the browser scenarios run four at a time, so a run takes less time. Ready, change or drop.
+  - Why: You asked on 2026-12-19 why builders wait so long: the habit tracker's 63 browser tests run one at a time and took 3.4 minutes; with the tests of count and measure it is 3.9 minutes, and 5.4 when two builders test at once. Every task runs them several times. This was seen and measured, and it is slow, not broken. If dropped, every habit tracker task keeps that wait, and it grows with each new scenario.
+  - What:
+    - The browser tests run four at a time instead of one.
+    - The time before and after is measured and kept in a record.
+    - Five runs in a row show that running them together does not make any test fail now and then.
+  - Outcome: A run of the browser tests takes clearly less time, with the same tests and the same checks.
+  - Scope: The settings of the browser tests, and the code that starts a product for a test, which must tell four products' databases apart. The product, the scenarios and their checks do not change.
+  - Risk: Low. The worst case is a test that fails now and then because four run together; five runs in a row would likely show it, and setting the number back to one undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 396,708 to 1,088,150 agent tokens, the middle half of the 30 finished tasks tagged bdd from 150 on (median 801,138); expect the lower half, since it changes few files.
+- task 280 (Proposed): Habit tracker on a phone: habit names break inside a word, a day in the history view is 9 pixels wide, and Cancel in the habit form still works while the habit is being saved. Ready, change or drop.
+  - Why: On a phone the main screen breaks habit names inside a word ("Rea / d 10 / pag / es"), and a day in the history view is 9 pixels wide, too thin to tap well, though a tap there now opens the amount editor. Both were seen in the test pictures of 2026-12-19, and your spec asks for controls big enough to tap. The third, Cancel still working while a habit is being saved, was found by reading the code; if dropped, all three stay as they are.
+  - What:
+    - On a phone, habit names break only between words.
+    - On a phone, the days in the history view and the Edit button get big enough to tap.
+    - Cancel no longer closes the habit form while the habit is being saved.
+  - Outcome: The main screen reads well on your phone, and you can tap the day you mean in the history view.
+  - Scope: The look of two screens at phone width, and the form that creates or edits a habit. On a desktop nothing looks different, and no rule, stored data or scenario changes. Fewer days fit on a phone's screen at once; you scroll the sheet sideways for the others, as today.
+  - Risk: Low. The scenarios and the pictures run before the merge, and reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 377,289 to 866,675 agent tokens, the middle half of the 64 finished tasks tagged examples from 150 on (median 621,262).
+- DECISIONS.md, "A change is done when it is live": a sentence is out of date since task 275 merged
+  - Question: Shall the sentence "Until the manager has a deploy builder (task 275), that redeploy stays a task of the owner's." be removed from DECISIONS.md?
+  - Recommended: yes
+  - Leaves open: A redeploy of any existing service is then a task for the deploy builder, the café's included, and the café's deploy guide is not ready for that: it names two services, syncs at each push, lacks the paragraph of entered settings, and asks that nobody is in a conversation, which the builder cannot see. Shall the café's redeploys stay yours until a task makes its guide ready? Recommended: yes.
+  - If you say no: the page keeps a sentence whose condition is met, and a reader may take the next redeploy for yours.
+  - Reason: permission, a change of DECISIONS.md. Why: only you change that page.
+
 ## Run 2026-12-18 23:51
 
 Stopped because: no task to take.
