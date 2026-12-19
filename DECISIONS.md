@@ -28,10 +28,14 @@ to-tickets, run by the manager. The owner sets each follow-up Ready. (Owner, 202
 task 144 changed the café spec and no task existed to build it.)
 
 **A change is done when it is live.** Each feature change has tasks from the first code to the
-live check. Every step only the owner can do (an account, a secret, a deploy) is a task file with
-`runs_as: you`, never a note in a chat or in another task. The tasks cut for a roadmap step end
-with the owner's deploy and a live check. (Owner, 2026-12-12: sign-in merged in tasks 224 and 225
-and was not live, because no task named its deploy.)
+live check. The first deployment of a product is the owner's. Whatever must be created, paid for
+or entered as a secret is his whenever it comes, and is a task file with `runs_as: you`, never a
+note in a chat or in another task. A redeploy of an existing service and its live check are one
+task for the deploy builder, after the review. Until the manager has a deploy builder (task 275),
+that redeploy stays a task of the owner's. The tasks cut for a roadmap step end with the deploy
+and the live check. (Owner, 2026-12-12: sign-in merged in tasks 224 and 225 and was not live,
+because no task named its deploy. Owner, 2026-12-19: the rule that every deploy and every step on
+his accounts is his was too broad; only what is created, paid for or entered as a secret is.)
 
 **A question to the owner says where it looked.** Whoever cuts tasks (a builder running
 to-tickets, or Claude in chat) answers a product question from the spec first, then from the
@@ -102,9 +106,10 @@ do: its tools (`.claude/skills/manage/agents/builder.md`: files and commands, an
 whatever the owner has added to his own session), the rule that it spends no money unless
 `outside_needs` names the need, and the protected paths the task's `done_means` would touch. A
 thing found that will stop the builder is told to the owner as "this will stop", with the way
-round it, before Ready, and is not written into the task as a risk. Work that needs the owner's
-accounts or his money is done in a session of his own, and the task holds only what a builder
-can then check. (Owner, 2026-12-10, after task 220: Claude in chat had read both limits, wrote
+round it, before Ready, and is not written into the task as a risk. Work that creates something
+on the owner's accounts, spends his money or enters a secret is done in a session of his own, and
+the task holds only what a builder can then check; a redeploy of an existing service is not such
+work (owner, 2026-12-19; see "A change is done when it is live"). (Owner, 2026-12-10, after task 220: Claude in chat had read both limits, wrote
 them into the task as risks, and advised Ready; the run parked before any work.)
 
 **No agent writes to anyone outside without the owner's word.** An agent, whether the manager, a
