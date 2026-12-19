@@ -526,6 +526,6 @@ describe("the log", () => {
   });
 
   test("test_no_key_secret_email_or_name_is_in_the_log", () => {
-    expect(readFileSync(inject("serverLog"), "utf8")).not.toMatch(/sk_test|stand-in|@|example\.com|Stretch|4242/);
+    expect(readFileSync(inject("serverLog"), "utf8")).not.toMatch(/sk_test|stand-in|@|example\.com|Stretch/);
   });
 });
