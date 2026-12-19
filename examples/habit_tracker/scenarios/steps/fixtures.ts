@@ -26,11 +26,10 @@ export type Visitor = {
    * as all the user's own.
    */
   categoriesCreated?: string[];
-  /**
-   * The habits a Given made active, by their names, which "the user still has three active habits", "the user can check in
-   * all five habits" and "nothing is deleted" read.
-   */
+  /** The habits a Given made active, by their names. A Then that reads them fails, saying so, when no Given set them. */
   activeHabits?: string[];
+  /** Whether a Given had the user pay and that payment lapse; a free user who never paid has the same version. */
+  paymentLapsed?: boolean;
   /**
    * The days the scenario's steps marked each habit done on, by the habit's name, which "<habits> keep their check-ins"
    * and "nothing is deleted" read.

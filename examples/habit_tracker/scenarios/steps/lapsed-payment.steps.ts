@@ -22,16 +22,15 @@ async function payForFullVersion(product: Product, tracker: HabitTracker, paidUn
  * fourth active habit, so a user whose payment has lapsed pays once more, and that payment lapses too.
  */
 async function createOldestFirst(product: Product, tracker: HabitTracker, visitor: Visitor, habits: string[]): Promise<void> {
-  const lapsed = (await tracker.api.version()) === 'free';
-  if (lapsed) await payForFullVersion(product, tracker);
+  if (visitor.paymentLapsed) await payForFullVersion(product, tracker);
   for (const habit of habits) await tracker.api.createHabit(habit);
-  if (lapsed) await product.reportSubscription('lapsed');
+  if (visitor.paymentLapsed) await product.reportSubscription('lapsed');
   visitor.activeHabits = habits;
 }
 
 Given('a signed-in user who has paid for the full version up to {day}', async ({ product, tracker }, until: Day) => {
   needsTestSwitches(product, 'a payment for a given time needs the clock and the stand-in for Stripe');
-  // Paid as long before `until` as a sign-in lasts, so the scenario can name any day between the two.
+  // Paid as long before `until` as the clock may move on between two visits, so the scenario can name any day between.
   const paidOn = daysAfter(until, -CLOCK_MAY_MOVE_ON_DAYS);
   await product.moveClock(new Date(`${paidOn.iso}T12:00:00Z`));
   await signedInWithGoogle(product, tracker);
@@ -39,11 +38,12 @@ Given('a signed-in user who has paid for the full version up to {day}', async ({
   await payForFullVersion(product, tracker, instantAt(timeZone, until, '23:59'));
 });
 
-Given('a signed-in user whose payment has lapsed', async ({ product, tracker }) => {
+Given('a signed-in user whose payment has lapsed', async ({ product, tracker, visitor }) => {
   await signedInWithGoogle(product, tracker);
   await payForFullVersion(product, tracker);
   await product.reportSubscription('lapsed');
   expect(await tracker.api.version(), 'the version of a user whose payment has lapsed').toBe('free');
+  visitor.paymentLapsed = true;
 });
 
 Given('the user has {count} active habits', async ({ product, tracker, visitor }, count: number) => {

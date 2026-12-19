@@ -107,7 +107,7 @@ export class Product {
     await this.call('PUT', '/api/test/stripe', { accepts: true, paidUntil: paidUntil?.toISOString() });
   }
 
-  /** Makes the stand-in for Stripe refuse every payment from now on, as on a fresh start. Local runs only. */
+  /** Makes the stand-in for Stripe refuse every payment from now on. Local runs only. */
   async refusePayments(): Promise<void> {
     await this.call('PUT', '/api/test/stripe', { accepts: false });
   }

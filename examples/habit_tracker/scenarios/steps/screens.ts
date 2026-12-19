@@ -55,7 +55,6 @@ export const historyNames = {
   daysShown: /^\d{1,2} [A-Z][a-z]+ \d{4} to \d{1,2} [A-Z][a-z]+ \d{4}/,
   noHabit: 'No habit yet. Create one on the main screen, under “Today”.',
   day: historyDayName,
-  /** The text in the row of a habit that is read-only. */
   readOnly: todayNames.readOnly,
   /** The name of the day's button in any habit's row; a day's text, as `Monday 2 March 2026`, has no regex sign. */
   anyHabitsDay: (dayText: string) => new RegExp(`^.+${historyDayName('', dayText)}$`),
