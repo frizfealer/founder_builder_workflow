@@ -35,6 +35,11 @@ export type Visitor = {
    * and "nothing is deleted" read.
    */
   checkIns?: Map<string, Day[]>;
+  /**
+   * The user's last save in the amount editor for today: the habit, what was typed when something was, and the amount
+   * the habit held before, which "the total ... is not accepted" reads.
+   */
+  amountSave?: { habit: string; typed?: string; before: number };
 };
 
 export const test = base.extend<{ product: Product; tracker: HabitTracker<TodayChecks>; visitor: Visitor }>({

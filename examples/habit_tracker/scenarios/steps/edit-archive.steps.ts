@@ -15,7 +15,7 @@ async function archivedList(tracker: HabitTracker): Promise<ArchivedScreen> {
 Given(
   'the user has a yes-or-no habit {string} with the colour {colour}',
   async ({ tracker }, habit: string, colour: HabitColour) => {
-    // Every habit is tracked as yes or no in this step (test-handover.md).
+    // A habit created with no tracking named is tracked as yes or no (test-handover.md).
     await tracker.api.createHabit(habit, colour);
   },
 );

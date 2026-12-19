@@ -39,6 +39,17 @@ export const todayNames = {
   categoryFilter: 'Filter by category',
   /** The text in the list item of a habit that is read-only (test-handover.md, "Reading a habit as working or read-only"). */
   readOnly: 'Read-only',
+  /**
+   * Today's amount beside the goal in the list item of a count or a measure, as `3 of 8` or `5.25 of 10 km`. Which
+   * part is which is read in `thens/count-measure.ts`, not here.
+   */
+  amountLine: /^\d\S* of \d/,
+  partlyFilled: 'Partly filled today',
+  /** The buttons that open the amount editor for today, by what the editor asks for: a count's total, a measure's amount. */
+  openEditor: {
+    total: (habit: string) => `Enter total of ${habit}`,
+    amount: (habit: string) => `Enter amount of ${habit}`,
+  },
 };
 
 /** The name of the day's button in the habit's row of the history view. */
@@ -89,6 +100,36 @@ export const editHabitNames = {
   archive: 'Archive',
   save: 'Save',
 };
+
+/**
+ * The names of a habit's tracking settings in the dialogs "New habit" and "Edit habit", as test-handover.md ("Tracking
+ * by count and by measure") gives them. The group "Tracking" is in "New habit" only.
+ */
+export const trackingNames = {
+  group: 'Tracking',
+  count: 'Count',
+  measure: 'Measure',
+  goalField: 'Daily goal',
+  unitField: 'Unit',
+  onTapGroup: 'On tap',
+  onTap: { 'add-one': 'Add one', 'enter-total': 'Enter total' },
+};
+/** A count's "on tap" setting, as the HTTP API writes it. */
+export type OnTap = keyof typeof trackingNames.onTap;
+
+/** The names of the amount editor, as test-handover.md ("The amount editor") gives them. */
+export const amountEditorNames = {
+  /** The dialog for today, `dayText` being today as `Thursday 5 March 2026`. */
+  dialogToday: (habit: string, dayText: string) => `${habit} Today, ${dayText}`,
+  /** The dialog for any habit and any day; one is open at a time. */
+  anyDialog: /^.+ (?:Today, )?[A-Z][a-z]+day \d{1,2} [A-Z][a-z]+ \d{4}$/,
+  field: { total: 'Total', amount: 'Amount' },
+  minusOne: 'Minus one',
+  returnToZero: 'Return to 0',
+  save: 'Save',
+};
+/** What the amount editor asks for: a count's total or a measure's amount. */
+export type AmountKind = keyof typeof amountEditorNames.field;
 
 /**
  * Every name the list of archived habits at `/archived` shows, as test-handover.md ("The list of archived habits",
@@ -256,7 +297,29 @@ async function answerOfDialog(dialog: Locator, button: string): Promise<string |
  * A change to a habit through the dialog "Edit habit"; what is not given is left as it is. `toCategories` are the
  * categories whose checkboxes are checked, by their names; the others stay as they are.
  */
-export type HabitChange = { name?: string; colour?: HabitColour; toCategories?: string[] };
+export type HabitChange = {
+  name?: string;
+  colour?: HabitColour;
+  toCategories?: string[];
+  /** Of a count or a measure. */
+  goal?: string;
+  /** Of a count. */
+  onTap?: OnTap;
+};
+
+/** How a new habit is tracked when not as yes or no, with the goal as the user types it. */
+export type NewTracking = { mode: 'count'; goal: string; onTap: OnTap } | { mode: 'measure'; goal: string; unit: string };
+
+async function chooseOnTap(dialog: Locator, onTap: OnTap): Promise<void> {
+  await dialog
+    .getByRole('group', { name: trackingNames.onTapGroup, exact: true })
+    .getByRole('radio', { name: trackingNames.onTap[onTap], exact: true })
+    .check();
+}
+
+async function typeGoal(dialog: Locator, goal: string): Promise<void> {
+  await dialog.getByRole('textbox', { name: trackingNames.goalField, exact: true }).fill(goal);
+}
 
 /**
  * The page at `/` for someone signed in: the list of today's habits, each habit's last 7 days, or, with no habit, the
@@ -275,13 +338,16 @@ export class TodayScreen {
   }
 
   /**
-   * Tries to create a habit through the dialog "New habit", choosing a colour and an icon only when given, and waits for
-   * the server's answer. Gives back the alert saying why the habit was refused, or undefined once the dialog has closed:
+   * Tries to create a habit through the dialog "New habit", choosing a colour, an icon and how it is tracked only when
+   * given, and waits for the server's answer. Gives back the alert saying why the habit was refused, or undefined once the dialog has closed:
    * the habit is then created, or, when the user had as many active habits as the free version allows, it is not and
    * the offer to pay opens (test-handover.md, "Creating a habit through the page"). Telling those two apart is left to
    * the Then steps.
    */
-  async tryToCreateHabit(name: string, look: { colour?: HabitColour; icon?: HabitIcon } = {}): Promise<string | undefined> {
+  async tryToCreateHabit(
+    name: string,
+    look: { colour?: HabitColour; icon?: HabitIcon; tracking?: NewTracking } = {},
+  ): Promise<string | undefined> {
     await this.newHabitButton.click();
     const dialog = this.page.getByRole('dialog', { name: newHabitNames.dialog, exact: true });
     await dialog.getByRole('textbox', { name: newHabitNames.nameField, exact: true }).fill(name);
@@ -296,6 +362,16 @@ export class TodayScreen {
         .getByRole('group', { name: newHabitNames.iconGroup, exact: true })
         .getByRole('radio', { name: habitIcons[look.icon], exact: true })
         .check();
+    }
+    if (look.tracking) {
+      const { tracking } = look;
+      await dialog
+        .getByRole('group', { name: trackingNames.group, exact: true })
+        .getByRole('radio', { name: trackingNames[tracking.mode], exact: true })
+        .check();
+      await typeGoal(dialog, tracking.goal);
+      if (tracking.mode === 'count') await chooseOnTap(dialog, tracking.onTap);
+      else await dialog.getByRole('textbox', { name: trackingNames.unitField, exact: true }).fill(tracking.unit);
     }
     return answerOfDialog(dialog, newHabitNames.create);
   }
@@ -329,6 +405,8 @@ export class TodayScreen {
         .getByRole('checkbox', { name: category, exact: true })
         .check();
     }
+    if (change.goal !== undefined) await typeGoal(dialog, change.goal);
+    if (change.onTap) await chooseOnTap(dialog, change.onTap);
     const alert = await answerOfDialog(dialog, editHabitNames.save);
     if (alert !== undefined) throw new Error(`"${habit}" was not saved: ${alert}`);
   }
@@ -388,6 +466,14 @@ export class TodayScreen {
     await expect(handle).toBeEnabled();
   }
 
+  /** Opens the amount editor for today with the habit's own button for it, whatever a tap does. */
+  async openAmountEditor(habit: string, kind: AmountKind): Promise<AmountEditor> {
+    await this.habitItem(habit).getByRole('button', { name: todayNames.openEditor[kind](habit), exact: true }).click();
+    const editor = new AmountEditor(this.page);
+    await expect(editor.dialog).toBeVisible();
+    return editor;
+  }
+
   /** The day the screen shows as today, as its heading reads, e.g. "Monday 2 March". */
   async shownDay(): Promise<string> {
     return (await this.page.getByRole('heading', { level: 1 }).innerText()).trim();
@@ -396,17 +482,23 @@ export class TodayScreen {
   /**
    * Taps the habit and waits for the server's answer. The page shows a tap's result only once the server has
    * answered, and keeps the button disabled until then (test-handover.md): so the answer has come when the button
-   * is enabled again and either the habit's state has flipped or a status message says why it did not.
+   * is enabled again and either the habit's state has flipped, or today's amount has changed, which a count's tap does
+   * without flipping it, or a status message says why not. A tap that opens the amount editor is answered once the
+   * editor is open.
    */
   async tap(habit: string): Promise<void> {
     const item = this.habitItem(habit);
     const button = item.getByRole('button', { name: habit, exact: true });
     const wasDone = (await item.getByRole('button', { name: habit, exact: true, pressed: true }).count()) === 1;
+    const amounts = () => this.amountLine(habit).allInnerTexts();
+    const before = (await amounts()).join();
+    const editor = new AmountEditor(this.page).dialog;
     await button.click();
     await expect(async () => {
       const flipped = (await item.getByRole('button', { name: habit, exact: true, pressed: !wasDone }).count()) === 1;
+      const changed = (await amounts()).join() !== before || (await editor.isVisible());
       const message = (await this.status.innerText()).trim();
-      expect(flipped || message !== '', 'the tap was answered').toBe(true);
+      expect(flipped || changed || message !== '', 'the tap was answered').toBe(true);
     }).toPass();
     await expect(button).toBeEnabled();
   }
@@ -462,6 +554,10 @@ export class TodayScreen {
     return this.habitItem(habit).getByText(todayNames.streakLine);
   }
 
+  amountLine(habit: string) {
+    return this.habitItem(habit).getByText(todayNames.amountLine);
+  }
+
   moveHandle(habit: string) {
     return this.habitItem(habit).getByRole('button', { name: todayNames.move(habit), exact: true });
   }
@@ -497,6 +593,47 @@ export class TodayScreen {
 
   get signOutButton() {
     return this.page.getByRole('button', { name: todayNames.signOut, exact: true });
+  }
+}
+
+/**
+ * The amount editor, a dialog for one habit's day, on the main screen or the history view. It stores nothing until
+ * "Save". Checks of what it shows are in `thens/`.
+ */
+export class AmountEditor {
+  constructor(readonly page: Page) {}
+
+  /**
+   * Types the amount in place of the one there, clicks "Save" and waits for the server's answer. Gives back the alert
+   * saying why the amount was refused, with the editor still open, or undefined once it is stored and the editor closed.
+   */
+  async enter(kind: AmountKind, typed: string): Promise<string | undefined> {
+    await this.field(kind).fill(typed);
+    return answerOfDialog(this.dialog, amountEditorNames.save);
+  }
+
+  /** Clicks a button that only writes a number in the field, then "Save"; gives back what `enter` does. */
+  async choose(button: 'minusOne' | 'returnToZero'): Promise<string | undefined> {
+    await this.dialog.getByRole('button', { name: amountEditorNames[button], exact: true }).click();
+    return answerOfDialog(this.dialog, amountEditorNames.save);
+  }
+
+  /** The name of the habit the editor is open for. */
+  async habit(): Promise<string> {
+    return (await this.dialog.getByRole('heading', { level: 2 }).innerText()).trim();
+  }
+
+  field(kind: AmountKind) {
+    return this.dialog.getByRole('textbox', { name: amountEditorNames.field[kind], exact: true });
+  }
+
+  get dialog() {
+    return this.page.getByRole('dialog', { name: amountEditorNames.anyDialog });
+  }
+
+  /** The editor only while it is open for this habit's today, `dayText` being today as `Thursday 5 March 2026`. */
+  dialogToday(habit: string, dayText: string) {
+    return this.page.getByRole('dialog', { name: amountEditorNames.dialogToday(habit, dayText), exact: true });
   }
 }
 

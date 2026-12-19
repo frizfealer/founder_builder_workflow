@@ -4,10 +4,16 @@ import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { APIRequestContext } from '@playwright/test';
-import type { HabitColour } from './screens';
+import type { HabitColour, OnTap } from './screens';
 
 /** A category the user can choose, as the HTTP API gives it (test-handover.md, "Categories"). */
 export type Category = { name: string; readyMade: boolean };
+
+/** How a habit is tracked, as the HTTP API writes it (test-handover.md, "Tracking by count and by measure"). */
+export type Tracking =
+  | { mode: 'yes-or-no' }
+  | { mode: 'count'; goal: number; onTap: OnTap }
+  | { mode: 'measure'; goal: number; unit: string };
 
 /**
  * What `GET /api/today` answers (test-handover.md): the signed-in user's address, today in the account's time zone,
@@ -23,11 +29,15 @@ export type Today = {
     name: string;
     colour: string;
     icon: string;
-    days: { date: string; done: boolean }[];
+    tracking: Tracking;
+    days: DayState[];
     categories: string[];
   }[];
   categories: Category[];
 };
+
+/** A habit's day as the HTTP API gives it; a yes-or-no habit's has no `amount`. */
+export type DayState = { date: string; done: boolean; amount?: number };
 
 /**
  * The most days the product's clock may move on between two visits of a signed-in user with the sign-in still alive:
@@ -193,10 +203,34 @@ export class UserApi {
 
   /**
    * Creates a habit, which comes first in the list of today's habits. What a Given does not name is what the dialog
-   * "New habit" holds before the user chooses: green, with the book.
+   * "New habit" holds before the user chooses: green, with the book, tracked as yes or no.
    */
-  async createHabit(name: string, colour: HabitColour = 'green'): Promise<void> {
-    await this.call('POST', '/api/habits', { name, colour, icon: 'book' });
+  async createHabit(name: string, colour: HabitColour = 'green', tracking?: Tracking): Promise<void> {
+    await this.call('POST', '/api/habits', { name, colour, icon: 'book', tracking });
+  }
+
+  /** The habit's settings as a count or a measure, and the amount it holds today. */
+  async trackedHabit(name: string): Promise<{ id: string; tracking: Tracking; amountToday: number }> {
+    const habit = (await this.today()).habits.find((h) => h.name === name);
+    if (!habit) throw new Error(`The user has no habit named "${name}"`);
+    return { id: habit.id, tracking: habit.tracking, amountToday: amountOf(name, habit.days.at(-1)) };
+  }
+
+  /**
+   * Gives a count's or a measure's day, `YYYY-MM-DD`, an amount, 0 to clear it, with the clock left at today. The
+   * request must name the amount the day holds now, which the history ending on that day gives (test-handover.md,
+   * "Tracking by count and by measure").
+   */
+  async setAmountOn(name: string, date: string, amount: number): Promise<void> {
+    const { habits } = await this.call<{ habits: Today['habits'] }>('GET', `/api/history?end=${date}`);
+    const habit = habits.find((h) => h.name === name);
+    if (!habit) throw new Error(`The user has no habit named "${name}"`);
+    const was = amountOf(name, habit.days.find((day) => day.date === date));
+    await this.call('PUT', `/api/habits/${habit.id}/days/${date}`, { amount, was });
+  }
+
+  async setAmountToday(name: string, amount: number): Promise<void> {
+    await this.setAmountOn(name, (await this.today()).today, amount);
   }
 
   /** Archives the habit of the list of today's habits named `name`. */
@@ -301,6 +335,11 @@ export class UserApi {
   private async status(method: string, path: string, body?: unknown): Promise<number> {
     return (await this.request.fetch(new URL(path, this.url).href, { method, data: body })).status();
   }
+}
+
+function amountOf(habit: string, day: DayState | undefined): number {
+  if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+  return day.amount;
 }
 
 /**

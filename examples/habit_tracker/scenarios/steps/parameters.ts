@@ -1,5 +1,5 @@
 import { defineParameterType } from 'playwright-bdd';
-import { habitColours, habitIcons, priceText, type HabitColour, type HabitIcon, type Period } from './screens';
+import { habitColours, habitIcons, priceText, type HabitColour, type HabitIcon, type OnTap, type Period } from './screens';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = [
@@ -110,6 +110,39 @@ defineParameterType({
     const period = words.startsWith('monthly') ? 'month' : 'year';
     return { period, text: priceText(Number(/\d+/.exec(words)![0]), period) };
   },
+});
+
+const AMOUNT = String.raw`-?\d+(?:\.\d+)?`;
+
+/** An amount, a total or a daily goal, kept as the sentence writes it, since a When types it so: "5.25". */
+defineParameterType({
+  name: 'amount',
+  regexp: new RegExp(AMOUNT),
+  transformer: (amount: string): string => amount,
+});
+
+/** An amount on a past day; `unit` is there when the sentence names one, as "6 km on Monday 2 March 2026" does. */
+export type AmountOnDay = { amount: string; unit?: string; day: Day };
+
+const AMOUNT_ON_DAY = `${AMOUNT}(?: [a-z]+)? on ${DAY}`;
+
+/** Two or more amounts as a sentence lists them, as "5 on Monday 2 March 2026 and 8 on Tuesday 3 March 2026". */
+defineParameterType({
+  name: 'amountsOnDays',
+  regexp: new RegExp(`(?:${AMOUNT_ON_DAY}, )*${AMOUNT_ON_DAY} and ${AMOUNT_ON_DAY}`),
+  transformer: (words: string): AmountOnDay[] =>
+    words.split(/, | and /).map((part) => {
+      const [what, day] = part.split(' on ');
+      const [amount, unit] = what.split(' ');
+      return { amount, unit, day: dayNamed(day) };
+    }),
+});
+
+/** A count's "on tap" setting as a sentence quotes it, `"add one"` or `"enter total"`. */
+defineParameterType({
+  name: 'onTap',
+  regexp: /"add one"|"enter total"/,
+  transformer: (words: string): OnTap => (words === '"add one"' ? 'add-one' : 'enter-total'),
 });
 
 const COUNTS = ['one', 'two', 'three', 'four', 'five'];
