@@ -180,7 +180,7 @@ Feature: 7. A visitor signs in, and a user pays for the full version on the webs
     Then one reminder email for "Read" is sent to "ana@example.com"
     And no reminder email for "Stretch" is sent to "ana@example.com"
 
-  @planned @uc7 @rule7
+  @active @uc7 @rule7
   Scenario: A cancelled subscription keeps the full version until the end of the period already paid, then is treated as a lapsed payment
     Given a signed-in user who has paid for the full version up to Tuesday 31 March 2026
     And the user has five active habits
@@ -191,7 +191,7 @@ Feature: 7. A visitor signs in, and a user pays for the full version on the webs
     Then nothing is deleted
     And the user sees a warning that offers to pay, or to choose which three habits keep working
 
-  @planned @uc7 @rule7
+  @active @uc7 @rule7
   Scenario: After a lapsed payment, archiving some lets the oldest read-only habit work again
     Given a signed-in user whose payment has lapsed
     And the user has five active habits, created in this order: "Read", "Walk", "Water", "Swim" and "Stretch"
@@ -200,7 +200,7 @@ Feature: 7. A visitor signs in, and a user pays for the full version on the webs
     Then the user can check in "Read", "Water" and "Swim"
     And "Stretch" is still read-only
 
-  @planned @uc7 @rule7
+  @active @uc7 @rule7
   Scenario: After a lapsed payment, paying again makes every habit work again
     Given a signed-in user whose payment has lapsed
     And the user has five active habits, and "Swim" and "Stretch" are read-only

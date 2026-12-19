@@ -1,0 +1,149 @@
+Task 267, line (3): `npm test` in examples/habit_tracker/scenarios, run by its builder on 2026-12-18 on branch task/267
+with the step code of commit 6073b4f, each @active scenario on a fresh local product. It ends with "63 passed" and exit
+code 0: the 58 scenarios of earlier slices, the 3 of slice 3 of build step 4, and the 2 checks of every page at a phone's
+width. No scenario failed, so none is reported with a screenshot.
+Its output, unchanged, and the exit code after it:
+
+> test
+> bddgen && playwright test
+
+Building the product once for this run: npm run build in /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-267/examples/habit_tracker/web
+
+> build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config took 9ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 152ms
+  Running TypeScript ...
+  Finished TypeScript in 1410ms ...
+  Collecting page data using 7 workers ...
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+  Generating static pages using 7 workers (0/31) ...
+  Generating static pages using 7 workers (7/31) 
+  Generating static pages using 7 workers (15/31) 
+  Generating static pages using 7 workers (23/31) 
+✓ Generating static pages using 7 workers (31/31) in 82ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/account
+├ ƒ /api/auth/[...all]
+├ ƒ /api/categories
+├ ƒ /api/habits
+├ ƒ /api/habits/[habitId]
+├ ƒ /api/habits/[habitId]/archive
+├ ƒ /api/habits/[habitId]/categories
+├ ƒ /api/habits/[habitId]/days/[date]
+├ ƒ /api/habits/[habitId]/restore
+├ ƒ /api/habits/active
+├ ƒ /api/habits/archived
+├ ƒ /api/habits/order
+├ ƒ /api/habits/working
+├ ƒ /api/health
+├ ƒ /api/history
+├ ƒ /api/payment
+├ ƒ /api/payment/events
+├ ƒ /api/payment/manage
+├ ƒ /api/payment/return
+├ ƒ /api/test/clock
+├ ƒ /api/test/emails
+├ ƒ /api/test/failing-check-ins
+├ ƒ /api/test/fixed-user
+├ ƒ /api/test/google
+├ ƒ /api/test/google/authorize
+├ ƒ /api/test/google/token
+├ ƒ /api/test/stripe
+├ ƒ /api/test/stripe/pay/[pageId]
+├ ƒ /api/test/stripe/portal/[portalId]
+├ ƒ /api/test/stripe/report
+├ ƒ /api/test/stripe/v1/billing_portal/sessions
+├ ƒ /api/test/stripe/v1/checkout/sessions
+├ ƒ /api/test/stripe/v1/checkout/sessions/[pageId]
+├ ƒ /api/test/stripe/v1/checkout/sessions/[pageId]/expire
+├ ƒ /api/test/stripe/v1/subscriptions/[subscriptionId]
+├ ƒ /api/today
+├ ○ /archived
+├ ○ /history
+└ ○ /settings
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+Built the product once for this run in 2.5s.
+
+Running 63 tests using 1 worker
+
+  ✓   1 [scenarios] › .features-gen/01-create-habit.feature.spec.js:10:3 › 1. A user creates a habit › A user creates a habit with a name, a colour and an icon @active @uc1 (1.0s)
+  ✓   2 [scenarios] › .features-gen/01-create-habit.feature.spec.js:17:3 › 1. A user creates a habit › A habit just created comes first in the list of today's habits @active @uc1 (878ms)
+  ✓   3 [scenarios] › .features-gen/01-create-habit.feature.spec.js:23:3 › 1. A user creates a habit › A name is required @active @uc1 (842ms)
+  ✓   4 [scenarios] › .features-gen/01-create-habit.feature.spec.js:28:3 › 1. A user creates a habit › A name has up to 50 characters @active @uc1 (1.2s)
+  ✓   5 [scenarios] › .features-gen/01-create-habit.feature.spec.js:35:3 › 1. A user creates a habit › Two habits may have the same name @active @uc1 (939ms)
+  ✓   6 [scenarios] › .features-gen/02-check-in-today.feature.spec.js:12:3 › 2. A user checks a habit in for today, and undoes it › A tap marks the day done @active @uc2 @rule5b (862ms)
+  ✓   7 [scenarios] › .features-gen/02-check-in-today.feature.spec.js:18:3 › 2. A user checks a habit in for today, and undoes it › A second tap undoes it @active @uc2 @rule5b (847ms)
+  ✓   8 [scenarios] › .features-gen/02-check-in-today.feature.spec.js:24:3 › 2. A user checks a habit in for today, and undoes it › A tap in a second open tab on a day another tab already marked done keeps it done @active @uc2 @rule5 (1.4s)
+  ✓   9 [scenarios] › .features-gen/02-check-in-today.feature.spec.js:34:3 › 2. A user checks a habit in for today, and undoes it › A day ends at midnight in the account's time zone @active @uc2 @rule1 (962ms)
+  ✓  10 [scenarios] › .features-gen/02-check-in-today.feature.spec.js:43:3 › 2. A user checks a habit in for today, and undoes it › A check-in is stored as a date, not a moment @active @uc2 @rule1 (916ms)
+  ✓  11 [scenarios] › .features-gen/02-check-in-today.feature.spec.js:51:3 › 2. A user checks a habit in for today, and undoes it › A check-in that fails to save returns to its earlier state @active @uc2 @rule12 (6.3s)
+  ✓  12 [scenarios] › .features-gen/02-check-in-today.feature.spec.js:62:3 › 2. A user checks a habit in for today, and undoes it › An undo that fails to save returns to its earlier state @active @uc2 @rule12 (744ms)
+  ✓  13 [scenarios] › .features-gen/03-today-list-and-history.feature.spec.js:11:3 › 3. A user sees today's habits in a list, and each habit's history day by day › The first screen is the list of today's habits @active @uc3 (658ms)
+  ✓  14 [scenarios] › .features-gen/03-today-list-and-history.feature.spec.js:18:3 › 3. A user sees today's habits in a list, and each habit's history day by day › A done habit stays in place @active @uc3 (1.1s)
+  ✓  15 [scenarios] › .features-gen/03-today-list-and-history.feature.spec.js:26:3 › 3. A user sees today's habits in a list, and each habit's history day by day › The history view shows each habit's history day by day @active @uc3 (1.1s)
+  ✓  16 [scenarios] › .features-gen/03-today-list-and-history.feature.spec.js:36:3 › 3. A user sees today's habits in a list, and each habit's history day by day › A user with no active habit is invited to create one @active @uc3 (620ms)
+  ✓  17 [scenarios] › .features-gen/03-today-list-and-history.feature.spec.js:42:3 › 3. A user sees today's habits in a list, and each habit's history day by day › The history view steps back 90 days at a time, to one year before today @active @uc3 @rule4 (1.1s)
+  ✓  18 [scenarios] › .features-gen/04-past-days.feature.spec.js:11:3 › 4. A user marks or clears a past day › A user marks a past day @active @uc4 (904ms)
+  ✓  19 [scenarios] › .features-gen/04-past-days.feature.spec.js:18:3 › 4. A user marks or clears a past day › A user clears a past day @active @uc4 (965ms)
+  ✓  20 [scenarios] › .features-gen/04-past-days.feature.spec.js:25:3 › 4. A user marks or clears a past day › A marked past day counts in the streak @active @uc4 @uc5 @rule3 (1.0s)
+  ✓  21 [scenarios] › .features-gen/04-past-days.feature.spec.js:34:3 › 4. A user marks or clears a past day › A day one year before today can be changed @active @uc4 @rule4 (1.5s)
+  ✓  22 [scenarios] › .features-gen/04-past-days.feature.spec.js:40:3 › 4. A user marks or clears a past day › A day more than one year before today cannot be changed @active @uc4 @rule4 (3.4s)
+  ✓  23 [scenarios] › .features-gen/04-past-days.feature.spec.js:47:3 › 4. A user marks or clears a past day › When today is 29 February, the oldest day that can be changed is 28 February of the year before @active @uc4 @rule4 (1.7s)
+  ✓  24 [scenarios] › .features-gen/04-past-days.feature.spec.js:56:3 › 4. A user marks or clears a past day › A day before the habit was created can be changed @active @uc4 @rule4 (935ms)
+  ✓  25 [scenarios] › .features-gen/04-past-days.feature.spec.js:62:3 › 4. A user marks or clears a past day › No future day can be changed @active @uc4 @rule4 (3.4s)
+  ✓  26 [scenarios] › .features-gen/05-streaks.feature.spec.js:12:3 › 5. A user sees a habit's current and best streak › The current streak counts days in a row that end today @active @uc5 @rule3 (627ms)
+  ✓  27 [scenarios] › .features-gen/05-streaks.feature.spec.js:17:3 › 5. A user sees a habit's current and best streak › An unfinished day does not break the streak @active @uc5 @rule3 (683ms)
+  ✓  28 [scenarios] › .features-gen/05-streaks.feature.spec.js:23:3 › 5. A user sees a habit's current and best streak › A day not done before today breaks the streak @active @uc5 @rule3 (633ms)
+  ✓  29 [scenarios] › .features-gen/05-streaks.feature.spec.js:29:3 › 5. A user sees a habit's current and best streak › The best streak is shown beside the current streak @active @uc5 @rule13 (1.0s)
+  ✓  30 [scenarios] › .features-gen/06-edit-archive-reorder-delete.feature.spec.js:11:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A user edits a habit's name and colour @active @uc6 (994ms)
+  ✓  31 [scenarios] › .features-gen/06-edit-archive-reorder-delete.feature.spec.js:18:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › The tracking mode is fixed when the habit is created @active @uc6 @rule5c (1.1s)
+  ✓  32 [scenarios] › .features-gen/06-edit-archive-reorder-delete.feature.spec.js:25:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › Archiving hides a habit and keeps its history @active @uc6 (1.7s)
+  ✓  33 [scenarios] › .features-gen/06-edit-archive-reorder-delete.feature.spec.js:37:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A user drags habits into the order they want @active @uc6 (1.0s)
+  ✓  34 [scenarios] › .features-gen/06-edit-archive-reorder-delete.feature.spec.js:45:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › Without a confirmation nothing is deleted @active @uc6 @rule14 (932ms)
+  ✓  35 [scenarios] › .features-gen/06-edit-archive-reorder-delete.feature.spec.js:52:3 › 6. A user edits, archives and restores a habit, and drags habits into the order they want › A habit that is not archived cannot be deleted @active @uc6 @rule14 (932ms)
+  ✓  36 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:6:3 › 7. A visitor signs in, and a user pays for the full version on the website › Sign-in is required @active @uc7 (208ms)
+  ✓  37 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:13:3 › 7. A visitor signs in, and a user pays for the full version on the website › A visitor signs in with Google @active @uc7 (423ms)
+  ✓  38 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:20:3 › 7. A visitor signs in, and a user pays for the full version on the website › A visitor signs in with a link sent by email @active @uc7 (445ms)
+  ✓  39 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:28:3 › 7. A visitor signs in, and a user pays for the full version on the website › A link sent by email signs in once @active @uc7 (633ms)
+  ✓  40 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:37:3 › 7. A visitor signs in, and a user pays for the full version on the website › A link sent by email stops working 15 minutes after it was sent @active @uc7 (497ms)
+  ✓  41 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:46:3 › 7. A visitor signs in, and a user pays for the full version on the website › A sign-in lasts 30 days from the user's last visit @active @uc7 (696ms)
+  ✓  42 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:56:3 › 7. A visitor signs in, and a user pays for the full version on the website › The same email address through Google and through a link is one account @active @uc7 (967ms)
+  ✓  43 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:67:3 › 7. A visitor signs in, and a user pays for the full version on the website › A signed-in user can sign out @active @uc7 (787ms)
+  ✓  44 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:74:3 › 7. A visitor signs in, and a user pays for the full version on the website › The account's time zone is set from the browser at sign-up @active @uc7 @rule1 (519ms)
+  ✓  45 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:81:3 › 7. A visitor signs in, and a user pays for the full version on the website › The user can change the account's time zone @active @uc7 @rule1 (749ms)
+  ✓  46 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:87:3 › 7. A visitor signs in, and a user pays for the full version on the website › The free version allows three active habits, and a fourth brings the offer to pay @active @uc7 @rule8 @rule8a (1.6s)
+  ✓  47 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:96:3 › 7. A visitor signs in, and a user pays for the full version on the website › Archived habits do not count towards the free limit @active @uc7 @rule8 (1.1s)
+  ✓  48 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:103:3 › 7. A visitor signs in, and a user pays for the full version on the website › Restoring an archived habit past three active habits brings the offer to pay @active @uc7 @uc6 @rule8 @rule8a (989ms)
+  ✓  49 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:111:3 › 7. A visitor signs in, and a user pays for the full version on the website › A free user who does not pay chooses which three habits stay active @active @uc7 @uc6 @rule8 (1.9s)
+  ✓  50 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:123:3 › 7. A visitor signs in, and a user pays for the full version on the website › The prices are shown in settings, where the full version is offered @active @uc7 @rule8a (609ms)
+  ✓  51 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:131:3 › 7. A visitor signs in, and a user pays for the full version on the website › Besides the offer to pay, the prices are shown in one other place only, settings @active @uc7 @rule8a (1.2s)
+  ✓  52 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:140:5 › 7. A visitor signs in, and a user pays for the full version on the website › A user pays for the full version on the website › Example #1 @active @uc7 @rule8 (1.3s)
+  ✓  53 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:148:5 › 7. A visitor signs in, and a user pays for the full version on the website › A user pays for the full version on the website › Example #2 @active @uc7 @rule8 (1.2s)
+  ✓  54 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:158:3 › 7. A visitor signs in, and a user pays for the full version on the website › A cancelled subscription keeps the full version until the end of the period already paid, then is treated as a lapsed payment @active @uc7 @rule7 (2.3s)
+  ✓  55 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:169:3 › 7. A visitor signs in, and a user pays for the full version on the website › After a lapsed payment, archiving some lets the oldest read-only habit work again @active @uc7 @rule7 (2.4s)
+  ✓  56 [scenarios] › .features-gen/07-sign-in-payment-free-limit.feature.spec.js:178:3 › 7. A visitor signs in, and a user pays for the full version on the website › After a lapsed payment, paying again makes every habit work again @active @uc7 @rule7 (1.9s)
+  ✓  57 [scenarios] › .features-gen/13-categories.feature.spec.js:11:3 › 13. A user puts a habit in one or several categories › A user puts a habit in a category from the ready-made list @active @uc13 (1.0s)
+  ✓  58 [scenarios] › .features-gen/13-categories.feature.spec.js:16:3 › 13. A user puts a habit in one or several categories › The ready-made list has twelve categories @active @uc13 (693ms)
+  ✓  59 [scenarios] › .features-gen/13-categories.feature.spec.js:21:3 › 13. A user puts a habit in one or several categories › A user creates a category and puts a habit in it @active @uc13 (1.2s)
+  ✓  60 [scenarios] › .features-gen/13-categories.feature.spec.js:27:3 › 13. A user puts a habit in one or several categories › A habit can be in several categories @active @uc13 (1.1s)
+  ✓  61 [scenarios] › .features-gen/13-categories.feature.spec.js:33:3 › 13. A user puts a habit in one or several categories › Choosing a category shows only the habits in it @active @uc13 (627ms)
+  ✓  62 [pages] › pages/fit.spec.ts:166:1 › The list names every page of the build (3ms)
+Pictures and the list of small tap targets of this run: /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-267/build/pages/habit_tracker
+  ✓  63 [pages] › pages/fit.spec.ts:173:1 › Every page fits 360px wide, and is pictured at 360px and 1280px (1.2s)
+
+  63 passed (2.7m)
+exit code 0

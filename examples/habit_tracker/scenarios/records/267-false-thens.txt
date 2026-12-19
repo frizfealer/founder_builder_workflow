@@ -1,0 +1,99 @@
+Task 267: each new Then step of slice 3 of build step 4 (a lapsed payment and a cancelled subscription), and each Given that
+says a habit is read-only or that three were chosen, run where its sentence is false and where it is true, by its builder on
+2026-12-18. A check that passes where its sentence is false checks nothing, so each trial M must fail, and each did, at the
+step named, for the reason given. steps/thens/lapsed-payment.ts cannot change once merged, so a check must also pass on
+other pages where its sentence is true: each trial C must pass, and each did.
+
+How: the scenarios below were put in features/ as 99-mutants.feature, with a step file steps/mutants.steps.ts, for one run
+of `npx bddgen && npx playwright test --grep "Lapse mutants" --timeout 30000` in scenarios/, on a fresh local product per
+scenario, with the step code of commit d04c1d4. M7, M9 to M14, M32 to M35, C1, C7 and C9 were run again with that of commit
+a88b7d9, which makes M11 and M35 fail at once with their reason where they had run out of time. M1 to M5, C2 and C3 were
+run again, and M36 for the first time, with that of commit 6073b4f, the fix pass, which gives "nothing is deleted" a check
+of its own in steps/thens/lapsed-payment.ts; what is written of these eight is from that run. Both files were removed
+after each run. They change no step code and no sentence of the feature files.
+
+The mutant steps change the account's data through the HTTP API of test-handover.md, the stand-in for Stripe through its
+switch, or what the browser shows or sends; the product's code is not changed:
+
+  the page alone ...             the answer to the page's own request is changed on its way (Playwright's context.route);
+                                 the checks' requests to the HTTP API are not.
+  the page shows / has no ...    a script in every page of the browser makes the change again whenever the page draws.
+
+"CANCEL" is:   the first three Givens of 'A cancelled subscription keeps ...' and its When of Monday 30 March 2026
+"END" is:      CANCEL, its Then (all five checked in), and its When of Wednesday 1 April 2026
+"CHOSEN" is:   the three Givens of 'After a lapsed payment, archiving some ...'; "ARCH" is CHOSEN and its When
+"LAPSED" is:   the first two Givens of 'After a lapsed payment, paying again ...'
+In CANCEL and END the five habits are "Active habit 1", the oldest, to "Active habit 5"; on 1 April 4 and 5 are read-only.
+
+Where the sentence is false
+
+Then nothing is deleted                                                                                        (all END)
+  x M1   "Active habit 5" deleted: "Active habit 5" in the list of today's habits, expected 1, received 0
+  x M2   a check-in of "Active habit 1" on Monday 2 March 2026 cleared: done on that day in the history view, expected 1,
+         received 0
+  x M3   the check-in of "Active habit 1" that the scenario's own Then made on Monday 30 March 2026 cleared: the same, for
+         that day
+  x M4   the oldest check-in of "Active habit 3", on Tuesday 20 January 2026, cleared: the same, for that day
+  x M5   the page alone loses a check-in of "Active habit 5", a read-only habit, on Wednesday 18 February 2026: the same, for
+         that day
+  x M36  the main screen alone loses "Active habit 5": "Active habit 5" in the list of today's habits, expected 1, received 0
+
+Then the user sees a warning that offers to pay, or to choose which three habits keep working
+  x M6   CANCEL, so the period paid is not over: the warning, not found
+  x M7   END, the user has chosen three: the warning, not found
+  x M8   END, the user has paid again: the warning, not found
+  x M9   END, the warning has no "Pay for the full version": that button, not found
+  x M10  END, the warning has no "Choose 3 habits": that button, not found
+  x M11  END, a click on "Pay for the full version" does nothing: the offer to pay, not found
+  x M12  END, a click on "Choose 3 habits" does nothing: the habits to choose from, expected 5, received 0
+  x M13  END, the payment page does not open (POST /api/payment answered 503): the heading "Payment page", not found
+  x M14  END, the list to choose from leaves out "Active habit 4": the habits to choose from, expected 5, received 4
+
+Then the user can check in all five habits
+  x M15  END, so the full version is over: the round button of "Active habit 4", expected enabled, received disabled
+  x M16  LAPSED, the user does not pay: the round button of "Swim", expected enabled, received disabled
+  x M17  LAPSED, the user pays and the provider does not accept it: the same
+  x M18  CANCEL, check-ins made to fail: "Active habit 1" done after a tap, received not done
+  x M19  CANCEL, the page alone shows a tap done that the server has not stored: "Active habit 1" done on the habit tracker
+         opened again, not found
+  x M20  CANCEL, "Active habit 5" archived: its round button, not found
+  x M21  CANCEL, the page shows "Read-only" beside "Active habit 5": "Active habit 5" marked read-only, expected 0, received 1
+
+Then the user can check in "Read", "Water" and "Swim"
+  x M22  CHOSEN, "Walk" not archived: the round button of "Swim", expected enabled, received disabled
+  x M23  ARCH, the sentence naming "Read", "Water" and "Stretch": the round button of "Stretch", received disabled
+  x M24  ARCH, the sentence naming "Read" and "Walk", which is archived: the round button of "Walk", not found
+
+Then "Stretch" is still read-only                                                                             (all ARCH)
+  x M25  the user has paid again: "Stretch" marked read-only, not found
+  x M26  "Water" archived too, so "Stretch" works: the same
+  x M27  "Stretch" archived: the same
+  x M28  the user has paid again, the main screen alone showing "Stretch" read-only: "Stretch" marked read-only in the
+         history view, not found
+  x M29  the user has paid again, the main screen and the history view alone showing it read-only: the HTTP API's answer to
+         marking it done today, expected 403, received 200
+  x M30  the page lets the round button of "Stretch" be tapped: that button, expected disabled, received enabled
+  x M31  the history view lets the days of "Stretch" be tapped: the days that can be tapped, expected 0, received 90
+
+And the user has five active habits, and "Swim" and "Stretch" are read-only
+  x M32  a user whose payment has not lapsed: "Swim" marked read-only, not found
+
+And the user has chosen ... to keep working, so "Swim" and "Stretch" are read-only
+  x M33  "Read", "Walk" and "Swim" chosen: "Swim" marked read-only, not found
+  x M34  the choice not stored (PUT /api/habits/working answered 409): the warning, expected gone, received visible
+  x M35  a user whose payment has not lapsed: the warning, not found
+
+Where the sentence stays true
+
+  v C1   END, "You had the full version until 31 March 2026." added to the warning: the user sees a warning ...
+  v C2   END, the user has chosen "Active habit 1", "2" and "5": nothing is deleted
+  v C3   END, the user has paid again: nothing is deleted
+  v C4   CANCEL, "Active habit 2" done today already: the user can check in all five habits
+  v C5   END, the user has paid again, all on a day after the lapse: the user can check in all five habits
+  v C6   LAPSED, the user pays on the payment page: the user can check in all five habits
+  v C7   a choice that is not the three oldest, "Read", "Swim" and "Stretch": "Walk" is still read-only, and the user can
+         check in "Read", "Swim" and "Stretch"
+  v C8   ARCH, "Swim" done today already: the user can check in "Read", "Water" and "Swim"
+  v C9   LAPSED: the user sees a warning ..., for a payment that lapsed and not a cancelled one
+
+The ends of the three runs: 35 failed and 9 passed; 11 failed and 3 passed; 6 failed and 2 passed.

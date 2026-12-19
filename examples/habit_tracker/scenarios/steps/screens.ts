@@ -37,6 +37,8 @@ export const todayNames = {
    * of the list is in, named by the category's name (test-handover.md, "Choosing a category through the page").
    */
   categoryFilter: 'Filter by category',
+  /** The text in the list item of a habit that is read-only (test-handover.md, "Reading a habit as working or read-only"). */
+  readOnly: 'Read-only',
 };
 
 /** The name of the day's button in the habit's row of the history view. */
@@ -53,6 +55,7 @@ export const historyNames = {
   daysShown: /^\d{1,2} [A-Z][a-z]+ \d{4} to \d{1,2} [A-Z][a-z]+ \d{4}/,
   noHabit: 'No habit yet. Create one on the main screen, under “Today”.',
   day: historyDayName,
+  readOnly: todayNames.readOnly,
   /** The name of the day's button in any habit's row; a day's text, as `Monday 2 March 2026`, has no regex sign. */
   anyHabitsDay: (dayText: string) => new RegExp(`^.+${historyDayName('', dayText)}$`),
 };
@@ -122,6 +125,26 @@ export const chooseActiveNames = {
   dialog: 'Choose which 3 habits stay active',
   list: 'Habits to choose from',
   keep: 'Keep these 3',
+};
+
+/**
+ * The names of the warning on the main screen that some habits are read-only, as test-handover.md ("Lapsed and cancelled
+ * payments", "The warning") gives them.
+ */
+export const readOnlyWarningNames = {
+  heading: 'Some of your habits are read-only',
+  pay: 'Pay for the full version',
+  choose: 'Choose 3 habits',
+};
+
+/**
+ * The names of the list from which a user with read-only habits chooses the habits that keep working, as
+ * test-handover.md ("Choosing which three keep working") gives them.
+ */
+export const chooseWorkingNames = {
+  dialog: 'Choose which 3 habits keep working',
+  list: chooseActiveNames.list,
+  keep: chooseActiveNames.keep,
 };
 
 /**
@@ -671,21 +694,44 @@ export class OfferToPay {
   }
 }
 
+/**
+ * Checks the habits in a dialog that lists habits to choose from and clicks `keep`, its button "Keep these 3"; fails,
+ * saying why, when the dialog stays open because the choice was not saved. It does not fail when the habits have changed
+ * since the list was shown: nothing is stored then either, but the dialog closes and only the page's status line says
+ * so (test-handover.md, "The list to choose from" and "Choosing which three keep working"). Seeing whether the choice
+ * was stored is left to the steps.
+ */
+async function keepHabits(dialog: Locator, habits: string[], keep: string): Promise<void> {
+  for (const habit of habits) await dialog.getByRole('checkbox', { name: habit, exact: true }).check();
+  const alert = await answerOfDialog(dialog, keep);
+  if (alert !== undefined) throw new Error(`The choice of ${habits.join(', ')} was not stored: ${alert}`);
+}
+
 /** The list to choose from, a dialog that opens once the user has closed the offer that a restore brought. */
 export class ChooseActiveHabits {
   constructor(readonly page: Page) {}
 
-  /**
-   * Checks the habits and clicks "Keep these 3"; fails, saying why, when the dialog stays open because the choice was
-   * not saved. It does not fail when the habits have changed since the list was shown: nothing is stored then either,
-   * but the dialog closes and only the page's status line says so (test-handover.md, "The free limit, the offer to pay
-   * and Settings"). Seeing that nothing was stored is left to the Then steps.
-   */
+  /** As `keepHabits`. */
   async choose(habits: string[]): Promise<void> {
     const dialog = this.page.getByRole('dialog', { name: chooseActiveNames.dialog, exact: true });
-    for (const habit of habits) await dialog.getByRole('checkbox', { name: habit, exact: true }).check();
-    const alert = await answerOfDialog(dialog, chooseActiveNames.keep);
-    if (alert !== undefined) throw new Error(`The choice of ${habits.join(', ')} was not stored: ${alert}`);
+    await keepHabits(dialog, habits, chooseActiveNames.keep);
+  }
+}
+
+/** The warning on the main screen that some habits are read-only. Checks of what it shows are in `thens/`. */
+export class ReadOnlyWarning {
+  constructor(readonly page: Page) {}
+
+  /** Clicks "Choose 3 habits" and chooses the habits that keep working, as `keepHabits`. */
+  async chooseHabits(habits: string[]): Promise<void> {
+    await expect(this.region, 'the warning that some habits are read-only').toBeVisible();
+    await this.region.getByRole('button', { name: readOnlyWarningNames.choose, exact: true }).click();
+    const dialog = this.page.getByRole('dialog', { name: chooseWorkingNames.dialog, exact: true });
+    await keepHabits(dialog, habits, chooseWorkingNames.keep);
+  }
+
+  get region() {
+    return this.page.getByRole('region', { name: readOnlyWarningNames.heading, exact: true });
   }
 }
 

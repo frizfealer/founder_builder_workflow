@@ -24,10 +24,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 1163479,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-15",
-  "finished": "",
+  "finished": "2026-12-18",
   "summary": {
     "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code, and slice 3's product task turns no scenario on by itself. It is a risk, not a failure seen: without this task, what happens when a payment stops is proven only by its own builder's tests.",
     "what": [
@@ -44,5 +47,43 @@
     "low": 370177,
     "high": 990916
   },
-  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-18 ('set 272 266, and 267 ready')."
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-18 ('set 272 266, and 267 ready').",
+  "decided_for_you": [
+    {
+      "chosen": "To give a lapsed user five habits, the step pays again, creates them, and lets that payment lapse too",
+      "rejected": "Let the first payment lapse only once the habits exist",
+      "why": "The sentence \"a signed-in user whose payment has lapsed\" is then true on its own.",
+      "would_change": "A way in the test handover to give a lapsed user more than three habits."
+    },
+    {
+      "chosen": "\"Read-only\" is checked on the main screen, in the history view and through the HTTP API, which must refuse a check-in today, one yesterday and an edit",
+      "rejected": "Check the main screen only",
+      "why": "A habit that only looks read-only would otherwise pass.",
+      "would_change": "If one of the three places should allow a change."
+    },
+    {
+      "chosen": "\"Nothing is deleted\" looks for every habit on the main screen and every check-in the scenario made in the history view, in the 90 days that view opens with",
+      "rejected": "Read the history view only, or step back through older pages",
+      "why": "A habit missing from the main screen would be missed by the first, and no scenario needs the second.",
+      "would_change": "A scenario in which nothing is deleted and a habit is archived, or a check-in is older than 90 days."
+    },
+    {
+      "chosen": "\"The user pays for the full version on the payment page\" pays monthly, from Settings",
+      "rejected": "Pay from the warning",
+      "why": "The sentence names no price and no place, and the warning's own check follows its button to a page that can be paid.",
+      "would_change": "A sentence that names the place."
+    },
+    {
+      "chosen": "A Given records on the visitor that their payment has lapsed, and the habits step reads that",
+      "rejected": "Say in a comment that every free user is taken for a lapsed one",
+      "why": "A wrong setup now fails at once and not at a later step.",
+      "would_change": "If the product tells a lapsed user from one who never paid."
+    },
+    {
+      "chosen": "Line (2) was taken word for word: the check behind \"nothing is deleted\" was written again in the new file, which used the one retry",
+      "rejected": "Read line (2) as allowing a check that an older, append-only file already holds, as task 243 did",
+      "why": "The line says that every check a new Then step calls is in a new file.",
+      "would_change": "If you want later step code tasks to reuse such a check: their lines would then say so."
+    }
+  ]
 }
