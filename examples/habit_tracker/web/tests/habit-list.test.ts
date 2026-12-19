@@ -229,7 +229,7 @@ describe("archiving and restoring a habit (use case 6)", () => {
     const stretch = await idOf(user, "Stretch");
     await archive(user, stretch);
 
-    const refused = await asThePage(user, () => checkInToday(stretch, TODAY, true).then(() => null, (error) => error));
+    const refused = await asThePage(user, () => checkInToday(stretch, TODAY, { done: true }).then(() => null, (error) => error));
 
     expect(refused).toBeInstanceOf(Refused);
     expect((refused as Refused).status).toBe(409);

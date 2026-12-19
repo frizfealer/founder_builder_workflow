@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import type { HistoryView } from "../lib/habits";
+import { isPartlyFilled, type ShownDay } from "../lib/tracking";
+import { dayAmountText } from "./amount-text";
 import { COLOUR_HEX } from "./looks";
 import { dayText } from "./todays-habits";
 
@@ -37,13 +39,15 @@ function monthNames(dates: string[]): (string | null)[] {
 }
 
 /**
- * The sheet of one page of the history view. A tap on a day calls `mark` with the habit, the day and whether it is now
- * done. A read-only habit's row says so, and its days take no tap (rule 7). With no habit, a line points to the main screen, where a habit is created.
+ * The sheet of one page of the history view. A tap on a day calls `tap` with the habit and the day. A day of a habit
+ * tracked by count or by measure also gives its amount where its full date is given, and says when it is partly filled
+ * (rule 5a). A read-only habit's row says so, and its days take no tap (rule 7). With no habit, a line points to the
+ * main screen, where a habit is created.
  */
-export function HistorySheet({ view, saving, mark }: {
+export function HistorySheet({ view, saving, tap }: {
   view: HistoryView;
   saving: boolean;
-  mark: (habitId: string, date: string, done: boolean) => void;
+  tap: (habit: HistoryView["habits"][number], day: ShownDay) => void;
 }) {
   if (view.habits.length === 0) {
     return <p className="history-empty">No habit yet. Create one on the main screen, under &ldquo;Today&rdquo;.</p>;
@@ -88,13 +92,16 @@ export function HistorySheet({ view, saving, mark }: {
               </span>
               {habit.days.map((day) => {
                 const date = dayText(day.date, { withYear: true });
-                const classes = ["day", day.done ? "done" : "not-done"];
+                const { tracking } = habit;
+                const classes = ["day", day.done ? "done" : isPartlyFilled(day) ? "partly-filled" : "not-done"];
                 if (isMonday(day.date)) classes.push("monday");
                 if (day.date === view.today) classes.push("today");
                 return (
                   <button key={day.date} type="button" className={classes.join(" ")} aria-pressed={day.done}
-                    aria-label={`${habit.name}, ${date}`} title={date} disabled={saving || habit.readOnly}
-                    onClick={() => mark(habit.id, day.date, !day.done)} />
+                    aria-label={`${habit.name}, ${date}`} disabled={saving || habit.readOnly}
+                    title={tracking.mode === "yes-or-no" ? date : `${date}: ${dayAmountText(tracking, day)}`}
+                    aria-haspopup={tracking.mode === "yes-or-no" ? undefined : "dialog"}
+                    onClick={() => tap(habit, day)} />
                 );
               })}
               <span className="share">

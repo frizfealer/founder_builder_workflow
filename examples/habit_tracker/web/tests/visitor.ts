@@ -2,6 +2,7 @@
 // its time zone, which the page sends with each request.
 import { randomInt } from "node:crypto";
 import { expect, inject } from "vitest";
+import type { ShownDay, Tracking } from "../lib/tracking";
 
 export type TodayView = {
   email: string | null;
@@ -12,7 +13,8 @@ export type TodayView = {
     name: string;
     colour: string;
     icon: string;
-    days: { date: string; done: boolean }[];
+    tracking: Tracking;
+    days: ShownDay[];
     weeks: { start: string; done: number }[];
     streak: { current: number; best: number };
     categories: string[];

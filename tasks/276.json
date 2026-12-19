@@ -18,10 +18,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 1538927,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-19",
-  "finished": "",
+  "finished": "2026-12-19",
   "summary": {
     "why": "You said on 2026-12-14 that without count habits the reference app is not really replicated. This is missing, not broken; if dropped, every habit stays yes or no.",
     "what": [
@@ -39,5 +42,67 @@
     "low": 435303,
     "high": 863684
   },
-  "draft_note": "Written by Claude in chat on 2026-12-19 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Written by Claude in chat on 2026-12-19 on the owner's word. Proposed: every field is a draft until the owner sets Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "Entering an amount sends the amount the user was shown; when the day has changed since, nothing is stored, the editor shows the new amount, and a second Save replaces it",
+      "rejected": "The last write wins",
+      "why": "The last write could lower an amount the user never saw.",
+      "would_change": "A rule in the spec for two open tabs."
+    },
+    {
+      "chosen": "RULING: HOLDS on line (6), saved in tasks/advice/276-2.md",
+      "rejected": "RULING: FAILS",
+      "why": "A tab that is behind is refused, every change of a day runs under a lock, and the second Save replaces an amount the user has been shown.",
+      "would_change": "A way to write a day that does not pass the same check."
+    },
+    {
+      "chosen": "Goals and amounts go up to 1,000,000,000,000, and decimals are written with a point: 5,25 is refused with a message",
+      "rejected": "No upper limit, and a guess at what a comma means",
+      "why": "The spec and the reference are silent, and both choices keep an amount from being stored as another than the one typed.",
+      "would_change": "A limit of yours, or a wish for decimal commas."
+    },
+    {
+      "chosen": "RULING: HOLDS on line (3), saved in tasks/advice/276-1.md",
+      "rejected": "RULING: FAILS",
+      "why": "Both choices follow the product's gap rule, and an amount that is not accepted is not stored and brings a message.",
+      "would_change": "A line in the spec on number formats or on the countries the product is for."
+    },
+    {
+      "chosen": "Every count and measure habit has a button Enter total or Enter amount on the main screen",
+      "rejected": "A long press on the round button",
+      "why": "The editor must always be reachable, and a long press is hard to find.",
+      "would_change": "If the button crowds the row."
+    },
+    {
+      "chosen": "In the form a new habit's goal starts empty and the tap setting starts at Add one",
+      "rejected": "A starting goal made up by the product",
+      "why": "Any number would be a guess at what the user wants.",
+      "would_change": "A default of yours."
+    },
+    {
+      "chosen": "An editor left open past midnight saves to the day it names, and the page says so",
+      "rejected": "Refuse the save",
+      "why": "The user meant the day the editor showed.",
+      "would_change": "If such a save should go to the new day."
+    },
+    {
+      "chosen": "Any partly filled day fills at least 8% of the ring",
+      "rejected": "4%, or the exact share",
+      "why": "At 4% the fill was only a faint mark in the picture at 360px, and an amount under 1% showed nothing.",
+      "would_change": "If small amounts should look different from each other on the ring."
+    },
+    {
+      "chosen": "While an amount is being saved, the editor is locked: Cancel and Escape do nothing until the answer comes",
+      "rejected": "Let the editor close and say afterwards that the amount was saved",
+      "why": "The user would have pressed Cancel on something that was then stored.",
+      "would_change": "If answers are so slow that the lock annoys."
+    },
+    {
+      "chosen": "The first review failed on two problems, and the one retry fixed them; the second review read the whole change again",
+      "rejected": "A review of the retry's lines only",
+      "why": "The first review had not passed the work, so nothing of it was settled.",
+      "would_change": "Nothing in this run."
+    }
+  ]
 }

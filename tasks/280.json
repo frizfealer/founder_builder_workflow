@@ -1,0 +1,69 @@
+{
+  "id": 280,
+  "title": "Habit tracker on a phone: habit names break inside a word, a day in the history view is 9 pixels wide, and Cancel in the habit form still works while the habit is being saved",
+  "item": "At 360px wide the main screen breaks a habit's name inside a word and its Edit button is 27px high; in the history view each day's button is 9px wide; and in the form that creates or edits a habit, Cancel and Escape still work while the request is on its way.",
+  "motivation": "The pictures of the pages that every check run saves show the first two, and two reviews named them on 2026-12-19 (tasks/reviews/271-1.md and 276-2.md). Task 276's builder found the third while it closed the same gap in the amount editor. Since build step 6 a tap on a past day opens the amount editor, so a day's button is used more than before.",
+  "notes": "Proposed by the manager from the reviews of tasks 271 and 276. None of it comes from task 276: the same layout and the same form were there before its branch. THE SPEC: section (b), row Platform, says every screen fits a small phone and every control is big enough to tap (owner, 2026-12-14). MEASURED 2026-12-19 at 360px, in small-tap-targets.txt of the pictures folder: a day's button in the history view is 9 by 44 px, Edit on the main screen is 44 by 27 px. THE PICTURES: today-360.png shows 'Rea / d 10 / pag / es'. THE FORM: task 276 gave ModalDialog in web/app/ an optional 'locked', which the amount editor uses while a save is on its way; the habit form can use the same. THE HISTORY VIEW keeps the look of version B, the 90-day sheet with one row per habit (owner, 2026-12-06): only the width of a day and of the name column changes on a narrow screen, and the sheet goes on scrolling inside its own box. The names and labels of the controls stay, since the scenarios' step code finds them by these. No paid call, nothing deployed.",
+  "depends_on": [
+    {
+      "id": 276,
+      "soft": false
+    },
+    {
+      "id": 277,
+      "soft": true
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) At 360px wide, a habit's name on the main screen breaks only between words, unless one word alone is wider than the whole row; pictures at 360px show it for 'Read 10 pages', 'Walk 20 minutes' and 'Water', with a count habit and a measure habit among the rows. (2) At 360px wide, each day's button in the history view is at least 24px wide and 44px high, and 'Edit' on the main screen is at least 44px high; the list small-tap-targets.txt of a run of the scenarios shows it. (3) No page scrolls sideways at 360px or 1280px, and at 1280px the main screen and the history view look as before, shown by pictures from before and after. (4) While the form that creates or edits a habit waits for the server's answer, Cancel and Escape do not close it, and the answer closes only the form it came from; a test of the product's own shows it and fails on the form as it was. (5) The names and labels of the controls are unchanged, and the change touches no file under examples/habit_tracker/features/ or examples/habit_tracker/scenarios/, and not spec.md.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "medium",
+  "tags": [
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-19",
+  "finished": "",
+  "outside_problems": [
+    {
+      "file": "examples/habit_tracker/web/app/look.css",
+      "problem": "At 360px wide the name of a habit on the main screen breaks inside a word, Edit is 27px high, and a day's button in the history view is 9px wide."
+    },
+    {
+      "file": "examples/habit_tracker/web/app/new-habit.tsx",
+      "problem": "Cancel and Escape close the habit form while its request is on its way, so a habit can be created or changed after the user cancelled."
+    }
+  ],
+  "summary": {
+    "why": "On a phone the main screen breaks habit names inside a word (\"Rea / d 10 / pag / es\"), and a day in the history view is 9 pixels wide, too thin to tap well, though a tap there now opens the amount editor. Both were seen in the test pictures of 2026-12-19, and your spec asks for controls big enough to tap. The third, Cancel still working while a habit is being saved, was found by reading the code; if dropped, all three stay as they are.",
+    "what": [
+      "On a phone, habit names break only between words.",
+      "On a phone, the days in the history view and the Edit button get big enough to tap.",
+      "Cancel no longer closes the habit form while the habit is being saved."
+    ],
+    "outcome": "The main screen reads well on your phone, and you can tap the day you mean in the history view.",
+    "scope": "The look of two screens at phone width, and the form that creates or edits a habit. On a desktop nothing looks different, and no rule, stored data or scenario changes. Fewer days fit on a phone's screen at once; you scroll the sheet sideways for the others, as today.",
+    "risk": "Low. The scenarios and the pictures run before the merge, and reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. A guess of 377,289 to 866,675 agent tokens, the middle half of the 64 finished tasks tagged examples from 150 on (median 621,262)."
+  },
+  "token_guess": {
+    "low": 377289,
+    "high": 866675
+  },
+  "draft_note": "Drafted by the manager on 2026-12-19 from the runs of tasks 271 and 276. Every field is a draft until the owner sets Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "A day's button in the history view is at least 24px wide on a phone",
+      "rejected": "44px wide, the size of the other controls",
+      "why": "At 44px about four days would fit on the screen, and 24px is the least size the web accessibility guidelines (WCAG 2.2, level AA) name.",
+      "would_change": "If you would rather have larger days and scroll more."
+    }
+  ]
+}

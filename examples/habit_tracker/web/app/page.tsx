@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { categoriesInUse, habitsIn, type Category } from "../lib/categories";
 import { FREE_ACTIVE_HABITS } from "../lib/full-version";
 import type { ActiveChoice, HabitDays, TodayView } from "../lib/habits";
+import { editedDay, useAmountEditor } from "./amount-editor";
 import { CategoryFilter, orderOfAll } from "./categories";
 import { checkInToday, DayEnded, NowReadOnly } from "./check-in";
 import { ChooseHabitsDialog } from "./choose-habits";
@@ -12,10 +13,10 @@ import { awaitsPayment, habitIsReadOnly, overFreeLimit, Refused, send, useMessag
 import { ConfirmDialog } from "./confirm";
 import { EditHabitDialog } from "./edit-habit";
 import { OfferDialog } from "./full-version";
-import { NewHabitDialog, type CategoryChoices, type HabitAsked } from "./new-habit";
+import { NewHabitDialog, trackingToAsk, type CategoryChoices, type HabitAsked } from "./new-habit";
 import { ReadOnlyWarning } from "./read-only-warning";
 import { SignInScreen } from "./sign-in";
-import { dayText, doneToday, TodaysHabits } from "./todays-habits";
+import { dayOfToday, dayText, doneToday, TodaysHabits } from "./todays-habits";
 
 // The list of today's habits, or the choice to sign in when no one is signed in. It shows only what the server
 // answered and holds no rule: "today" and every day's state come from GET /api/today, and a tap shows its result only
@@ -43,6 +44,16 @@ export default function TodayPage() {
   // The name of the category chosen above the list, or null for "All".
   const [chosenCategory, setChosenCategory] = useState<string | null>(null);
   const [message, setMessage] = useMessage();
+
+  const amounts = useAmountEditor({
+    load: () => send<TodayView>("GET", "/api/today"),
+    show: setView,
+    say: setMessage,
+    signedOut: () => {
+      setView(null);
+      setSignedOut(true);
+    },
+  });
 
   useEffect(() => {
     send<TodayView>("GET", "/api/today").then(setView, (error) => {
@@ -95,8 +106,14 @@ export default function TodayPage() {
   if (loadFailed) return <main><p>Today&apos;s habits could not be loaded. Reload the page to try again.</p></main>;
   if (!view) return <main><p>Loading…</p></main>;
 
-  function tap(habitId: string, done: boolean) {
-    save(() => checkInToday(habitId, view!.today, done), "The check-in was not saved. Please try again.");
+  function tap(habit: HabitDays) {
+    const asked = habit.tracking.mode === "yes-or-no" ? { done: !doneToday(habit) } : { addOne: true as const };
+    save(() => checkInToday(habit.id, view!.today, asked), "The check-in was not saved. Please try again.");
+  }
+
+  function enterAmount(habit: HabitDays) {
+    const day = editedDay(habit, dayOfToday(habit), view!.today);
+    if (day) amounts.open(day);
   }
 
   function saveTimeZone(event: FormEvent<HTMLFormElement>) {
@@ -149,9 +166,9 @@ export default function TodayPage() {
   }
 
   /**
-   * Saves the habit's name, colour and icon, then its categories, each by its own endpoint. The first refuses a name
-   * before anything is saved. If the second fails after it, the list shows what was saved and the form says that the
-   * categories were not; saving again sends both again, which ends the same.
+   * Saves the habit's name, colour, icon, goal, unit and "on tap" setting, then its categories, each by its own
+   * endpoint. The first refuses a name or a goal before anything is saved. If the second fails after it, the list shows
+   * what was saved and the form says that the categories were not; saving again sends both again, which ends the same.
    */
   async function saveEdit({ categories, ...choices }: HabitAsked): Promise<string | null> {
     const habitId = editing!.id;
@@ -164,7 +181,8 @@ export default function TodayPage() {
     // Refused, failed, or the sign-in has ended (fromForm answers null then too): the categories are not sent.
     if (!looksSaved) return lookProblem;
     const problem = await fromForm(() => send<TodayView>("PUT", `/api/habits/${habitId}/categories`, { categories }),
-      "The name, colour and icon were saved, but the categories were not");
+      choices.tracking.mode === "yes-or-no" ? "The name, colour and icon were saved, but the categories were not"
+        : "The habit was saved, but its categories were not");
     if (problem === null) setEditing(null);
     return problem;
   }
@@ -269,7 +287,7 @@ export default function TodayPage() {
       )}
       {inUse.length > 0 && <CategoryFilter inUse={inUse} chosen={category} choose={setChosenCategory} />}
       <TodaysHabits habits={category === null ? view.habits : habitsIn(view.habits, category)} saving={saving} tap={tap}
-        edit={setEditing} archive={setArchiving} reorder={reorder} newHabitButton={newHabitButton} />
+        enterAmount={enterAmount} edit={setEditing} archive={setArchiving} reorder={reorder} newHabitButton={newHabitButton} />
       <p className="status" role="status">{message}</p>
       <footer className="account">
         {view.email !== null && (
@@ -287,8 +305,9 @@ export default function TodayPage() {
         </form>
       </footer>
       <NewHabitDialog open={creating} choices={choices} create={create} onClose={() => setCreating(false)} />
-      <EditHabitDialog habit={editing} choices={choices} save={saveEdit} archive={archive}
+      <EditHabitDialog habit={editing && { ...editing, tracking: trackingToAsk(editing.tracking) }} choices={choices} save={saveEdit} archive={archive}
         onClose={() => setEditing(null)} />
+      {amounts.editor}
       <ConfirmDialog question={archiving && `Archive ${archiving.name}? It keeps its days. On the free version you can `
         + `restore it once you have fewer than ${FREE_ACTIVE_HABITS} active habits.`}
         confirmLabel="Archive" busy={saving} confirm={() => archiveReadOnly(archiving!)}

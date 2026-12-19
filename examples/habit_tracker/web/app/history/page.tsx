@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { HistoryView } from "../../lib/habits";
+import { editedDay, useAmountEditor } from "../amount-editor";
 import { habitIsReadOnly, Refused, send, useMessage } from "../client";
 import { HistorySheet } from "../history-sheet";
 import { SignInScreen } from "../sign-in";
@@ -10,7 +11,8 @@ import { SignInScreen } from "../sign-in";
 // The history view (use cases 3 and 4; spec.md, "Build step 3, slice 2"), a page of its own that the link "History" on
 // the main screen opens and the link "Today" leaves. It shows only what the server answered and holds no rule: the days
 // of a page, how far it steps and which days can be changed come from GET /api/history (rule 4), and a tap on a day
-// shows its result only once the server has stored it (rule 12).
+// shows its result only once the server has stored it (rule 12). A tap on a day of a habit tracked by count or by measure
+// opens the amount editor for that day (spec.md, "Build step 6", point 1).
 
 /** Thrown by a tap on a day the server no longer lets change, with the page to show instead and what to say of it. */
 class NoLongerChanges extends Error {
@@ -38,6 +40,17 @@ export default function HistoryPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useMessage();
+
+  const amounts = useAmountEditor({
+    // Opened only from a page shown, so there is one to load again.
+    load: () => historyEnding(endOf(view!)),
+    show: setView,
+    say: setMessage,
+    signedOut: () => {
+      setView(null);
+      setSignedOut(true);
+    },
+  });
 
   useEffect(() => {
     historyEnding().then(setView, (error) => {
@@ -115,11 +128,18 @@ export default function HistoryPage() {
           Later 90 days
         </button>
       </div>
-      <HistorySheet view={view} saving={saving} mark={mark} />
+      <HistorySheet view={view} saving={saving} tap={(habit, day) => {
+        const edited = editedDay(habit, day, view.today);
+        if (edited) amounts.open(edited);
+        else mark(habit.id, day.date, !day.done);
+      }} />
       <p className="foot">
         A stroke is a day done, a dot a day not done. The shaded column is today. Tap a day to mark it done, and tap it
         again to clear it.
+        {view.habits.some((habit) => habit.tracking.mode !== "yes-or-no") && " A short pale stroke is a day with an amount "
+          + "below the goal. For a habit with an amount, a tap opens the day's amount."}
       </p>
+      {amounts.editor}
       <p className="status" role="status">{message}</p>
     </main>
   );

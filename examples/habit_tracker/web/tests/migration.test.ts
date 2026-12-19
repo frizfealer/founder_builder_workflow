@@ -1,6 +1,7 @@
 // The migrations that change stored habits, each on a database that holds what the live database holds before it:
 // habits made before habits had a look (migrations/1797120000000_habit-looks.sql), and habits made before their
-// creation was stored (migrations/1797465600000_habit-creation.sql), with their check-ins. Each runs as Render runs it
+// creation was stored (migrations/1797465600000_habit-creation.sql), with their check-ins; and the one that gives every
+// habit a way it is tracked (migrations/1797724800000_tracking.sql). Each runs as Render runs it
 // before a deploy, by `npm run migrate` (render.yaml), on a fresh database of its own (AD-4).
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -14,6 +15,7 @@ const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MIGRATIONS_BEFORE_LOOKS = 2;
 /** How many come before the one that stores a habit's creation: those two, looks, archived habits and categories. */
 const MIGRATIONS_BEFORE_CREATION = 5;
+const MIGRATIONS_BEFORE_TRACKING = 8;
 
 let fresh: Awaited<ReturnType<typeof startFreshDatabase>>;
 let database: pg.Pool;
@@ -107,6 +109,29 @@ describe("the migration that stores when each habit was created", () => {
     expect(fixed.rows).toEqual([{ created_at: expect.any(Date), creation_order: 1 }]);
     expect(fixed.rows[0].created_at.getTime()).toBeGreaterThanOrEqual(migratedFrom);
     expect((await database.query(looks)).rows).toEqual(habitsBefore);
+    expect((await database.query("SELECT * FROM day_records ORDER BY habit_id, day")).rows).toEqual(recordsBefore);
+  });
+});
+
+describe("the migration that stores how each habit is tracked", () => {
+  test("test_every_habit_already_stored_is_yes_or_no_and_nothing_stored_changes", async () => {
+    migrate(String(MIGRATIONS_BEFORE_TRACKING));
+    expect((await database.query("SELECT name FROM pgmigrations ORDER BY id")).rows.at(-1).name)
+      .toBe("1797638400000_chosen-habits");
+    await database.query(
+      `INSERT INTO habits (account_id, name, colour, icon, position, created_at, creation_order, archived)
+       SELECT account_id, 'Walk', 'blue', 'shoe', 2, now(), 2, true FROM habits`);
+    await database.query(
+      `INSERT INTO day_records (habit_id, day, amount)
+       SELECT id, day, 1 FROM habits, unnest('{2026-12-10,2026-12-11}'::date[]) AS day`);
+    const habitsBefore = (await database.query("SELECT * FROM habits ORDER BY id")).rows;
+    const recordsBefore = (await database.query("SELECT * FROM day_records ORDER BY habit_id, day")).rows;
+    expect([habitsBefore.length, recordsBefore.length]).toEqual([2, 4]);
+
+    migrate();
+
+    expect((await database.query("SELECT * FROM habits ORDER BY id")).rows)
+      .toEqual(habitsBefore.map((habit) => ({ ...habit, tracking: "yes-or-no", goal: "1", unit: null, on_tap: null })));
     expect((await database.query("SELECT * FROM day_records ORDER BY habit_id, day")).rows).toEqual(recordsBefore);
   });
 });

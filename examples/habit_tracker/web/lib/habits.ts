@@ -10,10 +10,11 @@ import {
 import { FREE_ACTIVE_HABITS, type AccountVersion } from "./full-version";
 import { COLOURS, DRAWN_ICONS, isColour, isIcon, type Colour, type Icon } from "./habit-looks";
 import { streaksOf, type Streaks } from "./streaks";
+import { amountFrom, trackingFrom, type ShownDay, type Tracking } from "./tracking";
 
 // The Habit rules (architecture notes): what the page sees of an account's habits; creating, editing, archiving,
-// restoring, deleting and ordering a habit; and every write of a day. They take "today" from the Clock (AD-5). Every
-// habit is tracked as yes or no. An archived habit is in the list of archived habits only, not in the list of today's
+// restoring, deleting and ordering a habit; and every write of a day. They take "today" from the Clock (AD-5). How a
+// habit is tracked, and which goals and amounts that takes, is lib/tracking.ts's. An archived habit is in the list of archived habits only, not in the list of today's
 // habits nor in the history view (use case 6; spec.md, "Build step 3, slice 4"). A habit is in any number of categories,
 // ready-made or the account's own (use case 13; spec.md, "Build step 3, slice 5"); an archived habit keeps them.
 //
@@ -35,15 +36,16 @@ const NAME_MAX_CHARACTERS = 50;
 export type HabitLook = { id: string; name: string; colour: Colour; icon: Icon };
 
 type Readable = { readOnly: boolean };
+type Tracked = { tracking: Tracking };
 
 /**
- * One habit as the page shows it: its last SHOWN_DAYS days, oldest first and ending today; its last SHOWN_WEEKS
+ * One habit as the page shows it: how it is tracked; its last SHOWN_DAYS days, oldest first and ending today; its last SHOWN_WEEKS
  * weeks, oldest first and ending with the week of today, each with the number of its days done so far (0 to 7); and its
  * current and best streak, counted from every day stored; and the names of the categories it is in, in the order of the
  * account's categories.
  */
-export type HabitDays = HabitLook & Readable & {
-  days: { date: Day; done: boolean }[];
+export type HabitDays = HabitLook & Tracked & Readable & {
+  days: ShownDay[];
   weeks: { start: Day; done: number }[];
   streak: Streaks;
   categories: string[];
@@ -74,11 +76,42 @@ function changeableDays(today: Day): { oldest: Day; newest: Day } {
 }
 
 /** The account's habits that are not archived, or with `archived` those that are, in the order of its list. */
-async function habitsOf(account: Account, { archived = false } = {}): Promise<HabitLook[]> {
+async function habitsOf(account: Account, { archived = false } = {}): Promise<(HabitLook & Tracked)[]> {
   const { rows } = await db().query(
-    "SELECT id, name, colour, icon FROM habits WHERE account_id = $1 AND archived = $2 ORDER BY position",
+    `SELECT id, name, colour, icon, ${TRACKING_COLUMNS} FROM habits
+      WHERE account_id = $1 AND archived = $2 ORDER BY position`,
     [account.id, archived]);
-  return rows;
+  return rows.map((row) => ({
+    id: row.id, name: row.name, colour: row.colour, icon: row.icon, tracking: storedTracking(row),
+  }));
+}
+
+const TRACKING_COLUMNS = "tracking, goal, unit, on_tap";
+
+function storedTracking(row: { tracking: Tracking["mode"]; goal: string; unit: string; on_tap: "add-one" | "enter-total" }): Tracking {
+  switch (row.tracking) {
+    case "yes-or-no":
+      return { mode: "yes-or-no" };
+    case "count":
+      return { mode: "count", goal: Number(row.goal), onTap: row.on_tap };
+    case "measure":
+      return { mode: "measure", goal: Number(row.goal), unit: row.unit };
+  }
+}
+
+/**
+ * What `tracking` stores in TRACKING_COLUMNS, in their order. Why a yes-or-no habit has the goal 1 is in
+ * migrations/1797724800000_tracking.sql.
+ */
+function trackingValues(tracking: Tracking): [string, number, string | null, string | null] {
+  switch (tracking.mode) {
+    case "yes-or-no":
+      return [tracking.mode, 1, null, null];
+    case "count":
+      return [tracking.mode, tracking.goal, null, tracking.onTap];
+    case "measure":
+      return [tracking.mode, tracking.goal, tracking.unit, null];
+  }
 }
 
 /**
@@ -103,21 +136,32 @@ async function readOnlyHabits(client: Pool | PoolClient, account: Account): Prom
   return { ids: new Set(rows.map((row) => row.id)), version, chosen };
 }
 
-/** The days each habit of the account is done from `first` to `last`, or up to `last` when `first` is null. */
-async function doneDays(
-  account: Account, first: Day | null, last: Day,
-): Promise<(habitId: string) => ReadonlySet<Day>> {
+/** The days a habit has an amount on, each with it, and those of them that are done (rule 5a). */
+type StoredDays = { amounts: ReadonlyMap<Day, number>; done: ReadonlySet<Day> };
+
+/**
+ * The stored days of each habit of the account from `first` to `last`, or up to `last` when `first` is null. Whether a
+ * day is done is told here, from the habit's goal as it is now, so a changed goal counts every day again (rule 6).
+ */
+async function storedDays(account: Account, first: Day | null, last: Day): Promise<(habitId: string) => StoredDays> {
   const { rows } = await db().query(
-    `SELECT r.habit_id, to_char(r.day, 'YYYY-MM-DD') AS day
+    `SELECT r.habit_id, to_char(r.day, 'YYYY-MM-DD') AS day, r.amount, r.amount >= h.goal AS done
        FROM day_records r JOIN habits h ON h.id = r.habit_id
       WHERE h.account_id = $1 AND ($2::date IS NULL OR r.day >= $2) AND r.day <= $3`,
     [account.id, first, last]);
-  const done = new Map<string, Set<Day>>();
+  const stored = new Map<string, { amounts: Map<Day, number>; done: Set<Day> }>();
   for (const row of rows) {
-    if (!done.has(row.habit_id)) done.set(row.habit_id, new Set());
-    done.get(row.habit_id)!.add(row.day);
+    if (!stored.has(row.habit_id)) stored.set(row.habit_id, { amounts: new Map(), done: new Set() });
+    const days = stored.get(row.habit_id)!;
+    days.amounts.set(row.day, Number(row.amount));
+    if (row.done) days.done.add(row.day);
   }
-  return (habitId) => done.get(habitId) ?? new Set();
+  return (habitId) => stored.get(habitId) ?? { amounts: new Map(), done: new Set() };
+}
+
+function shownDay({ mode }: Tracking, { amounts, done }: StoredDays, date: Day): ShownDay {
+  if (mode === "yes-or-no") return { date, done: done.has(date) };
+  return { date, done: done.has(date), amount: amounts.get(date) ?? 0 };
 }
 
 /** The days from `first` to `last`, oldest first. */
@@ -161,7 +205,7 @@ export async function todayView(account: Account): Promise<TodayView> {
   const habits = await habitsOf(account);
   const readOnly = await readOnlyHabits(db(), account);
   // Every day stored, not only those shown: the best streak may lie further back than the week bars.
-  const doneOf = await doneDays(account, null, last);
+  const daysOf = await storedDays(account, null, last);
   const categories = await categoriesOf(account);
   const categoriesOfHabit = await categoriesOfHabits(account, categories);
   const days = daysFrom(firstDay, last);
@@ -171,16 +215,16 @@ export async function todayView(account: Account): Promise<TodayView> {
     today: last,
     timeZone: account.timeZone,
     habits: habits.map((habit) => {
-      const done = doneOf(habit.id);
+      const stored = daysOf(habit.id);
       return {
         ...habit,
         readOnly: readOnly.ids.has(habit.id),
-        days: days.map((date) => ({ date, done: done.has(date) })),
+        days: days.map((date) => shownDay(habit.tracking, stored, date)),
         weeks: weeks.map((start) => ({
           start,
-          done: daysFrom(start, addDays(start, 6)).filter((date) => done.has(date)).length,
+          done: daysFrom(start, addDays(start, 6)).filter((date) => stored.done.has(date)).length,
         })),
-        streak: streaksOf(done, last),
+        streak: streaksOf(stored.done, last),
         categories: categoriesOfHabit(habit.id),
       };
     }),
@@ -212,7 +256,7 @@ export type HistoryView = {
   last: Day;
   earlier: Day | null;
   later: Day | null;
-  habits: (HabitLook & Readable & { days: { date: Day; done: boolean }[] })[];
+  habits: (HabitLook & Tracked & Readable & { days: ShownDay[] })[];
 };
 
 /**
@@ -230,7 +274,7 @@ export async function historyView(account: Account, end?: Day): Promise<HistoryV
   const laterEnd = addDays(last, HISTORY_PAGE_DAYS);
   const habits = await habitsOf(account);
   const readOnly = await readOnlyHabits(db(), account);
-  const doneOf = await doneDays(account, first, last);
+  const daysOf = await storedDays(account, first, last);
   const days = daysFrom(first, last);
   return {
     today: now,
@@ -239,9 +283,11 @@ export async function historyView(account: Account, end?: Day): Promise<HistoryV
     earlier: first > oldest ? addDays(first, -1) : null,
     later: last < newest ? (laterEnd > newest ? newest : laterEnd) : null,
     habits: habits.map((habit) => {
-      const done = doneOf(habit.id);
+      const stored = daysOf(habit.id);
       return {
-        ...habit, readOnly: readOnly.ids.has(habit.id), days: days.map((date) => ({ date, done: done.has(date) })),
+        ...habit,
+        readOnly: readOnly.ids.has(habit.id),
+        days: days.map((date) => shownDay(habit.tracking, stored, date)),
       };
     }),
   };
@@ -268,17 +314,33 @@ export function habitChoicesFrom(body: Record<string, unknown> | undefined): Hab
   return { name, colour, icon };
 }
 
-const EDITABLE = ["name", "colour", "icon"];
+const EDITABLE = ["name", "colour", "icon", "tracking"];
+const ONLY_LOOKS_CHANGE = "only a habit's name, colour and icon can be changed";
 
 /**
- * Checks what a request asks an edit of a habit to change: its name, colour and icon, all three, and nothing else. The
- * tracking mode is fixed when the habit is created (rule 5c), so a request that names anything more is refused whole.
+ * What a request asks an edit of a habit to change: its name, colour and icon, all three, and `tracking`, when the
+ * request gives it, not checked yet: what it may be hangs on how the habit is tracked (changedTracking).
  */
-export function editFrom(body: Record<string, unknown> | undefined): HabitChoices | { refused: string } {
-  if (Object.keys(body ?? {}).some((key) => !EDITABLE.includes(key))) {
-    return { refused: "only a habit's name, colour and icon can be changed" };
-  }
-  return habitChoicesFrom(body);
+export type HabitEdit = HabitChoices & { tracking?: unknown };
+
+/** Checks an edit's name, colour and icon. A request that names anything more, but for `tracking`, is refused whole. */
+export function editFrom(body: Record<string, unknown> | undefined): HabitEdit | { refused: string } {
+  if (Object.keys(body ?? {}).some((key) => !EDITABLE.includes(key))) return { refused: ONLY_LOOKS_CHANGE };
+  const choices = habitChoicesFrom(body);
+  return "refused" in choices ? choices : { ...choices, tracking: body?.tracking };
+}
+
+/**
+ * How a habit tracked as `stored` is tracked once an edit asks for `asked`: the same mode, which is fixed when the habit
+ * is created (rule 5c), with the goal, unit and "on tap" setting asked; or why that is refused.
+ */
+function changedTracking(stored: Tracking, asked: unknown): Tracking | { refused: string } {
+  if (asked === undefined) return stored;
+  const mode = typeof asked === "object" && asked !== null && "mode" in asked ? asked.mode : undefined;
+  if (mode === stored.mode) return trackingFrom(asked);
+  return {
+    refused: stored.mode === "yes-or-no" ? ONLY_LOOKS_CHANGE : "a habit's tracking mode is fixed when it is created",
+  };
 }
 
 /**
@@ -292,16 +354,21 @@ export function categoryNamesFrom(value: unknown): string[] | { refused: string 
   return value.map((name) => name.trim());
 }
 
-/** A habit as a request asks to create it: its name, colour and icon, and the names of its categories, maybe none. */
-export type NewHabit = HabitChoices & { categories: string[] };
+export type NewHabit = HabitChoices & Tracked & { categories: string[] };
 
-/** Checks a request to create a habit: its choices by habitChoicesFrom, and `categories`, which may be left out. */
+/**
+ * Checks a request to create a habit: its choices by habitChoicesFrom; `tracking` by trackingFrom, yes or no when left
+ * out; and `categories`, which may be left out.
+ */
 export function newHabitFrom(body: Record<string, unknown> | undefined): NewHabit | { refused: string } {
   const choices = habitChoicesFrom(body);
   if ("refused" in choices) return choices;
   const categories = body?.categories === undefined ? [] : categoryNamesFrom(body.categories);
   if ("refused" in categories) return categories;
-  return { ...choices, categories };
+  const tracking: ReturnType<typeof trackingFrom> =
+    body?.tracking === undefined ? { mode: "yes-or-no" } : trackingFrom(body.tracking);
+  if ("refused" in tracking) return tracking;
+  return { ...choices, tracking, categories };
 }
 
 /**
@@ -374,11 +441,12 @@ export async function createHabit(account: Account, habit: NewHabit): Promise<Ha
     const refs = await categoryRefs(client, account, habit.categories);
     if ("refused" in refs) return { ok: false, reason: "no-such-category", refused: refs.refused };
     const { rows } = await client.query(
-      `INSERT INTO habits (account_id, name, colour, icon, position, created_at, creation_order)
-       SELECT $1, $2, $3, $4, COALESCE(MIN(position), 1) - 1, $5::timestamptz, COALESCE(MAX(creation_order), 0) + 1
+      `INSERT INTO habits (account_id, name, colour, icon, position, created_at, creation_order, ${TRACKING_COLUMNS})
+       SELECT $1, $2, $3, $4, COALESCE(MIN(position), 1) - 1, $5::timestamptz, COALESCE(MAX(creation_order), 0) + 1,
+              $6, $7::numeric, $8, $9
          FROM habits WHERE account_id = $1
        RETURNING id`,
-      [account.id, habit.name, habit.colour, habit.icon, now()]);
+      [account.id, habit.name, habit.colour, habit.icon, now(), ...trackingValues(habit.tracking)]);
     await putInCategories(client, rows[0].id, refs);
     return { ok: true };
   });
@@ -457,30 +525,43 @@ export type HabitChange = { ok: true } | { ok: false; reason: HabitRefusal };
 /** A change refused because it names a category the account does not have; `refused` is the message saying which. */
 export type NoSuchCategory = { ok: false; reason: "no-such-category"; refused: string };
 
+/** A change refused because the habit, as it is tracked, does not take what was asked; `refused` is the message. */
+export type NotAccepted = { ok: false; reason: "not-accepted"; refused: string };
+
 /**
- * Runs `change`, a check-in or an edit of the account's habit, in a transaction, and gives its answer. Refused, with
- * `change` not run, when the account has no such habit, or the habit is archived or read-only.
+ * Runs `change`, a check-in or an edit of the account's habit, in a transaction, with how the habit is tracked, and
+ * gives its answer. Refused, with `change` not run, when the account has no such habit, or the habit is archived or
+ * read-only. Two changes of one account's habits run one after the other, so `change` may read a day and then write it.
  */
 async function changeHabit<Answer>(
-  account: Account, habitId: string, change: (client: PoolClient) => Promise<Answer>,
+  account: Account, habitId: string, change: (client: PoolClient, tracking: Tracking) => Promise<Answer>,
 ): Promise<Answer | { ok: false; reason: "no-such-habit" | "archived" | "read-only" }> {
   return transaction(async (client) => {
     await lockHabitList(client, account);
     const { rows: [habit] } = await client.query(
-      "SELECT id, archived FROM habits WHERE id = $1 AND account_id = $2 FOR UPDATE", [habitId, account.id]);
+      `SELECT id, archived, ${TRACKING_COLUMNS} FROM habits WHERE id = $1 AND account_id = $2 FOR UPDATE`,
+      [habitId, account.id]);
     if (!habit) return { ok: false, reason: "no-such-habit" };
     if (habit.archived) return { ok: false, reason: "archived" };
     // The id as it is stored: the one asked may be written in capitals.
     if ((await readOnlyHabits(client, account)).ids.has(habit.id)) return { ok: false, reason: "read-only" };
-    return change(client);
+    return change(client, storedTracking(habit));
   });
 }
 
-/** Gives a habit the name, colour and icon asked; it keeps its place and its days (use case 6). */
-export async function editHabit(account: Account, habitId: string, choices: HabitChoices): Promise<HabitChange> {
-  return changeHabit<HabitChange>(account, habitId, async (client) => {
-    await client.query("UPDATE habits SET name = $2, colour = $3, icon = $4 WHERE id = $1",
-      [habitId, choices.name, choices.colour, choices.icon]);
+/**
+ * Gives a habit the name, colour and icon asked, and the goal, unit and "on tap" setting when they are asked; it keeps
+ * its place, its days and their amounts (use case 6). A tracking its mode does not take changes nothing.
+ */
+export async function editHabit(
+  account: Account, habitId: string, edit: HabitEdit,
+): Promise<HabitChange | NotAccepted> {
+  return changeHabit<HabitChange | NotAccepted>(account, habitId, async (client, stored) => {
+    const tracking = changedTracking(stored, edit.tracking);
+    if ("refused" in tracking) return { ok: false, reason: "not-accepted", refused: tracking.refused };
+    await client.query(
+      `UPDATE habits SET name = $2, colour = $3, icon = $4, (${TRACKING_COLUMNS}) = ($5, $6::numeric, $7, $8) WHERE id = $1`,
+      [habitId, edit.name, edit.colour, edit.icon, ...trackingValues(tracking)]);
     return { ok: true };
   });
 }
@@ -609,7 +690,8 @@ export async function deleteHabit(account: Account, habitId: string): Promise<Ha
 export type ArchivedView = { habits: HabitLook[] };
 
 export async function archivedView(account: Account): Promise<ArchivedView> {
-  return { habits: await habitsOf(account, { archived: true }) };
+  const habits = await habitsOf(account, { archived: true });
+  return { habits: habits.map(({ id, name, colour, icon }) => ({ id, name, colour, icon })) };
 }
 
 /**
@@ -639,31 +721,81 @@ export async function reorderHabits(
   });
 }
 
+/**
+ * What a request asks of a habit's day. Of a yes-or-no habit: that it is done or not. Of a count: one more than the
+ * server holds. Of a count or a measure: the amount `amount`, 0 to clear the day, in place of `was`, the amount the
+ * user was shown for that day, 0 for none.
+ */
+export type AskedDay = { done: boolean } | { addOne: true } | { amount: unknown; was: unknown };
+
+/** Checks that a request asks exactly one of the three things of a day; the amounts are checked by changeDay. */
+export function askedDayFrom(body: Record<string, unknown> | undefined): AskedDay | { refused: string } {
+  const { done, addOne, amount, was } = body ?? {};
+  const asked = [done, addOne, amount].filter((value) => value !== undefined);
+  if (asked.length === 1) {
+    if (typeof done === "boolean") return { done };
+    if (addOne === true) return { addOne };
+    if (amount !== undefined && was !== undefined) return { amount, was };
+  }
+  return {
+    refused: 'the body must be { "done": true }, { "done": false }, { "addOne": true }, '
+      + 'or { "amount": <the new amount>, "was": <the amount shown before> }',
+  };
+}
+
+type AmountChanged = { ok: false; reason: "amount-changed" };
+
+/** The amount a day holding `stored` has once `asked` is done to it, or why a habit tracked so does not take it. */
+function amountAfter(tracking: Tracking, stored: number, asked: AskedDay): number | NotAccepted | AmountChanged {
+  const notAccepted = (refused: string): NotAccepted => ({ ok: false, reason: "not-accepted", refused });
+  if (tracking.mode === "yes-or-no") {
+    return "done" in asked ? Number(asked.done) : notAccepted("a yes-or-no habit takes done or not done, and no amount");
+  }
+  if ("done" in asked) return notAccepted("a habit tracked by count or by measure takes an amount, not done");
+  if ("addOne" in asked && tracking.mode !== "count") return notAccepted("only a count takes one more");
+  const amount = amountFrom(tracking, "addOne" in asked ? stored + 1 : asked.amount);
+  if (typeof amount !== "number") return notAccepted(amount.refused);
+  if ("addOne" in asked) return amount;
+  const was = amountFrom(tracking, asked.was);
+  if (typeof was !== "number") return notAccepted('"was" is the amount the user was shown, 0 for none');
+  return was === stored || amount === stored ? amount : { ok: false, reason: "amount-changed" };
+}
+
 export type DayChange =
   | { ok: true }
+  | NotAccepted
+  | AmountChanged
   | { ok: false; reason: "no-such-habit" | "archived" | "read-only" | "out-of-reach" | "no-longer-today" };
 
 /**
- * Marks a habit done or not done on a day, through the one write of a day's record (AD-6): done stores amount 1,
- * creating the record or keeping the one there, so a tab that is behind never undoes a check-in (rule 5); not done
- * removes it. Any day from one year before today to today can change, days before the habit was created included, and
- * no other (rule 4): "out-of-reach". With `forToday`, a tap on the list of today's habits for the day it showed as
- * today, only that day can change, and once it has ended nothing is stored: "no-longer-today". An archived habit's
- * days cannot change until it is restored: "archived"; nor can a read-only habit's: "read-only".
+ * Changes a habit's day as asked, through the one write of a day's record (AD-6): an amount creates the record or
+ * updates it, and 0, or not done, removes it. A yes-or-no habit's done stores 1. So that no request loses or lowers an
+ * amount another one stored (rule 5): done on a day done keeps it; one more is added to what is stored by now; and an
+ * amount is stored only while the day still holds the amount the user was shown, or already the one asked, as when a
+ * request is sent again: otherwise "amount-changed".
+ *
+ * Any day from one year before today to today can change, days before the habit was created included, and no other
+ * (rule 4): "out-of-reach". With `forToday`, a tap on the list of today's habits for the day it showed as today, only
+ * that day can change, and once it has ended nothing is stored: "no-longer-today". An archived habit's days cannot
+ * change until it is restored: "archived"; nor can a read-only habit's: "read-only".
  */
-export async function setDone(
-  account: Account, habitId: string, date: Day, done: boolean, { forToday = false } = {},
+export async function changeDay(
+  account: Account, habitId: string, date: Day, asked: AskedDay, { forToday = false } = {},
 ): Promise<DayChange> {
   const now = today(account.timeZone);
   const { oldest, newest } = changeableDays(now);
   if (date < oldest || date > newest) return { ok: false, reason: "out-of-reach" };
   if (forToday && date !== now) return { ok: false, reason: "no-longer-today" };
-  return changeHabit<DayChange>(account, habitId, async (client) => {
-    if (done) {
+  return changeHabit<DayChange>(account, habitId, async (client, tracking) => {
+    const { rows: [record] } = await client.query(
+      "SELECT amount FROM day_records WHERE habit_id = $1 AND day = $2", [habitId, date]);
+    const amount = amountAfter(tracking, record ? Number(record.amount) : 0, asked);
+    if (typeof amount !== "number") return amount;
+    if (amount > 0) {
       await client.query(
-        `INSERT INTO day_records (habit_id, day, amount) VALUES ($1, $2, 1)
+        `INSERT INTO day_records (habit_id, day, amount) VALUES ($1, $2, $3)
          ON CONFLICT (habit_id, day) DO UPDATE SET amount = EXCLUDED.amount`,
-        [habitId, date]);
+        [habitId, date, amount]);
     } else {
       await client.query("DELETE FROM day_records WHERE habit_id = $1 AND day = $2", [habitId, date]);
     }
