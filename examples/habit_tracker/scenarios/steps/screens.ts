@@ -339,10 +339,10 @@ export class TodayScreen {
 
   /**
    * Tries to create a habit through the dialog "New habit", choosing a colour, an icon and how it is tracked only when
-   * given, and waits for the server's answer. Gives back the alert saying why the habit was refused, or undefined once the dialog has closed:
-   * the habit is then created, or, when the user had as many active habits as the free version allows, it is not and
-   * the offer to pay opens (test-handover.md, "Creating a habit through the page"). Telling those two apart is left to
-   * the Then steps.
+   * given, and waits for the server's answer. Gives back the alert saying why the habit was refused, or undefined once
+   * the dialog has closed: the habit is then created, or, when the user had as many active habits as the free version
+   * allows, it is not and the offer to pay opens (test-handover.md, "Creating a habit through the page"). Telling those
+   * two apart is left to the Then steps.
    */
   async tryToCreateHabit(
     name: string,

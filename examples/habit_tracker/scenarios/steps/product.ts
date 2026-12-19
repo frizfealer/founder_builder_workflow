@@ -209,11 +209,11 @@ export class UserApi {
     await this.call('POST', '/api/habits', { name, colour, icon: 'book', tracking });
   }
 
-  /** The habit's settings as a count or a measure, and the amount it holds today. */
-  async trackedHabit(name: string): Promise<{ id: string; tracking: Tracking; amountToday: number }> {
+  /** How the count or the measure is tracked, and the amount it holds today. */
+  async trackedHabit(name: string): Promise<{ tracking: Tracking; amountToday: number }> {
     const habit = (await this.today()).habits.find((h) => h.name === name);
     if (!habit) throw new Error(`The user has no habit named "${name}"`);
-    return { id: habit.id, tracking: habit.tracking, amountToday: amountOf(name, habit.days.at(-1)) };
+    return { tracking: habit.tracking, amountToday: amountOf(name, habit.days.at(-1)) };
   }
 
   /**
