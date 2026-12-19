@@ -19,7 +19,6 @@ async function tap(screen: TodayScreen, habit: string, testInfo: TestInfo): Prom
 }
 
 Given('the user has a yes-or-no habit {string}', async ({ tracker }, habit: string) => {
-  // Every habit is tracked as yes or no (test-handover.md).
   await tracker.api.createHabit(habit);
 });
 

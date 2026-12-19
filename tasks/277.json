@@ -24,10 +24,13 @@
     "examples",
     "implementation"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 966282,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-19",
-  "finished": "",
+  "finished": "2026-12-19",
   "summary": {
     "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code, and the product task turns no scenario on by itself. It is a risk, not a failure seen: without this task count and measure are proven only by their own builder's tests.",
     "what": [
@@ -43,5 +46,55 @@
     "low": 396708,
     "high": 1088150
   },
-  "draft_note": "Written by Claude in chat on 2026-12-19 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+  "draft_note": "Written by Claude in chat on 2026-12-19 on the owner's word. Proposed: every field is a draft until the owner sets Ready.",
+  "decided_for_you": [
+    {
+      "chosen": "\"Is done / is not done today\" stays the check an earlier slice wrote, which reads only the mark; the amount is read by the sentence beside it",
+      "rejected": "A check of its own for count and measure",
+      "why": "That check is in the append-only folder, and all 10 uses in these scenarios have an amount sentence beside them.",
+      "would_change": "A scenario that says only that a count or a measure is done."
+    },
+    {
+      "chosen": "\"Partly filled\" is read from the text for screen readers, the amount against the goal and the button; the drawn ring is not checked",
+      "rejected": "Check the drawing of the ring",
+      "why": "The ring has no name on the page, and the test handover names the text as the way to read the state.",
+      "would_change": "A ring with a name or a value on the page."
+    },
+    {
+      "chosen": "RULING: HOLDS on line (7), saved in tasks/advice/277-1.md",
+      "rejected": "RULING: FAILS",
+      "why": "Neither of the two choices above lets a new sentence pass where it is false.",
+      "would_change": "A trial in which an amount or the partly filled check passes on a day that is empty, done, or of a yes-or-no habit."
+    },
+    {
+      "chosen": "A short message has at most 120 characters, stands at most 40 pixels from the field, and says number, 0 or more, and up to two decimals",
+      "rejected": "Match the product's exact text",
+      "why": "The sentence asks for short, beside and what is accepted, and the spec gives no numbers.",
+      "would_change": "A length or a wording in the spec."
+    },
+    {
+      "chosen": "Amounts and partly filled are read twice, on the user's screen and on a page opened afresh",
+      "rejected": "Read the user's screen only",
+      "why": "The fresh page shows what the server holds.",
+      "would_change": "Nothing in this run."
+    },
+    {
+      "chosen": "A refused total or amount must also leave today's done and partly filled marks as the server had them before the save",
+      "rejected": "Check the amount only, or compare with the page's own earlier mark",
+      "why": "The review found that a wrong mark would pass, and a page that was already wrong would pass the second way.",
+      "would_change": "A scenario that refuses a save on a tab that is already out of date."
+    },
+    {
+      "chosen": "The reviewer's second minor finding, the unchecked ring, stays open",
+      "rejected": "A check of the ring in the fix pass",
+      "why": "The reviewer asked for no change, and the advisor's ruling covers it.",
+      "would_change": "A ring with a name on the page."
+    },
+    {
+      "chosen": "The review and the advisor's check of the two choices ran at the same time",
+      "rejected": "Wait for the ruling before the review",
+      "why": "Both only read, and you had asked for shorter waits.",
+      "would_change": "A ruling of FAILS, which would have cost a second review."
+    }
+  ]
 }

@@ -1,0 +1,1050 @@
+Task 277, line (5): the scenarios of features 11 and 12 against c042c6de, the commit before the merge of task 276, the
+product code of build step 6, run by its builder on 2026-12-19 with the step code of commit 48cced43. None of the 25 passes
+there (21 scenarios, the three outlines once per example). That product takes the request to create a count or a measure
+and makes a yes-or-no habit, so 15 stop at the first Given that gives a day an amount, which it has none of; 8 stop at the
+When whose control it lacks (the group "Tracking", "On tap", "Enter amount of ..."); and the two where a tap opens the
+editor fail at that Then, as no editor opens. The other Then steps are not reached there; 277-false-thens.txt shows each
+of them failing where its sentence is false.
+Command, in examples/habit_tracker/scenarios: npm run before-slice -- c042c6de32121ebcd1e5cd6dc6ab5c9021fe8e10
+Its output, unchanged, and the exit code after it:
+
+> before-slice
+> node before-slice.mjs c042c6de32121ebcd1e5cd6dc6ab5c9021fe8e10
+
+The slice's scenarios, @active here and not at c042c6de32121ebcd1e5cd6dc6ab5c9021fe8e10: 25.
+  - A count habit's "on tap" setting is chosen when the habit is created
+  - With "add one", a tap adds one to today's total, and a day below its goal shows as partly filled
+  - A day counts as done when its amount reaches the daily goal
+  - With "enter total", a tap opens the editor to type the total
+  - The "on tap" setting can be changed later
+  - The editor is always reachable, so an amount can be lowered
+  - Streaks use done days only
+  - A changed daily goal counts the whole history again, so the streak number can jump
+  - With "add one", a tap after the daily goal is reached still adds one, and the amount above the goal is kept
+  - Typing the total 0 clears the day
+  - In the editor the user can choose "minus one" or "return to 0"
+  - A count's total is a whole number, 0 or more (2.5)
+  - A count's total is a whole number, 0 or more (-1)
+  - A user creates a measure habit with a unit they name and a daily goal
+  - A tap opens the editor for the amount, and a day below its goal shows as partly filled
+  - A day counts as done when its amount reaches the daily goal
+  - An amount can be lowered in the editor
+  - A measure accepts a positive number with up to two decimals (7)
+  - A measure accepts a positive number with up to two decimals (0.5)
+  - A measure accepts a positive number with up to two decimals (5.25)
+  - A measure does not accept a number below 0 or with more than two decimals (5.125)
+  - A measure does not accept a number below 0 or with more than two decimals (-2)
+  - The unit is free text and nothing is converted
+  - Entering 0 clears the day
+  - A changed daily goal of a measure counts the whole history again
+
+added 129 packages in 3s
+Building the product once for this run: npm run build in /var/folders/hb/79cr56vn3538zpsrk8nznlr40000gn/T/habit-before-slice-gDyEBG/examples/habit_tracker/web
+
+> build
+> next build
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config took 16ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1772ms
+  Running TypeScript ...
+  Finished TypeScript in 3.4s ...
+  Collecting page data using 7 workers ...
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+  Generating static pages using 7 workers (0/31) ...
+  Generating static pages using 7 workers (7/31) 
+  Generating static pages using 7 workers (15/31) 
+  Generating static pages using 7 workers (23/31) 
+✓ Generating static pages using 7 workers (31/31) in 118ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/account
+├ ƒ /api/auth/[...all]
+├ ƒ /api/categories
+├ ƒ /api/habits
+├ ƒ /api/habits/[habitId]
+├ ƒ /api/habits/[habitId]/archive
+├ ƒ /api/habits/[habitId]/categories
+├ ƒ /api/habits/[habitId]/days/[date]
+├ ƒ /api/habits/[habitId]/restore
+├ ƒ /api/habits/active
+├ ƒ /api/habits/archived
+├ ƒ /api/habits/order
+├ ƒ /api/habits/working
+├ ƒ /api/health
+├ ƒ /api/history
+├ ƒ /api/payment
+├ ƒ /api/payment/events
+├ ƒ /api/payment/manage
+├ ƒ /api/payment/return
+├ ƒ /api/test/clock
+├ ƒ /api/test/emails
+├ ƒ /api/test/failing-check-ins
+├ ƒ /api/test/fixed-user
+├ ƒ /api/test/google
+├ ƒ /api/test/google/authorize
+├ ƒ /api/test/google/token
+├ ƒ /api/test/stripe
+├ ƒ /api/test/stripe/pay/[pageId]
+├ ƒ /api/test/stripe/portal/[portalId]
+├ ƒ /api/test/stripe/report
+├ ƒ /api/test/stripe/v1/billing_portal/sessions
+├ ƒ /api/test/stripe/v1/checkout/sessions
+├ ƒ /api/test/stripe/v1/checkout/sessions/[pageId]
+├ ƒ /api/test/stripe/v1/checkout/sessions/[pageId]/expire
+├ ƒ /api/test/stripe/v1/subscriptions/[subscriptionId]
+├ ƒ /api/today
+├ ○ /archived
+├ ○ /history
+└ ○ /settings
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+Built the product once for this run in 7.5s.
+
+Running 25 tests using 1 worker
+
+  ✘   1 [scenarios] › .features-gen/11-track-by-count.feature.spec.js:11:3 › 11. A user tracks a habit by count › A count habit's "on tap" setting is chosen when the habit is created @active @uc11 @rule5b (1.0m)
+  ✘   2 [scenarios] › .features-gen/11-track-by-count.feature.spec.js:17:3 › 11. A user tracks a habit by count › With "add one", a tap adds one to today's total, and a day below its goal shows as partly filled @active @uc11 @rule5b @rule5a (550ms)
+  ✘   3 [scenarios] › .features-gen/11-track-by-count.feature.spec.js:26:3 › 11. A user tracks a habit by count › A day counts as done when its amount reaches the daily goal @active @uc11 @rule5a (501ms)
+  ✘   4 [scenarios] › .features-gen/11-track-by-count.feature.spec.js:34:3 › 11. A user tracks a habit by count › With "enter total", a tap opens the editor to type the total @active @uc11 @rule5b @rule5a (5.9s)
+  ✘   5 [scenarios] › .features-gen/11-track-by-count.feature.spec.js:43:3 › 11. A user tracks a habit by count › The "on tap" setting can be changed later @active @uc11 @uc6 @rule5b (1.0m)
+  ✘   6 [scenarios] › .features-gen/11-track-by-count.feature.spec.js:50:3 › 11. A user tracks a habit by count › The editor is always reachable, so an amount can be lowered @active @uc11 @rule5b @rule5a (503ms)
+  ✘   7 [scenarios] › .features-gen/11-track-by-count.feature.spec.js:60:3 › 11. A user tracks a habit by count › Streaks use done days only @active @uc11 @uc5 @rule5a (515ms)
+  ✘   8 [scenarios] › .features-gen/11-track-by-count.feature.spec.js:67:3 › 11. A user tracks a habit by count › A changed daily goal counts the whole history again, so the streak number can jump @active @uc11 @uc6 @rule6 (548ms)
+  ✘   9 [scenarios] › .features-gen/11-track-by-count.feature.spec.js:76:3 › 11. A user tracks a habit by count › With "add one", a tap after the daily goal is reached still adds one, and the amount above the goal is kept @active @uc11 @rule5b @rule5a (510ms)
+  ✘  10 [scenarios] › .features-gen/11-track-by-count.feature.spec.js:86:3 › 11. A user tracks a habit by count › Typing the total 0 clears the day @active @uc11 @rule5b (548ms)
+  ✘  11 [scenarios] › .features-gen/11-track-by-count.feature.spec.js:95:3 › 11. A user tracks a habit by count › In the editor the user can choose "minus one" or "return to 0" @active @uc11 @rule5b (578ms)
+  ✘  12 [scenarios] › .features-gen/11-track-by-count.feature.spec.js:108:5 › 11. A user tracks a habit by count › A count's total is a whole number, 0 or more › Example #1 @active @uc11 @rule5b (530ms)
+  ✘  13 [scenarios] › .features-gen/11-track-by-count.feature.spec.js:117:5 › 11. A user tracks a habit by count › A count's total is a whole number, 0 or more › Example #2 @active @uc11 @rule5b (513ms)
+  ✘  14 [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:11:3 › 12. A user tracks a habit by measure › A user creates a measure habit with a unit they name and a daily goal @active @uc12 (1.0m)
+  ✘  15 [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:16:3 › 12. A user tracks a habit by measure › A tap opens the editor for the amount, and a day below its goal shows as partly filled @active @uc12 @rule5b @rule5a (5.9s)
+  ✘  16 [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:26:3 › 12. A user tracks a habit by measure › A day counts as done when its amount reaches the daily goal @active @uc12 @rule5a (1.0m)
+  ✘  17 [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:33:3 › 12. A user tracks a habit by measure › An amount can be lowered in the editor @active @uc12 @rule5b (553ms)
+  ✘  18 [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:43:5 › 12. A user tracks a habit by measure › A measure accepts a positive number with up to two decimals › Example #1 @active @uc12 @rule5d (1.0m)
+  ✘  19 [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:49:5 › 12. A user tracks a habit by measure › A measure accepts a positive number with up to two decimals › Example #2 @active @uc12 @rule5d (1.0m)
+  ✘  20 [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:55:5 › 12. A user tracks a habit by measure › A measure accepts a positive number with up to two decimals › Example #3 @active @uc12 @rule5d (1.0m)
+  ✘  21 [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:65:5 › 12. A user tracks a habit by measure › A measure does not accept a number below 0 or with more than two decimals › Example #1 @active @uc12 @rule5d (511ms)
+  ✘  22 [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:74:5 › 12. A user tracks a habit by measure › A measure does not accept a number below 0 or with more than two decimals › Example #2 @active @uc12 @rule5d (501ms)
+  ✘  23 [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:85:3 › 12. A user tracks a habit by measure › The unit is free text and nothing is converted @active @uc12 @rule5d (1.0m)
+  ✘  24 [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:91:3 › 12. A user tracks a habit by measure › Entering 0 clears the day @active @uc12 @rule5d @rule5b (540ms)
+  ✘  25 [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:99:3 › 12. A user tracks a habit by measure › A changed daily goal of a measure counts the whole history again @active @uc12 @uc6 @rule6 (543ms)
+
+
+  1) [scenarios] › .features-gen/11-track-by-count.feature.spec.js:11:3 › 11. A user tracks a habit by count › A count habit's "on tap" setting is chosen when the habit is created @active @uc11 @rule5b › When the user creates a count habit "Water" with a daily goal of 8 and the "on tap" setting "add one" 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.check: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog', { name: 'New habit', exact: true }).getByRole('group', { name: 'Tracking', exact: true }).getByRole('radio', { name: 'Count', exact: true })
+
+
+       at steps/screens.ts:371
+
+      369 |         .getByRole('group', { name: trackingNames.group, exact: true })
+      370 |         .getByRole('radio', { name: trackingNames[tracking.mode], exact: true })
+    > 371 |         .check();
+          |          ^
+      372 |       await typeGoal(dialog, tracking.goal);
+      373 |       if (tracking.mode === 'count') await chooseOnTap(dialog, tracking.onTap);
+      374 |       else await dialog.getByRole('textbox', { name: trackingNames.unitField, exact: true }).fill(tracking.unit);
+        at TodayChecks.tryToCreateHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/screens.ts:371:10)
+        at create (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:25:17)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:91:5)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/11-track-by-count.feature.spec.js:12:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--cfdc2-n-when-the-habit-is-created-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/11-track-by-count.feature--cfdc2-n-when-the-habit-is-created-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--cfdc2-n-when-the-habit-is-created-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/11-track-by-count.feature--cfdc2-n-when-the-habit-is-created-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [scenarios] › .features-gen/11-track-by-count.feature.spec.js:17:3 › 11. A user tracks a habit by count › With "add one", a tap adds one to today's total, and a day below its goal shows as partly filled @active @uc11 @rule5b @rule5a › And "Water" has 3 today 
+
+    Error: The HTTP API gives no amount for "Water" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.setAmountOn (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:228:17)
+        at UserApi.setAmountToday (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:233:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:69:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/11-track-by-count.feature.spec.js:19:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--79228-goal-shows-as-partly-filled-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/11-track-by-count.feature--79228-goal-shows-as-partly-filled-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--79228-goal-shows-as-partly-filled-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/11-track-by-count.feature--79228-goal-shows-as-partly-filled-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [scenarios] › .features-gen/11-track-by-count.feature.spec.js:26:3 › 11. A user tracks a habit by count › A day counts as done when its amount reaches the daily goal @active @uc11 @rule5a › And "Water" has 7 today 
+
+    Error: The HTTP API gives no amount for "Water" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.setAmountOn (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:228:17)
+        at UserApi.setAmountToday (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:233:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:69:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/11-track-by-count.feature.spec.js:28:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--ca484-ount-reaches-the-daily-goal-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/11-track-by-count.feature--ca484-ount-reaches-the-daily-goal-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--ca484-ount-reaches-the-daily-goal-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/11-track-by-count.feature--ca484-ount-reaches-the-daily-goal-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [scenarios] › .features-gen/11-track-by-count.feature.spec.js:34:3 › 11. A user tracks a habit by count › With "enter total", a tap opens the editor to type the total @active @uc11 @rule5b @rule5a › Then the editor opens for today's total of "Water" 
+
+    Error: the amount editor for "Water" today
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog', { name: 'Water Today, Thursday 5 March 2026', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - the amount editor for "Water" today getByRole('dialog', { name: 'Water Today, Thursday 5 March 2026', exact: true }) with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Water Today, Thursday 5 March 2026', exact: true })
+
+
+       at steps/thens/count-measure.ts:101
+
+       99 |   const today = dayOf((await tracker.api.today()).today);
+      100 |   const editor = new AmountEditor(await tracker.lookingAt());
+    > 101 |   await expect(editor.dialogToday(habit, today.text), `the amount editor for "${habit}" today`).toBeVisible();
+          |                                                                                                 ^
+      102 |   await expect(editor.field(kind), `the ${kind} in the editor`).toBeEditable();
+      103 |   const { amountToday } = await tracker.api.trackedHabit(habit);
+      104 |   await expect(editor.field(kind), `the ${kind} in the editor`).toHaveValue(String(amountToday));
+        at expectEditorOpen (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/thens/count-measure.ts:101:97)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/thens/count-measure.ts:188:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/11-track-by-count.feature.spec.js:37:5
+
+    attachment #1: after tap 1 (image/png) ─────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--ef881-he-editor-to-type-the-total-scenarios/attachments/after-tap-1-36dc3af19c46c0e220d6f2c5a0d6985b2a222286.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--ef881-he-editor-to-type-the-total-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/11-track-by-count.feature--ef881-he-editor-to-type-the-total-scenarios/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--ef881-he-editor-to-type-the-total-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/11-track-by-count.feature--ef881-he-editor-to-type-the-total-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [scenarios] › .features-gen/11-track-by-count.feature.spec.js:43:3 › 11. A user tracks a habit by count › The "on tap" setting can be changed later @active @uc11 @uc6 @rule5b › When the user changes the "on tap" setting of "Water" to "enter total" 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.check: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog', { name: 'Edit habit', exact: true }).getByRole('group', { name: 'On tap', exact: true }).getByRole('radio', { name: 'Enter total', exact: true })
+
+
+       at steps/screens.ts:317
+
+      315 |     .getByRole('group', { name: trackingNames.onTapGroup, exact: true })
+      316 |     .getByRole('radio', { name: trackingNames.onTap[onTap], exact: true })
+    > 317 |     .check();
+          |      ^
+      318 | }
+      319 |
+      320 | async function typeGoal(dialog: Locator, goal: string): Promise<void> {
+        at chooseOnTap (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/screens.ts:317:6)
+        at TodayChecks.editHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/screens.ts:409:29)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:129:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/11-track-by-count.feature.spec.js:45:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--9c5db-etting-can-be-changed-later-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/11-track-by-count.feature--9c5db-etting-can-be-changed-later-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--9c5db-etting-can-be-changed-later-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/11-track-by-count.feature--9c5db-etting-can-be-changed-later-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) [scenarios] › .features-gen/11-track-by-count.feature.spec.js:50:3 › 11. A user tracks a habit by count › The editor is always reachable, so an amount can be lowered @active @uc11 @rule5b @rule5a › And "Water" has 8 today 
+
+    Error: The HTTP API gives no amount for "Water" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.setAmountOn (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:228:17)
+        at UserApi.setAmountToday (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:233:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:69:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/11-track-by-count.feature.spec.js:52:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--c1d4d-so-an-amount-can-be-lowered-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/11-track-by-count.feature--c1d4d-so-an-amount-can-be-lowered-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--c1d4d-so-an-amount-can-be-lowered-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/11-track-by-count.feature--c1d4d-so-an-amount-can-be-lowered-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) [scenarios] › .features-gen/11-track-by-count.feature.spec.js:60:3 › 11. A user tracks a habit by count › Streaks use done days only @active @uc11 @uc5 @rule5a › And "Water" had 5 on Monday 2 March 2026, 8 on Tuesday 3 March 2026 and 8 on Wednesday 4 March 2026 
+
+    Error: The HTTP API gives no amount for "Water" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.setAmountOn (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:228:17)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:84:5)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/11-track-by-count.feature.spec.js:62:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--38d4f--Streaks-use-done-days-only-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/11-track-by-count.feature--38d4f--Streaks-use-done-days-only-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--38d4f--Streaks-use-done-days-only-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/11-track-by-count.feature--38d4f--Streaks-use-done-days-only-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) [scenarios] › .features-gen/11-track-by-count.feature.spec.js:67:3 › 11. A user tracks a habit by count › A changed daily goal counts the whole history again, so the streak number can jump @active @uc11 @uc6 @rule6 › And "Water" had 6 on Monday 2 March 2026, 6 on Tuesday 3 March 2026 and 8 on Wednesday 4 March 2026 
+
+    Error: The HTTP API gives no amount for "Water" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.setAmountOn (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:228:17)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:84:5)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/11-track-by-count.feature.spec.js:69:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--795e9--the-streak-number-can-jump-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/11-track-by-count.feature--795e9--the-streak-number-can-jump-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--795e9--the-streak-number-can-jump-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/11-track-by-count.feature--795e9--the-streak-number-can-jump-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  9) [scenarios] › .features-gen/11-track-by-count.feature.spec.js:76:3 › 11. A user tracks a habit by count › With "add one", a tap after the daily goal is reached still adds one, and the amount above the goal is kept @active @uc11 @rule5b @rule5a › And "Water" has 8 today 
+
+    Error: The HTTP API gives no amount for "Water" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.setAmountOn (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:228:17)
+        at UserApi.setAmountToday (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:233:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:69:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/11-track-by-count.feature.spec.js:78:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--3afde-ount-above-the-goal-is-kept-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/11-track-by-count.feature--3afde-ount-above-the-goal-is-kept-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--3afde-ount-above-the-goal-is-kept-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/11-track-by-count.feature--3afde-ount-above-the-goal-is-kept-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  10) [scenarios] › .features-gen/11-track-by-count.feature.spec.js:86:3 › 11. A user tracks a habit by count › Typing the total 0 clears the day @active @uc11 @rule5b › And "Water" has 5 today 
+
+    Error: The HTTP API gives no amount for "Water" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.setAmountOn (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:228:17)
+        at UserApi.setAmountToday (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:233:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:69:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/11-track-by-count.feature.spec.js:88:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--7ab7a--the-total-0-clears-the-day-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/11-track-by-count.feature--7ab7a--the-total-0-clears-the-day-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--7ab7a--the-total-0-clears-the-day-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/11-track-by-count.feature--7ab7a--the-total-0-clears-the-day-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  11) [scenarios] › .features-gen/11-track-by-count.feature.spec.js:95:3 › 11. A user tracks a habit by count › In the editor the user can choose "minus one" or "return to 0" @active @uc11 @rule5b › And "Water" has 5 today 
+
+    Error: The HTTP API gives no amount for "Water" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.setAmountOn (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:228:17)
+        at UserApi.setAmountToday (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:233:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:69:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/11-track-by-count.feature.spec.js:97:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--070ac-e-minus-one-or-return-to-0--scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/11-track-by-count.feature--070ac-e-minus-one-or-return-to-0--scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--070ac-e-minus-one-or-return-to-0--scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/11-track-by-count.feature--070ac-e-minus-one-or-return-to-0--scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  12) [scenarios] › .features-gen/11-track-by-count.feature.spec.js:108:5 › 11. A user tracks a habit by count › A count's total is a whole number, 0 or more › Example #1 @active @uc11 @rule5b › And "Water" has 3 today 
+
+    Error: The HTTP API gives no amount for "Water" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.setAmountOn (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:228:17)
+        at UserApi.setAmountToday (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:233:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:69:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/11-track-by-count.feature.spec.js:110:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--f7dc4--number-0-or-more-Example-1-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/11-track-by-count.feature--f7dc4--number-0-or-more-Example-1-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--f7dc4--number-0-or-more-Example-1-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/11-track-by-count.feature--f7dc4--number-0-or-more-Example-1-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  13) [scenarios] › .features-gen/11-track-by-count.feature.spec.js:117:5 › 11. A user tracks a habit by count › A count's total is a whole number, 0 or more › Example #2 @active @uc11 @rule5b › And "Water" has 3 today 
+
+    Error: The HTTP API gives no amount for "Water" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.setAmountOn (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:228:17)
+        at UserApi.setAmountToday (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:233:5)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:69:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/11-track-by-count.feature.spec.js:119:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--57d4a--number-0-or-more-Example-2-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/11-track-by-count.feature--57d4a--number-0-or-more-Example-2-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/11-track-by-count.feature--57d4a--number-0-or-more-Example-2-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/11-track-by-count.feature--57d4a--number-0-or-more-Example-2-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  14) [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:11:3 › 12. A user tracks a habit by measure › A user creates a measure habit with a unit they name and a daily goal @active @uc12 › When the user creates a measure habit "Cycle" with the unit "km" and a daily goal of 10 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.check: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('dialog', { name: 'New habit', exact: true }).getByRole('group', { name: 'Tracking', exact: true }).getByRole('radio', { name: 'Measure', exact: true })
+
+
+       at steps/screens.ts:371
+
+      369 |         .getByRole('group', { name: trackingNames.group, exact: true })
+      370 |         .getByRole('radio', { name: trackingNames[tracking.mode], exact: true })
+    > 371 |         .check();
+          |          ^
+      372 |       await typeGoal(dialog, tracking.goal);
+      373 |       if (tracking.mode === 'count') await chooseOnTap(dialog, tracking.onTap);
+      374 |       else await dialog.getByRole('textbox', { name: trackingNames.unitField, exact: true }).fill(tracking.unit);
+        at TodayChecks.tryToCreateHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/screens.ts:371:10)
+        at create (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:25:17)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:98:5)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/12-track-by-measure.feature.spec.js:12:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-8fd77--they-name-and-a-daily-goal-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/12-track-by-measure.featur-8fd77--they-name-and-a-daily-goal-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-8fd77--they-name-and-a-daily-goal-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/12-track-by-measure.featur-8fd77--they-name-and-a-daily-goal-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  15) [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:16:3 › 12. A user tracks a habit by measure › A tap opens the editor for the amount, and a day below its goal shows as partly filled @active @uc12 @rule5b @rule5a › Then the editor opens for today's amount of "Cycle" 
+
+    Error: the amount editor for "Cycle" today
+
+    expect(locator).toBeVisible() failed
+
+    Locator: getByRole('dialog', { name: 'Cycle Today, Thursday 5 March 2026', exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - the amount editor for "Cycle" today getByRole('dialog', { name: 'Cycle Today, Thursday 5 March 2026', exact: true }) with timeout 5000ms
+      - waiting for getByRole('dialog', { name: 'Cycle Today, Thursday 5 March 2026', exact: true })
+
+
+       at steps/thens/count-measure.ts:101
+
+       99 |   const today = dayOf((await tracker.api.today()).today);
+      100 |   const editor = new AmountEditor(await tracker.lookingAt());
+    > 101 |   await expect(editor.dialogToday(habit, today.text), `the amount editor for "${habit}" today`).toBeVisible();
+          |                                                                                                 ^
+      102 |   await expect(editor.field(kind), `the ${kind} in the editor`).toBeEditable();
+      103 |   const { amountToday } = await tracker.api.trackedHabit(habit);
+      104 |   await expect(editor.field(kind), `the ${kind} in the editor`).toHaveValue(String(amountToday));
+        at expectEditorOpen (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/thens/count-measure.ts:101:97)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/thens/count-measure.ts:192:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/12-track-by-measure.feature.spec.js:19:5
+
+    attachment #1: after tap 1 (image/png) ─────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-90dc6-goal-shows-as-partly-filled-scenarios/attachments/after-tap-1-9dfe623ba979eb404b3bbaf96ac823276680c1ec.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-90dc6-goal-shows-as-partly-filled-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/12-track-by-measure.featur-90dc6-goal-shows-as-partly-filled-scenarios/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-90dc6-goal-shows-as-partly-filled-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/12-track-by-measure.featur-90dc6-goal-shows-as-partly-filled-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  16) [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:26:3 › 12. A user tracks a habit by measure › A day counts as done when its amount reaches the daily goal @active @uc12 @rule5a › When the user enters the amount 10 for "Cycle" today 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Cycle', exact: true }) }).getByRole('button', { name: 'Enter amount of Cycle', exact: true })
+
+
+       at steps/screens.ts:471
+
+      469 |   /** Opens the amount editor for today with the habit's own button for it, whatever a tap does. */
+      470 |   async openAmountEditor(habit: string, kind: AmountKind): Promise<AmountEditor> {
+    > 471 |     await this.habitItem(habit).getByRole('button', { name: todayNames.openEditor[kind](habit), exact: true }).click();
+          |                                                                                                                ^
+      472 |     const editor = new AmountEditor(this.page);
+      473 |     await expect(editor.dialog).toBeVisible();
+      474 |     return editor;
+        at TodayChecks.openAmountEditor (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/screens.ts:471:112)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:115:38)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/12-track-by-measure.feature.spec.js:28:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-4d551-ount-reaches-the-daily-goal-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/12-track-by-measure.featur-4d551-ount-reaches-the-daily-goal-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-4d551-ount-reaches-the-daily-goal-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/12-track-by-measure.featur-4d551-ount-reaches-the-daily-goal-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  17) [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:33:3 › 12. A user tracks a habit by measure › An amount can be lowered in the editor @active @uc12 @rule5b › And "Cycle" has 10 km today 
+
+    Error: The HTTP API gives no amount for "Cycle" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.trackedHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:216:53)
+        at expectUnit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:20:24)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:73:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/12-track-by-measure.feature.spec.js:35:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-aebd6-an-be-lowered-in-the-editor-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/12-track-by-measure.featur-aebd6-an-be-lowered-in-the-editor-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-aebd6-an-be-lowered-in-the-editor-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/12-track-by-measure.featur-aebd6-an-be-lowered-in-the-editor-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  18) [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:43:5 › 12. A user tracks a habit by measure › A measure accepts a positive number with up to two decimals › Example #1 @active @uc12 @rule5d › When the user enters the amount 7 for "Cycle" today 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Cycle', exact: true }) }).getByRole('button', { name: 'Enter amount of Cycle', exact: true })
+
+
+       at steps/screens.ts:471
+
+      469 |   /** Opens the amount editor for today with the habit's own button for it, whatever a tap does. */
+      470 |   async openAmountEditor(habit: string, kind: AmountKind): Promise<AmountEditor> {
+    > 471 |     await this.habitItem(habit).getByRole('button', { name: todayNames.openEditor[kind](habit), exact: true }).click();
+          |                                                                                                                ^
+      472 |     const editor = new AmountEditor(this.page);
+      473 |     await expect(editor.dialog).toBeVisible();
+      474 |     return editor;
+        at TodayChecks.openAmountEditor (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/screens.ts:471:112)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:115:38)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/12-track-by-measure.feature.spec.js:45:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-f3a1a-p-to-two-decimals-Example-1-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/12-track-by-measure.featur-f3a1a-p-to-two-decimals-Example-1-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-f3a1a-p-to-two-decimals-Example-1-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/12-track-by-measure.featur-f3a1a-p-to-two-decimals-Example-1-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  19) [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:49:5 › 12. A user tracks a habit by measure › A measure accepts a positive number with up to two decimals › Example #2 @active @uc12 @rule5d › When the user enters the amount 0.5 for "Cycle" today 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Cycle', exact: true }) }).getByRole('button', { name: 'Enter amount of Cycle', exact: true })
+
+
+       at steps/screens.ts:471
+
+      469 |   /** Opens the amount editor for today with the habit's own button for it, whatever a tap does. */
+      470 |   async openAmountEditor(habit: string, kind: AmountKind): Promise<AmountEditor> {
+    > 471 |     await this.habitItem(habit).getByRole('button', { name: todayNames.openEditor[kind](habit), exact: true }).click();
+          |                                                                                                                ^
+      472 |     const editor = new AmountEditor(this.page);
+      473 |     await expect(editor.dialog).toBeVisible();
+      474 |     return editor;
+        at TodayChecks.openAmountEditor (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/screens.ts:471:112)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:115:38)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/12-track-by-measure.feature.spec.js:51:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-db771-p-to-two-decimals-Example-2-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/12-track-by-measure.featur-db771-p-to-two-decimals-Example-2-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-db771-p-to-two-decimals-Example-2-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/12-track-by-measure.featur-db771-p-to-two-decimals-Example-2-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  20) [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:55:5 › 12. A user tracks a habit by measure › A measure accepts a positive number with up to two decimals › Example #3 @active @uc12 @rule5d › When the user enters the amount 5.25 for "Cycle" today 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Cycle', exact: true }) }).getByRole('button', { name: 'Enter amount of Cycle', exact: true })
+
+
+       at steps/screens.ts:471
+
+      469 |   /** Opens the amount editor for today with the habit's own button for it, whatever a tap does. */
+      470 |   async openAmountEditor(habit: string, kind: AmountKind): Promise<AmountEditor> {
+    > 471 |     await this.habitItem(habit).getByRole('button', { name: todayNames.openEditor[kind](habit), exact: true }).click();
+          |                                                                                                                ^
+      472 |     const editor = new AmountEditor(this.page);
+      473 |     await expect(editor.dialog).toBeVisible();
+      474 |     return editor;
+        at TodayChecks.openAmountEditor (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/screens.ts:471:112)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:115:38)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/12-track-by-measure.feature.spec.js:57:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-cbe5e-p-to-two-decimals-Example-3-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/12-track-by-measure.featur-cbe5e-p-to-two-decimals-Example-3-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-cbe5e-p-to-two-decimals-Example-3-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/12-track-by-measure.featur-cbe5e-p-to-two-decimals-Example-3-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  21) [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:65:5 › 12. A user tracks a habit by measure › A measure does not accept a number below 0 or with more than two decimals › Example #1 @active @uc12 @rule5d › And "Cycle" has 3 km today 
+
+    Error: The HTTP API gives no amount for "Cycle" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.trackedHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:216:53)
+        at expectUnit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:20:24)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:73:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/12-track-by-measure.feature.spec.js:67:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-fa44a-than-two-decimals-Example-1-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/12-track-by-measure.featur-fa44a-than-two-decimals-Example-1-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-fa44a-than-two-decimals-Example-1-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/12-track-by-measure.featur-fa44a-than-two-decimals-Example-1-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  22) [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:74:5 › 12. A user tracks a habit by measure › A measure does not accept a number below 0 or with more than two decimals › Example #2 @active @uc12 @rule5d › And "Cycle" has 3 km today 
+
+    Error: The HTTP API gives no amount for "Cycle" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.trackedHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:216:53)
+        at expectUnit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:20:24)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:73:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/12-track-by-measure.feature.spec.js:76:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-526da-than-two-decimals-Example-2-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/12-track-by-measure.featur-526da-than-two-decimals-Example-2-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-526da-than-two-decimals-Example-2-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/12-track-by-measure.featur-526da-than-two-decimals-Example-2-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  23) [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:85:3 › 12. A user tracks a habit by measure › The unit is free text and nothing is converted @active @uc12 @rule5d › When the user enters the amount 90 for "Meditate" today 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('list', { name: 'Today\'s habits', exact: true }).getByRole('listitem').filter({ has: getByRole('button', { name: 'Meditate', exact: true }) }).getByRole('button', { name: 'Enter amount of Meditate', exact: true })
+
+
+       at steps/screens.ts:471
+
+      469 |   /** Opens the amount editor for today with the habit's own button for it, whatever a tap does. */
+      470 |   async openAmountEditor(habit: string, kind: AmountKind): Promise<AmountEditor> {
+    > 471 |     await this.habitItem(habit).getByRole('button', { name: todayNames.openEditor[kind](habit), exact: true }).click();
+          |                                                                                                                ^
+      472 |     const editor = new AmountEditor(this.page);
+      473 |     await expect(editor.dialog).toBeVisible();
+      474 |     return editor;
+        at TodayChecks.openAmountEditor (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/screens.ts:471:112)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:115:38)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/12-track-by-measure.feature.spec.js:87:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-712a9-xt-and-nothing-is-converted-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/12-track-by-measure.featur-712a9-xt-and-nothing-is-converted-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-712a9-xt-and-nothing-is-converted-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/12-track-by-measure.featur-712a9-xt-and-nothing-is-converted-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  24) [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:91:3 › 12. A user tracks a habit by measure › Entering 0 clears the day @active @uc12 @rule5d @rule5b › And "Cycle" has 3 km today 
+
+    Error: The HTTP API gives no amount for "Cycle" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.trackedHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:216:53)
+        at expectUnit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:20:24)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:73:3)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/12-track-by-measure.feature.spec.js:93:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-f2264-e-Entering-0-clears-the-day-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/12-track-by-measure.featur-f2264-e-Entering-0-clears-the-day-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-f2264-e-Entering-0-clears-the-day-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/12-track-by-measure.featur-f2264-e-Entering-0-clears-the-day-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  25) [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:99:3 › 12. A user tracks a habit by measure › A changed daily goal of a measure counts the whole history again @active @uc12 @uc6 @rule6 › And "Cycle" had 6 km on Monday 2 March 2026, 6 km on Tuesday 3 March 2026 and 10 km on Wednesday 4 March 2026 
+
+    Error: The HTTP API gives no amount for "Cycle" on that day
+
+       at steps/product.ts:341
+
+      339 |
+      340 | function amountOf(habit: string, day: DayState | undefined): number {
+    > 341 |   if (day?.amount === undefined) throw new Error(`The HTTP API gives no amount for "${habit}" on that day`);
+          |                                        ^
+      342 |   return day.amount;
+      343 | }
+      344 |
+        at amountOf (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:341:40)
+        at UserApi.trackedHabit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/product.ts:216:53)
+        at expectUnit (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:20:24)
+        at Object.<anonymous> (/Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/steps/count-measure.steps.ts:83:29)
+        at /Users/yeu-chernharn/repos/agentic_course/founder-builder-workflow/build/worktrees/task-277/examples/habit_tracker/scenarios/.features-gen/12-track-by-measure.feature.spec.js:101:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-780ec-nts-the-whole-history-again-scenarios/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/12-track-by-measure.featur-780ec-nts-the-whole-history-again-scenarios/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/12-track-by-measure.featur-780ec-nts-the-whole-history-again-scenarios/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/12-track-by-measure.featur-780ec-nts-the-whole-history-again-scenarios/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  25 failed
+    [scenarios] › .features-gen/11-track-by-count.feature.spec.js:11:3 › 11. A user tracks a habit by count › A count habit's "on tap" setting is chosen when the habit is created @active @uc11 @rule5b 
+    [scenarios] › .features-gen/11-track-by-count.feature.spec.js:17:3 › 11. A user tracks a habit by count › With "add one", a tap adds one to today's total, and a day below its goal shows as partly filled @active @uc11 @rule5b @rule5a 
+    [scenarios] › .features-gen/11-track-by-count.feature.spec.js:26:3 › 11. A user tracks a habit by count › A day counts as done when its amount reaches the daily goal @active @uc11 @rule5a 
+    [scenarios] › .features-gen/11-track-by-count.feature.spec.js:34:3 › 11. A user tracks a habit by count › With "enter total", a tap opens the editor to type the total @active @uc11 @rule5b @rule5a 
+    [scenarios] › .features-gen/11-track-by-count.feature.spec.js:43:3 › 11. A user tracks a habit by count › The "on tap" setting can be changed later @active @uc11 @uc6 @rule5b 
+    [scenarios] › .features-gen/11-track-by-count.feature.spec.js:50:3 › 11. A user tracks a habit by count › The editor is always reachable, so an amount can be lowered @active @uc11 @rule5b @rule5a 
+    [scenarios] › .features-gen/11-track-by-count.feature.spec.js:60:3 › 11. A user tracks a habit by count › Streaks use done days only @active @uc11 @uc5 @rule5a 
+    [scenarios] › .features-gen/11-track-by-count.feature.spec.js:67:3 › 11. A user tracks a habit by count › A changed daily goal counts the whole history again, so the streak number can jump @active @uc11 @uc6 @rule6 
+    [scenarios] › .features-gen/11-track-by-count.feature.spec.js:76:3 › 11. A user tracks a habit by count › With "add one", a tap after the daily goal is reached still adds one, and the amount above the goal is kept @active @uc11 @rule5b @rule5a 
+    [scenarios] › .features-gen/11-track-by-count.feature.spec.js:86:3 › 11. A user tracks a habit by count › Typing the total 0 clears the day @active @uc11 @rule5b 
+    [scenarios] › .features-gen/11-track-by-count.feature.spec.js:95:3 › 11. A user tracks a habit by count › In the editor the user can choose "minus one" or "return to 0" @active @uc11 @rule5b 
+    [scenarios] › .features-gen/11-track-by-count.feature.spec.js:108:5 › 11. A user tracks a habit by count › A count's total is a whole number, 0 or more › Example #1 @active @uc11 @rule5b 
+    [scenarios] › .features-gen/11-track-by-count.feature.spec.js:117:5 › 11. A user tracks a habit by count › A count's total is a whole number, 0 or more › Example #2 @active @uc11 @rule5b 
+    [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:11:3 › 12. A user tracks a habit by measure › A user creates a measure habit with a unit they name and a daily goal @active @uc12 
+    [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:16:3 › 12. A user tracks a habit by measure › A tap opens the editor for the amount, and a day below its goal shows as partly filled @active @uc12 @rule5b @rule5a 
+    [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:26:3 › 12. A user tracks a habit by measure › A day counts as done when its amount reaches the daily goal @active @uc12 @rule5a 
+    [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:33:3 › 12. A user tracks a habit by measure › An amount can be lowered in the editor @active @uc12 @rule5b 
+    [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:43:5 › 12. A user tracks a habit by measure › A measure accepts a positive number with up to two decimals › Example #1 @active @uc12 @rule5d 
+    [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:49:5 › 12. A user tracks a habit by measure › A measure accepts a positive number with up to two decimals › Example #2 @active @uc12 @rule5d 
+    [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:55:5 › 12. A user tracks a habit by measure › A measure accepts a positive number with up to two decimals › Example #3 @active @uc12 @rule5d 
+    [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:65:5 › 12. A user tracks a habit by measure › A measure does not accept a number below 0 or with more than two decimals › Example #1 @active @uc12 @rule5d 
+    [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:74:5 › 12. A user tracks a habit by measure › A measure does not accept a number below 0 or with more than two decimals › Example #2 @active @uc12 @rule5d 
+    [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:85:3 › 12. A user tracks a habit by measure › The unit is free text and nothing is converted @active @uc12 @rule5d 
+    [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:91:3 › 12. A user tracks a habit by measure › Entering 0 clears the day @active @uc12 @rule5d @rule5b 
+    [scenarios] › .features-gen/12-track-by-measure.feature.spec.js:99:3 › 12. A user tracks a habit by measure › A changed daily goal of a measure counts the whole history again @active @uc12 @uc6 @rule6 
+
+Scenarios run against c042c6de32121ebcd1e5cd6dc6ab5c9021fe8e10 (c042c6d): 25.
+Scenarios that pass there: none
+Screenshots and traces of this run: test-results/.
+exit code 0

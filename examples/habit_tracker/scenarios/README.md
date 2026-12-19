@@ -62,20 +62,22 @@ Where things are:
   limit, the offer to pay and the prices in Settings (the scenarios of `07-sign-in-payment-free-limit.feature` that
   slice 1 of build step 4 built), `payment.ts` for the offer that a fourth habit brings, the payment page and the full
   version (the scenarios of that file that slice 2 built), `lapsed-payment.ts` for what a user keeps after a lapsed
-  payment or a cancelled subscription (the scenarios of that file that slice 3 built). The folder is append-only in
+  payment or a cancelled subscription (the scenarios of that file that slice 3 built), `count-measure.ts` for tracking by
+  count and by measure (`11-track-by-count.feature` and `12-track-by-measure.feature`, build step 6). The folder is
+  append-only in
   the manager's list of protected paths (`.claude/skills/manage/protected-paths.txt`): a slice adds its own file and
   changes no Then step or check an earlier slice wrote, so it cannot change what an earlier scenario promises
   (`DECISIONS.md`). Only the owner changes one, on the working branch. A new slice's checks are functions in its own
   file, not methods added to a screen.
 - `steps/check-in.steps.ts`, `steps/sign-in.steps.ts`, `steps/habits.steps.ts`, `steps/history.steps.ts`,
   `steps/streaks.steps.ts`, `steps/edit-archive.steps.ts`, `steps/categories.steps.ts`,
-  `steps/free-limit.steps.ts`, `steps/payment.steps.ts` and `steps/lapsed-payment.steps.ts`: the Givens and Whens of
-  those scenarios. A Given puts the account in its state through the HTTP API of `test-handover.md`, or says at the step
-  why it does not; a When acts on the page as the user would.
+  `steps/free-limit.steps.ts`, `steps/payment.steps.ts`, `steps/lapsed-payment.steps.ts` and
+  `steps/count-measure.steps.ts`: the Givens and Whens of those scenarios. A Given puts the account in its state through
+  the HTTP API of `test-handover.md`, or says at the step why it does not; a When acts on the page as the user would.
 - `steps/product.ts`: starting the product or reaching the live one, its test switches and stand-ins, and the HTTP API
   that Givens and the checks of Then steps use, which acts for whoever the browser is signed in as.
 - `pages/fit.spec.ts`: every page at a phone's width, above.
 - `tests/`: the tests of the step code itself, such as the free port, above.
 - `steps/tracker.ts`: the browser a scenario's visitor or user has open, its tabs and its sign-in;
   `steps/fixtures.ts`: the fixtures every step gets; `steps/parameters.ts`: days, times, cities, colours, icons, prices,
-  numbers of habits and lists of habit names in sentences.
+  amounts, "on tap" settings, choices in the amount editor, numbers of habits and lists of habit names in sentences.
