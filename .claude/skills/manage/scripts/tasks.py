@@ -16,10 +16,12 @@ Usage, from the repo root:
                    never more than the task merges left under the task limit since the latest
                    review tag; never a task that may edit a path checks.py stale watches for an
                    iterate task that is Ready, In progress, or Needs you with an unmerged
-                   iterate/<skill>/<set> branch; exit 1 when there is none, 2 when tasks_at_once
-                   is missing or not 1 or more, git cannot count the task merges (the review
-                   tags missing in this clone included, as checks.py merge-limit says) or list the
-                   iterate branches, or a skill or eval folder's watched paths cannot be told
+                   iterate/<skill>/<set> branch; never a deploy task (one with deploys) when the
+                   deploy builder's definition was not on the working branch as the run started;
+                   exit 1 when there is none, 2 when tasks_at_once is missing or not 1 or more, git
+                   cannot count the task merges (the review tags missing in this clone included, as
+                   checks.py merge-limit says) or list the iterate branches, or a skill or eval
+                   folder's watched paths cannot be told
   tasks.py board [--open]   write build/task-board.html and print the number of tasks per status;
                             --open opens it in the browser
   tasks.py board --serve [--open]   serve the board at http://127.0.0.1:8765/ until Ctrl-C; it
@@ -65,8 +67,8 @@ LINE_NUMBER = re.compile(r"(?:^\s*|(?:(?<!\b[eE]\.g)(?<!\b[iI]\.e)(?<!\b[cC]f)(?
                          r"|[:;!?])['\")\]]*\s+)\((\d+)\)", re.M)
 
 # The owner's fields: set by the owner; the manager may draft them only before Ready.
-OWNER_FIELDS = ["done_means", "verified_by", "verifier_of_line", "may_edit", "may_delete", "adds_tasks",
-                "runs_as", "priority", "depends_on", "tags"]
+OWNER_FIELDS = ["done_means", "verified_by", "verifier_of_line", "may_edit", "deploys", "may_delete",
+                "adds_tasks", "runs_as", "priority", "depends_on", "tags"]
 REQUIRED = ["id", "title", "item", "motivation", "status", "added", "finished", "notes",
             "depends_on", "source_chat", "done_means", "verified_by", "may_edit", "runs_as",
             "priority", "tags", "tokens"]
@@ -79,8 +81,10 @@ REQUIRED = ["id", "title", "item", "motivation", "status", "added", "finished", 
 # summary: the parts the owner reads to say Ready, change or drop (task 71; what, task 73; risk's level,
 # task 99; why, task 201).
 # adds_tasks: true lets the task's branch add several Proposed tasks, a slicing task's slices (task 158).
+# deploys: the product folder whose existing service the task redeploys. Having it makes a task a deploy
+# task, the only kind the deploy builder takes (checks.py builder, task 275).
 OPTIONAL = ["draft_note", "needs_you", "decided_for_you", "outside_needs", "for_retry", "owner_verified",
-            "verifier_of_line", "may_delete", "adds_tasks", "outside_problems", "summary", "token_guess"]
+            "verifier_of_line", "may_delete", "adds_tasks", "deploys", "outside_problems", "summary", "token_guess"]
 # leaves_open: what the recommended answer removes, changes or commits the owner to, with the follow-up
 # question that creates and its own recommended answer, or "nothing" (task 111).
 NEEDS_YOU_KEYS = ["question", "recommendation", "leaves_open", "if_vetoed"]
@@ -162,6 +166,7 @@ EVERY_LIST_WORDINGS = (
     "every command of every verify.txt",
 )
 NOT_STARTED = ("Proposed", "Backlog", "Ready")
+PRODUCT_FOLDER = re.compile(r"examples/\w[\w.-]*")  # the form of deploys
 
 
 def task_path(root, task_id):
@@ -232,7 +237,7 @@ def ready_problems(t):
     if t["runs_as"] == "you":
         return []
     errs = []
-    if needs_mcp(t["done_means"]):
+    if needs_mcp(t["done_means"]) and not t.get("deploys"):  # the deploy builder holds tools of Render's
         errs.append("its done_means needs an MCP server, and a builder started by the manager has none "
                     "(agents/builder.md; task 220): do that step in a session of the owner's first, and keep in "
                     "done_means only what a builder can then check")
@@ -309,6 +314,11 @@ def lint_task(name, t, allowed_tags):
         e(f"{name}: may_delete must be a list of paths")
     if not isinstance(t.get("adds_tasks", False), bool):
         e(f"{name}: adds_tasks must be true or false")
+    if "deploys" in t:
+        if not (isinstance(t["deploys"], str) and PRODUCT_FOLDER.fullmatch(t["deploys"])):
+            e(f"{name}: deploys must be the folder of the product it redeploys, written examples/<name>")
+        if t["runs_as"] != "build":
+            e(f"{name}: a task with deploys must run as build, for the deploy builder; it runs as {t['runs_as']!r}")
     if t["runs_as"] not in RUNS_AS | {""}:
         e(f"{name}: runs_as {t['runs_as']!r} is not one of {sorted(RUNS_AS)}")
     if t["priority"] not in PRIORITIES + [""]:
@@ -488,9 +498,16 @@ def guess_lines(tasks, tag):
             f"token_guess: {json.dumps({'low': low, 'high': max(q3, low)})}{floor_note}"]
 
 
+def waiting_on(t, by_id):
+    """The ids of the tasks, not Done, that t may not start before: of its hard dependencies, and for a
+    deploy task of the soft ones too, since it puts live only what is reviewed and merged."""
+    return [d["id"] for d in t["depends_on"]
+            if (t.get("deploys") or not d["soft"]) and by_id[d["id"]]["status"] != "Done"]
+
+
 def ranked(tasks):
-    """(takeable tasks in the order to take them, None), or ([], reason). Takeable: Ready, every
-    hard dependency Done. Order: priority, then most open dependents, then lowest id. Assumes the
+    """(takeable tasks in the order to take them, None), or ([], reason). Takeable: Ready, and
+    waiting_on no task. Order: priority, then most open dependents, then lowest id. Assumes the
     tasks lint clean."""
     by_id = {t["id"]: t for t in tasks.values()}
     ready = [t for t in by_id.values() if t["status"] == "Ready"]
@@ -498,7 +515,7 @@ def ranked(tasks):
         return [], "no task is Ready"
     takeable, blocked = [], []
     for t in ready:
-        waiting = [d["id"] for d in t["depends_on"] if not d["soft"] and by_id[d["id"]]["status"] != "Done"]
+        waiting = waiting_on(t, by_id)
         (blocked if waiting else takeable).append((t, waiting))
     if not takeable:
         lines = [f"task {t['id']} waits on {', '.join(map(str, w))}" for t, w in blocked]
@@ -606,12 +623,13 @@ def waits_on_iterate(t, tasks, watched, kept):
     return None
 
 
-def pick_batch(tasks, n, skills, room, kept, watched=None):
+def pick_batch(tasks, n, skills, room, kept, watched=None, no_deploy=None):
     """(tasks to take now, why). Goes down ranked(): a task joins when it waits on no open iterate
     task (waits_on_iterate, with kept from kept_branches and watched from watched_paths for each
     skill and eval name; without watched, whole_watch of each skill and its own eval) and
     conflicts with none already taken, up to n and up to room, the task merges left under the task
-    limit, so no task is built that cannot merge. Assumes the tasks lint clean."""
+    limit, so no task is built that cannot merge. no_deploy, from checks.deployer_unseen, is why no
+    deploy task can be taken now, or None. Assumes the tasks lint clean."""
     takeable, why = ranked(tasks)
     if not takeable:
         return [], why
@@ -622,6 +640,9 @@ def pick_batch(tasks, n, skills, room, kept, watched=None):
         wait = waits_on_iterate(t, tasks, watched, kept)
         if wait:
             left.append(f"task {t['id']}: {wait}")
+            continue
+        if no_deploy and t.get("deploys"):
+            left.append(f"task {t['id']}: {no_deploy}")
             continue
         if len(taken) == n:
             left.append(f"task {t['id']}: {n} task(s) at once is the limit")
@@ -890,16 +911,18 @@ def main(argv):
             webbrowser.open(out.resolve().as_uri())
         return 0
     if argv[0] == "batch":
+        import checks  # as in merges_left
         try:
             n = n or tasks_at_once(root)
             room = merges_left(root, base)
             kept = kept_branches(root, base)
             skills = skill_names(root)
             watched = {s: watched_paths(root, s, base) for s in sorted(set(skills) | set(eval_names(root)))}
+            no_deploy = checks.deployer_unseen(root, base or checks.WORKING_BRANCH)
         except (ValueError, RuntimeError) as e:
             print(f"FAIL {e}")
             return 2
-        taken, why = pick_batch(tasks, n, skills, room, kept, watched)
+        taken, why = pick_batch(tasks, n, skills, room, kept, watched, no_deploy)
         for t in taken:
             print(f"task {t['id']}: {t['title']}")
         print(f"why: {why}" if taken else f"no task to take: {why}")

@@ -91,8 +91,8 @@ about the owner's product or an outside system that the repo does not hold, stop
 do not guess it.
 
 You never push, merge, switch to another branch, delete a branch, or edit the task's owner
-fields (`done_means`, `verified_by`, `verifier_of_line`, `may_edit`, `may_delete`, `adds_tasks`,
-`runs_as`, `priority`, `depends_on`, `tags`).
+fields (`done_means`, `verified_by`, `verifier_of_line`, `may_edit`, `deploys`,
+`may_delete`, `adds_tasks`, `runs_as`, `priority`, `depends_on`, `tags`).
 
 **Apps and Docker.** Leave the machine's apps and services as you found them: you never start, quit
 or restart Docker Desktop or another app or system service on the machine. You use Docker only when

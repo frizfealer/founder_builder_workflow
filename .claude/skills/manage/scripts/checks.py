@@ -31,6 +31,22 @@
                                            tasks/misses/ names it already; nothing when there is none
   checks.py needs <task-id>                run the check of each of the task's outside_needs;
                                            exit 1 with a one-line reason at the first that fails
+  checks.py builder <task-id>              the agent that builds the task: manager-deployer for a
+                                           deploy task (one with deploys), manager-builder for any
+                                           other; exit 1 for a deploy task that depends on a task
+                                           not Done, or when the deploy builder's definition was not
+                                           on the working branch as the run started; 2 when the
+                                           working branch holds no file for the task
+  checks.py before-deploy <task-id> <live commit>
+                                           during a run: whether the working branch's last commit
+                                           may go live in place of <live commit>, the full id Render
+                                           gives. Exit 1, naming the park reason, when a migration
+                                           added since does anything but create a table, add a
+                                           column or add an index, when the product's render.yaml
+                                           names an environment variable its DEPLOY.md does not
+                                           record as entered, or when the push would carry a change
+                                           to another product's render.yaml; 2 when it cannot tell.
+                                           It records its verdict, which push-hook reads
   checks.py unmerged <branch> <path>[:<line>[-<line>]]...
                                            whether every finding is on a file new on <branch>, or on
                                            lines <branch> added or changed since it left the working
@@ -199,7 +215,9 @@
   checks.py tokens [<task-id> <n>]         during a run: add n agent tokens to the task's count; with
                                            no arguments, print each task's count and the total
   checks.py push-hook                      Claude Code PreToolUse hook: while a run is active, refuse
-                                           git push, git clean, a forced branch deletion unless it is
+                                           git push unless it is the deploy builder's push of the
+                                           working branch on a commit before-deploy passed, git
+                                           clean, a forced branch deletion unless it is
                                            git branch -D <name> alone and superseded passes for it, a
                                            git merge of a task branch unless protected, owner, review,
                                            advice and merge-limit pass for its task and its verify
@@ -240,7 +258,9 @@ import tokenize
 from datetime import datetime
 from pathlib import Path
 
-from tasks import TAGS_FILE, TRIAL_READS, line_verifiers, lint, load_all, parse_tags, watched_paths, written_lines
+from deploy import blueprint_names, entered_names, migration_faults
+from tasks import TAGS_FILE, TRIAL_READS, line_verifiers, lint, load_all, parse_tags, waiting_on, watched_paths
+from tasks import written_lines
 from tasks import write as write_task
 
 WORKING_BRANCH = "re-create-from-scratch"
@@ -266,7 +286,8 @@ MARKER = "manage-run-active"  # in the git common dir, so every worktree of the 
 # The run's state, one "<key> <value>" line each after the marker's first line (the start time):
 # "start <commit>" the working branch at run-start, "merge-failed <id>" for each failed try-merge,
 # "tokens <id> <n>" for each agent result, "verify <id> <commit> passed|failed" for each run of
-# checks.py verify, of which the task's last one is its record.
+# checks.py verify, of which the task's last one is its record, "deploy <id> <commit> passed|refused" for
+# each run of checks.py before-deploy, of which the run's last one counts.
 WORKTREES = "build/worktrees"  # the task worktrees, under the main folder; build/ is git-ignored
 # The commits the manager makes on the working branch between run-start and run-end. Every one
 # but a task merge changes only files under tasks/.
@@ -2516,11 +2537,121 @@ COMMIT_HINT = (" A message that only names the refused command goes in single qu
                "given with -F.")
 
 
+# --- the deploy builder ------------------------------------------------------------------------
+
+BUILDER, DEPLOYER = "manager-builder", "manager-deployer"
+DEPLOYER_FILE = f".claude/agents/{DEPLOYER}.md"
+GUIDE = "DEPLOY.md"  # in a product's folder: its deploy guide
+BLUEPRINT = "render.yaml"  # Render's description of a product's services, anywhere in the product's folder
+MIGRATIONS = "/migrations/"  # a deploy runs the files of a folder of this name on the product's database
+DEPLOY_STATE = "deploy"  # the key of before_deploy's verdicts in the run's state
+
+
+def deployer_unseen(repo, base=WORKING_BRANCH):
+    """Why this run's session cannot know the deploy builder, or None: a session reads the agent definitions
+    when it starts, so the definition must have been on base at run-start (now, when no run is active). A
+    new run in a session older than the definition is not caught here: there the Agent tool answers that
+    it does not know the agent."""
+    if git(repo, "cat-file", "-e", f"{run_start_commit(repo) or base}:{DEPLOYER_FILE}", check=False).returncode == 0:
+        return None
+    return (f"{DEPLOYER_FILE} was not on {base} when this run started, and a session sees a new agent "
+            f"definition only when it starts after it, so a later run takes this deploy task")
+
+
+def check_builder(repo, task_id, base=WORKING_BRANCH):
+    """(ok, message): the agent that builds the task, from the task's fields on base. DEPLOYER for a deploy
+    task, one with deploys, and then ok only when every task it depends on is Done and the session can know
+    the agent; BUILDER for any other."""
+    t = task_on(repo, task_id, base)
+    if not t.get("deploys"):
+        return True, BUILDER
+    waiting = waiting_on(t, tasks_on(repo, base))
+    if waiting:
+        return False, (f"task {task_id} deploys {t['deploys']} and depends on task {', '.join(map(str, waiting))}, "
+                       f"not Done on {base}: only reviewed and merged work goes live")
+    unseen = deployer_unseen(repo, base)
+    return (False, f"task {task_id}: {unseen}") if unseen else (True, DEPLOYER)
+
+
+def deploy_refusals(repo, product, live, tip, base=WORKING_BRANCH):
+    """(park reason, why) for each thing that putting tip live in place of live would do and only the owner
+    may. Raises ValueError when product has no guide or no Blueprint at tip."""
+    def paths(*args):
+        return [p for p in git(repo, *args).stdout.split("\0") if p]
+
+    guide = show(repo, tip, f"{product}/{GUIDE}")
+    blueprints = [p for p in paths("ls-tree", "-r", "-z", "--name-only", tip, "--", f"{product}/")
+                  if p.endswith(f"/{BLUEPRINT}")]
+    if guide is None or not blueprints:
+        raise ValueError(f"{product} has no {GUIDE if guide is None else BLUEPRINT} on {base}, so nothing says "
+                         f"which existing service to redeploy")
+    out = []
+    for path in paths("diff", "--name-only", "--no-renames", "--diff-filter=A", "-z", live, tip, "--", f"{product}/"):
+        if MIGRATIONS in path:
+            out += [("permission", f"a migration does more than create a table, add a column or add an index: {f}")
+                    for f in migration_faults(path, show(repo, tip, path))]
+    entered = entered_names(guide)
+    for path in blueprints:
+        missing = [n for n in blueprint_names(show(repo, tip, path)) if n not in entered]
+        if missing:
+            out.append(("your-action", f"{path} names {', '.join(missing)}, which {product}/{GUIDE} does not "
+                                       f"record as entered in Render"))
+    # The push carries the whole branch, and Render applies a pushed change of a Blueprint that syncs by
+    # itself, as the café's does (its DEPLOY.md, step 7); that can create something or cost money.
+    origin = f"refs/remotes/origin/{base}"
+    pushed = origin if git(repo, "rev-parse", "-q", "--verify", origin, check=False).returncode == 0 else live
+    for path in paths("diff", "--name-only", "--no-renames", "-z", pushed, tip):
+        if path.endswith(f"/{BLUEPRINT}") and path not in blueprints:
+            out.append(("permission", f"the push would also carry a change to {path}, which describes the "
+                                      f"services of another product"))
+    return out
+
+
+def before_deploy(repo, task_id, live, base=WORKING_BRANCH):
+    """(ok, message) for putting base's last commit live in place of live, the full commit id Render gives.
+    Records the verdict on that commit in the run's state, where push_refused reads it. Raises ValueError
+    when it cannot tell: not a deploy task in progress, no active run, or base does not hold live."""
+    ok, agent = check_builder(repo, task_id, base)
+    if not ok or agent != DEPLOYER:
+        raise ValueError(f"task {task_id} is no deploy task: it has no deploys" if ok else agent)
+    t = task_on(repo, task_id, base)
+    if t["status"] != "In progress":
+        raise ValueError(f"task {task_id} is {t['status']} on {base}, not In progress")
+    run_state(repo)
+    tip = git(repo, "rev-parse", base).stdout.strip()
+    if not (re.fullmatch(r"[0-9a-f]{40}", live)
+            and git(repo, "merge-base", "--is-ancestor", live, tip, check=False).returncode == 0):
+        raise ValueError(f"{live!r} is not the full id of a commit {base} holds, so what the deploy would "
+                         f"change cannot be told")
+    refusals = deploy_refusals(repo, t["deploys"], live, tip, base)
+    add_state(repo, DEPLOY_STATE, f"{task_id} {tip} {'refused' if refusals else 'passed'}")
+    if refusals:
+        reason = "permission" if any(r == "permission" for r, _ in refusals) else "your-action"
+        return False, "\n".join([f"refused: {t['deploys']} is not deployed at {tip}; park the task (reason {reason})"]
+                                + [f"- {why}" for _, why in refusals])
+    return True, (f"passed: {t['deploys']} may go from {live} to {tip}\n"
+                  f"the push, alone in its command: git push origin {base}")
+
+
+def push_refused(event, where, command, base=WORKING_BRANCH):
+    """Why a git push during a run is not the deploy builder's one push, or None when it is. where is the
+    folder whose repo holds the active run."""
+    if event.get("agent_type") != DEPLOYER:  # Claude Code sets it in a subagent's hook input, not the agent
+        return f"this call does not come from {DEPLOYER}."
+    if command.strip() != f"git push origin {base}":
+        return f"its push is the whole command git push origin {base}, with nothing beside it."
+    tip = git(where, "rev-parse", base).stdout.strip()
+    last = next((v.split() for k, v in reversed(run_state(where)) if k == DEPLOY_STATE), None)
+    if last is None or last[1:] != [tip, "passed"]:
+        return f"the run's last checks.py before-deploy has not passed on {base}'s last commit, {tip}; run it again."
+    return None
+
+
 def push_hook(event, base=WORKING_BRANCH):
     """(exit code, stderr message) for one PreToolUse event. 2 blocks the call. While a run is
-    active it refuses git push, git clean, a forced branch deletion unless it is the manager's
-    cleanup step (git branch -D <name> alone in its command, once checks.py superseded passes for
-    it), a git merge of a task branch unless the six merge-time checks pass for the task, the run
+    active it refuses git push unless it is the deploy builder's (push_refused), git clean, a forced
+    branch deletion unless it is the manager's cleanup step (git branch -D <name> alone in its
+    command, once checks.py superseded passes for it), a git merge of a task branch unless the six merge-time checks pass for the task, the run
     report's commit while report_commit_fails names a reason, and claude -p or ant unless the task
     whose worktree the command names needs claude-api."""
     command = (event.get("tool_input") or {}).get("command", "")
@@ -2538,8 +2669,14 @@ def push_hook(event, base=WORKING_BRANCH):
         return 0, ""
     code, msg = 0, ""
     if "push" in subs:
-        code, msg = 2, ("Refused: a manager run is active, and the owner pushes. "
-                        "Leave the push for the owner's review and carry on with the run.")
+        try:
+            why = push_refused(event, where, command, base)
+        except Exception as e:  # a check that cannot run has not passed: refuse the push
+            why = f"{type(e).__name__}: {e}"
+        if why:
+            code, msg = 2, ("Refused: a manager run is active, and the owner pushes. "
+                            "Leave the push for the owner's review and carry on with the run. The one other "
+                            "push is the deploy builder's, and this is not it: " + why)
     elif "clean" in subs:
         code, msg = 2, ("Refused: a manager run is active, and git clean removes untracked files git "
                         "cannot restore. Delete only your own temporary files, by name.")
@@ -2634,6 +2771,13 @@ def main(argv):
         ok, msg = check_review(".", int(argv[1]))
     elif cmd == "needs" and len(argv) == 2:
         ok, msg = check_needs(".", int(argv[1]), base)
+    elif (cmd, len(argv)) in {("builder", 2), ("before-deploy", 3)}:
+        try:
+            ok, msg = (check_builder(".", int(argv[1]), base) if cmd == "builder"
+                       else before_deploy(".", int(argv[1]), argv[2], base))
+        except (ValueError, RuntimeError) as e:
+            print(f"FAIL {e}")
+            return 2
     elif cmd == "unmerged" and len(argv) >= 3:
         ok, msg = check_unmerged(".", argv[1], argv[2:], base)
     elif cmd == "comments" and len(argv) == 2:
