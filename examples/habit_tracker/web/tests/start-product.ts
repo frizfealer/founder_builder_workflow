@@ -30,13 +30,16 @@ declare module "vitest" {
 }
 
 /**
- * A port nothing listens on. Asked for any port, macOS may give one another program, such as an editor, holds on
- * 127.0.0.1 alone; a request to localhost would then reach that program, so such a port is passed over.
+ * A port the product can listen on and be reached at. Asked for any port, macOS may give one that another program's
+ * connection uses, which is then refused by number, or one a program, such as an editor, holds on 127.0.0.1 alone,
+ * where a request to localhost would reach that program. So each port is tried again by number both ways, and passed
+ * over when refused.
  */
 export async function freePort(): Promise<number> {
   for (;;) {
     const port = await listenOnce(0);
     try {
+      await listenOnce(port);
       return await listenOnce(port, "127.0.0.1");
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "EADDRINUSE") throw error;
@@ -44,7 +47,7 @@ export async function freePort(): Promise<number> {
   }
 }
 
-/** Listens on the port for a moment, any free one for 0, and gives its number. */
+/** Listens on the port for a moment, any free one for 0, on `host` or else on all addresses, and gives its number. */
 function listenOnce(port: number, host?: string): Promise<number> {
   return new Promise((resolve, reject) => {
     const probe = createServer();

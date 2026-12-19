@@ -38,6 +38,10 @@ the run is in (git ignores it; the folder is emptied at each run), a picture of 
 `<page>-<width>.png`, and the list, `small-tap-targets.txt`. Both tests are left out under `LIVE_URL`, and
 `npm run before-slice` does not run them.
 
+**A free port.** `npm test` also runs `tests/free-port.spec.ts`, on the step code alone: the port a product is started on
+is never one another program uses, whether that program holds it on all addresses or on 127.0.0.1 only. The test holds
+the port itself. `npm run before-slice` does not run it.
+
 A scenario's screenshot after each tap, `after-tap-<n>.png`, and a failed scenario's screenshots and trace stay in
 `test-results/` until the next run of `npm test` or `npm run before-slice` (`npx playwright show-trace <trace.zip>`).
 `records/` keeps screenshots and run outputs committed as a task's records.
@@ -71,6 +75,7 @@ Where things are:
 - `steps/product.ts`: starting the product or reaching the live one, its test switches and stand-ins, and the HTTP API
   that Givens and the checks of Then steps use, which acts for whoever the browser is signed in as.
 - `pages/fit.spec.ts`: every page at a phone's width, above.
+- `tests/`: the tests of the step code itself, such as the free port, above.
 - `steps/tracker.ts`: the browser a scenario's visitor or user has open, its tabs and its sign-in;
   `steps/fixtures.ts`: the fixtures every step gets; `steps/parameters.ts`: days, times, cities, colours, icons, prices,
   numbers of habits and lists of habit names in sentences.

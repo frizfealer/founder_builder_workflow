@@ -427,13 +427,31 @@ function throwawayDatabases(): string[] {
     .map((name) => join('/tmp', name));
 }
 
-function freePort(): Promise<number> {
+/**
+ * A port the product can listen on and be reached at. Asked for any port, macOS may give one that another program's
+ * connection uses, which is then refused by number, or one a program holds on 127.0.0.1 alone, where a request to
+ * localhost would reach that program. So each port is tried again by number both ways, and passed over when refused.
+ */
+export async function freePort(): Promise<number> {
+  for (;;) {
+    const port = await listenOnce(0);
+    try {
+      await listenOnce(port);
+      return await listenOnce(port, '127.0.0.1');
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw error;
+    }
+  }
+}
+
+/** Listens on the port for a moment, any free one for 0, on `host` or else on all addresses, and gives its number. */
+function listenOnce(port: number, host?: string): Promise<number> {
   return new Promise((resolve, reject) => {
-    const server = createServer();
-    server.once('error', reject);
-    server.listen(0, () => {
-      const address = server.address();
-      server.close(() => (typeof address === 'object' && address ? resolve(address.port) : reject(new Error('no port'))));
+    const probe = createServer();
+    probe.once('error', reject);
+    probe.listen(port, host, () => {
+      const address = probe.address();
+      probe.close(() => (typeof address === 'object' && address ? resolve(address.port) : reject(new Error('no port'))));
     });
   });
 }
