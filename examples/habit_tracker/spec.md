@@ -194,6 +194,17 @@ Owner, 2026-12-15, in answer to the questions of tasks 261 (point 1), 263 (point
    which opens Stripe's own page for it. A cancellation takes effect at the end of the period
    already paid (rule 7).
 
+### Build step 6: tracking by count and by measure
+
+Owner, 2026-12-19, in answer to the questions asked before tasks 276 and 277 were set Ready. He
+said yes to each.
+
+1. In the history view, a tap on a past day of a count or measure habit opens the amount editor
+   for that day.
+2. A count habit's daily goal is a whole number from 1.
+3. A measure habit's daily goal is a number above 0 with up to two decimal places.
+4. A measure habit's unit is required and has up to 20 characters.
+
 ## (b) Differences on purpose from the reference app
 
 All rows: owner accepted, 2026-12-06.
