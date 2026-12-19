@@ -235,7 +235,7 @@ describe("a habit's row on the main screen", () => {
     expect(html).toContain('style="--filled:37%"');
     expect(html).toContain('<span>3 of 8</span><span class="sr-only">Partly filled today</span>');
     expect(html).toContain('<span class="sr-only">Not done today</span>');
-    expect(html).toContain("<li><span>Thursday 5 March 2026: not done</span><span>3 of 8, partly filled</span></li>");
+    expect(html).toContain("<li><span>Thursday 5 March 2026: not done</span><span>, 3 of 8, partly filled</span></li>");
     expect(html).toMatch(/<button type="button" aria-haspopup="dialog" aria-label="Enter total of Water">Enter total<\/button>/);
   });
 
@@ -248,6 +248,27 @@ describe("a habit's row on the main screen", () => {
     expect(html).toContain("<span>10 of 10 km</span>");
     expect(html).toContain("1 of 1 done today");
     expect(html.toLowerCase()).not.toContain("partly filled");
+  });
+
+  test.each([
+    { amount: 1, goal: 200, filled: 8 },
+    { amount: 0.01, goal: 10, filled: 8 },
+    { amount: 0, goal: 200, filled: 0 },
+  ])("test_the_ring_shows_any_amount_however_small_and_nothing_for_none: $amount of $goal", async ({ amount, goal, filled }) => {
+    const { user } = await userWith({ ...KM, goal }, amount);
+
+    const html = (await open(TodayPage, user)).html();
+
+    expect(html).toContain(`style="--filled:${filled}%"`);
+  });
+
+  // The scenarios' step code finds today's amount by its exact text (test-handover.md, "The main screen").
+  test.each([0, 3, 8, 9])("test_todays_amount_is_the_only_element_with_its_exact_text: %d of 8", async (amount) => {
+    const { user } = await userWith(ADD_ONE, amount);
+
+    const html = (await open(TodayPage, user)).html();
+
+    expect(html.split(`>${amount} of 8<`)).toHaveLength(2);
   });
 });
 

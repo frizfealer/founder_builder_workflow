@@ -3,7 +3,7 @@ import {
 } from "react";
 import type { HabitDays } from "../lib/habits";
 import type { Streaks } from "../lib/streaks";
-import { isPartlyFilled, tapOpensEditor } from "../lib/tracking";
+import { isPartlyFilled, tapOpensEditor, type AmountTracking, type ShownDay } from "../lib/tracking";
 import { dayAmountText, ofGoalText, percentOfGoal } from "./amount-text";
 import { COLOUR_HEX, HabitIcon } from "./looks";
 
@@ -32,6 +32,15 @@ const shortDate = (day: string) =>
 
 export const dayOfToday = (habit: HabitDays) => habit.days[habit.days.length - 1];
 export const doneToday = (habit: HabitDays) => dayOfToday(habit).done;
+
+/** The least of the ring, in percent, that a partly filled day fills: less is too short a stroke to see. */
+const LEAST_FILL = 8;
+
+/** How much of a round button's ring the day fills, in percent: its progress, but always a part that can be seen. */
+function ringFill(tracking: AmountTracking, day: ShownDay): number {
+  const percent = Math.min(100, percentOfGoal(tracking, day.amount ?? 0));
+  return isPartlyFilled(day) ? Math.max(LEAST_FILL, percent) : percent;
+}
 
 /**
  * spec.md, "Build step 3, slice 3", points 1 and 2. The scenarios' step code reads both numbers from this line's text
@@ -211,7 +220,7 @@ function HabitRow({ habit, saving, dragged, tap, enterAmount, edit, archive, sta
         aria-label={habit.name} aria-describedby={described || undefined}
         aria-haspopup={opensEditor ? "dialog" : undefined} disabled={saving || habit.readOnly}
         style={tracking.mode === "yes-or-no" ? undefined
-          : { "--filled": `${Math.min(100, percentOfGoal(tracking, today.amount ?? 0))}%` } as CSSProperties}
+          : { "--filled": `${ringFill(tracking, today)}%` } as CSSProperties}
         onClick={opensEditor ? enterAmount : tap} />
       <div className="habit-text">
         <div className="habit-name">
@@ -263,7 +272,9 @@ function HabitRow({ habit, saving, dragged, tap, enterAmount, edit, archive, sta
         {habit.days.map((day) => (
           <li key={day.date}>
             <span>{dayText(day.date, { withYear: true })}: {day.done ? "done" : "not done"}</span>
-            {tracking.mode !== "yes-or-no" && <span>{dayAmountText(tracking, day)}</span>}
+            {/* The comma parts the two texts, and keeps today's amount above the only text that is the amount alone,
+                by which the scenarios' step code finds it (test-handover.md, "The main screen"). */}
+            {tracking.mode !== "yes-or-no" && <span>{`, ${dayAmountText(tracking, day)}`}</span>}
           </li>
         ))}
       </ul>

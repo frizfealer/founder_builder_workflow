@@ -1111,10 +1111,11 @@ the main screen" says of an item, and more:
 
 - **The round button,** named exactly by the habit's name, as ever. It is pressed (`aria-pressed="true"`) when today is
   done, and "Done today" or "Not done today" is in the item, so the checks of a yes-or-no habit's today hold here too.
-  Until today is done it shows a plus in a ring that fills with the amount. Where a tap opens the editor, the button has
-  `aria-haspopup="dialog"`.
+  Until today is done it shows a plus in a ring that fills with the amount, and any amount fills a part that can be
+  seen. Where a tap opens the editor, the button has `aria-haspopup="dialog"`.
 - **Today's amount,** as text, beside the goal: `3 of 8` for a count, `5.25 of 10 km` for a measure, `0 of 8` with nothing
-  today. It is one element with that text exactly: `item.getByText('3 of 8', { exact: true })`.
+  today. In every state it is the only element of the item with that text exactly:
+  `item.getByText('8 of 8', { exact: true })`.
 - **Partly filled:** for screen readers only, the text `Partly filled today`, there only while today has an amount below
   the goal: `item.getByText('Partly filled today', { exact: true })` has a count of 1 when today is partly filled, and 0
   when it is done or has nothing. The amount and this text are also the round button's description
@@ -1122,8 +1123,8 @@ the main screen" says of an item, and more:
 - **The button that opens the editor:** `Enter total of Water` for a count, seen as "Enter total"; `Enter amount of Cycle`
   for a measure, seen as "Enter amount". A read-only habit has no such button, and its round button is disabled.
 - **The last 7 days:** in the list "Water, the last 7 days", each item holds the text
-  `Monday 2 March 2026: not done`, as for any habit, and then the day's amount, as `5 of 8, partly filled`, `8 of 8` or
-  `0 of 8`.
+  `Monday 2 March 2026: not done`, as for any habit, and then, in an element of its own that starts with a comma, the
+  day's amount: `, 5 of 8, partly filled`, `, 8 of 8` or `, 0 of 8`.
 
 A tap that adds one is answered when the amount has changed, or the status line has a message: the button stays not
 pressed while the day is below its goal, and stays pressed above it, so **do not wait for the button to flip**, as
