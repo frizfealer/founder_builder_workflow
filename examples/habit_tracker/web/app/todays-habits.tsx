@@ -12,7 +12,8 @@ import { COLOUR_HEX, HabitIcon } from "./looks";
 // product's tests can render it without a browser (tests/todays-habits.test.ts). Each row also has a handle that moves
 // the habit in the list, by dragging or by the arrow keys, and a button "Edit" (spec.md, "Build step 3, slice 4",
 // points 1 and 4). The row of a habit tracked by count or by measure also shows today's amount, its round button's ring
-// fills with it, and a button opens the amount editor whatever a tap does (rules 5a and 5b). A read-only habit's row says so, and its button does not take a tap (rule 7).
+// fills with it, and a button opens the amount editor whatever a tap does (rules 5a and 5b). A read-only habit's row
+// says so, and its button does not take a tap (rule 7).
 
 /** The headline, "Monday 2 March" for "2026-03-02", or with its year, "Monday 2 March 2026". */
 export function dayText(day: string, { withYear }: { withYear: boolean }): string {

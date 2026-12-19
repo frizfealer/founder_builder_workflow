@@ -215,13 +215,14 @@ dialog.habit-dialog::backdrop, dialog.confirm::backdrop { background: rgba(31, 4
 .new-category { display: flex; gap: 8px; }
 .new-category input { flex: 1; min-width: 0; }
 .habit-dialog .field { margin-top: 20px; }
-.habit-dialog #habit-unit { width: 100%; }
+.habit-dialog #habit-unit { width: 100%; min-height: 44px; }
+.habit-dialog .tracking-choice .chips { margin-bottom: 0; }
+.tracking-choice .chip { min-height: 44px; padding: 5px 14px; }
 .note { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
-/* A number between a minus and a plus button; a long unit goes on lines of its own rather than widen the dialog. */
+/* A number between a minus and a plus button. */
 .stepper { display: flex; align-items: center; gap: 10px; }
 .stepper button { width: 44px; height: 44px; flex: none; padding: 0; font-size: 1.4rem; line-height: 1; }
 .stepper input { width: 6em; min-width: 3em; flex: 0 1 auto; min-height: 44px; text-align: center; }
-.stepper .unit { min-width: 0; overflow-wrap: anywhere; }
 .problem { min-height: 1.4em; margin: 16px 0 0; color: #A9473A; }
 .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
 
@@ -229,6 +230,7 @@ dialog.habit-dialog::backdrop, dialog.confirm::backdrop { background: rgba(31, 4
 .habit-dialog .amount-editor h2 { display: flex; align-items: center; gap: 10px; margin: 0; overflow-wrap: anywhere; }
 .amount-editor h2 span { min-width: 0; }
 .amount-day { margin: 4px 0 20px; color: var(--muted); }
+.amount-editor .field-label span { margin-left: .35em; font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
 .amount-editor .stepper input { font-size: 1.5rem; font-weight: 600; }
 .amount-editor .problem { margin: 8px 0; }
 .progress { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; }

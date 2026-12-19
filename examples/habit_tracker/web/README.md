@@ -5,8 +5,10 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
 
 - `app/page.tsx`: the page, the list of today's habits in the look of version A of the prototype (`app/look.css`),
   with `app/todays-habits.tsx`, the list itself, its rows' handles to drag them into order and their "Edit";
-  `app/new-habit.tsx`, the form of a habit's name, colour and icon, which creates a habit, and `app/edit-habit.tsx`,
-  which edits or archives one with it; `app/looks.tsx`, how a habit's colour and icon are drawn; and
+  `app/new-habit.tsx`, the form of a habit's name, tracking, colour and icon, which creates a habit, and
+  `app/edit-habit.tsx`, which edits or archives one with it; `app/amount-editor.tsx`, the editor of a day's amount, over
+  this page and the history view; `app/stepper.tsx`, a number between a minus and a plus button; `app/amount-text.ts`,
+  how an amount is written; `app/check-in.ts`, how the pages send a tap and an amount; `app/looks.tsx`, how a habit's colour and icon are drawn; and
   `app/categories.tsx`, the categories' icons, the row that shows one category's habits, and the form's categories;
   `app/history/page.tsx` and `app/history-sheet.tsx`, the history view in the look of version B;
   `app/archived/page.tsx`, the list of archived habits, which restores and deletes them after `app/confirm.tsx`'s
@@ -33,6 +35,8 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
   current and best streak (rules 3 and 13), which `lib/habits.ts` gives with each habit; `lib/habit-looks.ts`: the colours and icons a habit may take, which the page loads too;
   `lib/categories.ts`: the twelve ready-made categories, when two names are one, and the habits of one category, which
   the page loads too; `lib/habits.ts` stores a user's own categories and a habit's.
+- `lib/tracking.ts`: how a habit is tracked, the goals, units and amounts each mode takes, and when a day is partly
+  filled (rules 5 to 5d), which the page loads too.
 - `lib/full-version.ts`: how many active habits the free version allows, the full version's two prices, and the versions
   an account may be on, which the page loads too.
 - `lib/clock.ts`: the one clock (AD-5); `lib/days.ts`: a day as `YYYY-MM-DD`; `lib/db.ts`: the database, and a
@@ -45,8 +49,8 @@ builder; a test builder reads `../test-handover.md` instead, and not this folder
 - `scripts/`: `npm run start:local`, which builds and starts the product, and `npm run start:local:built`, which
   starts the build `npm run build` made; and the fresh database they and the tests run on (AD-4).
 - `tests/`: the builder's own tests, through the HTTP API on a fresh database (`npm test`), with `tests/visitor.ts`
-  playing a browser and `tests/stripe.ts` playing Stripe; the guard of the test switches; and each migration that changes stored data, on a database of
-  its own.
+  playing a browser, `tests/open-page.ts` running a page's own code for a user, and `tests/stripe.ts` playing Stripe; the
+  guard of the test switches; and each migration that changes stored data, on a database of its own.
 
 Conventions set by the tracer: endpoints refuse with a status and `{"error": "..."}` (`lib/http.ts`); a test starts the
 product as `npm run start:local` does and talks to it over HTTP; tests are named `test_<action>_<scenario>` with a

@@ -186,7 +186,7 @@ done today as the scenario's Given says. A fresh start has no check-in, so "Read
 The same through the HTTP API, for a Given that need not go through the page:
 
 - `GET /api/today` answers
-  `{"email": "ana@example.com", "today": "2026-03-02", "timeZone": "Asia/Tokyo", "habits": [{"id": "<id>", "name": "Read", "colour": "green", "icon": "book", "days": [{"date": "2026-02-24", "done": false}, ..., {"date": "2026-03-02", "done": true}], "weeks": [{"start": "2025-12-08", "done": 0}, ..., {"start": "2026-03-02", "done": 1}], "streak": {"current": 1, "best": 1}, "categories": ["study"], "readOnly": false}], "categories": [{"name": "fitness", "readyMade": true}, ..., {"name": "evening", "readyMade": true}], "readOnlyWarning": false}`,
+  `{"email": "ana@example.com", "today": "2026-03-02", "timeZone": "Asia/Tokyo", "habits": [{"id": "<id>", "name": "Read", "colour": "green", "icon": "book", "tracking": {"mode": "yes-or-no"}, "days": [{"date": "2026-02-24", "done": false}, ..., {"date": "2026-03-02", "done": true}], "weeks": [{"start": "2025-12-08", "done": 0}, ..., {"start": "2026-03-02", "done": 1}], "streak": {"current": 1, "best": 1}, "categories": ["study"], "readOnly": false}], "categories": [{"name": "fitness", "readyMade": true}, ..., {"name": "evening", "readyMade": true}], "readOnlyWarning": false}`,
   the habits in the order of the list of today's habits; for each, the last 7 days, oldest first, ending today, the
   13 weeks of its bars (see "Creating habits and the main screen"), its streaks (see "Streaks"), and the categories
   it is in; and every category the user can choose (both in "Categories"). `email` is the signed-in user's address,
@@ -201,7 +201,8 @@ The same through the HTTP API, for a Given that need not go through the page:
   a day that is no longer today, as from a page left open past midnight, answers 409 with
   `{"error": "that day is no longer today"}` and stores nothing.
 
-**Not built yet:** habits tracked by count or measure, so the two-tab scenario of a count habit cannot run yet.
+This section is about a habit tracked as yes or no. What a tap does to a count or a measure, and how its amounts are
+read and stored, is in "Tracking by count and by measure".
 
 ## Creating habits and the main screen (use cases 1 and 3; spec.md, "Build step 3, slice 1")
 
@@ -283,6 +284,7 @@ scenario reads it as the button's computed `border-color`:
 holding:
 
 - the field labelled "Name", empty;
+- the group "Tracking", with "Yes or no" checked (see "Tracking by count and by measure");
 - the group "Colour": six radio buttons named Green, Blue, Teal, Yellow, Red and Purple, with Green checked;
 - the group "Icon": twelve radio buttons named by the labels above, with Book checked, and the field labelled
   "Or an emoji". An emoji typed there is the icon in place of the checked one, and no radio button is then checked;
@@ -381,8 +383,9 @@ until a day is shown: click "Earlier 90 days", wait for the line beside the head
 day's button is there. On the earliest page, the button of the day before one year before today is not there and
 "Earlier 90 days" is disabled. A reload opens the page that ends today again.
 
-**Marking or clearing a past day through the page.** Click the day's button in the habit's row: a day not done becomes
-done, and a done day is cleared (rule 5b), for any day shown, today included. The page shows the new state only once
+**Marking or clearing a past day through the page,** for a habit tracked as yes or no (a count's or a measure's day opens
+the amount editor; see "Tracking by count and by measure"). Click the day's button in the habit's row: a day not done
+becomes done, and a done day is cleared (rule 5b), for any day shown, today included. The page shows the new state only once
 the server has stored it: every day's button is disabled until the answer comes, and the page then shows the same days
 as they are stored. So a click has been answered when the buttons are enabled again and either the day's button has
 flipped or the status line has a message. When the save fails, the page keeps what it showed and the status line says
@@ -396,7 +399,7 @@ page is finding no button for it; through the HTTP API the try is refused (below
 **Through the HTTP API,** acting for the signed-in user as in "Through the HTTP API" of "Sign-in":
 
 - `GET /api/history` answers the page that ends today:
-  `{"today": "2026-03-05", "first": "2025-12-06", "last": "2026-03-05", "earlier": "2025-12-05", "later": null, "habits": [{"id": "<id>", "name": "Read", "colour": "green", "icon": "book", "days": [{"date": "2025-12-06", "done": false}, ..., {"date": "2026-03-05", "done": true}]}]}`.
+  `{"today": "2026-03-05", "first": "2025-12-06", "last": "2026-03-05", "earlier": "2025-12-05", "later": null, "habits": [{"id": "<id>", "name": "Read", "colour": "green", "icon": "book", "tracking": {"mode": "yes-or-no"}, "days": [{"date": "2025-12-06", "done": false}, ..., {"date": "2026-03-05", "done": true}]}]}`.
   `today` is the account's today; `first` and `last` the days shown; each habit's `days` every day shown, oldest first;
   `earlier` and `later` the `end` to send for the page before and the page after, or `null` when there is none.
   `GET /api/history?end=2025-12-05` answers the page that ends on that day. An `end` after today gives the page that ends
@@ -462,7 +465,7 @@ screen readers only starts.
 `PUT /api/habits/<id>/days/<YYYY-MM-DD>`, carries `"streak": {"current": 4, "best": 5}`, the same two numbers the line
 shows. `GET /api/history` does not carry them.
 
-**Not built yet:** streaks of a habit due on chosen days, per week or per month, and a changed goal (features 8 and 11).
+**Not built yet:** streaks of a habit due on chosen days, per week or per month (feature 8).
 
 ## Editing, archiving, deleting and ordering habits (use case 6; rules 5c and 14; spec.md, "Build step 3, slice 4")
 
@@ -474,10 +477,10 @@ cannot be marked.
 **What the product does,** as spec.md says:
 
 - **Editing** changes a habit's name, colour and icon, by the same rules as creating one (see "Creating habits and the
-  main screen"). The habit keeps its place in the list and its days. How a habit is tracked cannot be changed: every
-  habit is tracked as yes or no in this step, and neither the form nor the HTTP API offers another way. "Still a
-  yes-or-no habit" is seen as its round button, which a tap presses and a second tap releases (see "Check-in for
-  today"); the HTTP API names no tracking mode until build step 6.
+  main screen"). The habit keeps its place in the list and its days. The mode a habit is tracked in cannot be changed,
+  and neither the form nor the HTTP API offers to; the daily goal, the unit and the "on tap" setting of a count or a
+  measure can (see "Tracking by count and by measure"). "Still a yes-or-no habit" is seen as its round button, which a
+  tap presses and a second tap releases (see "Check-in for today").
 - **Archiving** takes a habit out of the list of today's habits, out of the history view and out of `GET /api/today`
   and `GET /api/history`, into the list of archived habits. Its days are kept. An archived habit cannot be checked in,
   have a past day marked, or be edited until it is restored.
@@ -495,9 +498,9 @@ cannot be marked.
 list item. A dialog (role `dialog`) named "Edit habit" opens, holding what the dialog "New habit" holds (see "Creating a
 habit through the page") filled with the habit's choices: the field "Name" with its name, its colour's radio button
 checked, and its icon's radio button checked, or, for an emoji, the emoji in "Or an emoji" and no icon checked. It holds
-no choice of how the habit is tracked. Its buttons are "Add" (of "New category"; see "Categories"), "Archive", "Cancel"
-and "Save". Change what the scenario names
-and click "Save": once the server has saved it, the dialog closes and the list shows the habit with its new name and
+no choice of the mode the habit is tracked in, and, for a count or a measure, its other settings (see "Tracking by count
+and by measure"). Its buttons are "Add" (of "New category"; see "Categories"), "Archive", "Cancel" and "Save". Change
+what the scenario names and click "Save": once the server has saved it, the dialog closes and the list shows the habit with its new name and
 colour, in the same place. When the server refuses it, the dialog stays open and an alert (role `alert`) in it says
 why: `The habit was not saved: a name is required.`, `The habit was not saved: a name has up to 50 characters.`, or
 `The habit was not saved. Please try again.` "Cancel" or the Escape key closes the dialog and changes nothing.
@@ -574,9 +577,9 @@ habit's `id` from `GET /api/today`, or, for an archived habit, from `GET /api/ha
 - `PUT /api/habits/<id>` with `{"name": "Read a book", "colour": "blue", "icon": "book"}` edits the habit, all three
   required, by the names and the rules of `POST /api/habits`. It answers 200 with the same body as `GET /api/today`.
   It answers 400, changing nothing, with the errors of `POST /api/habits` for a name, colour or icon refused, and with
-  `{"error": "only a habit's name, colour and icon can be changed"}` for a body naming anything else, such as
-  `"tracking": "count"`; 404 with `{"error": "no such habit"}` for a habit the account does not have; and 409 with
-  `{"error": "the habit is archived: restore it first"}` for an archived habit.
+  `{"error": "only a habit's name, colour and icon can be changed"}` for a body naming anything else, or asking a
+  yes-or-no habit for another mode, as `"tracking": "count"`; 404 with `{"error": "no such habit"}` for a habit the
+  account does not have; and 409 with `{"error": "the habit is archived: restore it first"}` for an archived habit.
 - `POST /api/habits/<id>/archive`, with no body, archives the habit and answers 200 with the same body as
   `GET /api/today`, now without it. Archiving an archived habit changes nothing and answers the same.
 - `POST /api/habits/<id>/restore`, with no body, restores the habit and answers 200 with the same body as
@@ -646,8 +649,9 @@ categories wanted in the group "Categories" and uncheck the others, and click "S
 page"): once the server has saved them, the dialog closes. "Save" sends the name, colour and icon first, then the
 categories. When the first fails, the alert says `The habit was not saved. Please try again.` and nothing is saved.
 When the second fails, the list shows the new name, colour and icon, the dialog stays open, the alert says `The name,
-colour and icon were saved, but the categories were not. Please try again.`, and saving again sends both. A new habit is put in categories by checking them in "New habit" before "Create". "The user chooses a category
-for Read" is opening the dialog "Edit habit" of "Read": the first twelve checkboxes of its group "Categories" are the
+colour and icon were saved, but the categories were not. Please try again.`, or, for a count or a measure, `The habit was
+saved, but its categories were not. Please try again.`, and saving again sends both. A new habit is put in categories by
+checking them in "New habit" before "Create". "The user chooses a category for Read" is opening the dialog "Edit habit" of "Read": the first twelve checkboxes of its group "Categories" are the
 ready-made list.
 
 **Reading a habit's categories.** The list of today's habits does not show a habit's categories. On the page, they are
@@ -1047,6 +1051,174 @@ no one signed in.
 
 **In the log** of the product: `payment lapsed, account <its id>`, `subscription cancelled, account <its id>`, and
 `payment event not stored, <the event's type> <its id>: <the cause>`.
+
+## Tracking by count and by measure (use cases 11 and 12; rules 5 to 5d and 6; spec.md, "Build step 6")
+
+**What must be true first:** the product is up; the user is signed in (or, under `npm run start:local`, is the fixed
+user); the clock is at the scenario's today, moved there before the page is opened or with a reload after; and the
+habits and their amounts are as the Givens say, made through the HTTP API below.
+
+**What the product does,** as spec.md says:
+
+- **Three modes,** chosen when a habit is created and fixed after: yes or no, as every habit was before this step;
+  **count**, with a daily goal and an "on tap" setting, "add one" or "enter total"; and **measure**, with a unit the user
+  names and a daily goal. The goal, the unit and the "on tap" setting can be changed later.
+- **A day holds an amount,** 0 for a day with none. It is **done** when the amount reaches the daily goal, and only then:
+  the round button, `2 of 3 done today`, the 13 bars, the history view and both streaks use that. It is **partly filled**
+  when it has an amount below the goal. Every day is counted under the goal the habit has now, so a changed goal
+  changes days and streaks at once, for the whole history.
+- **A tap on today's round button:** a count set to "add one" adds one to what the server holds, also past the goal; a
+  count set to "enter total" and every measure open the amount editor.
+- **The amount editor** opens for today from the main screen, whatever a tap does, and for any day of the history view.
+  It stores nothing until "Save". Saving 0 clears the day.
+- **Two tabs:** a tap in a tab that is behind adds one to what the server holds. An amount saved over one that has
+  changed since the editor was opened is not stored: the editor says what the amount is now, and a second "Save" replaces
+  it.
+- The free limit, read-only habits, archiving, categories and ordering hold for a habit of every mode.
+
+**Numbers.** A count's goal is a whole number from 1; a measure's is above 0, with up to two decimals. A count's amount is
+a whole number, 0 or more; a measure's is 0 or more, with up to two decimals, written with a point (`5.25`, not `5,25`). No
+number is above 1,000,000,000,000. A unit is required and has up to 20 characters, spaces at either end not counted.
+Every page writes a number as short as it is: `5.25`, `0.5`, `10`.
+
+**Creating a habit through the page.** In the dialog "New habit" (see "Creating a habit through the page"), after "Name",
+is the group (role `group`) "Tracking": three radio buttons named "Yes or no", checked when the dialog opens, "Count" and
+"Measure". Checking one shows its fields under the group:
+
+| Mode | Its controls, in order |
+|---|---|
+| Yes or no | none |
+| Count | the field (role `textbox`) "Daily goal", empty; the group "On tap": the radio buttons "Add one", checked, and "Enter total" |
+| Measure | the field "Unit", empty; the field "Daily goal", empty |
+
+On each side of "Daily goal" are the buttons "Lower the goal by one", which stops at 1, and "Raise the goal by one". Then
+click "Create". When the server refuses, the dialog stays open and its alert says why:
+`The habit was not created: a count's daily goal is a whole number, 1 or more.`,
+`The habit was not created: a measure's daily goal is a number above 0, with up to two decimals.`,
+`The habit was not created: a measure's unit is required.` or
+`The habit was not created: a unit has up to 20 characters.`
+
+**Changing the goal, the unit or "on tap" through the page.** Click `Edit Water`. The dialog "Edit habit" holds the same
+fields, after "Name", filled with the habit's: "Daily goal" and "On tap" for a count, "Unit" and "Daily goal" for a
+measure. It has no group "Tracking". Click "Save". A refusal reads as above, starting `The habit was not saved:`.
+
+**Reading a habit's settings on the page.** The mode: a count's dialog "Edit habit" holds "On tap", a measure's holds
+"Unit", and a yes-or-no habit's holds neither, nor "Daily goal". The values are those of these fields: `toHaveValue('8')` on
+"Daily goal", `toBeChecked()` on the radio button "Add one".
+
+**The main screen.** The item of a count or a measure in the list "Today's habits" holds everything "Creating habits and
+the main screen" says of an item, and more:
+
+- **The round button,** named exactly by the habit's name, as ever. It is pressed (`aria-pressed="true"`) when today is
+  done, and "Done today" or "Not done today" is in the item, so the checks of a yes-or-no habit's today hold here too.
+  Until today is done it shows a plus in a ring that fills with the amount. Where a tap opens the editor, the button has
+  `aria-haspopup="dialog"`.
+- **Today's amount,** as text, beside the goal: `3 of 8` for a count, `5.25 of 10 km` for a measure, `0 of 8` with nothing
+  today. It is one element with that text exactly: `item.getByText('3 of 8', { exact: true })`.
+- **Partly filled:** for screen readers only, the text `Partly filled today`, there only while today has an amount below
+  the goal: `item.getByText('Partly filled today', { exact: true })` has a count of 1 when today is partly filled, and 0
+  when it is done or has nothing. The amount and this text are also the round button's description
+  (`toHaveAccessibleDescription`).
+- **The button that opens the editor:** `Enter total of Water` for a count, seen as "Enter total"; `Enter amount of Cycle`
+  for a measure, seen as "Enter amount". A read-only habit has no such button, and its round button is disabled.
+- **The last 7 days:** in the list "Water, the last 7 days", each item holds the text
+  `Monday 2 March 2026: not done`, as for any habit, and then the day's amount, as `5 of 8, partly filled`, `8 of 8` or
+  `0 of 8`.
+
+A tap that adds one is answered when the amount has changed, or the status line has a message: the button stays not
+pressed while the day is below its goal, and stays pressed above it, so **do not wait for the button to flip**, as
+`TodayScreen.tap` in `scenarios/steps/screens.ts` does for a yes-or-no habit. Until the answer comes, the button is
+disabled. When the save fails, the amount stays as it was and the status line says
+`The check-in was not saved. Please try again.`
+
+**The history view.** A day's button of a count or a measure keeps its name, `Water, Monday 2 March 2026`, and is pressed
+when the day is done and not pressed when it is not. Its description, which is also its tooltip (`title`), is the full date
+with the amount: `Monday 2 March 2026: 5 of 8, partly filled`, `Monday 2 March 2026: 8 of 8`,
+`Monday 2 March 2026: 5.25 of 10 km, partly filled`, or `Monday 2 March 2026: 0 of 8` for a day with none. So a day is partly
+filled when its description ends in `, partly filled`:
+`await expect(day).toHaveAccessibleDescription('Monday 2 March 2026: 5 of 8, partly filled')`. It is seen as a shorter and
+paler stroke. A click on the button opens the amount editor for that day, done or not, today included; it does not mark or
+clear the day. With such a habit in the view, the key under the sheet goes on: "A short pale stroke is a day with an
+amount below the goal. For a habit with an amount, a tap opens the day's amount."
+
+**The amount editor** is a dialog (role `dialog`) named by the habit and the day: `Water Today, Thursday 5 March 2026`
+for today, `Water Monday 2 March 2026` for a past day. One is open at a time, so
+`page.getByRole('dialog', { name: /^Water (Today, )?\w+day \d/ })` finds it on either page. It holds, in order:
+
+| What | Role | Name |
+|---|---|---|
+| the habit, with its icon | `heading`, level 2 | `Water` |
+| the day | text | `Today, Thursday 5 March 2026`, or `Monday 2 March 2026` |
+| takes one off the amount typed, not below 0 | `button` | `Minus one` |
+| the amount, the day's when the editor opens, `0` for none; it has the focus, its text selected | `textbox` | `Total` for a count, `Amount` for a measure |
+| adds one to the amount typed | `button` | `Add one` |
+| why the last save was refused, beside the field; empty otherwise | `alert` | |
+| the progress of the amount typed towards the goal | `progressbar` | `Progress towards the goal` |
+| the same as text | text | `37% of the goal of 8`, `52% of the goal of 10 km` |
+| adds five | `button` | `Add five` |
+| writes the goal in the field | `button` | `Set to the goal` |
+| writes 0 in the field | `button` | `Return to 0` |
+| closes the editor and stores nothing, as the Escape key does | `button` | `Cancel` |
+| stores the amount, as Enter in the field does | `button` | `Save` |
+
+A measure's unit is seen beside "Amount", as `in km`.
+
+- **"The user types the total 6"** or "enters the amount 5.25" is `fill('6')` in the field, then a click on "Save". Once the
+  server has stored it, the dialog closes and the page under it shows the day with the new amount.
+- **"The user chooses minus one"** or "return to 0" is a click on that button, which only writes the number in the field, and
+  then a click on "Save". The editor is then closed: to choose another, open it again.
+- **An amount not accepted:** the dialog stays open, nothing is stored, and the alert says what is accepted:
+  `Not saved: a total is a whole number, 0 or more.` for a count,
+  `Not saved: an amount is a number, 0 or more, with up to two decimals.` for a measure. The page sends what was typed as
+  it was typed, so `-1`, `5.125`, `five` and an empty field each reach the server and are refused there. Typing again
+  empties the alert.
+- **An amount changed meanwhile,** in another tab: the dialog stays open, and the alert says
+  `Not saved: the amount has changed to 7 since you opened this. Save again to replace it.`, with the unit for a measure.
+- **A save that fails,** as while check-ins are made to fail: `The amount was not saved. Please try again.` For a habit that
+  has become read-only or archived: `Not saved: the habit is read-only on the free version.` or
+  `Not saved: the habit is archived: restore it first.`
+- An editor left open past midnight stores the amount on the day it names, and the status line of the main screen says
+  `A new day has begun. The amount was saved for Thursday 5 March.`
+
+**Through the HTTP API,** for a Given, acting for the signed-in user as in "Through the HTTP API" of "Sign-in":
+
+- `POST /api/habits` takes `"tracking"` beside the name, the colour and the icon; left out, the habit is yes or no:
+
+  | Mode | `"tracking"` |
+  |---|---|
+  | Yes or no | `{"mode": "yes-or-no"}` |
+  | Count | `{"mode": "count", "goal": 8, "onTap": "add-one"}`, or `"onTap": "enter-total"`; both are required |
+  | Measure | `{"mode": "measure", "goal": 10, "unit": "km"}`; both are required |
+
+  A scenario that names no "on tap" setting may take either; "add-one" is what the dialog starts with. An unknown mode, or
+  a goal, a unit or a setting not taken, answers 400 with why, as the texts above without their first words, and creates
+  nothing; an unknown mode's is `a habit's tracking mode is one of yes-or-no, count, measure`.
+- `PUT /api/habits/<id>` takes `"tracking"` too, whole and with the mode the habit has, to change the goal, the unit or
+  the "on tap" setting; left out, they stay. Another mode answers 400 and changes nothing: with
+  `{"error": "a habit's tracking mode is fixed when it is created"}` for a count or a measure, and with
+  `{"error": "only a habit's name, colour and icon can be changed"}` for a yes-or-no habit.
+- `PUT /api/habits/<id>/days/<YYYY-MM-DD>` with `{"amount": 5, "was": 0}` gives a day an amount: `amount` is the new one, 0
+  to clear the day, and `was` the one the day holds now, 0 for none. Both are required. So "Water has 5 today", on a day
+  with nothing yet, is `{"amount": 5, "was": 0}`, and "Cycle had 6 km on Monday 2 March 2026" the same with 6 on
+  `2026-03-02`; on a day that may have an amount, read it first (below) and send it as `was`. It answers 200 with the
+  same body as `GET /api/today`; 412 with `{"error": "the day's amount has changed since it was shown"}`, storing nothing,
+  when the day holds neither `was` nor `amount`; and 400 with `{"error": "a total is a whole number, 0 or more"}` or
+  `{"error": "an amount is a number, 0 or more, with up to two decimals"}` for an amount not accepted.
+- The same request with `{"addOne": true}` adds one to a count's day, as a tap does; the page's tap also sends
+  `"forToday": true` (see "Check-in for today"). A measure answers it with 400.
+- `{"done": true}` and `{"done": false}` are for a yes-or-no habit only: a count and a measure answer 400, and a yes-or-no
+  habit answers 400 to an amount. None of these stores anything.
+- Which days can change, and the answers 401, 403 (read-only), 404, 409 (archived), 422 and 503, are those of "The history
+  view and past days", "Editing, archiving, deleting and ordering habits" and "Lapsed and cancelled payments".
+
+**Reading amounts through the HTTP API.** Each habit of `GET /api/today` and of `GET /api/history` carries its
+`"tracking"`, as above, so the unit is `tracking.unit`. Each of its `days` is
+`{"date": "2026-03-05", "done": false, "amount": 5.25}` for a count or a measure, with the amount 0 for a day with none, and
+`{"date": "2026-03-05", "done": false}`, with no amount, for a yes-or-no habit. A day is partly filled when `done` is false
+and `amount` is above 0. Today is the last of the `days` of `GET /api/today`. An archived habit in
+`GET /api/habits/archived` carries no `tracking`.
+
+**Not built yet:** goals per week or per month, and chosen days (build step 5).
 
 ## Rules for a test run
 

@@ -41,7 +41,8 @@ function monthNames(dates: string[]): (string | null)[] {
 /**
  * The sheet of one page of the history view. A tap on a day calls `tap` with the habit and the day. A day of a habit
  * tracked by count or by measure also gives its amount where its full date is given, and says when it is partly filled
- * (rule 5a). A read-only habit's row says so, and its days take no tap (rule 7). With no habit, a line points to the main screen, where a habit is created.
+ * (rule 5a). A read-only habit's row says so, and its days take no tap (rule 7). With no habit, a line points to the
+ * main screen, where a habit is created.
  */
 export function HistorySheet({ view, saving, tap }: {
   view: HistoryView;

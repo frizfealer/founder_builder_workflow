@@ -168,8 +168,8 @@ export default function TodayPage() {
 
   /**
    * Saves the habit's name, colour, icon, goal, unit and "on tap" setting, then its categories, each by its own
-   * endpoint. The first refuses a name or a goal before anything is saved. If the second fails after it, the list shows what was saved and the form says that the
-   * categories were not; saving again sends both again, which ends the same.
+   * endpoint. The first refuses a name or a goal before anything is saved. If the second fails after it, the list shows
+   * what was saved and the form says that the categories were not; saving again sends both again, which ends the same.
    */
   async function saveEdit({ categories, ...choices }: HabitAsked): Promise<string | null> {
     const habitId = editing!.id;

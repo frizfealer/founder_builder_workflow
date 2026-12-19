@@ -24,7 +24,8 @@ export class NowReadOnly extends Error {
 export type Tap = { done: boolean } | { addOne: true };
 
 /**
- * Does `tap` to the habit on `today`, the day the page shows as today, and gives the view after the change. Throws DayEnded, having stored nothing, when that day is no longer today on the server, as on a page left open past
+ * Does `tap` to the habit on `today`, the day the page shows as today, and gives the view after the change. Throws
+ * DayEnded, having stored nothing, when that day is no longer today on the server, as on a page left open past
  * midnight: the tap is not carried over to the new today, nor written to the day the page showed. Throws NowReadOnly,
  * having stored nothing either, when the habit is read-only, as on a page left open while the payment lapsed. Throws
  * Refused for any other refusal, such as 409 for a habit archived in another tab.

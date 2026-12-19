@@ -21,14 +21,13 @@ export function stepped(text: string, by: number, least: number): string {
  * `plusLabel`. `first` gives the field the focus when the dialog holding it opens, its text selected, so that typing
  * replaces it. `describedBy` is the id of what more is said of the field.
  */
-export function Stepper({ id, text, setText, least, minusLabel, plusLabel, suffix, describedBy, first = false }: {
+export function Stepper({ id, text, setText, least, minusLabel, plusLabel, describedBy, first = false }: {
   id: string;
   text: string;
   setText: (text: string) => void;
   least: number;
   minusLabel: string;
   plusLabel: string;
-  suffix?: string;
   describedBy: string;
   first?: boolean;
 }) {
@@ -42,7 +41,6 @@ export function Stepper({ id, text, setText, least, minusLabel, plusLabel, suffi
         ref={first ? (field) => field?.setAttribute("autofocus", "") : undefined}
         onFocus={first ? (event) => event.currentTarget.select() : undefined}
         onChange={(event) => setText(event.target.value)} />
-      {suffix && <span className="unit">{suffix}</span>}
       <button type="button" aria-label={plusLabel} title={plusLabel} onClick={() => setText(stepped(text, 1, least))}>
         <span aria-hidden="true">+</span>
       </button>

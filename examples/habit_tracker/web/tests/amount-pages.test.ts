@@ -81,7 +81,7 @@ describe("a tap on today's button on the main screen", () => {
     const editor = page.html();
     expect(editor).toContain('aria-labelledby="amount-habit amount-day"');
     expect(editor).toContain("Today, Thursday 5 March 2026");
-    expect(editor).toContain(`<label class="field-label" for="amount">${label}</label>`);
+    expect(editor).toContain(`<label for="amount">${label}</label>`);
     expect(await storedToday(user)).toBe(3);
 
     expect(await page.find(AmountForm).save("6", 3)).toBeNull();
@@ -238,7 +238,8 @@ describe("the amount editor", () => {
     const html = render(day);
 
     expect(html).toMatch(/<h2 id="amount-habit">.*<span>Water<\/span><\/h2><p id="amount-day" class="amount-day">Monday 2 March 2026<\/p>/);
-    expect(html).toMatch(/<input id="amount"[^>]*value="5.25"\/><span class="unit">km<\/span>/);
+    expect(html).toMatch(/<label for="amount">Amount<\/label><span id="amount-unit">in km<\/span>/);
+    expect(html).toMatch(/<input id="amount"[^>]*value="5.25"\/>/);
     expect(html).toContain('role="progressbar" aria-label="Progress towards the goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="52"');
     expect(html).toContain("52% of the goal of 10 km");
     const buttons = [...html.matchAll(/<button type="[a-z]+"(?: aria-label="([^"]*)")?[^>]*>(.*?)<\/button>/g)];

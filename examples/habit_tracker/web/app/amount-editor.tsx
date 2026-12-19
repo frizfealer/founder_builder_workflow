@@ -64,9 +64,12 @@ export function AmountForm({ day, save, cancel }: {
     <form className="amount-editor" onSubmit={send} style={{ "--c": COLOUR_HEX[colour] } as CSSProperties}>
       <h2 id="amount-habit"><HabitIcon icon={icon} /> <span>{name}</span></h2>
       <p id="amount-day" className="amount-day">{isToday && "Today, "}{dayText(date, { withYear: true })}</p>
-      <label className="field-label" htmlFor="amount">{tracking.mode === "count" ? "Total" : "Amount"}</label>
+      <div className="field-label">
+        <label htmlFor="amount">{tracking.mode === "count" ? "Total" : "Amount"}</label>
+        {tracking.mode === "measure" && <span id="amount-unit">in {tracking.unit}</span>}
+      </div>
       <Stepper id="amount" text={text} setText={change} least={0} minusLabel="Minus one" plusLabel="Add one"
-        suffix={tracking.mode === "measure" ? tracking.unit : undefined} describedBy="amount-problem amount-progress" first />
+        describedBy={`${tracking.mode === "measure" ? "amount-unit " : ""}amount-problem amount-progress`} first />
       <p id="amount-problem" className="problem" role="alert">{problem}</p>
       <div className="progress" role="progressbar" aria-label="Progress towards the goal" aria-valuemin={0}
         aria-valuemax={100} aria-valuenow={Math.min(100, percent)}

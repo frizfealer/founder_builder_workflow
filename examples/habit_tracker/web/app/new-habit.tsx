@@ -9,11 +9,11 @@ import { COLOUR_HEX, HabitIcon } from "./looks";
 import { Stepper } from "./stepper";
 
 // The form of a habit's name, how it is tracked, its colour and icon, one of ours or an emoji the user types, and its
-// categories, in a dialog:
-// here it creates a habit (use case 1; spec.md, "Build step 3, slice 1", answer 5), and app/edit-habit.tsx edits one
-// with it (use case 6). How a habit is tracked is chosen only when it is created (rule 5c); its daily goal, its unit and
-// its "on tap" setting also change later (spec.md, "Build step 6"). The same form creates a category (use case 13; spec.md, "Build step 3, slice 5", point 1). It
-// checks nothing itself: the server judges the name and the choices, and the form shows why it refused.
+// categories, in a dialog: here it creates a habit (use case 1; spec.md, "Build step 3, slice 1", answer 5), and
+// app/edit-habit.tsx edits one with it (use case 6). The mode a habit is tracked in is chosen only when it is created
+// (rule 5c); its daily goal, its unit and its "on tap" setting also change later (spec.md, "Build step 6"). The same form
+// creates a category (use case 13; spec.md, "Build step 3, slice 5", point 1). It checks nothing itself: the server
+// judges the name and the choices, and the form shows why it refused.
 
 /** How the form asks a habit to be tracked; the goal as it was typed, for the server to judge. */
 export type TrackingAsked =
@@ -50,7 +50,7 @@ function ChipChoice<Value extends string>({ legend, name, labels, chosen, choose
   choose: (value: Value) => void;
 }) {
   return (
-    <fieldset>
+    <fieldset className="tracking-choice">
       <legend>{legend}</legend>
       <div className="chips">
         {(Object.entries(labels) as [Value, string][]).map(([value, label]) => (
@@ -113,9 +113,9 @@ function TrackingChoice({ start, chooseMode, setTracking }: {
 }
 
 /**
- * A modal dialog named by the heading whose id is `titleId`, or by several elements, their ids with spaces between, shown while `open`. What it holds is made anew at each
- * opening, so it starts from what it is given; showModal() puts the focus on its first control, as a form's first field.
- * `onClose` is called each time the dialog closes: when the user closes it, and also when `open` turns false, as after a
+ * A modal dialog named by the heading whose id is `titleId`, or by several elements, their ids with spaces between, shown
+ * while `open`. What it holds is made anew at each opening, so it starts from what it is given; showModal() puts the
+ * focus on its first control, as a form's first field, or on the one with the attribute `autofocus`. `onClose` is called each time the dialog closes: when the user closes it, and also when `open` turns false, as after a
  * habit is created.
  */
 export function ModalDialog({ open, titleId, onClose, children }: {
