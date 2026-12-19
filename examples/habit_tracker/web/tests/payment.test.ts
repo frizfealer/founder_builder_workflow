@@ -16,7 +16,7 @@ import {
   NOW, TEST_PRODUCT, accountIdIn, atStripe, invoiceEvent, invoiceFor, loggedDuring, openPaymentPage, payOn, seconds, send,
   signed, startPayment as start, stripeWill, subscriptionEvent, version,
 } from "./stripe";
-import { newLiveLikeUser, newUser } from "./users";
+import { actForFixedUser, newLiveLikeUser, newUser } from "./users";
 import { Visitor, type Answer } from "./visitor";
 
 const database = new pg.Pool({ connectionString: inject("databaseUrl") });
@@ -31,8 +31,6 @@ const THREE = ["Read", "Walk", "Water"];
 
 beforeEach(() => stripeWill({ accepts: true }));
 
-// So that a visitor without a sign-in is no one.
-const actForFixedUser = (on: boolean) => new Visitor().call("PUT", "/api/test/fixed-user", { on });
 beforeAll(() => actForFixedUser(false));
 afterAll(() => actForFixedUser(true));
 
@@ -484,7 +482,7 @@ describe("why a request to Stripe failed, as the log tells it", () => {
     whyItFailed(Stripe.errors.StripeError.generate({ type: "invalid_request_error", code, message } as never));
 
   test("test_stripe_s_own_message_is_given_with_the_parameters_and_ids_it_names", () => {
-    // Should have shown the owner, on 2026-12-18, that an amount stood in the place of a price's id.
+    // Stripe's message when a price's setting holds an amount.
     const amount = "The `price` parameter should be the ID of a price object, rather than the literal numerical price.";
     const noPrice = "No such price: 'price_1MoBy5LkdIwHu7ix'; can't be used here, so check the sandbox's prices";
 

@@ -5,7 +5,7 @@ import type { AccountVersion } from "./full-version";
 
 // Which version an account is on, told from what is stored of its subscriptions (migrations/1797552000000_subscriptions.sql)
 // and from the Clock (rule 7; AD-5, AD-7). Nothing is stored when the full version ends: it is told anew each time, so
-// a cancelled subscription ends at its moment with no event, and one that ended before this rule was built counts too.
+// a cancelled subscription ends at its moment with no event.
 
 type StoredSubscription = {
   page_status: string;
@@ -51,10 +51,26 @@ function givesFullUntil(subscription: StoredSubscription): number {
 }
 
 /**
- * The version the account is on; `fullUntil`, when the full version ends, or null when it goes on or the account has
- * none; and `customerId`, Stripe's id of the customer who pays for the full version, or null when the account has none.
+ * Whether Stripe still tries the card for the period after the last one paid, of a subscription the user has cancelled.
+ * A charge that succeeds brings the full version back until `cancel_at`, so a new payment could be a second one for the
+ * same days. It ends when Stripe stops trying, which cancels the subscription, and at `cancel_at` at the latest.
  */
-export type AccountStanding = { version: AccountVersion; fullUntil: Date | null; customerId: string | null };
+function isStillCharged({ status, cancel_at: cancelAt }: StoredSubscription): boolean {
+  return status === "past_due" && cancelAt !== null && cancelAt.getTime() > now().getTime();
+}
+
+/**
+ * The version the account is on; `fullUntil`, when the full version ends, or null when it goes on or the account has
+ * none; `stillCharged`, whether an account without the full version has a cancelled subscription whose card Stripe still
+ * tries, so that it must not pay anew; and `customerId`, Stripe's id of the customer who pays for the full version or
+ * whose card is still tried, or null when there is none.
+ */
+export type AccountStanding = {
+  version: AccountVersion;
+  fullUntil: Date | null;
+  stillCharged: boolean;
+  customerId: string | null;
+};
 
 export async function accountStanding(accountId: string, client: Pool | PoolClient = db()): Promise<AccountStanding> {
   const { rows } = await client.query<StoredSubscription>(
@@ -69,12 +85,17 @@ export async function accountStanding(accountId: string, client: Pool | PoolClie
   }
   if (last) {
     return {
-      version: "full", fullUntil: until === Infinity ? null : new Date(until), customerId: last.stripe_customer_id,
+      version: "full", fullUntil: until === Infinity ? null : new Date(until), stillCharged: false,
+      customerId: last.stripe_customer_id,
     };
   }
   const awaited = rows.some(({ page_status, status, paid_until }) => page_status === "complete" && paid_until === null
     && status !== "incomplete_expired" && status !== "canceled");
-  return { version: awaited ? "confirming" : "free", fullUntil: null, customerId: null };
+  const charged = rows.find(isStillCharged);
+  return {
+    version: awaited ? "confirming" : "free", fullUntil: null, stillCharged: charged !== undefined,
+    customerId: charged?.stripe_customer_id ?? null,
+  };
 }
 
 export async function accountVersion(accountId: string, client?: Pool | PoolClient): Promise<AccountVersion> {

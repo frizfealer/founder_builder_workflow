@@ -6,11 +6,10 @@ import { Refused, send } from "./client";
 import { ModalDialog } from "./new-habit";
 
 // The full version: its two prices and the buttons to the payment page, shown in two places only, the offer to pay,
-// here, and the settings (app/settings/page.tsx; rule 8a); and the button of a user who has paid to the page of Stripe's
-// on which they cancel or change their card.
+// here, and the settings (app/settings/page.tsx; rule 8a); and the button "Manage payment".
 
 type Paying = {
-  /** Called when the server opens no payment page because the user has paid already, as in another tab. */
+  /** Called when the server opens no payment page because the user is not to pay now, as after paying in another tab. */
   onAlreadyPaid?: () => void;
 };
 
@@ -34,7 +33,7 @@ export function FullVersion({ onAlreadyPaid }: Paying) {
 /**
  * How a button leads to a page of Stripe's. `leave` asks the server for the page's address and sends the browser there;
  * when the server opens none, `problem` says so, starting with `notOpened`, and `onRefused` is called if that is because
- * of the version the account is on now. The buttons are to be disabled while `opening`.
+ * of how the account stands now. The buttons are to be disabled while `opening`.
  */
 function useWayToStripe() {
   const [opening, setOpening] = useState(false);
@@ -88,15 +87,15 @@ export function PayButtons({ onAlreadyPaid }: Paying) {
 }
 
 /**
- * The button to the page of Stripe's on which the user cancels or changes their card (spec.md, "Build step 4", point 4).
- * `onNotFull` is called when the server opens none because the account no longer has the full version.
+ * The button to Stripe's page to manage a payment (spec.md, "Build step 4", point 4). `onNothingToManage` is called when
+ * the server opens none because the account has no payment to manage any more.
  */
-export function ManagePayment({ onNotFull }: { onNotFull: () => void }) {
+export function ManagePayment({ onNothingToManage }: { onNothingToManage: () => void }) {
   const { opening, problem, leave } = useWayToStripe();
 
   const manage = () => leave(
     async () => (await send<{ managePage: string }>("POST", "/api/payment/manage")).managePage,
-    "The page to manage your payment was not opened", onNotFull);
+    "The page to manage your payment was not opened", onNothingToManage);
 
   return (
     <>

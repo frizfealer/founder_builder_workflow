@@ -1,18 +1,16 @@
 // What follows a payment that ended, and which habits keep working on the free version (rules 7 and 8; spec.md, "Build
 // step 4", points 3 and 4; AD-7), through the HTTP API (AD-2) on this run's fresh database (AD-4), with the stand-in in
-// Stripe's place (lib/stripe-stand-in.ts). Each test signs up users of its own. The database is read for a check-in
-// that should not have been stored, and written only to make what no request can: a subscription that ended before this
-// was built, and an account that had more than three active habits before the free limit existed. The pages are in
-// tests/offer-on-pages.test.ts.
+// Stripe's place (lib/stripe-stand-in.ts). Each test signs up users of its own. The database is read for
+// what the API does not show, and written to make what no request can. The pages are in tests/offer-on-pages.test.ts.
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, test } from "vitest";
 import {
-  NOW, accountIdIn, atStripe, invoiceEvent, invoiceFor, loggedDuring, openPaymentPage, payOn, seconds, send,
-  signed, startPayment, stripeWill, subscriptionEvent, version,
+  NOW, WHILE_RETRIED, accountIdIn, atStripe, cancelWhileRetried, invoiceEvent, invoiceFor, loggedDuring,
+  openPaymentPage, payOn, seconds, send, signed, startPayment, stripeWill, subscriptionEvent, subscriptionIdIn, version,
 } from "./stripe";
-import { newUser, setClock } from "./users";
+import { actForFixedUser, newUser, setClock } from "./users";
 import { Visitor, type Answer, type TodayView } from "./visitor";
 
 const database = new pg.Pool({ connectionString: inject("databaseUrl") });
@@ -27,8 +25,6 @@ const READ_ONLY = [403, "the habit is read-only on the free version"];
 
 const about = (answer: Answer) => [answer.status, answer.body.error];
 
-// So that a visitor without a sign-in is no one.
-const actForFixedUser = (on: boolean) => new Visitor().call("PUT", "/api/test/fixed-user", { on });
 beforeAll(() => actForFixedUser(false));
 afterAll(() => actForFixedUser(true));
 beforeEach(() => stripeWill({ accepts: true }));
@@ -65,9 +61,7 @@ async function paidUser({ habits = FIVE, paidUntil, timeZone }: {
   const user = await newUser("ended-payment", NOW, [], timeZone);
   await stripeWill({ accepts: true, paidUntil });
   await pay(user);
-  const { rows } = await database.query(
-    "SELECT stripe_subscription_id FROM subscriptions WHERE account_id = $1", [await accountIdIn(database, user)]);
-  return { user, ids: await createInOrder(user, habits), subscriptionId: rows[0].stripe_subscription_id };
+  return { user, ids: await createInOrder(user, habits), subscriptionId: await subscriptionIdIn(database, user) };
 }
 
 /** The same, whose payment has lapsed. */
@@ -116,17 +110,17 @@ describe("when the full version ends", () => {
   test("test_a_cancelled_subscription_keeps_it_until_the_end_of_the_period_paid_and_then_warns", async () => {
     const { user, ids } = await paidUser({ paidUntil: "2026-03-31T12:00:00Z" });
     for (const id of Object.values(ids)) expect((await checkIn(user, id, MONDAY)).status).toBe(200);
-    expect(await payment(user)).toEqual({ version: "full", fullUntil: null });
+    expect(await payment(user)).toEqual({ version: "full", fullUntil: null, stillCharged: false });
 
     await stripeReports("cancelled");
 
-    expect(await payment(user)).toEqual({ version: "full", fullUntil: "2026-03-31" });
+    expect(await payment(user)).toEqual({ version: "full", fullUntil: "2026-03-31", stillCharged: false });
     await setClock("2026-03-31T11:59:59Z");
     expect((await checkedIn(user)).working).toHaveLength(5);
     expect((await user.today()).readOnlyWarning).toBe(false);
 
     await setClock("2026-03-31T12:00:00Z");
-    expect(await payment(user)).toEqual({ version: "free", fullUntil: null });
+    expect(await payment(user)).toEqual({ version: "free", fullUntil: null, stillCharged: false });
     const view = await user.today();
     expect(view.readOnlyWarning).toBe(true);
     expect(namesOf(view, false)).toEqual(["Read", "Walk", "Water"]);
@@ -151,7 +145,7 @@ describe("when the full version ends", () => {
     await atStripe(subscriptionId, { cancel_at: null, cancel_at_period_end: false, cancellation_details: null });
     expect(await send(subscriptionEvent("customer.subscription.updated", subscriptionId))).toBe(200);
 
-    expect(await payment(user)).toEqual({ version: "full", fullUntil: null });
+    expect(await payment(user)).toEqual({ version: "full", fullUntil: null, stillCharged: false });
     await inApril(user, "2026-04-05T13:00:00Z");
     expect(await version(user)).toBe("full");
   });
@@ -169,7 +163,7 @@ describe("when the full version ends", () => {
 
     expect(await send(subscriptionEvent("customer.subscription.updated", subscriptionId))).toBe(200);
 
-    expect(await payment(user)).toEqual({ version: "full", fullUntil: "2026-04-05" });
+    expect(await payment(user)).toEqual({ version: "full", fullUntil: "2026-04-05", stillCharged: false });
     await inApril(user, IN_A_MONTH);
     expect(await version(user)).toBe("free");
   });
@@ -182,12 +176,12 @@ describe("when the full version ends", () => {
 
     expect(await send(event, signed(event, { at: seconds("2026-04-15T12:00:00Z") }))).toBe(200);
 
-    expect(await payment(user)).toEqual({ version: "full", fullUntil: null });
+    expect(await payment(user)).toEqual({ version: "full", fullUntil: null, stillCharged: false });
     expect((await checkIn(user, ids.Stretch, "2026-04-15")).status).toBe(200);
 
     await stripeReports("lapsed");
 
-    expect(await payment(user)).toEqual({ version: "free", fullUntil: null });
+    expect(await payment(user)).toEqual({ version: "free", fullUntil: null, stillCharged: false });
     expect(about(await checkIn(user, ids.Stretch, "2026-04-15"))).toEqual(READ_ONLY);
     expect(await user.today()).toMatchObject({ readOnlyWarning: true, habits: Array(5).fill({}) });
   });
@@ -206,7 +200,7 @@ describe("when the full version ends", () => {
 
     await charged({ ...renewed, status: "active" });
     await inApril(user, "2026-04-05T12:30:00Z");
-    expect(await payment(user)).toEqual({ version: "full", fullUntil: "2026-05-05" });
+    expect(await payment(user)).toEqual({ version: "full", fullUntil: "2026-05-05", stillCharged: false });
 
     // The charge failed, so the period paid is the one before.
     await setClock(NOW);
@@ -239,7 +233,6 @@ describe("when the full version ends", () => {
 
 describe("read-only habits", () => {
   test("test_the_three_oldest_by_creation_work_whatever_was_moved_archived_and_restored_since", async () => {
-    // Should count Read, archived and restored after Stretch was created, as the oldest: its age is the day it was created.
     const { user, ids } = await paidUser();
     await user.call("PUT", "/api/habits/order", { habitIds: ["Swim", "Read", "Stretch", "Water", "Walk"].map((name) => ids[name]) });
     await archive(user, ids.Read);
@@ -443,7 +436,7 @@ describe("paying again", () => {
     await stripeWill({ accepts: true });
     await pay(user);
 
-    expect(await payment(user)).toEqual({ version: "full", fullUntil: null });
+    expect(await payment(user)).toEqual({ version: "full", fullUntil: null, stillCharged: false });
   });
 });
 
@@ -460,7 +453,7 @@ describe("managing the payment", () => {
     expect(page.body).toContain("<button>Cancel subscription</button>");
     expect(page.body).toContain(`href="${user.product}/settings"`);
     expect((await user.call("POST", started.body.managePage)).status).toBe(200);
-    expect(await payment(user)).toEqual({ version: "full", fullUntil: "2026-04-05" });
+    expect(await payment(user)).toEqual({ version: "full", fullUntil: "2026-04-05", stillCharged: false });
     expect((await checkedIn(user)).readOnly).toEqual([]);
   });
 
@@ -492,6 +485,46 @@ describe("managing the payment", () => {
     expect(about(answer!)).toEqual([503, "the page to manage your payment could not be opened"]);
     expect(lines).toEqual(["page to manage the payment not opened: the request to Stripe failed: "
       + "StripeInvalidRequestError, resource_missing: No such customer"]);
+  });
+});
+
+describe("a user who cancels while stripe still tries the card for a renewal", () => {
+  const manage = (user: Visitor) => user.call("POST", "/api/payment/manage");
+
+  test("test_is_on_the_free_version_cannot_pay_twice_and_can_still_change_the_card", async () => {
+    const { user, subscriptionId } = await paidUser();
+
+    await cancelWhileRetried(database, user);
+
+    expect(await payment(user)).toEqual({ version: "free", fullUntil: null, stillCharged: true });
+    expect(await checkedIn(user)).toEqual({ working: ["Read", "Walk", "Water"], readOnly: ["Stretch", "Swim"] });
+    expect(about(await startPayment(user))).toEqual([409, "your card is still being tried for the subscription you "
+      + "cancelled, so paying again could charge you twice; you can change the card in Settings"]);
+    const managed = await manage(user);
+    expect(managed.status, JSON.stringify(managed.body)).toBe(201);
+
+    await atStripe(subscriptionId, { status: "active", latest_invoice: invoiceFor("paid", IN_TWO_MONTHS) });
+    const event = invoiceEvent("invoice.paid", subscriptionId);
+    expect(await send(event, signed(event, { at: seconds(WHILE_RETRIED) }))).toBe(200);
+
+    expect(await payment(user)).toEqual({ version: "full", fullUntil: "2026-05-05", stillCharged: false });
+    expect((await checkedIn(user)).readOnly).toEqual([]);
+  });
+
+  test.each([
+    { what: "stripe has stopped trying", stop: () => stripeReports("lapsed") },
+    { what: "the cancellation has taken effect", stop: () => setClock(IN_TWO_MONTHS) },
+  ])("test_can_pay_again_once $what", async ({ stop }) => {
+    const { user } = await paidUser({ habits: [] });
+    await cancelWhileRetried(database, user);
+    await setClock("2026-04-15T12:00:00Z");
+    await user.today();
+
+    await stop();
+
+    expect(await payment(user)).toEqual({ version: "free", fullUntil: null, stillCharged: false });
+    expect((await manage(user)).status).toBe(409);
+    await pay(user);
   });
 });
 

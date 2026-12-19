@@ -6,6 +6,7 @@ import type { Pool } from "pg";
 import Stripe from "stripe";
 import { expect, inject, vi } from "vitest";
 import { STRIPE_STAND_IN_ENV } from "../scripts/local-product.mjs";
+import { setClock } from "./users";
 import { Visitor } from "./visitor";
 
 /** The moment the payment tests start at; an event a test signs itself is signed then, unless it says otherwise. */
@@ -46,6 +47,13 @@ export async function accountIdIn(database: Pool, user: Visitor): Promise<string
   return rows[0].id;
 }
 
+/** Stripe's id of the subscription of a user who has paid once. */
+export async function subscriptionIdIn(database: Pool, user: Visitor): Promise<string> {
+  const { rows } = await database.query(
+    "SELECT stripe_subscription_id FROM subscriptions WHERE account_id = $1", [await accountIdIn(database, user)]);
+  return rows[0].stripe_subscription_id;
+}
+
 /** Makes Stripe, asked for the subscription from now on, answer it as it was, if it had one, with `changes`. */
 export async function atStripe(subscriptionId: string, changes: Record<string, unknown>) {
   const path = `/api/test/stripe/v1/subscriptions/${subscriptionId}`;
@@ -77,6 +85,28 @@ export async function send(
 }
 
 export const TEST_PRODUCT = { url: inject("baseUrl"), log: inject("serverLog") };
+
+/** Half an hour into the month after the one paid for at NOW. */
+export const WHILE_RETRIED = "2026-04-05T12:30:00Z";
+
+/**
+ * Has `user`, who paid for a month at NOW, cancel after the charge for the next month failed and while Stripe still tries
+ * the card, and moves the clock to WHILE_RETRIED.
+ */
+export async function cancelWhileRetried(database: Pool, user: Visitor) {
+  const subscriptionId = await subscriptionIdIn(database, user);
+  // A visit on the way: a sign-in ends 30 days after the last.
+  await setClock("2026-04-01T12:00:00Z");
+  await user.today();
+  await setClock(WHILE_RETRIED);
+  const nextMonthEnds = "2026-05-05T12:00:00Z";
+  await atStripe(subscriptionId, {
+    status: "past_due", latest_invoice: invoiceFor("open", nextMonthEnds),
+    cancel_at: seconds(nextMonthEnds), cancellation_details: { reason: "cancellation_requested" },
+  });
+  const event = subscriptionEvent("customer.subscription.updated", subscriptionId);
+  expect(await send(event, signed(event, { at: seconds(WHILE_RETRIED) }))).toBe(200);
+}
 
 /** The lines the product logs while `act` runs, without their time. */
 export async function loggedDuring(act: () => Promise<unknown>, product = TEST_PRODUCT): Promise<string[]> {

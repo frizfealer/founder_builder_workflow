@@ -13,7 +13,7 @@ import { dayText } from "../todays-habits";
 const ASK_AGAIN_SECONDS = 2;
 
 /** What GET /api/payment answers. */
-type AccountPayment = { version: AccountVersion; fullUntil: string | null };
+type AccountPayment = { version: AccountVersion; fullUntil: string | null; stillCharged: boolean };
 
 export default function SettingsPage() {
   // The answer as an object, so that each one is a new state: while a payment is being confirmed, the same answer again
@@ -50,7 +50,17 @@ export default function SettingsPage() {
       </header>
       <section className="setting" aria-labelledby="full-version-title">
         <h2 id="full-version-title">Full version</h2>
-        {account.version === "free" && <FullVersion onAlreadyPaid={load} />}
+        {account.version === "free" && !account.stillCharged && <FullVersion onAlreadyPaid={load} />}
+        {account.version === "free" && account.stillCharged && (
+          <>
+            <p>
+              Your subscription is cancelled, but Stripe is still trying your card for the period after the last one you
+              paid. If a charge goes through, you have the full version until the end of that period. Once Stripe stops
+              trying, you can pay again here.
+            </p>
+            <ManagePayment onNothingToManage={load} />
+          </>
+        )}
         {account.version === "confirming" && (
           <p role="status">
             Your payment is being confirmed. This page shows the full version as soon as it is. There is no need to pay
@@ -66,7 +76,7 @@ export default function SettingsPage() {
                 {dayText(account.fullUntil, { withYear: true })}.
               </p>
             )}
-            <ManagePayment onNotFull={load} />
+            <ManagePayment onNothingToManage={load} />
           </>
         )}
       </section>

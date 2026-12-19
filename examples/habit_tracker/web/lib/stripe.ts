@@ -111,8 +111,8 @@ export async function openPaymentPage({ period, subscriptionId, paidUrl, unpaidU
 }
 
 /**
- * Opens the customer portal, a page of Stripe's on which the customer cancels a subscription or changes their card, and
- * gives its address. What it offers is set at Stripe (DEPLOY.md, step 9). Its link back leads to `backUrl`.
+ * Opens the customer portal, Stripe's page to manage a payment, and gives its address. What it offers is set at Stripe
+ * (DEPLOY.md, step 9). Its link back leads to `backUrl`.
  */
 export async function openPortal(customerId: string, backUrl: string): Promise<string> {
   const portal = await answerOf(stripe().billingPortal.sessions.create({ customer: customerId, return_url: backUrl }));

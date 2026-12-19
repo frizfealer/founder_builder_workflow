@@ -34,7 +34,6 @@ const NAME_MAX_CHARACTERS = 50;
 
 export type HabitLook = { id: string; name: string; colour: Colour; icon: Icon };
 
-/** Whether a habit that is not archived is read-only (rule 7). */
 type Readable = { readOnly: boolean };
 
 /**

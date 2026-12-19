@@ -26,8 +26,8 @@ import { dayText, doneToday, TodaysHabits } from "./todays-habits";
 // opens the history view (app/history/page.tsx), and the link "Archived habits" the list of archived habits
 // (app/archived/page.tsx). A row's "Edit" opens the habit's form, which also archives it; a move of a row by its handle
 // is shown at once and sent at once, and taken back if the server does not store it. Above the list, a row chooses a
-// category to show only its habits, or "All" (spec.md, "Build step 3, slice 5", points 2 and 4). When habits are
-// read-only and the user has not chosen which keep working, a warning above the list offers to pay or to choose (rule 7).
+// category to show only its habits, or "All" (spec.md, "Build step 3, slice 5", points 2 and 4). The warning
+// about read-only habits is shown when the server says so (readOnlyWarning in lib/habits.ts).
 
 export default function TodayPage() {
   const [view, setView] = useState<TodayView | null>(null);

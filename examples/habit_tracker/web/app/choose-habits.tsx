@@ -7,7 +7,7 @@ import { COLOUR_HEX, HabitIcon } from "./looks";
 import { ModalDialog } from "./new-habit";
 
 // The list to choose FREE_ACTIVE_HABITS habits from, for either choice the free version asks of a user: which stay active
-// when one more is restored (rule 8), or which keep working when a payment has ended (rule 7). No habit is chosen at
+// when one more is restored (rule 8), or which keep working when some are read-only (rule 7). No habit is chosen at
 // first, so that none is archived or made read-only that the user did not leave out.
 
 const WORDS = {

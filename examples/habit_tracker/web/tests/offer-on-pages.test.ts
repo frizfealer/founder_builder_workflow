@@ -4,9 +4,10 @@
 // the page component alone, keeping its state and running its effects; what the page holds is rendered by React itself.
 // The buttons to the payment page, which the settings and the offer share, are played the same way, by themselves. So is
 // what the same pages show once a payment has ended: the warning, the choice of three and the settings (rule 7).
+import pg from "pg";
 import { isValidElement, type ComponentType, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, inject, test, vi } from "vitest";
 import ArchivedPage from "../app/archived/page";
 import { ChooseHabitsDialog } from "../app/choose-habits";
 import { ConfirmDialog } from "../app/confirm";
@@ -16,8 +17,12 @@ import TodayPage from "../app/page";
 import { ReadOnlyWarning } from "../app/read-only-warning";
 import SettingsPage from "../app/settings/page";
 import { TodaysHabits } from "../app/todays-habits";
+import { cancelWhileRetried } from "./stripe";
 import { newUser } from "./users";
 import type { Visitor } from "./visitor";
+
+const database = new pg.Pool({ connectionString: inject("databaseUrl") });
+afterAll(() => database.end());
 
 type Hooks = {
   useState: (start: unknown) => [unknown, (next: unknown) => void];
@@ -299,7 +304,7 @@ describe("paying from the pages", () => {
   });
 });
 
-/** A user with five active habits, Read the oldest, whose payment then ended as Stripe reports it. */
+/** A user who has paid, with five active habits, Read the oldest, whose subscription Stripe then reported as `ended`. */
 async function userWhosePayment(ended: "lapsed" | "cancelled"): Promise<Visitor> {
   const user = await newUser("offer-on-pages", NOW, []);
   await user.call("PUT", "/api/test/stripe", { accepts: true });
@@ -412,6 +417,22 @@ describe("the pages once a payment has ended", () => {
 
     await user.call("POST", "/api/test/stripe/report", { subscription: "lapsed" });
     expect(pricesOn(await open(SettingsPage, user))).toEqual(PRICES);
+  });
+
+  test("test_settings_offer_no_second_payment_while_the_card_is_tried_for_a_cancelled_subscription", async () => {
+    const user = await userWhosePayment("cancelled");
+    const opened = await open(SettingsPage, user);
+    // Stripe's event goes to the product as signed, not as a request of the page's.
+    vi.unstubAllGlobals();
+    await cancelWhileRetried(database, user);
+
+    const page = await open(SettingsPage, user);
+
+    expect(page.html()).toContain("Your subscription is cancelled, but Stripe is still trying your card");
+    expect(pricesOn(page)).toBeNull();
+    // A page opened before shows the same once it is told that there is nothing to pay or manage as it did.
+    opened.find(ManagePayment).onNothingToManage();
+    await vi.waitFor(() => expect(opened.html()).toEqual(page.html()));
   });
 
   test("test_manage_payment_leads_to_stripe_s_page_for_it", async () => {

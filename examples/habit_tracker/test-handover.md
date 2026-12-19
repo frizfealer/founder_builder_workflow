@@ -883,10 +883,12 @@ full version already.`
   `POST /api/payment` with `{"period": "month"}` or `{"period": "year"}`, which answers 201 with
   `{"paymentPage": "<address>"}`; `POST` to that address, with no body, which pays and answers 303, or, for a client that follows redirects as
   Playwright's does, 200 from the settings; and `GET /api/payment`, to see that it worked.
-- `GET /api/payment` answers `{"version": "<version>", "fullUntil": null}`, the version one of `free`; `confirming` while the payment is being confirmed; or
-  `full`. A Then that says the user has the full version can read it here, or on the settings.
+- `GET /api/payment` answers `{"version": "<version>", "fullUntil": null, "stillCharged": false}`, the version one of
+  `free`; `confirming` while the payment is being confirmed; or `full`. The other two are told in "Lapsed and cancelled
+  payments". A Then that says the user has the full version can read it here, or on the settings.
 - `POST /api/payment` answers 409, starting nothing, when the user has the full version or a payment being confirmed, or
-  has paid and not come back yet; 400 for any other body; and 503 when the payment page could not be opened, or the one
+  has paid and not come back yet, or cancelled while a charge was still being tried (see "Lapsed and cancelled
+  payments"); 400 for any other body; and 503 when the payment page could not be opened, or the one
   opened before it not closed.
 - Both answer 401 with no one signed in.
 
@@ -947,6 +949,17 @@ body; and 409 with `{"error": "no payment was accepted yet"}`.
 
 **Paying again** is the same payment once more: `POST /api/payment`, then `POST` to the page it names. It is refused with
 409 as long as the user has the full version, so also by a cancelled subscription whose period is not over.
+
+**Cancelling while a charge is still being tried.** A user whose renewal charge failed, and who then cancels while Stripe
+still tries the card, is on the free version once the period paid is over, with the read-only habits and the warning as
+above. A charge that still succeeds would bring the full version back, so until Stripe stops trying, or the cancellation
+takes effect, the user cannot pay anew and so cannot pay twice. The region "Full version" of the settings then shows no
+price, the text `Your subscription is cancelled, but Stripe is still trying your card for the period after the last one you
+paid. If a charge goes through, you have the full version until the end of that period. Once Stripe stops trying, you can
+pay again here.` and the button "Manage payment". In the offer, a click on "Pay monthly" or "Pay yearly" opens no page, and
+the alert says `The payment page was not opened: your card is still being tried for the subscription you cancelled, so
+paying again could charge you twice; you can change the card in Settings.` No report of the stand-in's makes this state;
+the product's own tests do, with `cancelWhileRetried` of `web/tests/stripe.ts`.
 
 **The warning** is a region (role `region`) on the main screen, above the list of today's habits, named by its heading
 (level 2) "Some of your habits are read-only". It holds no price. It holds:
@@ -1016,7 +1029,8 @@ no one signed in.
 
 - `GET /api/today` gives, beside `habits`, `"readOnlyWarning"`: `true` while the warning is to be shown.
 - `GET /api/payment` gives, beside `"version"`, `"fullUntil"`: the day, as `"2026-03-31"`, until which a cancelled
-  subscription gives the full version, and `null` otherwise.
+  subscription gives the full version, and `null` otherwise; and `"stillCharged"`: `true` on the free version while Stripe
+  still tries the card for a subscription the user cancelled.
 - `PUT /api/habits/working` with `{"chosen": ["<id of Read>", "<id of Swim>", "<id of Stretch>"]}` is the user's choice of
   three. It answers 200 with the same body as `GET /api/today`. It answers 400, changing nothing, for a body that does not
   name three habits, each once; and 409, changing nothing, with `{"error": "no habit is read-only, so there is nothing to
@@ -1027,8 +1041,9 @@ no one signed in.
   nothing. `POST /api/habits/<id>/archive` answers 200.
 - `PUT /api/habits/active`, the choice of which habits stay active, answers 409 with `{"error": "more than 3 habits are
   active: choose which of them keep working"}` when more than three are.
-- `POST /api/payment/manage`, with no body, answers 201 with `{"managePage": "<address>"}`, 409 without the full version,
-  and 503 when the page could not be opened. `POST` to that address, with no body, is the click on "Cancel subscription".
+- `POST /api/payment/manage`, with no body, answers 201 with `{"managePage": "<address>"}`, 409 without the full version
+  unless `"stillCharged"` is `true`, and 503 when the page could not be opened. `POST` to that address, with no body, is
+  the click on "Cancel subscription".
 
 **In the log** of the product: `payment lapsed, account <its id>`, `subscription cancelled, account <its id>`, and
 `payment event not stored, <the event's type> <its id>: <the cause>`.

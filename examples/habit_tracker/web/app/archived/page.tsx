@@ -15,9 +15,9 @@ import { SignInScreen } from "../sign-in";
 // link "Archived habits" on the main screen opens and the link "Today" leaves. Each habit has "Restore" and "Delete",
 // and each asks the user to confirm first; deleting says it cannot be undone (rule 14). When the server refuses a
 // restore because of the free limit, the offer to pay opens, and, once the user closes it without paying, the list in
-// which they choose which habits stay active (rules 8 and 8a), but for a user with more active habits than the free
-// version allows: the list would archive the habits rule 7 keeps readable, so nothing else happens. It shows only what the server answered and holds no
-// rule: the server alone decides what can be deleted or restored.
+// which they choose which habits stay active (rules 8 and 8a). A user with more active habits than the free version allows
+// gets a message in place of that list (why: chooseActiveHabits in lib/habits.ts). The server alone decides what can be
+// deleted or restored.
 
 type Asked = { action: "restore" | "delete"; habit: HabitLook };
 

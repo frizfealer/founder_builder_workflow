@@ -9,8 +9,7 @@ import { COLOUR_HEX, HabitIcon } from "./looks";
 // version A, or, with no habit, the invitation to create one (use case 3). Kept apart from the page so that the
 // product's tests can render it without a browser (tests/todays-habits.test.ts). Each row also has a handle that moves
 // the habit in the list, by dragging or by the arrow keys, and a button "Edit" (spec.md, "Build step 3, slice 4",
-// points 1 and 4). A read-only habit's row says so, its button does not take a tap, and it has "Archive" in place of
-// "Edit" (rule 7).
+// points 1 and 4). A read-only habit's row says so, and its button does not take a tap (rule 7).
 
 /** The headline, "Monday 2 March" for "2026-03-02", or with its year, "Monday 2 March 2026". */
 export function dayText(day: string, { withYear }: { withYear: boolean }): string {

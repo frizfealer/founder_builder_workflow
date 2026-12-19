@@ -10,7 +10,7 @@ import { log } from "./log";
 import { closePaymentPage, openPaymentPage, openPortal, paymentEventFrom, subscriptionAtStripe } from "./stripe";
 
 // Paying for the full version, managing that payment, and what Stripe reports of it (use case 7; AD-7). Only an event
-// whose signature is Stripe's changes what is stored of a subscription; which version that gives an account is in
+// whose signature is Stripe's changes whether an account has paid; which version that gives it is in
 // lib/account-version.ts.
 //
 // Stripe may send an event twice, and events out of order, and says not to order them by their time
@@ -20,25 +20,27 @@ import { closePaymentPage, openPaymentPage, openPortal, paymentEventFrom, subscr
 
 export type PaymentStart =
   | { ok: true; paymentPage: string }
-  | { ok: false; reason: "full" | "confirming" | "failed" };
+  | { ok: false; reason: "full" | "confirming" | "still-charged" | "failed" };
 
 /**
  * Opens a payment page for the account, for the price of `period`, and gives its address. The page it opened for the
  * account before can no longer be paid by then, so that no one pays twice. Refused for an account that has the full
- * version, or whose payment is being confirmed, also when only Stripe knew of that payment. "failed", with its cause in
- * the log, when no page could be opened or the earlier one not closed.
+ * version, or whose payment is being confirmed, also when only Stripe knew of that payment; and while Stripe still tries
+ * the card for a subscription the user cancelled ("still-charged"). "failed", with its cause in the log, when no page
+ * could be opened or the earlier one not closed.
  */
 export async function startPayment(account: Account, period: PricePeriod): Promise<PaymentStart> {
   try {
     return await transaction<PaymentStart>(async (client) => {
       // Two starts of one account at once take turns, so that the later one closes the page the earlier one opened.
       await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [account.id]);
-      let version = await accountVersion(account.id, client);
-      if (version === "free") {
+      let standing = await accountStanding(account.id, client);
+      if (standing.version === "free") {
         await closeOpenPage(client, account);
-        version = await accountVersion(account.id, client);
+        standing = await accountStanding(account.id, client);
       }
-      if (version !== "free") return { ok: false, reason: version };
+      if (standing.version !== "free") return { ok: false, reason: standing.version };
+      if (standing.stillCharged) return { ok: false, reason: "still-charged" };
       const subscriptionId = randomUUID();
       const page = await openPaymentPage({
         period,
@@ -57,17 +59,17 @@ export async function startPayment(account: Account, period: PricePeriod): Promi
   }
 }
 
-export type ManageStart = { ok: true; managePage: string } | { ok: false; reason: "not-full" | "failed" };
+export type ManageStart = { ok: true; managePage: string } | { ok: false; reason: "nothing-to-manage" | "failed" };
 
 /**
- * Opens Stripe's own page on which the account's payment is cancelled or its card changed (spec.md, "Build step 4",
- * point 4), and gives its address. Refused for an account without the full version, which has nothing to manage.
- * "failed", with its cause in the log, when the page could not be opened.
+ * Opens Stripe's page to manage the account's payment (spec.md, "Build step 4", point 4), and gives its address. Refused
+ * for an account that neither has the full version nor a card Stripe still tries ("nothing-to-manage"). "failed", with
+ * its cause in the log, when the page could not be opened.
  */
 export async function startManaging(account: Account): Promise<ManageStart> {
   try {
-    const { version, customerId } = await accountStanding(account.id);
-    if (version !== "full") return { ok: false, reason: "not-full" };
+    const { version, stillCharged, customerId } = await accountStanding(account.id);
+    if (version !== "full" && !stillCharged) return { ok: false, reason: "nothing-to-manage" };
     if (customerId === null) throw new Error("no customer of Stripe's is stored for the subscription");
     return { ok: true, managePage: await openPortal(customerId, `${productAddress()}/settings`) };
   } catch (error) {

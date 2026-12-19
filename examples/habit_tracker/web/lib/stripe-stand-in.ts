@@ -45,7 +45,6 @@ export type PaymentPage = {
 type Subscription = { id: string; customer: string; latest_invoice: Invoice };
 type Invoice = { lines: { data: { period: { end: number } }[] } };
 
-/** A page of the customer portal's, opened for one customer. */
 export type PortalPage = { id: string; customerId: string; backUrl: string };
 
 type StandIn = StandInSettings & {
@@ -54,7 +53,6 @@ type StandIn = StandInSettings & {
   subscriptions: Map<string, object>;
   /** Stripe's id of the subscription the last payment accepted started. */
   lastPaid: string | null;
-  /** The events not sent yet. */
   held: { type: string; object: object }[];
 };
 
@@ -118,9 +116,8 @@ export function pageOf(id: string): PaymentPage | undefined {
 }
 
 /**
- * Pays on the page for one period of its price from now, by the product's clock, or until the moment a test has set,
- * whether or not the user has paid before. False when the payment is refused, as
- * on a page that is not open, which starts no subscription.
+ * Pays on the page for one period of its price from now, by the product's clock, or until the moment a test has set.
+ * False when the payment is refused, as on a page that is not open, which starts no subscription.
  */
 export async function pay(page: PaymentPage): Promise<boolean> {
   assertTestSwitchesAreOn();
@@ -152,9 +149,7 @@ function onePeriodAfter(start: Date, period: PricePeriod): Date {
 
 /**
  * Makes Stripe report that the subscription the last payment accepted started ends, and gives until when it is paid, or
- * null when no payment was accepted yet. The report is the one Stripe sent in the owner's sandbox on 2026-12-18:
- * "lapsed", for a card it stopped trying, is customer.subscription.deleted with the reason payment_failed; "cancelled"
- * is customer.subscription.updated, with the cancellation set for the end of the period paid.
+ * null when no payment was accepted yet.
  */
 export async function endLastPaid(ending: (typeof ENDINGS)[number]): Promise<Date | null> {
   assertTestSwitchesAreOn();
