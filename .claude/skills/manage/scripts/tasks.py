@@ -81,8 +81,7 @@ REQUIRED = ["id", "title", "item", "motivation", "status", "added", "finished", 
 # summary: the parts the owner reads to say Ready, change or drop (task 71; what, task 73; risk's level,
 # task 99; why, task 201).
 # adds_tasks: true lets the task's branch add several Proposed tasks, a slicing task's slices (task 158).
-# deploys: the product folder whose existing service the task redeploys. Having it makes a task a deploy
-# task, the only kind the deploy builder takes (checks.py builder, task 275).
+# deploys: makes the task a deploy task; references/task-fields.md says what that means (task 275).
 OPTIONAL = ["draft_note", "needs_you", "decided_for_you", "outside_needs", "for_retry", "owner_verified",
             "verifier_of_line", "may_delete", "adds_tasks", "deploys", "outside_problems", "summary", "token_guess"]
 # leaves_open: what the recommended answer removes, changes or commits the owner to, with the follow-up
@@ -519,7 +518,7 @@ def ranked(tasks):
         (blocked if waiting else takeable).append((t, waiting))
     if not takeable:
         lines = [f"task {t['id']} waits on {', '.join(map(str, w))}" for t, w in blocked]
-        return [], "every Ready task has a hard dependency that is not Done: " + "; ".join(lines)
+        return [], "every Ready task waits on a task that is not Done: " + "; ".join(lines)
     takeable = [t for t, _ in takeable]
     takeable.sort(key=lambda t: (PRIORITIES.index(t["priority"]), -dependents(tasks, t), t["id"]))
     return takeable, None

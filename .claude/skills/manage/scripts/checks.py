@@ -31,22 +31,17 @@
                                            tasks/misses/ names it already; nothing when there is none
   checks.py needs <task-id>                run the check of each of the task's outside_needs;
                                            exit 1 with a one-line reason at the first that fails
-  checks.py builder <task-id>              the agent that builds the task: manager-deployer for a
-                                           deploy task (one with deploys), manager-builder for any
-                                           other; exit 1 for a deploy task that depends on a task
-                                           not Done, or when the deploy builder's definition was not
-                                           on the working branch as the run started; 2 when the
-                                           working branch holds no file for the task
+  checks.py builder <task-id>              the agent that builds the task, by the rule SKILL.md gives
+                                           for this command; exit 1, with the reason, for a deploy
+                                           task that must still wait; 2 when the working branch holds
+                                           no file for the task
   checks.py before-deploy <task-id> <live commit>
                                            during a run: whether the working branch's last commit
                                            may go live in place of <live commit>, the full id Render
-                                           gives. Exit 1, naming the park reason, when a migration
-                                           added since does anything but create a table, add a
-                                           column or add an index, when the product's render.yaml
-                                           names an environment variable its DEPLOY.md does not
-                                           record as entered, or when the push would carry a change
-                                           to another product's render.yaml; 2 when it cannot tell.
-                                           It records its verdict, which push-hook reads
+                                           gives. Exit 1, naming the park reason and each cause, when
+                                           the owner comes first (SKILL.md lists when, under this
+                                           command); 2 when it cannot tell. It records its verdict,
+                                           which push-hook reads
   checks.py unmerged <branch> <path>[:<line>[-<line>]]...
                                            whether every finding is on a file new on <branch>, or on
                                            lines <branch> added or changed since it left the working
@@ -214,20 +209,10 @@
                                            folder does not hold
   checks.py tokens [<task-id> <n>]         during a run: add n agent tokens to the task's count; with
                                            no arguments, print each task's count and the total
-  checks.py push-hook                      Claude Code PreToolUse hook: while a run is active, refuse
-                                           git push unless it is the deploy builder's push of the
-                                           working branch on a commit before-deploy passed, git
-                                           clean, a forced branch deletion unless it is
-                                           git branch -D <name> alone and superseded passes for it, a
-                                           git merge of a task branch unless protected, owner, review,
-                                           advice and merge-limit pass for its task and its verify
-                                           record says passed on its last commit, the run report's
-                                           commit (a git commit naming tasks/RUNS.md) unless
-                                           report-form passes on it and, when its Needs you holds an
-                                           item of the five-part form, the commit names this run's
-                                           tasks/advice/run-<date>-<time>.md, and claude -p or
-                                           ant unless the command names the worktree of a task that
-                                           needs claude-api (reads the hook's JSON on stdin)
+  checks.py push-hook                      Claude Code PreToolUse hook (reads the hook's JSON on
+                                           stdin): while a run is active, exit 2 with the reason for
+                                           each Bash command SKILL.md lists as refused, under
+                                           run-start | run-end
 
 --base <branch> replaces the working branch (the tests use it).
 
@@ -258,7 +243,7 @@ import tokenize
 from datetime import datetime
 from pathlib import Path
 
-from deploy import blueprint_names, entered_names, migration_faults
+from deploy import blueprint_names, entered_names, migration_faults, syncs_by_hand
 from tasks import TAGS_FILE, TRIAL_READS, line_verifiers, lint, load_all, parse_tags, waiting_on, watched_paths
 from tasks import written_lines
 from tasks import write as write_task
@@ -2559,9 +2544,8 @@ def deployer_unseen(repo, base=WORKING_BRANCH):
 
 
 def check_builder(repo, task_id, base=WORKING_BRANCH):
-    """(ok, message): the agent that builds the task, from the task's fields on base. DEPLOYER for a deploy
-    task, one with deploys, and then ok only when every task it depends on is Done and the session can know
-    the agent; BUILDER for any other."""
+    """(True, the agent that builds the task) or (False, why a deploy task must still wait), by the rule of
+    SKILL.md's checks.py builder bullet, from the task's file on base."""
     t = task_on(repo, task_id, base)
     if not t.get("deploys"):
         return True, BUILDER
@@ -2601,16 +2585,21 @@ def deploy_refusals(repo, product, live, tip, base=WORKING_BRANCH):
     origin = f"refs/remotes/origin/{base}"
     pushed = origin if git(repo, "rev-parse", "-q", "--verify", origin, check=False).returncode == 0 else live
     for path in paths("diff", "--name-only", "--no-renames", "-z", pushed, tip):
-        if path.endswith(f"/{BLUEPRINT}") and path not in blueprints:
+        if not path.endswith(f"/{BLUEPRINT}"):
+            continue
+        if not path.startswith(f"{product}/"):
             out.append(("permission", f"the push would also carry a change to {path}, which describes the "
                                       f"services of another product"))
+        elif not syncs_by_hand(guide):
+            out.append(("permission", f"the push would carry a change to {path}, which Render may apply at the "
+                                      f"push: {product}/{GUIDE} has no line that starts Blueprint sync: manual"))
     return out
 
 
 def before_deploy(repo, task_id, live, base=WORKING_BRANCH):
     """(ok, message) for putting base's last commit live in place of live, the full commit id Render gives.
     Records the verdict on that commit in the run's state, where push_refused reads it. Raises ValueError
-    when it cannot tell: not a deploy task in progress, no active run, or base does not hold live."""
+    in each case SKILL.md's before-deploy bullet gives exit 2."""
     ok, agent = check_builder(repo, task_id, base)
     if not ok or agent != DEPLOYER:
         raise ValueError(f"task {task_id} is no deploy task: it has no deploys" if ok else agent)
@@ -2636,7 +2625,7 @@ def before_deploy(repo, task_id, live, base=WORKING_BRANCH):
 def push_refused(event, where, command, base=WORKING_BRANCH):
     """Why a git push during a run is not the deploy builder's one push, or None when it is. where is the
     folder whose repo holds the active run."""
-    if event.get("agent_type") != DEPLOYER:  # Claude Code sets it in a subagent's hook input, not the agent
+    if event.get("agent_type") != DEPLOYER:  # set by Claude Code, not the agent (code.claude.com/docs/en/hooks)
         return f"this call does not come from {DEPLOYER}."
     if command.strip() != f"git push origin {base}":
         return f"its push is the whole command git push origin {base}, with nothing beside it."
@@ -2649,11 +2638,7 @@ def push_refused(event, where, command, base=WORKING_BRANCH):
 
 def push_hook(event, base=WORKING_BRANCH):
     """(exit code, stderr message) for one PreToolUse event. 2 blocks the call. While a run is
-    active it refuses git push unless it is the deploy builder's (push_refused), git clean, a forced
-    branch deletion unless it is the manager's cleanup step (git branch -D <name> alone in its
-    command, once checks.py superseded passes for it), a git merge of a task branch unless the six merge-time checks pass for the task, the run
-    report's commit while report_commit_fails names a reason, and claude -p or ant unless the task
-    whose worktree the command names needs claude-api."""
+    active it refuses the commands SKILL.md's checks.py run-start | run-end bullet lists."""
     command = (event.get("tool_input") or {}).get("command", "")
     calls = git_calls(command)
     subs = {sub for sub, _ in calls}

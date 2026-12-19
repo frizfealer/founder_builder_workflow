@@ -171,22 +171,25 @@ branch name exists from an earlier run, add `-2`, `-3`, to the worktree's name t
   recommendation), commit it on the branch in its worktree, and park (reason `your-action`).
 
 **The deploy builder.** A deploy task is built by `manager-deployer`, here and wherever a later step
-sends a task to a fresh `manager-builder` (a retry, the fix pass, a rebuild); its brief is a builder's,
-and every step after it is the same. You call no tool of Render's yourself, whatever your session holds:
-neither to look, nor to finish what it left.
+sends a task to a fresh `manager-builder` (a retry, the fix pass, a rebuild); its brief is a builder's
+with one exception written into it: the push runs without `cd <worktree> &&`, alone in its command, since
+the hook refuses any other form. Every step after it is the same.
+You call no tool of Render's yourself, whatever your session holds: neither to look, nor to finish what it left.
 - **The push is the deploy builder's, and the hook decides it.** It allows the push when Claude Code
   names `manager-deployer` as the agent that runs it, the whole command is `git push origin <working
   branch>`, and the run's last `checks.py before-deploy` passed on the working branch's last commit (its
   limits: SKILL.md, the hook's `git push` bullet). When you commit or merge between that check and the
   push, the deploy builder checks again by itself, so go on with the other tasks.
 - **When `checks.py before-deploy` refused** (exit 1), nothing was pushed or deployed. Park under the
-  reason its output names, with that output as the question. Recommend, for a migration or another
-  product's change, that he reads it and does this one deploy himself by the product's deploy guide; for a
-  variable, that he enters its value in Render and has its name added to the guide's `Entered in Render`
+  reason its output names, with that output as the question. Recommend, for a migration or a
+  `render.yaml` change the push would carry, that he reads it and does this one deploy himself by the
+  product's deploy guide; for a variable, that he enters its value in Render and has its name added to the guide's `Entered in Render`
   paragraph. Either way he then sets the task Ready, and the next run does the rest.
 - **When the deploy failed,** had not ended after 60 minutes, or left another commit live than the one
-  pushed, or `checks.py before-deploy` exited 2: park (reason `failed`) with the step that stopped it and
-  the last lines of the log from its report. Render goes on serving the version before.
+  pushed, or `checks.py before-deploy` exited 2: park (reason `failed`) with the step that stopped it,
+  the commit Render reports live and the last lines of the log, all from its report. Only for a deploy
+  Render reports as failed, say that the version before goes on serving; for one that had not ended, say
+  that it may still go live.
 - **When the deploy builder could not be started,** or had no answer from a tool of Render's because the
   tool was missing or refused, or git refused the push for want of a login: park (reason `your-action`).
   For the first, a session sees a new agent definition only when it is started after the definition is on

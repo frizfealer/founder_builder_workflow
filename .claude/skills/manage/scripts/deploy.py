@@ -1,12 +1,12 @@
 """What a product's files say about a deploy, read from their text: what an added migration does to the
-database, which environment variables render.yaml names, and which ones the deploy guide records as
-entered. checks.py before-deploy puts them together.
+database, which environment variables render.yaml names, which ones the deploy guide records as entered,
+and whether it records that the Blueprint syncs by hand. checks.py before-deploy puts them together.
 """
 import re
 
-# The paragraph of the guide that records which environment variables have their value in Render: from a line
-# that starts so to the next blank line, every word in backticks.
+# The guide's two records; SKILL.md's before-deploy bullet gives the form the guide writes each in.
 ENTERED = re.compile(r"^Entered in Render\b.*?(?=^\s*$|\Z)", re.M | re.S)
+MANUAL_SYNC = re.compile(r"^Blueprint sync: manual\b", re.M)
 # A name in render.yaml whose value Render must hold: an environment variable, or a group of them.
 BLUEPRINT_NAME = re.compile(r"""(?<![\w-])["']?(?:key|fromGroup)["']?\s*:\s*["']?([\w.-]+)""")
 
@@ -26,10 +26,15 @@ ADD_COLUMN = re.compile(rf"add (?:column (?:if not exists )?"
                         rf"|(?!(?:column|constraint|check|unique|primary|foreign|exclude|not) )){NAME} .+")
 
 
+# The version whose src/sqlMigration.ts up_migration follows. tests/test_deploy.py fails when the habit tracker
+# installs another: read that file again before changing this.
+NODE_PG_MIGRATE = "9.0.1"
+
+
 def up_migration(text):
-    """The part of a migration file that a deploy runs, cut as node-pg-migrate 9.0.1 cuts it
-    (src/sqlMigration.ts): from the "-- Up Migration" comment to the "-- Down Migration" one, or the whole
-    file when it has no "up" comment."""
+    """The part of a migration file that a deploy runs, cut as node-pg-migrate cuts it (NODE_PG_MIGRATE): from
+    the "-- Up Migration" comment to the "-- Down Migration" one, or the whole file when it has no "up"
+    comment."""
     up, down = (re.search(rf"^\s*--[\s-]*{d}\s+migration", text, re.I | re.M) for d in ("up", "down"))
     if not up:
         return text
@@ -74,8 +79,8 @@ def only_adds(tokens):
 
 
 def migration_faults(path, text):
-    """One line for each thing an added migration file does beside creating a table, adding a column or
-    adding an index."""
+    """One line for each statement of an added migration file that does more than only_adds allows, or the one
+    line saying why the file cannot be judged: it is not .sql, or a string or a comment has no clear end."""
     if not path.endswith(".sql"):
         return [f"{path}: not an .sql file, so what it does to stored data cannot be read"]
     try:
@@ -91,5 +96,8 @@ def blueprint_names(text):
 
 
 def entered_names(guide):
-    """The names the deploy guide records as entered in Render (ENTERED)."""
     return {name for part in ENTERED.findall(guide) for name in re.findall(r"`([^`]+)`", part)}
+
+
+def syncs_by_hand(guide):
+    return bool(MANUAL_SYNC.search(guide))

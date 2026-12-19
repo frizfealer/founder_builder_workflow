@@ -27,18 +27,16 @@ def folded(path):
 # --- (2) the tools each builder holds ------------------------------------------------------------
 
 def test_deployer_holds_exactly_six_tools_of_renders():
-    """Should give the deploy builder its file and command tools and, of Render's, the six, so that any other tool, with Render's prefix or not, fails this."""
     assert tools((SKILL / "agents/deployer.md").read_text()) == ["Read", "Edit", "Write", "Grep", "Glob", "Bash", *SIX]
 
 
 @pytest.mark.parametrize("agent", ["builder", "reviewer", "advisor"])
 def test_no_other_agent_holds_a_tool_of_renders(agent):
-    """Should keep Render's prefix out of the tools line of the builder, the reviewer and the advisor."""
+    """Should refuse a tool of any MCP server, not only Render's: none of the three needs one."""
     assert [t for t in tools((SKILL / f"agents/{agent}.md").read_text()) if t.startswith("mcp__")] == []
 
 
 def test_deployer_is_linked_named_and_protected():
-    """Should link the definition into .claude/agents/ under its name, as the others are, and list that link as protected."""
     link = REPO / checks.DEPLOYER_FILE
     assert link.is_symlink() and os.readlink(link) == "../skills/manage/agents/deployer.md"
     assert f"name: {checks.DEPLOYER}\n" in (SKILL / "agents/deployer.md").read_text()
@@ -49,6 +47,7 @@ def test_deployer_is_linked_named_and_protected():
 # --- (3) which agent builds a task ---------------------------------------------------------------
 
 SHOP = "examples/shop"
+BY_HAND = "# Deploying\n\nBlueprint sync: manual.\n\n"  # how the shop's guide starts
 
 
 def deploy_task(task_id=1, **fields):
@@ -58,10 +57,11 @@ def deploy_task(task_id=1, **fields):
 @pytest.fixture
 def shop(repo):
     """The working branch with the deploy builder's definition, a product shop whose guide records its one
-    variable as entered, and task 1, a deploy task in progress. live is the commit Render would name."""
+    variable as entered and its Blueprint as synced by hand, and task 1, a deploy task in progress. live is
+    the commit Render would name."""
     repo.write(".gitignore", "build/\n")
     repo.write(checks.DEPLOYER_FILE, "the definition\n")
-    repo.write(f"{SHOP}/DEPLOY.md", "# Deploying\n\nEntered in Render: `SHOP_KEY`, by you.\n\nThen `OTHER_KEY`.\n")
+    repo.write(f"{SHOP}/DEPLOY.md", f"{BY_HAND}Entered in Render: `SHOP_KEY`, by you.\n\nThen `OTHER_KEY`.\n")
     repo.write(f"{SHOP}/web/render.yaml", "services:\n  - envVars:\n      - key: SHOP_KEY\n        sync: false\n")
     repo.write(f"{SHOP}/web/migrations/1_start.sql", "CREATE TABLE items (id int);\n")
     repo.write_task(deploy_task())
@@ -100,9 +100,15 @@ def test_deploy_waits_for_every_dependency(shop, status, soft):
 
 
 def test_soft_dependency_still_holds_no_other_task_back():
-    """Should take a task without deploys while a task it softly depends on is open, as before."""
     files = {"001.json": task(1, status="In progress"), "002.json": task(2, depends_on=[{"id": 1, "soft": True}])}
     assert [t["id"] for t in tasks.pick_batch(files, 3, [], 10, {})[0]] == [2]
+
+
+def test_why_no_task_is_taken_is_true_of_a_soft_dependency():
+    """Should not blame a hard dependency when the only Ready task is a deploy task waiting on a soft one."""
+    files = {"001.json": task(1, status="In progress"),
+             "002.json": deploy_task(2, status="Ready", depends_on=[{"id": 1, "soft": True}])}
+    assert tasks.pick_next(files) == (None, "every Ready task waits on a task that is not Done: task 2 waits on 1")
 
 
 def test_deploy_task_waits_for_a_run_started_after_the_definition(shop):
@@ -156,7 +162,7 @@ def up(sql):
     "CREATE TABLE habits (id uuid PRIMARY KEY, name text CHECK (name <> ''), UNIQUE (id, name));",
     'create table if not exists public."my habits" (id int)',
     "CREATE INDEX a ON habits (name); CREATE UNIQUE INDEX CONCURRENTLY b ON habits (id) WHERE name = 'x;y';",
-    # the habit tracker's own: sign-in, archived habits, chosen habits, and two columns in one statement
+    # the next three are the habit tracker's own: sign-in, archived habits, chosen habits
     'ALTER TABLE accounts ADD COLUMN user_id text UNIQUE REFERENCES auth_users ("id") ON DELETE CASCADE;',
     "ALTER TABLE habits ADD COLUMN archived boolean NOT NULL DEFAULT false;",
     "ALTER TABLE accounts ADD COLUMN chosen_habits uuid[];",
@@ -225,7 +231,7 @@ def test_before_deploy_refuses_a_variable_not_recorded_as_entered(run, line):
     ok, msg = verdict(run)
     assert not ok and "park the task (reason your-action)" in msg
     assert f"{SHOP}/web/render.yaml names {name}, which {SHOP}/DEPLOY.md does not record as entered" in msg
-    run.write(f"{SHOP}/DEPLOY.md", f"Entered in Render: `SHOP_KEY`, by you, and\n`{name}`, by you.\n")
+    run.write(f"{SHOP}/DEPLOY.md", f"{BY_HAND}Entered in Render: `SHOP_KEY`, by you, and\n`{name}`, by you.\n")
     run.commit("the owner entered it")
     assert verdict(run)[0]
 
@@ -245,6 +251,19 @@ def test_before_deploy_refuses_a_push_that_changes_another_products_services(run
     run.commit("the café's services change")
     ok, msg = verdict(run)
     assert not ok and "reason permission" in msg and "examples/cafe/render.yaml" in msg
+    run.git("update-ref", f"refs/remotes/origin/{BASE}", BASE)
+    assert verdict(run)[0]
+
+
+def test_before_deploy_refuses_the_products_own_blueprint_change_unless_it_syncs_by_hand(run):
+    """Should refuse, as permission, while the push would carry a change to the product's own render.yaml and its guide does not record a sync by hand, a mention inside a line included, and pass once the guide records it or origin holds the change."""
+    run.write(f"{SHOP}/web/render.yaml", "services:\n  - plan: pro\n    envVars:\n      - key: SHOP_KEY\n")
+    run.commit("a dearer plan")
+    assert verdict(run)[0]
+    run.write(f"{SHOP}/DEPLOY.md", "Entered in Render: `SHOP_KEY`.\n\nNot so: Blueprint sync: manual.\n")
+    run.commit("the guide records no sync by hand")
+    ok, msg = verdict(run)
+    assert not ok and "reason permission" in msg and f"a change to {SHOP}/web/render.yaml" in msg
     run.git("update-ref", f"refs/remotes/origin/{BASE}", BASE)
     assert verdict(run)[0]
 
@@ -348,6 +367,14 @@ def test_hook_refuses_the_push_after_a_refusal(run):
         # (6) when a session sees the definition, and what is reported when it does not
         "a session sees a new agent definition only when it is started after the definition is on the working branch",
         "the deploy builder could not be started",
+        # the hook refuses the form every other command of a builder's brief has
+        "the push runs without `cd <worktree> &&`, alone in its command",
+        "Only for a deploy Render reports as failed, say that the version before goes on serving",
+    ]),
+    ("agents/builder.md", [
+        "Only `manager-deployer` puts work live, and only the manager starts it",
+        "never start it, and never call a tool of Render's (a name that starts `mcp__plugin_render_render__`); "
+        "each helper's brief forbids it that tool too.",
     ]),
     ("SKILL.md", [
         "**Deploy task:**",
@@ -364,11 +391,11 @@ def test_hook_refuses_the_push_after_a_refusal(run):
         "Done when it is your deploy and the commit is `<tip>`.",
         "the last 30 lines of that deploy's log",
         "before-deploy <id> <live commit>",
+        "Only for a deploy Render reports as failed, say that the version before goes on serving",
     ]),
     ("references/task-fields.md", ["| `deploys` |"]),
 ])
 def test_pages_state_the_deploy(doc, sentences):
-    """Should state each rule of the deploy where its reader meets it."""
     for sentence in sentences:
         assert sentence in folded(SKILL / doc), sentence
 
@@ -396,6 +423,16 @@ def test_the_guide_records_what_is_entered_in_render():
         "DATABASE_URL", "NEXT_TELEMETRY_DISABLED", "BETTER_AUTH_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET",
         "RESEND_API_KEY", "EMAIL_FROM", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "STRIPE_PRICE_MONTHLY",
         "STRIPE_PRICE_YEARLY"}
+
+
+def test_the_guide_records_that_the_blueprint_syncs_by_hand():
+    """Should read it from the habit tracker's real guide, so that a change to its render.yaml does not stop its deploy."""
+    assert deploy.syncs_by_hand((REPO / "examples/habit_tracker/DEPLOY.md").read_text())
+
+
+def test_up_migration_follows_the_installed_node_pg_migrate():
+    package = json.loads((REPO / "examples/habit_tracker/web/package.json").read_text())
+    assert package["dependencies"]["node-pg-migrate"] == deploy.NODE_PG_MIGRATE
 
 
 def test_the_record_of_the_proof():

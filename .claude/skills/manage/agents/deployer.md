@@ -41,9 +41,10 @@ Do the steps in order. A step that stops you ends the deploy: go to **Return**.
    and its commit. Done when it is your deploy and the commit is `<tip>`.
 
 When the deploy ends other than live, or the live commit is not `<tip>`, stop: start no second
-deploy, and read the last 30 lines of that deploy's log with `list_logs` for your report. Render goes
-on serving the version before. Leave out of every line you quote or save what may be a key, an email
-address or a person's name.
+deploy, and read the last 30 lines of that deploy's log with `list_logs` for your report. Name
+there the commit Render reports live at that moment. Only for a deploy Render reports as failed, say that
+the version before goes on serving; one that has not ended may still go live, so say that. Leave out
+of every line you quote or save what may be a key, an email address or a person's name.
 
 ## The live check
 

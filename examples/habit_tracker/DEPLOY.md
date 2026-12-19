@@ -10,8 +10,11 @@ section says; "Your steps" below are the way to do the same by hand in the Rende
 Its address is https://habit-tracker-lxog.onrender.com. Who can sign in there is under "Before you start".
 
 It was made on 2026-12-10 from `web/render.yaml`, as the Blueprint `exs-dcdk71t6e07s739d3fu0` on the branch
-`re-create-from-scratch`, with manual sync: Render applies a change to `web/render.yaml` only when asked. Render also
-deploys a newer commit only when asked, because of `autoDeployTrigger: "off"` in `web/render.yaml` (step 6).
+`re-create-from-scratch`. Render deploys a newer commit only when asked, because of `autoDeployTrigger: "off"` in
+`web/render.yaml` (step 6).
+
+Blueprint sync: manual. Render applies a change to `web/render.yaml` only when asked. The manager's check before a
+deploy reads this line, so change it when you change that setting in Render.
 
 What an agent did, and with which tool:
 
@@ -186,9 +189,9 @@ tables first; if it fails, the version before goes on serving.
 
 A later deploy needs no step of yours, unless something must be created, paid for or entered as a secret: a task for the
 manager's deploy builder pushes the branch, deploys it to this service, reads from Render which commit is live, and does
-the live check. It stops and asks you before a deploy whose migration does more than create a table, add a column or
-add an index, or whose `web/render.yaml` names a variable not recorded under "Before you start"; then you can do that
-one deploy yourself, as step 6 says.
+the live check. Before any deploy a check may refuse, and the manager then asks you, with the reason;
+`.claude/skills/manage/SKILL.md` lists when, under `checks.py before-deploy`. You can do that one deploy yourself, as
+step 6 says.
 
 The architecture notes plan for agents to deploy and read logs through Render's MCP server (AD-3). There are two ways
 to give an agent that server:
