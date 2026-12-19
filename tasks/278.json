@@ -1,0 +1,51 @@
+{
+  "id": 278,
+  "title": "Habit tracker build step 6, live: the deploy builder puts count and measure live and checks the live address",
+  "item": "After the product code and the step code of build step 6 are merged, the deploy builder pushes the working branch, redeploys the habit tracker's existing service on Render, reads which commit is live, and checks the live address with curl and the scenarios' live mode. It records the deploy in DEPLOY.md. The owner looks at count and measure on his phone afterwards; nothing waits for that.",
+  "motivation": "A change is done when it is live (DECISIONS.md, 2026-12-12). By the owner's rule of 2026-12-19 a redeploy of a service that exists is a builder's work after the review; step 6 needs nothing created, paid for or entered as a secret.",
+  "notes": "Written by Claude in chat. ORDER: last task of build step 6; it waits for the step code task and for task 275, which gives the manager the deploy builder. If task 275 is dropped or parks, this task is redrafted as two, the owner's deploy and a builder's live check, as tasks 270 and 271 were. WHAT IS DEPLOYED: the tip of the working branch, which holds the merges of the two tasks of step 6. The migrations of step 6 only add (line (7) of the product code task), so the deploy builder's stop for migrations that change or remove stored data should not fire; if it fires, the task parks for the owner. NO NEW ENVIRONMENT VARIABLE is expected. WHAT THE LIVE RUN CAN CHECK: no scenario can sign in on the live address, so what a signed-in user sees there is not checked here; that is the owner's look, asked for in the run report and not a line of this task. YOUR STEPS: none before; afterwards, create a count habit and a measure habit on your phone and send your notes.",
+  "depends_on": [
+    {
+      "id": 277,
+      "soft": false
+    },
+    {
+      "id": 275,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) The deploy builder pushed the working branch and started a deploy of the habit tracker's existing service; Render reports that deploy live, and the commit Render reports as live is the tip that was pushed. The builder created nothing on Render, changed no environment variable, and entered, read and printed no key. (2) On the live address, /api/health shows {\"ok\":true}; each HTTP endpoint build step 6 added or changed for a signed-in user answers 401 to a request with no sign-in and changes nothing; and /api/test/clock answers 404. The curl output is saved under examples/habit_tracker/scenarios/records/. (3) `LIVE_URL=<address> npm test` in examples/habit_tracker/scenarios exits 0, with 'Sign-in is required' passed and every scenario that needs a sign-in, a stand-in, the movable clock or a test switch left out, and its output is saved under examples/habit_tracker/scenarios/records/. (4) examples/habit_tracker/DEPLOY.md, section 'The live tracer', says which commit is live with build step 6, read from Render, the id of the deploy, and that no step of this deploy needed the owner. (5) The change touches no product code, no step code and no scenario sentence.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "examples",
+    "deployment"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-19",
+  "finished": "",
+  "summary": {
+    "why": "When count and measure merge they are still not live. By your rule of 2026-12-19 a builder redeploys after the review. If dropped, the step waits for a deploy of yours, as payment's did.",
+    "what": [
+      "The deploy builder puts the merged step live on the existing service and reads which commit is live.",
+      "It checks that the live site is up and refuses anyone not signed in.",
+      "The deploy guide records the deploy."
+    ],
+    "outcome": "Count and measure are live, and you try them on your phone when you like.",
+    "scope": "One redeploy of the existing service, records of the live run and a few lines in the deploy guide. No product code, no test code and no scenario change; nothing is created on Render and no secret is touched.",
+    "risk": "Medium. It is the first deploy made by an agent after a review. If the new version is broken, Render keeps the previous deploy, which you can restore in its Dashboard; the migrations of this step only add, so stored data is not changed.",
+    "cost": "One builder run and one review, no Claude API calls, no money beyond the 14.50 US dollars a month the hosting already costs. A guess of 232,840 to 531,979 agent tokens, the middle half of the finished tasks tagged deployment."
+  },
+  "token_guess": {
+    "low": 232840,
+    "high": 531979
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-19 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+}

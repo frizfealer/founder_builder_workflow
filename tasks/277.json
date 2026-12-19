@@ -1,0 +1,47 @@
+{
+  "id": 277,
+  "title": "Habit tracker build step 6, step code, all of it in one task: a fresh builder makes the 21 scenarios of count and measure run in a browser",
+  "item": "A builder that did not write the product writes the playwright-bdd step code for all 12 scenarios of features/11-track-by-count.feature and all 9 of features/12-track-by-measure.feature, from the feature files, the spec page, test-handover.md and the running product, without reading the product's source, and turns them from @planned to @active.",
+  "motivation": "The owner's rule of 2026-12-07: the builder of the product never writes its test code. This is that step for all of build step 6.",
+  "notes": "Written from the two feature files and examples/habit_tracker/scenarios/README.md. The builder follows the architecture notes, the coding-principles skill and the scenarios' README. THIS IS A TEST OF TASK SIZE (owner, 2026-12-19; thread 'Discuss Addy Osmani's Claude Code app workflow', 2026-12-17): build step 6 is not cut into slices by task 259. It is two large tasks, product code and step code, in place of what the cut of step 4 would have made about eight of. WHAT IS MEASURED after both merge, by Claude in chat from tasks/RUNS.md: agent tokens per scenario turned @active, against build step 4's figure of about 762,000 (7,618,124 agent tokens for 10 scenarios, the cut included), and failed first reviews per task (step 4: 4 of 6 builder tasks). The owner set no token limit. If this task parks after its one retry, the step is halved, count first and measure second, and the report says so. SAME GUARDS AS THE STEP CODE OF STEPS 3 AND 4 (tasks 235 to 267): the brief forbids the product's source; the review answers for each new Then step whether its check would fail if its sentence were false; `npm run before-slice` shows the scenarios failing on the product before the product code task. THENS THAT COULD PASS BY ABSENCE OR BY A YES-OR-NO HABIT: '\"Water\" is not done today', 'has nothing today' and 'the total ... is not accepted' each wait until the habit's row is shown and read the amount as well as the mark; 'shows as partly filled' fails on a day that is empty and on a day that is done; '\"Water\" has 9 today' after 'opens the habit tracker again' is read after a fresh load of the page, so it is what the server holds. The three outlines run once per example: 2 totals, 3 amounts and 2 amounts. THE CLOCK: the scenarios stand on Thursday 5 March 2026 and give amounts to the three days before. A Given gives a day its amount through the HTTP API as the handover says; a When goes through the page. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): everything runs locally with the movable clock, with no key, account or money; new files under steps/thens/ are allowed by the append-only rule, so no protected path is named. If the handover section lacks a part, the builder stops and says so. THE LIVE RUN: every scenario here needs a sign-in and is left out live. YOUR STEPS: none.",
+  "depends_on": [
+    {
+      "id": 276,
+      "soft": false
+    }
+  ],
+  "source_chat": "",
+  "done_means": "(1) playwright-bdd step code carries out every sentence of the 21 scenarios named in the item, each outline for each of its examples; no sentence is changed, and those scenarios carry @active in place of @planned. (2) No file under examples/habit_tracker/scenarios/steps/thens/ that the working branch holds is changed or removed, and every new Then step, and every check a new Then step calls, is in a new file there. (3) `npm test` in examples/habit_tracker/scenarios passes every @active scenario locally; a scenario that fails because the product does not do what its sentence says is left failing and reported with its screenshot, and the builder has changed neither the product nor the sentence. (4) The step code this task adds finds each control by its visible name, label or role, and the names of each new screen are in one place in the test code. (5) `npm run before-slice` against the commit before the merge of the product code task names no scenario of features 11 or 12 as passing there, and its output is saved under examples/habit_tracker/scenarios/records/. (6) The change touches no product code, and a file under examples/habit_tracker/scenarios/records/ lists the files the builder read; none is product source. (7) The review has one line for each new Then step saying whether its check would fail if its sentence were false, and none says no.",
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
+  "may_edit": [],
+  "runs_as": "build",
+  "priority": "high",
+  "tags": [
+    "bdd",
+    "examples",
+    "implementation"
+  ],
+  "tokens": null,
+  "status": "Proposed",
+  "added": "2026-12-19",
+  "finished": "",
+  "summary": {
+    "why": "You ruled on 2026-12-07 that the builder of the product never writes its test code, and the product task turns no scenario on by itself. It is a risk, not a failure seen: without this task count and measure are proven only by their own builder's tests.",
+    "what": [
+      "Test code that runs the 21 scenarios of count and measure in a real browser, with their sentences unchanged.",
+      "A record that these scenarios failed on the product before this step, and a list of the files the builder read."
+    ],
+    "outcome": "Count and measure are proven by someone who did not write the product, and 21 more scenarios are on.",
+    "scope": "Adds test code beside the product and turns 21 scenarios on. No product code, no sentence, and no check an earlier slice wrote change.",
+    "risk": "Low. If the product does not do what a scenario says, the task stops with a report and the fix goes back to a product builder; reverting one merge undoes it.",
+    "cost": "One builder run and one review, no Claude API calls. The command's guess is 396,708 to 1,088,150 agent tokens, from finished tasks tagged bdd, each a slice of 1 to 5 scenarios; this task has 21, so expect several times that. Payment's three step code tasks used 3,187,121 together for 10 scenarios."
+  },
+  "token_guess": {
+    "low": 396708,
+    "high": 1088150
+  },
+  "draft_note": "Written by Claude in chat on 2026-12-19 on the owner's word. Proposed: every field is a draft until the owner sets Ready."
+}
