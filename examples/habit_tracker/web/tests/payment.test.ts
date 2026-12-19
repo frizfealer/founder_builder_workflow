@@ -526,7 +526,8 @@ describe("a price's setting that is not the id of a price", () => {
         await product.stop();
         rmSync(folder, { recursive: true, force: true });
       }
-    }, 60_000);
+      // Longer than startProduct waits for a start that fails, so that it stops what it started.
+    }, 90_000);
 });
 
 describe("started as live", () => {
