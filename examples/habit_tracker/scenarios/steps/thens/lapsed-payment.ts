@@ -14,7 +14,6 @@ import {
   todayNames,
 } from '../screens';
 import type { HabitTracker } from '../tracker';
-import type { TodayChecks } from './tracer-checks';
 
 function activeHabits(visitor: Visitor): string[] {
   if (!visitor.activeHabits) throw new Error('No step before this one gave the user active habits');
@@ -90,13 +89,28 @@ export async function expectReadOnly(tracker: HabitTracker, habit: string): Prom
   expect(edit.status, `the HTTP API's answer to an edit of "${habit}"`).toBe(403);
 }
 
-/** Each of the user's habits is still shown, done on every day the scenario's steps marked it done. */
-async function expectNothingDeleted(tracker: HabitTracker<TodayChecks>, visitor: Visitor): Promise<void> {
-  for (const habit of activeHabits(visitor)) {
-    const days = visitor.checkIns?.get(habit);
-    if (!days?.length) throw new Error(`No step before this one gave "${habit}" a check-in that could be deleted`);
-    for (const day of days) await tracker.lookAfresh((screen) => screen.expectDoneOn(habit, day.text, true));
-  }
+/**
+ * Each of the user's habits is still on the main screen, and the history view shows it done on every day the scenario's
+ * steps marked it done. Only the 90 days the history view opens with are read: a check-in before them fails the check.
+ */
+async function expectNothingDeleted(tracker: HabitTracker, visitor: Visitor): Promise<void> {
+  const habits = activeHabits(visitor);
+  await tracker.lookAfresh(async ({ page }) => {
+    for (const habit of habits) {
+      await expect(itemOf(page, habit), `"${habit}" in the list of today's habits`).toHaveCount(1);
+    }
+    await page.getByRole('link', { name: todayNames.history, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: historyNames.heading, exact: true })).toBeVisible();
+    for (const habit of habits) {
+      const days = visitor.checkIns?.get(habit);
+      if (!days?.length) throw new Error(`No step before this one gave "${habit}" a check-in that could be deleted`);
+      const row = page.getByRole('group', { name: habit, exact: true });
+      for (const day of days) {
+        const done = row.getByRole('button', { name: historyNames.day(habit, day.text), exact: true, pressed: true });
+        await expect(done, `"${habit}" done on ${day.text}`).toHaveCount(1);
+      }
+    }
+  });
 }
 
 function warningOn(page: Page): Locator {
