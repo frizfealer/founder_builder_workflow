@@ -45,6 +45,9 @@ const FREE_ACTIVE_HABITS = 3;
  */
 export type Version = 'free' | 'confirming' | 'full';
 
+/** `GET /api/payment`; `fullUntil` is the last day, `YYYY-MM-DD`, of a cancelled subscription, and null otherwise. */
+export type Payment = { version: Version; fullUntil: string | null };
+
 /** A Google account the stand-in for Google confirms (test-handover.md, "Signing in with Google"). */
 export type GoogleAccount = { email: string; name: string };
 
@@ -96,9 +99,25 @@ export class Product {
     await this.call('PUT', '/api/test/google', { account });
   }
 
-  /** Makes the stand-in for Stripe accept every payment from now on; on a fresh start it refuses them. Local runs only. */
-  async acceptPayments(): Promise<void> {
-    await this.call('PUT', '/api/test/stripe', { accepts: true });
+  /**
+   * Makes the stand-in for Stripe accept every payment from now on; on a fresh start it refuses them. Each pays for the
+   * time until `paidUntil`, or for one whole month or year when it is not given. Local runs only.
+   */
+  async acceptPayments(paidUntil?: Date): Promise<void> {
+    await this.call('PUT', '/api/test/stripe', { accepts: true, paidUntil: paidUntil?.toISOString() });
+  }
+
+  /** Makes the stand-in for Stripe refuse every payment from now on, as on a fresh start. Local runs only. */
+  async refusePayments(): Promise<void> {
+    await this.call('PUT', '/api/test/stripe', { accepts: false });
+  }
+
+  /**
+   * Makes the stand-in for Stripe report what became of the subscription of the last payment it accepted, whoever paid
+   * it; the product has taken the report once this returns. Local runs only.
+   */
+  async reportSubscription(subscription: 'lapsed' | 'cancelled'): Promise<void> {
+    await this.call('POST', '/api/test/stripe/report', { subscription });
   }
 
   /** Every email sent since the product started, oldest first. Local runs only. */
@@ -252,8 +271,20 @@ export class UserApi {
     await this.call('PUT', `/api/habits/${habitId}/categories`, { categories });
   }
 
+  payment(): Promise<Payment> {
+    return this.call('GET', '/api/payment');
+  }
+
   async version(): Promise<Version> {
-    return (await this.call<{ version: Version }>('GET', '/api/payment')).version;
+    return (await this.payment()).version;
+  }
+
+  /** Pays by the month; fails when the stand-in for Stripe, which must accept payments, left the user without the full version. */
+  async payForFullVersion(): Promise<void> {
+    const { paymentPage } = await this.call<{ paymentPage: string }>('POST', '/api/payment', { period: 'month' });
+    await this.request.post(new URL(paymentPage, this.url).href);
+    const version = await this.version();
+    if (version !== 'full') throw new Error(`The user paid for the full version, and the product says "${version}"`);
   }
 
   async setTimeZone(timeZone: string): Promise<void> {

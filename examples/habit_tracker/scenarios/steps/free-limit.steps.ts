@@ -11,7 +11,7 @@ import type { HabitTracker } from './tracker';
 // and Settings").
 
 /** Names that no sentence uses, so "the user adds a habit "Read"" adds a name the user does not have yet. */
-function unnamedHabits(count: number, kind: 'Active' | 'Archived'): string[] {
+export function unnamedHabits(count: number, kind: 'Active' | 'Archived'): string[] {
   return Array.from({ length: count }, (_, n) => `${kind} habit ${n + 1}`);
 }
 
@@ -33,6 +33,13 @@ async function chooseCheckIns(tracker: HabitTracker, visitor: Visitor, habit: st
   const days = [1, 9, 40].map((back) => daysAfter(today, -(back + checkIns.size)));
   checkIns.set(habit, days);
   return days;
+}
+
+/** For a Given that names no check-in, before a Then that says check-ins are kept, which needs some to be there. */
+export async function giveCheckIns(tracker: HabitTracker, visitor: Visitor, habits: string[]): Promise<void> {
+  for (const habit of habits) {
+    for (const day of await chooseCheckIns(tracker, visitor, habit)) await tracker.api.setDoneOn(habit, day.iso, true);
+  }
 }
 
 Given('a signed-in free user', async ({ product, tracker }) => {
@@ -62,10 +69,7 @@ Given(
   async ({ product, tracker, visitor }, habits: string[]) => {
     await signedInWithGoogle(product, tracker);
     await createHabits(tracker, visitor, habits, []);
-    // The sentence names no check-in, but "Water" must have some for "Water" to keep them.
-    for (const habit of habits) {
-      for (const day of await chooseCheckIns(tracker, visitor, habit)) await tracker.api.setDoneOn(habit, day.iso, true);
-    }
+    await giveCheckIns(tracker, visitor, habits);
   },
 );
 
