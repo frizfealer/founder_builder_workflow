@@ -75,4 +75,4 @@ Where things are:
 - `pages/fit.spec.ts`: every page at a phone's width, above.
 - `steps/tracker.ts`: the browser a scenario's visitor or user has open, its tabs and its sign-in;
   `steps/fixtures.ts`: the fixtures every step gets; `steps/parameters.ts`: days, times, cities, colours, icons, prices,
-  amounts, "on tap" settings, numbers of habits and lists of habit names in sentences.
+  amounts, "on tap" settings, choices in the amount editor, numbers of habits and lists of habit names in sentences.

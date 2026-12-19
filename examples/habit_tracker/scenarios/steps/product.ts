@@ -209,19 +209,18 @@ export class UserApi {
     await this.call('POST', '/api/habits', { name, colour, icon: 'book', tracking });
   }
 
-  /** How the count or the measure is tracked, and the amount it holds today. */
-  async trackedHabit(name: string): Promise<{ tracking: Tracking; amountToday: number }> {
+  /** How the count or the measure is tracked, and the amount it holds today and whether that makes today done. */
+  async trackedHabit(name: string): Promise<{ tracking: Tracking; amountToday: number; doneToday: boolean }> {
     const habit = (await this.today()).habits.find((h) => h.name === name);
     if (!habit) throw new Error(`The user has no habit named "${name}"`);
-    return { tracking: habit.tracking, amountToday: amountOf(name, habit.days.at(-1)) };
+    const today = habit.days.at(-1);
+    return { tracking: habit.tracking, amountToday: amountOf(name, today), doneToday: today!.done };
   }
 
-  /**
-   * Gives a count's or a measure's day, `YYYY-MM-DD`, an amount, 0 to clear it, with the clock left at today. The
-   * request must name the amount the day holds now, which the history ending on that day gives (test-handover.md,
-   * "Tracking by count and by measure").
-   */
+  /** Gives a count's or a measure's day, `YYYY-MM-DD`, an amount, 0 to clear it, with the clock left at today. */
   async setAmountOn(name: string, date: string, amount: number): Promise<void> {
+    // The request must name the amount the day holds now, which the history ending on that day gives (test-handover.md,
+    // "Tracking by count and by measure").
     const { habits } = await this.call<{ habits: Today['habits'] }>('GET', `/api/history?end=${date}`);
     const habit = habits.find((h) => h.name === name);
     if (!habit) throw new Error(`The user has no habit named "${name}"`);

@@ -36,10 +36,10 @@ export type Visitor = {
    */
   checkIns?: Map<string, Day[]>;
   /**
-   * The user's last save in the amount editor for today: the habit, what was typed when something was, and the amount
-   * the habit held before, which "the total ... is not accepted" reads.
+   * The user's last save in the amount editor for today: the habit, what was typed when something was, and what the
+   * server held for today just before.
    */
-  amountSave?: { habit: string; typed?: string; before: number };
+  amountSave?: { habit: string; typed?: string; before: { amount: number; done: boolean } };
 };
 
 export const test = base.extend<{ product: Product; tracker: HabitTracker<TodayChecks>; visitor: Visitor }>({

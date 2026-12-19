@@ -1,5 +1,14 @@
 import { defineParameterType } from 'playwright-bdd';
-import { habitColours, habitIcons, priceText, type HabitColour, type HabitIcon, type OnTap, type Period } from './screens';
+import {
+  habitColours,
+  habitIcons,
+  priceText,
+  type EditorChoice,
+  type HabitColour,
+  type HabitIcon,
+  type OnTap,
+  type Period,
+} from './screens';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = [
@@ -138,11 +147,16 @@ defineParameterType({
     }),
 });
 
-/** A count's "on tap" setting as a sentence quotes it, `"add one"` or `"enter total"`. */
 defineParameterType({
   name: 'onTap',
   regexp: /"add one"|"enter total"/,
   transformer: (words: string): OnTap => (words === '"add one"' ? 'add-one' : 'enter-total'),
+});
+
+defineParameterType({
+  name: 'editorChoice',
+  regexp: /"minus one"|"return to 0"/,
+  transformer: (words: string): EditorChoice => (words === '"minus one"' ? 'minusOne' : 'returnToZero'),
 });
 
 const COUNTS = ['one', 'two', 'three', 'four', 'five'];

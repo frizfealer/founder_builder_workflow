@@ -35,3 +35,9 @@ The test code and its records
   and 267-npm-test.txt, to follow their form
 - the output of this task's runs: `npm test` (277-npm-test.txt), `npm run before-slice` (277-before-slice.txt) and the
   trials (277-false-thens.txt)
+
+The builder of the fix pass, the same day, kept to the same limits. It read the list of findings it was given, this task's
+file and records, and of the pages and test code above: test-handover.md from line 1060 to 1240, the lines of spec.md that
+name a short message, the two feature files, README.md, package.json, playwright.config.ts, global-setup.ts, and in steps/
+count-measure.steps.ts, parameters.ts, fixtures.ts, tracker.ts, thens/count-measure.ts and parts of screens.ts, product.ts,
+check-in.steps.ts, edit-archive.steps.ts and thens/tracer.ts.

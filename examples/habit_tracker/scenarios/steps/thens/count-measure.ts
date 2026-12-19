@@ -1,7 +1,7 @@
 // The Then steps of build step 6: tracking by count and by measure (features/11-track-by-count.feature and
 // features/12-track-by-measure.feature), and the checks they call. '"<habit>" is done/not done today' is the tracer's,
-// in tracer.ts, and "the current streak of <habit> is <n>" is slice 3's of build step 3, in streaks.ts. The tracer's
-// reads only the mark, so each scenario that says it also says the amount, which the steps here read.
+// in tracer.ts, and reads only the mark, not the amount; "the current streak of <habit> is <n>" is slice 3's of build
+// step 3, in streaks.ts.
 import { expect, type Locator } from '@playwright/test';
 import { Then, type Visitor } from '../fixtures';
 import { dayOf } from '../parameters';
@@ -23,7 +23,10 @@ const SAYS_WHAT_IS_ACCEPTED: Record<AmountKind, RegExp[]> = {
   amount: [/\bnumber\b/i, /\b0 or more\b/i, /\bup to two decimals\b/i],
 };
 
-/** The longest a message may be and still be "a short message". */
+/**
+ * In characters. spec.md gives no length for "a short message"; this leaves room to reword the longest one
+ * test-handover.md gives for an amount not accepted, which has 69.
+ */
 const SHORT_MESSAGE = 120;
 
 /** The furthest, in CSS pixels, a message may be from the field and still be "beside where the amount was typed". */
@@ -65,7 +68,6 @@ function partlyFilled(screen: TodayScreen, habit: string): Locator {
   return screen.habitItem(habit).getByText(todayNames.partlyFilled, { exact: true });
 }
 
-/** Today has an amount above 0 and below the goal, is not marked done, and is marked as partly filled. */
 async function expectPartlyFilled(screen: TodayScreen, habit: string): Promise<void> {
   await expect(partlyFilled(screen, habit), `"${habit}" marked partly filled today`).toBeVisible();
   await expectMark(screen, habit, false);
@@ -75,7 +77,6 @@ async function expectPartlyFilled(screen: TodayScreen, habit: string): Promise<v
   expect(Number(shown!.amount), `today's amount of "${habit}"`).toBeLessThan(Number(shown!.goal));
 }
 
-/** Today's amount is 0, and today is marked neither done nor partly filled. */
 async function expectNothing(screen: TodayScreen, habit: string): Promise<void> {
   await expectShown(screen, habit, { amount: '0' });
   await expectMark(screen, habit, false);
@@ -110,8 +111,8 @@ function refusal(editor: AmountEditor): Locator {
 }
 
 /**
- * The user's last save was of `typed`; the editor is still open on it and says it was not saved; and the habit still
- * has the amount it had before, on the habit tracker opened afresh.
+ * The user's last save was of `typed`; the editor is still open on it and says it was not saved; and today still has the
+ * amount and the mark it had before, on the user's screen and on the habit tracker opened afresh.
  */
 async function expectNotAccepted(tracker: HabitTracker, visitor: Visitor, kind: AmountKind, typed: string): Promise<void> {
   const last = visitor.amountSave;
@@ -121,7 +122,14 @@ async function expectNotAccepted(tracker: HabitTracker, visitor: Visitor, kind: 
   await expect(editor.field(kind), `the ${kind} in the editor still open`).toHaveValue(typed);
   await expect(refusal(editor), 'the message in the editor').toContainText(/not saved/i);
   for (const part of SAYS_WHAT_IS_ACCEPTED[kind]) await expect(refusal(editor), 'the message in the editor').toContainText(part);
-  await tracker.lookAfresh((screen) => expectShown(screen, last.habit, { amount: String(last.before) }));
+  const { amount, done } = last.before;
+  // A day is partly filled when it is not done and has an amount above 0 (test-handover.md).
+  const partlyFilledMarks = !done && amount > 0 ? 1 : 0;
+  await onScreenAndAfresh(tracker, async (screen) => {
+    await expectShown(screen, last.habit, { amount: String(amount) });
+    await expectMark(screen, last.habit, done);
+    await expect(partlyFilled(screen, last.habit), `"${last.habit}" marked partly filled today`).toHaveCount(partlyFilledMarks);
+  });
 }
 
 async function expectShortMessageBeside(tracker: HabitTracker, kind: AmountKind): Promise<void> {

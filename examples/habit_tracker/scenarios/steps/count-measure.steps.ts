@@ -1,19 +1,10 @@
 // Givens and Whens of build step 6 (spec.md, "Build step 6"): tracking by count and by measure, in
-// features/11-track-by-count.feature and features/12-track-by-measure.feature. A Given puts the account in its state
-// through the HTTP API of test-handover.md; a When acts on the page as the user would. The Thens are in
-// thens/count-measure.ts; "the user taps <habit> for today" is in check-in.steps.ts.
-import { defineParameterType } from 'playwright-bdd';
+// features/11-track-by-count.feature and features/12-track-by-measure.feature. The Thens are in thens/count-measure.ts;
+// "the user taps <habit> for today" is in check-in.steps.ts.
 import { Given, When, type Visitor } from './fixtures';
 import type { AmountOnDay } from './parameters';
-import { AmountEditor, type AmountKind, type NewTracking, type OnTap } from './screens';
+import { AmountEditor, type AmountKind, type EditorChoice, type NewTracking, type OnTap } from './screens';
 import type { HabitTracker } from './tracker';
-
-/** What the user chooses in the amount editor, quoted as a sentence quotes it. */
-defineParameterType({
-  name: 'editorChoice',
-  regexp: /"minus one"|"return to 0"/,
-  transformer: (words: string) => (words === '"minus one"' ? 'minusOne' : 'returnToZero') as 'minusOne' | 'returnToZero',
-});
 
 /** Fails when the habit is not a measure in the unit the sentence names, which the HTTP API's amounts leave out. */
 async function expectUnit(tracker: HabitTracker, habit: string, unit: string): Promise<void> {
@@ -38,7 +29,8 @@ async function save(
 ): Promise<void> {
   const editor = new AmountEditor(await tracker.lookingAt());
   const habit = await editor.habit();
-  visitor.amountSave = { habit, typed, before: (await tracker.api.trackedHabit(habit)).amountToday };
+  const { amountToday, doneToday } = await tracker.api.trackedHabit(habit);
+  visitor.amountSave = { habit, typed, before: { amount: amountToday, done: doneToday } };
   await act(editor);
 }
 
@@ -116,7 +108,7 @@ When('the user enters the amount {amount} for {string} today', async ({ tracker,
   await enter(tracker, visitor, 'amount', amount);
 });
 
-When('the user chooses {editorChoice}', async ({ tracker, visitor }, choice: 'minusOne' | 'returnToZero') => {
+When('the user chooses {editorChoice}', async ({ tracker, visitor }, choice: EditorChoice) => {
   // A choice is stored by "Save", which closes the editor: for a second choice the user opens it again.
   const last = visitor.amountSave;
   if (last && !(await new AmountEditor(await tracker.lookingAt()).dialog.isVisible())) {

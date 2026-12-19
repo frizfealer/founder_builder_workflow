@@ -6,9 +6,11 @@ each did.
 
 How: the scenarios below were put in features/ as 99-mutants.feature, with a step file steps/mutants.steps.ts, for one run
 of `npx bddgen && npx playwright test --project scenarios --grep "Amount mutants" --timeout 30000` in scenarios/, on a fresh
-local product per scenario, with the step code of commit 9ea9c3f8; the Thens have not changed since, only a comment of
-screens.ts and an unused field of product.ts. Both files were removed after the run. They change no step code and no
-sentence of the feature files. The mutant steps change the account's data through the HTTP API of
+local product per scenario, with the step code of commit 9ea9c3f8. Since then one check has changed: "the total/amount ... is
+not accepted" also reads, on the user's screen and afresh, that today is marked done or partly filled as it was before the
+save. A second run, in the same way on the same day, tried the changed check: M43, M48 and C4 again, whose trials reach the
+changed lines, and M57 to M62, C5 and C6, which are new. The files of both runs were removed after them. They change no step
+code and no sentence of the feature files. The mutant steps change the account's data through the HTTP API of
 test-handover.md, the check-ins through its switch, or what the browser shows or sends; the product's code is not changed:
 
   the page shows ...        a script in every page of the browser makes the change again whenever the page draws.
@@ -84,6 +86,13 @@ Then the total 2.5 is not accepted                                              
   x M44  the total is 7 and the save only fails: the message, expected "whole number", received "The amount was not saved.
          Please try again."
   x M45  the user typed -1: the total the user typed, expected 2.5, received -1
+  x M57  the server holds 3 and, after the refusal, the user's screen shows the day done: the round button not pressed, not
+         found
+  x M58  the same, shown only by the page opened afresh: the same
+  x M59  the page no longer shows the day partly filled after the refusal: the mark "Partly filled today", expected 1,
+         received 0
+  x M60  the day has 0 before, and the page shows it partly filled after the refusal: the mark, expected 0, received 1
+  x M61  the day has 8 before, and the page shows it not done after the refusal: the round button pressed, not found
 
 Then the amount 5.125 is not accepted                                                              (the day has 3 before)
   x M46  the amount is 5.12, which is accepted: the editor still open with 5.12, not found
@@ -91,6 +100,7 @@ Then the amount 5.125 is not accepted                                           
   x M48  the page refuses it, yet the server holds 5.13: the amount shown afresh, expected 3, received 5.13
   x M49  the amount is 5 and the save only fails: the message, expected "number", received "The amount was not saved. Please
          try again."
+  x M62  the page shows the day done after the refusal: the round button not pressed, not found
 
 And the user sees a short message, beside where the amount was typed, saying what is accepted
   x M50  the amount is 5, which is accepted: the message, not found
@@ -110,9 +120,11 @@ Where the sentence stays true
   v C3   a count set to "enter total", done today with 8, tapped: the editor opens for today's total
   v C4   on a window 360px wide, -2 entered on a day with nothing: the amount is not accepted, the short message, and the
          habit has nothing today
+  v C5   2.5 typed on a day that is done, with 8 of 8: the total is not accepted, is done today
+  v C6   -1 typed on a day above its goal, with 9 of 8: the total is not accepted, is done today
 
 What these checks do not see: the ring of the round button, which fills with the amount, is drawn for the eye and has no
 name on the page, so "shows as partly filled" is read from the mark the page gives a screen reader, the amount beside the
 goal and the button, and not from the ring.
 
-The end of the run: 56 failed and 4 passed.
+The end of the first run: 56 failed and 4 passed. The end of the second: 8 failed and 3 passed.

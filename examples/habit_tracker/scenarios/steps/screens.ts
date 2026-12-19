@@ -45,7 +45,7 @@ export const todayNames = {
    */
   amountLine: /^\d\S* of \d/,
   partlyFilled: 'Partly filled today',
-  /** The buttons that open the amount editor for today, by what the editor asks for: a count's total, a measure's amount. */
+  /** The buttons that open the amount editor for today. */
   openEditor: {
     total: (habit: string) => `Enter total of ${habit}`,
     amount: (habit: string) => `Enter amount of ${habit}`,
@@ -119,7 +119,7 @@ export type OnTap = keyof typeof trackingNames.onTap;
 
 /** The names of the amount editor, as test-handover.md ("The amount editor") gives them. */
 export const amountEditorNames = {
-  /** The dialog for today, `dayText` being today as `Thursday 5 March 2026`. */
+  /** The dialog for today, `dayText` being the `text` of today's `Day` (parameters.ts). */
   dialogToday: (habit: string, dayText: string) => `${habit} Today, ${dayText}`,
   /** The dialog for any habit and any day; one is open at a time. */
   anyDialog: /^.+ (?:Today, )?[A-Z][a-z]+day \d{1,2} [A-Z][a-z]+ \d{4}$/,
@@ -130,6 +130,8 @@ export const amountEditorNames = {
 };
 /** What the amount editor asks for: a count's total or a measure's amount. */
 export type AmountKind = keyof typeof amountEditorNames.field;
+/** A button of the amount editor that only writes a number in the field. */
+export type EditorChoice = 'minusOne' | 'returnToZero';
 
 /**
  * Every name the list of archived habits at `/archived` shows, as test-handover.md ("The list of archived habits",
@@ -482,7 +484,7 @@ export class TodayScreen {
   /**
    * Taps the habit and waits for the server's answer. The page shows a tap's result only once the server has
    * answered, and keeps the button disabled until then (test-handover.md): so the answer has come when the button
-   * is enabled again and either the habit's state has flipped, or today's amount has changed, which a count's tap does
+   * is enabled again and either the habit's state has flipped, or today's amount has changed, which a count's tap can do
    * without flipping it, or a status message says why not. A tap that opens the amount editor is answered once the
    * editor is open.
    */
@@ -612,13 +614,12 @@ export class AmountEditor {
     return answerOfDialog(this.dialog, amountEditorNames.save);
   }
 
-  /** Clicks a button that only writes a number in the field, then "Save"; gives back what `enter` does. */
-  async choose(button: 'minusOne' | 'returnToZero'): Promise<string | undefined> {
+  /** Clicks the button, then "Save"; gives back what `enter` does. */
+  async choose(button: EditorChoice): Promise<string | undefined> {
     await this.dialog.getByRole('button', { name: amountEditorNames[button], exact: true }).click();
     return answerOfDialog(this.dialog, amountEditorNames.save);
   }
 
-  /** The name of the habit the editor is open for. */
   async habit(): Promise<string> {
     return (await this.dialog.getByRole('heading', { level: 2 }).innerText()).trim();
   }
@@ -631,7 +632,7 @@ export class AmountEditor {
     return this.page.getByRole('dialog', { name: amountEditorNames.anyDialog });
   }
 
-  /** The editor only while it is open for this habit's today, `dayText` being today as `Thursday 5 March 2026`. */
+  /** The editor only while it is open for this habit's today. */
   dialogToday(habit: string, dayText: string) {
     return this.page.getByRole('dialog', { name: amountEditorNames.dialogToday(habit, dayText), exact: true });
   }
