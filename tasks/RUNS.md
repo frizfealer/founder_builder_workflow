@@ -1,5 +1,86 @@
 # Manager runs
 
+## Run 2026-12-18 23:51
+
+Stopped because: no task to take.
+
+### Done
+- task 272: Habit tracker: a test of two categories created at once fails at random; merge 1c39938; tokens 191413 (task total 191413; main session: not recorded)
+- branch task/272 deleted, last commit a67ebb4d13afb18469eaa2a14203a468c15a905c
+- task 266: Habit tracker step 4, slice 3 of 4, product code: after a lapsed or cancelled payment three habits keep working, the others are read-only, and paying again brings all back; merge 9ea4a45; tokens 1264369 (task total 1264369; main session: not recorded)
+- branch task/266 deleted, last commit 464281f6d601b9ad29bcc87782910f635fe951fa
+- task 267: Habit tracker step 4, slice 3 of 4, step code: a fresh builder makes the scenarios of a cancelled and a lapsed payment run in a browser; merge 54a33a3; tokens 1163479 (task total 1163479; main session: not recorded)
+- branch task/267 deleted, last commit dbad3d0e0817137be5aad03e2b89f2a78fcb3ea0
+
+A deleted branch is restored with `git branch <name> <id>` while git still holds the commit.
+
+Cost against the guess: task 272 ended below its guess of 349303 to 851768, task 266 above its guess of 405552 to 682701, and task 267 above its guess of 370177 to 990916. Tasks 266 and 267 each paid for a retry and a fix pass.
+
+### Tokens
+- task 272: 191413
+- task 266: 1264369
+- task 267: 1163479
+- total: 2619261
+- run report advisor (job f): 15593, not in the total
+
+### Slower commands
+- none.
+
+### Fallback row
+- none.
+
+### Your decisions and common practice
+- none.
+
+### Decided for you
+- task 272: chose: The test expects the stored category to be the name sent in the request answered 201; over: Accept either of the two names; because Accepting either would miss a server that answers 201 to one request and stores the other's name. Would change: A spec that names a winner for two requests sent at once.
+- task 272: chose: Each order was shown by a temporary run that is not committed; over: A committed case for each order; because A committed case needs a trigger or a switch in the shared test database only to fix the order, and line (2) accepts a run. Would change: A wish for a permanent check of each order.
+- task 272: chose: The reviewer was given the two runs the builder's report names for line (2), as a claim to check; over: Give it nothing of the builder's report; because Line (2) is shown by runs the builder's report names, so the reviewer could not judge it without them. Would change: If line (2) asked for a committed case.
+- task 266: chose: A user who cancels while Stripe still tries their card for a failed renewal cannot start a new payment until Stripe stops trying, about 14 days in your sandbox, or the cancellation takes effect; they can change the card through Manage payment meanwhile; over: Cancel the old subscription at Stripe when the user starts to pay anew; because A charge that still succeeds beside a new payment would charge them twice, and the rejected way cannot be undone and happens before they have paid. Would change: If you want such a user to be able to pay anew at once.
+- task 266: chose: When a user on the free version with more than three active habits restores an archived one, it is refused, the offer opens, and closing it changes nothing; over: Open the list in which they choose which three stay active; because That list would archive the habits rule 7 keeps readable; the task notes ask for this by the gap rule. Would change: If you want such a restore to be possible.
+- task 266: chose: A choice of which three habits keep working is final until the user pays again; paying clears it, so a later lapse warns again; over: Let the user choose again at any time; because Rule 7 speaks of one choice, and free changes would let a user work on every habit in turn. Would change: A change of rule 7.
+- task 266: chose: A read-only habit can still be moved in the list, and has Archive in place of Edit; over: Refuse the move too, or show an edit form that can save nothing; because Line (2) lists what is refused, and moving is not on it. Would change: If read-only should also mean that its place is fixed.
+- task 266: chose: The warning is not shown while a new payment is being confirmed; over: Show it until the payment is confirmed; because Nobody is then asked to pay twice. Would change: If the confirmation can take long enough that users ask where the warning went.
+- task 266: chose: When the full version ends is worked out at each read from the stored subscription and the clock; over: Store a flag that it has ended; because A flag would miss subscriptions that ended before this slice. Would change: A need to list ended accounts without reading their subscriptions.
+- task 266: chose: Both price settings are checked at every start of a payment, and the log names the setting and not its value; over: Check only the price that was clicked; because The first payment tried then shows a mistake in either, and a key pasted in the wrong place stays out of the log. Would change: If a mistake in one setting should not stop payments at the other price.
+- task 266: chose: Stripe's message goes to the log without keys, email addresses, numbers of four or more digits and quoted text that is not a Stripe id; over: Log the message as it is; because Line (12) allows none of these in the log. Would change: A message whose cause is lost in what is left out.
+- task 266: chose: RULING: HOLDS on line (12), saved in tasks/advice/266-1.md; over: RULING: FAILS; because The log keeps the cause the line was written for, and the product sends Stripe no name or email address that a message could quote. Would change: A request to Stripe that carries a name or an email address.
+- task 266: chose: RULING: HOLDS on lines (4) and (5), saved in tasks/advice/266-2.md; over: RULING: FAILS; because The refusal of a new payment touches one narrow user for a bounded time, and the scenario behind line (5) speaks of a payment Stripe has stopped trying. Would change: If you want such a user to be able to pay anew at once.
+- task 266: chose: The task's one retry was used on a failed check that the change did not cause, and the checks then passed on the same commit; over: Count the two later passes of the same command and skip the retry; because A failed command of a product's verify.txt counts as a failed step; the retry found in the Mac's log that Tailscale already used port 57667, which the test helper had picked. Would change: Evidence that the branch holds the port.
+- task 266: chose: The re-check after the retry read only the fixes, the commits since the first passing review; over: A second full review; because The retry changed nothing, so everything else was as the first review had passed it. Would change: A retry that commits a change.
+- task 266: chose: Three minor findings of the re-check stay open in tasks/reviews/266-2.md: an unclear test comment, a name that is now too narrow, and a repeated test step; over: A second fix pass; because A task gets one fix pass. Would change: If one of them turns out to mislead.
+- task 267: chose: To give a lapsed user five habits, the step pays again, creates them, and lets that payment lapse too; over: Let the first payment lapse only once the habits exist; because The sentence "a signed-in user whose payment has lapsed" is then true on its own. Would change: A way in the test handover to give a lapsed user more than three habits.
+- task 267: chose: "Read-only" is checked on the main screen, in the history view and through the HTTP API, which must refuse a check-in today, one yesterday and an edit; over: Check the main screen only; because A habit that only looks read-only would otherwise pass. Would change: If one of the three places should allow a change.
+- task 267: chose: "Nothing is deleted" looks for every habit on the main screen and every check-in the scenario made in the history view, in the 90 days that view opens with; over: Read the history view only, or step back through older pages; because A habit missing from the main screen would be missed by the first, and no scenario needs the second. Would change: A scenario in which nothing is deleted and a habit is archived, or a check-in is older than 90 days.
+- task 267: chose: "The user pays for the full version on the payment page" pays monthly, from Settings; over: Pay from the warning; because The sentence names no price and no place, and the warning's own check follows its button to a page that can be paid. Would change: A sentence that names the place.
+- task 267: chose: A Given records on the visitor that their payment has lapsed, and the habits step reads that; over: Say in a comment that every free user is taken for a lapsed one; because A wrong setup now fails at once and not at a later step. Would change: If the product tells a lapsed user from one who never paid.
+- task 267: chose: Line (2) was taken word for word: the check behind "nothing is deleted" was written again in the new file, which used the one retry; over: Read line (2) as allowing a check that an older, append-only file already holds, as task 243 did; because The line says that every check a new Then step calls is in a new file. Would change: If you want later step code tasks to reuse such a check: their lines would then say so.
+- task 266, not checked: whether a card changed on Stripe's page is the one its next retry charges. The stand-in for Stripe cannot show it; a test clock in your sandbox could.
+- task 274: its summary counts two sightings of the port fault. A third came later the same day, in a run of task 267's builder, with port 57676; the next run passed.
+
+### Parked
+- none.
+
+### Needs you
+- task 270 (Proposed): Habit tracker step 4, yours: deploy slice 3, so slices 1 to 3 of step 4 are live in test mode. Ready, change or drop.
+  - Why: When slice 3 merges it is still not live, and only you can deploy. Sign-in once sat merged and not live because no task named its deploy. If dropped, the live site goes on giving the full version to someone who stopped paying.
+  - What:
+    - You push the working branch and deploy it on Render with one click.
+    - You note which commit is live, for the check that follows.
+  - Outcome: Slices 1 to 3 of step 4 are live in Stripe's test mode.
+  - Scope: No code change. One deploy from your own account, and two facts written in the next task's notes.
+  - Risk: Low. If the deploy fails, the version before goes on serving, and no money is involved.
+  - Cost: No builder runs: about 10 minutes of your own time, then a script checks that the live site is up and a reviewer checks that the next task's notes name the live address and commit. No money beyond the 14.50 US dollars a month already paid.
+- task 274 (Proposed): Habit tracker: the tests can start the product on a port another program already uses. Ready, change or drop.
+  - Why: The habit tracker's tests pick a port for the product and can pick one that another program on your Mac already uses, such as Tailscale or VS Code. It was seen twice on 2026-12-18, both during task 266: one run hung for a minute, and one failed the task's checks and cost it its one retry. If not done, any habit tracker task can now and then fail its checks for no fault of its own.
+  - What:
+    - The browser tests pass over a port that another program uses.
+    - The product's own tests do the same.
+  - Outcome: The habit tracker's tests no longer fail because of another program on your Mac.
+  - Scope: Two helper files of the tests. The product, the scenarios and their checks do not change.
+  - Risk: Low. Only test code changes, and every scenario is run before the merge; reverting one merge undoes it.
+  - Cost: One builder run and one review, no Claude API calls. A guess of 356,261 to 862,592 agent tokens, the middle half of the 61 finished tasks tagged examples from 150 on (median 589,821); expect the bottom, since it changes two helper files.
+
 ## Run 2026-12-16 08:22
 
 Stopped because: no task to take.
