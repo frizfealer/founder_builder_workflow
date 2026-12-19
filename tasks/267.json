@@ -4,16 +4,28 @@
   "item": "A builder that did not write the product writes the playwright-bdd step code for the 3 scenarios of slice 3, from the feature files, the spec page, test-handover.md and the running product, without reading the product's source, and turns them from @planned to @active, all in features/07-sign-in-payment-free-limit.feature: 'A cancelled subscription keeps the full version until the end of the period already paid, then is treated as a lapsed payment', 'After a lapsed payment, archiving some lets the oldest read-only habit work again', 'After a lapsed payment, paying again makes every habit work again'.",
   "motivation": "The owner's rule of 2026-12-07: the builder of the product never writes its test code. This is that step for slice 3 of build step 4.",
   "notes": "Cut by task 258 from build step 4 of examples/habit_tracker/spec.md, examples/habit_tracker/architecture-notes.md and the @planned scenarios of examples/habit_tracker/features/07-sign-in-payment-free-limit.feature. The builder follows the architecture notes, the coding-principles skill and examples/habit_tracker/scenarios/README.md. ORDER: after this slice's product code task. SAME GUARDS AS STEP 3'S STEP CODE (tasks 235 to 245): the brief forbids the product's source; the review answers for each new Then step whether its check would fail if its sentence were false; `npm run before-slice` shows the slice's scenarios failing on the product before the slice. ALL THREE RUN AGAINST THE STAND-IN FOR STRIPE. LEFT @planned: 'After a lapsed payment nothing is deleted, and the user is warned and chooses which three habits keep working', which needs a downloaded file of the user's history (build step 7), and 'Until the user has chosen, the three oldest active habits keep working, and a habit's age is the day it was created', which needs reminder emails (build step 8). The first of them is the only one whose When chooses the three habits on the page. So that the choice is seen in a browser now, the Given 'the user has chosen \"Read\", \"Walk\" and \"Water\" to keep working' is carried out on the page, though the scenarios' README has a Given go through the HTTP API; a comment at the step says why. TWO GIVENS NEED A CHECK OF THEIR OWN: that 'Swim' and 'Stretch' are read-only before the user archives or pays, since the Thens of paying again would otherwise pass on a product that never made them read-only. THE CLOCK: the cancelled scenario goes from 5 to 30 March and to 1 April 2026, and a sign-in ends 30 days after the last visit; test-handover.md, 'The history view and past days', says how to keep it alive. CHECKED AGAINST WHAT A BUILDER CAN DO (DECISIONS.md, 2026-12-10): everything runs locally with the stand-ins and the movable clock, with no key, account or money; new files under steps/thens/ are allowed by the append-only rule, so no protected path is named. If the handover section lacks a part, the builder stops and says so. THE LIVE RUN: every scenario here needs a sign-in and is left out live. YOUR STEPS: none.",
-  "depends_on": [{"id": 266, "soft": false}],
+  "depends_on": [
+    {
+      "id": 266,
+      "soft": false
+    }
+  ],
   "source_chat": "",
   "done_means": "(1) playwright-bdd step code carries out every sentence of the 3 scenarios named in the item; no sentence is changed, and those scenarios carry @active in place of @planned. The two scenarios the notes leave @planned stay so. (2) No file under examples/habit_tracker/scenarios/steps/thens/ that the working branch holds is changed or removed, and every new Then step, and every check a new Then step calls, is in a new file there. (3) `npm test` in examples/habit_tracker/scenarios passes every @active scenario locally; a scenario that fails because the product does not do what its sentence says is left failing and reported with its screenshot, and the builder has changed neither the product nor the sentence. (4) The step code this task adds finds each control by its visible name, label or role, and the names of each new screen are in one place in the test code. The Given in which the user has chosen three habits makes the choice on the page, and each Given that says a habit is read-only fails when the habit is not. (5) `npm run before-slice` against the commit before the merge of this slice's product code names no scenario of this slice as passing there, and its output is saved under examples/habit_tracker/scenarios/records/. (6) The change touches no product code, and a file under examples/habit_tracker/scenarios/records/ lists the files the builder read; none is product source. (7) The review has one line for each new Then step saying whether its check would fail if its sentence were false, and none says no.",
-  "verified_by": ["script", "reviewer"],
+  "verified_by": [
+    "script",
+    "reviewer"
+  ],
   "may_edit": [],
   "runs_as": "build",
   "priority": "high",
-  "tags": ["bdd", "examples", "implementation"],
+  "tags": [
+    "bdd",
+    "examples",
+    "implementation"
+  ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-15",
   "finished": "",
   "summary": {
@@ -28,6 +40,9 @@
     "risk": "Low. If the product does not do what a scenario says, the task stops with a report and the fix goes back to a product builder; reverting one merge undoes it.",
     "cost": "One builder run and one review, no Claude API calls. A guess of 370,177 to 990,916 agent tokens, the middle half of the 27 finished tasks tagged bdd from 150 on (median 730,023)."
   },
-  "token_guess": {"low": 370177, "high": 990916},
-  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready."
+  "token_guess": {
+    "low": 370177,
+    "high": 990916
+  },
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-18 ('set 272 266, and 267 ready')."
 }

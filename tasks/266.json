@@ -24,7 +24,7 @@
     "implementation"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-15",
   "finished": "",
   "summary": {
@@ -46,5 +46,5 @@
     "low": 405552,
     "high": 682701
   },
-  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready, after he answers Q3 and Q4 on the spec page."
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready, after he answers Q3 and Q4 on the spec page. Set Ready on the owner's word in chat on 2026-12-18 ('set 272 266, and 267 ready')."
 }

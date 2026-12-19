@@ -19,7 +19,7 @@
     "implementation"
   ],
   "tokens": null,
-  "status": "Proposed",
+  "status": "Ready",
   "added": "2026-12-15",
   "finished": "",
   "outside_problems": [
@@ -42,5 +42,5 @@
     "low": 349303,
     "high": 851768
   },
-  "draft_note": "Drafted by the manager on 2026-12-15 from task 261's run. Every field is a draft until the owner sets Ready."
+  "draft_note": "Drafted by the manager on 2026-12-15 from task 261's run. Every field is a draft until the owner sets Ready. Set Ready on the owner's word in chat on 2026-12-18 ('set 272 266, and 267 ready')."
 }
