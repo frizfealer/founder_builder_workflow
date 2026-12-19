@@ -23,10 +23,13 @@
     "examples",
     "deployment"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 631785,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-15",
-  "finished": "",
+  "finished": "2026-12-19",
   "summary": {
     "why": "The live site now has an address that gives the full version, open to the internet. Local tests show it refuses strangers; nobody has checked it live. It is a risk, not a fault seen; if dropped, a wrong setting on the live site could go unnoticed.",
     "what": [
@@ -43,5 +46,37 @@
     "low": 232840,
     "high": 531979
   },
-  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready, after his deploy. Set Ready by Claude in chat on 2026-12-19 after the owner said 'The new version is deployed', as agreed with him the same day."
+  "draft_note": "Written by task 258's builder on 2026-12-15, cut with the to-tickets skill from build step 4. Proposed: every field is a draft until the owner sets Ready, after his deploy. Set Ready by Claude in chat on 2026-12-19 after the owner said 'The new version is deployed', as agreed with him the same day.",
+  "decided_for_you": [
+    {
+      "chosen": "GET /api/payment/return is checked to answer 303 to the settings, and is named in the record and in DEPLOY.md as an endpoint that does not answer 401",
+      "rejected": "Count it among the endpoints that answer 401",
+      "why": "It sends every browser on to the settings by design, and it notes a payment only for a signed-in user.",
+      "would_change": "A wish that this address answers 401, which is a change of the product."
+    },
+    {
+      "chosen": "RULING: HOLDS on line (2), saved in tasks/advice/271-1.md",
+      "rejected": "RULING: FAILS",
+      "why": "The endpoint does refuse a visitor who is not signed in, shows that refusal as a redirect, and cannot give anyone the full version.",
+      "would_change": "If the endpoint read or wrote anything outside the sign-in check, or if the record counted it among the 401s or left it out."
+    },
+    {
+      "chosen": "The list of endpoints step 4 added is made from git, by comparing the route files at 2884d64 and at 5b816d4",
+      "rejected": "The handover page or the commit messages",
+      "why": "The code that was deployed is the only complete list.",
+      "would_change": "A product whose addresses are not all in route files."
+    },
+    {
+      "chosen": "The six older test switches and stand-ins are checked too",
+      "rejected": "Check only the addresses line (2) names",
+      "why": "The summary says that no test switch may answer on the live site.",
+      "would_change": "A check that has to be kept to step 4 alone."
+    },
+    {
+      "chosen": "No task for the line of DEPLOY.md that still calls commit 2884d64 live",
+      "rejected": "A Proposed task for that one sentence",
+      "why": "The same section names the commit that is live now, and a task costs at least 200,000 tokens.",
+      "would_change": "If that sentence misleads someone."
+    }
+  ]
 }

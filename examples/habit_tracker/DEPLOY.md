@@ -80,15 +80,32 @@ holds slice 5, the last of step 3. One finding of your look check is kept for th
 the 90-day sheet is wider than the screen and scrolls sideways with no visible hint.
 
 Payment went live in Stripe's test mode on 2026-12-18 (task 265), with slices 1 and 2 of build step 4 (tasks 261 to
-264: the limit of three active habits, the offer to pay, Settings, and paying through Stripe). Commit `99cf78f` is live
-since then: the tip of the branch `re-create-from-scratch` you pushed for this deploy. Nobody read the commit off
-Render's page. No real card is charged and no money moves.
+264: the limit of three active habits, the offer to pay, Settings, and paying through Stripe). Commit `99cf78f` was live
+from then until slice 3 below: the tip of the branch `re-create-from-scratch` you pushed for this deploy. Nobody read
+the commit off Render's page. No real card is charged and no money moves.
 
 The steps that needed you were all of step 9: the Stripe sandbox, the two prices, the key, the address for events, the
 customer portal and the retry setting, the four values in Render, the push and the Manual Deploy, and the check: signed
 in on the live address you paid the monthly price with Stripe's test card, Stripe sent `invoice.paid`, and Settings
 showed the full version. With Stripe's test clock you also saw a card that keeps failing: 9 attempts over about 14
 days, then Stripe cancelled the subscription. No agent held a key or reached Stripe or Render.
+
+Slice 3 of build step 4 (tasks 266 and 267: what a user keeps after a lapsed payment or a cancelled subscription, and
+"Manage payment") went live on 2026-12-19 (task 270). Commit `5b816d4` is live since then, with slices 1 to 3 of build
+step 4: the tip of the branch `re-create-from-scratch` you pushed for this deploy. Payment is still in Stripe's test
+mode: no real card is charged and no money moves. Slice 4, deleting an account, is put off and not built.
+
+| Step | Who | Tool |
+| --- | --- | --- |
+| Push the branch `re-create-from-scratch` at `5b816d4` (step 2) | You | git |
+| Deploy it, which ran slice 3's migration first (step 6) | You, from your own account | Render |
+| Check that `/api/health` shows `{"ok":true}`; that the address for Stripe's events refuses an event with no signature and one with a false signature; that each endpoint build step 4 added for a signed-in user answers 401 with no sign-in (`GET /api/payment/return`, where Stripe sends the browser back to, by design sends it on to the settings instead); and that the movable clock, the stand-in for Stripe and every other test switch answer 404 | Task 271's builder, with no Render tool, no Stripe account and no key | `curl`, through `scenarios/records/271-live-curl.sh`; its output, and how the list of endpoints was made, are in `scenarios/records/271-live-curl.txt` |
+| Run the scenarios against the live address (step 5): "Sign-in is required" passed, and the 60 that need a sign-in, a stand-in, the movable clock or a test switch were left out | Task 271's builder | `LIVE_URL=https://habit-tracker-lxog.onrender.com npm test` in `scenarios/`; its output is `scenarios/records/271-live-run.txt` |
+
+The steps that needed you were the push and the deploy; slice 3 needed nothing new in Stripe or in Render (step 9).
+Nobody read the commit off Render's page; that it is `5b816d4` rests on your report of the commit you pushed. The live
+product answering `POST /api/payment/manage` with 401, an endpoint `99cf78f` does not have, shows it holds slice 3.
+What a signed-in user sees of slice 3 was not checked on the live address.
 
 ## What it costs each month
 
