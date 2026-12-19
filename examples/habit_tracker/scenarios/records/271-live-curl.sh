@@ -1,11 +1,15 @@
 #!/bin/bash
 # Checks a deployed habit tracker from outside, with curl, signed in as no one:
 #   bash 271-live-curl.sh https://habit-tracker-lxog.onrender.com
-# Prints each request as a command, its body and its HTTP status, and exits 1 when an answer is not the one expected.
+# Prints each request as a command, then the answer's body and HTTP status, and exits 1 when an answer is not the one
+# expected.
 #
-# Every request is a read or one the product must refuse, and none would change anything if the refusal were missing: a
-# body is one its endpoint answers 400 to, an id names nothing, and the event is of a type the product does nothing with.
-# It holds no key: the false signature is made with the made-up secret below.
+# Send only a read, or a request that would change no one's data if the product's refusal were missing: its body, or the
+# lack of one, is what the endpoint answers 400 to; its id is missing or names nothing; or its event is of a type the
+# product does nothing with. Two requests have nothing of that kind to get wrong, and are harmless for another reason:
+# - POST /api/test/google/token only answers, and stores nothing.
+# - POST /api/payment/manage would, for an account with a payment to manage, open a page of Stripe's customer portal,
+#   which changes nothing of the payment until someone uses it.
 set -u
 address="${1:?the address of the product, such as https://habit-tracker-lxog.onrender.com}"
 wrong=0

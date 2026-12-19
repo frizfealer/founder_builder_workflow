@@ -31,7 +31,7 @@ WHAT THE ANSWERS SHOW
 
 THE CHECK CAN FAIL. The same script, run against a local product with every test switch on (npm run start:local), where a
 request with no sign-in acts for the fixed user, found 25 answers not as expected and exited 1: the five 401s and every
-404. There each request still changed nothing, as its body is refused or its id names nothing.
+404. Why no request changes anything there either is in the script's opening comment.
 
 ================================================================================
 --- The product is up
