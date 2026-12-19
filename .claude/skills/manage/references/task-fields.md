@@ -16,6 +16,7 @@ One JSON object per file, `tasks/<id>.json`, id zero-padded to 3 (`tasks/020.jso
 | `may_edit` | protected paths this task may change; a trailing `/` names a folder. Empty for most | Owner; manager may draft |
 | `may_delete` | optional; list of paths this task may delete or rename, matched like `may_edit`. `checks.py protected` fails a branch that deletes or renames a file the working branch held when the branch left it and this does not name; a file the branch added itself needs no entry. `tasks.py lint` rejects anything but a list of paths | Owner; manager may draft |
 | `adds_tasks` | optional; `true` or `false`, false when absent. `true` makes the task a slicing task: its builder cuts a build into slices with to-tickets, and its branch may add several Proposed tasks, which together pass `tasks.py lint` and need no `outside_problems` (`checks.py protected`); at the merge `checks.py new-tasks` gives them the next free ids on the working branch and rewrites the `depends_on` among them. Without it a branch adds at most one Proposed task. `tasks.py lint` rejects a value that is not `true` or `false` | Owner; manager may draft |
+| `deploys` | optional; the folder of one product, written `examples/<name>`, whose existing service the task redeploys. It makes the task a deploy task: `checks.py builder` gives it to the deploy builder (`agents/deployer.md`) once every task it depends on, softly too, is Done, and that builder does the push, the deploy and the live check in this one task. The task runs as `build`. Without the field an ordinary builder takes the task, whatever its tags or notes say, and that one cannot deploy. A first deployment, and anything to create, pay for or enter as a secret, is a task that runs as `you` instead. `tasks.py lint` rejects a value of any other form, and one on a task that does not run as `build` | Owner; manager may draft |
 | `runs_as` | `build`, `iterate`, `measurement`, `you` | Owner; manager may draft |
 | `priority` | `high`, `medium`, `low` | Owner |
 | `tags` | list of 1 to 3 tags, each a line of `tasks/tags.txt` | Owner; the manager or builder for a Proposed task |
@@ -121,7 +122,8 @@ item or notes have the task run, start, invoke or use to-tickets, or cut a build
 `adds_tasks` is not true, since `checks.py protected` would refuse its slices (task 189); each
 message says what to change in the task. A mention of an MCP server forbids one and passes when a
 negation opens its clause, as "No slice has a builder use an MCP server" (task 226), or stands at
-most three words before it, as "does not use an MCP server"; a clause ends at a comma, colon,
+most three words before it, as "does not use an MCP server"; so does a deploy task, whose builder
+holds six tools of Render's server; a clause ends at a comma, colon,
 semicolon, full stop, numbered line, or a word such as until or when that opens another clause. A
 task that runs as `you` is done in the owner's own session, and the check leaves it. Each
 rule is fixed by a past case and passes the tasks built without trouble: `tests/test_ready_check.py`

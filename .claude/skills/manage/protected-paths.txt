@@ -78,6 +78,7 @@ named        eval/*/reads.txt
 # config, the skill text and agents) and its links in .claude/
 named        .claude/skills/manage/
 named        .claude/agents/manager-builder.md
+named        .claude/agents/manager-deployer.md
 named        .claude/agents/manager-reviewer.md
 named        .claude/agents/manager-advisor.md
 named        .claude/commands/manage.md

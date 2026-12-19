@@ -37,14 +37,16 @@ alone.
 - **Worktree:** a task's own git worktree, `build/worktrees/<branch>` with each `/` as `-`
   (`build/worktrees/task-058`), on its task branch. `build/` is git-ignored, so the main folder
   shows no change, and the folder is inside the project, so agents need no extra permission.
+- **Deploy task:** a task whose field `deploys` names a product: it puts the working branch live on the
+  service that product already has, and checks it there. The deploy builder takes it.
 - **Batch:** the tasks a run takes together, at most `tasks_at_once` in `limits.json` (the owner
   sets it; 1 gives one task at a time).
 
 ## Rules
 
 1. Only the owner sets Ready. Once a task is Ready its `done_means`, `verified_by`,
-   `verifier_of_line`, `may_edit`, `may_delete`, `adds_tasks`, `runs_as`, `priority`, `depends_on`
-   and `tags` are his; the manager drafts them only before then.
+   `verifier_of_line`, `may_edit`, `deploys`, `may_delete`, `adds_tasks`, `runs_as`, `priority`,
+   `depends_on` and `tags` are his; the manager drafts them only before then.
 2. An agent creates a task in one case only: a problem that existed before the task's branch and
    lies outside its change. Such a task is Proposed, and its `outside_problems` names each
    earlier file and the problem in it. A task run adds at most one, the builder's and the
@@ -246,7 +248,9 @@ what that answer leaves open, and what changes if he vetoes.
 
 ## Never
 
-Push. Delete a branch, except with `git branch -D` a branch of the merged task that `checks.py
+Push, except the deploy builder's one push of the working branch, which the hook decides (`git push`,
+under What the scripts enforce). Call a tool of Render's, except as the deploy builder. Delete a
+branch, except with `git branch -D` a branch of the merged task that `checks.py
 superseded` has just confirmed (step 7 of `commands/manage.md`). Run `git clean`. Delete or
 rename a file the working branch held when the task's branch left it, unless the task's
 `may_delete` names it. Delete anything outside the task's own branch. Change a protected path the
@@ -261,8 +265,8 @@ All from the repo root, all with `python3`:
 
 - `scripts/tasks.py lint | list | next`: field validity, and no Proposed, Backlog or Ready task
   whose `done_means` holds one of the two wordings `references/task-fields.md` lists (**The commands
-  a done line names.**); the task to take (Ready, every hard dependency Done; then priority, then
-  most open dependents, then lowest id).
+  a done line names.**); the task to take (Ready, every hard dependency Done, and for a
+  deploy task every soft one too; then priority, then most open dependents, then lowest id).
 - `scripts/tasks.py batch [<n>]`: the batch, in `next`'s order: a task joins when it is
   independent (rule 8) of every task already taken, up to `n`, which defaults to `tasks_at_once`
   in `limits.json`. An iterate task's skill is the one folder of `.claude/skills/` its title or
@@ -284,7 +288,7 @@ All from the repo root, all with `python3`:
   working branch's copy of the task's `adds_tasks` is true, any number of Proposed tasks, which
   together pass `tasks.py lint` against the working branch's tags and tasks. The whole
   skill folder and
-  its four links in `.claude/` are protected, and so is each skill's, eval folder's and product
+  its five links in `.claude/` are protected, and so is each skill's, eval folder's and product
   folder's `verify.txt` and `reads.txt`, and so are `tasks/reviews/` and `tasks/advice/`:
   only the manager writes there, on the working branch. It also fails each file the branch
   deletes or renames that existed on the working branch at the fork point, unless the working
@@ -344,6 +348,30 @@ All from the repo root, all with `python3`:
   exits 1 with a one-line reason at the first that fails. For `claude-api` the check is one
   call with one output token to the smallest model through the ant CLI, with the credentials a
   builder would use; it costs under 0.01 USD and prints no credential.
+- `scripts/checks.py builder <id>`: the agent that builds the task, from its file on the working
+  branch: `manager-deployer` when it has `deploys`, else `manager-builder`. Exit 1 for a deploy task that
+  depends, softly too, on a task not Done, or when `.claude/agents/manager-deployer.md` was not on the
+  working branch as the run started; `tasks.py batch` leaves such a task out, so it stays Ready.
+- `scripts/checks.py before-deploy <id> <live commit>`: run by the deploy builder before its push, with
+  the commit Render reports live. It compares that commit with the working branch's last one, and exits 1
+  with the park reason and each cause when:
+  - a migration added since (an added file under a `migrations/` folder of the product) does anything but
+    create a table, add a column or add an index (`permission`). It judges the part a deploy runs, and
+    knows the plain forms of the three, so it also refuses a harmless statement of another kind, an
+    `INSERT` into a new table say, and a file that is not `.sql`;
+  - a `render.yaml` of the product names an environment variable that the guide, `DEPLOY.md` in the
+    product's folder, does not record as entered (`your-action`). The record is the guide's paragraph that
+    starts `Entered in Render`, with each name in backticks; a name anywhere else in the guide does not
+    count. A variable the Blueprint sets is recorded there too, since a redeploy does not apply it;
+  - the push would carry a change to a `render.yaml` that `origin` does not hold yet (`permission`), since
+    Render applies a Blueprint that syncs by itself, as the café's does, at the push, and that can create
+    something or cost money. It refuses this for another product's `render.yaml` always, and for the
+    product's own unless the guide has a line that starts `Blueprint sync: manual`, as the habit tracker's
+    does.
+
+  Exit 2 when it cannot tell: not a deploy task in progress, one `checks.py builder` refuses, no run, no
+  guide or no `render.yaml`, or a live commit that is not the full id of one the working branch holds. On
+  exit 0 and 1 it records its verdict on the commit in the run's state, where the hook reads it.
 - `scripts/checks.py unmerged <branch> <path>[:<line>[-<line>]]...`: one argument per finding,
   with the lines it names in the branch's copy. Exits 0 when every finding is the task's own: its
   file did not exist when the branch left the working branch, or a line it names is one the
@@ -407,7 +435,13 @@ All from the repo root, all with `python3`:
   While it exists, the `PreToolUse` hook in `.claude/settings.json` (`checks.py push-hook`)
   reads the text of every Bash command, for the main session and every subagent, and refuses
   with exit 2:
-  - a command that runs `git push` or `git clean`;
+  - `git clean`;
+  - `git push`, except the deploy builder's, when all three hold: Claude Code's own hook input names
+    `manager-deployer` as the agent that runs the command (`agent_type`, which Claude Code sets and not the
+    agent: https://code.claude.com/docs/en/hooks, Common input fields, read 2026-12-19; no run here has
+    shown it yet, and without it every deploy stops at the push); the whole command is `git push origin
+    <working branch>`, so no other branch or place, no force and nothing beside it; and the run's last
+    `checks.py before-deploy` passed on the commit that is the working branch's last one now. One pass allows one commit: after any later commit it must pass again;
   - a forced branch deletion (`git branch -D`, `--delete --force`, `-d -f`, `-df`, and git's
     abbreviations of the long options, such as `--del --forc`), except the manager's cleanup
     step: `git branch -D <name>` alone in its command, once `checks.py superseded <name>`
@@ -432,6 +466,14 @@ All from the repo root, all with `python3`:
 
   When a refused command also runs `git commit`, the refusal ends by saying that a message that
   only names the refused command goes in single quotes or in a file given with `-F`.
+  The largest limit of the push's three conditions: they guard the push alone, and no script stands in
+  front of `trigger_deploy`, since the hook reads Bash commands only. When `origin` already holds the
+  working branch's last commit, because the owner pushed it, say, only the order of the steps in
+  `agents/deployer.md` puts `before-deploy` before the deploy.
+  What the three conditions do not show: that the live commit given to `before-deploy` is the one
+  Render reports, which no script here can ask, so a wrong one hides the migrations before it; that the
+  guide's record is true; and what the deploy runs beside the migration files, such as a changed
+  pre-deploy command, which the review before the merge answers for.
   It reads command text, so it is an early stop, not proof. It misses an alias, a script, an SDK
   call or `gh`, any of which can push, merge or spend money; a program that another program
   starts (`find -exec`); a merge written as a commit id or as `git pull`, and the merge of an
@@ -559,8 +601,14 @@ Every other rule here is prose until it is broken once.
 ## Commands and agents
 
 - `/manage [--dry-run]`: one run, `commands/manage.md`.
-- `manager-builder` (`agents/builder.md`), `manager-reviewer` (`agents/reviewer.md`) and
-  `manager-advisor` (`agents/advisor.md`). Only the builder has the Agent tool: it may start helper
+- `manager-builder` (`agents/builder.md`), `manager-reviewer` (`agents/reviewer.md`),
+  `manager-advisor` (`agents/advisor.md`) and `manager-deployer` (`agents/deployer.md`), the deploy
+  builder. Of the four, only the deploy builder's tools line names tools of Render's, six of its 59, none of
+  which creates a service or changes an environment variable (`measurements/render-tools-2026-12-19.md`): a
+  builder of product code works before any review, so with them it could put live what no reviewer has
+  read. A helper such a builder starts could still hold them, so `agents/builder.md` (Helpers) forbids it
+  to start the deploy builder and forbids it and its helpers a tool of Render's; only that text
+  enforces this. Only the builder has the Agent tool: it may start helper
   agents, one level below it, by the rules in `agents/builder.md` (Helpers); the reviewer and the
   advisor stay read-only.
 
@@ -573,7 +621,11 @@ ln -s ../skills/manage/commands/manage.md   .claude/commands/manage.md
 ln -s ../skills/manage/agents/builder.md    .claude/agents/manager-builder.md
 ln -s ../skills/manage/agents/reviewer.md   .claude/agents/manager-reviewer.md
 ln -s ../skills/manage/agents/advisor.md    .claude/agents/manager-advisor.md
+ln -s ../skills/manage/agents/deployer.md   .claude/agents/manager-deployer.md
 ```
+
+The deploy builder's tools come from Render's plugin for Claude Code, `render@claude-plugins-official`
+under `enabledPlugins` in `.claude/settings.json`, signed in to Render once by the owner.
 
 Set `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to `"2"` under `env` in `.claude/settings.json`: it
 holds a builder's helper at level 2, the level rule in `agents/builder.md` (Helpers). The cap binds

@@ -23,10 +23,13 @@
     "manager",
     "deployment"
   ],
-  "tokens": null,
-  "status": "In progress",
+  "tokens": {
+    "agents": 1077541,
+    "main_session": "not recorded"
+  },
+  "status": "Done",
   "added": "2026-12-19",
-  "finished": "",
+  "finished": "2026-12-19",
   "summary": {
     "why": "You ruled on 2026-12-19 that only a first deployment needs you and that a builder, after the reviewer, redeploys. Today every deploy is a task of yours, and work stops until you have time. If dropped, count and measure end with a deploy that waits for you, as payment's did twice.",
     "what": [
@@ -44,5 +47,73 @@
     "low": 310364,
     "high": 962553
   },
-  "draft_note": "Written by Claude in chat on 2026-12-19 on the owner's word. Proposed: every field is a draft until the owner sets Ready. Two facts of the design are Claude's and not the owner's words: the second kind of builder (he said 'builder can deploy'), and the two stops for him."
+  "draft_note": "Written by Claude in chat on 2026-12-19 on the owner's word. Proposed: every field is a draft until the owner sets Ready. Two facts of the design are Claude's and not the owner's words: the second kind of builder (he said 'builder can deploy'), and the two stops for him.",
+  "decided_for_you": [
+    {
+      "chosen": "An owner's field deploys, holding the product folder, makes a task a deploy task",
+      "rejected": "The tag deployment, or runs_as: deploy",
+      "why": "Tasks such as 271 and 275 carry that tag and deploy nothing, and the script must also know which product is deployed.",
+      "would_change": "A second hosting service."
+    },
+    {
+      "chosen": "The deploy builder also holds Edit and Write",
+      "rejected": "Reading and command tools only",
+      "why": "It records the live commit and the output of the live check.",
+      "would_change": "If another agent wrote those records."
+    },
+    {
+      "chosen": "The variables that have their value in Render are read from one paragraph of the deploy guide that starts Entered in Render; it was added for the 11 existing variables",
+      "rejected": "Count a variable named anywhere in the guide",
+      "why": "A name in a how-to step does not show that the value was entered.",
+      "would_change": "A way to read the names from Render."
+    },
+    {
+      "chosen": "The migration check accepts only plain CREATE TABLE, CREATE INDEX and ADD COLUMN, and refuses every other statement, harmless ones included",
+      "rejected": "Judge what a statement does to stored rows",
+      "why": "A needless stop costs a question, and a missed one can change live data.",
+      "would_change": "Needless stops that come often."
+    },
+    {
+      "chosen": "The check before a deploy also refuses when the push carries a change to a render.yaml that Render would apply by itself; a guide whose line starts Blueprint sync: manual is let through for its own product",
+      "rejected": "Only the two refusals of line (5)",
+      "why": "Render applies such a change at the push, and it can cost money.",
+      "would_change": "If Render's sync setting could be read from a file."
+    },
+    {
+      "chosen": "When the migration check refuses, you make that one deploy yourself and then set the task Ready",
+      "rejected": "A field with which you approve the migration",
+      "why": "Such a field is new scope.",
+      "would_change": "If such refusals come more than once."
+    },
+    {
+      "chosen": "The deploy builder waits up to 60 minutes, tries the check and the push up to three times, and starts no second deploy on a retry unless the finding is about the deploy",
+      "rejected": "No limits",
+      "why": "A deploy that hangs would otherwise hold the run.",
+      "would_change": "A deploy that needs longer."
+    },
+    {
+      "chosen": "That a builder never starts the deploy builder and calls no tool of Render's is a rule in its page, which a test holds in place",
+      "rejected": "A hook that refuses Render's deploy tool",
+      "why": "The hook would need .claude/settings.json, which may_edit does not name.",
+      "would_change": "The first time an agent breaks the rule."
+    },
+    {
+      "chosen": "RECHECK: COMMAND, saved in tasks/reviews/275-recheck-1.md: the reviewer's command for line (4), refused by the push hook and counted as failed, was corrected, and the corrected one exited 0",
+      "rejected": "RECHECK: WORK",
+      "why": "The command only searched a page for the sentence about the push, and the hook reads the text of a command.",
+      "would_change": "If line (4) asked for more than the sentences the command looks for."
+    },
+    {
+      "chosen": "RECHECK: COMMAND, saved in tasks/reviews/275-recheck-2.md: the reviewer's command for line (2), exit 1 after the fix pass, was corrected to read the frontmatter only, and the corrected one exited 0",
+      "rejected": "RECHECK: WORK",
+      "why": "The command searched the whole page and met the new sentence that forbids Render's tools, which gives the builder none.",
+      "would_change": "If line (2) meant that the page may not name such a tool at all."
+    },
+    {
+      "chosen": "The re-check of the fixes was dispatched beside the second command recheck, and not after it",
+      "rejected": "Wait for the command recheck",
+      "why": "The manager read the command's exit code only after dispatching; the recheck then found the work right, so the re-check stands.",
+      "would_change": "If the recheck had said WORK, the re-check would have been run again."
+    }
+  ]
 }

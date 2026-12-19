@@ -153,10 +153,11 @@ def test_comment_review_points_to_coding_principles_without_restating_it():
 
 
 def test_no_agent_file_is_added_for_the_comment_review():
-    """Should keep the manager's three agent files and their three links, and no fourth."""
-    assert sorted(p.name for p in (SKILL / "agents").iterdir()) == ["advisor.md", "builder.md", "reviewer.md"]
+    """Should keep the manager's agent files and their links, the deploy builder's (task 275) among them, and none for the comment review."""
+    assert sorted(p.name for p in (SKILL / "agents").iterdir()) == [
+        "advisor.md", "builder.md", "deployer.md", "reviewer.md"]
     links = sorted(p.name for p in (REPO / ".claude/agents").iterdir() if p.name.startswith("manager-"))
-    assert links == ["manager-advisor.md", "manager-builder.md", "manager-reviewer.md"]
+    assert links == ["manager-advisor.md", "manager-builder.md", "manager-deployer.md", "manager-reviewer.md"]
 
 
 STEP_5 = ("commands/manage.md", "**The comments (comment review).**", "Keep every advisor reply verbatim")

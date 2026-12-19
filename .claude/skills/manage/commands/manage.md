@@ -116,7 +116,10 @@ When every task of the batch has merged or parked, go to step 2 again.
 ## 3. Branch
 
 First `checks.py needs <id>`. If it fails, park the task at once (step 8, reason `your-action`)
-with its one-line output as the question: no branch, no builder, no worktree.
+with its one-line output as the question: no branch, no builder, no worktree. Then `checks.py builder
+<id>`: it names the agent that builds the task, from the task's fields and not from your reading of its
+notes: `manager-deployer` for a task with `deploys`, and only when every task it depends on is Done;
+`manager-builder` for any other. On exit 1 park the task in the same way.
 
 On the working branch, set each remaining task of the batch to In progress and commit `task <id>:
 in progress`, one commit per task, so the board, which reads the main folder, shows it. Then
@@ -127,7 +130,8 @@ branch name exists from an earlier run, add `-2`, `-3`, to the worktree's name t
 
 ## 4. Work, by `runs_as`
 
-- **build**, **measurement:** dispatch `manager-builder` with a complete brief: the task file's
+- **build**, **measurement:** dispatch the agent `checks.py builder <id>` named (step 3;
+  `manager-deployer`: The deploy builder, below) with a complete brief: the task file's
   path and its `done_means`, `may_edit`, and, when set, `may_delete` and `outside_needs` quoted
   (with no `outside_needs`, say that it runs no paid command); the branch and `<worktree>`, where
   it works:
@@ -165,6 +169,35 @@ branch name exists from an earlier run, add `-2`, `-3`, to the worktree's name t
   item under its *Needs you* parks the task, with the same reason.
 - **you:** prepare what the owner needs to decide or do (the files to read, the options, a
   recommendation), commit it on the branch in its worktree, and park (reason `your-action`).
+
+**The deploy builder.** A deploy task is built by `manager-deployer`, here and wherever a later step
+sends a task to a fresh `manager-builder` (a retry, the fix pass, a rebuild); its brief is a builder's
+with one exception written into it: the push runs without `cd <worktree> &&`, alone in its command, since
+the hook refuses any other form. Every step after it is the same.
+You call no tool of Render's yourself, whatever your session holds: neither to look, nor to finish what it left.
+- **The push is the deploy builder's, and the hook decides it.** It allows the push when Claude Code
+  names `manager-deployer` as the agent that runs it, the whole command is `git push origin <working
+  branch>`, and the run's last `checks.py before-deploy` passed on the working branch's last commit (its
+  limits: SKILL.md, the hook's `git push` bullet). When you commit or merge between that check and the
+  push, the deploy builder checks again by itself, so go on with the other tasks.
+- **When `checks.py before-deploy` refused** (exit 1), nothing was pushed or deployed. Park under the
+  reason its output names, with that output as the question. Recommend, for a migration or a
+  `render.yaml` change the push would carry, that he reads it and does this one deploy himself by the
+  product's deploy guide; for a variable, that he enters its value in Render and has its name added to the guide's `Entered in Render`
+  paragraph. Either way he then sets the task Ready, and the next run does the rest.
+- **When the deploy failed,** had not ended after 60 minutes, or left another commit live than the one
+  pushed, or `checks.py before-deploy` exited 2: park (reason `failed`) with the step that stopped it,
+  the commit Render reports live and the last lines of the log, all from its report. Only for a deploy
+  Render reports as failed, say that the version before goes on serving; for one that had not ended, say
+  that it may still go live.
+- **When the deploy builder could not be started,** or had no answer from a tool of Render's because the
+  tool was missing or refused, or git refused the push for want of a login: park (reason `your-action`).
+  For the first, a session sees a new agent definition only when it is started after the definition is on
+  the working branch. So a deploy task is first taken in a run started after the merge that added it (task
+  275): `tasks.py batch` leaves it Ready until then. In a session older than that merge the Agent tool
+  answers that it does not know `manager-deployer`. The question then starts `the deploy builder could not be
+  started`, gives that answer, says that nothing was pushed or deployed, and asks him to open a new Claude
+  Code session, set the task Ready and start the run there; the run report shows it under Parked.
 
 **The commands first.** After each builder returns, here and in steps 5, 5a and 8, run `checks.py
 verify <id> <branch> <worktree> '<check>'` in the main folder, with the check that builder

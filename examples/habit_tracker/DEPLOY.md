@@ -10,8 +10,11 @@ section says; "Your steps" below are the way to do the same by hand in the Rende
 Its address is https://habit-tracker-lxog.onrender.com. Who can sign in there is under "Before you start".
 
 It was made on 2026-12-10 from `web/render.yaml`, as the Blueprint `exs-dcdk71t6e07s739d3fu0` on the branch
-`re-create-from-scratch`, with manual sync: Render applies a change to `web/render.yaml` only when asked. Render also
-deploys a newer commit only when asked, because of `autoDeployTrigger: "off"` in `web/render.yaml` (step 6).
+`re-create-from-scratch`. Render deploys a newer commit only when asked, because of `autoDeployTrigger: "off"` in
+`web/render.yaml` (step 6).
+
+Blueprint sync: manual. Render applies a change to `web/render.yaml` only when asked. The manager's check before a
+deploy reads this line, so change it when you change that setting in Render.
 
 What an agent did, and with which tool:
 
@@ -135,6 +138,16 @@ you enter, in the Render Dashboard (step 8). A new service made from the Bluepri
 they are in, the page loads but every sign-in fails. Payment (task 263) needs four more in the same way (step 9); until
 they are in, no payment can be started, and everything else works.
 
+What must be created, paid for or entered as a secret is yours whenever it comes, as a task of your own; so was the
+first deployment. A redeploy of this service and its live check are one task for the manager's deploy builder, after
+the review (step 7). It deploys only when the next paragraph names every variable `web/render.yaml` names, so add a
+name there only once its value is in Render.
+
+Entered in Render: `DATABASE_URL` and `NEXT_TELEMETRY_DISABLED`, set by the Blueprint on 2026-12-10;
+`BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY` and `EMAIL_FROM`, by you on
+2026-12-12 (task 247); `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY` and
+`STRIPE_PRICE_YEARLY`, by you on 2026-12-18 (task 265).
+
 ## Your steps
 
 ### 1. Have a Render account
@@ -191,12 +204,18 @@ tables first; if it fails, the version before goes on serving.
 
 ### 7. How agents deploy: Render's plugin, or a key
 
+A later deploy needs no step of yours, unless something must be created, paid for or entered as a secret: a task for the
+manager's deploy builder pushes the branch, deploys it to this service, reads from Render which commit is live, and does
+the live check. Before any deploy a check may refuse, and the manager then asks you, with the reason;
+`.claude/skills/manage/SKILL.md` lists when, under `checks.py before-deploy`. You can do that one deploy yourself, as
+step 6 says.
+
 The architecture notes plan for agents to deploy and read logs through Render's MCP server (AD-3). There are two ways
 to give an agent that server:
 
 - Render's plugin for Claude Code, which needs no key: it signs in through your browser. This is the way the tracer
-  was deployed, by your own Claude Code session (see "The live tracer"). A builder started by the manager did not
-  get its tools.
+  was deployed, by your own Claude Code session (see "The live tracer"). The manager's deploy
+  builder holds six of its tools, none of which creates anything or changes a variable.
 - A key that you create, only if a later slice needs an agent to use Render without your session: in the Render
   Dashboard, open Account Settings > API Keys, create a key, and add Render's MCP server to Claude Code yourself, as
   https://render.com/docs/mcp-server says. Enter the key yourself; Render warns that a key an agent handles can enter

@@ -11,3 +11,9 @@ docs/agents/issue-tracker.md
 # runs on a small spec (task 183); lint.py is the module check.py imports.
 .claude/skills/agent-spec/scripts/check.py
 .claude/skills/agent-spec/scripts/lint.py
+# The habit tracker's deploy guide, whose record of what is entered in Render checks.py before-deploy
+# reads and tests/test_deploy.py checks (task 275).
+examples/habit_tracker/DEPLOY.md
+# The version of node-pg-migrate the habit tracker installs, which tests/test_deploy.py compares with the one
+# scripts/deploy.py follows (task 275).
+examples/habit_tracker/web/package.json

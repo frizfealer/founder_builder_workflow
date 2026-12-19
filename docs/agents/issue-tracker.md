@@ -25,7 +25,9 @@ write a ticket.
   ticket solves, how it was found (the spec, the architecture notes or the run that showed it),
   what happens if the task is not done, and whether the problem was observed or is only a risk;
   `what` a list of 1 to 6 plain sentences; and `risk` starting `Low.`, `Medium.` or `High.`.
-- **Runs as:** `runs_as` is `build`, or `you` for a step only the owner can do (rule 7).
+- **Runs as:** `runs_as` is `build`, or `you` for a step only the owner can do (rule 7). A ticket that
+  redeploys a product's existing service is `build` too, and names the product's folder in `deploys`,
+  which sends it to the deploy builder.
 - **Notes:** `notes` name the architecture notes the tickets were cut from, and say the builder
   follows them and the coding-principles skill.
 - **Every other field** that task-fields.md lists as required is present, with a value that
@@ -66,9 +68,13 @@ set of slices, beside to-tickets' own rules.
    product's spec first, then from its gap rule (for the habit tracker: copy the reference app,
    reference-flows.md). Put a question to the owner only when both are silent, and name the
    places you looked. Of task 234's six questions, one needed him.
-7. **A set of slices ends live.** Every step only the owner can do (an account, a secret, a
-   deploy) is its own ticket with `runs_as` `you`, and the set ends with his deploy and a live
-   check. Sign-in (tasks 224, 225) merged with no ticket for its deploy and was not live.
+7. **A set of slices ends live.** Whatever must be created, paid for or entered as a secret is its own
+   ticket with `runs_as` `you`, and so is a product's first deployment. The set ends with the deploy and
+   the live check: a redeploy of the existing service and its live check are one ticket for the deploy
+   builder, with `runs_as` `build`, `deploys` naming the product's folder (`examples/habit_tracker`), and
+   `depends_on` every ticket whose work it puts live and every ticket of the owner's it needs (owner,
+   2026-12-19; root `DECISIONS.md`, **A change is done when it is live.**). Sign-in (tasks 224, 225) merged with
+   no ticket for its deploy and was not live.
 8. **A slice that adds a check may fix what the check finds.** Its done lines say what must not
    change for a user, never which files must not change, and its report names each fix. This
    covers a ticket whose main job is a new check on things already built; within a slice the
