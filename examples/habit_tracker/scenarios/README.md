@@ -39,8 +39,8 @@ the run is in (git ignores it; the folder is emptied at each run), a picture of 
 `npm run before-slice` does not run them.
 
 **A free port.** `npm test` also runs `tests/free-port.spec.ts`, on the step code alone: the port a product is started on
-is never one another program uses, whether that program holds it on all addresses or on 127.0.0.1 only. The test holds
-the port itself. `npm run before-slice` does not run it.
+is never one another program uses, whether that program holds it on all addresses or on 127.0.0.1 only. It is left out
+under `LIVE_URL`, where the step code starts no product, and `npm run before-slice` does not run it.
 
 A scenario's screenshot after each tap, `after-tap-<n>.png`, and a failed scenario's screenshots and trace stay in
 `test-results/` until the next run of `npm test` or `npm run before-slice` (`npx playwright show-trace <trace.zip>`).

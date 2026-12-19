@@ -1,12 +1,11 @@
-// The port a scenario's product starts on (steps/product.ts). Asked for any port, macOS can give out one another program
-// uses. No test can make it do so at will, so here the test holds a port itself and only the giving out is played;
-// whether the port is then refused is the system's own answer. The product's own tests check their copy of the function
-// the same way (../web/tests/free-port.test.ts).
+// The port a scenario's product starts on (steps/product.ts). No test can make the system give out a port in use at
+// will, so here the test holds a port itself and only the giving out is played; whether the port is then refused is the
+// system's own answer. The product's own tests check their copy of the function the same way
+// (../../web/tests/free-port.test.ts).
 import { createServer, Server, type AddressInfo } from 'node:net';
 import { expect, test } from '@playwright/test';
 import { freePort } from '../steps/product';
 
-/** Listens on a port until closed, on the one address given or on all of them. */
 function holdPort(host?: string): Promise<Server> {
   return new Promise((resolve, reject) => {
     const holder = createServer();
@@ -33,6 +32,8 @@ async function givingOut<T>(port: number, ask: () => Promise<T>): Promise<{ answ
     Server.prototype.listen = listen;
   }
 }
+
+test.skip(!!process.env.LIVE_URL, 'Left out on the live product: it checks how the step code starts a local product.');
 
 for (const [where, host] of [
   ['all addresses', undefined],

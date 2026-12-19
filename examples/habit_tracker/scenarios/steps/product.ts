@@ -428,9 +428,10 @@ function throwawayDatabases(): string[] {
 }
 
 /**
- * A port the product can listen on and be reached at. Asked for any port, macOS may give one that another program's
- * connection uses, which is then refused by number, or one a program holds on 127.0.0.1 alone, where a request to
- * localhost would reach that program. So each port is tried again by number both ways, and passed over when refused.
+ * A port the product can listen on and be reached at: free on all addresses and on 127.0.0.1. The one macOS picks for
+ * port 0 may not be: another program's connection may use it, and it is then refused when asked for by number, or a
+ * program, such as an editor, may hold it on 127.0.0.1 alone, where a request to localhost would reach that program.
+ * The product's own tests, a package that shares no code with this one, keep a copy (../../web/tests/start-product.ts).
  */
 export async function freePort(): Promise<number> {
   for (;;) {
@@ -444,7 +445,7 @@ export async function freePort(): Promise<number> {
   }
 }
 
-/** Listens on the port for a moment, any free one for 0, on `host` or else on all addresses, and gives its number. */
+/** Listens for a moment on the port, one the system picks for 0, on `host` or else all addresses; gives its number. */
 function listenOnce(port: number, host?: string): Promise<number> {
   return new Promise((resolve, reject) => {
     const probe = createServer();

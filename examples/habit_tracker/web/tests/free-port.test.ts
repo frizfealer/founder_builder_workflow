@@ -1,12 +1,9 @@
-// The port a test run starts the product on (tests/start-product.ts). Asked for any port, macOS can give out one another
-// program uses. No test can make it do so at will, so here the test holds a port itself and only the giving out is
-// played; whether the port is then refused is the system's own answer. The scenarios, a package of their own, check
-// their copy of the function the same way (../scenarios/tests/free-port.spec.ts).
+// The port a test run starts the product on (tests/start-product.ts). The scenarios check their copy of the function the
+// same way, and their file says why the test plays the giving out of a port (../../scenarios/tests/free-port.spec.ts).
 import { createServer, Server, type AddressInfo } from "node:net";
 import { expect, test } from "vitest";
 import { freePort } from "./start-product";
 
-/** Listens on a port until closed, on the one address given or on all of them. */
 function holdPort(host?: string): Promise<Server> {
   return new Promise((resolve, reject) => {
     const holder = createServer();
